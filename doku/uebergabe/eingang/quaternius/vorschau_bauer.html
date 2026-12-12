@@ -1,0 +1,39 @@
+<!doctype html><html><body style="margin:0;background:#000">
+<canvas id="c" width="1400" height="1050"></canvas>
+<script type="importmap">{"imports":{"three":"./three/build/three.module.js","three/addons/":"./three/examples/jsm/"}}</script>
+<script type="module">
+import * as THREE from 'three';
+import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+import {MeshoptDecoder} from 'three/addons/libs/meshopt_decoder.module.js';
+const q=new URLSearchParams(location.search), dreh=+(q.get('d')||0);
+const r=new THREE.WebGLRenderer({canvas:document.getElementById('c'),antialias:true});r.outputColorSpace=THREE.SRGBColorSpace;r.shadowMap.enabled=true;
+const sc=new THREE.Scene();sc.background=new THREE.Color(0x9fc7e8);sc.add(new THREE.HemisphereLight(0xffffff,0x557744,1.3));
+const d=new THREE.DirectionalLight(0xfff2dd,2.4);d.position.set(4,8,6);d.castShadow=true;sc.add(d);
+const bo=new THREE.Mesh(new THREE.PlaneGeometry(30,30),new THREE.MeshStandardMaterial({color:0x7cc24a}));bo.rotation.x=-Math.PI/2;bo.receiveShadow=true;sc.add(bo);
+const cam=new THREE.PerspectiveCamera(30,4/3,0.1,100);cam.position.set(Math.sin(dreh)*5.2,1.6,Math.cos(dreh)*5.2);cam.lookAt(0,0.95,0);
+const L=new GLTFLoader();L.setMeshoptDecoder(MeshoptDecoder);let tri=0;
+const sch=o=>o.traverse(m=>{if(m.isMesh){m.castShadow=true;m.frustumCulled=false;}});
+const zaehl=o=>{let t=0;o.traverse(m=>{if(m.isMesh&&m.visible)t+=(m.geometry.index?m.geometry.index.count:m.geometry.attributes.position.count)/3;});return t;};
+function box(o){o.updateMatrixWorld(true);const b=new THREE.Box3();o.traverse(m=>{if(m.isMesh&&m.visible){let p=m,v=true;while(p){if(!p.visible)v=false;p=p.parent}if(v)b.expandByObject(m);}});return b;}
+const W=(q.get('w')!==null?+q.get('w'):45)*Math.PI/180; const arme=o=>{o.traverse(b=>{if(b.isBone){if(b.name==='upperarm_l')b.rotateZ(-W);if(b.name==='upperarm_r')b.rotateZ(W);}});o.updateMatrixWorld(true);};
+// links: Held v4 ohne Rüstung (Hemd, Hose, Schuhe, Bart, Frisur Scheitel)
+const g=await L.loadAsync('./fe/held4mann.mobil.glb');const held=g.scene;held.traverse(m=>{if(m.isMesh){const n=m.name||m.parent.name;m.visible=/^koerper/.test(n)||n==='kopfbartvollbart'||n==='kopfhaarscheitel';}});sc.add(held);sch(held);
+const t1=zaehl(held);{const bb=box(held);const s=1.8/(bb.max.y-bb.min.y);held.scale.setScalar(s);const b2=box(held);held.position.set(-1.1-(b2.min.x+b2.max.x)/2,-b2.min.y,-(b2.min.z+b2.max.z)/2);}
+// rechts: Quaternius-Körper + Bauernkittel + Haare + Bart, alle mit gleicher Armhaltung und gleichem Transform
+const grp=new THREE.Group();sc.add(grp);
+const k=(await L.loadAsync(q.get('k')?'./ubs/'+q.get('k')+'.gltf':'./ubc/Superhero_Male_FullBody.gltf')).scene;arme(k);
+const verberg=new RegExp(q.get('v')||'^(pelvis|spine|clavicle|upperarm|thigh|calf|foot|ball)');
+k.traverse(m=>{if(!m.isSkinnedMesh)return;const gg=m.geometry,si=gg.attributes.skinIndex,sw=gg.attributes.skinWeight,idx=gg.index;if(!si||!idx)return;const nm=m.skeleton.bones.map(b=>b.name);
+ const raus=new Uint8Array(si.count);for(let i=0;i<si.count;i++){let best=0,bw=-1;for(let c=0;c<4;c++){const w=sw.getComponent(i,c);if(w>bw){bw=w;best=si.getComponent(i,c);}}let ua=0;for(let c=0;c<4;c++){const n=nm[si.getComponent(i,c)]||'';if(/^lowerarm/.test(n))ua+=sw.getComponent(i,c);} raus[i]=(verberg.test(nm[best]||'')&&ua<(+(q.get('ell')||1)))?1:0;}
+ const neu=[];for(let t=0;t<idx.count;t+=3){const a=idx.getX(t),b=idx.getX(t+1),c=idx.getX(t+2);if(raus[a]&&raus[b]&&raus[c])continue;neu.push(a,b,c);}const g2=gg.clone();g2.setIndex(neu);m.geometry=g2;});
+grp.add(k);
+const kittel=(await L.loadAsync((q.get('od')||'./outfit/')+(q.get('o')||'Male_Peasant')+'.gltf')).scene;
+{const weite=+(q.get('weite')||0), rad=+(q.get('rad')||0.12); if(weite>0) kittel.traverse(m=>{if(!m.isSkinnedMesh||!/Arms/.test(m.name))return; const g=m.geometry.clone(), p=g.attributes.position, n=g.attributes.normal;
+ const sk=m.skeleton, gel=[]; sk.bones.forEach((bn,i)=>{if(/^lowerarm_(l|r)$/.test(bn.name)){const M=sk.boneInverses[i].clone().invert(); gel.push(new THREE.Vector3().setFromMatrixPosition(M));}});
+ const v=new THREE.Vector3(); for(let i=0;i<p.count;i++){v.fromBufferAttribute(p,i); let d=1e9; for(const e of gel) d=Math.min(d,v.distanceTo(e)); if(d>rad)continue; const f=1-d/rad*0.5;
+  p.setXYZ(i,p.getX(i)+n.getX(i)*weite*f,p.getY(i)+n.getY(i)*weite*f,p.getZ(i)+n.getZ(i)*weite*f);} p.needsUpdate=true; g.computeBoundingSphere(); m.geometry=g;});}
+arme(kittel);const groesse=+(q.get('sz')||0);let mz=0;kittel.traverse(m=>{if(m.morphTargetInfluences&&m.morphTargetInfluences.length){m.morphTargetInfluences[0]=groesse;mz++;}});window.__mz=mz;grp.add(kittel);
+for(const h of (q.get('h')||'Hair_SimpleParted,Hair_Beard').split(',')){if(!h)continue;const x=(await L.loadAsync('./haar/'+h+'.gltf')).scene;arme(x);grp.add(x);}
+sch(grp);const t2=zaehl(grp);{const bb=box(grp);const s=1.8/(bb.max.y-bb.min.y);grp.scale.setScalar(s);const b2=box(grp);grp.position.set(1.1-(b2.min.x+b2.max.x)/2,-b2.min.y,-(b2.min.z+b2.max.z)/2);}
+r.render(sc,cam);document.title='fertig mz='+window.__mz+' '+Math.round(t1)+' '+Math.round(t2);
+</script></body></html>
