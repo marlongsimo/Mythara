@@ -853,6 +853,9 @@ func _anim(fg: Dictionary, name: String) -> void:
 				ap.get_animation(name).loop_mode = Animation.LOOP_LINEAR
 				break
 		ap.play(name, 0.15)
+		# Abspielgeschwindigkeit des Helden wie im Web (held3d.ts): Gehen ×1,12, Laufen/Rennen ×0,86 – dann gleiten die Füße nicht
+		if String(fg.get("art", "")).begins_with("held"):
+			ap.speed_scale = 1.12 if name.begins_with("gehen") else (0.86 if name.begins_with("laufen") else 1.0)
 
 func _held_bauen() -> void:
 	var eigen := "held"
