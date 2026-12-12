@@ -18,8 +18,8 @@ on:
         description: "Bundle-ID der Probe-App (NICHT die der echten App)"
         default: "de.riftmere.godotprobe"
       ansicht:
-        description: "spiel = Godot-Oberfläche (Apple-Prüffassung) · web = Original-HUD in der WebView (webansicht/app.tscn)"
-        default: "spiel"
+        description: "web = Original-HUD in der WebView (webansicht/app.tscn, Grundwert, gilt auch bei Push) · spiel = Godot-Oberfläche (Apple-Prüffassung)"
+        default: "web"
 
       client:
         description: "Zweig oder Hash des Web-Clients (Spiellogik mit Darsteller) für die App-Fassung – nur Zweig claude/godot-webview"
@@ -85,7 +85,7 @@ jobs:
           (cd realtime && npm ci --no-audit --no-fund --silent)
           (cd probe/godot && node webansicht/bauen_web.mjs)
       - name: Startszene wählen (Ansicht web = WebView-Fassung)
-        if: ${{ inputs.ansicht == 'web' }}
+        if: ${{ (inputs.ansicht || 'web') == 'web' }}
         working-directory: probe/godot
         run: |
           python3 -c "p='project.godot'; s=open(p).read(); assert 'run/main_scene=\"res://start.tscn\"' in s; open(p,'w').write(s.replace('run/main_scene=\"res://start.tscn\"','run/main_scene=\"res://webansicht/app.tscn\"'))"
@@ -135,8 +135,18 @@ jobs:
         working-directory: probe/godot
         run: |
           # Spiel-Fassung (Godot-Oberfläche) nutzt die WebView-Pakete nicht: raus aus dem Spielpaket. Web-Fassung braucht nur app.zip.
-          if [ "${{ inputs.ansicht }}" != "web" ]; then rm -f webansicht/app.zip webansicht/web.zip; else rm -f webansicht/web.zip; fi
+          # Bei Push ist inputs.ansicht leer: Grundwert ist „web“ (Push-Builds hatten sonst das Godot-HUD und löschten app.zip)
+          ANSICHT="${{ inputs.ansicht || 'web' }}"
+          if [ "$ANSICHT" != "web" ]; then rm -f webansicht/app.zip webansicht/web.zip; else rm -f webansicht/web.zip; fi
           ls -la webansicht/*.zip 2>/dev/null || echo "keine Seiten-Pakete im Spielpaket"
+          if [ "$ANSICHT" = "web" ]; then
+            # Bauprüfung: ohne WebView-Paket oder ohne WebView-Startszene bricht der Bau ab
+            if [ ! -f webansicht/app.zip ]; then echo "::error::ANSICHT=web, aber webansicht/app.zip fehlt"; exit 1; fi
+            if ! grep -q 'run/main_scene="res://webansicht/app.tscn"' project.godot; then echo "::error::ANSICHT=web, aber Startszene ist nicht webansicht/app.tscn"; grep main_scene project.godot; exit 1; fi
+            echo "ANSICHT=web, app.zip $(du -m webansicht/app.zip | cut -f1) MB"
+          else
+            echo "ANSICHT=spiel (Godot-Oberfläche), keine Seiten-Pakete"
+          fi
       - name: Xcode-Projekt exportieren
         working-directory: probe/godot
         env:

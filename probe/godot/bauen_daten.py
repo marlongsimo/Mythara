@@ -60,6 +60,13 @@ json.dump(welt, open("daten/welt.json", "w"), separators=(",", ":"))
 # Modelle kopieren (Quelle bleibt unberührt)
 NPC3D = ["npc.nia", "npc.buergermeister_waldmark", "npc.marktfrau", "npc.alter_bauer", "npc.junger_knecht", "npc.fischer", "stadtwache3d"]   # 3D-Bewohner der Waldmark (welt3d/npc3d.ts)
 FIG = ["held4mann.mobil", "held4frau.mobil", "bandit_baukasten3d.mobil", "wildschwein3d.mobil", "mooshocker3d.mobil", "waldgolem3d.mobil", "fuchs3d.mobil", "wegelagerer_knueppel3d.mobil", "wegelagerer_schleuder3d.mobil"]
+# WebView-Betrieb: die Seite schickt jede NPC-Datei (npc.<name>) – ALLE Baukasten-Modelle (npc.*.mobil.glb, 82 Stück, zusammen ~9 MB) kommen ins Paket,
+# damit keine Figur auf die neutrale Ersatzfigur fällt (Godot-HUD-Fassung hatte sie schon)
+import glob as _glob
+for _p in sorted(_glob.glob(P("img/figuren-echt3d", "npc*.mobil.glb"))):
+    _n = os.path.basename(_p)[:-len(".mobil.glb")]
+    if _n not in NPC3D:
+        NPC3D.append(_n)
 TEILE = ["waffe.schwert.ritter.mobil", "schild.rund.mobil"]   # Startwaffe „schwert“ (shared/aussehen.ts STARTWAFFEN)
 for g in sorted(modelle):
     ziel = os.path.join("modelle", g.replace("img/objekte3d/", "")); os.makedirs(os.path.dirname(ziel), exist_ok=True)
