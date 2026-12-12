@@ -15,6 +15,7 @@ static func titel() -> String: return "Laden"
 const P := 3.0
 const BREITE := 440.2             ## Tafel höchstens so breit (CSS-Punkte), sonst Platz neben dem Rucksack
 const RAND := 14.0
+const LINKS := 26.0               ## linker Rand der Tafel in CSS-Punkten (Original 14; auf Wunsch etwas weiter rechts)
 const KOPF_UNTEN := 42.3          ## Raster beginnt hier (ab Tafel-Oberkante)
 const WARE_H := 67.3
 const LUECKE := 4.2
@@ -279,7 +280,7 @@ func _breite_ermitteln() -> float:
 	var nb: Rect2 = h.nutzbar()
 	var css := 923.0 / 393.0
 	var rs_links := nb.end.x - (852.0 - 763.4) * css - 6.0 * css - 177.0 * css
-	var links := nb.position.x + 14.0 * css
+	var links := nb.position.x + LINKS * css
 	return clampf((rs_links - 8.0 * css - links) / css, 300.0, BREITE)
 
 func _andocken() -> void:
@@ -288,7 +289,7 @@ func _andocken() -> void:
 		return
 	var nb: Rect2 = h.nutzbar()
 	var css := 923.0 / 393.0
-	position = Vector2(nb.position.x + (14.0 - RAND) * css, nb.position.y + (nb.size.y - _hoehe * css) * 0.5 - RAND * css)
+	position = Vector2(nb.position.x + (LINKS - RAND) * css, nb.position.y + (nb.size.y - _hoehe * css) * 0.5 - RAND * css)
 	var rs: Control = load("res://hud/fenster_inventar.gd").new()
 	rs.bank_modus = _rucksack_tipp
 	h.rucksack_beigabe_oeffnen(rs)
