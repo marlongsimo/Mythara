@@ -365,6 +365,14 @@ const ANGRIFF_KLASSE := {"schwert": "hieb1h", "zweihand": "hieb2h", "dolch": "st
 const ANGRIFF_ERSATZ := {"hieb1h": "stich", "hieb_kolben": "angriff", "zauber_buch": "zauber_stab"}
 const HALTUNG := {"zweihand": "_2h", "speer": "_2h", "bogen": "_bogen", "buch": "_buch"}   # Lauf-/Ruhe-Varianten der Heldenmodelle
 
+## erster vorhandener Clip aus einer Liste („“ wird übersprungen)
+func _clip_wahl(fg: Dictionary, wahl: Array) -> String:
+	for c in wahl:
+		var n := String(c)
+		if n != "" and _ap_hat(fg, n):
+			return n
+	return ""
+
 func _ap_hat(fg: Dictionary, name: String) -> bool:
 	return fg.get("ap") != null and (fg["ap"] as AnimationPlayer).has_animation(name)
 
@@ -420,16 +428,36 @@ func _fa(m: Dictionary) -> void:
 	if was == "richten":
 		_fb({"id": m.get("id", ""), "wx": m.get("wx", 0.0), "wz": m.get("wz", 0.0)})   # Richtung wie fb
 		return
-	if was == "beilweg" or was == "aufladen" or was == "flug":
-		return   # Werkzeug in der Hand / Aufladen / Flug: später
-	var name := String(m.get("name", BEWEGUNG.get(was, "")))
-	if was == "angriff" and String(m.get("name", "")) == "":
-		name = _angriff_name(f)   # Held: nach angelegter Waffe (hieb1h, hieb2h, stich, bogen, zauber …); Gegner: Angriff der Art
 	var fg: Dictionary = f["fg"]
-	if name == "" or fg.get("ap") == null or not (fg["ap"] as AnimationPlayer).has_animation(name):
+	if was == "beilweg":
+		fg["ueber_bis"] = 0   # Werkzeug-/Werk-Bewegung beenden
+		fg["anim"] = ""
+		return
+	if was == "aufladen" or was == "flug":
+		return   # kein passender Clip: später
+	var name := String(m.get("name", BEWEGUNG.get(was, "")))
+	var dauer := int(float(m.get("ms", 700.0)))
+	match was:
+		"angriff":
+			if String(m.get("name", "")) == "":
+				name = _angriff_name(f)   # Held: nach angelegter Waffe; Gegner: Angriff der Art
+		"beil":     # Holz/Bergbau: Hieb (clip der Seite, sonst „hieb“, „angriff“, „hieb1h“)
+			name = _clip_wahl(fg, [String(m.get("clip", "")), "hieb", "angriff", "hieb1h", "stich"])
+			dauer = 900
+		"werken":   # Werkbank, Schneidertisch, Esse, Amboss, Kochen, Bindestein: Clips der Seite (werk_hammer, werk_naehen …), läuft bis „beilweg“
+			var wahl: Array = (m.get("wahl", []) if m.get("wahl", []) is Array else []).duplicate()
+			wahl.append_array(["werk_hammer", "hieb1h", "angriff"])
+			name = _clip_wahl(fg, wahl)
+			dauer = 1400
+		"angeln":
+			name = _clip_wahl(fg, [{"auswerfen": "angeln", "warten": "angeln_warten", "einholen": "angeln_einholen"}.get(String(m.get("phase", "")), "angeln"), "angeln"])
+			dauer = 2400
+		"teleport":
+			name = _clip_wahl(fg, ["teleport_weg", "zauber_stab"])
+	if name == "" or not _ap_hat(fg, name):
 		return
 	fg["ueber"] = name
-	fg["ueber_bis"] = Time.get_ticks_msec() + int(float(m.get("ms", 700.0)))
+	fg["ueber_bis"] = Time.get_ticks_msec() + dauer
 	fg["anim"] = ""
 	if was == "sterben":
 		f["zustand"] = "tot"
@@ -999,6 +1027,10 @@ func selbsttest() -> void:
 		{"t": "fx", "art": "lichtsaeule", "x": x0 - 2.0, "y": y0 + 3.0},
 		{"t": "fx", "art": "treffer", "x": x0 + 3.0, "y": y0},
 		{"t": "fa", "id": "g1", "was": "angriff"},
+		{"t": "fa", "id": "ich", "was": "beil", "url": "x", "clip": ""},
+		{"t": "fa", "id": "ich", "was": "werken", "wahl": ["werk_naehen"], "url": "", "links": ""},
+		{"t": "fa", "id": "ich", "was": "angeln", "url": "x", "phase": "warten"},
+		{"t": "fa", "id": "ich", "was": "beilweg"},
 		{"t": "fig", "id": "tier:1", "a": {"art": "tier", "datei": "ziege3d"}, "h": 1.0},
 		{"t": "fs", "id": "tier:1", "x": x0 - 4.0, "y": y0 - 2.0},
 		{"t": "fig", "id": "pet:1", "a": {"art": "pet", "id": "unbekanntes_tier"}, "h": 1.0},

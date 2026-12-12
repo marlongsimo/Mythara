@@ -830,7 +830,7 @@ func _anim(fg: Dictionary, name: String) -> void:
 	fg["anim"] = name
 	var ap: AnimationPlayer = fg["ap"]
 	if ap.has_animation(name):
-		if name.begins_with("hieb") or name.begins_with("angeln"):
+		if name.begins_with("hieb") or name.begins_with("angeln") or name.begins_with("werk_"):
 			ap.get_animation(name).loop_mode = Animation.LOOP_LINEAR   # Arbeitshaltungen laufen weiter
 		ap.play(name, 0.15)
 
