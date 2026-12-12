@@ -331,6 +331,28 @@ func _initialize() -> void:
 		t.set_color("font_color", v[0], Color(v[3]))
 	t.set_color("font_shadow_color", "BankTitel", Color("1c120a"))
 	t.set_constant("shadow_offset_y", "BankTitel", 6)
+	# ── Laden (aus „#ez-konto .tafel.laden“: Tafel, Warenfelder mit Seltenheitsrand, Kopflinie, Preiszeile) ──
+	t.set_type_variation("LadenRahmen", "Panel")
+	t.set_stylebox("panel", "LadenRahmen", box("laden_rahmen", 110, 110, 110, 110))
+	for v in [["LadenWare", "laden_ware"], ["LadenWareSelten", "laden_ware_selten"], ["LadenWareEpisch", "laden_ware_episch"], ["LadenWareLegendaer", "laden_ware_legendaer"]]:
+		knopf(t, v[0], box(v[1], 36, 36, 36, 36, false), Vector4(0, 0, 0, 0))
+	knopf(t, "LadenZu", box("laden_schliessen", 30, 30, 30, 30, false), Vector4(2, 2, 2, 2))
+	t.set_font("font", "LadenZu", inter_fett)
+	t.set_font_size("font_size", "LadenZu", 30)
+	t.set_color("font_color", "LadenZu", Color("ffeedd"))
+	for v in [["LadenTitel", cinzel, 34, "f6e2b0"], ["LadenHaendler", inter_fett, 26, "cdb98a"], ["LadenGeld", inter_fett, 26, "c7a8ff"], ["LadenName", inter_fett, 23, "e9d9b0"], ["LadenPreis", inter_fett, 26, "e8d6ff"]]:
+		t.set_type_variation(v[0], "Label")
+		t.set_font("font", v[0], v[1])
+		t.set_font_size("font_size", v[0], v[2])
+		t.set_color("font_color", v[0], Color(v[3]))
+	t.set_color("font_shadow_color", "LadenTitel", Color("1c120a"))
+	t.set_constant("shadow_offset_y", "LadenTitel", 6)
+	t.set_type_variation("LadenZeile", "RichTextLabel")
+	t.set_font("normal_font", "LadenZeile", load("res://hud/schrift/inter-latin-400-normal.woff2") if ResourceLoader.exists("res://hud/schrift/inter-latin-400-normal.woff2") else inter_fett)
+	t.set_font("bold_font", "LadenZeile", inter_fett)
+	t.set_font_size("normal_font_size", "LadenZeile", 25)
+	t.set_font_size("bold_font_size", "LadenZeile", 25)
+	t.set_color("default_color", "LadenZeile", Color("cdb98a"))
 	# ── Eingabefeld ──
 	t.set_type_variation("Eingabe", "LineEdit")
 	var ef := box("eingabe_feld", 24, 24, 24, 24, false)
