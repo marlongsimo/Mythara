@@ -457,6 +457,26 @@ func _initialize() -> void:
 		t.set_color("font_color", v[0], Color(v[3]))
 	t.set_color("font_outline_color", "HdMenge", Color(0, 0, 0, 0.9))
 	t.set_constant("outline_size", "HdMenge", 3)
+	# ── Mengenfenster („#ez-herstellen“: Herstell-Auswahl über dem Chat) ──
+	t.set_type_variation("MfRahmen", "Panel")
+	t.set_stylebox("panel", "MfRahmen", box("mf_rahmen", 60, 60, 60, 60, false))
+	for v in [["MfDing", "mf_ding"], ["MfDingZu", "mf_ding_zu"]]:
+		knopf(t, v[0], box(v[1], 30, 30, 30, 30, false), Vector4(0, 0, 0, 0))
+	for v in [["MfMenge", "mf_menge", "f3e6c4"], ["MfMengeAn", "mf_menge_an", "ffe7a8"]]:
+		knopf(t, v[0], box(v[1], 30, 30, 30, 30, false), Vector4(0, 0, 0, 0))
+		t.set_font("font", v[0], inter_fett)
+		t.set_font_size("font_size", v[0], 28)
+		for c in ["font_color", "font_hover_color", "font_pressed_color"]:
+			t.set_color(c, v[0], Color(v[2]))
+	knopf(t, "MfZu", box("mf_zu", 24, 24, 24, 24, false), Vector4(0, 0, 0, 0))
+	t.set_font("font", "MfZu", inter_fett)
+	t.set_font_size("font_size", "MfZu", 24)
+	t.set_color("font_color", "MfZu", Color("f0d48a"))
+	for v in [["MfTitel", cinzel, 30, "ffe7b0"], ["MfName", cinzel, 26, "ffe7b0"], ["MfZeile", inter_fett, 22, "b9a57c"], ["MfHinweis", inter_fett, 24, "a8966a"]]:
+		t.set_type_variation(v[0], "Label")
+		t.set_font("font", v[0], v[1])
+		t.set_font_size("font_size", v[0], v[2])
+		t.set_color("font_color", v[0], Color(v[3]))
 	# ── Eingabefeld ──
 	t.set_type_variation("Eingabe", "LineEdit")
 	var ef := box("eingabe_feld", 24, 24, 24, 24, false)
