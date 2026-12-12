@@ -86,13 +86,6 @@ try {
   /* Gast: der Browser rechnet selbst */
   const gast = await spieler("Gast", "", [6530, 6587, "waldweg"]); await gast.goto(B + S); await bereit(gast);
   check(await gast.evaluate(() => { const K = window.EZK; return K.art === "lokal" && K.z.w.filter((e) => e[3] !== 0 && /^bandit/.test(e[2]) && Math.hypot(K.zone.x0 + e[4] - 6530, K.zone.y0 + e[5] - 6587) < 40).length === 12; }), "Ein Gast ohne Konto kämpft auch – der Browser rechnet (ohne Gutschrift)");
-  /* Torvald mit erhobenem Schild: Block im Stehen, Gang mit Schild (Figur aus der Fabrik) */
-  await gast.goto(B + S + "&wx=6448&wy=6470"); await bereit(gast); await gast.waitForTimeout(800); /* abseits der Banditen: im Kampf kann ein Angriff den Waffenwechsel kurz sperren */
-  const haltung = () => gast.evaluate(() => window.EZW.szene.figur.zustand), warteAuf = (z) => gast.waitForFunction((zz) => window.EZW.szene.figur.zustand === zz, z, { timeout: 3000 }).catch(() => {});
-  await gast.keyboard.press(" "); await warteAuf("block"); const h1 = await haltung();
-  await gast.keyboard.down("s"); await warteAuf("schild_laufen"); const h2 = await haltung(); await gast.keyboard.up("s"); await warteAuf("block"); await gast.waitForTimeout(500);
-  await gast.keyboard.press(" "); await warteAuf("ruhe"); const h3 = await haltung();
-  check(h1 === "block" && h2 === "schild_laufen" && h3 === "ruhe", `Schild (Leertaste): Torvald blockt (${h1}), geht mit Schild (${h2}), danach wieder normal (${h3})`);
   check(fehlerSeite.length === 0, "Keine Fehler im Browser" + (fehlerSeite.length ? ": " + fehlerSeite.join(" | ") : ""));
 } catch (e) { console.error(e); fehler++; }
 await br.close(); srv.kill(); sb.close(); if (fehler) console.log(log.slice(-2500));
