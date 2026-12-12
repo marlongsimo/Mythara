@@ -1,0 +1,122 @@
+extends SceneTree
+## Baut das zentrale HUD-Theme res://hud/riftmere.tres aus den Bildern in hud/theme/ (gebacken aus dem Original, siehe theme/LIESMICH.md).
+## Aufruf: godot --headless --path probe/godot -s res://hud/theme/bauen.gd   – danach hud/riftmere.tres einchecken.
+## Alle Fenster und das HUD nutzen NUR dieses Theme (theme_type_variation) – keine Einzel-Stile in den Fenstern.
+
+const D := "res://hud/theme/"
+
+func tex(n: String) -> Texture2D:
+	return load(D + n + ".png")
+
+## 9-Slice-Rahmen aus einem gebackenen Bild; Ränder in Bildpunkten des Bildes (dreifache Auflösung der CSS-Punkte)
+func box(n: String, l: int, o: int, r: int, u: int, kachel := true) -> StyleBoxTexture:
+	var b := StyleBoxTexture.new()
+	b.texture = tex(n)
+	b.texture_margin_left = l
+	b.texture_margin_top = o
+	b.texture_margin_right = r
+	b.texture_margin_bottom = u
+	if kachel:
+		b.axis_stretch_horizontal = StyleBoxTexture.AXIS_STRETCH_MODE_TILE_FIT
+		b.axis_stretch_vertical = StyleBoxTexture.AXIS_STRETCH_MODE_TILE_FIT
+	return b
+
+func getoent(b: StyleBoxTexture, f: float) -> StyleBoxTexture:
+	var c: StyleBoxTexture = b.duplicate()
+	c.modulate_color = Color(f, f, f, 1.0)
+	return c
+
+func knopf(t: Theme, name: String, b: StyleBoxTexture, inhalt: Vector4 = Vector4(18, 9, 18, 9)) -> void:
+	t.set_type_variation(name, "Button")
+	b.content_margin_left = inhalt.x
+	b.content_margin_top = inhalt.y
+	b.content_margin_right = inhalt.z
+	b.content_margin_bottom = inhalt.w
+	t.set_stylebox("normal", name, b)
+	t.set_stylebox("hover", name, getoent(b, 1.18))
+	t.set_stylebox("pressed", name, getoent(b, 0.78))
+	t.set_stylebox("disabled", name, getoent(b, 0.55))
+	t.set_stylebox("focus", name, StyleBoxEmpty.new())
+
+func _initialize() -> void:
+	var t := Theme.new()
+	# ── Schriften und Farben (Original: Inter für Text, Cinzel für Titel/Reiter; Farben aus index.html body.leder) ──
+	var inter: Font = load("res://hud/schrift/inter-latin-400-normal.woff2")
+	var inter_fett: Font = load("res://hud/schrift/inter-latin-600-normal.woff2")
+	var cinzel: Font = load("res://hud/schrift/cinzel-latin-600-normal.woff2")
+	t.default_font = inter
+	t.default_font_size = 30   # Einheit = Bildpunkt (3 × CSS-Punkt): 14 CSS vor Zoom × 0,704 × 3 ≈ 30
+	t.set_font("font", "Label", inter)
+	t.set_font("font", "Button", inter)
+	t.set_font("font", "LineEdit", inter)
+	t.set_font("normal_font", "RichTextLabel", inter)
+	t.set_font("bold_font", "RichTextLabel", inter_fett)
+	t.set_color("font_color", "Label", Color("fbf1d8"))
+	t.set_color("font_color", "Button", Color("f3e1b8"))
+	t.set_color("font_hover_color", "Button", Color("fff3c8"))
+	t.set_color("font_pressed_color", "Button", Color("fff3c8"))
+	t.set_color("font_disabled_color", "Button", Color(0.953, 0.882, 0.722, 0.5))
+	t.set_color("font_color", "LineEdit", Color("f3e1b8"))
+	t.set_color("font_placeholder_color", "LineEdit", Color(0.953, 0.882, 0.722, 0.55))
+	t.set_color("caret_color", "LineEdit", Color("f3e1b8"))
+	t.set_color("default_color", "RichTextLabel", Color("fbf1d8"))
+	# Schrift-Varianten als Label-Typen
+	t.set_type_variation("Titel", "Label")        # Cinzel, Fenstertitel
+	t.set_font("font", "Titel", cinzel)
+	t.set_font_size("font_size", "Titel", 38)
+	t.set_color("font_color", "Titel", Color("f6e2b0"))
+	t.set_type_variation("Zaehlertext", "Label")  # Cinzel klein, Zähler im Fensterkopf
+	t.set_font("font", "Zaehlertext", cinzel)
+	t.set_font_size("font_size", "Zaehlertext", 27)
+	t.set_color("font_color", "Zaehlertext", Color(0.88, 0.80, 0.62, 0.75))
+	t.set_type_variation("Gedaempft", "Label")
+	t.set_color("font_color", "Gedaempft", Color("b9a57c"))
+	# Farben (Seltenheit, Werte) zentral als Theme-Farben des Typs „Hud“
+	var farben := {"gold": "f0d48a", "gold_dunkel": "b08a3c", "rand": "1c120a", "messing": "c9a24a", "leben": "e8503c", "ausdauer": "f4c850",
+		"text": "fbf1d8", "gedaempft": "b9a57c", "fehler": "ff8f7a", "gruen": "7fe08a", "gewoehnlich": "b8a98a", "ungewoehnlich": "5fcf6a",
+		"selten": "5f95e8", "episch": "a070e8", "legendaer": "f0a030"}
+	for k in farben:
+		t.set_color(k, "Hud", Color(farben[k]))
+	# Konstanten (Einheit überall: Bildpunkt = 1/3 CSS-Punkt auf dem Handy; Fenster liegen in einem Container mit Maßstab Riftmere.PX)
+	t.set_constant("uz_promille", "Hud", 704)
+	t.set_constant("fenster_schatten_css", "Hud", 14)
+	t.set_constant("ifeld_breite", "Hud", 106)    # Bildpunkte (3 × CSS: 35,5 × 29,9, Abstand 3,5)
+	t.set_constant("ifeld_hoehe", "Hud", 90)
+	t.set_constant("ifeld_abstand", "Hud", 11)
+	# ── Rahmen und Fenster (9-Slice; Bildpunkte = 3 × CSS-Punkte) ──
+	t.set_type_variation("Fenster", "Panel")
+	t.set_stylebox("panel", "Fenster", box("fenster_rahmen", 90, 90, 90, 90))
+	t.set_type_variation("ChatRahmen", "Panel")
+	t.set_stylebox("panel", "ChatRahmen", box("chat_rahmen", 70, 70, 70, 70))
+	t.set_type_variation("ChatListe", "Panel")
+	t.set_stylebox("panel", "ChatListe", box("liste", 24, 24, 24, 24, false))
+	t.set_type_variation("Saeule", "Panel")
+	t.set_stylebox("panel", "Saeule", box("saeule", 60, 60, 60, 60))
+	t.set_type_variation("Kampfart", "Panel")
+	t.set_stylebox("panel", "Kampfart", box("kampfart", 36, 36, 36, 36, false))
+	t.set_type_variation("Zaehler", "Panel")
+	t.set_stylebox("panel", "Zaehler", box("kopfzaehler", 30, 30, 30, 30, false))
+	# ── Knöpfe in allen Zuständen (normal/hover/pressed/disabled) ──
+	knopf(t, "Ifeld", box("ifeld", 33, 33, 33, 33, false), Vector4(6, 6, 6, 6))
+	knopf(t, "Schliessen", box("tzu", 30, 30, 30, 30, false), Vector4(6, 6, 6, 6))
+	t.set_font("font", "Schliessen", load("res://hud/schrift/inter-latin-600-normal.woff2"))
+	t.set_color("font_color", "Schliessen", Color("ffeedd"))
+	knopf(t, "Reiter", box("reiter", 30, 30, 30, 12, false), Vector4(6, 6, 6, 6))
+	t.set_font("font", "Reiter", cinzel)
+	t.set_font_size("font_size", "Reiter", 28)
+	knopf(t, "ReiterAn", box("reiter_an", 30, 30, 30, 12, false), Vector4(6, 6, 6, 6))
+	t.set_font("font", "ReiterAn", cinzel)
+	t.set_font_size("font_size", "ReiterAn", 28)
+	t.set_color("font_color", "ReiterAn", Color("fff3c8"))
+	knopf(t, "EingabeKnopf", box("eingabe_knopf", 24, 24, 24, 24, false), Vector4(12, 6, 12, 6))
+	# ── Eingabefeld ──
+	t.set_type_variation("Eingabe", "LineEdit")
+	var ef := box("eingabe_feld", 24, 24, 24, 24, false)
+	ef.content_margin_left = 21
+	ef.content_margin_right = 15
+	t.set_stylebox("normal", "Eingabe", ef)
+	t.set_stylebox("focus", "Eingabe", getoent(ef, 1.18))
+	t.set_stylebox("read_only", "Eingabe", getoent(ef, 0.8))
+	var fehler := ResourceSaver.save(t, "res://hud/riftmere.tres")
+	print("gespeichert riftmere.tres ", fehler)
+	quit()
