@@ -4,10 +4,6 @@ extends Skala
 ## Liest nur Spielzustand-Signale; Aktionen nur über Netz.* und Einstellungen.*. Besitzer: HUD.
 
 
-var _chat_liste: RichTextLabel
-var _chat_eingabe: LineEdit
-var _chat_kanal := "alle"
-var _chat_offen := true
 var _lp := 0.0
 var _lp_max := 1.0
 var _ap := 1.0
@@ -93,145 +89,18 @@ func _bauen() -> void:
 ## Position der Elemente = gemessene Bildschirmpunkte / 0,7042 (Ursprung = Ecke des nutzbaren Bereichs).
 const UZ := 0.7042
 const S_CSS := 923.0 / 393.0 * UZ
+var _chatbox: ChatBox
+
+## Chat: eigene Klasse (hud/chat.gd) im Theme-Look; bleibt beim Neuaufbau des HUD bestehen (Gruppe „dauer“), nur die Lage wird neu gesetzt
 func _bau_chat() -> void:
-	var _cc := Control.new()   # Chat-Container: Ursprung = links oben im nutzbaren Bereich
-	_cc.position = sicher.position
-	_cc.scale = Vector2(S_CSS, S_CSS)
-	_cc.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(_cc)
-	var bh := 156.0 if _chat_offen else 25.8   # Kastenhöhe (gemessen 106 bzw. 18,3 Punkte)
-	var rahmen := ColorRect.new()
-	rahmen.position = Vector2(10.0 - 6.0, 10.0 - 6.0)     # Kasten (10,10) + 6 px Ringe
-	rahmen.size = Vector2(403.3 + 12.0, bh + 12.0)
-	var m := LederFenster.leder_material(rahmen.size)
-	m.set_shader_parameter("fuell_alpha", 0.16)
-	m.set_shader_parameter("ring_farbe2", Color(0.353, 0.227, 0.118, 0.7))
-	m.set_shader_parameter("naht_abstand", 5.0)   # CSS outline-offset -6
-	m.set_shader_parameter("naht_alpha", 0.6)
-	m.set_shader_parameter("naht_phase", 4.0)
-	m.set_shader_parameter("naht_periode", 10.0)
-	m.set_shader_parameter("naht_dauer", 0.62)
-	rahmen.material = m
-	rahmen.mouse_filter = Control.MOUSE_FILTER_STOP
-	_cc.add_child(rahmen)
-	var x0 := 11.5
-	var namen := [["alle", "Alle"], ["oeffentlich", "Öffentlich"], ["gruppe", "Gruppe"], ["system", "System"]]
-	var bx := 11.5
-	for k in namen:
-		var rb := Button.new()
-		rb.text = Tx.t(k[1])
-		rb.position = Vector2(bx, 11.5)
-		rb.size = Vector2(87.5, 23.1)
-		rb.focus_mode = Control.FOCUS_NONE
-		var an: bool = (_chat_kanal == k[0])
-		var sb := StyleBoxFlat.new()
-		sb.bg_color = Color(0.541, 0.388, 0.133, 0.75) if an else Color(0.29, 0.184, 0.094, 0.55)
-		sb.border_color = Color(0.11, 0.07, 0.04, 0.9)
-		sb.set_border_width_all(2)
-		sb.corner_radius_top_left = 8
-		sb.corner_radius_top_right = 8
-		sb.content_margin_left = 0
-		sb.content_margin_right = 0
-		for st in ["normal", "hover", "pressed", "focus"]:
-			rb.add_theme_stylebox_override(st, sb)
-		rb.add_theme_font_override("font", SStil.titel())
-		rb.add_theme_font_size_override("font_size", 13.6)
-		rb.add_theme_color_override("font_color", Color("fff3c8") if an else Color("f3e1b8"))
-		rb.pressed.connect(func(): _chat_kanal = k[0]; _neu())
-		_cc.add_child(rb)
-		bx += 91.8
-	var kl := Button.new()
-	kl.text = "▲" if _chat_offen else "▼"
-	kl.position = Vector2(377.7, 11.5)
-	kl.size = Vector2(34.2, 23.1)
-	kl.focus_mode = Control.FOCUS_NONE
-	var sb2 := StyleBoxFlat.new()
-	sb2.bg_color = Color(0.29, 0.184, 0.094, 0.55)
-	sb2.border_color = Color(0.11, 0.07, 0.04, 0.9)
-	sb2.set_border_width_all(2)
-	sb2.corner_radius_top_left = 8
-	sb2.corner_radius_top_right = 8
-	for st in ["normal", "hover", "pressed", "focus"]:
-		kl.add_theme_stylebox_override(st, sb2)
-	kl.add_theme_font_size_override("font_size", 12)
-	kl.add_theme_color_override("font_color", Color("f3e1b8"))
-	kl.pressed.connect(func(): _chat_offen = not _chat_offen; _neu())
-	_cc.add_child(kl)
-	_chat_liste = null
-	_chat_eingabe = null
-	if not _chat_offen:
-		return
-	var lb := Panel.new()
-	lb.position = Vector2(x0, 34.5)
-	lb.size = Vector2(400.4, 89.8)
-	var lsb := StyleBoxFlat.new()
-	lsb.bg_color = Color(0.118, 0.07, 0.031, 0.3)
-	lsb.border_color = Color(0.11, 0.07, 0.04, 0.7)
-	lsb.set_border_width_all(2)
-	lsb.set_corner_radius_all(8)
-	lsb.shadow_color = Color(0, 0, 0, 0.0)
-	lb.add_theme_stylebox_override("panel", lsb)
-	_cc.add_child(lb)
-	_chat_liste = RichTextLabel.new()
-	_chat_liste.bbcode_enabled = true
-	_chat_liste.scroll_following = true
-	_chat_liste.position = Vector2(x0 + 9.4, 44.0)
-	_chat_liste.size = Vector2(384.0, 76.0)
-	_chat_liste.add_theme_font_override("normal_font", Stil.schrift_text())
-	_chat_liste.add_theme_font_size_override("normal_font_size", 14)
-	_chat_liste.add_theme_color_override("default_color", Color("fbf1d8"))
-	_chat_liste.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.9))
-	_chat_liste.add_theme_constant_override("shadow_offset_x", 0)
-	_chat_liste.add_theme_constant_override("shadow_offset_y", 1)
-	_chat_liste.meta_underlined = false
-	_chat_liste.meta_clicked.connect(_chat_meta)
-	_cc.add_child(_chat_liste)
-	var esb := StyleBoxFlat.new()
-	esb.bg_color = Color(0.11, 0.063, 0.031, 0.55)
-	esb.border_color = Color(0.11, 0.07, 0.04, 0.9)
-	esb.set_border_width_all(2)
-	esb.set_corner_radius_all(8)
-	esb.content_margin_left = 7.0
-	esb.content_margin_right = 4.0
-	esb.content_margin_top = 0.0
-	esb.content_margin_bottom = 0.0
-	_chat_eingabe = LineEdit.new()
-	_chat_eingabe.placeholder_text = Tx.t("Nachricht eingeben …")
-	_chat_eingabe.position = Vector2(116.0, 131.0)
-	_chat_eingabe.size = Vector2(254.0, 32.0)
-	_chat_eingabe.add_theme_font_override("font", Stil.schrift_text())
-	_chat_eingabe.add_theme_font_size_override("font_size", 14)
-	_chat_eingabe.add_theme_stylebox_override("normal", esb)
-	_chat_eingabe.add_theme_stylebox_override("focus", esb)
-	_chat_eingabe.add_theme_color_override("font_color", Color("f3e1b8"))
-	_chat_eingabe.add_theme_color_override("font_placeholder_color", Color(0.953, 0.882, 0.722, 0.55))
-	_chat_eingabe.text_submitted.connect(_chat_senden)
-	_cc.add_child(_chat_eingabe)
-	var kbox := Panel.new()   # Kanal-Auswahl: Kasten wie das Eingabefeld
-	kbox.position = Vector2(x0, 131.0)
-	kbox.size = Vector2(98.0, 32.0)
-	kbox.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	kbox.add_theme_stylebox_override("panel", esb)
-	_cc.add_child(kbox)
-	SStil.text(_cc, Tx.t("Öffentlich"), Vector2(x0 + 8.0, 131.0 + 7.0), Stil.schrift_text(), 14, Color("f3e1b8"))
-	var chev := Control.new()
-	chev.position = Vector2(x0 + 79.0, 131.0 + 9.0)
-	chev.size = Vector2(10, 14)
-	chev.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	chev.draw.connect(func():
-		chev.draw_polyline(PackedVector2Array([Vector2(1.5, 5.0), Vector2(5.0, 1.6), Vector2(8.5, 5.0)]), Color("f3e1b8"), 1.6, true)
-		chev.draw_polyline(PackedVector2Array([Vector2(1.5, 9.0), Vector2(5.0, 12.4), Vector2(8.5, 9.0)]), Color("f3e1b8"), 1.6, true))
-	_cc.add_child(chev)
-	var sd := Button.new()
-	sd.text = "➤"
-	sd.position = Vector2(376.0, 131.0)
-	sd.size = Vector2(30.0, 32.0)
-	sd.focus_mode = Control.FOCUS_NONE
-	for st in ["normal", "hover", "pressed", "focus"]:
-		sd.add_theme_stylebox_override(st, esb)
-	sd.add_theme_color_override("font_color", Color("f3e1b8"))
-	sd.pressed.connect(func(): _chat_senden(_chat_eingabe.text))
-	_cc.add_child(sd)
+	if _chatbox == null or not is_instance_valid(_chatbox):
+		_chatbox = ChatBox.new()
+		_chatbox.add_to_group("dauer")
+		_chatbox.handel_annehmen.connect(func(von): _chat_meta("handel:" + von))
+		add_child(_chatbox)
+	var css := 923.0 / 393.0
+	_chatbox.position = nutzbar().position      # der Kasten sitzt im Rahmenbild bei (7,1 / 7,1) CSS-Punkten, wie im Original
+	_chatbox.anfragen = _handel_anfragen
 
 # ── Minikarte, Röhren (Container: Ursprung rechts oben im nutzbaren Bereich) ──
 func _bau_karte() -> void:
@@ -486,35 +355,9 @@ func _held() -> void:
 		_balken.queue_redraw()
 
 func _chat_zeichnen() -> void:
-	if _chat_liste == null:
-		return
-	_chat_liste.clear()
-	var n := 0
-	for z in Spielzustand.chat:
-		var kanal := String(z.get("kanal", "oeffentlich"))
-		if kanal == "welt":
-			kanal = "oeffentlich"
-		if _chat_kanal != "alle" and kanal != _chat_kanal:
-			continue
-		n += 1
-		var von := String(z.get("von", ""))
-		_chat_liste.append_text(("[color=#ffd27a]%s[/color] %s\n" % [von, _esc(String(z.get("text", "")))]) if kanal != "system" else ("[color=#f0c870]%s[/color]\n" % _esc(String(z.get("text", "")))))
-	if _chat_kanal == "alle" or _chat_kanal == "oeffentlich":
-		for a in _handel_anfragen:
-			n += 1
-			_chat_liste.append_text("[url=handel:%s][color=#8fe3ff][b]%s[/b][/color][/url]\n" % [a["von"], _esc(Tx.t("{1} möchte mit dir handeln – anklicken zum Annehmen.", [a["von"]]))])
-	if n == 0:
-		_chat_liste.append_text(Tx.t("Noch keine Nachrichten."))
-
-func _esc(t: String) -> String:
-	return t.replace("[", "[lb]")
-
-func _chat_senden(t: String) -> void:
-	t = t.strip_edges()
-	if t != "":
-		Netz.chat_senden(t)
-	_chat_eingabe.text = ""
-	_chat_eingabe.release_focus()
+	if _chatbox and is_instance_valid(_chatbox):
+		_chatbox.anfragen = _handel_anfragen
+		_chatbox.neu_zeichnen()
 
 func _meldung_zeigen(m: Dictionary) -> void:
 	if _meldung == null or (m.get("art", "") == "fehler" and Spielzustand.verbindung != "im_spiel"):
