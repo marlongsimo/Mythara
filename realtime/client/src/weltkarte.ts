@@ -30,7 +30,7 @@ export const kampagneGeschafft = (nr: number) => { try { if (nr === kampagnenGes
 /** Öffnet die Weltkarte; `zu` wird gerufen, wenn sie wieder geschlossen wird. */
 export function weltkarte(zu: () => void) {
   const w = document.querySelector("#ez-welt") as HTMLElement; w.hidden = false; const fertig = kampagnenGeschafft();
-  w.innerHTML = `<div class="blatt"><img src="../img/echtzeit/weltkarte.webp" alt="Karte der Splitterlande" draggable="false">`
+  w.innerHTML = `<div class="blatt"><img src="../img/echtzeit/weltkarte.webp" alt="Karte von Riftmere" draggable="false">`
     + `<i class="hier" style="left:${HIER.x}%;top:${HIER.y}%"><b>Waldmark</b></i>`
     + ZIELE.map((z) => `<button type="button" class="ziel${z.nr <= fertig ? " fertig" : z.nr > fertig + 1 ? " zu" : ""}" data-id="${z.id}" style="left:${z.x}%;top:${z.y}%"><span>${z.nr <= fertig ? "✓" : z.nr > fertig + 1 ? "🔒" : z.nr}</span><b>${z.ort}</b>${SPIELBAR.has(z.id) && z.nr <= fertig + 1 ? `<i class="sterne">${sternText(z.id)}</i>` : ""}</button>`).join("")
     + `</div><button type="button" class="schliessen" aria-label="Karte schließen">✕</button><h2>Wohin soll die Reise gehen?</h2><button type="button" class="team">⚔ Mein Held: <b></b></button><div class="info" hidden></div>`;

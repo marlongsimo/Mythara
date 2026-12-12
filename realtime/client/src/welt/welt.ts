@@ -188,7 +188,7 @@ export class Welt extends Phaser.Scene {
       while (neu) { neu = false; for (const a of alle) if (!dabei.has(a) && [...dabei].some((b) => grenzt(a, b))) { dabei.add(a); neu = true; } }
       x0 = Math.min(...[...dabei].map((a) => a.ursprung[0])); y0 = Math.min(...[...dabei].map((a) => a.ursprung[1])); x1 = Math.max(...[...dabei].map((a) => a.ursprung[0] + a.chunks[0])); y1 = Math.max(...[...dabei].map((a) => a.ursprung[1] + a.chunks[1]));
       this.cameras.main.setBounds(x0 * CHUNK_PX, y0 * CHUNK_PX, (x1 - x0) * CHUNK_PX, (y1 - y0) * CHUNK_PX); }
-    WELT.hud.titel(r.region.name, r.region.untertitel || "Splitterlande"); const k = $("#ez-karte"); k.style.backgroundImage = `url(${weltDatei("karte-" + id + ".webp")})`; k.style.aspectRatio = `${r.region.chunks[0]} / ${r.region.chunks[1]}`; (k.querySelector("span") as HTMLElement).textContent = r.region.name;
+    WELT.hud.titel(r.region.name, r.region.untertitel || "Riftmere"); const k = $("#ez-karte"); k.style.backgroundImage = `url(${weltDatei("karte-" + id + ".webp")})`; k.style.aspectRatio = `${r.region.chunks[0]} / ${r.region.chunks[1]}`; (k.querySelector("span") as HTMLElement).textContent = r.region.name;
     /* Kartensymbole (Bank, Schmiede, Dungeon …) aus welt.json: an ihrer Stelle, gleich groß bei jedem Zoom */
     for (const e of Array.from(k.querySelectorAll(".ez-symbol"))) e.remove();
     const sy = (this.index.regionen[id] as unknown as { symbole?: { s: string; x: number; y: number }[] }).symbole || [], namen = (this.index as unknown as { kartensymbole?: Record<string, string> }).kartensymbole || {}, punkt = k.querySelector("#ez-karte-punkt");

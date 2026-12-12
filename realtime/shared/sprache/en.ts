@@ -65,7 +65,6 @@ const HAND: Record<string, string> = {
   "Dieser Spieler nimmt gerade keine Nachrichten an.": "This player is not accepting messages right now.",
   "Du bist in keiner Gruppe.": "You are not in a party.",
   /* Startbildschirm (willkommen.html, anmelden.html) */
-  "— SPLITTERLANDE —": "— SHARDLANDS —",
   "Willkommen,": "Welcome,",
   "Wanderer": "Wanderer",
   "Nachrichten": "Messages",

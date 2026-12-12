@@ -1,5 +1,5 @@
 /*
- * Konto und Spielstand der Splitterlande.
+ * Konto und Spielstand von Riftmere.
  * Anmeldung: dieselben Zugangsdaten wie im Würfelspiel (Supabase, derselbe Anmelde-Speicher im Browser „mr-rpg-auth“ – wer dort angemeldet ist, ist es auch hier).
  * Fortschritt: ganz eigenständig. Er liegt je Konto in rpg_echtzeit_stand (Migration 034) und hat mit dem Würfelspiel nichts zu tun.
  *

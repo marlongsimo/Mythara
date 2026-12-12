@@ -1,5 +1,5 @@
 /*
- * Mythara – Läden der Splitterlande (24.11.2026): Sortiment und Preise in Seelensplittern. Gemeinsam für Client und (später) Server,
+ * Riftmere – Läden (24.11.2026): Sortiment und Preise in Seelensplittern. Gemeinsam für Client und (später) Server,
  * damit der Server beim Kauf dieselben Preise prüft, die der Laden anzeigt.
  * seltenheit: einfach (weiß) · selten (blau) – wie in vielen Rollenspielen.
  */

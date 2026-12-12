@@ -86,7 +86,7 @@ export const KARTEN: Record<string, KampfKarte> = {
   ...Object.fromEntries(WELTKAMPF.map((z): [string, KampfKarte] => [z.karte, { name: z.name, bild: "", zeilen: z.zeilen, feinZeilen: true, start: z.start, aggro: z.aggro, leine: z.leine, wandern: z.wandern, weg: true,
     ursprung: [z.x0, z.y0], weltRegion: z.region, lager: z.lager.map((l) => ({ ...l })), mehrkampf: z.mehrkampf }])),
   /* Die eine Kampfwelt (Zonen Stufe 2): alle Gebiete in einer Simulation. Grundwerte wie die meisten Regionen; je Lager die Werte seines Gebiets. */
-  welt: { name: "Die Splitterlande", bild: "", get zeilen() { return weltZeilen(); }, raster: weltRaster, feinZeilen: true,
+  welt: { name: "Riftmere", bild: "", get zeilen() { return weltZeilen(); }, raster: weltRaster, feinZeilen: true,
     start: [[(WELTKAMPF[0].start[0][0] + (WELTKAMPF[0].x0 - WELT_X0) / 2), (WELTKAMPF[0].start[0][1] + (WELTKAMPF[0].y0 - WELT_Y0) / 2)]], aggro: 5, leine: 14, wandern: 4, weg: true,
     ursprung: [WELT_X0, WELT_Y0], lager: WELT_LAGER.map((l) => ({ ...l })), mehrkampf: WELT_MEHRKAMPF } as KampfKarte,
   /* Der Kornspeicher: links das Tor, rechts das Loch zum Graben, dazwischen Säcke und Fässer */

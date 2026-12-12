@@ -20,7 +20,7 @@ const NEU_GEBAUT = { Haferstedt: ["fl_186_211", "bl_haferstedt_bank"], Sandquell
 const gebaut = (n) => { const r = NEU_GEBAUT[n]; if (!r) return true; try { return readFileSync(new URL(`../welt/regionen/${r[0]}/objekte.json`, import.meta.url), "utf8").includes(`"${r[1]}"`); } catch { return false; } };
 for (const O of ORTE) { const S = bankBei(O), s = S[0], B = s && BANKIERS.find((b) => b.schalter === s.id);
   if (!gebaut(O[0])) { console.log(`  · ${O[0]}: ${S.length} Schalter eingetragen – das Bankgebäude kommt mit Welt 72658709`); continue; }
-  check(s && !versperrt(Math.floor(s.x), Math.floor(s.y)) && B && nahAnBank(s.ort, s.x, s.y), `${O[0]}: ${S.length} Schalter${B ? ` (${B.name}, ${B.bank || "Bank der Splitterlande"})` : ""}`); }
+  check(s && !versperrt(Math.floor(s.x), Math.floor(s.y)) && B && nahAnBank(s.ort, s.x, s.y), `${O[0]}: ${S.length} Schalter${B ? ` (${B.name}, ${B.bank || "Bank von Riftmere"})` : ""}`); }
 console.log("\nKleinere Orte mit Bankkiste (Entscheidung des Nutzers: nur ablegen und abheben)");
 /* die Kiste selbst steht auf ihrem Feld (im Raster versperrt) – erreichbar heißt: ein freies Feld daneben */
 const freiBei = (x, y, r) => { for (let i = Math.floor(x - r); i <= Math.floor(x + r); i++) for (let j = Math.floor(y - r); j <= Math.floor(y + r); j++) if (!versperrt(i, j) && Math.hypot(i + 0.5 - x, j + 0.5 - y) <= r) return true; return false; };
