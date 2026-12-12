@@ -40,9 +40,9 @@ for n in ("ziege3d", "schaf3d", "murmeltier3d"):
     z = "modelle/figuren/" + n + ".glb"; q = os.path.join(WURZEL, "img", "figuren-echt3d", n + ".mobil.glb")
     if os.path.exists(q):
         shutil.copy(q, z); subprocess.run(GT + ["dequantize", z, z + ".tmp.glb"], check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL); os.replace(z + ".tmp.glb", z)
-# Werkstätten (Werkbank, Schneidertisch, Kessel) für den Darsteller-Betrieb: dieselben Modelle wie im Web (handwerk3d.ts)
+# Werkstätten (Werkbank, Schneidertisch, Kessel, Herd, Backofen, Räucherzelt) für den Darsteller-Betrieb: dieselben Modelle wie im Web (handwerk3d.ts)
 os.makedirs("modelle/handwerk", exist_ok=True)
-for _qn, _zn in (("skilling/handwerk/werkbank.glb", "werkbank"), ("schneidertisch.glb", "schneidertisch"), ("skilling/kochen/kessel.glb", "kessel")):
+for _qn, _zn in (("skilling/handwerk/werkbank.glb", "werkbank"), ("schneidertisch.glb", "schneidertisch"), ("skilling/kochen/kessel.glb", "kessel"), ("handwerk/herd.glb", "herd"), ("handwerk/backofen.glb", "backofen"), ("handwerk/zelt.glb", "zelt")):
     _q = os.path.join(WURZEL, "img", "objekte3d", _qn); _z = "modelle/handwerk/" + _zn + ".glb"
     if os.path.exists(_q) and not os.path.exists(_z):
         shutil.copy(_q, _z); subprocess.run(GT + ["dequantize", _z, _z + ".tmp.glb"], check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL); os.replace(_z + ".tmp.glb", _z)
