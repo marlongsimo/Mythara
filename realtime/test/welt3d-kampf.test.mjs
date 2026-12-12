@@ -60,9 +60,9 @@ try {
   await anna.evaluate(() => { window.__drops = []; new MutationObserver((m) => { for (const r of m) for (const n of r.addedNodes) if (n.classList && n.classList.contains("xpdrop")) window.__drops.push({ text: n.textContent, bilder: n.querySelectorAll("img").length }); }).observe(document.body, { childList: true, subtree: true }); });
   await anna.waitForFunction(() => document.querySelectorAll(".ez-name3d.feind").length >= 1, null, { timeout: 30000 }).catch(() => {});
   await anna.waitForFunction(() => [...window.EZK.bilder.values()].filter((b) => b.fl.geladen).length >= 1, null, { timeout: 60000 }).catch(() => {});
-  const sicht = await anna.evaluate(() => { const K = window.EZK; return { max: K.z.w.filter((e) => e[3] !== 0).map((e) => e[8]), schilder: [...document.querySelectorAll(".ez-name3d.feind")].map((e) => e.textContent), figuren: [...K.bilder.values()].filter((b) => b.fl.geladen).length }; });
+  const sicht = await anna.evaluate(() => { const K = window.EZK; return { max: K.z.w.filter((e) => e[3] !== 0 && e[2] === "bandit_dolch").map((e) => e[8]), schilder: [...document.querySelectorAll(".ez-name3d.feind")].map((e) => e.textContent).filter((t) => /^Bandit ·/.test(t)) /* seit Lager v2 stehen auch Schafe und andere Gegner in der Nähe */, figuren: [...K.bilder.values()].filter((b) => b.fl.geladen).length }; });
   check(sicht.figuren >= 1, `Banditen als Figuren in der 3D-Welt (${sicht.figuren} geladen)`);
-  check(sicht.max.every((m) => m === 6) && sicht.schilder.every((t) => t === "Bandit · Lv 1"), `Banditen Level 1 mit 6 LP (${[...new Set(sicht.schilder)].join()} · ${[...new Set(sicht.max)].join()})`);
+  check(sicht.max.every((m) => m === 6) && sicht.schilder.every((t) => t === "Bandit · Lv 2"), `Banditen Level 2 (gegnerStufe aus den Kampfwerten) mit 6 LP (${[...new Set(sicht.schilder)].join()} · ${[...new Set(sicht.max)].join()})`);
   if (process.env.BILD) await anna.screenshot({ path: process.env.BILD + "kampf3d.png" });
   /* kämpfen, bis Skill-XP gebucht sind (alle 10 s) */
   const xpSumme = () => XPBUCH.filter((x) => x.p_user.endsWith("a001")).reduce((n, x) => n + x.p_geschick + x.p_staerke, 0); let blocks = 0, treffer = 0;
@@ -76,8 +76,8 @@ try {
   check(blocks > 0 && treffer > 0, `Hitsplats: rot mit Schaden, blau mit 0 statt „geblockt“ (${treffer} rot, ${blocks} blau)`);
   { const b = await anna.waitForFunction(() => { const W = window.EZW.welt3d; return W.bodenBild && W.bodenBild.size > 0 ? [...W.bodenBild.keys()].length : 0; }, null, { timeout: 30000, polling: 500 }).then((h) => h.jsonValue()).catch(() => 0);
     check(b > 0, `Beute der Banditen liegt am Boden (Splitter aus dem ersten Wurf, ${b} Stück sichtbar)`); }
-  { const lp = await anna.evaluate(() => { const K = window.EZK, ich = K.z.w.find((e) => e[0] === K.z.ich.id); return { text: (document.querySelector("#ez-kartenrahmen .lpzahl") || {}).textContent, soll: ich ? `${Math.round(ich[7])} / ${ich[8]}` : "" }; });
-    check(lp.text && /^\d+ \/ \d+$/.test(lp.text), `Lebenspunkte im Bogen an der Minikarte: ${lp.text} (Server: ${lp.soll})`); }
+  { const lp = await anna.evaluate(() => { const K = window.EZK, ich = K.z.w.find((e) => e[0] === K.z.ich.id); return { text: ((document.querySelector(".ez-werte .bal.leben") || {}).title || "").replace(/^Lebenspunkte\s*/, ""), soll: ich ? `${Math.round(ich[7])} / ${ich[8]}` : "" }; });
+    check(lp.text && /^\d+ \/ \d+$/.test(lp.text), `Lebenspunkte an der Minikarte (Leiste .ez-werte seit dem neuen HUD: Zahl, „x / y“ im Titel): ${lp.text} (Server: ${lp.soll})`); }
   if (process.env.BILD) await anna.screenshot({ path: process.env.BILD + "kampf3d-treffer.png" });
   console.log("    Zustand beim Foto:", await anna.evaluate(() => { const K = window.EZK, W = window.EZW.welt3d; return JSON.stringify({ art: K && K.art, region: K && K.region, hier: W.hier, xp: K && K.z && K.z.ich.xp, stufe: K && K.z && K.z.ich.stufe, lp: document.querySelector("#ez-lpzahl").textContent, v1: K && K.v1, naechster: window.EZN && window.EZN.region }); }));
   const lokal = await anna.evaluate(() => JSON.parse(localStorage.getItem("ez_skills2") || "{}").geschick || 0); check(lokal > 0, `Der Browser zeigt den Stand des Servers (ez_skills2 Geschick ${lokal})`);
@@ -99,7 +99,7 @@ try {
   check(nachDb >= zuletzt && nachDb >= vorDb, `Beim Verlassen: die offenen XP werden gebucht (Datenbank ${vorDb} → ${nachDb}, zuletzt angezeigt ${zuletzt})`);
   /* Gast mit eigenem Helden: der Browser rechnet nach v1 */
   const gast = await spieler("Gast", "", [6536, 6583, "waldweg"]); await gast.goto(B + S); await bereit(gast); await gast.waitForTimeout(1200);
-  check(await gast.evaluate(() => window.EZK.art === "lokal" && window.EZK.v1 && window.EZK.netz.sim.wesen.filter((w) => !w.held).every((w) => w.max === 6)), "Gast: der Browser rechnet nach v3, Banditen mit 6 LP");
+  check(await gast.evaluate(() => window.EZK.art === "lokal" && window.EZK.v1 && window.EZK.netz.sim.wesen.filter((w) => !w.held && w.typ === "bandit_dolch").every((w) => w.max === 6)), "Gast: der Browser rechnet nach v3, Banditen mit 6 LP");
   for (let i = 0; i < 80 && !(await gast.evaluate(() => (JSON.parse(localStorage.getItem("ez_skills2") || "{}").staerke || 0) > 0)); i++) { await schlag(gast); await gast.waitForTimeout(250); }
   check(await gast.evaluate(() => (JSON.parse(localStorage.getItem("ez_skills2") || "{}").staerke || 0) > 0), "Gast: Nahkampf-XP auf dem Gerät gemerkt");
   /* Mit Konto, aber der Spielserver antwortet nicht: nach der Wartefrist rechnet der Browser – und sagt im Chat deutlich, dass es keine Beute gibt */

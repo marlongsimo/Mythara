@@ -88,7 +88,7 @@ export class Welt extends Phaser.Scene {
   held = "schildwaechter"; ort = { x: 0, y: 0 }; rx = 0; ry = 0; laeuft = false; faehrt = false; drei: { drehen(rx: number, ry: number): [number, number] } | null = null; pfad: { x: number; y: number }[] = []; tasten: Record<string, boolean> = {};
   figur!: Phaser.GameObjects.Sprite; silhouette!: Phaser.GameObjects.Sprite; bildFigur = true; ring!: Phaser.GameObjects.Ellipse; marke!: Phaser.GameObjects.Ellipse;
   stick: { id: number; x: number; y: number; t: number; weit: number } | null = null;
-  nah: { text: string; tat: () => void } | null = null; hier = ""; gesperrt = false; /** stand eine gemerkte Stelle auf dem Gerät? (dann gilt die des Servers nicht) */ gemerkteStelle = false;
+  nah: { text: string; tat: () => void } | null = null; hier = ""; gesperrt = false; /** bewusst gewählte Startstelle (Tor, Rückkehr, Tod, Teleport, alte Gerätestelle ohne Zeitpunkt)? Dann gilt die des Servers nicht */ gemerkteStelle = false; /** wann die Stelle auf dem Gerät gemerkt wurde (ms, Gerätezeit) */ geraetStelleZeit?: number;
   /** Zähler für die Testanzeige */
   mess = { geholt: 0, gezeigt: 0, entladen: 0, laengsteMs: 0 };
   constructor() { super("welt"); }
@@ -123,7 +123,7 @@ export class Welt extends Phaser.Scene {
     /* gefallen oder Teleport: am Start der Waldmark */
     if (P.get("von") === "teleport" || P.get("von") === "tod") { try { localStorage.removeItem("ez_welt_pos"); } catch { /* privat */ } this.gemerkteStelle = true; return { x: s[0], y: s[1] }; }
     try { if (P.get("neu") === "1") localStorage.removeItem("ez_welt_pos"); const p = JSON.parse(localStorage.getItem("ez_welt_pos") || "null");
-      if (Array.isArray(p) && gilt(p[0], p[1], p[2])) { this.gemerkteStelle = true; return { x: p[0], y: p[1] }; } } catch { /* privat */ } /* die gemerkte Stelle – in jeder Region der Welt, nicht nur in der Waldmark */
+      if (Array.isArray(p) && gilt(p[0], p[1], p[2])) { if (typeof p[3] === "number") this.geraetStelleZeit = p[3]; else this.gemerkteStelle = true; return { x: p[0], y: p[1] }; } } catch { /* privat */ } /* die gemerkte Stelle – in jeder Region der Welt, nicht nur in der Waldmark */
     return { x: s[0], y: s[1] };
   }
   regionBei(x: number, y: number): RegionKopf | null { const cx = Math.floor(x / C), cy = Math.floor(y / C);
@@ -408,7 +408,7 @@ export class Welt extends Phaser.Scene {
     const k = this.cameras.main; k.scrollX += (px - k.width / 2 - k.scrollX) * 0.15; k.scrollY += (py - 30 - k.height / 2 - k.scrollY) * 0.15;
     this.strom(); this.umsehen(); this.regionZeigen();
     { const r = this.regionBei(o.x, o.y), pk = $("#ez-karte-punkt"); if (r) { pk.style.left = (100 * (o.x / C - r.region.ursprung[0]) / r.region.chunks[0]) + "%"; pk.style.top = (100 * (o.y / C - r.region.ursprung[1]) / r.region.chunks[1]) + "%"; } }
-    if (this.time.now - this.gemerkt > 2000) { this.gemerkt = this.time.now; try { localStorage.setItem("ez_welt_pos", JSON.stringify([Math.round(o.x * 100) / 100, Math.round(o.y * 100) / 100, this.hier])); } catch { /* privat */ } }
+    if (this.time.now - this.gemerkt > 2000) { this.gemerkt = this.time.now; try { localStorage.setItem("ez_welt_pos", JSON.stringify([Math.round(o.x * 100) / 100, Math.round(o.y * 100) / 100, this.hier, Date.now()])); } catch { /* privat */ } }
     if (WELT.schritt) WELT.schritt(this, d);
     if (TEST) this.testWerte();
   }
