@@ -65,7 +65,7 @@ export type FigurArt =
 /** Optionen einer Stelle. url/leerUrl: heutige Modell-URL (DreiDarsteller); die übrigen sind Darstellungs-Hinweise der Spiellogik (Godot nimmt sie aus den shared-Daten der Kennung und darf sie ignorieren). */
 export interface StelleOptionen { leer?: boolean; leerModell?: string; url?: string; leerUrl?: string; dreh?: number; hoch?: number;
   /** Größe im Spiel: Höhe (massArt „hoehe“, Baum) bzw. längste Seite („laenge“, Ader) in Feldern */ mass?: number; massArt?: "hoehe" | "laenge"; /** so hoch über dem Boden (Seelenlicht) */ schweben?: number; /** Tönung (Waldstein) */ farbe?: number;
-  /** selbst gezeichnet statt Modell: Wellenkreise auf dem Wasser (Fangstelle) oder Erdhäufchen (Wurmacker) */ form?: "wellen" | "erde"; /** Krone wird durchsichtig, wenn der Held darunter steht */ durchsicht?: boolean;
+  /** selbst gezeichnet statt Modell: Wellenkreise auf dem Wasser (Fangstelle) oder Erdhäufchen (Wurmacker) */ form?: "wellen" | "erde" | "zaun" | "ruten" | "ring" | "stamm"; /** Krone wird durchsichtig, wenn der Held darunter steht */ durchsicht?: boolean;
   /** Modell in Originalgröße, ohne Zufallsgröße (Segelschiff) */ nativ?: boolean; /** steht auf dem Wasserspiegel statt auf dem Grund (Segelschiff) */ wasser?: boolean }
 export interface Darsteller {
   /* ── Welt und Kamera ── */
@@ -135,6 +135,7 @@ export interface Darsteller {
  *   {t:"fig", id, a:FigurArt, h}  {t:"fs", id, x,y}  {t:"fb", id, wx,wz}  {t:"fz", id, z}  {t:"fa", id, was:"angriff"|"einmal"|"spezial"|"beil"|"werken"|"angeln"|"trinken"|"sterben"|"teleport"|"ankunft"|"aufladen"|"richten"|"flug"|"beilweg"|"teile"{teile}|"stil"{nr}, …}
  *   {t:"fsicht", id, an}  {t:"fweg", id}
  *   {t:"st", id, m, x,y, …}  {t:"stz", id, leer,moment,aktiv}  {t:"stweg", id}  {t:"bd", id, bild, modell, x,y}  {t:"bdweg", id}
+ *   Quest-Dinge (App): st-Kennungen „quest:stamm“ (Sperrstamm, mass = Länge, dreh), „quest:zaun“/„quest:ruten“/„quest:ring“ (form; stz leer = geflickt, aktiv = leuchtet), „deko:<id>“ (glb url, Maßstab mass, schweben = Höhe an der Wand); Effekt fx „pfeil“ {an, winkel, abstand} am Fuß des Helden (Zielpfeil der Quest)
  *   {t:"marke", x,y | null}  {t:"gesch", art, von, nach, ms}  {t:"fx", art, x,y, o}  {t:"wackeln", s}  {t:"wetter", art, s}  {t:"karte", r:[x,y,b,h]|null, felder}
  *
  * Godot → Seite  (js("__darsteller.…"))

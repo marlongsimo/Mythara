@@ -23,7 +23,7 @@ import { bossWahl } from "../welt";
 import { zielQuest, einsteigerHilfe } from "../einsteiger";
 import { inventar } from "../inventar";
 import { levelAus } from "../../../shared/kampfwerte";
-import type { Darsteller, Figur as DFigur } from "./darsteller";
+import type { Darsteller, Figur as DFigur, StelleOptionen } from "./darsteller";
 import { schildAn } from "./mitspieler";
 import { type Welt3D, figurWeit } from "./motor";
 
@@ -51,7 +51,7 @@ export class QuestWelt {
       const mk = document.createElement("div"); mk.className = "ez-questmarke"; mk.textContent = "!"; mk.hidden = true; document.body.appendChild(mk);
       let npc: DFigur | null = null; if (!n.wandert) { npc = this.u.d.figur("npc:" + n.id, { art: "npc", datei: n.modell }, 2.0 * (n.mass ?? 1)); npc.blick(n.blick[0], n.blick[1]); }
       this.figuren.push({ n, q: q.id, qs: [q.id], npc, x: n.x, y: n.y, nm, mk }); }
-    if (this.u.drei) { this.objekteBauen(); this.dekoBauen(); }
+    if (this.u.drei) { this.objekteBauen(); this.dekoBauen(); } else this.sperrenApp();
     /* Mühlenflügel je Spieler (QuestDef.drehen): bei uns steht die Mühle, bis unser Schalter an ist */
     const DREHEN = QUESTS_B.flatMap((q) => q.drehen || []);
     if (DREHEN.length && this.u.drei) this.u.motor.drehtHier = (x, z) => { const D = DREHEN.find((d) => Math.hypot(d.x - x, d.y - z) <= d.r); return !D || (questGeladen() && schalterAn((id) => questStandB(id), D.schalter)); };
@@ -63,7 +63,7 @@ export class QuestWelt {
   /** Stand geändert: Sperren (Baumstämme, Gehraster), Figuren, die beiseitetreten */
   private offenSchluessel = "";
   private stand() { const schl = SCHRANKEN.map(({ q, s }) => (offenFuer(q, s.id) ? 1 : 0)).join("") + "|" + this.tuerenZu().map((t) => t.id).join(",");
-    if (schl !== this.offenSchluessel) { this.offenSchluessel = schl; for (const g of this.staemme) g.visible = !offenFuer(questDef(g.userData.q)!, g.userData.sperre); this.u.sperrenNeu(); }
+    if (schl !== this.offenSchluessel) { this.offenSchluessel = schl; for (const g of this.staemme) g.visible = !offenFuer(questDef(g.userData.q)!, g.userData.sperre); this.sperrenApp(); this.u.sperrenNeu(); }
     for (const f of this.figuren) { const B = f.n.beiseite; if (!B) continue; const q = questDef(f.q)!, auf = gilt(q, questStandB(q.id), B.wenn, this.kontext()); if (auf === Boolean(f.beiseite)) continue; f.beiseite = auf;
       f.x = f.n.x + (auf ? B.dx : 0); f.y = f.n.y + (auf ? B.dy : 0); if (f.npc) f.npc.blick(...(auf ? B.blick : f.n.blick)); } }
   /** Die gesperrten Felder für diesen Spieler (leer, sobald die Quest sie freigibt) */
@@ -118,7 +118,7 @@ export class QuestWelt {
       else if (f.laeuft) { f.fertig = true; if (f.npc) { f.npc.setze("ruhe"); f.npc.blick(dx, dy); } rede(f.n.id); } }
     else if (f.npc && f.laeuft && !f.fertig) { f.laeuft = false; f.npc.setze("ruhe"); } }
   schritt(dt: number) { const M = this.u.d;
-    if (this.u.drei) { this.objekteSchritt(); this.dekoSchritt(); }
+    if (this.u.drei) { this.objekteSchritt(); this.dekoSchritt(); } else this.appSchritt();
     if (TUEREN.some((t) => t.instanz)) { this.tuerT -= dt; if (this.tuerT <= 0) { this.tuerT = 0.5; this.stand(); } }
     for (const f of this.figuren) if (f.n.kommt) this.entgegen(f, dt);
     for (const f of this.figuren) if (f.n.folgt) this.folgen(f, dt);
@@ -132,7 +132,7 @@ export class QuestWelt {
       /* „!“ / „?“ aus den Quest-Daten, nur beim Verfolgen – eine Einführung zeigt ihren Geber auch vorher */
       const z = questGeladen() ? zeichenAlle(QUESTS_B, questStandB, f.n.id, (q) => questVerfolgt(q.id) || (Boolean(q.einsteiger) && zielQuest() === q.id) || Boolean(q.einfuehrung && lage(q, questStandB(q.id)).phase === "neu")) : null; /* mehrere Quests: „?“ vor „!“ */
       f.mk.hidden = !sichtbar || !nah || !z || !schildAn(f.mk, M, p!.x, h + 2.85, p!.y); if (z) f.mk.textContent = z; }
-    if (this.u.drei) this.pfeilSchritt(); }
+    if (this.u.drei) this.pfeilSchritt(); else this.pfeilApp(); }
   /** Das nächste Ziel (Figur oder Stelle) der verfolgten Quest; null: nichts zu tun */
   ziel(): { x: number; y: number } | null { if (!questGeladen()) return null;
     const qb = questDef(zielQuest()); if (!qb) return null; /* #190: auf Ankerholm immer die Insel */ const z = zielB(qb, questStandB(qb.id), ORTE); if (!z) return null; if (Array.isArray(z)) return { x: z[0], y: z[1] };
@@ -149,6 +149,23 @@ export class QuestWelt {
   karteMarke(c: HTMLCanvasElement, felder: number, o: { x: number; y: number }, g: number) { if (!zielQuest()) return; /* nur beim Verfolgen */ const z = this.ziel(), x = c.getContext("2d"); if (!z || !x) return; const n = c.width, k = n / felder, dx = z.x - o.x, dy = z.y - o.y;
     let px = (dx * Math.cos(g) + dy * -Math.sin(g)) * k, py = -(dx * -Math.sin(g) + dy * -Math.cos(g)) * k; const gr0 = Math.max(18, n * 0.12), rand = n / 2 / 1.5 - gr0 * 0.75 /* der runde Ausschnitt zeigt nur die Mitte des Kartenbilds (KARTE_RAND 1,5) */, l = Math.hypot(px, py); if (l > rand) return; /* nur wenn das Ziel im Ausschnitt der Minikarte liegt */
     const sx = n / 2 + px, sy = n / 2 + py, gr = Math.max(18, n * 0.12); x.save(); x.font = `900 ${gr}px Georgia, serif`; x.textAlign = "center"; x.textBaseline = "middle"; x.lineWidth = Math.max(3, gr * 0.22); x.strokeStyle = "#2a1a05"; x.strokeText("!", sx, sy); x.fillStyle = "#ffd23a"; x.fillText("!", sx, sy); x.restore(); }
+  /* ───────── App (Godot): Sperrstämme, Deko, Questobjekte und Pfeil gehen als Stellen/Effekt an den Darsteller; Kennungen „quest:stamm“, „quest:zaun“, „quest:ruten“, „quest:ring“, „deko:<id>“ ───────── */
+  private angemeldet = new Set<string>(); private zust = new Map<string, string>(); private pfeilAn = false;
+  private an(id: string, modell: string, x: number, y: number, o: StelleOptionen, da: boolean): boolean { const war = this.angemeldet.has(id);
+    if (da && !war) { this.u.d.stelle(id, modell, x, y, o); this.angemeldet.add(id); this.zust.delete(id); return true; } if (!da && war) { this.u.d.stelleWeg(id); this.angemeldet.delete(id); this.zust.delete(id); } return false; }
+  private zustandApp(id: string, z: { leer?: boolean; aktiv?: boolean }): void { const s = JSON.stringify(z); if (this.zust.get(id) === s) return; this.zust.set(id, s); this.u.d.stelleZustand(id, z); }
+  /** Sperrstämme: nur wo die Sperre (noch) steht */
+  private sperrenApp(): void { for (const { q, s: sp } of SCHRANKEN) sp.staemme.forEach(([x, y, l, w], i) => this.an(`sperre:${sp.id}:${i}`, "quest:stamm", x, y, { form: "stamm", mass: l, dreh: w }, !offenFuer(q, sp.id))); }
+  private appSchritt(): void { const o = this.u.ort, k = { hat: (g: string) => inventar().rucksack.includes(g), verloren: () => false, merker: (m: string) => (inventar().merker || []).includes(m), quest: (id: string) => questPhase(id, questStandB(id)), schalter: (s: string) => schalterAn((id) => questStandB(id), s) };
+    for (const q of QUESTS_B) { const def = questDef(q.id); if (!def || !questGeladen()) { for (const d of q.deko || []) this.an("deko:" + d.id, "", 0, 0, {}, false); for (const d of q.objekte || []) this.an("quest:" + d.id, "", 0, 0, {}, false); continue; }
+      for (const d of q.deko || []) this.an("deko:" + d.id, "deko:" + d.id, d.x, d.y, { url: d.glb, nativ: true, mass: d.mass ?? 1, dreh: ((d.dreh || 0) * Math.PI) / 180, schweben: d.h || 0 }, Math.hypot(d.x - o.x, d.y - o.y) < 45 && gilt(def, questStandB(q.id), d.sichtbar, k));
+      (q.objekte || []).forEach((d, nr) => { const L = objektLage(def, questStandB(q.id), d), id = "quest:" + d.id, leuchtet = L.leuchtet, da = Math.hypot(d.x - o.x, d.y - o.y) < 45 && !L.weg && !(d.modell === "stelle" && !leuchtet);
+        const form = d.modell === "zaun" ? "zaun" : d.modell === "ruten" ? "ruten" : "ring"; this.an(id, "quest:" + form, d.x, d.y, { form, dreh: d.modell === "zaun" ? nr * 0.9 : nr * 1.3 + 0.4 }, da);
+        if (this.angemeldet.has(id)) this.zustandApp(id, { leer: L.heil, aktiv: leuchtet }); }); } }
+  /** Pfeil am Fuß des Helden (Ziel der verfolgten Quest): Effekt „pfeil“ – winkel in Weltrichtung (atan2(dx, dy)), an = sichtbar */
+  private pfeilApp(): void { const z = zielQuest() ? this.ziel() : null, o = this.u.ort, d = z ? Math.hypot(z.x - o.x, z.y - o.y) : 0, an = !!z && d > 2.5;
+    if (an && z) { const w = Math.atan2(z.x - o.x, z.y - o.y); this.u.d.effekt("pfeil", o.x, o.y, { an: true, winkel: w, abstand: 1.15 + 0.12 * Math.sin(performance.now() / 220) }); this.pfeilAn = true; }
+    else if (this.pfeilAn) { this.u.d.effekt("pfeil", o.x, o.y, { an: false }); this.pfeilAn = false; } }
   /* ───────── Questobjekte des Baukastens (QuestDef.objekte): Modelle „zaun“ (Bruchstelle, geflickt) und „ruten“ (Rutenbündel) ───────── */
   private objekte: Objekt[] = [];
   /* ───── Schmuck nach dem Questsstand (#134, QuestDef.deko): Trophäen an der Wand ───── */

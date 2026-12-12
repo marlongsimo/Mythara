@@ -60,7 +60,7 @@ export class Stellen3 {
       const wurm = new THREE.Mesh(new THREE.TorusGeometry(0.1, 0.025, 6, 12, Math.PI * 1.3), new THREE.MeshStandardMaterial({ color: 0xc98585 })); wurm.position.set(0.1, 0.1, 0.05); wurm.rotation.x = -1.1; g.add(wurm); }
     a.gruppe.add(g, leer); a.voll = g; a.leer = leer; this.sichtbarkeit(a); }
   private async laden(a: Bild) { a.laedt = true; const o = a.o; if (o.form) { this.bauen(a); return; }
-    try { const [v, s] = await Promise.all([vorlage(o.url!), o.leerUrl ? vorlage(o.leerUrl) : Promise.resolve(null)]), f = o.nativ ? 1 : (o.mass || 1) / (o.massArt === "hoehe" ? v.hoehe : v.laenge), dreh = o.dreh ?? zufall(a.id + "d") * Math.PI * 2;
+    try { const [v, s] = await Promise.all([vorlage(o.url!), o.leerUrl ? vorlage(o.leerUrl) : Promise.resolve(null)]), f = o.nativ ? (o.mass ?? 1) : (o.mass || 1) / (o.massArt === "hoehe" ? v.hoehe : v.laenge), dreh = o.dreh ?? zufall(a.id + "d") * Math.PI * 2;
       const voll = v.szene.clone(true), leer = s ? s.szene.clone(true) : new THREE.Group() /* ohne Leer-Modell (Seelenlicht): verloschen = nichts */;
       for (const m of [voll, leer]) { m.scale.setScalar(f * (o.nativ ? 1 : 0.92 + 0.16 * zufall(a.id + "s"))); m.rotation.y = dreh; if (o.schweben) m.position.y = o.schweben; a.gruppe.add(m); }
       a.u.uHoehe.value = v.hoehe; a.mats = []; shaderAn(voll, a.u, o.durchsicht ? a.mats : undefined); shaderAn(leer, a.u); if (o.farbe !== undefined) for (const m of [voll, leer]) m.traverse((x) => { const me = x as THREE.Mesh; if (me.isMesh) (me.material as THREE.MeshStandardMaterial).color.multiply(new THREE.Color(o.farbe)); }); a.voll = voll; a.leer = leer; this.sichtbarkeit(a);
