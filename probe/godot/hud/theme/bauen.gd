@@ -807,7 +807,7 @@ func _initialize() -> void:
 	cinzel_k2.spacing_glyph = 1
 	for v in [["WkGruss", cinzel, 29, "efe5cf"], ["WkGrussName", cinzel, 29, "f3d895"], ["WkH2", cinzel, 28, "efe5cf"], ["WkH3", cinzel, 27, "f3d895"],
 			["WkP", corm, 24, "e6dcc6"], ["WkZeit", corm, 21, "b7aa8e"], ["WkMehr", inter_f2, 18, "d9b25f"], ["WkWeltName", cinzel, 27, "d9b25f"],
-			["WkWeltInfo", corm, 20, "b7aa8e"], ["WkHauptText", cinzel_k2, 39, "efe5cf"], ["WkBadgeText", inter_f2, 15, "1a1208"]]:
+			["WkWeltInfo", corm, 20, "b7aa8e"], ["WkOnline", corm, 21, "9fd08a"], ["WkHauptText", cinzel_k2, 39, "efe5cf"], ["WkBadgeText", inter_f2, 15, "1a1208"]]:
 		t.set_type_variation(v[0], "Label")
 		t.set_font("font", v[0], v[1])
 		t.set_font_size("font_size", v[0], v[2])
@@ -833,6 +833,20 @@ func _initialize() -> void:
 	var pk := StyleBoxFlat.new()
 	pk.bg_color = Color("d9b25f")
 	pk.set_corner_radius_all(100)
+	var wa := StyleBoxFlat.new()            # Welt nicht gewählt (.welt: Rand gold-dunkel, Grund rgba(20,15,10,.7))
+	wa.bg_color = Color(20.0 / 255.0, 15.0 / 255.0, 10.0 / 255.0, 0.7)
+	wa.set_border_width_all(2)
+	wa.border_color = Color("8a6a2a")
+	wa.set_corner_radius_all(12)
+	t.set_type_variation("WkWeltAus", "Panel")
+	t.set_stylebox("panel", "WkWeltAus", wa)
+	var wph := StyleBoxFlat.new()           # Punkt der nicht gewählten Welt: nur Ring
+	wph.bg_color = Color(0, 0, 0, 0)
+	wph.set_border_width_all(3)
+	wph.border_color = Color("d9b25f")
+	wph.set_corner_radius_all(100)
+	t.set_type_variation("WkPunktHohl", "Panel")
+	t.set_stylebox("panel", "WkPunktHohl", wph)
 	t.set_type_variation("WkPunkt", "Panel")
 	t.set_stylebox("panel", "WkPunkt", pk)
 	var bf := StyleBoxFlat.new()

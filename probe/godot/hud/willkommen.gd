@@ -11,6 +11,12 @@ const PAD := 50.0
 var _inhalt: Control
 var _menue: Control
 var _geplant := false
+## Weltenwahl: Liste vom Spielserver (POST /konto/welten, prüft Token und rpg_admins – Admins sehen zusätzlich „Riftmere Admin“), Wahl bleibt gespeichert.
+## Die Wahl steht in Netz.get_meta("welt_id", "beta"); beim Beitreten muss Netz sie als Welt mitschicken (offen: Darsteller-Sitzung).
+static var _welten_liste: Array = [{"id": "beta", "name": "Riftmere 1"}]
+static var _welt_wahl := "beta"
+var _http: HTTPRequest
+var _uhr: Timer
 
 func _ready() -> void:
 	entwurf_hoehe = 923.0
@@ -19,7 +25,20 @@ func _ready() -> void:
 	neu_angeordnet.connect(_neu)
 	Spielzustand.konto_geaendert.connect(_neu)
 	Einstellungen.geaendert.connect(func(n): if n == "sprache": _neu())
+	var cf := ConfigFile.new()
+	if cf.load("user://hud_einstellungen.cfg") == OK:
+		_welt_wahl = String(cf.get_value("start", "welt", _welt_wahl))
+	Netz.set_meta("welt_id", _welt_wahl)
+	_http = HTTPRequest.new()
+	_http.timeout = 6.0
+	add_child(_http)
+	_uhr = Timer.new()
+	_uhr.wait_time = 30.0
+	_uhr.autostart = true
+	_uhr.timeout.connect(_welten_laden)
+	add_child(_uhr)
 	_neu()
+	_welten_laden()
 
 func _neu() -> void:
 	if _geplant:
@@ -62,6 +81,8 @@ func _hoehe_label(l: Label) -> float:
 func _bauen() -> void:
 	_geplant = false
 	for k in get_children():
+		if k == _http or k == _uhr:
+			continue
 		remove_child(k)
 		k.queue_free()
 	_menue = null
@@ -132,12 +153,15 @@ func _neuigkeiten(c: Control) -> void:
 	var d = JSON.parse_string(f.get_as_text())
 	if not (d is Dictionary):
 		return
+	var sc := ScrollContainer.new()          # Liste scrollt per Ziehen (Original: .liste mit overflow-y:auto)
+	sc.position = Vector2(12.9 + 7.6, 68.3 + 29.8) * P
+	sc.size = Vector2(206.2, 116.8) * P
+	sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	sc.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_SHOW_NEVER
+	c.add_child(sc)
 	var klip := Control.new()
-	klip.position = Vector2(12.9 + 7.6, 68.3 + 29.8) * P
-	klip.size = Vector2(206.2, 116.8) * P
-	klip.clip_contents = true
 	klip.mouse_filter = Control.MOUSE_FILTER_PASS
-	c.add_child(klip)
+	sc.add_child(klip)
 	var y := 0.0
 	var erster := true
 	for n in d.get("neuigkeiten", []):
@@ -192,6 +216,7 @@ func _neuigkeiten(c: Control) -> void:
 			l.mouse_filter = Control.MOUSE_FILTER_IGNORE
 			klip.add_child(l)
 		erster = false
+	klip.custom_minimum_size = Vector2(203.4 * P, maxf(116.8, y + 4.0) * P)
 
 func _datum(iso: String) -> String:
 	var t := iso.split("-")
@@ -202,13 +227,66 @@ func _datum(iso: String) -> String:
 	var m := int(t[1])
 	return ("%d %s" % [int(t[2]), mon_en[m]]) if Einstellungen.sprache == "en" else ("%d. %s" % [int(t[2]), mon_de[m]])
 
+func _welten_laden() -> void:
+	if _http == null or not is_instance_valid(_http) or _http.get_http_client_status() != HTTPClient.STATUS_DISCONNECTED:
+		return
+	var tok: String = await Konto.token()
+	if tok == "" or not is_inside_tree():
+		return
+	var url := Netz.server_url.replace("wss://", "https://").replace("ws://", "http://").trim_suffix("/") + "/konto/welten"
+	if _http.request(url, ["content-type: application/json", "authorization: Bearer " + tok], HTTPClient.METHOD_POST, "{}") != OK:
+		return
+	var res: Array = await _http.request_completed
+	if res[0] != HTTPRequest.RESULT_SUCCESS or int(res[1]) != 200:
+		return
+	var a = JSON.parse_string((res[3] as PackedByteArray).get_string_from_utf8())
+	if a is Dictionary and a.get("welten") is Array and (a["welten"] as Array).size() > 0:
+		_welten_liste = a["welten"]
+		var ok := false
+		for w in _welten_liste:
+			if String(w.get("id", "")) == _welt_wahl:
+				ok = true
+		if not ok:
+			_welt_waehlen("beta")   # kein Recht (mehr) auf die Admin-Welt: zurück auf Riftmere 1
+		_neu()
+
+func _welt_waehlen(id: String) -> void:
+	_welt_wahl = id
+	Netz.set_meta("welt_id", id)
+	var cf := ConfigFile.new()
+	cf.load("user://hud_einstellungen.cfg")
+	cf.set_value("start", "welt", id)
+	cf.save("user://hud_einstellungen.cfg")
+
 func _welten(c: Control) -> void:
 	var o := Vector2(242.6, 68.3)
-	c.add_child(RTafel.panel("WkWelt", Rect2(o + Vector2(7.5, 29.8), Vector2(111.4, 25.2)), 12.0))
-	var pk := RTafel.panel("WkPunkt", Rect2(o + Vector2(7.5 + 7.6, 29.8 + 9.8), Vector2(5.6, 5.6)), 0.0)
-	c.add_child(pk)
-	c.add_child(_txt("WkWeltName", "Riftmere 1", Rect2(o + Vector2(7.5 + 17.8, 29.8 + 6.6), Vector2(86.1, 12.0))))
-	var info := _txt("WkWeltInfo", Tx.t("Alle Welten teilen dein Konto: Held, Inventar, Bank und Quests nimmst du überallhin mit."), Rect2(o + Vector2(8.4, 59.7), Vector2(109.5, 26.4)), HORIZONTAL_ALIGNMENT_LEFT, false, true)
+	var y := 29.8
+	for w in _welten_liste:
+		var id := String(w.get("id", ""))
+		var an := id == _welt_wahl
+		c.add_child(RTafel.panel("WkWelt" if an else "WkWeltAus", Rect2(o + Vector2(7.5, y), Vector2(111.4, 25.2)), 12.0 if an else 0.0))
+		c.add_child(RTafel.panel("WkPunkt" if an else "WkPunktHohl", Rect2(o + Vector2(7.5 + 7.6, y + 9.8), Vector2(5.6, 5.6)), 0.0))
+		var onl := ""
+		if w.get("online") is float or w.get("online") is int:
+			onl = Tx.t("{1} online", [int(w["online"])])
+		var nb := 111.4 - 17.8 - 5.0 - (_tw("WkOnline", onl) + 2.0 if onl != "" else 0.0)
+		var nl := _txt("WkWeltName", String(w.get("name", id)), Rect2(o + Vector2(7.5 + 17.8, y + 6.6), Vector2(nb, 12.0)))
+		nl.clip_text = true
+		nl.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+		c.add_child(nl)
+		if onl != "":
+			c.add_child(_txt("WkOnline", onl, Rect2(o + Vector2(7.5, y + 6.4), Vector2(111.4 - 7.6, 12.0)), HORIZONTAL_ALIGNMENT_RIGHT))
+		var b := Button.new()
+		b.flat = true
+		b.focus_mode = Control.FOCUS_NONE
+		b.position = (o + Vector2(7.5, y)) * P
+		b.size = Vector2(111.4, 25.2) * P
+		b.pressed.connect(func():
+			_welt_waehlen(id)
+			_neu())
+		c.add_child(b)
+		y += 25.2 + 3.7
+	var info := _txt("WkWeltInfo", Tx.t("Alle Welten teilen dein Konto: Held, Inventar, Bank und Quests nimmst du überallhin mit."), Rect2(o + Vector2(8.4, y + 1.0), Vector2(109.5, 26.4)), HORIZONTAL_ALIGNMENT_LEFT, false, true)
 	c.add_child(info)
 
 ## Sprachwahl DE | EN oben rechts (feste CSS-Punkte, nicht gezoomt)
