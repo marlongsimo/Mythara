@@ -168,6 +168,32 @@
         "Beard_Long": "lang (bis auf die Brust)",
         "Beard_Braided": "lang mit Zöpfen (bis auf die Brust)"
       }
+    },
+    "frisuren_npc": {
+      "datei": "mann/frisuren_npc/quelle.glb",
+      "netze": {
+        "Hair_Kurz": "kurz, Stirnfransen",
+        "Hair_Scheitel": "Seitenscheitel",
+        "Hair_Kranz": "Mönchskranz (Glatze oben)",
+        "Hair_Wuschel": "wuschelig kurz",
+        "Hair_Lang": "schulterlang offen (Gewicht auch UpperChest)",
+        "Hair_Zopf": "kurz mit Pferdeschwanz (Gewicht auch UpperChest)",
+        "Hair_Buerste": "Bürstenschnitt"
+      },
+      "textur": "grau, wird mit der Haarfarbe multipliziert",
+      "dreiecke": "77 bis 375"
+    },
+    "baerte_npc": {
+      "datei": "mann/baerte_npc/quelle.glb",
+      "netze": {
+        "Beard_Schnurrbart": "Schnurrbart",
+        "Beard_Spitzbart": "Spitzbart",
+        "Beard_Vollbart": "Vollbart kurz",
+        "Beard_Vollbart_lang": "Vollbart lang",
+        "Beard_Backenbart": "Backenbart"
+      },
+      "textur": "grau, wird mit der Haarfarbe multipliziert",
+      "dreiecke": "19 bis 196"
     }
   },
   "frau": {
@@ -290,7 +316,21 @@
         "netz_endung": "Fellhaube_F",
         "hinweis": "nur Helm (Helmet_Fellhaube): Fellkapuze mit offenem Gesicht; ersetzt die Fellhaube aus v3 (leichte Rüstung, Werkbank)"
       }
-    ]
+    ],
+    "frisuren_npc": {
+      "datei": "frau/frisuren_npc/quelle.glb",
+      "netze": {
+        "Hair_Dutt": "Dutt",
+        "Hair_Zopf": "langer Zopf hinten (Gewicht auch UpperChest)",
+        "Hair_Seitenzopf": "Seitenzopf (Gewicht auch UpperChest)",
+        "Hair_Bob": "Bob",
+        "Hair_Lang": "lang offen (Gewicht auch UpperChest)",
+        "Hair_Kurz": "kurz",
+        "Hair_Haarkranz": "Haarkranz"
+      },
+      "textur": "grau, wird mit der Haarfarbe multipliziert",
+      "dreiecke": "87 bis 360"
+    }
   },
   "grundhaltung": {
     "beine": {
