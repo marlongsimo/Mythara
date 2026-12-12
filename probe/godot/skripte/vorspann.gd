@@ -57,12 +57,12 @@ func _abend(ein: bool) -> void:
 		_gespeichert["amb"] = env.ambient_light_color
 		_gespeichert["ambe"] = env.ambient_light_energy
 		licht.light_color = Color("ff9a52")                      # tiefe, warme Sonne
-		licht.light_energy = float(_gespeichert["le"]) * 0.7
+		licht.light_energy = float(_gespeichert["le"]) * 0.9
 		licht.basis = Basis.looking_at(Vector3(-26, -9, -14).normalized())   # flacher Einfall, lange Schatten
 		env.background_color = Color("d99a6c")
 		env.fog_light_color = Color("e0a678")
 		env.ambient_light_color = Color("8d7aa8")                 # kühle, violette Schatten
-		env.ambient_light_energy = float(_gespeichert["ambe"]) * 0.8
+		env.ambient_light_energy = float(_gespeichert["ambe"]) * 1.1
 		var ca := CameraAttributesPractical.new()                 # Ferne leicht unscharf
 		ca.dof_blur_far_enabled = true
 		ca.dof_blur_far_distance = 26.0
@@ -87,7 +87,7 @@ func _bauen() -> void:
 		if Vector2(p.x, p.z).distance_to(MITTE) > RAUCH_RADIUS or n >= 7:
 			continue
 		var r := CPUParticles3D.new()
-		r.amount = 14
+		r.amount = 18
 		r.lifetime = 5.0
 		r.preprocess = 5.0
 		r.direction = Vector3(0.25, 1.0, 0.1)
@@ -95,8 +95,8 @@ func _bauen() -> void:
 		r.initial_velocity_min = 0.7
 		r.initial_velocity_max = 1.1
 		r.gravity = Vector3(0.18, 0.12, 0.05)       # leichter Wind
-		r.scale_amount_min = 0.5
-		r.scale_amount_max = 0.9
+		r.scale_amount_min = 0.9
+		r.scale_amount_max = 1.5
 		var kugel := SphereMesh.new()
 		kugel.radius = 0.35
 		kugel.height = 0.7
@@ -105,12 +105,12 @@ func _bauen() -> void:
 		var m := StandardMaterial3D.new()
 		m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 		m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-		m.albedo_color = Color(0.82, 0.8, 0.78, 0.28)
+		m.albedo_color = Color(0.86, 0.84, 0.82, 0.42)
 		kugel.material = m
 		r.mesh = kugel
 		var verlauf := Curve.new()
 		verlauf.add_point(Vector2(0, 0.3))
-		verlauf.add_point(Vector2(1, 1.6))
+		verlauf.add_point(Vector2(1, 2.4))
 		r.scale_amount_curve = verlauf
 		r.position = Vector3(p.x + 1.2, haupt._h(p.x, p.z) + 6.6, p.z - 0.8)
 		r.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
