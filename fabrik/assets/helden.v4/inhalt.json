@@ -172,16 +172,16 @@
     "frisuren_npc": {
       "datei": "mann/frisuren_npc/quelle.glb",
       "netze": {
-        "Hair_Kurz": "kurz, Stirnfransen",
+        "Hair_Kurz": "kurz, Schindelreihen",
         "Hair_Scheitel": "Seitenscheitel",
-        "Hair_Kranz": "Mönchskranz (Glatze oben)",
-        "Hair_Wuschel": "wuschelig kurz",
+        "Hair_Kranz": "Mönchskranz hinten (Glatze oben)",
+        "Hair_Wuschel": "wuschelig kurz, Fransen",
         "Hair_Lang": "schulterlang offen (Gewicht auch UpperChest)",
         "Hair_Zopf": "kurz mit Pferdeschwanz (Gewicht auch UpperChest)",
         "Hair_Buerste": "Bürstenschnitt"
       },
       "textur": "grau, wird mit der Haarfarbe multipliziert",
-      "dreiecke": "77 bis 375"
+      "dreiecke": "140 bis 500"
     },
     "baerte_npc": {
       "datei": "mann/baerte_npc/quelle.glb",
@@ -329,7 +329,7 @@
         "Hair_Haarkranz": "Haarkranz"
       },
       "textur": "grau, wird mit der Haarfarbe multipliziert",
-      "dreiecke": "87 bis 360"
+      "dreiecke": "160 bis 356"
     }
   },
   "grundhaltung": {
