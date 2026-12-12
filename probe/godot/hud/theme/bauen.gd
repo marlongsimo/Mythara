@@ -409,6 +409,25 @@ func _initialize() -> void:
 	t.set_font_size("normal_font_size", "QiSchritt", 26)
 	t.set_color("default_color", "QiSchritt", Color("a8946a"))
 	t.set_constant("line_separation", "QiSchritt", zeile_k)
+	# ── Einstellungen („#ez-konto .tafel.menue“: dunkle Tafel mit Goldrand, Zeilen, Regler) ──
+	t.set_type_variation("SetRahmen", "Panel")
+	t.set_stylebox("panel", "SetRahmen", box("es_rahmen", 110, 110, 110, 110, false))
+	t.set_type_variation("SetSprache", "Panel")
+	t.set_stylebox("panel", "SetSprache", box("es_sprache", 36, 36, 36, 36, false))
+	knopf(t, "SetZeile", box("es_zeile", 36, 36, 36, 36, false), Vector4(0, 0, 0, 0))
+	knopf(t, "SetAbmelden", box("es_abmelden", 36, 36, 36, 36, false), Vector4(0, 0, 0, 0))
+	knopf(t, "SetZu", box("es_schliessen", 30, 30, 30, 30, false), Vector4(2, 2, 2, 2))
+	t.set_font("font", "SetZu", inter_fett)
+	t.set_font_size("font_size", "SetZu", 30)
+	t.set_color("font_color", "SetZu", Color("f0d48a"))
+	var inter_s: Font = load("res://hud/schrift/inter-latin-400-normal.woff2")
+	for v in [["SetText", inter_s, 28, "e9dcb8"], ["SetGrafik", inter_fett, 25, "ffe08a"], ["SetWert", cinzel, 27, "f0d48a"], ["SetAbmText", cinzel, 28, "ffe7b0"],
+			["SetName", inter_s, 25, "cdb98a"], ["SetSpr", inter_fett, 31, "eadcb6"], ["SetSprK", inter_s, 26, "b9a58a"], ["SetFuss", inter_s, 24, "a8966a"], ["SetFussLink", inter_s, 24, "d9cdf5"]]:
+		t.set_type_variation(v[0], "Label")
+		t.set_font("font", v[0], v[1])
+		t.set_font_size("font_size", v[0], v[2])
+		t.set_color("font_color", v[0], Color(v[3]))
+	t.set_color("font_shadow_color", "SetAbmText", Color(0, 0, 0, 0))
 	# ── Eingabefeld ──
 	t.set_type_variation("Eingabe", "LineEdit")
 	var ef := box("eingabe_feld", 24, 24, 24, 24, false)
