@@ -226,8 +226,29 @@ func _initialize() -> void:
 	# Zierlinie unter dem Kopf (Original .zier: feine Linie mit Raute in der Mitte)
 	t.set_type_variation("Zierlinie", "Panel")
 	var zl := StyleBoxFlat.new()
-	zl.bg_color = Color(0.541, 0.416, 0.227, 0.75)
+	zl.bg_color = Color(0.69, 0.54, 0.24, 0.9)
 	t.set_stylebox("panel", "Zierlinie", zl)
+	# ── Skills (aus .tab-skills: Kacheln = Item-Feld „Ifeld“, XP-Schiene, Fuß mit Gesamtlevel) ──
+	for v in [["FensterTitel", cinzel, 38, "f6e2b0"], ["FussText", cinzel, 30, "ffe7b0"], ["FussHinweis", serif, 30, "cdb98a"]]:
+		t.set_type_variation(v[0], "Label")
+		t.set_font("font", v[0], v[1])
+		t.set_font_size("font_size", v[0], v[2])
+		t.set_color("font_color", v[0], Color(v[3]))
+	t.set_type_variation("SkillZahl", "Label")
+	t.set_font("font", "SkillZahl", inter_fett)
+	t.set_font_size("font_size", "SkillZahl", 48)
+	t.set_color("font_color", "SkillZahl", Color("fff3cf"))
+	t.set_color("font_outline_color", "SkillZahl", Color(0, 0, 0, 0.9))
+	t.set_constant("outline_size", "SkillZahl", 6)
+	for v in [["XpSchiene", "3a2e1c", 6, 0], ["XpFuell", "e9b949", 6, 0], ["FussBalken", "1a140d", 12, 3], ["FussFuell", "e0b870", 9, 0]]:
+		t.set_type_variation(v[0], "Panel")
+		var fb := StyleBoxFlat.new()
+		fb.bg_color = Color(v[1])
+		fb.set_corner_radius_all(v[2])
+		if v[3] > 0:
+			fb.border_color = Color("5a4528")
+			fb.set_border_width_all(v[3])
+		t.set_stylebox("panel", v[0], fb)
 	# ── Eingabefeld ──
 	t.set_type_variation("Eingabe", "LineEdit")
 	var ef := box("eingabe_feld", 24, 24, 24, 24, false)
