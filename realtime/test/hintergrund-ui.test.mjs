@@ -83,7 +83,7 @@ try {
 
   /* 3. Im Kampf: Banditen auf der Lichtung im Kreuzwald, angreifen, Abbruch, zurück – genau ein Held, der Kampf geht weiter */
   await p.evaluate(() => window.EZW.welt3d.versetzen(6536, 6583)); await p.waitForFunction(() => window.EZK && window.EZK.bereit && window.EZK.z, null, { timeout: 60000 }); await p.waitForTimeout(1500);
-  for (let i = 0; i < 6; i++) { await p.keyboard.press("1"); await p.waitForTimeout(300); }
+  for (let i = 0; i < 6; i++) { await p.evaluate(() => { const k = window.EZK; if (!k || !k.z) return; const ich = k.z.w.find((e) => e[0] === k.ichId); if (!ich) return; const g = k.z.w.filter((e) => e[3] !== 0 && !e[10]).sort((a, b) => Math.hypot(a[4] - ich[4], a[5] - ich[5]) - Math.hypot(b[4] - ich[4], b[5] - ich[5]))[0]; if (g) k.antippen(k.zone.x0 + g[4], k.zone.y0 + g[5] - 0.6); }); /* Angreifen = Gegner antippen */ await p.waitForTimeout(300); }
   await sicht(false); await p.evaluate(() => window.__stumm()); await p.waitForTimeout(3000); await sicht(true); /* kurz: vier Banditen schlagen weiter auf den stehenden Helden ein */
   await p.waitForFunction(() => (window.__wsl || []).some((x) => /welt offen/.test(x)) && window.EZK && window.EZK.netz && window.EZK.z, null, { timeout: 90000, polling: 500 }).catch(() => {}); await p.waitForTimeout(2500); /* erst die neue Verbindung: gleich nach dem Abbruch meldet die alte, stumme noch „verbunden“ (#109) */
   const nachher = await p.evaluate(() => { const K = window.EZK; return { namen: [...K.namen.values()].map((n) => n.name), annas: [...K.namen.values()].filter((n) => n.name === "Anna").length, helden: K.z.w.filter((e) => e[1] === 1).length, netz: Boolean(K.netz) }; });

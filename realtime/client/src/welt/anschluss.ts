@@ -42,7 +42,7 @@ import { freundeTafel } from "../freunde";
 import { epAlle } from "../halle";
 import type Phaser from "phaser";
 import { serverZusatz } from "../gruppe";
-import { WeltKampf, WeltSzene, tastenFuellen, karteRahmen } from "./kampf";
+import { WeltKampf, WeltSzene, karteRahmen } from "./kampf";
 import { WELTZONEN } from "../../../shared/karten";
 import ORTSNAMEN from "../../../welt/ortsnamen.json"; /* Ortsnamen der Weltkarte (#90, Worldbuilding) */
 import { aktiverHeld } from "../held";
@@ -240,7 +240,7 @@ export function menueEinrichten(s: WeltKern) {
     if (torOffen()) knoepfe.push({ name: "Weltkarte", zeichen: "karte", taste: "M", tat: () => oeffne("welt", s) });
     if (freigabe("kampagnen")) knoepfe.push({ name: "Quests", zeichen: "quests", taste: "L", tat: () => tafel(s, questTafel) });
     knoepfe.push({ name: "Teleport", zeichen: "teleport", taste: "T", tat: () => teleport(s) }, { name: "Aussehen", zeichen: "held", taste: "H", tat: () => aussehenAendern(s) });
-    rundeKarte(zoomJetzt, knoepfe); tastenFuellen(s.held); rahmenTasten({ b: rucksack, i: rucksack, c: ausruestung, p: () => tafel(s, spielerListe) }); obenKnoepfe(s); onlineZeigen();
+    rundeKarte(zoomJetzt, knoepfe); rahmenTasten({ b: rucksack, i: rucksack, c: ausruestung, p: () => tafel(s, spielerListe) }); obenKnoepfe(s); onlineZeigen();
     hudMenue([{ name: "Rucksack", zeichen: "rucksack", tat: rucksack }, { name: "Ausrüstung", zeichen: "ausruestung", tat: ausruestung }]); /* Spieler und Einstellungen sitzen oben neben dem Profil */
     if (!new URLSearchParams(location.search).has("server")) wecken(); /* Riss und Kampagnen brauchen den Server – schon jetzt aufwecken */
 }
@@ -302,7 +302,7 @@ function menue3D(s: WeltKern) { zuFreundS = s;
       rechteLeiste([...(jagd ? [{ id: "jagd", name: "Jagdauftrag", zeichen: "jagd" as const, tat: () => { seitenTab("jagd"); } }, ...(SAMMELBUCH_AN ? [{ id: "sammelbuch", name: "Sammelbuch", zeichen: "sammelbuch" as const, tat: () => { void sammelbuchFenster(); } }] : [])]
         : [{ id: "karte", ...knoepfe[0] }, { id: "sprint", ...knoepfe[1] }]), ...links]); onlineZeigen(); };
     karteKnoepfe(); if (!karteMedien) { karteMedien = true; GROSS.addEventListener("change", karteKnoepfe); addEventListener("ez-etappen", karteKnoepfe); /* Etappen je Welt: Jagd-Knöpfe nach der Nachricht des Servers */ }
-    boegenAufbauen(); tastenFuellen(s.held);
+    boegenAufbauen();
     const tasten: Record<string, () => void> = { b: rucksack, i: rucksack, c: ausruestung, p: () => tafel(s, spielerListe), t: () => teleport(s) }; /* #207: das Aussehen ändert man jetzt in Nias Salon (gegen Splitter), nicht mehr frei mit H */
     if (torOffen()) tasten.m = () => oeffne("welt", s); else tasten.m = () => karteZeigen(s);
     if (freigabe("kampagnen")) tasten.l = () => tafel(s, questTafel);
