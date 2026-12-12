@@ -10,7 +10,7 @@ var haupt: Node
 var darsteller: Node
 var web: Object = null
 ## Vorspann (Kamerafahrt hinter Anmeldung/Willkommen): erst nach Freigabe der Vorschau durch den Nutzer auf true setzen
-const VORSPANN_FREIGEGEBEN := false
+const VORSPANN_FREIGEGEBEN := true
 var druck := {}
 var karte: Node
 
