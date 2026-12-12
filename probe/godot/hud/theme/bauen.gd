@@ -709,6 +709,172 @@ func _initialize() -> void:
 			t.set_color("font_color", nm, Color(suf[1]))
 	t.set_color("font_shadow_color", "SbMenge", Color(0, 0, 0, 0.8))
 	t.set_constant("shadow_offset_y", "SbMenge", 3)
+	# ── Anmelden/Registrieren („anmelden.html“ + start.css, Tafel bei Zoom 0,59: Schriften = CSS-px × 0,59 × 3) ──
+	var corm: Font = load("res://hud/schrift/cormorant-garamond-latin-400-normal.woff2")
+	var corm_f: Font = load("res://hud/schrift/cormorant-garamond-latin-600-normal.woff2")
+	var cinzel_h := FontVariation.new()             # Überschrift: Cinzel mit Buchstabenabstand .08em
+	cinzel_h.base_font = cinzel
+	cinzel_h.spacing_glyph = 3
+	var cinzel_b := FontVariation.new()             # Knöpfe: .03em
+	cinzel_b.base_font = cinzel
+	cinzel_b.spacing_glyph = 1
+	t.set_type_variation("LgRahmen", "Panel")
+	t.set_stylebox("panel", "LgRahmen", box("lg_rahmen", 0, 345, 0, 345, false))
+	t.set_type_variation("LgFeld", "Panel")
+	t.set_stylebox("panel", "LgFeld", box("lg_feld", 40, 40, 40, 40, false))
+	knopf(t, "LgHaupt", box("lg_haupt", 90, 70, 90, 70, false), Vector4(0, 0, 0, 0))
+	knopf(t, "LgDunkel", box("lg_dunkel", 70, 50, 70, 50, false), Vector4(0, 0, 0, 0))
+	t.set_type_variation("LgHaken", "Button")
+	for z in ["normal", "hover", "focus", "disabled"]:
+		t.set_stylebox(z, "LgHaken", box("lg_haken", 0, 0, 0, 0, false))
+	for z in ["pressed", "hover_pressed"]:
+		t.set_stylebox(z, "LgHaken", box("lg_haken_an", 0, 0, 0, 0, false))
+	t.set_stylebox("focus", "LgHaken", StyleBoxEmpty.new())
+	t.set_type_variation("LgEingabe", "LineEdit")
+	var leer_e := StyleBoxEmpty.new()
+	for z in ["normal", "focus", "read_only"]:
+		t.set_stylebox(z, "LgEingabe", leer_e)
+	t.set_font("font", "LgEingabe", corm)
+	t.set_font_size("font_size", "LgEingabe", 37)
+	t.set_color("font_color", "LgEingabe", Color("efe5cf"))
+	t.set_color("font_placeholder_color", "LgEingabe", Color("8e8270"))
+	t.set_color("caret_color", "LgEingabe", Color("f3d895"))
+	t.set_color("selection_color", "LgEingabe", Color(0.85, 0.7, 0.37, 0.35))
+	var sh := Color(0, 0, 0, 0.6)
+	for v in [["LgH1", cinzel_h, 35, "d9b25f"], ["LgHauptText", cinzel_b, 39, "efe5cf"], ["LgDunkelText", cinzel, 27, "efe5cf"], ["LgHakenText", corm, 34, "e6dcc6"],
+			["LgLink", corm, 32, "d9b25f"], ["LgMeldung", corm, 30, "b7aa8e"], ["LgMeldungFehler", corm, 30, "ff9a8a"], ["LgMeldungOk", corm, 30, "a9e08a"],
+			["LgHinweis", corm, 28, "b7aa8e"], ["LgNameInfo", corm, 27, "b7aa8e"], ["LgNameInfoFehler", corm, 27, "ff9a8a"], ["LgNameInfoOk", corm, 27, "a9e08a"]]:
+		t.set_type_variation(v[0], "Label")
+		t.set_font("font", v[0], v[1])
+		t.set_font_size("font_size", v[0], v[2])
+		t.set_color("font_color", v[0], Color(v[3]))
+	t.set_color("font_shadow_color", "LgHauptText", sh)
+	t.set_constant("shadow_offset_y", "LgHauptText", 4)
+	# Sprachwahl DE | EN (seitensprache.ts: in CSS-Punkten, nicht gezoomt)
+	var sp_r := StyleBoxFlat.new()
+	sp_r.bg_color = Color(10.0 / 255.0, 9.0 / 255.0, 8.0 / 255.0, 0.8)
+	sp_r.set_border_width_all(3)
+	sp_r.border_color = Color("4d3f2c")
+	sp_r.set_corner_radius_all(24)
+	t.set_type_variation("LgSpracheRahmen", "Panel")
+	t.set_stylebox("panel", "LgSpracheRahmen", sp_r)
+	for seite in ["L", "R"]:
+		for an in [false, true]:
+			var sb := StyleBoxFlat.new()
+			sb.bg_color = Color("6b4f1c") if an else Color(0, 0, 0, 0)
+			if seite == "L":
+				sb.corner_radius_top_left = 21
+				sb.corner_radius_bottom_left = 21
+			else:
+				sb.corner_radius_top_right = 21
+				sb.corner_radius_bottom_right = 21
+			var nm: String = "LgSprache" + seite + ("An" if an else "")
+			t.set_type_variation(nm, "Button")
+			for z in ["normal", "hover", "pressed", "disabled", "focus"]:
+				t.set_stylebox(z, nm, sb if z != "focus" else StyleBoxEmpty.new())
+			t.set_font("font", nm, cinzel)
+			t.set_font_size("font_size", nm, 39)
+			for z in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color"]:
+				t.set_color(z, nm, Color("f0d48a") if an else Color("eadcb6"))
+	# ── Willkommen („willkommen.html“, Tafel bei Zoom 0,467: Schriften = CSS-px × 0,467 × 3) ──
+	t.set_type_variation("WkRahmen", "Panel")
+	t.set_stylebox("panel", "WkRahmen", box("wk_rahmen", 0, 324, 0, 324, false))
+	t.set_type_variation("WkKopf", "Panel")
+	t.set_stylebox("panel", "WkKopf", box("wk_kopf", 30, 30, 30, 30, false))
+	knopf(t, "WkRund", box("wk_rund", 36, 36, 36, 36, false), Vector4(0, 0, 0, 0))
+	t.set_type_variation("WkKasten", "Panel")
+	t.set_stylebox("panel", "WkKasten", box("wk_kasten", 30, 30, 30, 30, false))
+	t.set_type_variation("WkNeu", "Panel")
+	t.set_stylebox("panel", "WkNeu", box("wk_neu", 60, 60, 60, 60, false))
+	t.set_type_variation("WkWelt", "Panel")
+	t.set_stylebox("panel", "WkWelt", box("wk_welt", 60, 60, 60, 60, false))
+	knopf(t, "WkHaupt", box("wk_haupt", 90, 70, 90, 70, false), Vector4(0, 0, 0, 0))
+	var bg := Gradient.new()
+	bg.set_color(0, Color("ffe7a8"))
+	bg.set_color(1, Color("d9ad55"))
+	var bgt := GradientTexture2D.new()
+	bgt.gradient = bg
+	bgt.fill_from = Vector2(0, 0)
+	bgt.fill_to = Vector2(0, 1)
+	bgt.width = 4
+	bgt.height = 64
+	var bb := StyleBoxTexture.new()
+	bb.texture = bgt
+	t.set_type_variation("WkBadge", "Panel")
+	t.set_stylebox("panel", "WkBadge", bb)
+	var cinzel_k2 := FontVariation.new()
+	cinzel_k2.base_font = cinzel
+	cinzel_k2.spacing_glyph = 1
+	for v in [["WkGruss", cinzel, 29, "efe5cf"], ["WkGrussName", cinzel, 29, "f3d895"], ["WkH2", cinzel, 28, "efe5cf"], ["WkH3", cinzel, 27, "f3d895"],
+			["WkP", corm, 24, "e6dcc6"], ["WkZeit", corm, 21, "b7aa8e"], ["WkMehr", inter_f2, 18, "d9b25f"], ["WkWeltName", cinzel, 27, "d9b25f"],
+			["WkWeltInfo", corm, 20, "b7aa8e"], ["WkHauptText", cinzel_k2, 39, "efe5cf"], ["WkBadgeText", inter_f2, 15, "1a1208"]]:
+		t.set_type_variation(v[0], "Label")
+		t.set_font("font", v[0], v[1])
+		t.set_font_size("font_size", v[0], v[2])
+		t.set_color("font_color", v[0], Color(v[3]))
+	# Zeilenabstand wie im Original (line-height in CSS-px × 0,467 × 3 minus die Schrifthöhe)
+	t.set_constant("line_spacing", "WkH3", int(round(32.0 - cinzel.get_height(27))))
+	t.set_constant("line_spacing", "WkP", int(round(31.0 - corm.get_height(24))))
+	t.set_constant("line_spacing", "WkWeltInfo", int(round(26.5 - corm.get_height(20))))
+	t.set_constant("line_spacing", "WkMenueText", int(round(27.0 - corm.get_height(21))))
+	t.set_constant("line_spacing", "LgHinweis", int(round(38.2 - corm.get_height(28))))
+	t.set_color("font_shadow_color", "WkHauptText", sh)
+	t.set_constant("shadow_offset_y", "WkHauptText", 3)
+	# Willkommen: Menü (Nachrichten/Einstellungen), Bildrahmen, Punkt, Passwortfeld
+	var mn := StyleBoxFlat.new()
+	mn.bg_color = Color("15120f")
+	mn.set_border_width_all(2)
+	mn.border_color = Color("d9b25f")
+	mn.set_corner_radius_all(14)
+	mn.shadow_size = 18
+	mn.shadow_color = Color(0, 0, 0, 0.6)
+	t.set_type_variation("WkMenue", "Panel")
+	t.set_stylebox("panel", "WkMenue", mn)
+	var pk := StyleBoxFlat.new()
+	pk.bg_color = Color("d9b25f")
+	pk.set_corner_radius_all(100)
+	t.set_type_variation("WkPunkt", "Panel")
+	t.set_stylebox("panel", "WkPunkt", pk)
+	var bf := StyleBoxFlat.new()
+	bf.bg_color = Color(0, 0, 0, 0)
+	bf.set_border_width_all(2)
+	bf.border_color = Color("8a6a2a")
+	bf.set_corner_radius_all(8)
+	t.set_type_variation("WkBild", "Panel")
+	t.set_stylebox("panel", "WkBild", bf)
+	for v in [["WkMenueTitel", cinzel, 22, "d9b25f"], ["WkMenueText", corm, 21, "b7aa8e"], ["WkMenueFehler", corm, 21, "e58a7e"]]:
+		t.set_type_variation(v[0], "Label")
+		t.set_font("font", v[0], v[1])
+		t.set_font_size("font_size", v[0], v[2])
+		t.set_color("font_color", v[0], Color(v[3]))
+	for v in [["WkLoeschen", "a0463c", Color(0, 0, 0, 0), "e58a7e"], ["WkLoeschenJetzt", "c25a4c", Color("8a2c22"), "ffffff"]]:
+		var lb := StyleBoxFlat.new()
+		lb.bg_color = v[2]
+		lb.set_border_width_all(2)
+		lb.border_color = Color(v[1])
+		lb.set_corner_radius_all(8)
+		t.set_type_variation(v[0], "Button")
+		for z in ["normal", "hover", "pressed", "disabled"]:
+			t.set_stylebox(z, v[0], lb)
+		t.set_stylebox("focus", v[0], StyleBoxEmpty.new())
+		t.set_font("font", v[0], corm)
+		t.set_font_size("font_size", v[0], 21)
+		for z in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color"]:
+			t.set_color(z, v[0], Color(v[3]))
+	var pf := StyleBoxFlat.new()
+	pf.bg_color = Color("0d0b09")
+	pf.set_border_width_all(2)
+	pf.border_color = Color("d9b25f")
+	pf.set_corner_radius_all(8)
+	pf.content_margin_left = 12
+	pf.content_margin_right = 12
+	t.set_type_variation("WkEingabe", "LineEdit")
+	for z in ["normal", "focus", "read_only"]:
+		t.set_stylebox(z, "WkEingabe", pf)
+	t.set_font("font", "WkEingabe", corm)
+	t.set_font_size("font_size", "WkEingabe", 22)
+	t.set_color("font_color", "WkEingabe", Color("f3e6c8"))
+	t.set_color("font_placeholder_color", "WkEingabe", Color("8e8270"))
 	# ── Eingabefeld ──
 	t.set_type_variation("Eingabe", "LineEdit")
 	var ef := box("eingabe_feld", 24, 24, 24, 24, false)
