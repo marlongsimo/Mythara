@@ -78,10 +78,10 @@ func _werk_bauen(art: String, x: float, z: float) -> Node3D:
 		gb.size = Vector3(0.7, 0.08, 0.6)
 		glut.mesh = gb
 		var gm := StandardMaterial3D.new()
-		gm.albedo_color = Color(1.0, 0.45, 0.1)
+		gm.albedo_color = Color(0.9, 0.3, 0.06)
 		gm.emission_enabled = true
-		gm.emission = Color(1.0, 0.4, 0.05)
-		gm.emission_energy_multiplier = 1.8
+		gm.emission = Color(1.0, 0.32, 0.04)
+		gm.emission_energy_multiplier = 1.2
 		glut.material_override = gm
 		glut.position.y = 0.88
 		w.add_child(glut)
@@ -133,8 +133,27 @@ func stelle_bauen(art_id: String, x: float, z: float, id: String) -> Node3D:
 			return _bauen(k)
 	return null
 
+var _amboss_zeit := 0.0
+func _werkstatt_nur_amboss(pos: Vector3, dt: float) -> void:
+	_amboss_zeit += dt
+	if _amboss_zeit < 0.5:
+		return
+	_amboss_zeit = 0.0
+	var liste: Array = Netz.handwerk().get("werkstaetten", [])
+	for i in liste.size():
+		var w: Dictionary = liste[i]
+		if String(w["station"]) != "amboss":
+			continue
+		var d := Vector2(float(w["x"]) - pos.x, float(w["y"]) - pos.z).length()
+		if d < RADIUS and not werk_da.has(i):
+			werk_da[i] = _werk_bauen("amboss", float(w["x"]), float(w["y"]))
+		elif d > HALTEN and werk_da.has(i):
+			(werk_da[i] as Node).queue_free()
+			werk_da.erase(i)
+
 func aktualisieren(pos: Vector3, dt: float) -> void:
 	if nur_vorlagen:
+		_werkstatt_nur_amboss(pos, dt)   # Werkstätten, die nicht im Hausbau stecken (Amboss), bleiben statische Welt
 		return
 	_zeit += dt
 	if _zeit < 0.5 or objekte.is_empty():

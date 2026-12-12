@@ -315,6 +315,71 @@ func _fweg(id: String) -> void:
 	(f["fg"]["wurzel"] as Node3D).queue_free()
 	figuren.erase(id)
 
+## Waffenart der angelegten Waffe aus den Teile-Namen („waffe.eidschwert.mythisch“): bestimmt Angriffsbewegung und Lauf-/Ruhehaltung wie im Web (ANGRIFF_JE_ART)
+func _waffe_klasse(f: Dictionary) -> String:
+	var a: Dictionary = f.get("a", {}) if f.get("a", {}) is Dictionary else {}
+	for t in (a.get("teile", []) if a.get("teile", []) is Array else []):
+		var n := String(t)
+		if not n.begins_with("waffe."):
+			continue
+		if "zweihaender" in n:
+			return "zweihand"
+		if "armbrust" in n:
+			return "armbrust"
+		if "bogen" in n:
+			return "bogen"
+		if "stab" in n:
+			return "stab"
+		if "arkanum" in n or "buch" in n:
+			return "buch"
+		if "kolben" in n or "brecher" in n or "keule" in n:
+			return "kolben"
+		if "speer" in n or "lanze" in n:
+			return "speer"
+		if "dolch" in n:
+			return "dolch"
+		if "beil" in n or "hacke" in n:
+			return "werkzeug"
+		return "schwert"
+	match String(a.get("waffe", "schwert")):   # Startwaffe (keine angelegte Waffe)
+		"bogen": return "bogen"
+		"stab": return "stab"
+	return "schwert"
+
+const ANGRIFF_KLASSE := {"schwert": "hieb1h", "zweihand": "hieb2h", "dolch": "stich", "speer": "stich2h", "kolben": "hieb_kolben", "bogen": "bogen",
+	"armbrust": "armbrust1h", "stab": "zauber_stab", "buch": "zauber_buch", "werkzeug": "angriff"}
+const ANGRIFF_ERSATZ := {"hieb1h": "stich", "hieb_kolben": "angriff", "zauber_buch": "zauber_stab"}
+const HALTUNG := {"zweihand": "_2h", "speer": "_2h", "bogen": "_bogen", "buch": "_buch"}   # Lauf-/Ruhe-Varianten der Heldenmodelle
+
+func _ap_hat(fg: Dictionary, name: String) -> bool:
+	return fg.get("ap") != null and (fg["ap"] as AnimationPlayer).has_animation(name)
+
+func _angriff_name(f: Dictionary) -> String:
+	var fg: Dictionary = f["fg"]
+	if String(f.get("art", "")) == "held":
+		var n: String = ANGRIFF_KLASSE.get(_waffe_klasse(f), "stich")
+		if not _ap_hat(fg, n):
+			n = ANGRIFF_ERSATZ.get(n, "stich")
+		return n if _ap_hat(fg, n) else "stich"
+	return String(haupt.FIG.get(String(f["art_key"]), {}).get("angriff", "angriff"))
+
+## Grundhaltung: Stehen/Gehen/Laufen mit Waffenhaltung (ruhe_2h, laufen_bogen …), sonst die Standard-Bewegung der Figur
+func _grundanim(f: Dictionary, lauf: bool, rennen: bool, z: String) -> String:
+	var fg: Dictionary = f["fg"]
+	if String(f.get("art", "")) != "held":
+		return String(fg["lauf"] if lauf else fg["ruhe"])
+	if z == "block" and _ap_hat(fg, "block"):
+		return "block"
+	if z == "schild_laufen" and _ap_hat(fg, "schild_laufen"):
+		return "schild_laufen"
+	var suf: String = HALTUNG.get(_waffe_klasse(f), "")
+	var basis := ("laufen" if rennen else "gehen") if lauf else "ruhe"
+	if suf != "" and _ap_hat(fg, basis + suf):
+		return basis + suf
+	if _ap_hat(fg, basis):
+		return basis
+	return String(fg["lauf"] if lauf else fg["ruhe"])
+
 ## Einmal-Bewegungen: angriff, einmal, spezial, beil, werken, angeln, trinken, sterben, teleport, ankunft
 const BEWEGUNG := {"angriff": "stich", "trinken": "trinken", "sterben": "tod", "teleport": "zauber_stab", "ankunft": "ruhe",
 	"beil": "hieb", "werken": "hieb", "angeln": "angeln"}
@@ -345,7 +410,7 @@ func _fa(m: Dictionary) -> void:
 		return   # Werkzeug in der Hand / Aufladen / Flug: später
 	var name := String(m.get("name", BEWEGUNG.get(was, "")))
 	if was == "angriff" and String(m.get("name", "")) == "":
-		name = String(haupt.FIG.get(String(f["art_key"]), {}).get("angriff", "stich"))
+		name = _angriff_name(f)   # Held: nach angelegter Waffe (hieb1h, hieb2h, stich, bogen, zauber …); Gegner: Angriff der Art
 	var fg: Dictionary = f["fg"]
 	if name == "" or fg.get("ap") == null or not (fg["ap"] as AnimationPlayer).has_animation(name):
 		return
@@ -486,10 +551,10 @@ func _werkstatt_bauen(station: String, x: float, z: float) -> Node3D:
 		gb.size = Vector3(0.5, 0.18, 0.5)
 		gl.mesh = gb
 		var gm := StandardMaterial3D.new()
-		gm.albedo_color = Color(1.0, 0.5, 0.15)
+		gm.albedo_color = Color(0.9, 0.3, 0.06)
 		gm.emission_enabled = true
-		gm.emission = Color(1.0, 0.4, 0.05)
-		gm.emission_energy_multiplier = 2.2
+		gm.emission = Color(1.0, 0.32, 0.04)
+		gm.emission_energy_multiplier = 1.3
 		gl.material_override = gm
 		gl.position.y = 0.2
 		w2.add_child(gl)
@@ -650,7 +715,7 @@ func _process(dt: float) -> void:
 			haupt._anim(fg, "tod")
 		else:
 			var lauf := bewegt or jetzt < int(f.get("lauf_bis", 0)) or z == "laufen" or z == "rennen"
-			haupt._anim(fg, haupt.figuren_verwalter._ueber(fg, fg["lauf"] if lauf else fg["ruhe"]))
+			haupt._anim(fg, haupt.figuren_verwalter._ueber(fg, _grundanim(f, lauf, z == "rennen", z)))
 	_bild_zaehler += 1
 	if figuren.has("ich"):
 		var wi: Node3D = figuren["ich"]["fg"]["wurzel"]
@@ -906,3 +971,21 @@ func trefftest() -> void:
 		else:
 			fehl.append("%s (Treffer %s, Höhe %.2f)" % [typen[i], str(ids), hoehe])
 	print("TREFF %d von %d Gegnerarten im Treffer-Paket, Fehler: %s" % [ok, typen.size(), str(fehl)])
+
+## Flammen-Vorschau (Argument `dflamme`): Lagerfeuer, Herd, Esse, Kessel am Brunnenplatz im Abendlicht
+func flammentest() -> void:
+	while haupt.kamera == null or not haupt.bereit:
+		await get_tree().process_frame
+	var mx := 48.0
+	var mz := 41.0
+	for e in [["feuer", mx, mz], ["herd", mx + 3.2, mz + 0.4], ["esse", mx - 3.2, mz + 0.2], ["kessel", mx, mz + 3.2]]:
+		haupt.flammen_obj.liste.append({"x": e[1], "z": e[2], "art": e[0]})
+		var n := _werkstatt_bauen(String(e[0]), float(e[1]), float(e[2]))
+		if n != null:
+			stellen["t_" + String(e[0])] = n
+	nimm([{"t": "fig", "id": "ich", "a": {"art": "held", "ich": true, "aussehen": {"g": "mann"}, "waffe": "schwert", "teile": []}, "h": 1.8}, {"t": "fs", "id": "ich", "x": 6400.0 + mx, "y": 6400.0 + mz - 3.0}])
+	if haupt.vorspann_obj != null:
+		haupt.vorspann_obj._abend(true)   # Abendlicht für die Vorschau
+	haupt.dist = 8.5
+	haupt.pitch = 30.0
+	haupt.yaw = PI + 0.3

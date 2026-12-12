@@ -86,6 +86,7 @@ var online := false         # Spiel mit Server (Spielzustand.verbindung == "im_s
 var figuren_verwalter
 var darsteller_obj
 var vorspann_obj
+var flammen_obj
 var darsteller_mitte := Vector2.ZERO
 var welt_ladezeit_ms := 0
 var neue_haeuser: Array = []
@@ -360,6 +361,9 @@ func _ready() -> void:
 	if not "ohneskill" in OS.get_cmdline_user_args():
 		skilling_obj.starten(self)
 	skilling_obj.nur_vorlagen = "darsteller" in OS.get_cmdline_user_args() or Engine.has_meta("darsteller")
+	flammen_obj = load("res://skripte/flammen.gd").new()
+	add_child(flammen_obj)
+	flammen_obj.starten(self)
 	tiere_obj = load("res://skripte/tiere.gd").new()
 	add_child(tiere_obj)
 	if not _darst_modus():
@@ -422,6 +426,8 @@ func _ready() -> void:
 		bruecke.starten(self, darsteller_obj)
 		if "dtest" in OS.get_cmdline_user_args():
 			darsteller_obj.selbsttest()
+		if "dflamme" in OS.get_cmdline_user_args():
+			darsteller_obj.flammentest()
 		if "dtreff" in OS.get_cmdline_user_args():
 			darsteller_obj.trefftest()
 		if "dblick" in OS.get_cmdline_user_args():
@@ -1331,6 +1337,8 @@ func _process(dt: float) -> void:
 		_held_bewegen(dt)
 	welt_mgr.aktualisieren(held["wurzel"].position)
 	skilling_obj.aktualisieren(held["wurzel"].position, dt)
+	if flammen_obj != null:
+		flammen_obj.aktualisieren(held["wurzel"].position, dt)
 	if not _darst_modus():
 		tiere_obj.aktualisieren(held["wurzel"].position, dt)
 	boden_obj.aktualisieren(dt)
