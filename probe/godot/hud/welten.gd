@@ -44,7 +44,7 @@ static func laden() -> bool:
 		http.timeout = 6.0
 		wurzel.add_child(http)
 		var url := Netz.server_url.replace("wss://", "https://").replace("ws://", "http://").trim_suffix("/") + "/konto/welten"
-		if http.request(url, ["content-type: application/json", "authorization: Bearer " + tok], HTTPClient.METHOD_POST, "{}") == OK:
+		if http.request(url, ["content-type: application/json", "authorization: Bearer " + tok, "origin: " + Konto.HERKUNFT], HTTPClient.METHOD_POST, "{}") == OK:
 			var res: Array = await http.request_completed
 			if res[0] == HTTPRequest.RESULT_SUCCESS and int(res[1]) == 200:
 				var a = JSON.parse_string((res[3] as PackedByteArray).get_string_from_utf8())
