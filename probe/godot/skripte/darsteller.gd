@@ -1071,7 +1071,12 @@ func tipp(pos: Vector2, lang := false) -> void:
 	an_seite.emit("__darsteller.%s(%s)" % ["lang" if lang else "tipp", JSON.stringify(paket)])
 	var ids: Array = []
 	for f in paket["fig"]:
-		ids.append(f["id"])
+		var fid := String(f["id"])
+		if figuren.has(fid):
+			var wp: Vector3 = (figuren[fid]["fg"]["wurzel"] as Node3D).position
+			ids.append("%s@%.1f,%.1f" % [fid, wp.x + 6400.0, wp.z + 6400.0])   # Ort der Figur in GODOT (Weltfelder), zum Vergleich mit der Seitenstelle im Treffer-Log
+		else:
+			ids.append(fid)
 	an_seite.emit("console.info(%s)" % JSON.stringify("Godot %s: Figuren %s, Boden %s" % ["lang" if lang else "tipp", str(ids), str(paket["boden"])]))   # Diagnose: was kam an?
 
 ## Selbsttest ohne WebView: schickt dieselben Nachrichten wie die Seite und gibt die Antworten aus (Argument `darsteller dtest`).
