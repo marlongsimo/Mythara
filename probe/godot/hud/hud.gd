@@ -650,32 +650,15 @@ func _ueberlagerung_oeffnen(datei: String, daten) -> void:
 		return
 	var skript: GDScript = load(pfad)
 	var inh: Control = skript.new()
-	if daten != null and "daten" in inh:
-		inh.daten = daten
-	var sz: Vector2 = skript.call("groesse") if skript.has_method("groesse") else Vector2(300, 300)
-	var lf := LederFenster.new("", sz)
-	var ov := Control.new()   # Überlagerung wird als Ganzes vergrößert (Daumen-tauglich)
-	var mm := MENUE_MASS if datei == "aktionsmenue" else 1.0
-	ov.scale = Vector2(mm, mm)
-	ov.size = size / mm
-	ov.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(ov)
-	ov.add_child(lf)
-	_ueber = ov
-	if daten is Dictionary and mm != 1.0:
-		daten = (daten as Dictionary).duplicate()
-		daten["x"] = float(daten.get("x", size.x * 0.5)) / mm
-		daten["y"] = float(daten.get("y", size.y * 0.5)) / mm
-		if "daten" in inh:
-			inh.daten = daten
+	var d: Dictionary = (daten as Dictionary).duplicate() if daten is Dictionary else {}
+	d["hud_size"] = size
+	if "daten" in inh:
+		inh.daten = d
 	if inh.has_signal("schliessen"):
-		inh.connect("schliessen", func(): if is_instance_valid(ov): ov.queue_free())
-	await get_tree().process_frame
-	if not is_instance_valid(lf):
-		return
+		inh.connect("schliessen", func(): if is_instance_valid(inh): inh.queue_free())
 	inh.position = Vector2.ZERO
-	inh.size = lf.inhalt.size
-	lf.inhalt.add_child(inh)
+	add_child(inh)
+	_ueber = inh
 
 func fenster_schliessen() -> void:
 	_offen = ""
