@@ -410,6 +410,33 @@ func _werkzeug_an(f: Dictionary, url: String) -> void:
 						weg.append(k)
 	f["werkzeug"] = {"datei": datei, "ba": ba, "weg": weg, "bis": Time.get_ticks_msec() + 2600}
 
+func _arbeit_ende(f: Dictionary) -> void:
+	f.erase("arbeit")
+	_werkzeug_weg(f)
+	var fg: Dictionary = f["fg"]
+	fg["ueber_bis"] = 0
+	fg.erase("ueber")
+
+## Arbeit in Schleife: erst wenn die Figur am Standplatz steht (kommt die Meldung beim Anlaufen, wartet sie); danach beendet jede Bewegung die Arbeit
+func _arbeit_takt(f: Dictionary, bewegt: bool, lauf_nach: bool) -> void:
+	var a: Dictionary = f["arbeit"]
+	var fg: Dictionary = f["fg"]
+	if bewegt or lauf_nach:
+		if bool(a["aktiv"]):
+			_arbeit_ende(f)
+		return
+	if not bool(a["aktiv"]):
+		a["aktiv"] = true
+		if String(a["url"]) != "":
+			_werkzeug_an(f, String(a["url"]))
+		var wz: Dictionary = f.get("werkzeug", {})
+		if not wz.is_empty():
+			wz["bis"] = 9000000000000     # bleibt in der Hand, bis die Arbeit endet
+	var name := _clip_wahl(fg, [String(a["clip"]), "hieb1h", "hieb", "angriff"] if String(a["art"]) != "angeln" else [String(a["clip"]), "angeln_warten", "angeln"])
+	if name != "":
+		fg["ueber"] = name
+		fg["ueber_bis"] = Time.get_ticks_msec() + 400
+
 func _werkzeug_weg(f: Dictionary) -> void:
 	var wz: Dictionary = f.get("werkzeug", {})
 	if wz.is_empty():
@@ -468,6 +495,16 @@ func _fa(m: Dictionary) -> void:
 	if f.is_empty():
 		return
 	var was := String(m.get("was", ""))
+	# Arbeitszustand der Seite: {t:"fa", id, was:"arbeit", an:true|false, clip:"hieb1h", url:"…holzbeil.glb"} – an einer Sammelstelle läuft die Aktion in
+	# SCHLEIFE (Werkzeug in der Hand), bis die Seite an:false schickt, die Stelle leer ist, die Figur geht, kämpft oder stirbt
+	if was == "arbeit":
+		if bool(m.get("an", true)):
+			f["arbeit"] = {"clip": String(m.get("clip", "")), "url": String(m.get("url", "")), "aktiv": false, "art": String(m.get("art", "beil"))}
+		else:
+			_arbeit_ende(f)
+		return
+	if (was == "angriff" or was == "spezial" or was == "sterben" or was == "teleport") and f.has("arbeit"):
+		_arbeit_ende(f)    # Kampf, Tod, Teleport beenden die Arbeit
 	if was == "ausruesten":
 		var a: Dictionary = f.get("a", {})
 		a["teile"] = m.get("teile", [])
@@ -811,6 +848,10 @@ func _stz(m: Dictionary) -> void:
 	var n: Node3D = stellen.get(String(m.get("id", "")))
 	if n != null and m.has("leer"):
 		_leer_setzen(n, bool(m["leer"]))
+		if bool(m["leer"]) and figuren.has("ich") and (figuren["ich"] as Dictionary).has("arbeit"):
+			var wi: Node3D = figuren["ich"]["fg"]["wurzel"]
+			if Vector2(n.position.x - wi.position.x, n.position.z - wi.position.z).length() < 4.5:
+				_arbeit_ende(figuren["ich"])   # Stelle aufgebraucht: Arbeit endet
 	if n != null and m.has("aktiv") and n.has_meta("glow"):
 		var gm: StandardMaterial3D = n.get_meta("glow")
 		gm.emission_energy_multiplier = 3.5 if bool(m["aktiv"]) else 0.4
@@ -973,6 +1014,8 @@ func _process(dt: float) -> void:
 			f.erase("beil_wartend")
 			if Time.get_ticks_msec() <= int(wm["bis"]):
 				_fa(wm["m"])   # angekommen: der zurückgestellte Hieb läuft jetzt
+		if f.has("arbeit"):
+			_arbeit_takt(f, bewegt, jetzt < int(f.get("lauf_bis", 0)))
 		if f.has("werkzeug") and jetzt > int(f["werkzeug"]["bis"]):
 			_werkzeug_weg(f)   # keine Wiederholung mehr: Werkzeug wieder weg
 		var z := String(f["zustand"])
@@ -1384,6 +1427,28 @@ func fixtest() -> void:
 	f["ziel"] = Vector2((fg["wurzel"] as Node3D).position.x, (fg["wurzel"] as Node3D).position.z)
 	nimm([{"t": "fa", "id": "ich", "was": "beil", "clip": "hieb1h", "url": "img/objekte3d/skilling/utensilien/holzbeil.glb"}])
 	print("FIX Hieb: beil am Standplatz → Werkzeug in der Hand: ", f.has("werkzeug"), " (muss true sein)")
+	# 3b) Arbeit in Schleife: Zustand an → am Standplatz läuft Hieb + Werkzeug dauerhaft; Gehen beendet; Stelle leer beendet
+	_arbeit_ende(f)
+	f["ziel"] = Vector2((fg["wurzel"] as Node3D).position.x, (fg["wurzel"] as Node3D).position.z)
+	await get_tree().create_timer(0.5).timeout
+	nimm([{"t": "st", "id": "baumA", "m": "holz:eiche", "x": x0 + 3.0, "y": y0 + 4.0}, {"t": "fa", "id": "ich", "was": "arbeit", "an": true, "clip": "hieb1h", "url": "img/objekte3d/skilling/utensilien/holzbeil.glb"}])
+	await get_tree().create_timer(3.5).timeout   # länger als die 2,6 s eines Einzelhiebs
+	print("FIX Arbeit: nach 3,5 s am Standplatz → Clip ", fg["anim"], ", Werkzeug ", f.has("werkzeug"), " (muss hieb1h, true sein)")
+	var wz0: Vector3 = Vector3((fg["wurzel"] as Node3D).position)
+	nimm([{"t": "fs", "id": "ich", "x": wz0.x + 6400.0 + 8.0, "y": wz0.z + 6400.0}])
+	await get_tree().create_timer(0.5).timeout
+	print("FIX Arbeit: nach Losgehen → Arbeit ", f.has("arbeit"), ", Werkzeug ", f.has("werkzeug"), " (muss false, false sein)")
+	f["ziel"] = Vector2((fg["wurzel"] as Node3D).position.x, (fg["wurzel"] as Node3D).position.z)
+	await get_tree().create_timer(0.6).timeout
+	nimm([{"t": "fa", "id": "ich", "was": "arbeit", "an": true, "clip": "hieb1h", "url": "img/objekte3d/skilling/utensilien/holzbeil.glb"}])
+	await get_tree().create_timer(0.6).timeout
+	nimm([{"t": "stz", "id": "baumA", "leer": true}])
+	var wi2: Node3D = fg["wurzel"]
+	var stell: Node3D = stellen.get("baumA")
+	if stell != null:
+		stell.position = Vector3(wi2.position.x + 2.0, stell.position.y, wi2.position.z)   # Stelle neben den Held rücken (Nähe-Prüfung)
+	nimm([{"t": "stz", "id": "baumA", "leer": true}])
+	print("FIX Arbeit: Stelle leer → Arbeit ", f.has("arbeit"), " (muss false sein)")
 	# 4) Stumpf nicht größer als der Baum
 	nimm([{"t": "st", "id": "baum1", "m": "holz:eiche", "x": x0 + 3.0, "y": y0 + 4.0}])
 	await get_tree().create_timer(0.3).timeout
