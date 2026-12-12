@@ -31,7 +31,7 @@ for (const s of SEITEN) { const p = join(quelle, s); if (!existsSync(p)) continu
   /* Vorspann (Anmeldung, Willkommen): Godot zeigt eine Kamerafahrt dahinter – Seite durchsichtig, Hintergrundbild aus; das Logo steckt im Bild,
      deshalb zeigt die App stattdessen das Text-Logo der Seite (.logo-text). Nur in der App; im Web bleibt das Bild. */
   if (s === "anmelden.html" || s === "willkommen.html") h = h.replace("</head>", "<style>html.vorspann,html.vorspann body{background:transparent!important}html.vorspann .logo-text{display:block!important;text-align:center;margin:3vh 0 2vh}html.vorspann .logo-platz{height:3vh!important}</style>\n</head>");
-  if (s === "index.html") h = h.replace("</head>", "<style>html.godot-welt,html.godot-welt body,html.godot-welt #ez-feld{background:transparent!important}html.godot-welt #ez-dunkel{display:none!important}/* Entscheidung des Nutzers 11.12.: keine Angriffs-Knöpfe (Aktionstasten, Waffenwechsel) – angegriffen wird durch Antippen des Gegners */html.godot-welt #ez-tasten,html.godot-welt #ez-tasten button,html.godot-welt #ez-modus{display:none!important}</style>\n</head>");
+  if (s === "index.html") h = h.replace("</head>", "<style>html.godot-welt,html.godot-welt body,html.godot-welt #ez-feld{background:transparent!important}html.godot-welt #ez-dunkel{display:none!important}html.godot-welt #ez-kartenrahmen .rund{background:transparent!important}/* Godot zeichnet die Karte darunter *//* Entscheidung des Nutzers 11.12.: keine Angriffs-Knöpfe (Aktionstasten, Waffenwechsel) – angegriffen wird durch Antippen des Gegners */html.godot-welt #ez-tasten,html.godot-welt #ez-tasten button,html.godot-welt #ez-modus{display:none!important}</style>\n</head>");
   h = h.replace(/<script src="download\.js[^"]*"><\/script>/, ""); /* Erst-Download/Service Worker: in der App liegt alles schon da */
   h = h.replace(/<link rel="manifest"[^>]*>/, "");
   writeFileSync(join(aus, "echtzeit", s), h); texte += h; }
@@ -47,7 +47,12 @@ if (existsSync(join(repo, "verbindung.js"))) kopie(join(repo, "verbindung.js"), 
 /* 2D-Bilder: was Seiten, CSS und Skripte nennen (mit und ohne „../“), dazu Ordner mit zusammengesetzten Pfaden. Keine 3D-Modelle. */
 const noetig = new Set();
 for (const m of texte.matchAll(/(?:\.\.\/)?((?:img)\/[A-Za-z0-9_\-./]+\.(?:webp|png|jpg|jpeg|svg|gif))/g)) noetig.add(m[1]);
-for (const o of ["img/echtzeit/leiste", "img/echtzeit/leiste-frei", "img/echtzeit/skills", "img/echtzeit/start", "img/karte/symbole", "img/app", "img/mythara", "img/symbole", "img/fx"]) baum(join(repo, o), join(aus, o), (f) => !f.endsWith(".glb"));
+/* ganze 2D-Bildordner (Daten bauen Pfade aus Kennungen zusammen, z. B. S + "holzfaellerei.webp", skills/${id}.webp): ohne 3D-Modelle */
+const KEINE3D = (f) => !/\.(glb|gltf|bin)$/i.test(f);
+for (const o of ["img/echtzeit", "img/objekte3d", "img/figuren", "img/symbole", "img/fx", "img/karte", "img/app", "img/mythara"]) baum(join(repo, o), join(aus, o), KEINE3D);
+/* Helden-Grundfiguren (Porträt im HUD, Heldeneditor): Daten, Haut, mobile Fassung; die ausgelagerten Teile (.teile, je 44 MB) kommen später */
+for (const g of ["mann", "frau"]) { const d = join(repo, "img/figuren-echt3d"); if (!existsSync(d)) continue;
+  for (const f of readdirSync(d)) if (f === `held4${g}.json` || f === `held4${g}.mobil.glb` || (f.startsWith(`held4${g}.haut.`) && f.endsWith(".webp"))) kopie(join(d, f), join(aus, "img/figuren-echt3d", f)); }
 let n = 0, fehlt = 0;
 for (const p of noetig) { const q = join(repo, p); if (!existsSync(q) || !statSync(q).isFile()) { fehlt++; continue; } kopie(q, join(aus, p)); n++; }
 if (existsSync(join(repo, "img/favicon.png"))) kopie(join(repo, "img/favicon.png"), join(aus, "img/favicon.png"));
@@ -56,4 +61,6 @@ const zip = join(hier, "app.zip"); rmSync(zip, { force: true });
 execFileSync("zip", ["-qr", "-X", zip, "."], { cwd: aus });
 const groesse = (d) => { let s = 0; for (const n of readdirSync(d)) { const f = join(d, n); s += statSync(f).isDirectory() ? groesse(f) : statSync(f).size; } return s; };
 console.log(`app.zip: ${(statSync(zip).size / 1e6).toFixed(1)} MB (entpackt ${(groesse(aus) / 1e6).toFixed(1)} MB), Bilder ${n} (${fehlt} genannte fehlen im Repo), Seiten ${SEITEN.length}, Startseite echtzeit/index.html`);
+/* Bau-Check: alle Bilder, die die Spieldaten nennen, sind im Paket (sonst Exit 1 – der Bau bricht ab) */
+execFileSync(process.execPath, [join(hier, "pruefen_bilder.mjs"), repo], { stdio: "inherit" });
 void relative;

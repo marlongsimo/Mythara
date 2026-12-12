@@ -29,6 +29,15 @@ addEventListener("unhandledrejection", (e) => fehlerZeigen("Zusage abgelehnt: " 
 /* Navigation sichtbar machen: wohin geht die Seite? (im Fehlerfall steht die Zieladresse dabei) */
 addEventListener("beforeunload", () => { try { sessionStorage.setItem("rm_nav_von", location.pathname + location.search); } catch { /* egal */ } });
 
+/* Godot ruft __darsteller.<name>(…) gleich nach dem Laden der Seite, bevor das Spiel-Skript den GodotDarsteller angelegt hat („Can't find variable: __darsteller“).
+   Platzhalter sammelt die Aufrufe (von bild() nur den letzten) und spielt sie ab, sobald der echte Darsteller window.__darsteller setzt. */
+if (inApp()) {
+  const warte: [string, unknown[]][] = []; let echt: Record<string, ((...a: unknown[]) => void) | undefined> | null = null;
+  const platz = new Proxy({}, { get: (_t, n) => (...a: unknown[]) => { if (n === "bild") { const i = warte.findIndex((w) => w[0] === "bild"); if (i >= 0) warte.splice(i, 1); } warte.push([String(n), a]); if (warte.length > 200) warte.shift(); } });
+  Object.defineProperty(window, "__darsteller", { configurable: true, get: () => echt || platz,
+    set: (v) => { echt = v; for (const [n, a] of warte.splice(0)) { try { echt?.[n]?.(...a); } catch (e) { fehlerZeigen("__darsteller." + n + ": " + String(e)); } } } });
+}
+
 if (inApp()) {
   document.documentElement.classList.add("godot");
   /* Vorspann: Anmelde- und Willkommenseite stehen vor einer 3D-Kamerafahrt in Godot → Seite durchsichtig (Stil in bauen_app.mjs) und Signal an Godot */
