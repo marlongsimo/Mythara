@@ -334,7 +334,7 @@ static func hud_von(c: Control) -> Control:
 	return null
 
 ## HUD-Punkt der rechten Spalte: x liegt in Entwurfskoordinaten bei 2000 Breite und wandert mit der rechten Kante
-const LEISTE := 1.5   # = Hud.LEISTE_MASS
+const LEISTE := 1.0   # Leiste jetzt in CSS-Einheiten (hud.gd S_CSS), alter Faktor entfällt
 static func rechts(c: Control, x: float) -> float:
 	var h := hud_von(c)
 	return (h.size.x - h.sicher.size.x - (2000.0 - x)) if h else x

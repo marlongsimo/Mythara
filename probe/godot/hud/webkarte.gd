@@ -27,6 +27,8 @@ var _scan := 0.0
 var _gesehen := {}          ## Node-ID → true (schon auf die Figuren-Ebene gesetzt)
 var _env: Environment
 var _main: Node
+var nur_textur := false      ## true: kein eigener Bildschirmteil, Aufrufer zeichnet tex() selbst (Minikarte im Godot-HUD)
+var _hat_bild := false
 
 func _ready() -> void:
 	_vp = SubViewport.new()
@@ -42,10 +44,12 @@ func _ready() -> void:
 	_cam.far = 600.0
 	_cam.cull_mask = 1 << 0                       # nur Ebene 1: ohne Figuren und Dächer
 	_vp.add_child(_cam)
+	_anzeige = TextureRect.new()
+	if nur_textur:
+		return
 	var cl := CanvasLayer.new()
 	cl.layer = 5                                  # unter der durchsichtigen WebView, über der Welt
 	add_child(cl)
-	_anzeige = TextureRect.new()
 	_anzeige.texture = _vp.get_texture()
 	_anzeige.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	_anzeige.stretch_mode = TextureRect.STRETCH_SCALE
@@ -107,6 +111,7 @@ func _process(dt: float) -> void:
 	_cam.global_transform = Transform3D(Basis.looking_at(Vector3.DOWN, vor), held + Vector3(0, 200.0, 0))
 	_cam.environment = _umgebung()
 	_vp.render_target_update_mode = SubViewport.UPDATE_ONCE
+	_hat_bild = true
 
 func _hauptszene() -> Node:
 	if _main != null and is_instance_valid(_main):
@@ -179,3 +184,20 @@ func _ebene_rekursiv(n: Node) -> void:
 		(n as VisualInstance3D).layers = 1 << (EBENE_FIGUR - 1)
 	for c in n.get_children():
 		_ebene_rekursiv(c)
+
+## Für das Godot-HUD (nur_textur): Karte an/aus, Breite in Feldern, Bildgröße in Pixeln
+func aktiv_setzen(an: bool, felder: float, px: int) -> void:
+	_an = an
+	_felder = maxf(4.0, felder)
+	_cam.size = _felder
+	px = clampi(px, 64, MAX_PIXEL)
+	if _vp.size.x != px:
+		_vp.size = Vector2i(px, px)
+	if not an:
+		_vp.render_target_update_mode = SubViewport.UPDATE_DISABLED
+
+func hat_bild() -> bool:
+	return _hat_bild and _an
+
+func tex() -> Texture2D:
+	return _vp.get_texture()

@@ -77,7 +77,7 @@ func _zeigen(neu: Array) -> void:
 	zeile.scale = Vector2(mass, mass)
 	var breite := zeile.get_combined_minimum_size().x * mass
 	var x := nb.position.x + (nb.size.x - breite) * 0.5
-	x = maxf(x, nb.position.x + 596.0 * CHAT_MASS + 16.0)   # nie hinter dem Chat (oben links, 596 × CHAT_MASS breit)
+	x = maxf(x, nb.position.x + 416.0 * 1.654 + 16.0)   # nie hinter dem Chat (oben links, 416 CSS-Einheiten × S_CSS breit)
 	x = minf(x, nb.end.x - breite - 8.0)
 	var y := nb.position.y + 64.0
 	zeile.position = Vector2(x, y + 14.0)

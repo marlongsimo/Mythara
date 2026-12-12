@@ -14,6 +14,7 @@ var _ap := 1.0
 var _ap_max := 1.0
 var _karte: Control
 var _balken: Control
+var _zahl_ebene: Control
 var _kampfart_anzeige: Control
 var _kampfart_alt := ""
 var _karte_ring := Color("b08a3c")
@@ -87,16 +88,21 @@ func _bauen() -> void:
 		_menue(w)
 
 # ── Chat oben links ──
+## Maße aus dem Original auf dem Handy (index.html, Playwright 852×393 wie iPhone quer; gemessen am 12.12.): die Oberfläche läuft dort mit
+## CSS-Zoom --uz = 0,7042. Wir zeichnen in „CSS-Einheiten vor dem Zoom“; der Container wird mit S_CSS (= 923/393 · 0,7042) skaliert.
+## Position der Elemente = gemessene Bildschirmpunkte / 0,7042 (Ursprung = Ecke des nutzbaren Bereichs).
+const UZ := 0.7042
+const S_CSS := 923.0 / 393.0 * UZ
 func _bau_chat() -> void:
 	var _cc := Control.new()   # Chat-Container: Ursprung = links oben im nutzbaren Bereich
 	_cc.position = sicher.position
-	_cc.scale = Vector2(CHAT_MASS, CHAT_MASS)
+	_cc.scale = Vector2(S_CSS, S_CSS)
 	_cc.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_cc)
-	var h := 220.0 if _chat_offen else 56.0
+	var bh := 156.0 if _chat_offen else 25.8   # Kastenhöhe (gemessen 106 bzw. 18,3 Punkte)
 	var rahmen := ColorRect.new()
-	rahmen.position = Vector2(4.8, 4.8)   # Live: Außenring ab 4,8; Kastenkante bei 11,8 (Ringe 7 px)
-	rahmen.size = Vector2(585.4, 224.4 if _chat_offen else 66.0)
+	rahmen.position = Vector2(10.0 - 6.0, 10.0 - 6.0)     # Kasten (10,10) + 6 px Ringe
+	rahmen.size = Vector2(403.3 + 12.0, bh + 12.0)
 	var m := LederFenster.leder_material(rahmen.size)
 	m.set_shader_parameter("fuell_alpha", 0.16)
 	m.set_shader_parameter("ring_farbe2", Color(0.353, 0.227, 0.118, 0.7))
@@ -108,44 +114,46 @@ func _bau_chat() -> void:
 	rahmen.material = m
 	rahmen.mouse_filter = Control.MOUSE_FILTER_STOP
 	_cc.add_child(rahmen)
-	var x0 := 14.0
+	var x0 := 11.5
 	var namen := [["alle", "Alle"], ["oeffentlich", "Öffentlich"], ["gruppe", "Gruppe"], ["system", "System"]]
-	var bx := 15.0
+	var bx := 11.5
 	for k in namen:
 		var rb := Button.new()
 		rb.text = Tx.t(k[1])
-		rb.position = Vector2(bx, 15)
-		rb.size = Vector2(125.5, 29.5)
+		rb.position = Vector2(bx, 11.5)
+		rb.size = Vector2(87.5, 23.1)
 		rb.focus_mode = Control.FOCUS_NONE
 		var an: bool = (_chat_kanal == k[0])
 		var sb := StyleBoxFlat.new()
 		sb.bg_color = Color(0.541, 0.388, 0.133, 0.75) if an else Color(0.29, 0.184, 0.094, 0.55)
 		sb.border_color = Color(0.11, 0.07, 0.04, 0.9)
-		sb.set_border_width_all(1)
+		sb.set_border_width_all(2)
 		sb.corner_radius_top_left = 8
 		sb.corner_radius_top_right = 8
+		sb.content_margin_left = 0
+		sb.content_margin_right = 0
 		for st in ["normal", "hover", "pressed", "focus"]:
 			rb.add_theme_stylebox_override(st, sb)
 		rb.add_theme_font_override("font", SStil.titel())
-		rb.add_theme_font_size_override("font_size", 14)
+		rb.add_theme_font_size_override("font_size", 13.6)
 		rb.add_theme_color_override("font_color", Color("fff3c8") if an else Color("f3e1b8"))
 		rb.pressed.connect(func(): _chat_kanal = k[0]; _neu())
 		_cc.add_child(rb)
-		bx += 131.7
+		bx += 91.8
 	var kl := Button.new()
 	kl.text = "▲" if _chat_offen else "▼"
-	kl.position = Vector2(545, 15)
-	kl.size = Vector2(35, 29.5)
+	kl.position = Vector2(377.7, 11.5)
+	kl.size = Vector2(34.2, 23.1)
 	kl.focus_mode = Control.FOCUS_NONE
 	var sb2 := StyleBoxFlat.new()
 	sb2.bg_color = Color(0.29, 0.184, 0.094, 0.55)
 	sb2.border_color = Color(0.11, 0.07, 0.04, 0.9)
-	sb2.set_border_width_all(1)
+	sb2.set_border_width_all(2)
 	sb2.corner_radius_top_left = 8
 	sb2.corner_radius_top_right = 8
 	for st in ["normal", "hover", "pressed", "focus"]:
 		kl.add_theme_stylebox_override(st, sb2)
-	kl.add_theme_font_size_override("font_size", 14)
+	kl.add_theme_font_size_override("font_size", 12)
 	kl.add_theme_color_override("font_color", Color("f3e1b8"))
 	kl.pressed.connect(func(): _chat_offen = not _chat_offen; _neu())
 	_cc.add_child(kl)
@@ -154,52 +162,70 @@ func _bau_chat() -> void:
 	if not _chat_offen:
 		return
 	var lb := Panel.new()
-	lb.position = Vector2(x0, 50)
-	lb.size = Vector2(572, 128)
+	lb.position = Vector2(x0, 34.5)
+	lb.size = Vector2(400.4, 89.8)
 	var lsb := StyleBoxFlat.new()
 	lsb.bg_color = Color(0.118, 0.07, 0.031, 0.3)
 	lsb.border_color = Color(0.11, 0.07, 0.04, 0.7)
-	lsb.set_border_width_all(1)
-	lsb.set_corner_radius_all(6)
+	lsb.set_border_width_all(2)
+	lsb.set_corner_radius_all(8)
+	lsb.shadow_color = Color(0, 0, 0, 0.0)
 	lb.add_theme_stylebox_override("panel", lsb)
 	_cc.add_child(lb)
 	_chat_liste = RichTextLabel.new()
 	_chat_liste.bbcode_enabled = true
 	_chat_liste.scroll_following = true
-	_chat_liste.position = Vector2(x0 + 8, 54)
-	_chat_liste.size = Vector2(556, 120)
+	_chat_liste.position = Vector2(x0 + 9.4, 44.0)
+	_chat_liste.size = Vector2(384.0, 76.0)
 	_chat_liste.add_theme_font_override("normal_font", Stil.schrift_text())
-	_chat_liste.add_theme_font_size_override("normal_font_size", 16)
+	_chat_liste.add_theme_font_size_override("normal_font_size", 14)
 	_chat_liste.add_theme_color_override("default_color", Color("fbf1d8"))
+	_chat_liste.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.9))
+	_chat_liste.add_theme_constant_override("shadow_offset_x", 0)
+	_chat_liste.add_theme_constant_override("shadow_offset_y", 1)
 	_chat_liste.meta_underlined = false
 	_chat_liste.meta_clicked.connect(_chat_meta)
 	_cc.add_child(_chat_liste)
-	_chat_eingabe = LineEdit.new()
-	_chat_eingabe.placeholder_text = Tx.t("Nachricht …")
-	_chat_eingabe.position = Vector2(105, 184)
-	_chat_eingabe.size = Vector2(437, 34)
-	_chat_eingabe.add_theme_font_size_override("font_size", 16)
 	var esb := StyleBoxFlat.new()
 	esb.bg_color = Color(0.11, 0.063, 0.031, 0.55)
 	esb.border_color = Color(0.11, 0.07, 0.04, 0.9)
-	esb.set_border_width_all(1)
-	esb.set_corner_radius_all(6)
+	esb.set_border_width_all(2)
+	esb.set_corner_radius_all(8)
+	esb.content_margin_left = 7.0
+	esb.content_margin_right = 4.0
+	esb.content_margin_top = 0.0
+	esb.content_margin_bottom = 0.0
+	_chat_eingabe = LineEdit.new()
+	_chat_eingabe.placeholder_text = Tx.t("Nachricht eingeben …")
+	_chat_eingabe.position = Vector2(116.0, 131.0)
+	_chat_eingabe.size = Vector2(254.0, 32.0)
+	_chat_eingabe.add_theme_font_override("font", Stil.schrift_text())
+	_chat_eingabe.add_theme_font_size_override("font_size", 14)
 	_chat_eingabe.add_theme_stylebox_override("normal", esb)
 	_chat_eingabe.add_theme_stylebox_override("focus", esb)
 	_chat_eingabe.add_theme_color_override("font_color", Color("f3e1b8"))
+	_chat_eingabe.add_theme_color_override("font_placeholder_color", Color(0.953, 0.882, 0.722, 0.55))
 	_chat_eingabe.text_submitted.connect(_chat_senden)
 	_cc.add_child(_chat_eingabe)
 	var kbox := Panel.new()   # Kanal-Auswahl: Kasten wie das Eingabefeld
-	kbox.position = Vector2(17, 184)
-	kbox.size = Vector2(82, 34)
+	kbox.position = Vector2(x0, 131.0)
+	kbox.size = Vector2(98.0, 32.0)
 	kbox.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	kbox.add_theme_stylebox_override("panel", esb)
 	_cc.add_child(kbox)
-	var kn := SStil.text(_cc, Tx.t("Öffentlich") + " ⌄", Vector2(x0 + 8, 188), Stil.schrift_text(), 16, Color("f3e1b8"))
+	SStil.text(_cc, Tx.t("Öffentlich"), Vector2(x0 + 8.0, 131.0 + 7.0), Stil.schrift_text(), 14, Color("f3e1b8"))
+	var chev := Control.new()
+	chev.position = Vector2(x0 + 79.0, 131.0 + 9.0)
+	chev.size = Vector2(10, 14)
+	chev.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	chev.draw.connect(func():
+		chev.draw_polyline(PackedVector2Array([Vector2(1.5, 5.0), Vector2(5.0, 1.6), Vector2(8.5, 5.0)]), Color("f3e1b8"), 1.6, true)
+		chev.draw_polyline(PackedVector2Array([Vector2(1.5, 9.0), Vector2(5.0, 12.4), Vector2(8.5, 9.0)]), Color("f3e1b8"), 1.6, true))
+	_cc.add_child(chev)
 	var sd := Button.new()
 	sd.text = "➤"
-	sd.position = Vector2(549, 184)
-	sd.size = Vector2(31, 34)
+	sd.position = Vector2(376.0, 131.0)
+	sd.size = Vector2(30.0, 32.0)
 	sd.focus_mode = Control.FOCUS_NONE
 	for st in ["normal", "hover", "pressed", "focus"]:
 		sd.add_theme_stylebox_override(st, esb)
@@ -207,88 +233,128 @@ func _bau_chat() -> void:
 	sd.pressed.connect(func(): _chat_senden(_chat_eingabe.text))
 	_cc.add_child(sd)
 
-# ── Minikarte, Röhren ──
+# ── Minikarte, Röhren (Container: Ursprung rechts oben im nutzbaren Bereich) ──
 func _bau_karte() -> void:
-	# Container: Ursprung = rechte obere Ecke des nutzbaren Bereichs, Kinder mit Live-Koordinaten − 2000
 	var _kc := Control.new()
 	_kc.position = Vector2(size.x - sicher.size.x, sicher.position.y)
-	_kc.scale = Vector2(KARTE_MASS, KARTE_MASS)
+	_kc.scale = Vector2(S_CSS, S_CSS)
 	_kc.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_kc)
-	var cx := 1848.0 - 2000.0
-	var cy := 135.0
+	var cx := -113.9     # Mitte der Karte (gemessen 771,1 / 80,9 Punkte) / UZ, rechts oben = 852
+	var cy := 114.9
+	var rund := 156.0     # .rund 110,8 Punkte
+	var ringd := 1.09 * rund
+	# weicher Schatten unter der Karte (0 8px 22px rgba(0,0,0,.65)) und Blau für Solo (Kampfzone)
 	var ring := ColorRect.new()
-	var d := 2.0 * 102.0 + 14.0
-	ring.size = Vector2(d, d)
-	ring.position = Vector2(cx - d * 0.5, cy - d * 0.5)
-	var m := LederFenster.leder_material(ring.size, true)
-	ring.material = m
+	ring.size = Vector2(ringd, ringd)
+	ring.position = Vector2(cx - ring.size.x * 0.5, cy - ring.size.y * 0.5)
+	var rm := ShaderMaterial.new()
+	rm.shader = load("res://hud/ring.gdshader")
+	rm.set_shader_parameter("groesse", ring.size)
+	rm.set_shader_parameter("dicke", 12.5)
+	rm.set_shader_parameter("linie_abstand", 0.022 * rund)
+	ring.material = rm
 	ring.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_kc.add_child(ring)
 	_karte = Control.new()
 	_karte.set_script(load("res://hud/minikarte.gd"))
-	_karte.position = Vector2(cx - 80, cy - 80)
-	_karte.size = Vector2(160, 160)
+	_karte.position = Vector2(cx - rund * 0.5, cy - rund * 0.5)
+	_karte.size = Vector2(rund, rund)
 	_karte.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_kc.add_child(_karte)
+	_kc.add_child(ring)
 	for sig in [Spielzustand.held_geaendert, Spielzustand.gegner_geaendert, Spielzustand.npc_geaendert, Spielzustand.spieler_geaendert]:
 		if not sig.is_connected(_karte_neu):
 			sig.connect(_karte_neu)
-	# Nordmarke
+	# Nordmarke (Medaille: dunkler Grund, Goldrand, Zeiger oben), Mitte (803,9 / 32,8) / UZ
 	var n := Control.new()
 	_nord = n
 	_nord_mitte = Vector2(cx, cy)
-	n.position = Vector2(cx + 57, cy - 106)
+	n.position = Vector2(cx - 17.0, cy - 82.5 - 22.0)
 	n.size = Vector2(34, 40)
 	n.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	n.draw.connect(func():
-		n.draw_circle(Vector2(17, 21), 15, Color("1c120a"))
-		n.draw_circle(Vector2(17, 21), 13, Color("c9a24a"))
-		n.draw_string(Stil.schrift_titel(), Vector2(10, 27), "N", HORIZONTAL_ALIGNMENT_LEFT, -1, 17, Color("2a170a")))
+		var c := Vector2(17, 22)
+		n.draw_circle(c, 13.2, Color("1c120a"))
+		n.draw_circle(c, 11.8, Color("c9a24a"))
+		n.draw_circle(c + Vector2(-1.4, -1.6), 8.6, Color("e8c76a"))
+		n.draw_circle(c + Vector2(-2.6, -3.0), 4.6, Color("ffe9a8"))
+		n.draw_string(Stil.schrift_titel(), Vector2(c.x - 4.6, c.y + 4.6), "N", HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color("2a170a")))
 	_kc.add_child(n)
 	# Röhren links der Karte
 	_balken = Control.new()
-	_balken.position = Vector2(cx - 164, 40)
-	_balken.size = Vector2(70, 190)
+	_balken.position = Vector2(-262.0, 40.0)
+	_balken.size = Vector2(80, 160)
 	_balken.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_balken.draw.connect(_balken_zeichnen)
 	_kc.add_child(_balken)
+	_zahl_ebene = Control.new()    # Zahl über der Füllung
+	_zahl_ebene.position = _balken.position
+	_zahl_ebene.size = _balken.size
+	_zahl_ebene.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_zahl_ebene.draw.connect(_zahl_zeichnen)
+	_kc.add_child(_zahl_ebene)
 
-func _roehre(c: Control, x: float, w: float, anteil: float, oben: Color, unten: Color, symbol: String, zahl: String) -> void:
-	var y0 := 22.0
-	var h := 128.0
+## Eine Werte-Röhre (body.leder .ez-werte .bal): rinne = Innenrechteck, Ringe 2 dunkel / 3 Gold / 2 dunkel, Füllung mit Lichtverlauf, Medaille oben, Raute unten
+func _roehre2(c: Control, rinne: Rect2, anteil: float, oben: Color, unten: Color, symbol: String, zahl: String, med: float, stein: float) -> void:
 	var gold := Color("c9a24a")
-	var rinne := Rect2(x, y0, w, h)
-	c.draw_rect(rinne.grow(3), Color("1c120a"))
-	c.draw_rect(rinne.grow(2), gold)
+	c.draw_rect(rinne.grow(4.6), Color("1c120a"))
+	c.draw_rect(rinne.grow(3.6), gold)
+	c.draw_rect(rinne.grow(1.4), Color("1c120a"))
 	c.draw_rect(rinne, Color("1a0d06"))
-	var fh := h * clampf(anteil, 0.0, 1.0)
-	var fuell := Rect2(x, y0 + h - fh, w, fh)
-	var pts := PackedVector2Array([fuell.position, fuell.position + Vector2(w, 0), fuell.position + Vector2(w, fh), fuell.position + Vector2(0, fh)])
-	var cols := PackedColorArray([oben, oben, unten, unten])
-	if fh > 1.0:
-		c.draw_polygon(pts, cols)
-		c.draw_rect(Rect2(x + 2, fuell.position.y, w * 0.28, fh), Color(1, 1, 1, 0.22))
+	var fm = c.get_meta("fuell_%s" % symbol, null)
+	if fm == null:
+		var r := ColorRect.new()
+		r.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		var sm := ShaderMaterial.new()
+		sm.shader = load("res://hud/rinne.gdshader")
+		r.material = sm
+		c.add_child(r)
+		c.set_meta("fuell_%s" % symbol, r)
+		fm = r
+	var fr: ColorRect = fm
+	fr.position = rinne.position
+	fr.size = rinne.size
+	var mat := fr.material as ShaderMaterial
+	mat.set_shader_parameter("groesse", rinne.size)
+	mat.set_shader_parameter("oben", oben)
+	mat.set_shader_parameter("unten", unten)
+	mat.set_shader_parameter("anteil", clampf(anteil, 0.0, 1.0))
 	# Medaille oben
-	var mp := Vector2(x + w * 0.5, y0 - 4)
-	c.draw_circle(mp, 15, Color("1c120a"))
-	c.draw_circle(mp, 13.5, Color("c9a24a"))
-	c.draw_circle(mp + Vector2(-2, -2), 8, Color("e8c76a"))
-	c.draw_texture_rect(Svg.tex(symbol, 14, Color("e8473f") if symbol == "herz" else Color("fff4c0")), Rect2(mp - Vector2(7, 7), Vector2(14, 14)), false)
+	var mp := Vector2(rinne.position.x + rinne.size.x * 0.5, rinne.position.y - 3.0)
+	c.draw_circle(mp, med * 0.5 + 3.5, Color("4a2f18"))
+	c.draw_circle(mp, med * 0.5 + 1.5, Color("1c120a"))
+	c.draw_circle(mp, med * 0.5, Color("c9a24a"))
+	c.draw_circle(mp + Vector2(-med * 0.12, -med * 0.14), med * 0.34, Color("f0d48e"))
+	c.draw_texture_rect(Svg.tex(symbol, int(med * 0.64), Color("ff5a40") if symbol == "herz" else Color("ffd84a")), Rect2(mp - Vector2(med * 0.32, med * 0.32), Vector2(med * 0.64, med * 0.64)), false)
 	# Raute unten
-	var rp := Vector2(x + w * 0.5, y0 + h + 6)
+	var rp := Vector2(rinne.position.x + rinne.size.x * 0.5, rinne.position.y + rinne.size.y + 5.0)
 	var fc := Color("d8433a") if symbol == "herz" else Color("e8c24a")
-	c.draw_colored_polygon(PackedVector2Array([rp + Vector2(0, -8), rp + Vector2(8, 0), rp + Vector2(0, 8), rp + Vector2(-8, 0)]), Color("1c120a"))
-	c.draw_colored_polygon(PackedVector2Array([rp + Vector2(0, -6), rp + Vector2(6, 0), rp + Vector2(0, 6), rp + Vector2(-6, 0)]), fc)
+	var h := stein * 0.5 * 1.2
+	c.draw_colored_polygon(PackedVector2Array([rp + Vector2(0, -h - 2.0), rp + Vector2(h + 2.0, 0), rp + Vector2(0, h + 2.0), rp + Vector2(-h - 2.0, 0)]), Color("1c120a"))
+	c.draw_colored_polygon(PackedVector2Array([rp + Vector2(0, -h), rp + Vector2(h, 0), rp + Vector2(0, h), rp + Vector2(-h, 0)]), Color("e8c46a"))
+	c.draw_colored_polygon(PackedVector2Array([rp + Vector2(0, -h + 2.0), rp + Vector2(h - 2.0, 0), rp + Vector2(0, h - 2.0), rp + Vector2(-h + 2.0, 0)]), fc)
 	if zahl != "":
-		c.draw_string_outline(Stil.schrift_titel(), Vector2(x, y0 + h - 8), zahl, HORIZONTAL_ALIGNMENT_CENTER, w, 11, 3, Color.BLACK)
-		c.draw_string(Stil.schrift_titel(), Vector2(x, y0 + h - 8), zahl, HORIZONTAL_ALIGNMENT_CENTER, w, 11, Color("fff4e0"))
+		_balken_zahl = zahl
+		_balken_zahl_rect = rinne
+
+var _balken_zahl := ""
+var _balken_zahl_rect := Rect2()
+func _zahl_zeichnen() -> void:
+	if _balken_zahl == "" or _zahl_ebene == null:
+		return
+	var fn := Stil.schrift_titel()
+	var r := _balken_zahl_rect
+	_zahl_ebene.draw_string_outline(fn, Vector2(r.position.x - 10.0, r.position.y + r.size.y - 10.0), _balken_zahl, HORIZONTAL_ALIGNMENT_CENTER, r.size.x + 20.0, 12, 4, Color.BLACK)
+	_zahl_ebene.draw_string(fn, Vector2(r.position.x - 10.0, r.position.y + r.size.y - 10.0), _balken_zahl, HORIZONTAL_ALIGNMENT_CENTER, r.size.x + 20.0, 12, Color("fff4e0"))
 
 func _balken_zeichnen() -> void:
-	_roehre(_balken, 0.0, 26.0, _lp / maxf(_lp_max, 1.0), Color("e8503c"), Color("8a1a12"), "herz", str(int(_lp)))
-	_roehre(_balken, 36.0, 22.0, _ap / maxf(_ap_max, 1.0), Color("f4c850"), Color("9a6a14"), "blitz", "")
+	# Lage der Röhren: Leben bal (675,2 / 42,1 Punkte), Ausdauer bal (697,9) – Rinne 20 × 110, 10 × 111
+	_roehre2(_balken, Rect2(12.0, 22.4, 19.0, 109.3), _lp / maxf(_lp_max, 1.0), Color("e8503c"), Color("8a1a12"), "herz", str(int(_lp)), 21.0, 15.6)
+	_roehre2(_balken, Rect2(42.0, 21.9, 11.5, 111.2), _ap / maxf(_ap_max, 1.0), Color("f4c850"), Color("9a6a14"), "blitz", "", 16.5, 11.4)
 
 func _karte_neu(_a = null) -> void:
+	if _zahl_ebene:
+		_zahl_ebene.queue_redraw()
 	if _karte:
 		_karte.queue_redraw()
 
@@ -302,39 +368,46 @@ const MENUE_MASS := 2.2     # Aktionsmenü (Zeilen ≈ 66 statt 30)
 var _leiste_c: Control
 
 func _bau_leiste() -> void:
-	# Container: Ursprung = rechte untere Ecke des nutzbaren Bereichs, Kinder mit negativen Abständen (Live-Koordinaten − 2000 / − 923)
+	# Container: Ursprung = rechte untere Ecke des nutzbaren Bereichs; CSS-Einheiten (Zoom UZ), Maße aus dem Original gemessen
 	_leiste_c = Control.new()
 	_leiste_c.position = Vector2(size.x - sicher.size.x, size.y - sicher.size.y)
-	_leiste_c.scale = Vector2(LEISTE_MASS, LEISTE_MASS)
+	_leiste_c.scale = Vector2(S_CSS, S_CSS)
 	_leiste_c.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_leiste_c)
 	_kampfart_anzeige = Control.new()
 	_kampfart_anzeige.set_script(load("res://hud/kampfart.gd"))
-	_kampfart_anzeige.size = Vector2(126, 32)
-	_kampfart_anzeige.position = Vector2(1862.0 - 2000.0, 598.0 - 923.0 + 11.0)
+	_kampfart_anzeige.size = Vector2(117.0, 31.1)
+	_kampfart_anzeige.position = Vector2((762.5 - 852.0) / UZ, (188.7 - 393.0) / UZ)
 	_leiste_c.add_child(_kampfart_anzeige)
 	_kampfart_alt = ""
 	_kampfart_pruefen()
+	var pw := 53.6            # Säulenbreite (38,9 Punkte)
+	var ph := 242.7           # Säulenhöhe (170,9 Punkte)
+	var pt := (215.0 - 393.0) / UZ
 	for spalte in 2:
-		var px := 1862.0 + spalte * 66.0 - 2000.0
-		# dunkle Spalte mit Goldbraun-Rand (Live: #2c2115, 2 px #8a6a32, Radius 16), darin je Knopf ein Lederkreis
+		var px := ((763.4 if spalte == 0 else 806.0) - 852.0) / UZ
+		# dunkle Spalte mit Goldbraun-Rand (index.html: linear-gradient(rgba(48,38,26,.92), rgba(26,20,13,.92)), 2 px #8a6a32, Radius 16)
 		var pill := Panel.new()
-		pill.position = Vector2(px - 1.0 + 0.5 * spalte, 638.0 - 923.0 + 11.0)
-		pill.size = Vector2(62, 274)
+		pill.position = Vector2(px, pt)
+		pill.size = Vector2(pw, ph)
 		var ps := StyleBoxFlat.new()
-		ps.bg_color = Color("2c2115")
+		ps.bg_color = Color(0.145, 0.114, 0.078, 0.92)
 		ps.border_color = Color("8a6a32")
 		ps.set_border_width_all(2)
-		ps.set_corner_radius_all(16)
+		ps.set_corner_radius_all(17)
+		ps.shadow_color = Color(0, 0, 0, 0.35)
+		ps.shadow_size = 8
+		ps.shadow_offset = Vector2(0, 6)
 		pill.add_theme_stylebox_override("panel", ps)
 		pill.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		_leiste_c.add_child(pill)
-		var cx := pill.position.x + 31.0
+		var cx := pill.position.x + pw * 0.5
 		for z in 5:
 			var e: Array = KNOEPFE[z * 2 + spalte]
-			var cy := 668.3 - 923.0 + 11.0 + z * 53.3
-			var kr := ColorRect.new()   # Lederkreis: Ø 45 + Ringe 2 dunkel / 2 braun, Naht gestrichelt (outline-offset -5)
-			kr.size = Vector2(69, 69)
+			var cy := pt + 7.7 + 21.2 + z * 46.3
+			var d := 42.3     # Knopf 29,8 Punkte
+			var kr := ColorRect.new()   # Lederkreis mit Ringen 2 dunkel / 2 braun, Naht gestrichelt (outline-offset -5)
+			kr.size = Vector2(d + 24.0, d + 24.0)
 			kr.position = Vector2(cx, cy) - kr.size * 0.5
 			var km := LederFenster.leder_material(kr.size, true)
 			km.set_shader_parameter("rand_aussen", 12.0)
@@ -345,17 +418,19 @@ func _bau_leiste() -> void:
 			km.set_shader_parameter("naht_periode", 9.0)
 			km.set_shader_parameter("naht_phase", 4.5)
 			km.set_shader_parameter("naht_dauer", 0.5)
-			km.set_shader_parameter("schatten", 0.5)
+			km.set_shader_parameter("schatten", 0.2)
+			km.set_shader_parameter("knopf", true)
 			kr.material = km
 			kr.mouse_filter = Control.MOUSE_FILTER_IGNORE
 			_leiste_c.add_child(kr)
 			var tex: Texture2D = load("res://hud/bilder/lf_%s.webp" % e[0])
+			var bs := d * 0.96
 			for o in [Vector2(1, 0), Vector2(-1, 0), Vector2(0, 1), Vector2(0, -1), Vector2(0, 2)]:   # dunkle Kontur + Schlagschatten (CSS drop-shadow)
 				var sk := TextureRect.new()
 				sk.texture = tex
 				sk.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 				sk.stretch_mode = TextureRect.STRETCH_SCALE
-				sk.size = Vector2(47, 47)
+				sk.size = Vector2(bs, bs)
 				sk.position = Vector2(cx, cy) - sk.size * 0.5 + o
 				sk.modulate = Color(0.11, 0.07, 0.04, 0.6 if o.y == 2.0 else 1.0)
 				sk.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -364,7 +439,7 @@ func _bau_leiste() -> void:
 			b.texture_normal = tex
 			b.ignore_texture_size = true
 			b.stretch_mode = TextureButton.STRETCH_SCALE
-			b.size = Vector2(47, 47)
+			b.size = Vector2(bs, bs)
 			b.position = Vector2(cx, cy) - b.size * 0.5
 			b.focus_mode = Control.FOCUS_NONE
 			b.tooltip_text = Tx.t(e[1])
@@ -376,12 +451,12 @@ func _bau_leiste() -> void:
 				var rs := StyleBoxFlat.new()
 				rs.bg_color = Color(0, 0, 0, 0)
 				rs.border_color = Color("ffd36a")
-				rs.set_border_width_all(3)
+				rs.set_border_width_all(2)
 				rs.set_corner_radius_all(30)
 				rs.shadow_color = Color(1, 0.82, 0.4, 0.55)
-				rs.shadow_size = 6
+				rs.shadow_size = 5
 				_sprint_ring.add_theme_stylebox_override("panel", rs)
-				_sprint_ring.size = Vector2(58, 58)
+				_sprint_ring.size = Vector2(d + 6.0, d + 6.0)
 				_sprint_ring.position = Vector2(cx, cy) - _sprint_ring.size * 0.5
 				_sprint_ring.mouse_filter = Control.MOUSE_FILTER_IGNORE
 				_sprint_ring.visible = bool(Spielzustand.held.get("rennt", false))
@@ -452,7 +527,7 @@ func _process(dt: float) -> void:
 	_kampfart_pruefen()
 	if _nord and is_instance_valid(_nord) and _karte and "rot" in _karte:
 		# Nordmarke wandert mit der Kartendrehung um den Ring (Grundstellung oben rechts wie live)
-		_nord.position = _nord_mitte + Vector2(74.0, -85.0).rotated(_karte.rot) - Vector2(17.0, 21.0)
+		_nord.position = _nord_mitte + Vector2(0.0, -82.5).rotated(_karte.rot) - Vector2(17.0, 22.0)
 	if not _handel_anfragen.is_empty():
 		var jetzt := Time.get_ticks_msec()
 		var vorher := _handel_anfragen.size()
@@ -513,7 +588,7 @@ func fenster_oeffnen(datei: String, schluessel := "", daten = null) -> void:
 	var titel: String = skript.call("titel") if skript.has_method("titel") else datei
 	_fenster = LederFenster.new(Tx.t(titel), sz)
 	var nb := nutzbar()
-	var leiste_links := size.x - sicher.size.x - 138.0 * LEISTE_MASS - 6.0   # linke Kante der Rundknopf-Leiste
+	var leiste_links := size.x - sicher.size.x - (852.0 - 763.4) / UZ * S_CSS - 6.0   # linke Kante der Rundknopf-Leiste
 	var fw := _fenster.size.x
 	var fh := _fenster.size.y
 	var standard := datei in ["inventar", "skills", "ausruestung", "stil", "quests", "einstellungen"]
