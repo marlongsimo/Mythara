@@ -19,6 +19,7 @@ Die Leitstelle koordiniert die Rollen-Chats per `send_message` (claude-code-remo
 | Godot-Darsteller (three-Darstellung herauslösen) | session_01TxcDgAgNGzCREwjXb1CiJ5 | Opus 5.5 |
 | Godot-Karte & Schilder | session_01TxcDgCTbcgt5oTFTzDnCyD | Sonnet 5.5 |
 | Godot-Brücke (WebView, Schnittstelle) | session_01TxcDgF3UPcNDLnmbK35Goe | Opus 5.5 |
+| Godot-Bugs | session_01TxcDgEQTRUnQdemifAp5kC | Sonnet 5.5 |
 | Video | session_01TxcDgCwkYKcHDyZnrUAMiy | Sonnet 5.5 |
 | Test-Rechner | session_01TxcDgDbF2JLchxUfFVcLBq (archiviert 11.12.) | Sonnet 5.5 |
 | App & Desktop | session_01TxcDgApSCCY6qqcwc9mG3t (archiviert 11.12.) | Sonnet 5.5 |
