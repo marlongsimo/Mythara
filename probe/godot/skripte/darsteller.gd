@@ -196,20 +196,61 @@ func _streamen() -> void:
 			_stweg(id)
 
 # ───────────────────────── Figuren ─────────────────────────
+const TIER_RUHE := {"ziege3d": "fressen", "schaf3d": "fressen", "murmeltier3d": "maennchen"}   # Ruhe-Animation der Weidetiere (wie tiere.gd)
+var _unbekannt := {}
+
+## Modell zu einem Namen finden und in FIG anmelden („kuh“, „kuh3d“, „npc.fischer“ …); leer, wenn es keins gibt
+func _modell_fuer(name: String) -> String:
+	if name == "":
+		return ""
+	var v: String = haupt.figuren_verwalter._art_fuer(name, "")   # bekannte Arten, Alias, npc*-Modelle
+	if v != "":
+		return v
+	for kand in [name.replace(".", "_"), name.replace(".", "_") + "3d"]:
+		if haupt.FIG.has(kand):
+			return kand
+		var pfad := "res://modelle/figuren/%s.glb" % kand
+		if ResourceLoader.exists(pfad):
+			haupt.FIG[kand] = {"pfad": pfad, "h": 1.8, "tempo": 2.0, "ruhe": TIER_RUHE.get(kand, "ruhe"), "lauf": "gehen"}
+			return kand
+	return ""
+
+## Unbekannte Art: NIE auf Bandit/Gegner zurückfallen, sondern neutrale Dorf-Figur + Meldung (Log und Konsole der Seite)
+func _neutral_modell(art: String, name: String) -> String:
+	var key := art + ":" + name
+	if not _unbekannt.has(key):
+		_unbekannt[key] = true
+		push_warning("unbekannte Art: " + key)
+		print("DARSTELLER unbekannte Art: ", key)
+		an_seite.emit("console.warn(%s)" % JSON.stringify("Godot: unbekannte Art " + key))
+	var n := _modell_fuer("npc_agnes")
+	return n if n != "" else String(haupt.FIG.keys()[0])
+
 func _art_key(a: Dictionary) -> String:
-	match String(a.get("art", "")):
+	var art := String(a.get("art", ""))
+	match art:
 		"held":
 			var teile: Array = a.get("teile", []) if a.get("teile", []) is Array else []
 			var asp: Dictionary = a.get("aussehen", {}) if a.get("aussehen", {}) is Dictionary else {}
 			var ausr: Dictionary = Aussehen.ausr_aus_teilen(String(asp.get("g", "mann")), teile)   # die Seite schickt Teile-Namen, keine Gegenstände
 			return Aussehen.art_fuer(haupt.FIG, asp, String(a.get("waffe", "schwert")), ausr)
 		"gegner":
-			return haupt.figuren_verwalter._art_fuer(String(a.get("typ", "")), "bandit_dolch")
+			var typ := String(a.get("typ", ""))
+			var v := _modell_fuer(typ)
+			return v if v != "" else _neutral_modell(art, typ)
 		"npc":
-			return haupt.figuren_verwalter._art_fuer(String(a.get("datei", "")), haupt.figuren_verwalter._art_fuer("npc_agnes", "bandit_dolch"))
+			var d := String(a.get("datei", ""))
+			var v2 := _modell_fuer(d)
+			return v2 if v2 != "" else _neutral_modell(art, d)
 		"tier":
-			return haupt.figuren_verwalter._art_fuer(String(a.get("datei", "")), "bandit_dolch")
-	return "bandit_dolch"
+			var d2 := String(a.get("datei", ""))
+			var v3 := _modell_fuer(d2)
+			return v3 if v3 != "" else _neutral_modell(art, d2)
+		"pet":
+			var pid := String(a.get("id", ""))
+			var v4 := _modell_fuer(pid)
+			return v4 if v4 != "" else _neutral_modell(art, pid)
+	return _neutral_modell(art, "?")
 
 func _fig_bauen(m: Dictionary) -> void:
 	if haupt == null:
@@ -582,6 +623,10 @@ func selbsttest() -> void:
 		{"t": "fx", "art": "lichtsaeule", "x": x0 - 2.0, "y": y0 + 3.0},
 		{"t": "fx", "art": "treffer", "x": x0 + 3.0, "y": y0},
 		{"t": "fa", "id": "g1", "was": "angriff"},
+		{"t": "fig", "id": "tier:1", "a": {"art": "tier", "datei": "ziege3d"}, "h": 1.0},
+		{"t": "fs", "id": "tier:1", "x": x0 - 4.0, "y": y0 - 2.0},
+		{"t": "fig", "id": "pet:1", "a": {"art": "pet", "id": "unbekanntes_tier"}, "h": 1.0},
+		{"t": "fs", "id": "pet:1", "x": x0 - 5.0, "y": y0 + 2.0},
 		{"t": "st", "id": "eiche_t1", "m": "holz:eiche", "x": x0 + 4.0, "y": y0 - 3.0},
 		{"t": "fx", "art": "spaene", "x": x0 + 4.0, "y": y0 - 3.0, "o": {"hoch": 1.0, "farbe": "#b08850"}},
 		{"t": "fa", "id": "ich", "was": "ausruesten", "teile": []},

@@ -10,6 +10,7 @@ var haupt: Node
 var aktiv := false
 var warte_an := false
 var _t := 0.0
+var _tempo := 1.0     # nur für Vorschau-Videos (Argument vtempo=3 fährt dreimal so schnell)
 var _gespeichert := {}
 var _rauch: Array = []
 var _leute: Array = []                  # {fg, a: Vector2, b: Vector2, t: float, tempo: float}
@@ -17,6 +18,9 @@ var _gebaut := false
 
 func starten(h: Node) -> void:
 	haupt = h
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("vtempo="):
+			_tempo = float(a.substr(7))
 
 func an(ein: bool) -> void:
 	if ein == aktiv or haupt == null:
@@ -289,7 +293,7 @@ func _kasten(n: Node3D) -> AABB:
 func schritt(dt: float) -> void:
 	if not aktiv or haupt == null:
 		return
-	_t += dt
+	_t += dt * _tempo
 	# Kamera: filmische Schleife – tiefe Fahrt knapp über dem Platz, die langsam über die Dächer aufsteigt und wieder absinkt; Blick wandert
 	var a := _t / UMLAUF * TAU
 	var r := 15.5 + 4.0 * sin(a * 2.0 + 0.6)

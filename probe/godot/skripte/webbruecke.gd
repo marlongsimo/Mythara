@@ -51,13 +51,23 @@ func _nachricht(text: String) -> void:
 	if (m as Dictionary).has("b"):
 		darsteller.nimm(m["b"])
 	elif str(m.get("art", "")) == "vorspann":
-		var an := bool(m.get("an", false))   # Seite zeigt Anmeldung/Willkommen (an) oder das Spiel (aus); Wiederholungen sind ok
+		var an := bool(m.get("an", false))   # Seite zeigt Anmeldung/Willkommen (an); Wiederholungen sind ok
 		if an and karte != null:
 			karte.karte_nachricht({"t": "karte", "r": null}, 0.0)   # Minikarte nur im Spiel
 		if VORSPANN_FREIGEGEBEN and darsteller.vorspann != null:
+			_neutral(false)                      # Welt rendern (Vorspann zeigt Kamerafahrt)
 			darsteller.vorspann.an(an)
+			if an:
+				web.js("__rmVorspannFrei(true)")   # Seite wird durchsichtig, zeigt Logo; bei jedem an:true erneut (gleicher Wert mehrfach ist ok)
 		else:
-			_neutral(an)   # bis zur Freigabe des Vorspanns: keine eingefrorene Spielwelt hinter der Seite, sondern ein ruhiger dunkler Grund
+			_neutral(an)   # bis zur Freigabe: nichts Eingefrorenes hinter der Seite, dunkler Grund (die Seite zeigt ihr Hintergrundbild)
+	elif str(m.get("art", "")) == "spiel":
+		# an:true NUR auf der Spielseite; sonst (Anmeldung, Willkommen, Heldeneditor, Rechtliches) darf keine eingefrorene Spielwelt sichtbar sein
+		var im_spiel := bool(m.get("an", false))
+		if im_spiel:
+			_neutral(false)
+		elif not (VORSPANN_FREIGEGEBEN and darsteller.vorspann != null and darsteller.vorspann.aktiv):
+			_neutral(true)
 	elif str(m.get("art", "")) == "welt_tipp":   # Seite hat einen Tipp gefangen, obwohl dort Welt ist: wie normalen Tipp behandeln
 		if haupt.has_method("_ziel_setzen"):
 			haupt.call("_ziel_setzen", _aus_css(Vector2(float(m["x"]), float(m["y"]))))
