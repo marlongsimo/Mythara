@@ -20,11 +20,15 @@ var marke_knoten: Node3D
 var css := Callable()       # Godot-Bildpunkt -> CSS-Pixel der Seite (setzt die Brücke)
 var seite_gross := Vector2.ZERO   # web.groesse_punkte()
 var _bild_zaehler := 0
+var _diag_t := 0.0
+var _lauflog_an := false
+var _lauflog: Array = []   # Test: [Zeit, x] je Bild
 const NACHZIEHEN := 14.0   # je Sekunde; Server tickt 0,5 s, Figuren laufen ~3 Felder/s
 const KAMERA_JEDE := 1     # Kamera-Paket je n-tes Bild
 
 func starten(h: Node) -> void:
 	haupt = h
+	process_priority = -100   # vor main.gd: erst Figuren bewegen, dann folgt die Kamera (kein Bild Verzug)
 
 # ───────────────────────── Seite → Godot ─────────────────────────
 func nimm_text(text: String) -> void:
@@ -283,6 +287,16 @@ func _fs(m: Dictionary) -> void:
 	if f.is_empty():
 		return
 	var p := Vector2(float(m.get("x", 0.0)) - 6400.0, float(m.get("y", 0.0)) - 6400.0)
+	# Ankunftsrate der Stellen: häufig und klein = die Seite glättet schon (direkt übernehmen); selten = Serverschritte (gleichmäßig nachziehen)
+	var jetzt := Time.get_ticks_msec()
+	var vorher: int = int(f.get("fs_t", 0))
+	if vorher > 0:
+		var dtm := clampf(float(jetzt - vorher) / 1000.0, 0.004, 1.0)
+		f["fs_dt"] = lerpf(float(f.get("fs_dt", dtm)), dtm, 0.25)
+		var schritt: float = p.distance_to(f["ziel"] as Vector2)
+		f["fs_schritt"] = lerpf(float(f.get("fs_schritt", schritt)), schritt, 0.25)
+	f["fs_t"] = jetzt
+	f["fs_n"] = int(f.get("fs_n", 0)) + 1
 	f["ziel"] = p
 	if f["neu"]:
 		f["neu"] = false
@@ -702,7 +716,13 @@ func _process(dt: float) -> void:
 		var bewegt := d.length() > 0.01
 		var jetzt := Time.get_ticks_msec()
 		if bewegt:
-			var schritt := minf(d.length(), maxf(d.length() * NACHZIEHEN * dt, 3.4 * dt))
+			var fs_dt: float = float(f.get("fs_dt", 0.5))
+			var schritt: float
+			if fs_dt < 0.08 and d.length() < 1.2:
+				schritt = d.length()   # Seite schickt dicht und glatt: unverändert übernehmen (keine doppelte Glättung)
+			else:
+				# Serverschritte: gleichmäßige Geschwindigkeit, die das Ziel genau zum nächsten Eintreffen erreicht (kein Abbremsen vor dem Ziel)
+				schritt = minf(d.length(), maxf(d.length() / maxf(fs_dt, 0.05), 1.0) * dt)
 			p += d.normalized() * schritt
 			f["lauf_bis"] = jetzt + 260   # Lauf-Animation läuft kurz nach, die Seite schickt Stellen in kleinen Schritten
 			f["blick"] = atan2(d.x, d.y)   # Laufrichtung merken: nach dem Ankommen bleibt die Figur so stehen (nicht Standardwert 0)
@@ -716,7 +736,15 @@ func _process(dt: float) -> void:
 		else:
 			var lauf := bewegt or jetzt < int(f.get("lauf_bis", 0)) or z == "laufen" or z == "rennen"
 			haupt._anim(fg, haupt.figuren_verwalter._ueber(fg, _grundanim(f, lauf, z == "rennen", z)))
+	if not _lauflog.is_empty() or figuren.has("ich") and _lauflog_an:
+		_lauflog.append([Time.get_ticks_msec(), (figuren["ich"]["fg"]["wurzel"] as Node3D).position.x])
 	_bild_zaehler += 1
+	_diag_t += dt
+	if _diag_t >= 3.0 and figuren.has("ich"):
+		var fi: Dictionary = figuren["ich"]
+		an_seite.emit("console.info(%s)" % JSON.stringify("Godot fs ich: %.1f/s, Schritt Ø %.3f, Intervall Ø %.0f ms, FPS %d" % [float(int(fi.get("fs_n", 0))) / _diag_t, float(fi.get("fs_schritt", 0.0)), float(fi.get("fs_dt", 0.0)) * 1000.0, Engine.get_frames_per_second()]))
+		fi["fs_n"] = 0
+		_diag_t = 0.0
 	if figuren.has("ich"):
 		var wi: Node3D = figuren["ich"]["fg"]["wurzel"]
 		mitte_pos = Vector2(wi.position.x, wi.position.z)
@@ -989,3 +1017,44 @@ func flammentest() -> void:
 	haupt.dist = 8.5
 	haupt.pitch = 30.0
 	haupt.yaw = PI + 0.3
+
+## Lauf-Prüfung (Argument `dlauf`): die Seite schickt alle 500 ms einen Serverschritt (1,5 Felder) bzw. dicht und glatt; Ausgabe: Geschwindigkeit je Bild (Min/Max/Streuung)
+func lauftest(dicht: bool) -> void:
+	while haupt.kamera == null or not haupt.bereit:
+		await get_tree().process_frame
+	var x0 := 6400.0 + 40.0
+	var z0 := 6400.0 + 36.0
+	nimm([{"t": "fig", "id": "ich", "a": {"art": "held", "ich": true, "aussehen": {"g": "mann"}, "waffe": "schwert", "teile": []}, "h": 1.8}, {"t": "fs", "id": "ich", "x": x0, "y": z0}])
+	await get_tree().create_timer(1.0).timeout
+	_lauflog_an = true
+	_lauflog.clear()
+	var x := x0
+	if dicht:
+		for i in 120:   # 60 Hz, 0,05 Felder je Schritt = 3 Felder/s
+			x += 0.05
+			_fs({"id": "ich", "x": x, "y": z0})
+			await get_tree().create_timer(1.0 / 60.0).timeout
+	else:
+		for i in 8:     # alle 0,5 s ein Serverschritt von 1,5 Feldern
+			x += 1.5
+			_fs({"id": "ich", "x": x, "y": z0})
+			await get_tree().create_timer(0.5).timeout
+	_lauflog_an = false
+	var v: Array = []
+	for i in range(1, _lauflog.size()):
+		var dt: float = float(_lauflog[i][0] - _lauflog[i - 1][0]) / 1000.0
+		if dt > 0.001:
+			v.append((float(_lauflog[i][1]) - float(_lauflog[i - 1][1])) / dt)
+	var kern: Array = v.slice(int(v.size() * 0.25), int(v.size() * 0.95))   # Anlauf und Auslauf weglassen
+	var mn := 1e9
+	var mx := -1e9
+	var sum := 0.0
+	for q in kern:
+		mn = minf(mn, q)
+		mx = maxf(mx, q)
+		sum += q
+	var mw := sum / maxf(float(kern.size()), 1.0)
+	var var_sum := 0.0
+	for q in kern:
+		var_sum += (q - mw) * (q - mw)
+	print("LAUF %s: %d Bilder, Geschwindigkeit Ø %.2f, min %.2f, max %.2f, Streuung %.2f (Felder/s)" % ["dicht" if dicht else "Serverschritte", kern.size(), mw, mn, mx, sqrt(var_sum / maxf(float(kern.size()), 1.0))])

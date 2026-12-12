@@ -426,6 +426,10 @@ func _ready() -> void:
 		bruecke.starten(self, darsteller_obj)
 		if "dtest" in OS.get_cmdline_user_args():
 			darsteller_obj.selbsttest()
+		if "dlauf" in OS.get_cmdline_user_args():
+			darsteller_obj.lauftest(false)
+		if "dlaufd" in OS.get_cmdline_user_args():
+			darsteller_obj.lauftest(true)
 		if "dflamme" in OS.get_cmdline_user_args():
 			darsteller_obj.flammentest()
 		if "dtreff" in OS.get_cmdline_user_args():
