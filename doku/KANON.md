@@ -761,3 +761,4 @@ Ersetzt die bisherige Beute-Regel für die Skilling-Bosse. Axt und Spitzhacke al
 - **App-Größe und Nachladen** (Nutzer 12.12.): Rüstungsteile für Porträt bzw. Heldeneditor (2×44 MB) werden in der App beim Öffnen nachgeladen und zwischengespeichert, nicht ins Paket gepackt. Im Spiel FPS standardmäßig 60, im Vorspann 30.
 - **Kamera in Godot** (Nutzer 12.12.): Startabstand 16 (näher als live 26, „näher ist gut“), Neigung 54,4° wie live, Zoom frei.
 - **Alter Name weg** (Nutzer 12.12.): „Mythara“ und „Splitterlande“ verschwinden überall, wo Spieler es sehen (DE/EN, Web und App). Nur noch „Riftmere“.
+- **Keine Gegner im Osthof** (Nutzer 12.12.): Die Banditen-Plätze im bzw. am Osthof (gp_osthof_1221/1222/2950, gp_waldweg_1244, gp_osthang_1246) werden entfernt bzw. verlegt. Welt prüft dazu alle aktiven Gegnerplätze gegen die Karte (die Osthof-Banditen fehlten auf der Weltkarte).
