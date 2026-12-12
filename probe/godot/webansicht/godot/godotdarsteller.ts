@@ -9,6 +9,8 @@
  */
 import type { Darsteller, Figur, FigurArt, Punkt, StelleOptionen, Zustand } from "../darsteller";
 
+/** Ursprung der Godot-Welt in Weltfeldern (Godot-Position = Feld − 6400) */
+const GODOT_NULL = 6400;
 type Bote = { postMessage(x: unknown): void };
 const bote = (): Bote | null => (window as unknown as { webkit?: { messageHandlers?: { godot?: Bote } } }).webkit?.messageHandlers?.godot || null;
 
@@ -77,6 +79,8 @@ export class GodotDarsteller implements Darsteller {
   /** Weltpunkt → Seite (CSS-Pixel) mit der Sicht-Projektion aus Godot (Spalten-Reihenfolge wie Godots Projection: kam[i*4+j] = Spalte i, Zeile j) */
   aufEbene(x: number, y: number, z: number): Punkt {
     const m = this.kam; if (!m) return null;
+    /* Godot rechnet in Feldern MINUS 6400 (Waldmark = Ursprung, ARCHITEKTUR 2); die Seite kennt volle Weltfelder → für die Projektion umrechnen */
+    x -= GODOT_NULL; z -= GODOT_NULL;
     const cx = m[0] * x + m[4] * y + m[8] * z + m[12], cy = m[1] * x + m[5] * y + m[9] * z + m[13], cw = m[3] * x + m[7] * y + m[11] * z + m[15];
     if (cw <= 1e-6) return null;
     return { x: (cx / cw + 1) / 2 * this.breite, y: (1 - cy / cw) / 2 * this.hoch };

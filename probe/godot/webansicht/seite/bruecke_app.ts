@@ -12,7 +12,7 @@ import { inApp, senden, flaechenBeobachten, istHud } from "./bruecke";
    Antippen blendet es aus. Meldet sie zusätzlich an Godot ({art:"js_fehler"}), damit sie im Log stehen. */
 const fehlerZeilen: string[] = []; let fehlerFeld: HTMLElement | null = null;
 function fehlerZeigen(t: string): void {
-  t = String(t).slice(0, 240); if (fehlerZeilen.includes(t)) return; fehlerZeilen.push(t); if (fehlerZeilen.length > 6) fehlerZeilen.shift();
+  t = String(t).slice(0, 520); if (fehlerZeilen.includes(t)) return; fehlerZeilen.push(t); if (fehlerZeilen.length > 6) fehlerZeilen.shift();
   try { senden({ art: "js_fehler", text: t }); } catch { /* egal */ }
   const bau = () => { if (!document.body) { setTimeout(bau, 50); return; }
     if (!fehlerFeld) { const f = document.createElement("div"); f.id = "rm-fehler"; f.style.cssText = "position:fixed;left:calc(env(safe-area-inset-left,0px) + 6px);top:calc(env(safe-area-inset-top,0px) + 6px);z-index:2147483647;max-width:min(520px,70vw);padding:5px 8px;border-radius:6px;background:rgba(110,10,10,.92);color:#fff;font:11px/1.35 ui-monospace,Menlo,monospace;white-space:pre-wrap;word-break:break-all;pointer-events:auto";
@@ -31,6 +31,30 @@ addEventListener("error", (e) => { const t = e.target as HTMLElement | null;
   else fehlerZeigen(`${e.message || "Fehler"} (${String(e.filename || "").split("/").pop()}:${e.lineno})`); }, true);
 addEventListener("unhandledrejection", (e) => fehlerZeigen("Zusage abgelehnt: " + String((e.reason && (e.reason.stack || e.reason.message)) || e.reason)));
 { const ce = console.error.bind(console); console.error = (...a: unknown[]) => { try { fehlerZeigen("console.error: " + a.map((x) => (x instanceof Error ? x.message : typeof x === "string" ? x : JSON.stringify(x))).join(" ")); } catch { /* egal */ } ce(...a); }; }
+/* ───────── Fensterkontrolle (Rückmeldung 12.12.: Rucksack in der App scrollbar/abgeschnitten, im Web nicht) ─────────
+   Seitenfenster (.seitentab: Rucksack, Ausrüstung, Skills …) dürfen nichts abschneiden und nicht scrollen (KANON). Ragt etwas unten heraus oder
+   scrollt ein Teil, steht im roten Feld, was und mit welchen Maßen (Fenster, innen, Pixeldichte, uz, Sicherheitsrand, visualViewport) –
+   die Zahlen vom Gerät sind die Grundlage für die Korrektur. Godot kann mit js("__rmMasse()") die Maße jederzeit anzeigen lassen. */
+function masse(): string {
+  const doc = document.documentElement, probe = document.createElement("div");
+  probe.style.cssText = "position:fixed;left:0;top:0;visibility:hidden;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)";
+  document.body.appendChild(probe); const pc = getComputedStyle(probe), rand = [pc.paddingTop, pc.paddingRight, pc.paddingBottom, pc.paddingLeft].map((x) => parseInt(x) || 0).join("/"); probe.remove();
+  const vv = window.visualViewport;
+  return `innen ${innerWidth}x${innerHeight} · dpr ${devicePixelRatio} · uz ${getComputedStyle(doc).getPropertyValue("--uz").trim()} · vv ${vv ? Math.round(vv.width) + "x" + Math.round(vv.height) + "@" + vv.scale : "-"} · Rand(o/r/u/l) ${rand} · screen ${screen.width}x${screen.height} · client ${doc.clientWidth}x${doc.clientHeight}`;
+}
+(window as unknown as { __rmMasse: () => void }).__rmMasse = () => fehlerZeigen("Maße: " + masse());
+(window as unknown as { __rmFenster: () => void }).__rmFenster = () => fensterPruefen(); /* Godot/Test: sofort prüfen */
+function fensterPruefen(): void {
+  for (const t of document.querySelectorAll<HTMLElement>(".seitentab")) {
+    const tb = t.getBoundingClientRect(); if (tb.height < 1) continue; let ueber = 0, wer = "";
+    for (const e of t.querySelectorAll<HTMLElement>("*")) { const r = e.getBoundingClientRect(); if (r.height > 0 && r.bottom - tb.bottom > Math.max(ueber, 1.5)) { ueber = r.bottom - tb.bottom; wer = e.tagName + "." + String(e.className).split(" ")[0]; } }
+    const scroll = [t, ...t.querySelectorAll<HTMLElement>("*")].filter((e) => { const o = getComputedStyle(e).overflowY; return (o === "auto" || o === "scroll") && e.scrollHeight > e.clientHeight + 2; });
+    if (ueber > 1.5 || scroll.length) fehlerZeigen(`Fenster ${t.id || t.className.split(" ").pop()} ${Math.round(tb.width)}x${Math.round(tb.height)}@${Math.round(tb.top)}: ` +
+      (ueber > 1.5 ? `ragt ${Math.round(ueber)}px unten heraus (${wer}) ` : "") + (scroll.length ? "scrollbar: " + scroll.map((e) => e.tagName + "." + String(e.className).split(" ")[0] + " " + e.scrollHeight + ">" + e.clientHeight).join(", ") + " " : "") + "· " + masse());
+  } }
+{ let frist = 0; const spaeter = () => { clearTimeout(frist); frist = window.setTimeout(() => { fensterPruefen(); setTimeout(fensterPruefen, 1500); }, 600); };
+  const start = () => { if (!document.body) { setTimeout(start, 50); return; } new MutationObserver((l) => { if (l.some((r) => [...r.addedNodes].some((n) => n instanceof HTMLElement && (n.classList.contains("seitentab") || n.querySelector?.(".seitentab"))))) spaeter(); }).observe(document.body, { childList: true }); addEventListener("resize", spaeter); }; start(); }
+
 /* Navigation sichtbar machen: wohin geht die Seite? (im Fehlerfall steht die Zieladresse dabei) */
 addEventListener("beforeunload", () => { try { sessionStorage.setItem("rm_nav_von", location.pathname + location.search); } catch { /* egal */ } });
 
@@ -45,9 +69,21 @@ if (inApp()) {
 
 if (inApp()) {
   document.documentElement.classList.add("godot");
-  /* Vorspann: Anmelde- und Willkommenseite stehen vor einer 3D-Kamerafahrt in Godot → Seite durchsichtig (Stil in bauen_app.mjs) und Signal an Godot */
-  { const seite = location.pathname.split("/").pop() || "index.html", an = seite === "anmelden.html" || seite === "willkommen.html";
-    document.documentElement.classList.toggle("vorspann", an); senden({ art: "vorspann", an }); }
+  /* Vorspann: Anmelde- und Willkommenseite stehen vor einer 3D-Kamerafahrt in Godot. Die Seite meldet {art:"vorspann", an}; durchsichtig wird sie ERST, wenn Godot
+     den Vorspann freigibt: js("__rmVorspannFrei(true)") (Klasse „frei“, Stil in bauen_app.mjs). Ohne Freigabe zeigt sie ihr normales Hintergrundbild.
+     Die Freigabe überlebt den Seitenwechsel Anmeldung → Willkommen (sessionStorage), nicht aber das Verlassen der Vorspann-Seiten. */
+  { const seite = location.pathname.split("/").pop() || "index.html", an = seite === "anmelden.html" || seite === "willkommen.html", doc = document.documentElement;
+    const lesen = (): boolean => { try { return sessionStorage.getItem("rm_vorspann_frei") === "1"; } catch { return false; } };
+    const setzen = (frei: boolean) => { try { if (frei) sessionStorage.setItem("rm_vorspann_frei", "1"); else sessionStorage.removeItem("rm_vorspann_frei"); } catch { /* egal */ } doc.classList.toggle("frei", frei && an); };
+    doc.classList.toggle("vorspann", an); doc.classList.toggle("frei", an && lesen());
+    (window as unknown as { __rmVorspannFrei: (frei: boolean) => void }).__rmVorspannFrei = (frei) => setzen(Boolean(frei));
+    if (!an) setzen(false);   /* Spiel, Heldeneditor, Rechtliches: Freigabe beendet */
+    senden({ art: "vorspann", an });
+    /* Spiel an/aus und Karte: Auf jeder Seite außer dem Spiel die Godot-Karte leeren (nach Abmeldung wegen Untätigkeit blieb sie sichtbar) */
+    const imSpiel = seite === "index.html" || seite === "";
+    senden({ art: "spiel", an: imSpiel });
+    if (!imSpiel) senden({ b: [{ t: "karte", r: null, felder: 0 }] });
+    addEventListener("pagehide", () => { if (imSpiel) senden({ b: [{ t: "karte", r: null, felder: 0 }] }); }); }
   const los = () => {
     if (!document.getElementById("ez-feld")) return;
     document.documentElement.classList.add("godot-welt"); /* nur die Spielseite: durchsichtig (Stil in bauen_app.mjs) */
