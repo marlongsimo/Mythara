@@ -101,6 +101,8 @@ func _abend(ein: bool) -> void:
 		env.sky = sky
 		env.background_mode = Environment.BG_SKY
 		env.fog_light_color = Color("ff9a5a")                    # Dunst in Horizontfarbe
+		_gespeichert["fsa"] = env.fog_sky_affect
+		env.fog_sky_affect = 0.15                                # Himmelsverlauf nicht vom Dunst überdecken
 		env.fog_depth_begin = 24.0
 		env.fog_depth_end = 120.0
 		env.fog_sun_scatter = 0.35
@@ -128,6 +130,7 @@ func _abend(ein: bool) -> void:
 		env.sky = _gespeichert.get("sky", env.sky)
 		env.background_color = _gespeichert.get("bg", env.background_color)
 		env.fog_light_color = _gespeichert.get("fog", env.fog_light_color)
+		env.fog_sky_affect = _gespeichert.get("fsa", env.fog_sky_affect)
 		env.fog_depth_begin = _gespeichert.get("fb", env.fog_depth_begin)
 		env.fog_depth_end = _gespeichert.get("fe", env.fog_depth_end)
 		env.ambient_light_color = _gespeichert.get("amb", env.ambient_light_color)
