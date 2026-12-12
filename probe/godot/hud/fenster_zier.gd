@@ -144,6 +144,18 @@ static func grau_material() -> ShaderMaterial:
 	_cache[k] = m
 	return m
 
+## Nur entsättigt (Symbole im Aktionsmenü: die Apple-Symbole des Originals erscheinen grau), Helligkeit und Deckkraft bleiben
+static func entsaettigt_material() -> ShaderMaterial:
+	var k := "entsaettigt"
+	if _cache.has(k):
+		return _cache[k]
+	var sh := Shader.new()
+	sh.code = "shader_type canvas_item;\nvoid fragment() { vec4 c = texture(TEXTURE, UV); float g = dot(c.rgb, vec3(0.299, 0.587, 0.114)); COLOR = vec4(vec3(g), c.a); }"
+	var m := ShaderMaterial.new()
+	m.shader = sh
+	_cache[k] = m
+	return m
+
 ## schmale Bildlaufleiste im Goldbraun des Spiels
 static func scroll_stil(sc: ScrollContainer) -> void:
 	var g := StyleBoxFlat.new()

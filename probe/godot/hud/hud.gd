@@ -30,7 +30,7 @@ const KNOEPFE := [["stil", "Kampfstil", ""], ["karte", "Karte", ""], ["quests", 
 func _ready() -> void:
 	entwurf_hoehe = 923.0
 	super._ready()
-	theme = Stil.theme()
+	theme = Riftmere.theme()
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var ueber := Control.new()
 	ueber.set_script(load("res://hud/ueberkopf.gd"))
@@ -259,15 +259,7 @@ func _bau_leiste() -> void:
 		var pill := Panel.new()
 		pill.position = Vector2(px, pt)
 		pill.size = Vector2(pw, ph)
-		var ps := StyleBoxFlat.new()
-		ps.bg_color = Color(0.145, 0.114, 0.078, 0.92)
-		ps.border_color = Color("8a6a32")
-		ps.set_border_width_all(2)
-		ps.set_corner_radius_all(17)
-		ps.shadow_color = Color(0, 0, 0, 0.35)
-		ps.shadow_size = 8
-		ps.shadow_offset = Vector2(0, 6)
-		pill.add_theme_stylebox_override("panel", ps)
+		pill.theme_type_variation = "LeisteSaeule"
 		pill.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		_leiste_c.add_child(pill)
 		var cx := pill.position.x + pw * 0.5
@@ -317,14 +309,7 @@ func _bau_leiste() -> void:
 			if e[0] == "sprint":
 				# Goldring, solange der Held rennt (Spielzustand.held.rennt)
 				_sprint_ring = Panel.new()
-				var rs := StyleBoxFlat.new()
-				rs.bg_color = Color(0, 0, 0, 0)
-				rs.border_color = Color("ffd36a")
-				rs.set_border_width_all(2)
-				rs.set_corner_radius_all(30)
-				rs.shadow_color = Color(1, 0.82, 0.4, 0.55)
-				rs.shadow_size = 5
-				_sprint_ring.add_theme_stylebox_override("panel", rs)
+				_sprint_ring.theme_type_variation = "SprintRing"
 				_sprint_ring.size = Vector2(d + 6.0, d + 6.0)
 				_sprint_ring.position = Vector2(cx, cy) - _sprint_ring.size * 0.5
 				_sprint_ring.mouse_filter = Control.MOUSE_FILTER_IGNORE

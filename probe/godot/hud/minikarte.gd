@@ -40,15 +40,7 @@ func _knopf(p: Control, t: String, pos: Vector2, d: int) -> void:
 	b.focus_mode = Control.FOCUS_NONE
 	b.size = Vector2(24, 24)
 	b.position = pos
-	b.add_theme_font_size_override("font_size", 16)
-	b.add_theme_color_override("font_color", Color("f0d48a"))
-	var sb := StyleBoxFlat.new()
-	sb.bg_color = Color("2a2016")
-	sb.border_color = Color("b08a3c")
-	sb.set_border_width_all(2)
-	sb.set_corner_radius_all(12)
-	for n in ["normal", "hover", "pressed"]:
-		b.add_theme_stylebox_override(n, sb)
+	b.theme_type_variation = "KarteKnopf"
 	b.pressed.connect(func():
 		_z = clampi(_z + d, 0, ZOOM.size() - 1)
 		queue_redraw())

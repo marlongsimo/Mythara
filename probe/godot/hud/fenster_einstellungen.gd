@@ -1,7 +1,7 @@
 extends Control
 ## Einstellungen wie im Live-Spiel (hud.ts menueTafel, index.html „#ez-konto .tafel.menue“): dunkle Tafel mit Goldrand mitten im Bild,
 ## Spiel dahinter abgedunkelt. Links sechs Schalter (XP-Drops, Dächer, Musik, Kampfeffekte, Kamerawackeln, Grafik), rechts die Sprachzeile,
-## Welt, Bilder prüfen, Blockierte Spieler, Fehler melden und „Abmelden“ mit dem Kontonamen; unten Riftmere · Datenschutz · Impressum.
+## Welt, Blockierte Spieler, Fehler melden und „Abmelden“ mit dem Kontonamen; unten Riftmere · Datenschutz · Impressum.
 ## Dächer/Lautstärke laufen über Einstellungen.*, die übrigen Schalter über user://hud_einstellungen.cfg (Einstellungen kennt sie noch nicht).
 ## Konto löschen gibt es nur im Willkommen-Bildschirm (hud/willkommen.gd). Besitzer: HUD.
 
@@ -85,6 +85,13 @@ func _unhandled_key_input(e: InputEvent) -> void:
 	if e is InputEventKey and e.pressed and e.keycode == KEY_ESCAPE:
 		schliessen.emit()
 		get_viewport().set_input_as_handled()
+
+## „Fehler melden“: Einstellungen zu, das Meldefenster auf (wie im Original, wo die Tafel durch das Formular ersetzt wird)
+func _fehler_melden() -> void:
+	var hud := GhHilfe.hud_von(self)
+	schliessen.emit()
+	if hud != null:
+		hud.fenster_oeffnen.call_deferred("fehler", "fehler")
 
 func _neu() -> void:
 	_bauen.call_deferred()
@@ -174,18 +181,20 @@ func _bauen() -> void:
 		rg.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		z.add_child(rg)
 	# ── rechte Spalte ──
-	var weltz := [["Welt", "Riftmere 1", true], ["Bilder prüfen", "", true], ["Blockierte Spieler", "0", true]]
+	var weltz := [["Welt", "Riftmere 1", true], ["Blockierte Spieler", "0", true]]
 	var konto := konto_name()
 	weltz.append(["Fehler melden", "" if konto != "" else Tx.t("Nur mit Konto"), konto != ""])
 	for i in weltz.size():
 		var w: Array = weltz[i]
 		var z := _zeile("SetZeile", Rect2(224.4, 39.3 + i * ZP, SPALTE, 28.4))
 		z.disabled = not w[2]
+		if w[0] == "Fehler melden" and w[2]:
+			z.pressed.connect(_fehler_melden)
 		inh.add_child(z)
 		z.add_child(_label("SetText", Tx.t(w[0]), Vector2(3.0 + 8.5, 3.0 + 9.2)))
 		var wert: String = w[1]
 		if wert != "":
-			var wl := _label("SetName" if i == 3 else "SetWert", wert, Vector2(3.0, 3.0 + 9.2), 183.8, HORIZONTAL_ALIGNMENT_RIGHT)
+			var wl := _label("SetName" if i == 2 else "SetWert", wert, Vector2(3.0, 3.0 + 9.2), 183.8, HORIZONTAL_ALIGNMENT_RIGHT)
 			z.add_child(wl)
 		var ch := Control.new()
 		ch.position = Vector2(3.0 + 190.9, 3.0 + 7.0) * P
@@ -194,7 +203,7 @@ func _bauen() -> void:
 		ch.draw.connect(func(): ch.draw_polyline(PackedVector2Array([Vector2(3, 3), Vector2(15, 22), Vector2(3, 41)]), Color("c9a24f"), 4.0, true))
 		z.add_child(ch)
 	# Abmelden mit Kontoname
-	var ab := _zeile("SetAbmelden", Rect2(224.4, 39.3 + 4 * ZP, SPALTE, 28.4))
+	var ab := _zeile("SetAbmelden", Rect2(224.4, 39.3 + 3 * ZP, SPALTE, 28.4))
 	ab.pressed.connect(func(): Konto.abmelden())
 	inh.add_child(ab)
 	ab.add_child(_label("SetAbmText", (Tx.t("Abmelden") if konto != "" else Tx.t("Anmelden")).to_upper(), Vector2(3.0 + 8.5, 3.0 + 9.0)))

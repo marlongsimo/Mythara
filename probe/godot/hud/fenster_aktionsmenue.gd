@@ -200,6 +200,7 @@ func _knopf(a: Dictionary, r: Rect2, haupt: bool) -> void:
 			im.size = Vector2(18, 18) * CSS
 			im.position = Vector2(r.position.x + 8.0, r.position.y + 6.0) * CSS
 			im.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			im.material = FZier.entsaettigt_material()
 			_kasten.add_child(im)
 	if int(a.get("anzahl", 0)) > 1:
 		var m := Label.new()
