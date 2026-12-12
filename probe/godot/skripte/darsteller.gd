@@ -119,7 +119,7 @@ func _aufbauen(id: String) -> void:
 		_fz({"id": id, "z": w["z"]})
 	if w["blick"] != null:
 		var b: Vector2 = w["blick"]
-		_fb({"id": id, "wx": b.x + 6400.0, "wz": b.y + 6400.0})
+		_fb({"id": id, "wx": b.x, "wz": b.y})
 
 func _fs_ein(m: Dictionary) -> void:
 	var id := String(m.get("id", ""))
@@ -133,7 +133,7 @@ func _fb_ein(m: Dictionary) -> void:
 	if figuren.has(id):
 		_fb(m)
 	elif fig_wartend.has(id):
-		fig_wartend[id]["blick"] = Vector2(float(m.get("wx", 0.0)) - 6400.0, float(m.get("wz", 0.0)) - 6400.0)
+		fig_wartend[id]["blick"] = Vector2(float(m.get("wx", 0.0)), float(m.get("wz", 0.0)))   # Richtung, roh
 
 func _fz_ein(m: Dictionary) -> void:
 	var id := String(m.get("id", ""))
@@ -248,12 +248,12 @@ func _fs(m: Dictionary) -> void:
 		var w: Node3D = f["fg"]["wurzel"]
 		w.position = Vector3(p.x, haupt.gelaende_obj.steh_hoehe(p.x, p.y), p.y)
 
+## Blick: (wx, wz) ist eine RICHTUNG (Blickvektor, wie Held3D.blick im Web), kein Weltpunkt. Fälschlich als Punkt gelesen zeigte jede Figur nach Nordwest.
 func _fb(m: Dictionary) -> void:
 	var f: Dictionary = figuren.get(String(m.get("id", "")), {})
 	if f.is_empty():
 		return
-	var w: Node3D = f["fg"]["wurzel"]
-	var d := Vector2(float(m.get("wx", 0.0)) - 6400.0 - w.position.x, float(m.get("wz", 0.0)) - 6400.0 - w.position.z)
+	var d := Vector2(float(m.get("wx", 0.0)), float(m.get("wz", 0.0)))
 	if d.length() > 0.001:
 		f["blick"] = atan2(d.x, d.y)
 
@@ -298,7 +298,7 @@ func _fa(m: Dictionary) -> void:
 			w2.position = Vector3(ziel.x, haupt.gelaende_obj.steh_hoehe(ziel.x, ziel.y), ziel.y)
 		return
 	if was == "richten":
-		_fb({"id": m.get("id", ""), "wx": m.get("wx", 0.0), "wz": m.get("wz", 0.0)})
+		_fb({"id": m.get("id", ""), "wx": m.get("wx", 0.0), "wz": m.get("wz", 0.0)})   # Richtung wie fb
 		return
 	if was == "beilweg" or was == "aufladen" or was == "flug":
 		return   # Werkzeug in der Hand / Aufladen / Flug: später
@@ -623,3 +623,42 @@ func heldentest() -> void:
 	haupt.kamera.fov = 32.0
 	var tw := create_tween().set_loops()
 	tw.tween_property(haupt, "yaw", haupt.yaw + TAU, 24.0).from(haupt.yaw)
+
+## Blick-Prüfung (Argument `dblick`): Figuren im Kreis um den Helden bekommen fb (Blick) zum Helden; danach muss die Vorderseite (+Z der Figur) zu ihm zeigen.
+## Ausgabe „BLICK <Art> <Skalarprodukt>“ (1,0 = schaut genau zum Helden, −1,0 = schaut weg). Prüfung für Gegner, NPCs und Held gleichermaßen.
+func blicktest() -> void:
+	while haupt.kamera == null or not haupt.bereit:
+		await get_tree().process_frame
+	var arten := [
+		{"art": "gegner", "typ": "mooshocker"}, {"art": "gegner", "typ": "kornsack"}, {"art": "gegner", "typ": "puppe_nah"},
+		{"art": "gegner", "typ": "wolf"}, {"art": "gegner", "typ": "kuh"}, {"art": "gegner", "typ": "bandit_dolch"},
+		{"art": "npc", "datei": "npc_agnes"}, {"art": "held", "ich": false, "aussehen": {"g": "frau"}, "waffe": "schwert", "teile": []},
+	]
+	var mx := 6400.0 + 48.0
+	var mz := 6400.0 + 39.0
+	nimm([
+		{"t": "fig", "id": "ich", "a": {"art": "held", "ich": true, "aussehen": {"g": "mann"}, "waffe": "schwert", "teile": []}, "h": 1.8},
+		{"t": "fs", "id": "ich", "x": mx, "y": mz},
+	])
+	for i in arten.size():
+		var w := TAU * float(i) / float(arten.size())
+		var id := "gegner:%d" % i
+		nimm([
+			{"t": "fig", "id": id, "a": arten[i], "h": 1.8},
+			{"t": "fs", "id": id, "x": mx + cos(w) * 4.0, "y": mz + sin(w) * 4.0},
+			{"t": "fb", "id": id, "wx": -cos(w), "wz": -sin(w)},   # Blickrichtung zum Helden (Vektor)
+		])
+	haupt.dist = 13.0
+	haupt.pitch = 60.0
+	await get_tree().create_timer(2.5).timeout
+	var held: Node3D = figuren["ich"]["fg"]["wurzel"]
+	for i in arten.size():
+		var f: Dictionary = figuren.get("gegner:%d" % i, {})
+		if f.is_empty():
+			print("BLICK ", arten[i], " nicht gebaut")
+			continue
+		var w3: Node3D = f["fg"]["wurzel"]
+		var richtung := (held.global_position - w3.global_position)
+		richtung.y = 0.0
+		richtung = richtung.normalized()
+		print("BLICK ", arten[i].get("typ", arten[i].get("datei", arten[i].get("art"))), " ", snappedf(w3.global_transform.basis.z.dot(richtung), 0.01))

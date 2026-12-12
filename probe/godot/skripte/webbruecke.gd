@@ -51,11 +51,29 @@ func _nachricht(text: String) -> void:
 	if (m as Dictionary).has("b"):
 		darsteller.nimm(m["b"])
 	elif str(m.get("art", "")) == "vorspann":
+		var an := bool(m.get("an", false))   # Seite zeigt Anmeldung/Willkommen (an) oder das Spiel (aus); Wiederholungen sind ok
+		if an and karte != null:
+			karte.karte_nachricht({"t": "karte", "r": null}, 0.0)   # Minikarte nur im Spiel
 		if VORSPANN_FREIGEGEBEN and darsteller.vorspann != null:
-			darsteller.vorspann.an(bool(m.get("an", false)))   # mehrfach gleicher Wert ist ok (an() ignoriert Wiederholungen)
+			darsteller.vorspann.an(an)
+		else:
+			_neutral(an)   # bis zur Freigabe des Vorspanns: keine eingefrorene Spielwelt hinter der Seite, sondern ein ruhiger dunkler Grund
 	elif str(m.get("art", "")) == "welt_tipp":   # Seite hat einen Tipp gefangen, obwohl dort Welt ist: wie normalen Tipp behandeln
 		if haupt.has_method("_ziel_setzen"):
 			haupt.call("_ziel_setzen", _aus_css(Vector2(float(m["x"]), float(m["y"]))))
+
+var _clear_alt := Color.BLACK
+var _neutral_an := false
+func _neutral(an: bool) -> void:
+	if an == _neutral_an:
+		return
+	_neutral_an = an
+	if an:
+		_clear_alt = RenderingServer.get_default_clear_color()
+		RenderingServer.set_default_clear_color(Color("120d08"))
+	else:
+		RenderingServer.set_default_clear_color(_clear_alt)
+	get_viewport().disable_3d = an   # nichts rendern: spart Akku und zeigt nichts Eingefrorenes
 
 func _css(p: Vector2) -> Vector2:
 	var fenster := Vector2(get_window().size)
