@@ -161,6 +161,17 @@ func neu_zeichnen() -> void:
 			_liste.append_text("[url=handel:%s][color=#8fe3ff][b]%s[/b][/color][/url]\n" % [a["von"], _esc(Tx.t("{1} möchte mit dir handeln – anklicken zum Annehmen.", [a["von"]]))])
 	if n == 0:
 		_liste.append_text(Tx.t("Noch keine Nachrichten."))
+	_ans_ende.call_deferred()
+
+## Immer bei der neuesten Nachricht stehen (Original: liste.scrollTop = liste.scrollHeight nach jedem Zeichnen)
+func _ans_ende() -> void:
+	if _liste == null or not is_instance_valid(_liste):
+		return
+	await get_tree().process_frame
+	if _liste and is_instance_valid(_liste):
+		_liste.scroll_to_line(maxi(0, _liste.get_line_count() - 1))
+		var bar := _liste.get_v_scroll_bar()
+		bar.value = bar.max_value
 
 static func _esc(t: String) -> String:
 	return t.replace("[", "[lb]")
