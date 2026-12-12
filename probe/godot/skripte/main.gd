@@ -420,6 +420,8 @@ func _ready() -> void:
 		bruecke.starten(self, darsteller_obj)
 		if "dtest" in OS.get_cmdline_user_args():
 			darsteller_obj.selbsttest()
+		if "dtreff" in OS.get_cmdline_user_args():
+			darsteller_obj.trefftest()
 		if "dblick" in OS.get_cmdline_user_args():
 			darsteller_obj.blicktest()
 		if "dheld" in OS.get_cmdline_user_args():

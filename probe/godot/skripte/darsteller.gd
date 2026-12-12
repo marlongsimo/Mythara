@@ -589,23 +589,41 @@ func treffer(pos: Vector2) -> Dictionary:
 			for i in 3:
 				p = o + n * ((haupt._h(p.x, p.z) - o.y) / n.y)
 			boden = {"x": snappedf(p.x + 6400.0, 0.01), "z": snappedf(p.z + 6400.0, 0.01)}
-	var figs: Array = []
+	# Figuren: ganze Figur (Kopf bis Fuß) als Bildschirm-Rechteck; getroffen, wenn der Punkt darin (plus Rand) liegt. Reihenfolge: vorderste zuerst.
+	var treffer_liste: Array = []
 	for id in figuren:
 		var w: Node3D = figuren[id]["fg"]["wurzel"]
 		if not w.visible:
 			continue
-		var sp := k.unproject_position(w.position + Vector3(0, 1.0, 0))
-		if sp.distance_to(pos) < 70.0:
-			figs.append({"id": id, "art": figuren[id].get("art", ""), "d": sp.distance_to(pos)})
-	figs.sort_custom(func(a, b): return a["d"] < b["d"])
+		var hoehe: float = float(haupt.FIG.get(String(figuren[id]["art_key"]), {}).get("h", 1.8))
+		hoehe = clampf(hoehe, 0.6, 4.0)
+		var fuss := w.global_position
+		var kopf := fuss + Vector3(0, hoehe, 0)
+		if k.is_position_behind(fuss) and k.is_position_behind(kopf):
+			continue
+		var sf := k.unproject_position(fuss)
+		var sk := k.unproject_position(kopf)
+		var oben := minf(sf.y, sk.y)
+		var unten := maxf(sf.y, sk.y)
+		var halb := maxf(0.34 * (unten - oben), 22.0) + 10.0       # halbe Breite: ~0,7 Körperbreiten plus Rand, mindestens 32 Bildpunkte
+		var rahmen := Rect2(Vector2(sf.x - halb, oben - 10.0), Vector2(2.0 * halb, (unten - oben) + 20.0))
+		if rahmen.has_point(pos):
+			var mitte := Vector2(sf.x, (oben + unten) * 0.5)
+			treffer_liste.append({"id": id, "art": figuren[id].get("art", ""), "tiefe": k.global_position.distance_to(fuss), "d": mitte.distance_to(pos)})
+	treffer_liste.sort_custom(func(a, b): return a["tiefe"] < b["tiefe"] if absf(a["tiefe"] - b["tiefe"]) > 0.6 else a["d"] < b["d"])
 	var ausgabe: Array = []
-	for f in figs:
+	for f in treffer_liste:
 		ausgabe.append({"art": f["art"], "id": f["id"]})
 	var cp: Vector2 = css.call(pos) if css.is_valid() else pos
 	return {"px": cp.x, "py": cp.y, "boden": boden, "fig": ausgabe}
 
 func tipp(pos: Vector2, lang := false) -> void:
-	an_seite.emit("__darsteller.%s(%s)" % ["lang" if lang else "tipp", JSON.stringify(treffer(pos))])
+	var paket := treffer(pos)
+	an_seite.emit("__darsteller.%s(%s)" % ["lang" if lang else "tipp", JSON.stringify(paket)])
+	var ids: Array = []
+	for f in paket["fig"]:
+		ids.append(f["id"])
+	an_seite.emit("console.info(%s)" % JSON.stringify("Godot %s: Figuren %s, Boden %s" % ["lang" if lang else "tipp", str(ids), str(paket["boden"])]))   # Diagnose: was kam an?
 
 ## Selbsttest ohne WebView: schickt dieselben Nachrichten wie die Seite und gibt die Antworten aus (Argument `darsteller dtest`).
 func selbsttest() -> void:
@@ -707,3 +725,45 @@ func blicktest() -> void:
 		richtung.y = 0.0
 		richtung = richtung.normalized()
 		print("BLICK ", arten[i].get("typ", arten[i].get("datei", arten[i].get("art"))), " ", snappedf(w3.global_transform.basis.z.dot(richtung), 0.01))
+
+## Treffer-Prüfung über ALLE Gegnerarten (Argument `dtreff`): je Art eine Figur, auf ihre Bildschirmmitte „tippen“ -> sie muss im Treffer-Paket stehen.
+func trefftest() -> void:
+	while haupt.kamera == null or not haupt.bereit:
+		await get_tree().process_frame
+	var gj = JSON.parse_string(FileAccess.get_file_as_string("res://daten/welt/gegner.json"))
+	var typen: Array = (gj["typen"] as Dictionary).keys()
+	typen.sort()
+	var mx := 6400.0 + 48.0
+	var mz := 6400.0 + 39.0
+	nimm([{"t": "fig", "id": "ich", "a": {"art": "held", "ich": true, "aussehen": {"g": "mann"}, "waffe": "schwert", "teile": []}, "h": 1.8}, {"t": "fs", "id": "ich", "x": mx, "y": mz}])
+	haupt.dist = 30.0
+	haupt.pitch = 70.0
+	var idx := 0
+	for t in typen:
+		var winkel := float(idx) * 2.399963     # Goldener Winkel: gleichmäßig verteilt, Abstand wächst
+		var r := 2.5 + 1.15 * sqrt(float(idx))
+		var id := "gegner:%d" % idx
+		_fig_bauen({"t": "fig", "id": id, "a": {"art": "gegner", "typ": t}, "h": 1.8})
+		_fs({"id": id, "x": mx + cos(winkel) * r, "y": mz + sin(winkel) * r})
+		idx += 1
+	await get_tree().create_timer(2.0).timeout
+	var ok := 0
+	var fehl: Array = []
+	var k: Camera3D = haupt.kamera
+	for i in typen.size():
+		var id := "gegner:%d" % i
+		if not figuren.has(id):
+			fehl.append("%s (nicht gebaut)" % typen[i])
+			continue
+		var w: Node3D = figuren[id]["fg"]["wurzel"]
+		var hoehe: float = float(haupt.FIG.get(String(figuren[id]["art_key"]), {}).get("h", 1.8))
+		var mitte := k.unproject_position(w.global_position + Vector3(0, hoehe * 0.5, 0))
+		var paket := treffer(mitte)
+		var ids: Array = []
+		for f in paket["fig"]:
+			ids.append(f["id"])
+		if ids.has(id):
+			ok += 1
+		else:
+			fehl.append("%s (Treffer %s, Höhe %.2f)" % [typen[i], str(ids), hoehe])
+	print("TREFF %d von %d Gegnerarten im Treffer-Paket, Fehler: %s" % [ok, typen.size(), str(fehl)])
