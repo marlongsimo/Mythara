@@ -1,0 +1,46 @@
+{
+ "geschlecht": "mann",
+ "dreiecke": {
+  "helm": 826,
+  "oberkoerper": 2796,
+  "unterkoerper": 2204
+ },
+ "summe": 5826,
+ "verdeckt": {
+  "helm": [
+   "koerper.kopf",
+   "koerper.hals",
+   "augen",
+   "augenbrauen"
+  ],
+  "oberkoerper": [
+   "koerper.rumpf"
+  ],
+  "unterkoerper": [
+   "koerper.hose"
+  ]
+ },
+ "varianten": [
+  "dunkelstahl",
+  "stahl",
+  "schwarzeisen",
+  "bronze",
+  "weiss"
+ ],
+ "standardvariante": "dunkelstahl",
+ "skelett": "65 Knochen (UE-Stil, wie Quaternius)",
+ "teile": [
+  "helm",
+  "oberkoerper",
+  "unterkoerper"
+ ],
+ "hinweis": "Ohne Handschuhe und Schuhe: Haende und Fuesse des Koerpers bleiben sichtbar (koerper.haende, koerper.fuesse nicht ausblenden).",
+ "stufen_entwurf": {
+  "gewoehnlich": "dunkelstahl",
+  "selten": "stahl",
+  "episch": "schwarzeisen",
+  "legendaer": "bronze",
+  "mythisch": "weiss",
+  "status": "Entwurf der Figuren-Rolle, Zuordnung noch nicht vom Nutzer bestaetigt"
+ }
+}
