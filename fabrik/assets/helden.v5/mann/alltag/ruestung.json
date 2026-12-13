@@ -1,0 +1,35 @@
+{
+ "set": "alltag",
+ "geschlecht": "mann",
+ "dreiecke": {
+  "oberkoerper": 2950,
+  "unterkoerper": 2618,
+  "schuhe": 1528
+ },
+ "summe": 7096,
+ "verdeckt": {
+  "oberkoerper": [
+   "koerper.rumpf"
+  ],
+  "unterkoerper": [
+   "koerper.hose"
+  ],
+  "schuhe": [
+   "koerper.fuesse"
+  ]
+ },
+ "varianten": [
+  "natur"
+ ],
+ "standardvariante": "natur",
+ "skelett": "65 Knochen (UE-Stil, wie Quaternius)",
+ "teile": [
+  "oberkoerper",
+  "unterkoerper",
+  "schuhe"
+ ],
+ "farbe": {
+  "oberkoerper": "Heldeneditor: Farbwähler multipliziert die Textur natur (heller Leinenton), z. B. albedo_color am Material des Oberteils. Hose und Schuhe bleiben wie sie sind (Leder, braun).",
+  "stand": "Entwurf der Figuren-Rolle nach Wort des Nutzers 13.12.2026"
+ }
+}
