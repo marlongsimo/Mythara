@@ -71,6 +71,9 @@ export const GEGENSTAENDE: Record<string, Gegenstand> = {
     abwehr: { nah: 3, fern: 3, magie: 3 }, text: "Gehärtetes Leder mit Messingschnallen und dem Eichenbaum der Waldmark. Schützt, ohne die Bewegung zu hemmen." },
   magiepanzer: { id: "magiepanzer", name: "Trainingsrobe", platz: "brust", art: "Leichte Rüstung", seltenheit: "anfaenger", ebenen: ["ruestung.brust.magiepanzer"],
     abwehr: { nah: 2, fern: 2, magie: 4 }, text: "Nachtblauer Stoff mit goldenen Sternzeichen und einem Splitterstein am Kragen. Lenkt Zauber besser ab als Klingen." },
+  /* Trainingshose (Nutzer 14.12.): ersetzt die Trainingsrobe der Magier (gleiche Werte, Platz Beine statt Brust). Modellebene vorläufig die des Magierrocks, bis Held v5 eine eigene mitbringt. */
+  trainingshose: { id: "trainingshose", name: "Trainingshose", platz: "beine", art: "Leichte Rüstung", seltenheit: "anfaenger", ebenen: ["ruestung.beine.magierrock"], bild: "img/objekte3d/ausruestung/bilder/trainingshose.webp",
+    abwehr: { nah: 2, fern: 2, magie: 4 }, text: "Nachtblauer Stoff mit goldenen Sternzeichen am Saum. Lenkt Zauber besser ab als Klingen." },
   splitter: { id: "splitter", name: "Splitter", art: "Währung", seltenheit: "gewoehnlich", stapel: 1_000_000, modell3d: "img/objekte3d/splitter.glb", symbol: "kristall",
     text: "Ein schimmernder Splitter der zerbrochenen Lande. Die kleinen sind taub: erloschen, ihre Seelenkraft längst verflogen – darum harmlos. Als Kleingeld nimmt sie jeder Bäcker." },
   /* Tränke (Figuren-Fabrik, Werte in VERBRAUCH): im Rucksack kurz antippen = trinken. Der kleine liegt je einzeln in einem Fach, der normale stapelt */
@@ -250,7 +253,7 @@ export const RUESTUNGSGRUPPE: Record<string, "nahkampf" | "fernkampf" | "magie" 
   const STAMM: Partial<Record<Seltenheit, string>> = { gewoehnlich: "Einfach", selten: "Selten", episch: "Episch", legendaer: "Legendär", mythisch: "Mythisch" };
   const ENDUNG = { m: "er", n: "es", f: "e", pl: "e" };
   for (const g of Object.values(GEGENSTAENDE)) { const basis = g.id.split("_")[0], t = TEIL[basis]; if (!t || !STAMM[g.seltenheit]) continue; g.name = `${STAMM[g.seltenheit]}${ENDUNG[t[1]]} ${t[0]}`; RUESTUNGSGRUPPE[g.id] = t[2]; }
-  RUESTUNGSGRUPPE.lederpanzer = "nahkampf"; RUESTUNGSGRUPPE.magiepanzer = "magie";
+  RUESTUNGSGRUPPE.lederpanzer = "nahkampf"; RUESTUNGSGRUPPE.magiepanzer = "magie"; RUESTUNGSGRUPPE.trainingshose = "magie";
 }
 /* ---------- Rabenset: Belohnung der Raben-Trilogie (je Abschnitt ein Teil). Defensiv ausgewogen, schwächer als „selten“ (zwischen einfach und selten),
    dafür ein Set-Bonus, wenn alle drei Teile angelegt sind. Abwehr nach festem Maßstab (v4, zwischen Hartleder und beschlagenem Leder, ohne Angriffsabzug), Defense 15 – vorläufig.
@@ -422,7 +425,7 @@ const HELM: [number, number] = [-3, -6], PANZER: [number, number] = [-15, -30], 
 const BALANCING: Record<string, Bal> = {
   /* Training (Level 1): Bronze-Säbel, Kurzbogen + Bronzepfeile, Luftstab, Bronze-Kiteschild, Lederwams, Zauberrobe */
   ritterschwert: { w: { geschick: 7, staerke: 6 } }, jagdbogen: { w: { fernAngriff: 8, fernStaerke: 7 } }, hirtenstab: { w: { genau: 10 } },
-  rundschild: { ab: [6, 6, -1], mal: KITE }, lederpanzer: { ab: [9, 9, 4], mal: [2, -2] }, magiepanzer: { ab: [0, 0, 3], mal: [0, 3] },
+  rundschild: { ab: [6, 6, -1], mal: KITE }, lederpanzer: { ab: [9, 9, 4], mal: [2, -2] }, magiepanzer: { ab: [0, 0, 3], mal: [0, 3] }, trainingshose: { ab: [0, 0, 3], mal: [0, 3] },
   /* Nahkampf: Einfach (Level 10) / Selten (Level 20) – Langschwert, Dolch, Zweihänder, Streitkolben, Speer */
   eidschwert_gewoehnlich: { a: ["geschick", 10], w: { ticks: 3, reich: 1, geschick: 18, staerke: 16 } }, eidschwert: { a: ["geschick", 20], w: { ticks: 3, reich: 1, geschick: 22, staerke: 22 } },
   eiddolch_gewoehnlich: { a: ["geschick", 10], w: { ticks: 2, reich: 1, geschick: 10, staerke: 6 } }, eiddolch: { a: ["geschick", 20], w: { ticks: 2, reich: 1, geschick: 11, staerke: 11 } },
@@ -489,7 +492,7 @@ export function anforderungFehlt(G: Gegenstand, level: (s: AnfSkill) => number):
   const a = G.anforderung; return a && level(a.skill) < a.level ? `Dafür brauchst du ${ANF_NAME[a.skill]} ${a.level} (du hast ${level(a.skill)}).` : null; }
 /** Die Gegenstände, mit denen ein neuer Held beginnt (nach der Startwaffe) */
 export function startAusruestung(w: Startwaffe): Partial<Record<Platz, string>> {
-  return w === "schwert" ? { waffe: "ritterschwert", nebenhand: "rundschild" } : w === "bogen" ? { waffe: "jagdbogen", brust: "lederpanzer" } : { waffe: "hirtenstab", brust: "magiepanzer" };
+  return w === "schwert" ? { waffe: "ritterschwert", nebenhand: "rundschild" } : w === "bogen" ? { waffe: "jagdbogen", brust: "lederpanzer" } : { waffe: "hirtenstab", beine: "trainingshose" };
 }
 export const RUCKSACK_PLAETZE = 24;
 /** Daten je Exemplar (Phase 5a): ladungen = Ladungen einer Waffe (Splitterbinden, Phase 5b); gebunden = Questlohn, gehört dem Spieler (nicht handelbar, #65) */

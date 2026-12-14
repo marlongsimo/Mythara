@@ -9,7 +9,7 @@ let f = 0; const check = (ok, t) => { console.log((ok ? "✓ " : "✗ ") + t); i
 const A = "00000000-0000-0000-0000-00000000a001", B = "00000000-0000-0000-0000-00000000b002", C = "00000000-0000-0000-0000-00000000c003";
 const NUTZER = { ["tok_anna_" + "x".repeat(30)]: A, ["tok_ben__" + "x".repeat(30)]: B, ["tok_cora_" + "x".repeat(30)]: C }, NAME = { [A]: "Anna", [B]: "Ben", [C]: "Cora" };
 const HELD = {
-  [A]: { geschlecht: "frau", frisur: "zopf", bart: "ohne", haarfarbe: "grau", hautfarbe: "hell", waffe: "schwert", quests: {}, inventar: { angelegt: { waffe: "ritterschwert" }, rucksack: [{ g: "splitter", n: 500 }, { g: "heiltrank", n: 5 }, "magiepanzer", { g: "eidschwert", n: 1, d: { ladungen: 20 } }, { g: "kleiner_heiltrank", n: 1, d: { gebunden: true } }, "holz_waldgott"], v: 2 } },
+  [A]: { geschlecht: "frau", frisur: "zopf", bart: "ohne", haarfarbe: "grau", hautfarbe: "hell", waffe: "schwert", quests: {}, inventar: { angelegt: { waffe: "ritterschwert" }, rucksack: [{ g: "splitter", n: 500 }, { g: "heiltrank", n: 5 }, "trainingshose", { g: "eidschwert", n: 1, d: { ladungen: 20 } }, { g: "kleiner_heiltrank", n: 1, d: { gebunden: true } }, "holz_waldgott"], v: 2 } },
   [B]: { geschlecht: "mann", frisur: "scheitel", bart: "ohne", haarfarbe: "grau", hautfarbe: "hell", waffe: "bogen", quests: {}, inventar: { angelegt: { waffe: "jagdbogen" }, rucksack: [{ g: "splitter", n: 50 }, "lederpanzer"], v: 2 } },
   [C]: { geschlecht: "mann", frisur: "scheitel", bart: "ohne", haarfarbe: "grau", hautfarbe: "hell", waffe: "stab", quests: {}, inventar: { angelegt: { waffe: "hirtenstab" }, rucksack: Array.from({ length: 24 }, () => "lederpanzer"), v: 2 } } }, GESPEICHERT = [];
 const wer = (u) => (/user_id=eq\.([^&]+)/.exec(u) || [])[1];
@@ -54,8 +54,8 @@ try {
   H(anna, { tat: "angebot", posten: [{ g: "kleiner_heiltrank", n: 1, d: { gebunden: true } }], splitter: 0 }); await schlaf(200); check(anna.chat.filter((t) => /nicht handelbar/.test(t)).length >= 2, "gebundener Questlohn: nicht handelbar");
   H(anna, { tat: "angebot", posten: [{ g: "holz_waldgott", n: 1 }], splitter: 0 }); await schlaf(200); check(anna.chat.filter((t) => /nicht handelbar/.test(t)).length >= 3, "Questgegenstand: nicht handelbar");
   H(anna, { tat: "angebot", posten: [{ g: "heiltrank", n: 9 }], splitter: 0 }); await schlaf(200); check(anna.chat.some((t) => /So viel/.test(t)), "mehr als man hat: abgelehnt");
-  ob = offen(ben); H(anna, { tat: "angebot", posten: [{ g: "heiltrank", n: 2 }, { g: "magiepanzer", n: 1 }], splitter: 100 }); zb = await ob;
-  check(zb && zb.er.posten.length === 2 && zb.er.splitter === 100 && zb.freiEr > 0, `Ben sieht Annas Angebot (2 Heiltränke, Magiepanzer, 100 Splitter; Anna hat ${zb && zb.freiEr} freie Plätze)`);
+  ob = offen(ben); H(anna, { tat: "angebot", posten: [{ g: "heiltrank", n: 2 }, { g: "trainingshose", n: 1 }], splitter: 100 }); zb = await ob;
+  check(zb && zb.er.posten.length === 2 && zb.er.splitter === 100 && zb.freiEr > 0, `Ben sieht Annas Angebot (2 Heiltränke, Trainingshose, 100 Splitter; Anna hat ${zb && zb.freiEr} freie Plätze)`);
   H(ben, { tat: "angebot", posten: [{ g: "lederpanzer", n: 1 }], splitter: 10 }); await schlaf(200);
   oa = offen(anna); H(anna, { tat: "annehmen" }); za = await oa; check(za && za.ich.ok && !za.er.ok, "Anna nimmt an (grün)");
   oa = offen(anna); H(ben, { tat: "angebot", posten: [{ g: "lederpanzer", n: 1 }], splitter: 20 }); za = await oa; check(za && !za.ich.ok && !za.er.ok, "Ben ändert sein Angebot: beide Annahmen zurückgesetzt");
@@ -64,8 +64,8 @@ try {
   H(anna, { tat: "angebot", posten: [], splitter: 0 }); await schlaf(200); check(anna.chat.some((t) => /nichts mehr ändern/.test(t)), "in der Zusammenfassung lässt sich nichts ändern");
   const fa = zu(anna), fb = zu(ben); H(anna, { tat: "annehmen" }); await schlaf(150); H(ben, { tat: "annehmen" }); const [ea, eb] = await Promise.all([fa, fb]); await schlaf(300);
   check(ea && ea.tat === "fertig" && eb && eb.tat === "fertig", "beide nehmen noch einmal an: „Handel abgeschlossen.“");
-  check(imRucksack(anna, "splitter") === 420 && imRucksack(anna, "heiltrank") === 3 && imRucksack(anna, "magiepanzer") === 0 && imRucksack(anna, "lederpanzer") === 1, "Anna: −100 +20 Splitter, −2 Heiltränke, −Magiepanzer, +Lederpanzer");
-  check(imRucksack(ben, "splitter") === 130 && imRucksack(ben, "heiltrank") === 2 && imRucksack(ben, "magiepanzer") === 1 && imRucksack(ben, "lederpanzer") === 0, "Ben: +100 −20 Splitter, +2 Heiltränke, +Magiepanzer, −Lederpanzer");
+  check(imRucksack(anna, "splitter") === 420 && imRucksack(anna, "heiltrank") === 3 && imRucksack(anna, "trainingshose") === 0 && imRucksack(anna, "lederpanzer") === 1, "Anna: −100 +20 Splitter, −2 Heiltränke, −Trainingshose, +Lederpanzer");
+  check(imRucksack(ben, "splitter") === 130 && imRucksack(ben, "heiltrank") === 2 && imRucksack(ben, "trainingshose") === 1 && imRucksack(ben, "lederpanzer") === 0, "Ben: +100 −20 Splitter, +2 Heiltränke, +Trainingshose, −Lederpanzer");
   check(log.includes("Handel: Anna gibt"), "der Server schreibt den Handel ins Log");
   console.log("\nAbbruch und kein Platz");
   H(cora, { tat: "anfrage", an: "Anna" }); await schlaf(150); oa = offen(anna); H(anna, { tat: "annehmen_anfrage", von: "Cora" }); await oa;

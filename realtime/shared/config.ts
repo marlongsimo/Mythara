@@ -195,7 +195,7 @@ export const MONSTER: Record<string, MonsterDef> = {
     v2: { geschick: 1, staerke: 1, defense: 1, magie: 1, ticks: 4, abwehr: { nah: 0, fern: 0, magie: 0 } }, /* Wurf-Rechnung: ein Level-1-Monster ohne Boni (Simulation 23.11.2026) */
     drops: [ /* 1. Splitter · 2. Ausrüstung oder Kleiner Heiltrank · 3. Hinweispergament, nur mit dem Quest-Auftrag, es zu sichern */
       { wurf: [{ g: "splitter", chance: 95, anzahl: [1, 5] }, { g: "splitter", chance: 5, anzahl: [15, 20] }] },
-      { wurf: [{ g: "ritterschwert", chance: 1 }, { g: "rundschild", chance: 1 }, { g: "jagdbogen", chance: 1 }, { g: "hirtenstab", chance: 1 }, { g: "lederpanzer", chance: 1 }, { g: "magiepanzer", chance: 1 }, { g: "kleiner_heiltrank", chance: 8 }] }, /* 2. Wurf: je 1 % Trainingsausrüstung, 8 % Kleiner Heiltrank */
+      { wurf: [{ g: "ritterschwert", chance: 1 }, { g: "rundschild", chance: 1 }, { g: "jagdbogen", chance: 1 }, { g: "hirtenstab", chance: 1 }, { g: "lederpanzer", chance: 1 }, { g: "trainingshose", chance: 1 }, { g: "kleiner_heiltrank", chance: 8 }] }, /* 2. Wurf: je 1 % Trainingsausrüstung, 8 % Kleiner Heiltrank */
       { nur: "einsteigerquest", wurf: [{ g: "hinweispergament", chance: 35 }] }] },
   /* #190 Ankerholm (Einsteiger-Insel, Quest „Gestrandet auf Ankerholm“): Gegner für Helden mit 10 LP und Max Hit 1 – Stufe 2 und 3, wenige Treffer.
      Modelle von Figuren (fcd9aac98): bandit3d_pluenderer (Axt), bandit3d_schwarzer_ole (Zweihänder, Rundumschlag angesagt, bosse.ts). Wer fällt, erwacht am Feuer (Systeme). */
