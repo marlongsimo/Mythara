@@ -119,6 +119,7 @@
  },
  "ruestungen": {
   "training": {
+   "herkunft": "Start-/Trainingsausrüstung",
    "mann": {
     "datei": "ruestung/training/mann/ruestung_training_mann.glb",
     "knochen": 65,
@@ -171,6 +172,7 @@
    }
   },
   "embersteel": {
+   "herkunft": "Standard Nahkampf",
    "mann": {
     "datei": "ruestung/embersteel/mann/ruestung_embersteel_mann.glb",
     "knochen": 65,
@@ -255,6 +257,7 @@
    }
   },
   "pirscher": {
+   "herkunft": "Standard Fernkampf",
    "mann": {
     "datei": "ruestung/pirscher/mann/ruestung_pirscher_mann.glb",
     "knochen": 65,
@@ -339,6 +342,7 @@
    }
   },
   "magier": {
+   "herkunft": "Standard Magie",
    "mann": {
     "datei": "ruestung/magier/mann/ruestung_magier_mann.glb",
     "knochen": 65,
@@ -413,6 +417,7 @@
    }
   },
   "bergwaechter": {
+   "herkunft": "Bossbeute: T80-Nahkampfboss",
    "mann": {
     "datei": "ruestung/bergwaechter/mann/ruestung_bergwaechter_mann.glb",
     "knochen": 65,
@@ -487,6 +492,7 @@
    }
   },
   "adlerjaeger": {
+   "herkunft": "Bossbeute: T80-Adlerboss",
    "mann": {
     "datei": "ruestung/adlerjaeger/mann/ruestung_adlerjaeger_mann.glb",
     "knochen": 65,
@@ -561,6 +567,7 @@
    }
   },
   "eiswitwe": {
+   "herkunft": "Bossbeute: Eiswitwe",
    "mann": {
     "datei": "ruestung/eiswitwe/mann/ruestung_eiswitwe_mann.glb",
     "knochen": 65,
@@ -622,6 +629,118 @@
     "dreiecke_gesamt": 13369,
     "mb_glb": 5.96,
     "mb_farben": 2.48
+   }
+  }
+ },
+ "haare": {
+  "hinweis": "Grundfarbe grau: im Editor multiplizieren (linear ×~3,2 der Wunschfarbe). Brauen des Körpers sind Teil von koerper_*.glb; die Brauen-Dateien sind Alternativen. Unter geschlossenen Helmen Frisur, Bart und Brauen ausblenden.",
+  "mann": {
+   "bart": {
+    "beard": {
+     "datei": "haare/mann/bart_beard.glb",
+     "dreiecke": 1034,
+     "mb": 2.21
+    },
+    "moustache": {
+     "datei": "haare/mann/bart_moustache.glb",
+     "dreiecke": 428,
+     "mb": 2.19
+    },
+    "muttonchops": {
+     "datei": "haare/mann/bart_muttonchops.glb",
+     "dreiecke": 996,
+     "mb": 2.21
+    }
+   },
+   "brauen": {
+    "regular": {
+     "datei": "haare/mann/brauen_regular.glb",
+     "dreiecke": 984,
+     "mb": 2.21
+    },
+    "thick": {
+     "datei": "haare/mann/brauen_thick.glb",
+     "dreiecke": 1010,
+     "mb": 2.22
+    }
+   },
+   "frisur": {
+    "balding": {
+     "datei": "haare/mann/frisur_balding.glb",
+     "dreiecke": 1669,
+     "mb": 2.23
+    },
+    "buzzed": {
+     "datei": "haare/mann/frisur_buzzed.glb",
+     "dreiecke": 830,
+     "mb": 2.2
+    },
+    "dreads": {
+     "datei": "haare/mann/frisur_dreads.glb",
+     "dreiecke": 4970,
+     "mb": 2.37
+    },
+    "mohawk": {
+     "datei": "haare/mann/frisur_mohawk.glb",
+     "dreiecke": 1404,
+     "mb": 2.26
+    },
+    "ponytail": {
+     "datei": "haare/mann/frisur_ponytail.glb",
+     "dreiecke": 1589,
+     "mb": 2.26
+    },
+    "simpleparted": {
+     "datei": "haare/mann/frisur_simpleparted.glb",
+     "dreiecke": 1301,
+     "mb": 2.22
+    },
+    "slickback": {
+     "datei": "haare/mann/frisur_slickback.glb",
+     "dreiecke": 872,
+     "mb": 2.23
+    }
+   }
+  },
+  "frau": {
+   "brauen": {
+    "female": {
+     "datei": "haare/frau/brauen_female.glb",
+     "dreiecke": 1480,
+     "mb": 2.55
+    }
+   },
+   "frisur": {
+    "bob": {
+     "datei": "haare/frau/frisur_bob.glb",
+     "dreiecke": 3583,
+     "mb": 2.66
+    },
+    "buns": {
+     "datei": "haare/frau/frisur_buns.glb",
+     "dreiecke": 3284,
+     "mb": 2.64
+    },
+    "buzzedfemale": {
+     "datei": "haare/frau/frisur_buzzedfemale.glb",
+     "dreiecke": 830,
+     "mb": 2.2
+    },
+    "long": {
+     "datei": "haare/frau/frisur_long.glb",
+     "dreiecke": 2906,
+     "mb": 2.62
+    },
+    "longdreads": {
+     "datei": "haare/frau/frisur_longdreads.glb",
+     "dreiecke": 8750,
+     "mb": 4.92
+    },
+    "ponytail_2": {
+     "datei": "haare/frau/frisur_ponytail_2.glb",
+     "dreiecke": 2274,
+     "mb": 2.58
+    }
    }
   }
  }
