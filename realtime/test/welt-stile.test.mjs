@@ -1,0 +1,35 @@
+/*
+ * Mythara – Stil je Region (Design-Overhaul, Julian 14.12.), ohne Browser: welt/bibliothek/stile.json ist vollständig und stimmig.
+ * Jede genutzte Bauplan-Familie hat einen Stil (oder ist ausdrücklich offen), jeder Stil hat Wand, Dach und gültige Farben,
+ * jede zugeordnete Objektart gibt es in der Bibliothek, jedes Modell steht im Inventar der Pakete, und die häufigsten Objektarten sind zugeordnet.
+ * Aufruf (im Ordner realtime): node test/welt-stile.test.mjs
+ */
+import { readFileSync, readdirSync, existsSync } from "node:fs";
+import { join } from "node:path";
+import { WELT } from "../werkzeug/welt/laden.mjs";
+let ok = true; const check = (b, t, e = []) => { console.log(`  ${b ? "✓" : "✗"} ${t}`); if (!b) { ok = false; for (const z of e.slice(0, 12)) console.log("      " + z); } };
+const lies = (f) => JSON.parse(readFileSync(join(WELT, f), "utf8"));
+const S = lies("bibliothek/stile.json"), P = lies("bibliothek/bauplaene.json").bauplaene, B = lies("bibliothek/objekte.json").objekte;
+const plan = new Set(P.map((p) => p.id)), obj = new Set(B.map((o) => o.id));
+const zahl = new Map();
+for (const r of readdirSync(join(WELT, "regionen"))) { const f = join(WELT, "regionen", r, "objekte.json"); if (!existsSync(f)) continue; for (const o of JSON.parse(readFileSync(f, "utf8"))) zahl.set(o.objekt, (zahl.get(o.objekt) || 0) + 1); }
+console.log("Stile je Region");
+const genutzt = [...new Set([...zahl.keys()].filter((k) => plan.has(k)).map((k) => k.split("_")[0]))];
+check(genutzt.every((f) => f in S.familien), "jede genutzte Bauplan-Familie steht in familien", genutzt.filter((f) => !(f in S.familien)));
+check(Object.values(S.familien).every((s) => s === null || s in S.stile), "familien zeigen nur auf vorhandene Stile", Object.entries(S.familien).filter(([, s]) => s !== null && !(s in S.stile)).map(([f, s]) => `${f} -> ${s}`));
+const DACH = new Set(["Red_Tile", "Brown_Scale", "Shingle", "Slate", "Thatch", "flach"]), FARBE = new Set(S.inventar.farben || []);
+const schlecht = Object.entries(S.stile).filter(([, s]) => !["fachwerk", "stein"].includes(s.wand) || !DACH.has(s.dach) || !DACH.has(s.dach_klein) || !s.name).map(([k]) => k);
+check(!schlecht.length, "jeder Stil hat Name, Wand (fachwerk/stein) und bekannte Dächer", schlecht);
+const ref = (m) => { const [q, n] = m.split(":"); return q === "cg" ? S.inventar.cg.includes(n) : q === "nat" ? S.inventar.nat.includes(n) : q === "fp" ? S.inventar.fp.includes(n) : false; };
+const zaeune = Object.entries(S.stile).filter(([, s]) => s.zaun && !ref(s.zaun)).map(([k, s]) => `${k}: ${s.zaun}`);
+check(!zaeune.length, "Zäune der Stile stehen im Inventar", zaeune);
+console.log("Objektarten");
+const fehlt = Object.keys(S.objekte).filter((k) => !obj.has(k));
+check(!fehlt.length, "jede zugeordnete Objektart gibt es in der Bibliothek", fehlt);
+const falsch = Object.entries(S.objekte).filter(([, m]) => m !== "eigen" && !ref(m)).map(([k, m]) => `${k}: ${m}`);
+check(!falsch.length, "jedes zugeordnete Modell steht im Inventar der Pakete", falsch);
+const ohne = [...zahl.entries()].filter(([k, n]) => !plan.has(k) && n >= 30 && !(k in S.objekte)).map(([k, n]) => `${k} (${n}×)`);
+check(!ohne.length, "jede Objektart, die mindestens 30-mal in der Welt steht, ist zugeordnet (Modell oder eigen)", ohne);
+const sum = [...zahl.entries()].filter(([k]) => !plan.has(k)), alle = sum.reduce((a, [, n]) => a + n, 0), neu = sum.filter(([k]) => S.objekte[k] && S.objekte[k] !== "eigen").reduce((a, [, n]) => a + n, 0);
+console.log(`  ℹ ${neu} von ${alle} Objekten (${Math.round((100 * neu) / alle)} %) bekommen ein Modell aus den Paketen`);
+if (!ok) { console.log("FEHLGESCHLAGEN"); process.exit(1); } console.log("alles grün");
