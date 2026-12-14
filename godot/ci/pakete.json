@@ -73,8 +73,101 @@
       ]
     },
     {
-      "name": "gebaeude",
-      "text": "Häuser, Bauteile, Kleinteile",
+      "name": "gebaeude_kueste",
+      "text": "Gebäude: Küstenhäuser",
+      "muster": [
+        "haus/bauten/**/kueste_*.glb"
+      ]
+    },
+    {
+      "name": "gebaeude_ocker",
+      "text": "Gebäude: Ocker-Häuser",
+      "muster": [
+        "haus/bauten/**/ocker_*.glb"
+      ]
+    },
+    {
+      "name": "gebaeude_lehm",
+      "text": "Gebäude: Lehmhäuser",
+      "muster": [
+        "haus/bauten/**/lehm_*.glb"
+      ]
+    },
+    {
+      "name": "gebaeude_hoch",
+      "text": "Gebäude: Hoch-Häuser",
+      "muster": [
+        "haus/bauten/**/hoch_*.glb"
+      ]
+    },
+    {
+      "name": "gebaeude_hochland",
+      "text": "Gebäude: Hochland",
+      "muster": [
+        "haus/bauten/**/hochland_*.glb"
+      ]
+    },
+    {
+      "name": "gebaeude_blume",
+      "text": "Gebäude: Blumenhäuser",
+      "muster": [
+        "haus/bauten/**/blume_*.glb"
+      ]
+    },
+    {
+      "name": "gebaeude_dorf",
+      "text": "Gebäude: Dorfhäuser",
+      "muster": [
+        "haus/bauten/**/dorf_*.glb"
+      ]
+    },
+    {
+      "name": "gebaeude_weidenhain",
+      "text": "Gebäude: Weidenhain",
+      "muster": [
+        "haus/bauten/**/weidenhain_*.glb"
+      ]
+    },
+    {
+      "name": "gebaeude_waldmark",
+      "text": "Gebäude: Waldmark",
+      "muster": [
+        "haus/bauten/**/waldmark_*.glb"
+      ]
+    },
+    {
+      "name": "gebaeude_grauwacht",
+      "text": "Gebäude: Grauwacht",
+      "muster": [
+        "haus/bauten/**/grauwacht_*.glb"
+      ]
+    },
+    {
+      "name": "gebaeude_kielmund",
+      "text": "Gebäude: Kielmund",
+      "muster": [
+        "haus/bauten/**/kielmund_*.glb"
+      ]
+    },
+    {
+      "name": "gebaeude_kahl_wueste",
+      "text": "Gebäude: Kahlland und Wüste",
+      "muster": [
+        "haus/bauten/**/kahl_*.glb",
+        "haus/bauten/**/wueste_*.glb"
+      ]
+    },
+    {
+      "name": "gebaeude_graufurt_moor",
+      "text": "Gebäude: Graufurt und Moor",
+      "muster": [
+        "haus/bauten/**/graufurt_*.glb",
+        "haus/bauten/**/moor_*.glb"
+      ]
+    },
+    {
+      "name": "gebaeude_rest",
+      "text": "Gebäude: übrige und Kleinteile",
       "muster": [
         "haus/bauten/**/*.glb",
         "haus/*_klar.glb",
@@ -90,10 +183,59 @@
       ]
     },
     {
-      "name": "ausruestung",
-      "text": "Rüstungen, Waffen, Schilde (Teile-Dateien)",
+      "name": "ausruestung_mann_brust",
+      "text": "Rüstung Brust (Mann)",
       "muster": [
-        "modelle/figuren/held*_teile/**"
+        "modelle/figuren/held4mann_teile/ruestung.brust*"
+      ]
+    },
+    {
+      "name": "ausruestung_mann_beine",
+      "text": "Rüstung Beine (Mann)",
+      "muster": [
+        "modelle/figuren/held4mann_teile/ruestung.beine*"
+      ]
+    },
+    {
+      "name": "ausruestung_mann_kopf",
+      "text": "Helme und Köpfe (Mann)",
+      "muster": [
+        "modelle/figuren/held4mann_teile/kopf.*"
+      ]
+    },
+    {
+      "name": "ausruestung_mann_waffen",
+      "text": "Waffen, Schilde, Übriges (Mann)",
+      "muster": [
+        "modelle/figuren/held4mann_teile/**"
+      ]
+    },
+    {
+      "name": "ausruestung_frau_brust",
+      "text": "Rüstung Brust (Frau)",
+      "muster": [
+        "modelle/figuren/held4frau_teile/ruestung.brust*"
+      ]
+    },
+    {
+      "name": "ausruestung_frau_beine",
+      "text": "Rüstung Beine (Frau)",
+      "muster": [
+        "modelle/figuren/held4frau_teile/ruestung.beine*"
+      ]
+    },
+    {
+      "name": "ausruestung_frau_kopf",
+      "text": "Helme und Köpfe (Frau)",
+      "muster": [
+        "modelle/figuren/held4frau_teile/kopf.*"
+      ]
+    },
+    {
+      "name": "ausruestung_frau_waffen",
+      "text": "Waffen, Schilde, Übriges (Frau)",
+      "muster": [
+        "modelle/figuren/held4frau_teile/**"
       ]
     },
     {

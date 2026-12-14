@@ -26,3 +26,10 @@ echo '{"basis": "http://127.0.0.1:8765"}' > daten/inhalte_basis.json
 godot --headless --path . res://ci/inhalte_test.tscn -- inhalte     # holt, prüft, hängt ein; zweiter Lauf ohne Server = Zwischenspeicher
 ```
 Alles in `ci/` darf nie in ein Paket (steht in `AUSSCHLUSS_ORDNER`).
+
+
+## Schnell nachladen (15.12.)
+- **Basis-Manifest im Build:** `ci/basis_manifest.sh <plattform> <ausgabe>` baut die Pakete des Build-Stands und legt ihr Manifest (Name + SHA-256) als `daten/inhalte_manifest_basis.json` ins Spiel. Die App lädt nur Pakete nach, deren Prüfsumme davon (und vom Zwischenspeicher) abweicht; direkt nach einem Build ist nichts zu laden. Das Manifest liegt in keinem Paket.
+- **Jeder App-Build lädt denselben Stand nach R2** (`ci/hochladen.sh`, nur `godot/…`, Vorhandenes übersprungen, Zeiger zuletzt). Die Pakete sind bitgleich reproduzierbar (zweimal gebaut = gleiche SHA-256).
+- **Tempo:** 4 Downloads parallel, HTTPRequest mit Thread und 1-MB-Blöcken (Standard: kein Thread, 64 KB je Bild), eigene Überwachung: 20 s ohne neue Bytes = Abbruch und Weiterstart mit Zwischenspeicher/Build-Stand, höchstens 240 s je Paket. Der Ladebalken zeigt MB.
+- **Diag-Foto:** zeigt die Zeile `Inhalte: …` (ok/Fehler, Stand, Pakete im Cache, Build-Stand, Dauer, letzter Fehler).
