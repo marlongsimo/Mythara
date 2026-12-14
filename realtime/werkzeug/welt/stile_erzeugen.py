@@ -6,7 +6,7 @@ inv = {'cg': sorted(f"{d}/{f[:-4]}" for d in os.listdir(CG) if os.path.isdir(os.
        'nat': sorted(f[:-5] for f in os.listdir(NAT) if f.endswith('.gltf')),
        'fp': sorted(f[:-5] for f in os.listdir(FP) if f.endswith('.gltf'))}
 S = {
- 'grenzland':   {'name': 'Grenzland / Waldlande', 'wand': 'fachwerk', 'putz': 'CG_Plaster_Cream', 'holz': 'CG_Timber_Brown', 'dach': 'Red_Tile', 'dach_klein': 'Thatch', 'zaun': 'cg:Fortifications/CG_Palisade_4m'},
+ 'grenzland':   {'name': 'Grenzland / Waldlande', 'wand': 'fachwerk', 'putz': 'CG_Plaster_Cream', 'holz': 'CG_Timber_Brown', 'dach': 'Red_Tile', 'dach_klein': 'Red_Tile', 'zaun': 'cg:Fortifications/CG_Palisade_4m'},
  'moor':        {'name': 'Moor (Rabenmoor)', 'wand': 'fachwerk', 'putz': 'CG_Plaster_Sage', 'holz': 'CG_Timber_Dark', 'dach': 'Thatch', 'dach_klein': 'Thatch', 'zaun': 'cg:Village_Props/CG_Fence_Wood_2m'},
  'kueste':      {'name': 'Smaragdküste', 'wand': 'stein', 'putz': 'CG_Plaster_White', 'stein': 'CG_Stone_Light', 'dach': 'Slate', 'dach_klein': 'Slate', 'zaun': 'cg:Village_Props/CG_Fence_Picket_2m'},
  'fahle_weiten':{'name': 'Fahle Weiten', 'wand': 'fachwerk', 'putz': 'CG_Plaster_White', 'holz': 'CG_Timber_Brown', 'dach': 'Shingle', 'dach_klein': 'Thatch', 'zaun': 'cg:Village_Props/CG_Fence_Wood_2m'},

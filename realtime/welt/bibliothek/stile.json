@@ -7,7 +7,7 @@
    "putz": "CG_Plaster_Cream",
    "holz": "CG_Timber_Brown",
    "dach": "Red_Tile",
-   "dach_klein": "Thatch",
+   "dach_klein": "Red_Tile",
    "zaun": "cg:Fortifications/CG_Palisade_4m"
   },
   "moor": {
