@@ -24,7 +24,7 @@ import { Npc3D, Wanderer, NPC3D, WANDERER, ReisenderFigur, TierFigur, npcNahLade
 import { TIERPLAETZE } from "../../../shared/tiere";
 import { datenFetch } from "../daten"; /* Weltdaten von R2 mit Rückfall (Leitstelle 05.12.) */
 import { dekoVorladen, dekoStatt, dekoVorlage, dekoMaterial, dekoMass } from "./deko3d";
-import { huellenVorladen, huelleFuer, huelleKommt, huelleDa, objektVorlage, objektKommt, type ObjektVorlage } from "./stilhaus";
+import { huellenVorladen, huelleFuer, huelleKommt, huelleDa, objektVorlage, objektKommt, stilWarten, type ObjektVorlage } from "./stilhaus";
 import { REISENDE } from "../../../shared/reisende";
 
 type Gebiet = { id: string; name: string; untertitel: string; ebene: string; biom: string; x: number; y: number; b: number; h: number };
@@ -135,6 +135,8 @@ export class Welt3D {
        und wird im Spiel gebaut (bauSchritt, der nächste zuerst) – vorher wartete der Start auf alle 81 (Handy 49) */
     laden("Baue die Welt …"); this.nachladen(1); await this.alleGeladen();
     for (const k of [...this.warte]) if (this.imRadius(k, 1)) { this.warte.splice(this.warte.indexOf(k), 1); this.bauen(k); }
+    /* Modelle des neuen Stils kommen erst mit dem Bau (stilhaus.ts): noch hinter dem Ladebild darauf warten und die betroffenen Chunks neu bauen (höchstens 4 s) */
+    if (await stilWarten().then(() => true)) { await new Promise((r) => setTimeout(r, 0)); await this.alleGeladen(); for (const k of [...this.warte]) if (this.imRadius(k, 1)) { this.warte.splice(this.warte.indexOf(k), 1); this.bauen(k); } }
     this.nachladen();
     this.eingaben();
     /* Ein Fehler in einem Bild darf die Schleife nicht anhalten (three.js plant das nächste Bild erst nach dem Aufruf – sonst stünde das Spiel still) */

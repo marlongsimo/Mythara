@@ -145,10 +145,20 @@
  },
  "wegrand_heuhaufen": {
   "modell": "cg:Village_Props/CG_Haystack_Small",
-  "hoehe": 2.0
+  "hoehe": 2.0,
+  "farbe": [
+   0.52,
+   0.34,
+   0.1
+  ]
  },
  "dorf_heuballen_01": {
-  "modell": "cg:Village_Props/CG_Hay_Bale"
+  "modell": "cg:Village_Props/CG_Hay_Bale",
+  "farbe": [
+   0.52,
+   0.34,
+   0.1
+  ]
  },
  "k_hecke": {
   "modell": "cg:Bushes_and_Plants/CG_Hedge_2m",
@@ -180,7 +190,12 @@
   "modell": "cg:Village_Props/CG_Bench"
  },
  "wegrand_heuballen_rund": {
-  "modell": "cg:Village_Props/CG_Hay_Bale_Round"
+  "modell": "cg:Village_Props/CG_Hay_Bale_Round",
+  "farbe": [
+   0.52,
+   0.34,
+   0.1
+  ]
  },
  "wegrand_feldstein_2": {
   "modell": "cg:Rocks/CG_Rock_Small_B",

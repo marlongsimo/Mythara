@@ -14,14 +14,19 @@ export type Huelle = { wand: THREE.Mesh | null; dach: THREE.Mesh | null };
 const vorlagen = new Map<string, THREE.Object3D>(), gebaut = new Map<string, Huelle>(), laeuft = new Map<string, Promise<void>>();
 let plan: Plan | null = null;
 
-/** Beim Start: Pilotgebiete und ihre Hüllen laden (höchstens ms; was fehlt, bleibt wie bisher) */
+let ordnerStil = "../img/objekte3d/stil/";
+/** Beim Start nur huellen.json (Gebiete, Baupläne, Objektarten) – die Modelle selbst lädt erst der Bau eines Chunks, der sie braucht
+ *  (huelleKommt/objektKommt): beim Start ganz Riftmere zu laden hielt langsame Rechner minutenlang auf (Browser-Tests der CI, 14.12.) */
 export function huellenVorladen(basis = "../", ms = 4000): Promise<void> {
-  const ordner = basis + "img/objekte3d/stil/";
-  const los = new THREE.FileLoader().loadAsync(ordner + "huellen.json").then(async (t) => {
-    const p = JSON.parse(String(t)) as Plan; plan = p; const obj = objekteStarten(ordner, p.objekte);
-    await Promise.all([obj, ...p.plaene.map((id) => { const l = gltfLader().loadAsync(ordner + encodeURIComponent(id) + ".glb").then((g) => { vorlagen.set(id, g.scene); }, (e) => console.warn("Hülle fehlt:", id, e)); laeuft.set(id, l); return l; })]); },
-    () => { plan = null; });
+  ordnerStil = basis + "img/objekte3d/stil/";
+  const los = new THREE.FileLoader().loadAsync(ordnerStil + "huellen.json").then((t) => { const p = JSON.parse(String(t)) as Plan; plan = p; objListe = p.objekte || {}; }, () => { plan = null; });
   return Promise.race([los, new Promise<void>((ok) => setTimeout(ok, ms))]); }
+/** Hülle einmal laden (bei Bedarf) */
+function huelleLaden(id: string): Promise<void> { let l = laeuft.get(id);
+  if (!l) { l = gltfLader().loadAsync(ordnerStil + encodeURIComponent(id) + ".glb").then((g) => { vorlagen.set(id, g.scene); }, (e) => console.warn("Hülle fehlt:", id, e)); laeuft.set(id, l); }
+  return l; }
+/** Was gerade lädt (Hüllen und Objektmodelle): der Start wartet darauf noch kurz hinter dem Ladebild, damit nichts sichtbar nachgebaut wird */
+export function stilWarten(ms = 4000): Promise<void> { return Promise.race([Promise.all([...laeuft.values(), ...objLaeuft.values()]).then(() => {}), new Promise<void>((ok) => setTimeout(ok, ms))]); }
 
 /** Positionen als Float32 (die Hüllen sind mit Meshopt quantisiert – Int16-Werte vertragen das Verschieben in Hauskoordinaten nicht) */
 function alsFloat(geo: THREE.BufferGeometry): THREE.BufferGeometry { const p = geo.attributes.position, f = new Float32Array(p.count * 3);
@@ -34,7 +39,7 @@ const schluessel = (planId: string, x: number, y: number) => { const g = gebiet(
 export const huelleDa = (planId: string, x = 0, y = 0): boolean => vorlagen.has(plan ? schluessel(planId, x, y) : planId);
 /** Kam die Hülle beim Bauen noch nicht rechtzeitig (Start höchstens 4 s), meldet dies, wann sie da ist – dann baut motor.ts das Haus neu */
 export function huelleKommt(planId: string, x: number, y: number): Promise<void> | null {
-  if (!imPilot(x, y)) return null; const k = schluessel(planId, x, y); if (vorlagen.has(k)) return null; return laeuft.get(k) || null; }
+  if (!imPilot(x, y)) return null; const k = schluessel(planId, x, y); if (vorlagen.has(k) || !plan!.plaene.includes(k)) return null; return huelleLaden(k); }
 /** Hülle für einen Bauplan an der Stelle (x, y) – nur im Pilotgebiet und wenn geladen */
 export function huelleFuer(planId: string, x: number, y: number): Huelle | null {
   if (!imPilot(x, y)) return null; planId = schluessel(planId, x, y);
@@ -69,6 +74,5 @@ function objektLaden(ordner: string, id: string, e: { baum?: boolean; reihe?: bo
 /** Vorlage für eine Objektart an der Stelle (x, y) – nur im Pilotgebiet und wenn geladen */
 export function objektVorlage(typId: string, x: number, y: number): ObjektVorlage | null { if (!objListe[typId] || !imPilot(x, y)) return null; return objVorlagen.get(typId) || null; }
 /** Kam das Modell beim Bauen noch nicht: wann es da ist (motor.ts baut den Chunk dann neu) */
-export function objektKommt(typId: string, x: number, y: number): Promise<void> | null { if (!objListe[typId] || objFertig.has(typId) || !imPilot(x, y)) return null; /* fertig (auch wenn fehlgeschlagen): kein neuer Bau */ return objLaeuft.get(typId) || null; }
-export function objekteStarten(ordner: string, liste?: Record<string, { baum?: boolean; reihe?: boolean; skala?: [number, number, number] }>): Promise<void> {
-  objListe = liste || {}; return Promise.all(Object.entries(objListe).map(([id, e]) => { const l = objektLaden(ordner, id, e).finally(() => objFertig.add(id)); objLaeuft.set(id, l); return l; })).then(() => {}); }
+export function objektKommt(typId: string, x: number, y: number): Promise<void> | null { if (!objListe[typId] || objFertig.has(typId) || !imPilot(x, y)) return null; /* fertig (auch wenn fehlgeschlagen): kein neuer Bau */
+  let l = objLaeuft.get(typId); if (!l) { l = objektLaden(ordnerStil, typId, objListe[typId]).finally(() => objFertig.add(typId)); objLaeuft.set(typId, l); } return l; }
