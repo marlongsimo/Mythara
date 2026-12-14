@@ -249,5 +249,28 @@
   "modell": "nat:CommonTree_2",
   "hoehe": 8,
   "baum": true
+ },
+ "ocker_akazie": {
+  "modell": "nat:CommonTree_3",
+  "hoehe": 8,
+  "baum": true
+ },
+ "stil_laub_gold": {
+  "modell": "nat:CommonTree_5",
+  "hoehe": 7,
+  "baum": true
+ },
+ "wegrand_feldstein_3": {
+  "modell": "cg:Rocks/CG_Rock_Medium_B",
+  "hoehe": 0.9
+ },
+ "ocker_zelt_rund": {
+  "modell": "cg:Military_Camp/CG_Tent"
+ },
+ "ocker_zelt_gross": {
+  "modell": "cg:Military_Camp/CG_Tent"
+ },
+ "ocker_ziehbrunnen": {
+  "modell": "cg:Village_Props/CG_Well_Bucket"
  }
 }

@@ -168,6 +168,41 @@
    6912,
    5408,
    "kahle_berge"
+  ],
+  [
+   6680,
+   6752,
+   6912,
+   7200,
+   "glutsande"
+  ],
+  [
+   6912,
+   6336,
+   7392,
+   6752,
+   "glutsande"
+  ],
+  [
+   6912,
+   6752,
+   7392,
+   7200,
+   "glutsande"
+  ],
+  [
+   7392,
+   6336,
+   7872,
+   6752,
+   "glutsande"
+  ],
+  [
+   7392,
+   6752,
+   7872,
+   7200,
+   "glutsande"
   ]
  ],
  "plaene": [
@@ -346,7 +381,40 @@
   "kahl_haus_03",
   "kahl_kapelle_01",
   "kahl_kraeuterhaus_01",
-  "kahl_schuppen_01"
+  "kahl_schuppen_01",
+  "lehm_fischer_01@glutsande",
+  "dorf_wachturm_01@glutsande",
+  "wueste_kapelle_01@glutsande",
+  "wueste_kapelle_01",
+  "wueste_kate_01@glutsande",
+  "wueste_kate_01",
+  "wueste_langhaus_01@glutsande",
+  "wueste_langhaus_01",
+  "ocker_lehmhaus_01@glutsande",
+  "wueste_bank_01@glutsande",
+  "wueste_bank_01",
+  "kielmund_fischerhaus_03@glutsande",
+  "ocker_lehmhaus_02@glutsande",
+  "wueste_scheune_01@glutsande",
+  "wueste_scheune_01",
+  "wueste_haus_06@glutsande",
+  "wueste_haus_06",
+  "ocker_lehmhaus_04@glutsande",
+  "wueste_schuppen_01@glutsande",
+  "wueste_schuppen_01",
+  "graufurt_steinhaus_02@glutsande",
+  "wueste_huette_01@glutsande",
+  "wueste_huette_01",
+  "wueste_haendlerhaus_01@glutsande",
+  "wueste_haendlerhaus_01",
+  "wueste_haus_02@glutsande",
+  "wueste_haus_02",
+  "wueste_schmiede_01@glutsande",
+  "wueste_schmiede_01",
+  "wueste_haus_05@glutsande",
+  "wueste_haus_05",
+  "wueste_kate_02@glutsande",
+  "wueste_kate_02"
  ],
  "objekte": {
   "dorf_bank_01": {},
@@ -457,6 +525,21 @@
   },
   "wald_baum2": {
    "baum": true
-  }
+  },
+  "ocker_akazie": {
+   "baum": true,
+   "skala": [
+    1.4,
+    0.6,
+    1.4
+   ]
+  },
+  "stil_laub_gold": {
+   "baum": true
+  },
+  "wegrand_feldstein_3": {},
+  "ocker_zelt_rund": {},
+  "ocker_zelt_gross": {},
+  "ocker_ziehbrunnen": {}
  }
 }
