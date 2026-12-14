@@ -19,5 +19,18 @@ func _initialize() -> void:
 		if not ok:
 			fehler += 1
 			print("WERKZEUG FEHLER ", k, " ist '", d, "' soll '", soll[k], "'")
+	# Waffenteil des Werkzeugs (wie im Web werkzeugTeil): modelle/figuren/held4<g>_teile/waffe.<name>.glb muss im Paket liegen
+	for g in ["mann", "frau"]:
+		var td := "res://modelle/figuren/held4%s_teile" % g
+		if not DirAccess.dir_exists_absolute(td) and not DirAccess.dir_exists_absolute(ProjectSettings.globalize_path(td)):
+			continue   # Paket nicht gebaut (reiner Namenstest)
+		for k in soll:
+			var d2: String = Fig.werkzeug_datei(k[0], k[1])
+			if d2 == "":
+				continue
+			var tf := td + "/waffe." + d2.trim_suffix(".glb") + ".glb"
+			if not ResourceLoader.exists(tf) and not FileAccess.file_exists(ProjectSettings.globalize_path(tf)):
+				fehler += 1
+				print("TEIL FEHLT ", tf)
 	print("WERKZEUG geprüft: ", soll.size(), " Fälle, Fehler: ", fehler)
 	quit(1 if fehler > 0 else 0)

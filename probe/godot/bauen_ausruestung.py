@@ -38,6 +38,9 @@ for g in ("mann", "frau"):
             dateien[g].add(t)
         if teile:
             aus.setdefault(iid, {})[g] = {"teile": teile, "ebenen": ebenen, "verdeckt": sorted(verd), "haar": haar, "bart": bart, "platz": e["platz"]}
+for _g in dateien:   # Werkzeug-Teile in der Hand beim Sammeln/Werken (figuren.gd _werkzeug_an, wie held3d.ts werkzeugTeil), auch ohne Gegenstand in der Quelle
+    for _t in ("waffe.angelrute", "waffe.hammer", "waffe.messer"):
+        if any(os.path.exists(os.path.join(WURZEL, "img", "figuren-echt3d", f"held4{_g}.teile", _t + _s)) for _s in (".mobil.glb", ".glb")): dateien[_g].add(_t)
 print("Gegenstände:", len(aus), "Teile-Dateien:", {g: len(v) for g, v in dateien.items()})
 if nur_zaehlen:
     tot = 0

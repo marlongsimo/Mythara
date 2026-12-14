@@ -393,6 +393,9 @@ func _menue(was: String) -> void:
 	if was == "sprint":   # Rennen an/aus (Laufenergie): kein Fenster
 		Netz.rennen(not bool(Spielzustand.held.get("rennt", false)))
 		return
+	if was == "teleport":   # Heimteleport wie im Web (Knopf/Taste T): direkt zum Heimort, kein Menü (das Wegstein-Menü gehört dem Wegstein-Reiben)
+		Netz.heimteleport()
+		return
 	fenster_oeffnen(FENSTER_DATEI.get(was, was), was)
 
 ## Öffnet (oder schließt, wenn schon offen) das Fenster hud/fenster_<datei>.gd. `schluessel` unterscheidet Fenster desselben Skripts.
