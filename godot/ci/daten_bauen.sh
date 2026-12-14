@@ -9,7 +9,6 @@ if ! command -v gltf-transform >/dev/null 2>&1 && [ -z "${GLTF_TRANSFORM:-}" ]; 
   npm install --silent --no-save --prefix "${RUNNER_TEMP:-/tmp}/gt" @gltf-transform/cli
   export GLTF_TRANSFORM="${RUNNER_TEMP:-/tmp}/gt/node_modules/.bin/gltf-transform"
 fi
-rm -rf webansicht/app webansicht/web
 python3 bauen_daten.py
 python3 bauen_gegner.py
 python3 bauen_skilling.py
@@ -28,7 +27,6 @@ done
 # Vollständigkeitsprüfung: jede Gegner-/NPC-Art braucht ein ladbares Modell
 "$GODOT" --headless --path . -s pruefe_modelle.gd 2>&1 | tee "${RUNNER_TEMP:-/tmp}/modelle.log" | grep -E "MODELLPRUEFUNG|FEHLT" || true
 if grep -q "FEHLT" "${RUNNER_TEMP:-/tmp}/modelle.log"; then echo "Modelle fehlen (Vollständigkeitsprüfung)"; exit 1; fi
-# Ansicht: Godot-HUD ohne WebView – keine WebView-Pakete im Paket, Startszene start.tscn
-rm -f webansicht/app.zip webansicht/web.zip
-if grep -q 'run/main_scene="res://webansicht/app.tscn"' project.godot; then echo "ANSICHT=spiel verlangt, aber Startszene ist die WebView-Szene"; exit 1; fi
-echo "ANSICHT=spiel (Godot-HUD, keine WebView-Pakete, Startszene $(grep run/main_scene project.godot))"
+# Ansicht: Godot-HUD (die WebView ist abgeschafft), Startszene start.tscn
+if ! grep -q 'run/main_scene="res://start.tscn"' project.godot; then echo "Startszene ist nicht start.tscn"; exit 1; fi
+echo "ANSICHT=spiel (Godot-HUD, keine WebView, Startszene $(grep run/main_scene project.godot))"
