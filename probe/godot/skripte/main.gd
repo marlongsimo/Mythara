@@ -1075,6 +1075,8 @@ func _ziel_setzen(pos: Vector2) -> void:
 			return
 		if skilling_obj != null and skilling_obj.werkstatt_antippen(pos, kamera, held["wurzel"].position):
 			return
+		if skilling_obj != null and skilling_obj.wegstein_antippen(pos, kamera, held["wurzel"].position):
+			return
 		if _npc_antippen(pos):
 			return
 	var o := kamera.project_ray_origin(pos)
@@ -1223,6 +1225,12 @@ func _oberflaeche_bauen() -> void:
 		Spielzustand.dialog_neu.connect(_dialog_zeigen)
 		# Tipp auf eine Werkstatt -> Rezeptfenster des HUD (Rezepte: Netz.rezepte_fuer(station))
 		Spielzustand.werkstatt_gewaehlt.connect(func(station: String, wname: String, stand: Vector2):
+			if station == "wegstein":
+				# Tipp auf einen Wegstein: hingehen und das Wegstein-Menü (Ziele aus Netz.reisen()) öffnen
+				if online:
+					Netz.gehe_zu(stand)
+				hud_inst.fenster_oeffnen("teleport", "teleport")
+				return
 			hud_inst.fenster_oeffnen("herstellen", "herstellen", {"station": station, "name": wname, "stand": stand}))
 	var wurzel := Control.new()
 	wurzel.set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -1360,6 +1368,8 @@ func _process(dt: float) -> void:
 	if not bereit:
 		return
 	_mess += 1
+	if _mess == 30 and "dweg" in OS.get_cmdline_user_args() and skilling_obj != null:
+		_wegstein_test()
 	if "kamlog" in OS.get_cmdline_user_args() and rig != null and held != null and not held.is_empty():
 		# Messung F8: Abstand Kamerapunkt (rig) zum Helden VOR der Kamera-Nachführ dieses Bildes (= Nachhängen um ein Bild) und Bildzeiten, alle 2 s
 		var lag := (rig.position - ((held["wurzel"] as Node3D).position + Vector3(0, 1.0, 0))).length()
@@ -1423,3 +1433,25 @@ func _hud_log_ende() -> String:
 		var ab := maxi(0, z.size() - 4)
 		_hud_log_text = "\nHUD-Log:\n" + "\n".join(z.slice(ab))
 	return _hud_log_text
+
+## Selbsttest (Argument dweg): Tipp auf einen Wegstein meldet die Station „wegstein“; ein Tipp 4 Felder daneben nicht
+func _wegstein_test() -> void:
+	skilling_obj._wegsteine_laden()
+	var w: Dictionary = {}
+	for e in skilling_obj._wegsteine:
+		if Vector2(e["x"] - held["wurzel"].position.x, e["z"] - held["wurzel"].position.z).length() < 40.0:
+			w = e
+			break
+	if w.is_empty():
+		w = skilling_obj._wegsteine[0]
+		held["wurzel"].position = Vector3(w["x"] - 3.0, _h(w["x"] - 3.0, w["z"]), w["z"])
+		await get_tree().process_frame
+		await get_tree().process_frame
+	var gemeldet := [""]
+	Spielzustand.werkstatt_gewaehlt.connect(func(st: String, _n: String, _sd: Vector2): gemeldet[0] = st)
+	var fuss := Vector3(w["x"], _h(w["x"], w["z"]) + 0.8, w["z"])
+	var treffer_px: bool = skilling_obj.wegstein_antippen(kamera.unproject_position(fuss), kamera, held["wurzel"].position)
+	print("WEGSTEIN Tipp auf ", w["id"], " → ", treffer_px, ", Station ", gemeldet[0], " (muss true, wegstein sein)")
+	gemeldet[0] = ""
+	var daneben: bool = skilling_obj.wegstein_antippen(kamera.unproject_position(fuss + kamera.global_transform.basis.x * 4.0), kamera, held["wurzel"].position)
+	print("WEGSTEIN Tipp 4 Felder daneben → ", daneben, " (muss false sein)")

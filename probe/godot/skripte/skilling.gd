@@ -427,6 +427,41 @@ func werkstatt_antippen(bild: Vector2, kamera: Camera3D, held_pos: Vector3) -> b
 	Spielzustand.werkstatt_gewaehlt.emit(String(best["station"]), String(best.get("name", best["station"])), stand)
 	return true
 
+## Wegsteine in der Welt (Interaktionen „…wegstein…“ aus daten/welt/interaktionen.json): Tipp darauf öffnet das Wegstein-Menü (Wunsch des Nutzers 14.12.;
+## im Web kommt das Menü sonst aus dem Rucksack). Meldet wie eine Werkstatt: werkstatt_gewaehlt("wegstein", name, stand); main.gd öffnet das Teleport-Menü.
+var _wegsteine: Array = []
+var _wegsteine_geladen := false
+func _wegsteine_laden() -> void:
+	_wegsteine_geladen = true
+	if not FileAccess.file_exists("res://daten/welt/interaktionen.json"):
+		return
+	var ia = JSON.parse_string(FileAccess.get_file_as_string("res://daten/welt/interaktionen.json"))
+	if ia is Array:
+		for e in ia:
+			if str(e[0]).contains("wegstein"):
+				_wegsteine.append({"id": str(e[0]), "x": float(e[2]), "z": float(e[3])})
+
+func wegstein_antippen(bild: Vector2, kamera: Camera3D, held_pos: Vector3) -> bool:
+	if not _wegsteine_geladen:
+		_wegsteine_laden()
+	var best: Dictionary = {}
+	var bd := 70.0
+	for w in _wegsteine:
+		if Vector2(w["x"] - held_pos.x, w["z"] - held_pos.z).length() > RADIUS:
+			continue
+		var sp := kamera.unproject_position(Vector3(w["x"], gel.steh_hoehe(w["x"], w["z"]) + 0.8, w["z"]))
+		if sp.distance_to(bild) < bd:
+			bd = sp.distance_to(bild)
+			best = w
+	if best.is_empty():
+		return false
+	var stand := _werk_stand(Vector2(best["x"], best["z"]), Vector2(held_pos.x, held_pos.z))
+	if stand == Vector2.INF:
+		stand = Vector2(held_pos.x, held_pos.z)   # nicht erreichbar: Menü trotzdem öffnen (der Server prüft Ziel, Ladung, Kampf)
+	Spielzustand.tat_zeigen("Wegstein benutzen")
+	Spielzustand.werkstatt_gewaehlt.emit("wegstein", "Wegstein", stand)
+	return true
+
 ## Standplatz höchstens 2,6 Felder an der Werkstatt, begehbar, dem Helden am nächsten (nicht durch eine Wand: freie Linie zur Werkstatt)
 func _werk_stand(ort: Vector2, held: Vector2) -> Vector2:
 	var best := Vector2.INF
