@@ -39,4 +39,12 @@ check(HJ.plaene.every((id) => existsSync(join(STIL, id + ".glb"))), "zu jedem Ba
 check(HJ.gebiete.every((g) => g.length === 4 && g[0] < g[2] && g[1] < g[3]), "Pilotgebiete sind Rechtecke [x0, y0, x1, y1]");
 const gross = HJ.plaene.filter((id) => readFileSync(join(STIL, id + ".glb")).length > 120000);
 check(!gross.length, "jede Hülle ist höchstens 120 KB groß (Ladezeit)", gross);
+console.log("Pilot Waldlande: Objekte (img/objekte3d/stil/obj)");
+const OB = Object.entries(HJ.objekte || {});
+check(OB.every(([id]) => zahl.has(id) || id in S.objekte), "jede Objektart der Liste gibt es in der Welt", OB.filter(([id]) => !zahl.has(id) && !(id in S.objekte)).map(([id]) => id));
+check(OB.every(([id]) => existsSync(join(STIL, "obj", id + ".glb"))), "zu jeder Objektart der Liste gibt es die Datei", OB.filter(([id]) => !existsSync(join(STIL, "obj", id + ".glb"))).map(([id]) => id));
+check(OB.every(([id]) => !plan.has(id)), "kein Bauplan steht in der Objektliste (Häuser laufen über die Hüllen)");
+check(OB.every(([, e]) => !e.skala || (e.skala.length === 3 && e.skala.every((v) => v > 0.2 && v < 3))), "skala ist [x, y, z] mit vernünftigen Werten");
+const grossO = OB.filter(([id]) => existsSync(join(STIL, "obj", id + ".glb")) && readFileSync(join(STIL, "obj", id + ".glb")).length > 200000).map(([id]) => id);
+check(!grossO.length, "jedes Objektmodell ist höchstens 200 KB groß (Ladezeit)", grossO);
 if (!ok) { console.log("FEHLGESCHLAGEN"); process.exit(1); } console.log("alles grün");

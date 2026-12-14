@@ -9,7 +9,7 @@ import * as THREE from "three";
 import { gltfLader } from "./gltf";
 import { MUSTER, Teile, type Muster } from "./teile";
 
-type Plan = { gebiete: [number, number, number, number][]; plaene: string[] };
+type Plan = { gebiete: [number, number, number, number][]; plaene: string[]; objekte?: Record<string, { baum?: boolean; skala?: [number, number, number] }> };
 export type Huelle = { wand: THREE.Mesh | null; dach: THREE.Mesh | null };
 const vorlagen = new Map<string, THREE.Object3D>(), gebaut = new Map<string, Huelle>(), laeuft = new Map<string, Promise<void>>();
 let plan: Plan | null = null;
@@ -18,8 +18,8 @@ let plan: Plan | null = null;
 export function huellenVorladen(basis = "../", ms = 4000): Promise<void> {
   const ordner = basis + "img/objekte3d/stil/";
   const los = new THREE.FileLoader().loadAsync(ordner + "huellen.json").then(async (t) => {
-    const p = JSON.parse(String(t)) as Plan; plan = p;
-    await Promise.all(p.plaene.map((id) => { const l = gltfLader().loadAsync(ordner + id + ".glb").then((g) => { vorlagen.set(id, g.scene); }, (e) => console.warn("Hülle fehlt:", id, e)); laeuft.set(id, l); return l; })); },
+    const p = JSON.parse(String(t)) as Plan; plan = p; const obj = objekteStarten(ordner, p.objekte);
+    await Promise.all([obj, ...p.plaene.map((id) => { const l = gltfLader().loadAsync(ordner + id + ".glb").then((g) => { vorlagen.set(id, g.scene); }, (e) => console.warn("Hülle fehlt:", id, e)); laeuft.set(id, l); return l; })]); },
     () => { plan = null; });
   return Promise.race([los, new Promise<void>((ok) => setTimeout(ok, ms))]); }
 
@@ -44,3 +44,28 @@ export function huelleFuer(planId: string, x: number, y: number): Huelle | null 
     const netz = (t: Teile) => { if (t.leer) return null; const n = t.netz(); n.geometry.userData.geteilt = true; /* je Bauplan einmal gerechnet, beim Abbau eines Chunks nicht freigeben */ return n; };
     h = { wand: netz(teile.huelle), dach: netz(teile.dach) }; gebaut.set(planId, h); }
   return { wand: h.wand ? h.wand.clone() : null, dach: h.dach ? h.dach.clone() : null }; }
+
+/* ───────── Objekte (Bäume, Zäune, Palisaden, Brunnen, Kleinkram) aus Castle Grounds und Stylized Nature, Pilot Waldlande ─────────
+ * huellen.json → objekte: { typId: { baum?, skala? } }, Modelle unter img/objekte3d/stil/obj/<typId>.glb (Fußpunkt unten Mitte, auf Zielhöhe).
+ * Fehlt etwas, bleibt das bisherige Modell (Schalter). */
+export type ObjektVorlage = { baum: boolean; skala: [number, number, number]; teile: { geo: THREE.BufferGeometry; mat: THREE.Material }[] };
+const objVorlagen = new Map<string, ObjektVorlage>(), objLaeuft = new Map<string, Promise<void>>(), objFertig = new Set<string>();
+let objListe: Record<string, { baum?: boolean; skala?: [number, number, number] }> = {};
+function objektLaden(ordner: string, id: string, e: { baum?: boolean; skala?: [number, number, number] }): Promise<void> {
+  return gltfLader().loadAsync(ordner + "obj/" + id + ".glb").then((g) => { g.scene.updateMatrixWorld(true); const teile: ObjektVorlage["teile"] = [];
+    g.scene.traverse((o) => { const m = o as THREE.Mesh; if (!m.isMesh) return; const alt = m.material as THREE.MeshStandardMaterial, geo = alsFloat(m.geometry);
+      const nr = m.geometry.attributes.normal; if (nr) { const f = new Float32Array(nr.count * 3); for (let i = 0; i < nr.count; i++) { f[i * 3] = nr.getX(i); f[i * 3 + 1] = nr.getY(i); f[i * 3 + 2] = nr.getZ(i); } geo.setAttribute("normal", new THREE.BufferAttribute(f, 3)); } else geo.computeVertexNormals(); /* quantisiert: erst Float, dann drehen */
+      const uv = m.geometry.attributes.uv; if (uv) { const f = new Float32Array(uv.count * 2); for (let i = 0; i < uv.count; i++) { f[i * 2] = uv.getX(i); f[i * 2 + 1] = uv.getY(i); } geo.setAttribute("uv", new THREE.BufferAttribute(f, 2)); }
+      geo.applyMatrix4(m.matrixWorld); geo.userData.geteilt = true; /* je Art einmal, beim Abbau eines Chunks nicht freigeben */
+      const mat = new THREE.MeshLambertMaterial({ color: alt.color, map: alt.map || null, alphaTest: alt.alphaTest || 0, side: alt.side });
+      if (e.baum && mat.alphaTest > 0 && /Leaves|Leaf/i.test(alt.name || "")) { /* Laub: Normalen zeigen von der Krone nach außen – auf der Rückseite einer Karte nicht umdrehen (sonst schwarze Flecken) */
+        mat.onBeforeCompile = (sh) => { sh.fragmentShader = sh.fragmentShader.replace("#include <normal_fragment_begin>", THREE.ShaderChunk.normal_fragment_begin.replace(/normal \*= faceDirection;/g, "")); };
+        mat.customProgramCacheKey = () => "laub"; }
+      teile.push({ geo, mat }); });
+    objVorlagen.set(id, { baum: Boolean(e.baum), skala: e.skala || [1, 1, 1], teile }); }, (err) => console.warn("Objektmodell fehlt:", id, err)); }
+/** Vorlage für eine Objektart an der Stelle (x, y) – nur im Pilotgebiet und wenn geladen */
+export function objektVorlage(typId: string, x: number, y: number): ObjektVorlage | null { if (!objListe[typId] || !imPilot(x, y)) return null; return objVorlagen.get(typId) || null; }
+/** Kam das Modell beim Bauen noch nicht: wann es da ist (motor.ts baut den Chunk dann neu) */
+export function objektKommt(typId: string, x: number, y: number): Promise<void> | null { if (!objListe[typId] || objFertig.has(typId) || !imPilot(x, y)) return null; /* fertig (auch wenn fehlgeschlagen): kein neuer Bau */ return objLaeuft.get(typId) || null; }
+export function objekteStarten(ordner: string, liste?: Record<string, { baum?: boolean; skala?: [number, number, number] }>): Promise<void> {
+  objListe = liste || {}; return Promise.all(Object.entries(objListe).map(([id, e]) => { const l = objektLaden(ordner, id, e).finally(() => objFertig.add(id)); objLaeuft.set(id, l); return l; })).then(() => {}); }

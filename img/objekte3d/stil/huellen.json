@@ -1,5 +1,5 @@
 {
- "hinweis": "Design-Overhaul, Pilot Grenzland (Julian 14.12.): Häuser-Hüllen aus Castle Grounds (CC0) für die Waldlande (Waldmark, Weidenhain, Graufurt und Umland, Rabenmoor im Moorstil); gebiete = [x0, y0, x1, y1] in Feldern. Leeren oder löschen schaltet den Pilot ab (das Spiel baut dann wie bisher).",
+ "hinweis": "Design-Overhaul, Pilot Grenzland (Julian 14.12.): Häuser-Hüllen aus Castle Grounds (CC0) für die Waldlande (Waldmark, Weidenhain, Graufurt und Umland, Rabenmoor im Moorstil); gebiete = [x0, y0, x1, y1] in Feldern. Leeren oder löschen schaltet den Pilot ab (das Spiel baut dann wie bisher). objekte: Objektarten, die im Pilotgebiet als Modell aus obj/<id>.glb erscheinen (Castle Grounds, Stylized Nature; baum = zufällig gedreht, skala = x,y,z).",
  "gebiete": [
   [
    6144,
@@ -124,5 +124,89 @@
   "weidenhain_kate_holz_01",
   "weidenhain_kornspeicher_01",
   "weidenhain_muehle_01"
- ]
+ ],
+ "objekte": {
+  "dorf_bank_01": {},
+  "dorf_brunnen_01": {},
+  "dorf_fass_01": {},
+  "dorf_heuballen_01": {},
+  "dorf_holzstapel_01": {},
+  "dorf_kiste_01": {},
+  "dorf_laterne_01": {},
+  "dorf_marktstand_01": {},
+  "dorf_marktstand_02": {},
+  "dorf_marktstand_03": {},
+  "dorf_palisade_01": {},
+  "dorf_palisade_02": {},
+  "dorf_zaun_01": {},
+  "hand_kessel_01": {},
+  "k_faesser": {},
+  "k_fels_breit": {},
+  "k_fels_gross": {},
+  "k_fels_klein": {},
+  "k_grabstein_breit": {},
+  "k_grabstein_kreuz": {},
+  "k_grabstein_rund": {},
+  "k_grabstein_zerbrochen": {},
+  "k_hecke": {},
+  "k_kiste": {},
+  "k_ruine_halbmauer": {},
+  "k_ruine_mauer": {},
+  "k_zaun": {
+   "skala": [
+    1.46,
+    1,
+    1
+   ]
+  },
+  "stil_apfel_01": {
+   "baum": true
+  },
+  "stil_apfel_02": {
+   "baum": true
+  },
+  "stil_birke_01": {
+   "baum": true
+  },
+  "stil_busch_01": {},
+  "stil_busch_02": {},
+  "stil_eiche_01": {
+   "baum": true
+  },
+  "stil_eiche_02": {
+   "baum": true
+  },
+  "stil_erle_tot_01": {
+   "baum": true
+  },
+  "stil_erle_tot_02": {
+   "baum": true
+  },
+  "stil_herbst_01": {
+   "baum": true
+  },
+  "stil_linde_01": {
+   "baum": true
+  },
+  "stil_schilf_01": {},
+  "stil_schilf_02": {},
+  "stil_tanne_01": {
+   "baum": true
+  },
+  "stil_tanne_02": {
+   "baum": true
+  },
+  "stil_tot_01": {
+   "baum": true
+  },
+  "wald_baumstamm_01": {},
+  "wald_baumstamm_02": {},
+  "wegrand_feldstein_1": {},
+  "wegrand_feldstein_2": {},
+  "wegrand_heuballen_rund": {},
+  "wegrand_heuhaufen": {},
+  "wegrand_zaun_latten": {},
+  "welt_wegweiser_01": {},
+  "welt_zelt_01": {}
+ }
 }

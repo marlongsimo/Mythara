@@ -8,3 +8,10 @@ Das Spiel nimmt sie in den Gebieten aus `img/objekte3d/stil/huellen.json` statt 
 - Inhalt je Datei: Gruppen `huelle` und `dach`, je Muster (holz, putz, stein, ziegel, schindel, stroh, glatt) und Farbe ein Netz nur mit Positionen; Normalen, Farben und UVs rechnet das Spiel wie bei allen Gebäuden.
 - Türen: echte Öffnungen (2,3 m) genau an den Türen des Bauplans; den Flügel setzt das Spiel. Wände 3,0 m hoch, Grundfläche wie im Bauplan.
 - Abschalten: `huellen.json` leeren (`"gebiete": []`) – dann baut das Spiel wie bisher.
+
+## Objekte (Bäume, Zäune, Palisaden, Brunnen, Kleinkram) – Pilot Waldlande
+
+- `objekt_ersatz.json`: Objektart → Modell (`cg:` Castle Grounds, `nat:` Stylized Nature), Zielhöhe, `baum` (zufällig gedreht, eigene Vereinfachung, Laubnormalen nach außen), `skala`.
+- `objekte.html` + `node export_objekte.cjs` (gleicher Server, erwartet `vorschau/objekt_ersatz.json`): vereinfacht (meshoptimizer 1.3), setzt den Fußpunkt unten in die Mitte, bringt das Modell auf Zielhöhe, verkleinert Texturen auf 256 px und füllt durchsichtige Laubpixel mit Laubfarbe.
+- Danach je Datei `npx @gltf-transform/cli@4 meshopt <ein> <aus>` nach `img/objekte3d/stil/obj/<objektart>.glb`; die Liste steht in `huellen.json` unter `objekte` (gleiche Gebiete wie die Hüllen).
+- Abschalten: `objekte` aus `huellen.json` entfernen – dann zeigt das Spiel die bisherigen Modelle.

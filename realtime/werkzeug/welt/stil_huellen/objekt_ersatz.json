@@ -1,0 +1,198 @@
+{
+ "stil_erle_tot_01": {
+  "modell": "nat:DeadTree_1",
+  "hoehe": 6,
+  "baum": true
+ },
+ "stil_erle_tot_02": {
+  "modell": "nat:DeadTree_2",
+  "hoehe": 6,
+  "baum": true
+ },
+ "stil_linde_01": {
+  "modell": "nat:CommonTree_4",
+  "hoehe": 8,
+  "baum": true
+ },
+ "stil_schilf_01": {
+  "modell": "cg:Bushes_and_Plants/CG_Reeds",
+  "hoehe": 1.3
+ },
+ "stil_schilf_02": {
+  "modell": "cg:Bushes_and_Plants/CG_Reeds",
+  "hoehe": 1.3
+ },
+ "k_ruine_mauer": {
+  "modell": "cg:Castle_Walls/CG_Wall_Ruined_4m",
+  "hoehe": 3.2
+ },
+ "k_ruine_halbmauer": {
+  "modell": "cg:Castle_Walls/CG_Wall_Ruined_4m",
+  "hoehe": 2.4
+ },
+ "stil_birke_01": {
+  "modell": "nat:CommonTree_2",
+  "hoehe": 8,
+  "baum": true
+ },
+ "k_grabstein_breit": {
+  "modell": "cg:Graveyard/CG_Gravestone_B"
+ },
+ "k_grabstein_rund": {
+  "modell": "cg:Graveyard/CG_Gravestone_A"
+ },
+ "k_grabstein_zerbrochen": {
+  "modell": "cg:Graveyard/CG_Gravestone_C"
+ },
+ "k_grabstein_kreuz": {
+  "modell": "cg:Graveyard/CG_Celtic_Cross"
+ },
+ "welt_zelt_01": {
+  "modell": "cg:Military_Camp/CG_Tent"
+ },
+ "k_kiste": {
+  "modell": "cg:Village_Props/CG_Crate_Stack"
+ },
+ "k_faesser": {
+  "modell": "cg:Village_Props/CG_Barrel_Stack"
+ },
+ "stil_busch_02": {
+  "modell": "cg:Bushes_and_Plants/CG_Bush_Round_A",
+  "hoehe": 1.0
+ },
+ "stil_busch_01": {
+  "modell": "cg:Bushes_and_Plants/CG_Bush_Round_B",
+  "hoehe": 1.1
+ },
+ "wegrand_zaun_latten": {
+  "modell": "cg:Village_Props/CG_Fence_Picket_2m"
+ },
+ "wegrand_feldstein_1": {
+  "modell": "cg:Rocks/CG_Rock_Medium_A",
+  "hoehe": 0.55
+ },
+ "dorf_zaun_01": {
+  "modell": "cg:Village_Props/CG_Fence_Wood_2m"
+ },
+ "stil_eiche_01": {
+  "modell": "nat:CommonTree_5",
+  "hoehe": 8.5,
+  "baum": true
+ },
+ "stil_eiche_02": {
+  "modell": "nat:CommonTree_3",
+  "hoehe": 8,
+  "baum": true
+ },
+ "stil_tanne_01": {
+  "modell": "nat:Pine_5",
+  "hoehe": 10,
+  "baum": true
+ },
+ "stil_herbst_01": {
+  "modell": "nat:CommonTree_1",
+  "hoehe": 8,
+  "baum": true
+ },
+ "stil_tanne_02": {
+  "modell": "nat:Pine_4",
+  "hoehe": 9,
+  "baum": true
+ },
+ "wald_baumstamm_01": {
+  "modell": "cg:Trees/CG_Log_Fallen"
+ },
+ "k_fels_klein": {
+  "modell": "cg:Rocks/CG_Rock_Small_A",
+  "hoehe": 3.0
+ },
+ "dorf_holzstapel_01": {
+  "modell": "cg:Village_Props/CG_Woodpile"
+ },
+ "dorf_brunnen_01": {
+  "modell": "cg:Civic_Buildings/CG_Well_Covered"
+ },
+ "dorf_marktstand_01": {
+  "modell": "cg:Market/CG_Market_Stall_A"
+ },
+ "dorf_marktstand_02": {
+  "modell": "cg:Market/CG_Market_Stall_B"
+ },
+ "dorf_marktstand_03": {
+  "modell": "cg:Market/CG_Market_Stall_C"
+ },
+ "dorf_fass_01": {
+  "modell": "cg:Village_Props/CG_Barrel"
+ },
+ "hand_kessel_01": {
+  "modell": "fp:Cauldron"
+ },
+ "k_fels_gross": {
+  "modell": "cg:Rocks/CG_Rock_Large_A",
+  "hoehe": 3.8
+ },
+ "k_fels_breit": {
+  "modell": "cg:Rocks/CG_Rock_Large_B",
+  "hoehe": 3.8
+ },
+ "welt_wegweiser_01": {
+  "modell": "cg:Village_Props/CG_Signpost"
+ },
+ "dorf_laterne_01": {
+  "modell": "cg:Lighting/CG_Lamp_Post"
+ },
+ "wegrand_heuhaufen": {
+  "modell": "cg:Village_Props/CG_Haystack_Small",
+  "hoehe": 2.0
+ },
+ "dorf_heuballen_01": {
+  "modell": "cg:Village_Props/CG_Hay_Bale"
+ },
+ "k_hecke": {
+  "modell": "cg:Bushes_and_Plants/CG_Hedge_2m"
+ },
+ "stil_apfel_01": {
+  "modell": "cg:Trees/CG_Tree_Fruit",
+  "hoehe": 5,
+  "baum": true
+ },
+ "stil_apfel_02": {
+  "modell": "cg:Trees/CG_Tree_Fruit",
+  "hoehe": 5,
+  "baum": true
+ },
+ "dorf_kiste_01": {
+  "modell": "cg:Village_Props/CG_Crate"
+ },
+ "k_zaun": {
+  "modell": "cg:Village_Props/CG_Fence_Picket_2m",
+  "skala": [
+   1.46,
+   1,
+   1
+  ]
+ },
+ "dorf_bank_01": {
+  "modell": "cg:Village_Props/CG_Bench"
+ },
+ "wegrand_heuballen_rund": {
+  "modell": "cg:Village_Props/CG_Hay_Bale_Round"
+ },
+ "wegrand_feldstein_2": {
+  "modell": "cg:Rocks/CG_Rock_Small_B",
+  "hoehe": 0.97
+ },
+ "dorf_palisade_01": {
+  "modell": "cg:Fortifications/CG_Palisade_4m"
+ },
+ "dorf_palisade_02": {
+  "modell": "cg:Fortifications/CG_Palisade_4m"
+ },
+ "wald_baumstamm_02": {
+  "modell": "cg:Trees/CG_Log_Fallen"
+ },
+ "stil_tot_01": {
+  "modell": "nat:DeadTree_3",
+  "baum": true
+ }
+}

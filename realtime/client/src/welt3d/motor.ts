@@ -24,7 +24,7 @@ import { Npc3D, Wanderer, NPC3D, WANDERER, ReisenderFigur, TierFigur, npcNahLade
 import { TIERPLAETZE } from "../../../shared/tiere";
 import { datenFetch } from "../daten"; /* Weltdaten von R2 mit Rückfall (Leitstelle 05.12.) */
 import { dekoVorladen, dekoStatt, dekoVorlage, dekoMaterial, dekoMass } from "./deko3d";
-import { huellenVorladen, huelleFuer, huelleKommt, huelleDa } from "./stilhaus";
+import { huellenVorladen, huelleFuer, huelleKommt, huelleDa, objektVorlage, objektKommt, type ObjektVorlage } from "./stilhaus";
 import { REISENDE } from "../../../shared/reisende";
 
 type Gebiet = { id: string; name: string; untertitel: string; ebene: string; biom: string; x: number; y: number; b: number; h: number };
@@ -259,10 +259,16 @@ export class Welt3D {
       b.gruppe.traverse((q) => { const m = q as THREE.Mesh; if (m.isMesh && m.geometry && !m.geometry.userData.geteilt) m.geometry.dispose(); });
       this.planBauen(s, typ, x, y, dreh); }); }
   dinge(s: Stueck) {
-    const typen = this.ix.typen, gruppen = new Map<number, { m: THREE.Matrix4[]; f: THREE.Color[] }>(), deko = new Map<number, { m: THREE.Matrix4[]; f: THREE.Color[] }>(), D = s.d.dinge.filter((d) => !d[5] || this.ausbauDa(d[5])) /* Stadtstufen je Spieler */, reihen = D.filter(([t]) => istReihe(typen[t]));
+    const typen = this.ix.typen, gruppen = new Map<number, { m: THREE.Matrix4[]; f: THREE.Color[] }>(), deko = new Map<number, { m: THREE.Matrix4[]; f: THREE.Color[] }>(), ersatz = new Map<number, { m: THREE.Matrix4[]; f: THREE.Color[]; v: ObjektVorlage }>(), spaet = new Set<Promise<void>>(), D = s.d.dinge.filter((d) => !d[5] || this.ausbauDa(d[5])) /* Stadtstufen je Spieler */, reihen = D.filter(([t]) => istReihe(typen[t]));
     for (const [t, x, y, sk0, , , dr0] of D) { const typ = typen[t], gy = this.gelaendeHoehe(x, y), dr = dr0 || 0; /* #148: Drehung in Grad */
       if (typ.plan && this.ix.bauplaene[typ.id]) { if (s.plaene) s.plaene.push([t, x, y, dr]); else this.planBauen(s, typ, x, y, dr); continue; } /* #103: im Spiel ein Gebäude je Bild (bauSchritt) */
       const st = STEGE[typ.id]; if (st) { const a = drehe(st[0], st[1], dr), b = drehe(st[2], st[3], dr); s.stege.push([x + Math.min(a[0], b[0]), y + Math.min(a[1], b[1]), x + Math.max(a[0], b[0]), y + Math.max(a[1], b[1]), gy + st[4]]); } /* #238: vor dem Modell-Zweig (der springt mit continue weiter – Brücken mit Modell hatten keinen Steg); #148: Steg mitgedreht */
+      const ov = objektVorlage(typ.id, x, y); /* Design-Overhaul, Pilot Waldlande: Modell aus Castle Grounds / Stylized Nature (stilhaus.ts) */
+      if (ov) { const gk = t * 4 + (x - s.d.cx * C >= C / 2 ? 1 : 0) + (y - s.d.cy * C >= C / 2 ? 2 : 0), g = ersatz.get(gk) || { m: [], f: [], v: ov }; ersatz.set(gk, g);
+        const ry = ov.baum ? zufall(x, y) * Math.PI * 2 : istReihe(typ) ? reiheDrehung(x, y, dr, reihen) : -(dr * Math.PI) / 180, sk = sk0 * (ov.baum ? 0.9 + zufall(y, x) * 0.2 : 1);
+        g.m.push(new THREE.Matrix4().compose(new THREE.Vector3(x, gy - (ov.baum ? 0.1 : 0), y), new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), ry), new THREE.Vector3(sk * ov.skala[0], sk * ov.skala[1], sk * ov.skala[2])));
+        const hl = 0.9 + zufall(x * 3, y * 5) * 0.2; g.f.push(new THREE.Color(hl, hl, hl)); continue; }
+      const kommt = objektKommt(typ.id, x, y); if (kommt) spaet.add(kommt);
       if (dekoStatt(typ)) { /* Bewuchs mit leichtem 3D-Modell (deko3d.ts): instanziert je Art, Viertel und Chunk; zufällig gedreht, etwas verschieden groß und hell */
         const gk = t * 4 + (x - s.d.cx * C >= C / 2 ? 1 : 0) + (y - s.d.cy * C >= C / 2 ? 2 : 0), g = deko.get(gk) || { m: [], f: [] }; deko.set(gk, g);
         const sk = dekoMass(typ) * sk0 * (0.88 + zufall(y, x) * 0.24), q = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), zufall(x, y) * Math.PI * 2 - (dr * Math.PI) / 180);
@@ -290,6 +296,11 @@ export class Welt3D {
       const fg = istBaum(typen[t]) && this.lodAb < 99 ? modellFern(typen[t]) : null; /* #103: ferne Bäume als einfache Form (rund 30 statt 1.800 Dreiecke) */
       if (fg) { const fm = new THREE.InstancedMesh(fg, MATERIALIEN, g.m.length); im.userData.lodX = s.d.cx * C + (gk & 1 ? 0.75 : 0.25) * C; im.userData.lodZ = s.d.cy * C + (gk & 2 ? 0.75 : 0.25) * C; g.m.forEach((m, i) => { fm.setMatrixAt(i, m); fm.setColorAt(i, g.f[i]); }); fm.castShadow = false; fm.receiveShadow = true; fm.computeBoundingSphere(); fm.visible = false;
         this.szene.add(fm); s.obj.push(fm); const L = s.lod || (s.lod = { nah: [], fern: [] }); L.nah.push(im); L.fern.push(fm); } }
+    for (const [, g] of ersatz) for (const teil of g.v.teile) { const im = new THREE.InstancedMesh(teil.geo, teil.mat, g.m.length); g.m.forEach((m, i) => { im.setMatrixAt(i, m); im.setColorAt(i, g.f[i]); });
+      im.castShadow = !(HANDY && g.v.baum); im.receiveShadow = !g.v.baum; /* Laubkarten beschatten sich sonst selbst (schwarze Kronen) */ im.computeBoundingSphere(); this.szene.add(im); s.obj.push(im);
+      if (g.v.baum && this.lodAb < 99) { const gk = [...ersatz].find(([, h]) => h === g)![0]; im.userData.lodX = s.d.cx * C + (gk & 1 ? 0.75 : 0.25) * C; im.userData.lodZ = s.d.cy * C + (gk & 2 ? 0.75 : 0.25) * C; im.userData.lodMal = 1.8;
+        const L = s.lod || (s.lod = { nah: [], fern: [] }); L.nah.push(im); L.fern.push(LEER); } }
+    if (spaet.size) { const k = s.d.cx + "_" + s.d.cy; Promise.all(spaet).then(() => { if (this.st.get(k) === s) { this.freigeben(k); this.nachladen(); } }); } /* Modelle kamen erst nach dem Bauen: Chunk neu */
     for (const [gk, g] of deko) { const typ = typen[gk >> 2], v = dekoVorlage(typ)!, klein = v.hoehe * dekoMass(typ) < 2.2; /* Büsche */
       for (const teil of v.teile) { const im = new THREE.InstancedMesh(teil.geo, dekoMaterial(typ, teil), g.m.length); g.m.forEach((m, i) => { im.setMatrixAt(i, m); im.setColorAt(i, g.f[i]); });
         im.castShadow = !HANDY && !klein; im.receiveShadow = true; im.computeBoundingSphere(); im.name = "deko:" + typ.id; this.szene.add(im); s.obj.push(im); /* Schatten: nur Bäume am Rechner */
