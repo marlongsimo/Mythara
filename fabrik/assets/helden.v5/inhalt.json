@@ -988,10 +988,13 @@
   "training": {
    "set": "training",
    "teile": {
-    "brust": "lederpanzer (Trainings-Lederpanzer)"
+    "brust": [
+     "lederpanzer (Trainings-Lederpanzer)",
+     "magiepanzer (Trainingsrobe)"
+    ]
    },
    "fassung": "training",
-   "offen": "Trainingsrobe (magiepanzer) hat noch kein v5-Modell"
+   "hinweis": "Nutzer 14.12.: die Trainingskleidung gilt für beide Trainings-Brustteile; kein Helm (im Spiel gibt es keinen Trainingshelm)"
   }
  }
 }
