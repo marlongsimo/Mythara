@@ -69,3 +69,8 @@ Format je Eintrag: Befund · Ursache · Zuständig · Stand · Build.
 - **Zuständig:** Godot-Lead (`figuren.gd`).
 - **Behoben (Zweig `claude/godot-bugs2`):** `figuren.gd` `_werkzeug_pruefen`: solange `Spielzustand.sammeln.aktiv`, kommt das Werkzeug der Server-Kennung (`holzbeil_<stufe>`/`spitzhacke_<stufe>`, Standard `_training`; Angeln `angelrute`; Kraut/Pflanze/Licht/Wurm mit der Hand) aus `modelle/utensilien` in die rechte Hand, Waffe und Schild werden verborgen; nach dem Sammeln kommt alles zurück. Dateinamen wie im Web (BEIL_MODELL/HACKEN_MODELL), gegen die echten Dateien in `img/objekte3d/skilling/utensilien` geprüft. Selbsttest `pruefe_werkzeug.gd` (headless): `godot --headless --path . -s pruefe_werkzeug.gd`.
 - **Stand:** Fix liegt vor, Namenszuordnung im Trockenlauf ok, Godot-Test und Sichtprüfung am Gerät offen.
+
+## Für Montag (14.12.) – vom Nutzer gemeldet, NICHT jetzt umsetzen (Screenshot aus Build mit F8/F9-Stand)
+- **F10 Minikarte fehlt weiterhin:** Der Kompassring oben rechts ist leer (nur „N“), die Karte darin wird nicht gezeichnet. Ursache offen; prüfen: `hud/minikarte.gd` (Karte im Ring, Daten/Textur), im Vergleich zum Web.
+- **F11 Spitzhacke winzig in der Hand:** Das Werkzeug aus F9 ist viel zu klein (Skalierung `0,55 / größte Kante` in `figuren.gd` `_werkzeug_an`, evtl. Modell mit Fremdkörpern/Skalierung in der GLB oder Maß des Webs anders). Web-Größe der Werkzeuge nachmessen (held3d.ts beilHieb), Griffrichtung mitprüfen.
+- **F12 Heimteleport öffnet Wegstein-Teleport:** Die Aktion „Heimteleport“ öffnet stattdessen das Wegstein-Teleportfenster. Ursache offen; prüfen: Verknüpfung Knopf/Aktion im HUD (`hud/…`) und `Netz`-Kennung, im Vergleich zum Web (Reisen/Wegstein-Menü).
