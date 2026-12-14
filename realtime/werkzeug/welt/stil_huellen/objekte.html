@@ -33,7 +33,7 @@ for (const [typ, e] of Object.entries(ERS)) {
     for (const gr of gruppen) { const mt = mats[gr.materialIndex || 0]; let g = g0.clone(); if (g0.groups.length) { const idx = (g0.index ? g0.index.array : Uint32Array.from({ length: g0.attributes.position.count }, (_, i) => i)).slice(gr.start, gr.start + gr.count); g.setIndex(new THREE.BufferAttribute(Uint32Array.from(idx), 1)); g.clearGroups(); }
       for (const k of Object.keys(g.attributes)) if (!['position', 'normal', 'uv'].includes(k)) g.deleteAttribute(k);
       if (!g.attributes.uv) g.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(g.attributes.position.count * 2), 2)); if (!g.attributes.normal) g.computeVertexNormals();
-      vor += (g.index ? g.index.count : g.attributes.position.count) / 3; g = vereinfachen(g, e.baum ? 0.15 : (e.anteil ?? ANTEIL[q]), e.baum ? (/Pine/.test(name) ? 0.09 : 0.3) : (e.fehler ?? 0.04)); /* anteil/fehler: stärker vereinfachen (große Ganzmodelle wie Torbögen) */ g.applyMatrix4(m.matrixWorld);
+      vor += (g.index ? g.index.count : g.attributes.position.count) / 3; g = vereinfachen(g, e.baum ? (e.anteil ?? 0.15) : (e.anteil ?? ANTEIL[q]), e.baum ? (e.fehler ?? (/Pine/.test(name) ? 0.09 : 0.3)) : (e.fehler ?? 0.04)); /* anteil/fehler: stärker vereinfachen (große Ganzmodelle wie Torbögen) */ g.applyMatrix4(m.matrixWorld);
       (proMat.get(mt) || proMat.set(mt, []).get(mt)).push(g.index ? g : g); } });
   const aus = new THREE.Group(); let nach = 0; const bb = new THREE.Box3();
   const netze = [];

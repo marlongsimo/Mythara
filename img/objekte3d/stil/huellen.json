@@ -700,6 +700,78 @@
    "reihe": true
   },
   "wall_planken_ecke": {},
-  "wall_planken_tor": {}
+  "wall_planken_tor": {},
+  "stil_laub_gold@ockerlande": {
+   "baum": true
+  },
+  "stil_birke_01@blumeninsel": {
+   "baum": true
+  },
+  "stil_eiche_01@fahle_weiten": {
+   "baum": true
+  },
+  "stil_birke_01@glutsande": {
+   "baum": true
+  },
+  "stil_linde_01@glutsande": {
+   "baum": true
+  },
+  "stil_tanne_01@blumeninsel": {
+   "baum": true
+  },
+  "stil_tanne_02@blumeninsel": {
+   "baum": true
+  },
+  "stil_laub_oliv@ockerlande": {
+   "baum": true
+  },
+  "stil_eiche_01@kueste": {
+   "baum": true
+  },
+  "stil_eiche_02@fahle_weiten": {
+   "baum": true
+  },
+  "k_zaun@blumeninsel": {
+   "reihe": true
+  },
+  "dorf_zaun_01@kueste": {
+   "reihe": true
+  },
+  "stil_linde_01@kueste": {
+   "baum": true
+  },
+  "stil_eiche_02@kueste": {
+   "baum": true
+  },
+  "stil_birke_01@ockerlande": {
+   "baum": true
+  },
+  "stil_tanne_01@glutsande": {
+   "baum": true
+  },
+  "stil_linde_01@fahle_weiten": {
+   "baum": true
+  },
+  "dorf_zaun_01@glutsande": {
+   "reihe": true
+  },
+  "stil_tanne_02@glutsande": {
+   "baum": true
+  },
+  "dorf_zaun_01@ockerlande": {
+   "reihe": true
+  },
+  "stil_laub_gold@glutsande": {
+   "baum": true
+  },
+  "stil_laub_oliv@glutsande": {
+   "baum": true
+  },
+  "stil_eiche_02@glutsande": {
+   "baum": true
+  },
+  "dorf_zaun_01@blumeninsel": {
+   "reihe": true
+  }
  }
 }

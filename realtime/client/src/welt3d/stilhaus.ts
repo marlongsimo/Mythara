@@ -72,7 +72,9 @@ function objektLaden(ordner: string, id: string, e: { baum?: boolean; reihe?: bo
       teile.push({ geo, mat }); });
     const bb = new THREE.Box3().setFromObject(g.scene); objVorlagen.set(id, { baum: Boolean(e.baum), reihe: Boolean(e.reihe), laenge: Math.max(0.2, bb.max.x - bb.min.x), skala: e.skala || [1, 1, 1], teile }); }, (err) => console.warn("Objektmodell fehlt:", id, err)); }
 /** Vorlage für eine Objektart an der Stelle (x, y) – nur im Pilotgebiet und wenn geladen */
-export function objektVorlage(typId: string, x: number, y: number): ObjektVorlage | null { if (!objListe[typId] || !imPilot(x, y)) return null; return objVorlagen.get(typId) || null; }
+/** Objektart an der Stelle: im Gebiet mit Regionsstil <art>@<stil>, wenn es sie gibt (Bäume und Zäune je Region) */
+const objSchluessel = (typId: string, x: number, y: number) => { const g = gebiet(x, y), st = g && g[4]; return st && objListe[typId + "@" + st] ? typId + "@" + st : typId; };
+export function objektVorlage(typId: string, x: number, y: number): ObjektVorlage | null { if (!imPilot(x, y)) return null; typId = objSchluessel(typId, x, y); if (!objListe[typId]) return null; return objVorlagen.get(typId) || null; }
 /** Kam das Modell beim Bauen noch nicht: wann es da ist (motor.ts baut den Chunk dann neu) */
-export function objektKommt(typId: string, x: number, y: number): Promise<void> | null { if (!objListe[typId] || objFertig.has(typId) || !imPilot(x, y)) return null; /* fertig (auch wenn fehlgeschlagen): kein neuer Bau */
+export function objektKommt(typId: string, x: number, y: number): Promise<void> | null { if (!imPilot(x, y)) return null; typId = objSchluessel(typId, x, y); if (!objListe[typId] || objFertig.has(typId)) return null; /* fertig (auch wenn fehlgeschlagen): kein neuer Bau */
   let l = objLaeuft.get(typId); if (!l) { l = objektLaden(ordnerStil, typId, objListe[typId]).finally(() => objFertig.add(typId)); objLaeuft.set(typId, l); } return l; }

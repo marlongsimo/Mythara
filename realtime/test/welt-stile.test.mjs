@@ -43,7 +43,9 @@ const gross = HJ.plaene.filter((id) => readFileSync(join(STIL, id + ".glb")).len
 check(!gross.length, "jede Hülle ist höchstens 120 KB groß (Ladezeit)", gross);
 console.log("Pilot Waldlande: Objekte (img/objekte3d/stil/obj)");
 const OB = Object.entries(HJ.objekte || {});
-check(OB.every(([id]) => zahl.has(id) || id in S.objekte), "jede Objektart der Liste gibt es in der Welt", OB.filter(([id]) => !zahl.has(id) && !(id in S.objekte)).map(([id]) => id));
+const objDa = (id) => zahl.has(basis(id)) || basis(id) in S.objekte;
+check(OB.every(([id]) => objDa(id)), "jede Objektart der Liste gibt es in der Welt (auch <art>@<stil>)", OB.filter(([id]) => !objDa(id)).map(([id]) => id));
+check(OB.every(([id]) => !stilVon(id) || stilVon(id) in S.stile), "jede Regionsvariante (<art>@<stil>) nennt einen bekannten Stil", OB.filter(([id]) => stilVon(id) && !(stilVon(id) in S.stile)).map(([id]) => id));
 check(OB.every(([id]) => existsSync(join(STIL, "obj", id + ".glb"))), "zu jeder Objektart der Liste gibt es die Datei", OB.filter(([id]) => !existsSync(join(STIL, "obj", id + ".glb"))).map(([id]) => id));
 check(OB.every(([id]) => !plan.has(id)), "kein Bauplan steht in der Objektliste (Häuser laufen über die Hüllen)");
 check(OB.every(([, e]) => !e.skala || (e.skala.length === 3 && e.skala.every((v) => v > 0.2 && v < 3))), "skala ist [x, y, z] mit vernünftigen Werten");
