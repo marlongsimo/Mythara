@@ -1,4 +1,4 @@
-# Riftmere (Godot) für Android: baut probe/godot auf einem Linux-Runner und exportiert
+# Riftmere (Godot) für Android: baut godot auf einem Linux-Runner und exportiert
 #   · eine AAB für den Play Store (Export-Preset „Android AAB“, Paketname de.riftmere.godot – VOR dem ersten Upload mit dem Nutzer klären) und
 #   · eine APK zum direkten Testen (Preset „Android“, de.riftmere.godotprobe).
 # Nur von Hand (Actions → „Android Godot“ → Run workflow) – kein Auslöser bei Push, kein Bau ohne Wort des Nutzers.
@@ -12,7 +12,7 @@ on:
   workflow_dispatch:
     inputs:
       quelle:
-        description: "Zweig mit probe/godot"
+        description: "Zweig mit godot"
         default: "claude/godot-probe"
       godot:
         description: "Godot-Version"
@@ -83,16 +83,16 @@ jobs:
             echo "GODOT_ANDROID_KEYSTORE_RELEASE_PASSWORD=android" >> "$GITHUB_ENV"
           fi
       - name: Daten und Modelle bauen
-        working-directory: probe/godot
+        working-directory: godot
         run: bash ci/daten_bauen.sh
       - name: Gradle-Vorlage für die AAB einrichten
-        working-directory: probe/godot
+        working-directory: godot
         run: |
           mkdir -p android/build
           unzip -q -o "$HOME/.local/share/godot/export_templates/${V}.stable/android_source.zip" -d android/build
           echo "${V}.stable" > android/.build_version
       - name: AAB und APK exportieren
-        working-directory: probe/godot
+        working-directory: godot
         run: |
           mkdir -p build
           "$GODOT" --headless --path . --export-release "Android AAB" build/riftmere.aab
@@ -103,5 +103,5 @@ jobs:
         with:
           name: riftmere-android
           path: |
-            probe/godot/build/riftmere.aab
-            probe/godot/build/riftmere-probe.apk
+            godot/build/riftmere.aab
+            godot/build/riftmere-probe.apk

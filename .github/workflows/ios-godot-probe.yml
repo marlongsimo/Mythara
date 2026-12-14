@@ -1,18 +1,18 @@
-# Godot-Probe (Waldmark) für das iPhone: baut probe/godot auf einem Mac von GitHub, exportiert das Xcode-Projekt mit Godot,
+# Godot-Probe (Waldmark) für das iPhone: baut godot auf einem Mac von GitHub, exportiert das Xcode-Projekt mit Godot,
 # signiert über den App-Store-Connect-API-Schlüssel und lädt zu TestFlight hoch. EIGENE App „Riftmere Probe“ (eigene Bundle-ID) –
 # berührt die echte Riftmere-App nicht. Von Hand starten: Actions → „iOS Godot-Probe“ → Run workflow.
 # Secrets wie bei ios-app.yml: APPLE_TEAM_ID, ASC_KEY_ID, ASC_ISSUER_ID, ASC_KEY_P8. In App Store Connect muss ein App-Eintrag
 # „Riftmere Probe“ mit der unten genannten Bundle-ID existieren.
 name: iOS Godot-Probe
-# Läuft bei jedem Push auf claude/godot-probe (nur wenn probe/godot oder diese Datei geändert wurde); ein neuerer Push bricht den laufenden Bau ab.
+# Läuft bei jedem Push auf claude/godot-probe (nur wenn godot oder diese Datei geändert wurde); ein neuerer Push bricht den laufenden Bau ab.
 on:
   push:
     branches: [claude/godot-probe]
-    paths: ["probe/godot/**", ".github/workflows/ios-godot-probe.yml"]
+    paths: ["godot/**", ".github/workflows/ios-godot-probe.yml"]
   workflow_dispatch:
     inputs:
       quelle:
-        description: "Zweig mit probe/godot"
+        description: "Zweig mit godot"
         default: "claude/godot-probe"
       bundle_id:
         description: "Bundle-ID der Probe-App (NICHT die der echten App)"
@@ -67,8 +67,8 @@ jobs:
           unzip -q "$RUNNER_TEMP/tpz.zip" -d "$RUNNER_TEMP/t"; cp -R "$RUNNER_TEMP"/t/templates/* "$T/"
           echo "GODOT=$RUNNER_TEMP/g/Godot.app/Contents/MacOS/Godot" >> "$GITHUB_ENV"
       - name: WebAnsicht bauen (GDExtension, WKWebView über der Welt – nur Zweig claude/godot-webview)
-        if: hashFiles('probe/godot/webansicht/SConstruct') != ''
-        working-directory: probe/godot/webansicht
+        if: hashFiles('godot/webansicht/SConstruct') != ''
+        working-directory: godot/webansicht
         run: |
           python -m pip install --quiet scons
           git clone --quiet -b godot-4.5-stable --depth 1 https://github.com/godotengine/godot-cpp
@@ -80,38 +80,38 @@ jobs:
           nm -gU bin/libwebansicht.ios.template_release.a | grep -i webansicht_init
           ls -la bin
       - name: Test-Seite für die WebView bauen (Original-HUD aus realtime/client)
-        if: hashFiles('probe/godot/webansicht/bauen_web.mjs') != ''
+        if: hashFiles('godot/webansicht/bauen_web.mjs') != ''
         run: |
           (cd realtime && npm ci --no-audit --no-fund --silent)
-          (cd probe/godot && node webansicht/bauen_web.mjs)
+          (cd godot && node webansicht/bauen_web.mjs)
       - name: Startszene wählen (Ansicht web = WebView-Fassung)
         if: ${{ (inputs.ansicht || 'spiel') == 'web' }}
-        working-directory: probe/godot
+        working-directory: godot
         run: |
           python3 -c "p='project.godot'; s=open(p).read(); assert 'run/main_scene=\"res://start.tscn\"' in s; open(p,'w').write(s.replace('run/main_scene=\"res://start.tscn\"','run/main_scene=\"res://webansicht/app.tscn\"'))"
           grep main_scene project.godot
 
 
       - name: Client mit Darsteller holen (Zweig der Spiellogik, Eingabe „client“)
-        if: hashFiles('probe/godot/webansicht/bauen_app.mjs') != ''
+        if: hashFiles('godot/webansicht/bauen_app.mjs') != ''
         uses: actions/checkout@v4
         with:
           ref: ${{ inputs.client || 'claude/darsteller' }}
           path: client-src
       - name: App-Fassung des Clients bauen (alle Seiten, Weltdaten, 2D-Bilder – ohne 3D-Modelle)
-        if: hashFiles('probe/godot/webansicht/bauen_app.mjs') != ''
+        if: hashFiles('godot/webansicht/bauen_app.mjs') != ''
         run: |
           (cd client-src && git log --oneline -1)
           (cd client-src/realtime && npm ci --no-audit --no-fund --silent && node build.mjs | tail -2)
-          (cd probe/godot && CLIENT_WURZEL="$GITHUB_WORKSPACE/client-src" node webansicht/bauen_app.mjs)
+          (cd godot && CLIENT_WURZEL="$GITHUB_WORKSPACE/client-src" node webansicht/bauen_app.mjs)
       - name: Entpackte Seiten-Ordner löschen (nur die Zips zählen; sonst packt Godot alles doppelt ins Spielpaket)
-        working-directory: probe/godot
+        working-directory: godot
         run: |
           # Ursache der 1,02 GB: webansicht/app/ (entpackter Client, 4000+ Dateien, Musik, Bilder) lag im Projekt und wurde von Godot importiert und mit eingepackt
           rm -rf webansicht/app webansicht/web
           ls webansicht
       - name: Daten und Modelle bauen
-        working-directory: probe/godot
+        working-directory: godot
         run: |
           python -m pip install --quiet pillow numpy
           python bauen_daten.py
@@ -132,7 +132,7 @@ jobs:
           "$GODOT" --headless --path . -s pruefe_modelle.gd 2>&1 | tee "$RUNNER_TEMP/modelle.log" | grep -E "MODELLPRUEFUNG|FEHLT"
           if grep -q "FEHLT" "$RUNNER_TEMP/modelle.log"; then echo "Modelle fehlen (Vollständigkeitsprüfung)"; exit 1; fi
       - name: Seiten-Pakete für die Spiel-Fassung entfernen (sparen ~135 MB)
-        working-directory: probe/godot
+        working-directory: godot
         run: |
           # Spiel-Fassung (Godot-Oberfläche) nutzt die WebView-Pakete nicht: raus aus dem Spielpaket. Web-Fassung braucht nur app.zip.
           # Bei Push ist inputs.ansicht leer: Grundwert ist „spiel“ (Godot-HUD, ohne WebView), ausdrücklich gewählt auf Wort des Nutzers
@@ -151,7 +151,7 @@ jobs:
             echo "ANSICHT=spiel (Godot-HUD, keine WebView-Pakete, Startszene $(grep run/main_scene project.godot))"
           fi
       - name: Xcode-Projekt exportieren
-        working-directory: probe/godot
+        working-directory: godot
         env:
           TEAM: ${{ secrets.APPLE_TEAM_ID }}
           BUNDLE: ${{ inputs.bundle_id || 'de.riftmere.godotprobe' }}
@@ -162,13 +162,13 @@ jobs:
           "$GODOT" --headless --path . --export-release iOS build/ios/RiftmereProbe.ipa || true
           ls build/ios
       - name: Größenprüfung (Spielpaket, 20 größte Dateien; bricht über Grenze ab)
-        working-directory: probe/godot
+        working-directory: godot
         env:
           GROESSE_MAX_MB: ${{ inputs.groesse_max_mb || '250' }}
         run: python3 groesse_pruefen.py build/ios
       - name: WebAnsicht im Xcode-Projekt prüfen (Diagnose)
-        if: hashFiles('probe/godot/webansicht/SConstruct') != ''
-        working-directory: probe/godot/build/ios
+        if: hashFiles('godot/webansicht/SConstruct') != ''
+        working-directory: godot/build/ios
         run: |
           grep -rl "webansicht_init" . 2>/dev/null | head || true
           grep -rh "register_dynamic_symbol\|webansicht_init" --include=*.cpp --include=*.mm . 2>/dev/null | head -10 || true
@@ -182,7 +182,7 @@ jobs:
           if [ -z "$ASC_KEY_P8" ] || [ -z "$ASC_KEY_ID" ]; then echo "::error::Secrets ASC_KEY_P8/ASC_KEY_ID fehlen"; exit 1; fi
           mkdir -p "$RUNNER_TEMP/keys"; printf '%s\n' "$ASC_KEY_P8" > "$RUNNER_TEMP/keys/AuthKey_$ASC_KEY_ID.p8"
       - name: Archiv bauen (signiert)
-        working-directory: probe/godot/build/ios
+        working-directory: godot/build/ios
         env:
           TEAM: ${{ secrets.APPLE_TEAM_ID }}
           ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}

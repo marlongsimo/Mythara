@@ -1,4 +1,4 @@
-# Riftmere (Godot) für Windows: baut probe/godot auf einem Linux-Runner (Godot exportiert Windows-Programme auch von Linux aus, ohne Wine, weil
+# Riftmere (Godot) für Windows: baut godot auf einem Linux-Runner (Godot exportiert Windows-Programme auch von Linux aus, ohne Wine, weil
 # die Programmdatei nicht nachbearbeitet wird: application/modify_resources=false) → Riftmere-Windows.zip mit der .exe (Spielpaket eingebettet).
 # Nur von Hand (Actions → „Windows Godot“ → Run workflow) – kein Auslöser bei Push, kein Bau ohne Wort des Nutzers.
 # GEHEIMNISSE (freiwillig): WINDOWS_CERTIFICATE (Code-Signing-Zertifikat .pfx, base64) und WINDOWS_CERTIFICATE_PASSWORD. Ohne sie bleibt die .exe
@@ -9,7 +9,7 @@ on:
   workflow_dispatch:
     inputs:
       quelle:
-        description: "Zweig mit probe/godot"
+        description: "Zweig mit godot"
         default: "claude/godot-probe"
       godot:
         description: "Godot-Version"
@@ -46,16 +46,16 @@ jobs:
           chmod +x "$RUNNER_TEMP/g/Godot_v${V}-stable_linux.x86_64"
           echo "GODOT=$RUNNER_TEMP/g/Godot_v${V}-stable_linux.x86_64" >> "$GITHUB_ENV"
       - name: Daten und Modelle bauen
-        working-directory: probe/godot
+        working-directory: godot
         run: bash ci/daten_bauen.sh
       - name: Windows exportieren
-        working-directory: probe/godot
+        working-directory: godot
         run: |
           mkdir -p build
           "$GODOT" --headless --path . --export-release "Windows" build/Riftmere.exe
           ls -la build
       - name: Signieren (nur mit Zertifikat)
-        working-directory: probe/godot
+        working-directory: godot
         env:
           PFX: ${{ secrets.WINDOWS_CERTIFICATE }}
           PW: ${{ secrets.WINDOWS_CERTIFICATE_PASSWORD }}
@@ -67,7 +67,7 @@ jobs:
           mv build/Riftmere.signiert.exe build/Riftmere.exe
           rm -f "$RUNNER_TEMP/cert.pfx"
       - name: Paket schnüren
-        working-directory: probe/godot/build
+        working-directory: godot/build
         run: |
           zip -q Riftmere-Windows.zip Riftmere.exe
           ls -la Riftmere-Windows.zip
@@ -75,4 +75,4 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: riftmere-windows
-          path: probe/godot/build/Riftmere-Windows.zip
+          path: godot/build/Riftmere-Windows.zip

@@ -1,4 +1,4 @@
-# Godot-Fassung als neue VERSION der echten App „Riftmere“ (Bundle-ID und Team wie ios-app.yml): baut probe/godot auf einem Mac von GitHub,
+# Godot-Fassung als neue VERSION der echten App „Riftmere“ (Bundle-ID und Team wie ios-app.yml): baut godot auf einem Mac von GitHub,
 # exportiert das Xcode-Projekt mit Godot (Export-Merkmal „pruefbuild“: Debug-HUD aus), signiert über den App-Store-Connect-API-Schlüssel und
 # lädt zu TestFlight hoch. NICHT von selbst ausführen: nur auf Wort des Nutzers (Leitstelle startet). Von Hand: Actions → „iOS Godot Riftmere“ → Run workflow.
 # Secrets wie bei ios-app.yml: APPLE_TEAM_ID, ASC_KEY_ID, ASC_ISSUER_ID, ASC_KEY_P8. In App Store Connect muss ein App-Eintrag
@@ -8,7 +8,7 @@ on:
   workflow_dispatch:
     inputs:
       quelle:
-        description: "Zweig mit probe/godot"
+        description: "Zweig mit godot"
         default: "claude/godot-probe"
       bundle_id:
         description: "Bundle-ID der echten App (wie app/capacitor.config.json)"
@@ -51,7 +51,7 @@ jobs:
           unzip -q "$RUNNER_TEMP/tpz.zip" -d "$RUNNER_TEMP/t"; cp -R "$RUNNER_TEMP"/t/templates/* "$T/"
           echo "GODOT=$RUNNER_TEMP/g/Godot.app/Contents/MacOS/Godot" >> "$GITHUB_ENV"
       - name: Daten und Modelle bauen
-        working-directory: probe/godot
+        working-directory: godot
         run: |
           python -m pip install --quiet pillow numpy
           python bauen_daten.py
@@ -69,7 +69,7 @@ jobs:
             if grep -E "SCRIPT ERROR: Parse Error|SCRIPT ERROR: Compile Error" "$RUNNER_TEMP/skript.log"; then echo "Skriptfehler (Skript-Prüfung)"; exit 1; fi
           done
       - name: Xcode-Projekt exportieren
-        working-directory: probe/godot
+        working-directory: godot
         env:
           TEAM: ${{ secrets.APPLE_TEAM_ID }}
           BUNDLE: ${{ inputs.bundle_id }}
@@ -98,7 +98,7 @@ jobs:
           if [ -z "$ASC_KEY_P8" ] || [ -z "$ASC_KEY_ID" ]; then echo "::error::Secrets ASC_KEY_P8/ASC_KEY_ID fehlen"; exit 1; fi
           mkdir -p "$RUNNER_TEMP/keys"; printf '%s\n' "$ASC_KEY_P8" > "$RUNNER_TEMP/keys/AuthKey_$ASC_KEY_ID.p8"
       - name: Archiv bauen (signiert)
-        working-directory: probe/godot/build/ios
+        working-directory: godot/build/ios
         env:
           TEAM: ${{ secrets.APPLE_TEAM_ID }}
           ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}

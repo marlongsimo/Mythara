@@ -1,4 +1,4 @@
-# Riftmere (Godot) für den Mac: baut probe/godot auf einem Mac-Runner, exportiert das Programm (Universal: Apple Silicon + Intel) → Riftmere-Mac.zip.
+# Riftmere (Godot) für den Mac: baut godot auf einem Mac-Runner, exportiert das Programm (Universal: Apple Silicon + Intel) → Riftmere-Mac.zip.
 # Nur von Hand (Actions → „macOS Godot“ → Run workflow) – kein Auslöser bei Push, kein Bau ohne Wort des Nutzers.
 # GEHEIMNISSE (freiwillig; es steht nichts davon in Dateien): APPLE_CERTIFICATE (Developer-ID-Application-Zertifikat .p12, base64),
 # APPLE_CERTIFICATE_PASSWORD, APPLE_TEAM_ID, und für die Notarisierung der App-Store-Connect-Schlüssel ASC_KEY_ID, ASC_ISSUER_ID, ASC_KEY_P8
@@ -12,7 +12,7 @@ on:
   workflow_dispatch:
     inputs:
       quelle:
-        description: "Zweig mit probe/godot"
+        description: "Zweig mit godot"
         default: "claude/godot-probe"
       godot:
         description: "Godot-Version"
@@ -48,16 +48,16 @@ jobs:
           unzip -q "$RUNNER_TEMP/tpz.zip" -d "$RUNNER_TEMP/t"; cp -R "$RUNNER_TEMP"/t/templates/* "$T/"
           echo "GODOT=$RUNNER_TEMP/g/Godot.app/Contents/MacOS/Godot" >> "$GITHUB_ENV"
       - name: Daten und Modelle bauen
-        working-directory: probe/godot
+        working-directory: godot
         run: bash ci/daten_bauen.sh
       - name: Mac exportieren
-        working-directory: probe/godot
+        working-directory: godot
         run: |
           mkdir -p build
           "$GODOT" --headless --path . --export-release "macOS" build/Riftmere-Mac.zip
           ls -la build
       - name: Signieren und notarisieren (nur mit Zertifikat)
-        working-directory: probe/godot/build
+        working-directory: godot/build
         env:
           CERT: ${{ secrets.APPLE_CERTIFICATE }}
           CERT_PW: ${{ secrets.APPLE_CERTIFICATE_PASSWORD }}
@@ -99,9 +99,9 @@ jobs:
           fi
           rm -f "$RUNNER_TEMP/cert.p12"
       - name: Größe prüfen
-        working-directory: probe/godot/build
+        working-directory: godot/build
         run: ls -la Riftmere-Mac.zip
       - uses: actions/upload-artifact@v4
         with:
           name: riftmere-mac
-          path: probe/godot/build/Riftmere-Mac.zip
+          path: godot/build/Riftmere-Mac.zip
