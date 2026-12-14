@@ -161,6 +161,13 @@
    7872,
    6336,
    "hochlande"
+  ],
+  [
+   6432,
+   4960,
+   6912,
+   5408,
+   "kahle_berge"
   ]
  ],
  "plaene": [
@@ -333,7 +340,13 @@
   "graufurt_bergfried_01@fahle_weiten",
   "hoch_bank_01@fahle_weiten",
   "hoch_zunfthaus_01@fahle_weiten",
-  "hoch_langhaus_01@fahle_weiten"
+  "hoch_langhaus_01@fahle_weiten",
+  "kahl_langhaus_01",
+  "kahl_baeckerei_01",
+  "kahl_haus_03",
+  "kahl_kapelle_01",
+  "kahl_kraeuterhaus_01",
+  "kahl_schuppen_01"
  ],
  "objekte": {
   "dorf_bank_01": {},
