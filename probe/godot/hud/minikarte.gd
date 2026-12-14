@@ -21,13 +21,19 @@ var rot := 0.0   ## Drehung der Karte: oben = Blickrichtung der Kamera (wie im L
 func _ready() -> void:
 	if _daten.is_empty():
 		var f := FileAccess.open("res://hud/daten/karte.json", FileAccess.READ)
+		if f == null:
+			print("MINIKARTE Grund: res://hud/daten/karte.json fehlt im Paket (Export-Filter *.json?)")
 		if f:
 			var j = JSON.parse_string(f.get_as_text())
 			if j is Dictionary:
 				_daten = j
 		_tex = load("res://hud/bilder/karte_gegend.webp")
+		if _tex == null:
+			print("MINIKARTE Grund: res://hud/bilder/karte_gegend.webp fehlt im Paket")
 	var m := ShaderMaterial.new()
 	m.shader = load("res://hud/minikarte.gdshader")
+	if m.shader == null:
+		print("MINIKARTE Grund: minikarte.gdshader lässt sich nicht laden")
 	material = m
 	# Wie das Original (motor.ts karteZeichnen): die Welt von oben, ohne Dächer und Figuren – live aus der 3D-Welt; ohne Welt das gebackene Kartenbild
 	_wk = load("res://hud/webkarte.gd").new()
@@ -66,7 +72,7 @@ func _process(dt: float) -> void:
 		var f := -kam.global_transform.basis.z
 		var ziel_rot := -PI * 0.5 - atan2(f.z, f.x)
 		rot = lerp_angle(rot, ziel_rot, minf(1.0, dt * 14.0))
-	if _wk != null:
+	if _wk != null and is_instance_valid(_wk) and _wk.get("_cam") != null:
 		var px := int(size.x * xf.get_scale().x)
 		_wk.aktiv_setzen(get_viewport().get_camera_3d() != null, size.x / ZOOM[_z], px)
 	queue_redraw()

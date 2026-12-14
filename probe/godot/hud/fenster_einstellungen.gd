@@ -217,7 +217,12 @@ func _bauen() -> void:
 		z.add_child(ch)
 	# Abmelden mit Kontoname
 	var ab := _zeile("SetAbmelden", Rect2(224.4, 39.3 + 3 * ZP, SPALTE, 28.4))
-	ab.pressed.connect(func(): Konto.abmelden())
+	ab.pressed.connect(func():      # im Spiel: zurück ins Willkommen (Held, Welt wählen); die echte Abmeldung vom Konto liegt im Willkommen
+		schliessen.emit()
+		if konto != "" and Netz.has_method("verlassen"):
+			Netz.call("verlassen")
+		else:
+			Konto.abmelden())
 	inh.add_child(ab)
 	ab.add_child(_label("SetAbmText", (Tx.t("Abmelden") if konto != "" else Tx.t("Anmelden")).to_upper(), Vector2(3.0 + 8.5, 3.0 + 9.0)))
 	if konto != "":

@@ -153,6 +153,7 @@ func _neuigkeiten(c: Control) -> void:
 	sc.add_child(klip)
 	var y := 0.0
 	var erster := true
+	var eintraege: Array = []     # [von_y, bis_y, Eintrag] in Bildpunkten der Liste
 	for n in d.get("neuigkeiten", []):
 		var item := Control.new()
 		item.position = Vector2(0, y) * P
@@ -193,18 +194,8 @@ func _neuigkeiten(c: Control) -> void:
 		var ah := _hoehe_label(pl)
 		pl.size.y = ah * P
 		item.add_child(_txt("WkMehr", Tx.t("Weiterlesen ›"), Rect2(tx, py + ah + 1.9, 60.0, 7.0)))
-		var lesen := Button.new()               # ganzer Eintrag antippbar (Original: .neu[data-i]); Wischen scrollt die Liste
-		lesen.flat = true
-		lesen.focus_mode = Control.FOCUS_NONE
-		lesen.position = Vector2(0, 0)
-		lesen.size = Vector2(203.4, (107.8 if erster else (py + ah + 1.9 + 7.0 + 6.6))) * P
-		var eintrag: Dictionary = n
-		var druck := [Vector2.ZERO]
-		lesen.button_down.connect(func(): druck[0] = get_global_mouse_position())
-		lesen.pressed.connect(func():
-			if (get_global_mouse_position() - (druck[0] as Vector2)).length() < 12.0:
-				_artikel(eintrag))
-		item.add_child(lesen)
+		var hoehe_pt := 107.8 if erster else (py + ah + 1.9 + 7.0 + 6.6)      # Eintrag antippbar: Tippen wird unten an der Liste erkannt (kein Knopf im Scrollbereich)
+		eintraege.append([y * P, (y + hoehe_pt) * P, n])
 		var zw := _tw("WkZeit", _datum(String(n.get("datum", ""))))
 		item.add_child(_txt("WkZeit", _datum(String(n.get("datum", ""))), Rect2((197.7 if erster else 203.4 - 5.0) - zw, by if erster else by - 0.0, zw + 2.0, 9.9)))
 		var hoch := 107.8 if erster else (py + ah + 1.9 + 7.0 + 6.6 - 0.0)
@@ -218,6 +209,17 @@ func _neuigkeiten(c: Control) -> void:
 			klip.add_child(l)
 		erster = false
 	klip.custom_minimum_size = Vector2(203.4 * P, maxf(116.8, y + 4.0) * P)
+	# Tippen öffnet den Artikel, Wischen scrollt: die Liste (PASS) sieht Drücken/Loslassen, die Einträge selbst fangen keine Eingabe ab
+	var druck := [Vector2.ZERO]
+	klip.gui_input.connect(func(e: InputEvent):
+		if e is InputEventMouseButton and e.button_index == MOUSE_BUTTON_LEFT:
+			if e.pressed:
+				druck[0] = e.position
+			elif (e.position - (druck[0] as Vector2)).length() < 24.0:
+				for t in eintraege:
+					if e.position.y >= t[0] and e.position.y <= t[1]:
+						_artikel(t[2])
+						return)
 
 func _artikel(n: Dictionary) -> void:
 	var a := Artikel.neu(n)
