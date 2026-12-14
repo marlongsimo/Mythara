@@ -10,3 +10,5 @@ haus/*.glb
 haus/bauten/*.glb
 haus/kleinteile/*.glb
 *.import
+daten/inhalte_basis.json
+export_presets.cfg.vorher

@@ -1,0 +1,118 @@
+# Godot-Inhalte nachladen OHNE neuen Build: baut Ressourcenpakete (.pck, KEIN Code) für iOS, Android, Windows und macOS und lädt sie auf Wunsch nach R2.
+# Von Hand starten (Actions → „Godot Inhalte“ → Run workflow). Erster Lauf immer mit hochladen = nein: die Pakete liegen dann nur als Artefakt zum Prüfen.
+# Mit hochladen = ja: Upload NUR unter godot/… im R2-Bucket, nie etwas überschreiben oder löschen (Pakete heißen nach ihrem Inhalt <name>.<sha8>.pck; bereits
+# vorhandene Dateien werden übersprungen); überschrieben wird allein der kleine Zeiger godot/<plattform>/aktuell.json – und zwar erst, wenn alle Pakete und das
+# Manifest der Version oben liegen. Die App holt beim Start den Zeiger, dann das Manifest, dann nur geänderte Pakete (godot/autoload/Inhalte.gd).
+# Geheimnisse (wie .github/scripts/welt-live.sh): R2_ACCOUNT_ID, R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY; Variablen R2_BUCKET, ASSET_BASIS (öffentliche Adresse des Buckets).
+# KEINE Castle-Grounds-Dateien (Nutzerwort 14.12.): der Paketbau liest nur, was im Repo steht.
+# Code-Sperre (Apple): ci/pakete_bauen.py säubert jedes Paket (Godot packt Projekteinstellungen und Autoload-Skripte zwangsläufig mit ein) und ci/pck_pruefen.py
+# bricht den Lauf ab, wenn danach noch ein Skript, eine Bibliothek oder die Projekteinstellungen darin stecken.
+# STAND: Paketbau, Säuberung, Prüfung und das Einhängen in der App sind auf dem Rechner (Linux, Godot 4.6.2) mit einem lokalen Webserver getestet; dieser
+# Workflow und der R2-Upload sind NICHT ausgeführt.
+name: Godot Inhalte
+on:
+  workflow_dispatch:
+    inputs:
+      quelle:
+        description: "Zweig mit godot/"
+        default: "claude/godot-probe"
+      hochladen:
+        description: "ja = nach R2 (godot/…) hochladen, nein = nur Artefakt"
+        default: "nein"
+      godot:
+        description: "Godot-Version (muss zur App passen)"
+        default: "4.6.2"
+permissions:
+  contents: read
+concurrency:
+  group: godot-inhalte
+  cancel-in-progress: false
+jobs:
+  version:
+    runs-on: ubuntu-latest
+    outputs:
+      v: ${{ steps.v.outputs.v }}
+    steps:
+      - id: v
+        run: echo "v=$(date -u +%Y%m%d%H%M%S)-${GITHUB_SHA::7}" >> "$GITHUB_OUTPUT"
+  pakete:
+    needs: version
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    strategy:
+      fail-fast: true
+      matrix:
+        plattform: [ios, android, windows, macos]
+    env:
+      V: ${{ inputs.godot || '4.6.2' }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.quelle || 'claude/godot-probe' }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Godot holen
+        run: |
+          B="https://github.com/godotengine/godot-builds/releases/download/${V}-stable"
+          curl -fsSL -o "$RUNNER_TEMP/godot.zip" "$B/Godot_v${V}-stable_linux.x86_64.zip"
+          unzip -q "$RUNNER_TEMP/godot.zip" -d "$RUNNER_TEMP/g"
+          chmod +x "$RUNNER_TEMP/g/Godot_v${V}-stable_linux.x86_64"
+          echo "GODOT=$RUNNER_TEMP/g/Godot_v${V}-stable_linux.x86_64" >> "$GITHUB_ENV"
+      - name: Daten und Modelle bauen
+        working-directory: godot
+        run: bash ci/daten_bauen.sh
+      - name: Adresse der Pakete eintragen (öffentlich, kein Geheimnis)
+        working-directory: godot
+        env:
+          BASIS: ${{ vars.ASSET_BASIS }}
+        run: |
+          if [ -n "$BASIS" ]; then echo "{\"basis\": \"${BASIS%/}/godot\"}" > daten/inhalte_basis.json; else echo "ASSET_BASIS fehlt – die Pakete enthalten keine Adresse (die App lädt dann nichts nach)"; fi
+      - name: Pakete bauen, säubern, prüfen
+        working-directory: godot
+        run: python3 ci/pakete_bauen.py --plattform "${{ matrix.plattform }}" --godot "$GODOT" --aus build/pakete --version "${{ needs.version.outputs.v }}"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: inhalte-${{ matrix.plattform }}
+          path: godot/build/pakete/${{ matrix.plattform }}
+  hochladen:
+    needs: [version, pakete]
+    if: ${{ inputs.hochladen == 'ja' }}
+    runs-on: ubuntu-latest
+    env:
+      R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
+      AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+      AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+      R2_BUCKET: ${{ vars.R2_BUCKET }}
+      AWS_DEFAULT_REGION: auto
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: inhalte
+          pattern: inhalte-*
+      - name: Nach R2 hochladen (nur godot/…, nichts überschreiben)
+        run: |
+          set -euo pipefail
+          for v in R2_ACCOUNT_ID AWS_ACCESS_KEY_ID AWS_SECRET_ACCESS_KEY R2_BUCKET; do [ -n "${!v}" ] || { echo "::error::$v fehlt – kein Upload"; exit 1; }; done
+          EP="https://${R2_ACCOUNT_ID}.r2.cloudflarestorage.com"
+          VER="${{ needs.version.outputs.v }}"
+          for dir in inhalte/inhalte-*; do
+            PL="${dir##*/inhalte-}"
+            # 1) Pakete (inhaltsbenannt) – vorhandene überspringen
+            for f in "$dir/$VER"/*.pck; do
+              KEY="godot/$PL/$VER/$(basename "$f")"
+              case "$KEY" in godot/*) ;; *) echo "::error::Schlüssel außerhalb godot/: $KEY"; exit 1;; esac
+              if aws s3api head-object --bucket "$R2_BUCKET" --key "$KEY" --endpoint-url "$EP" > /dev/null 2>&1; then echo "vorhanden, übersprungen: $KEY"; continue; fi
+              aws s3 cp "$f" "s3://$R2_BUCKET/$KEY" --endpoint-url "$EP" --only-show-errors --content-type application/octet-stream --cache-control "public, max-age=31536000, immutable"
+            done
+            # 2) Manifest der Version
+            M="$dir/$VER/manifest.$PL.$VER.json"
+            aws s3api head-object --bucket "$R2_BUCKET" --key "godot/$PL/$VER/$(basename "$M")" --endpoint-url "$EP" > /dev/null 2>&1 || \
+              aws s3 cp "$M" "s3://$R2_BUCKET/godot/$PL/$VER/$(basename "$M")" --endpoint-url "$EP" --only-show-errors --content-type application/json --cache-control "public, max-age=31536000, immutable"
+            # 3) erst jetzt der Zeiger (das Einzige, was überschrieben wird)
+            aws s3 cp "$dir/aktuell.json" "s3://$R2_BUCKET/godot/$PL/aktuell.json" --endpoint-url "$EP" --only-show-errors --content-type application/json --cache-control "no-store"
+            echo "R2: godot/$PL/ → Version $VER"
+          done

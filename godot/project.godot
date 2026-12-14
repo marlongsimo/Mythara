@@ -15,6 +15,7 @@ boot_splash/use_filter=true
 
 [autoload]
 
+Inhalte="*res://autoload/Inhalte.gd"
 Spielzustand="*res://autoload/Spielzustand.gd"
 Einstellungen="*res://autoload/Einstellungen.gd"
 Netz="*res://autoload/Netz.gd"
