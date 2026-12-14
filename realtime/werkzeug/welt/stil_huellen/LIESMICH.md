@@ -7,6 +7,7 @@ Das Spiel nimmt sie in den Gebieten aus `img/objekte3d/stil/huellen.json` statt 
 - Ablauf: `node export.cjs` (schreibt die GLBs), danach je Datei `npx @gltf-transform/cli@4 meshopt <ein> <aus>`.
 - Inhalt je Datei: Gruppen `huelle` und `dach`, je Muster (holz, putz, stein, ziegel, schindel, stroh, glatt) und Farbe ein Netz nur mit Positionen; Normalen, Farben und UVs rechnet das Spiel wie bei allen Gebäuden.
 - Türen: echte Öffnungen (2,3 m) genau an den Türen des Bauplans; den Flügel setzt das Spiel. Wände 3,0 m hoch, Grundfläche wie im Bauplan.
+- Regionsstil: `huelle.html?mix=1&stil=<stil>` baut Häuser anderer Familien im Stil der Region; Datei `<bauplan>@<stil>.glb`, Gebiet in `huellen.json` mit Stil als 5. Eintrag.
 - Abschalten: `huellen.json` leeren (`"gebiete": []`) – dann baut das Spiel wie bisher.
 
 ## Objekte (Bäume, Zäune, Palisaden, Brunnen, Kleinkram) – Pilot Waldlande

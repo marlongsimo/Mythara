@@ -194,5 +194,30 @@
  "stil_tot_01": {
   "modell": "nat:DeadTree_3",
   "baum": true
+ },
+ "wald_baum1": {
+  "modell": "nat:CommonTree_1",
+  "hoehe": 8,
+  "baum": true
+ },
+ "wald_baum3": {
+  "modell": "nat:CommonTree_3",
+  "hoehe": 8,
+  "baum": true
+ },
+ "wald_baum5": {
+  "modell": "nat:Pine_2",
+  "hoehe": 10,
+  "baum": true
+ },
+ "stil_laub_dunkel": {
+  "modell": "nat:CommonTree_2",
+  "hoehe": 8,
+  "baum": true
+ },
+ "stil_laub_oliv": {
+  "modell": "nat:CommonTree_4",
+  "hoehe": 7,
+  "baum": true
  }
 }

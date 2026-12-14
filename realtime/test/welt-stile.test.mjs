@@ -34,9 +34,11 @@ const sum = [...zahl.entries()].filter(([k]) => !plan.has(k)), alle = sum.reduce
 console.log(`  ℹ ${neu} von ${alle} Objekten (${Math.round((100 * neu) / alle)} %) bekommen ein Modell aus den Paketen`);
 console.log("Pilot Grenzland: Häuser-Hüllen (img/objekte3d/stil)");
 const STIL = join(REALTIME, "..", "img", "objekte3d", "stil"), HJ = JSON.parse(readFileSync(join(STIL, "huellen.json"), "utf8"));
-check(HJ.plaene.every((id) => plan.has(id)), "jede Hülle gehört zu einem Bauplan", HJ.plaene.filter((id) => !plan.has(id)));
+const basis = (id) => id.split("@")[0], stilVon = (id) => id.split("@")[1];
+check(HJ.plaene.every((id) => plan.has(basis(id))), "jede Hülle gehört zu einem Bauplan", HJ.plaene.filter((id) => !plan.has(basis(id))));
+check(HJ.plaene.every((id) => !stilVon(id) || stilVon(id) in S.stile), "jede Regionsstil-Hülle (<plan>@<stil>) nennt einen bekannten Stil", HJ.plaene.filter((id) => stilVon(id) && !(stilVon(id) in S.stile)));
 check(HJ.plaene.every((id) => existsSync(join(STIL, id + ".glb"))), "zu jedem Bauplan der Liste gibt es die Datei", HJ.plaene.filter((id) => !existsSync(join(STIL, id + ".glb"))));
-check(HJ.gebiete.every((g) => g.length === 4 && g[0] < g[2] && g[1] < g[3]), "Pilotgebiete sind Rechtecke [x0, y0, x1, y1]");
+check(HJ.gebiete.every((g) => (g.length === 4 || (g.length === 5 && g[4] in S.stile)) && g[0] < g[2] && g[1] < g[3]), "Pilotgebiete sind Rechtecke [x0, y0, x1, y1] (mit Stil als 5. Eintrag)");
 const gross = HJ.plaene.filter((id) => readFileSync(join(STIL, id + ".glb")).length > 120000);
 check(!gross.length, "jede Hülle ist höchstens 120 KB groß (Ladezeit)", gross);
 console.log("Pilot Waldlande: Objekte (img/objekte3d/stil/obj)");

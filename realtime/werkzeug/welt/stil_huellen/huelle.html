@@ -141,7 +141,7 @@ async function huelleKoerper(g, plan, ki, ov, art, stein, ids) {
 async function huelle(plan) {
   const g = new THREE.Group(); Z = { t: 0 };
   /* Einheitlich nach der Stiltabelle (welt/bibliothek/stile.json, Stil der Bauplan-Familie): Wand, Putz, Holz, Dach; kleine Nebengebäude mit dach_klein */
-  const st = STIL.stile[STIL.familien[plan.id.split('_')[0]]]; const stein = st.wand === 'stein'; const art = /huette|schuppen|kraeuter|scheune|schmiede|kate/.test(plan.id) ? st.dach_klein : st.dach;
+  const st = STIL.stile[new URLSearchParams(location.search).get('stil') || STIL.familien[plan.id.split('_')[0]]]; /* ?stil=…: Regionsstil statt Familienstil */ const stein = st.wand === 'stein'; const art = /huette|schuppen|kraeuter|scheune|schmiede|kate/.test(plan.id) ? st.dach_klein : st.dach;
   const ov = { 'CG_Plaster': st.putz }; if (st.holz) ov['CG_Timber'] = st.holz; if (st.stein) ov['CG_Stone'] = st.stein; const ids = {};
   for (let ki = 0; ki < plan.koerper.length; ki++) { const k = plan.koerper[ki];
     if (k.b <= 2.2 && k.t <= 2.2 && k.h >= 3.4) { const tt = 'Turret_' + art; const s = Math.min(0.75, k.h / 9.5); await add(g, 'House_Modules/CG_' + tt, k.x + k.b / 2, 0, -(k.d || 0) - k.t / 2, 0, s, k.h / 9.5 * 1.0, s, ov); continue; }

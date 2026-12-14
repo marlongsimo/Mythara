@@ -1,5 +1,5 @@
 {
- "hinweis": "Design-Overhaul, Pilot Grenzland (Julian 14.12.): Häuser-Hüllen aus Castle Grounds (CC0) für die Waldlande (Waldmark, Weidenhain, Graufurt und Umland, Rabenmoor im Moorstil); gebiete = [x0, y0, x1, y1] in Feldern. Leeren oder löschen schaltet den Pilot ab (das Spiel baut dann wie bisher). objekte: Objektarten, die im Pilotgebiet als Modell aus obj/<id>.glb erscheinen (Castle Grounds, Stylized Nature; baum = zufällig gedreht, skala = x,y,z).",
+ "hinweis": "Design-Overhaul, Pilot Grenzland (Julian 14.12.): Häuser-Hüllen aus Castle Grounds (CC0) für die Waldlande (Waldmark, Weidenhain, Graufurt und Umland, Rabenmoor im Moorstil); gebiete = [x0, y0, x1, y1] in Feldern. Leeren oder löschen schaltet den Pilot ab (das Spiel baut dann wie bisher). objekte: Objektarten, die im Pilotgebiet als Modell aus obj/<id>.glb erscheinen (Castle Grounds, Stylized Nature; baum = zufällig gedreht, skala = x,y,z). Gebiete mit 5. Eintrag (Stil): dort gilt <bauplan>@<stil>, wenn es die Datei gibt (Regionsstil für Häuser anderer Familien), sonst <bauplan>.",
  "gebiete": [
   [
    6144,
@@ -84,6 +84,27 @@
    6336,
    6272,
    6592
+  ],
+  [
+   5952,
+   6752,
+   6432,
+   7200,
+   "kueste"
+  ],
+  [
+   5952,
+   7200,
+   6432,
+   7648,
+   "kueste"
+  ],
+  [
+   6432,
+   7255,
+   6512,
+   7392,
+   "kueste"
   ]
  ],
  "plaene": [
@@ -102,12 +123,46 @@
   "dorf_schuppen_holz_01",
   "dorf_taverne_01",
   "dorf_wachturm_01",
+  "dorf_wachturm_01@kueste",
   "dorf_windmuehle_01",
+  "dorf_windmuehle_01@kueste",
   "graufurt_bergfried_01",
   "graufurt_faehrhaus_01",
   "graufurt_steinhaus_01",
+  "graufurt_steinhaus_01@kueste",
   "graufurt_steinhaus_02",
+  "graufurt_steinhaus_02@kueste",
   "graufurt_turm_ost_01",
+  "graufurt_turm_ost_01@kueste",
+  "hochland_ladenhaus_01@kueste",
+  "hochland_ladenhaus_02@kueste",
+  "hochland_stadthaus_01@kueste",
+  "hochland_stadthaus_03@kueste",
+  "kielmund_fischerhaus_01",
+  "kielmund_fischerhaus_02",
+  "kielmund_fischerhaus_03",
+  "kielmund_hafenmeisterei_01",
+  "kielmund_kontor_01",
+  "kielmund_lagerhaus_01",
+  "kielmund_tempel_01",
+  "kueste_baeckerei_01",
+  "kueste_bank_01",
+  "kueste_fischer_01",
+  "kueste_haus_02",
+  "kueste_haus_03",
+  "kueste_haus_04",
+  "kueste_haus_holz_01",
+  "kueste_kapelle_01",
+  "kueste_kapitaenshaus_01",
+  "kueste_kate_01",
+  "kueste_kraeuterhaus_01",
+  "kueste_langhaus_01",
+  "kueste_raeucherhuette_01",
+  "kueste_rathaus_01",
+  "kueste_scheune_01",
+  "kueste_schmiede_01",
+  "kueste_schuppen_01",
+  "kueste_taverne_01",
   "moor_fischer_01",
   "moor_huette_loch_01",
   "moor_kate_01",
@@ -123,7 +178,9 @@
   "weidenhain_haus_holz_03",
   "weidenhain_kate_holz_01",
   "weidenhain_kornspeicher_01",
-  "weidenhain_muehle_01"
+  "weidenhain_kornspeicher_01@kueste",
+  "weidenhain_muehle_01",
+  "weidenhain_muehle_01@kueste"
  ],
  "objekte": {
   "dorf_bank_01": {},
@@ -207,6 +264,21 @@
   "wegrand_heuhaufen": {},
   "wegrand_zaun_latten": {},
   "welt_wegweiser_01": {},
-  "welt_zelt_01": {}
+  "welt_zelt_01": {},
+  "wald_baum1": {
+   "baum": true
+  },
+  "wald_baum3": {
+   "baum": true
+  },
+  "wald_baum5": {
+   "baum": true
+  },
+  "stil_laub_dunkel": {
+   "baum": true
+  },
+  "stil_laub_oliv": {
+   "baum": true
+  }
  }
 }
