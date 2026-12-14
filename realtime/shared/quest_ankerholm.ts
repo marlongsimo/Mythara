@@ -42,7 +42,7 @@ const UEBUNG = [{ g: "ritterschwert" }, { g: "rundschild" }, { g: "jagdbogen" },
 const SAETZE: WahlOption[] = [
   { id: "nah", name: "Weg des Schwertes", g: "ritterschwert", mit: [{ g: "rundschild" }, { g: "lederpanzer" }] },
   { id: "fern", name: "Weg des Bogens", g: "jagdbogen", mit: [{ g: "lederpanzer" }] },
-  { id: "magie", name: "Weg des Stabes", g: "hirtenstab", mit: [{ g: "magiepanzer" }] },
+  { id: "magie", name: "Weg des Stabes", g: "hirtenstab", mit: [{ g: "trainingshose" }] },
 ];
 
 export const ANKERHOLM_QUEST = "ankerholm_gestrandet";

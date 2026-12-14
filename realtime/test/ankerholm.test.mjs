@@ -44,7 +44,7 @@ for (const [waffe, art] of [["ritterschwert", "nah"], ["jagdbogen", "fern"], ["h
 
 console.log("\nSätze zur Wahl, nehmen auch angelegt, Ankunft");
 const SAETZE = [{ id: "nah", name: "Weg des Schwertes", g: "ritterschwert", mit: [{ g: "rundschild" }, { g: "lederpanzer" }] }, { id: "fern", name: "Weg des Bogens", g: "jagdbogen", mit: [{ g: "lederpanzer" }] },
-  { id: "magie", name: "Weg des Stabes", g: "hirtenstab", mit: [{ g: "magiepanzer" }] }];
+  { id: "magie", name: "Weg des Stabes", g: "hirtenstab", mit: [{ g: "trainingshose" }] }];
 const X0 = 7700, Y0 = 5600, ANK = { x: 6420, y: 6420, region: "waldmark" };
 const Q = { id: "test_ankerholm", titel: "Test", ort: "test", start: "", logNeu: "neu", logFertig: "fertig", logAbgabe: "abgabe", geber: "telse", belohnungText: "", ankunft: ANK,
   voraussetzungen: [{ text: "neue Figur", wenn: { merker: "ankerholm" } }],
