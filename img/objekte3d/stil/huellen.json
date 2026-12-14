@@ -203,6 +203,55 @@
    7872,
    7200,
    "glutsande"
+  ],
+  [
+   6432,
+   7648,
+   6912,
+   8128,
+   "ockerlande"
+  ],
+  [
+   6912,
+   7200,
+   7392,
+   7648,
+   "ockerlande"
+  ],
+  [
+   6912,
+   7648,
+   7392,
+   8128,
+   "ockerlande"
+  ],
+  [
+   7392,
+   7200,
+   7872,
+   7648,
+   "ockerlande"
+  ],
+  [
+   7392,
+   7648,
+   7872,
+   8128,
+   "ockerlande"
+  ],
+  [
+   7872,
+   7200,
+   8352,
+   7648,
+   "ockerlande"
+  ],
+  [
+   7872,
+   7648,
+   8352,
+   8128,
+   "ockerlande"
   ]
  ],
  "plaene": [
@@ -414,7 +463,47 @@
   "wueste_haus_05@glutsande",
   "wueste_haus_05",
   "wueste_kate_02@glutsande",
-  "wueste_kate_02"
+  "wueste_kate_02",
+  "lehm_haus_02@ockerlande",
+  "lehm_haus_02",
+  "ocker_lehmhaus_01@ockerlande",
+  "ocker_lehmhaus_01",
+  "dorf_schuppen_holz_01@ockerlande",
+  "lehm_schuppen_01@ockerlande",
+  "lehm_schuppen_01",
+  "waldmark_bank_01@ockerlande",
+  "lehm_schmiede_01@ockerlande",
+  "lehm_schmiede_01",
+  "ocker_lehmhaus_02@ockerlande",
+  "ocker_lehmhaus_02",
+  "lehm_huette_01@ockerlande",
+  "lehm_huette_01",
+  "dorf_huette_holz_01@ockerlande",
+  "lehm_haus_06@ockerlande",
+  "lehm_haus_06",
+  "kielmund_hafenmeisterei_01@ockerlande",
+  "lehm_scheune_01@ockerlande",
+  "lehm_scheune_01",
+  "lehm_kate_02@ockerlande",
+  "lehm_kate_02",
+  "lehm_kate_01@ockerlande",
+  "lehm_kate_01",
+  "ocker_lehmhaus_03@ockerlande",
+  "ocker_lehmhaus_03",
+  "lehm_fischer_01@ockerlande",
+  "lehm_fischer_01",
+  "lehm_bank_01@ockerlande",
+  "lehm_bank_01",
+  "kielmund_fischerhaus_03@ockerlande",
+  "lehm_taverne_01@ockerlande",
+  "lehm_taverne_01",
+  "dorf_wachturm_01@ockerlande",
+  "dorf_schmiede_01@ockerlande",
+  "ocker_lehmhaus_04@ockerlande",
+  "ocker_lehmhaus_04",
+  "dorf_huette_holz_02@ockerlande",
+  "lehm_haus_05@ockerlande",
+  "lehm_haus_05"
  ],
  "objekte": {
   "dorf_bank_01": {},
