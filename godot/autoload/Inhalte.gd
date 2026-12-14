@@ -18,12 +18,16 @@ var letzter_fehler := ""
 
 func _init() -> void:
 	plattform = OS.get_name().to_lower()
+	_basis_lesen()
+	_lokal_einhaengen()
+	_basis_lesen()   # ein eingehängtes Paket (client_daten) kann eine neue Adresse bringen (Umzug der Domain ohne App-Build)
+
+func _basis_lesen() -> void:
 	var f := FileAccess.open("res://daten/inhalte_basis.json", FileAccess.READ)
 	if f:
 		var j = JSON.parse_string(f.get_as_text())
-		if j is Dictionary:
-			basis = String(j.get("basis", "")).rstrip("/")
-	_lokal_einhaengen()
+		if j is Dictionary and String(j.get("basis", "")) != "":
+			basis = String(j["basis"]).rstrip("/")
 
 func aktiv() -> bool:
 	if basis == "":

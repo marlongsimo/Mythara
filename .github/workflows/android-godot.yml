@@ -85,6 +85,11 @@ jobs:
       - name: Daten und Modelle bauen
         working-directory: godot
         run: bash ci/daten_bauen.sh
+      - name: Adresse der Inhalte-Pakete eintragen (öffentlich)
+        working-directory: godot
+        env:
+          ASSET_BASIS: ${{ vars.ASSET_BASIS }}
+        run: bash ci/basis_schreiben.sh
       - name: Gradle-Vorlage für die AAB einrichten
         working-directory: godot
         run: |

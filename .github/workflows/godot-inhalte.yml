@@ -65,12 +65,11 @@ jobs:
       - name: Daten und Modelle bauen
         working-directory: godot
         run: bash ci/daten_bauen.sh
-      - name: Adresse der Pakete eintragen (öffentlich, kein Geheimnis)
+      - name: Adresse der Inhalte-Pakete eintragen (öffentlich)
         working-directory: godot
         env:
-          BASIS: ${{ vars.ASSET_BASIS }}
-        run: |
-          if [ -n "$BASIS" ]; then echo "{\"basis\": \"${BASIS%/}/godot\"}" > daten/inhalte_basis.json; else echo "ASSET_BASIS fehlt – die Pakete enthalten keine Adresse (die App lädt dann nichts nach)"; fi
+          ASSET_BASIS: ${{ vars.ASSET_BASIS }}
+        run: bash ci/basis_schreiben.sh
       - name: Pakete bauen, säubern, prüfen
         working-directory: godot
         run: python3 ci/pakete_bauen.py --plattform "${{ matrix.plattform }}" --godot "$GODOT" --aus build/pakete --version "${{ needs.version.outputs.v }}"

@@ -36,7 +36,8 @@
         "daten/ausruestung.json",
         "daten/held_aussehen.json",
         "daten/npcs.json",
-        "daten/muster.json"
+        "daten/muster.json",
+        "daten/inhalte_basis.json"
       ]
     },
     {
@@ -100,7 +101,8 @@
       "text": "NPC-Figuren",
       "muster": [
         "modelle/figuren/npc*",
-        "modelle/figuren/npc/**"
+        "modelle/figuren/npc/**",
+        "modelle/figuren/stadtwache*"
       ]
     },
     {
