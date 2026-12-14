@@ -1,0 +1,93 @@
+# netz/ – Godot-Netz (Besitzer: Godot-Netz, Zweig `claude/godot-netz`)
+
+Verbindung, Anmeldung und Spieltakt der Godot-Fassung. Gleiche Nachrichten wie der Web-Client; Server und `realtime/` bleiben unverändert.
+
+| Datei | Inhalt |
+|---|---|
+| `../autoload/Konto.gd` | Supabase per HTTP (Publishable Key): Anmelden (Benutzername oder E-Mail), Registrieren (wie `anmelden.html`), Sitzung verschlüsselt in `user://sitzung.cfg`, Token auffrischen, Abmelden, Konto löschen (`POST /konto/loeschen` wie `willkommen.html`) |
+| `../autoload/Netz.gd` | WebSocket `?welt=1`, Kampfwelt der Region als Kanal (`K`/`K!`), Zustände im Spieltakt → `Spielzustand`, Laufen (`gehe_zu` → `{t:"lauf"}`), Stelle an die Welt (`pos`) |
+| `delta_leser.gd` | Änderungen `{t:"zd"}` → voller Zustand (wie `shared/zdelta.ts`, Stufe 1) |
+| `gleiten.gd` | Gleiten zwischen zwei Ticks, 1:1 wie `client/src/welt/gleiten.ts` (1,25 Ticks, Lauf-Nachlauf 1,6 Ticks, Sprung ab 6 Feldern) |
+| `zonen.json`, `gegenstaende.json` | erzeugt aus `realtime/shared` (`node netz/werkzeug/zonen.mjs`, `node netz/werkzeug/gegenstaende.mjs`), nicht von Hand ändern |
+| `messung.gd`, `netz_anzeige.gd` | Takt-/Lauf-Messung und Debug-Anzeige (nur bei `Einstellungen.debug_hud`) |
+
+**Für Welt/Figuren:** Jeder Eintrag in `Spielzustand.held/spieler/gegner` hat `pos` (Serverfeld), `von`, `t0`. Gezeigt wird eine Figur bei
+`Netz.darstell_pos(eintrag)`, Laufanimation solange `Netz.laeuft(eintrag)`. Der Client sagt nichts voraus; Weg und Stelle rechnet der Server.
+Darstellungs-Puffer: `Netz.darstell_puffer` (Start 0,15 s, umschaltbar 0,3/0,5 s, KANON 476; < 0 = wie Web 1,25 Ticks).
+
+**Für das HUD:** `kampf_ereignis(e)` liefert die Ereignisse des Servers unverändert (`a` = hieb, schaden, null, block, heil, tot, erlegt, beute, ep …, `id`, `n`)
+plus `pos` (Godot-Felder) und `ich` (eigener Held). Eigener Tod/Aufstehen: `{a: "tod"|"wiederbelebt", ich: true}`; `held.wieder` = Sekunden bis zum Aufstehen.
+Chat: `Netz.chat_senden(text)` (öffentlich, in der Nähe), Zeilen `{von, text, zeit, kanal, id}`, Kanal `system` für Meldungen des Servers.
+Inventar: `plaetze` = `{id, anzahl, platz (Fach 0–23), name, art}`, `ausgeruestet` = Platz → id; `Netz.inventar_nutzen(fach)` trinkt bzw. legt an,
+`inventar_ablegen(fach)` lässt fallen, `inventar_ausziehen(platz)` zieht aus; `Netz.gegenstand(id)` liefert Name, Art, Text.
+**Skilling** (holz, berg, kraut, fisch, wurm, licht, pflanze – wie `sammeln3d.ts`): Die Welt wählt den Standplatz (Holz/Bergbau: eines der vier
+Nachbarfelder N/O/S/W, frei, dem Helden am nächsten; sonst ≤ 1,8 Felder) und ruft `Netz.sammeln(beruf, id, stand)`; Netz läuft hin und beginnt dort.
+`Netz.sammeln_moment()` im Fenster (Kernschlag, Riss, Tau, Strömung), `Netz.sammeln_stop()`; Laufen beendet das Sammeln.
+`Spielzustand.sammeln` = `{beruf, id, aktiv, moment_bis (ms), werkzeug}`; `sammel_ereignis(e)` mit `tat` = start | hieb (Schlag zeigen) |
+stamm/erz/ernte/fang/grab (Ertrag: name, n, xp, splitter, level, aufstieg) | kern/riss/tau/stroemung (Moment, ms) | stop (grund) | nein (text).
+`Spielzustand.sammel_leer[beruf]` = `{id: bis (Time.get_ticks_msec), 0 = ruht/zieht weiter}` mit `sammel_leer_geaendert(beruf)`: Stumpf/leer zeigen, solange bis > jetzt oder 0.
+Ertrag und Gründe stehen zusätzlich als Systemzeile im Chat. Test: `res://netz/test/sammel_test.tscn -- --sammeln=holz,<id>,<x>,<y>`.
+**Handwerk und Kochen** (wie `handwerk3d.ts`): `Netz.handwerk()` liefert Stationen, Werkstätten (Godot-Felder) und 268 Rezepte (aus `netz/handwerk.json`);
+`Netz.rezepte_fuer(station)` mit `hat` = wie viele Stück die Zutaten reichen. Die Welt wählt den Standplatz (≤ 2,6 Felder an der Werkstatt, nicht durch
+die Wand) und ruft `Netz.herstellen(rezept, menge, stand)`; Netz läuft hin und beginnt. `Netz.herstellen_glut()` im Fenster (Glut, beim Kochen Garpunkt),
+`Netz.herstellen_stop()`, `Netz.benutzen_auf(a, b)` (Antwort tat „wahl“ mit rezepte). `Spielzustand.herstellen` = `{rezept, station, menge, rest, aktiv, ms, glut_bis}`;
+`herstell_ereignis(e)` mit `tat` = start | schlag | glut (ms) | fertig (g, name, xp, beruf, glut, gespart, verbrannt, rest, level, aufstieg) | warten/abgeholt
+(Räucherhütte) | stop (grund: fertig, zutaten, voll, werkzeug) | nein (text) | wahl. Systemzeilen im Chat. Test: `res://netz/test/handwerk_test.tscn`.
+**Laden, Bank, Gespräche, Quests:** `Netz.laden_kaufen(laden, g)`, `laden_verkaufen(laden, fach, menge)` (Händler-Nähe prüft der Server),
+`Netz.bank_bitten(m)` (Formate wie fenster_bank.gd; Bankstand im Inventar `roh.bank/bankTabs/bankPlatzhalter`), `Netz.npc_ansprechen(npc, stand)` (hingehen, dann
+`{t:"rede"}`), `dialog_antwort(npc, id)`, `dialog_zu()`; Server-Antworten als `Spielzustand.dialog_neu(m)` (HUD: fenster_dialog.nachricht(m)), `Spielzustand.dialog`.
+`Spielzustand.quests` (id → Stand des Servers, verfolgte aktive Quest „verfolgt“) und `questpunkte` mit `quests_geaendert`; `Netz.quest_verfolgen(id, an)`.
+Allgemein: `Netz.hingehen(stand, Callable)` läuft hin und tut dann etwas. Test: `res://netz/test/dialog_test.tscn`.
+**Handel, Freunde, Flüstern, Stil, Wegstein, Skills:** `Netz.handel_fragen(name)` (nur nah, ein Feld), `handel_anfrage_annehmen(von)`, `handel_angebot(posten, splitter)`,
+`handel_annehmen()`, `handel_ablehnen()`; Stand in `Spielzustand.handel` (Format fenster_handel, `{anfrage_von}` bei einer Anfrage) mit `handel_geaendert`.
+Freunde: `Spielzustand.freunde/freunde_anfragen/freunde_gesendet/freunde_geladen` mit `freunde_geaendert` (alle 30 s frisch), `Netz.freund_anfragen/freund_anfrage(name)`,
+`freund_antworten/freund_antwort(name, ja)`, `freunde_laden()`. Flüstern: `Netz.fluestern(name, text)`; ohne text merkt es das Ziel fürs nächste `chat_senden`, „@Name Text“ geht auch.
+`Netz.stil_setzen(art, i)`, `autoangriff_setzen(an)`, `wegstein_reiben(ziel)` (versetzt den Helden, wie „zurueck“ vom Server). `held.skills` (Kampf-XP je Skill), `held.berufe` (XP je Beruf).
+**Boden:** `Spielzustand.boden` = `{id: {g, n, pos (Godot-Felder), haufen}}` mit `boden_geaendert` (bei jeder Server-Nachricht „boden“ ganz ersetzt);
+`Netz.aufheben(ids, stand)` läuft aufs Feld und hebt auf (mehrere ids = „Alles aufheben“); Fehlertexte als Systemzeile. Test: `res://netz/test/boden_test.tscn` (frisches Konto, wird gelöscht).
+**Questmarker, Questobjekte, Reisen:** `Netz.quest_marker(npc)` → "!" | "?" | "" (1:1 `questbau.ts` in `netz/questlogik.gd`, Daten `netz/quests.json`);
+`Netz.quest_objekte()` → [{quest, id, name, pos, modell, tat, tat_text, weit, weg, heil, leuchtet, laeuft}], beides bei `quests_geaendert` neu holen;
+`Netz.quest_ding(id, stand)`, `Netz.quest_abholen(id, wahl)`. `Netz.reisen()` (Fähren, Häfen aus `netz/reisen.json`), `Netz.faehre(id, stand)`,
+`Netz.schiff_ziele(stand)`, `Netz.schiff_fahren(nach)`; Ablauf als `Spielzustand.reise_ereignis` (ziele | ab | an | nein), `Spielzustand.reise`.
+**Stelle beim Anmelden:** Eintritt in die Kampfwelt an `ich.pos` (gemerkte Stelle des Servers), beim Neuverbinden an der aktuellen Stelle (wie `kampf.ts`).
+Neue Figuren setzt der Server während der Ankerholm-Quest immer ans Feuer (welt.ts #190). **Fester Ablauftest** vor jeder Fertig-Meldung: `res://netz/test/ablauf_test.tscn`.
+**Geschosse, Wirkungen, Todeshaufen, Überfahrt:** `Spielzustand.geschosse` = `{id: {art, pos}}` (jedes Zustandspaket, `geschosse_geaendert`);
+`Spielzustand.wirkungen` = `[{id, name, text, symbol, werte, bis (ms)}]` (`wirkungen_geaendert`, Daten `netz/wirkungen.json`); `Spielzustand.todeshaufen` =
+`{id: {pos, region, offen_ab, bis, n}}` (`todeshaufen_geaendert`); `Spielzustand.quests_roh` (Stände unverändert). Fähre/Schiff nur über `reise_ereignis` (siehe oben).
+Kampfstufe des eigenen Helden: `held.level` (aus ich.stufe der Kampfwelt).
+**Mitspieler:** `spieler[id].aussehen` = `{g, frisur, bart, haar, haut}`, `spieler[id].waffe` = Startwaffe (schwert/bogen/stab), `level`, `ausruestung` = `{platz: gegenstand_id}` aus „ang“ der Namensliste ({} = Grundausrüstung zur Waffe).
+Startargumente zum Testen: `--server=`, `--bei=x,y` (Eintrittsstelle), `--puffer=`, `--jitter=`.
+
+## Test gegen den Live-Server (welt.riftmere.de)
+In der Cloud kommt Godot nicht selbst durch den HTTPS-Proxy; `node netz/test/relais.mjs` leitet `ws://localhost:8788` über den Proxy an
+`wss://welt.riftmere.de` weiter (Host-Kopf umgeschrieben, Herkunft der App bleibt). Dann wie unten mit `--server=ws://localhost:8788/r1`.
+Neue Konten starten live auf Ankerholm; der Lauftest läuft dann Wege relativ zur Startstelle.
+
+## Test (ohne Hetzner)
+Die Cloud lässt keine WebSockets nach außen, darum läuft der echte Server lokal gegen eine Supabase-Attrappe (Token-Prüfung geht ans echte Supabase):
+```
+cd realtime && npm ci && npx esbuild server/src/index.ts --bundle --platform=node --format=cjs --outfile=/tmp/server.js --external:bufferutil --external:utf-8-validate
+node ../godot/netz/test/supabase_attrappe.mjs &
+PORT=8787 SUPABASE_URL=http://localhost:8799 SUPABASE_SERVICE_KEY=sb_secret_test SPIELTAKT=an node /tmp/server.js &
+cd ../godot && GT_NAME=<Testkonto> GT_PW=<Passwort> godot --headless --path . res://netz/test/netz_test.tscn -- --server=ws://localhost:8787/r1 [--jitter=250] [--puffer=0.3]
+# Kampf: … -- --server=ws://localhost:8787/r1 --kampf --bei=136,183
+```
+Zugangsdaten nur aus der Umgebung, nie in Dateien.
+
+## Verbindung halten (iOS, Funklöcher)
+Wie der Web-Client (`welt.ts`, `welt/kampf.ts`): Puls alle 2 s, nach 3 unbeantworteten Pulsen und 5 s Stille neu verbinden; nach dem Hintergrund
+(> 3 s) ein Puls – ohne Antwort binnen 1,5 s neu verbinden. Neu verbinden mit 1, 2, 4, 8, 10 s Wartezeit, bis 60 s; dabei `verbindung = "verbindet"`,
+Held und Figuren bleiben stehen, danach „Wieder verbunden.“. Endgültig (keine Wiederholung, Meldung, `verbindung = "angemeldet"`): anderes Gerät (4409/4410),
+Inaktivität (1000 „ruhe“), zweimal abgelehnte Anmeldung (4401). Das Token frischt `Konto.token()` selbst auf. Test: `res://netz/test/wieder_test.tscn`.
+
+## Für das Godot-HUD (Stand 12.12.)
+- `Konto.handle_frei(name)` → `"frei" | "vergeben" | "gesperrt" | "ungueltig" | "fehler"` (rpg_handle_frei; für den Inhaber selbst gilt sein Name als frei).
+- `Netz.fehler_melden(text, rueckruf)` / `Netz.spieler_melden(name, grund, text, auch_blockieren, rueckruf)` – `rueckruf(ok: bool, text: String)`; Gründe in `Netz.MELDE_GRUENDE`.
+- `Netz.inventar_tauschen(a, b)` (Fächer 0 … 23; ist b leer, wandert der Gegenstand).
+- Chat: `Netz.chat_senden(text, kanal := "")` – `""` = `Netz.chat_kanal` (`"oeffentlich"` | `"gruppe"`, setzen mit `chat_kanal_setzen`), Flüstern über `fluestern(name, text)`.
+- Spielerkarte: `Netz.spieler_karte(id_oder_name)` → `{name, id, level, aussehen, waffe, ich, gast, freund, blockiert, fluestern, melden}`.
+- Blockieren: `Netz.blockierte()`, `ist_blockiert(name)`, `blockieren(name, an := true)` (Liste liegt in `user://netz.cfg`, geht beim Verbinden und bei jeder Änderung an den Server).
+- `Spielzustand.quest_details` = `{quest_id: {titel, phase, schritte: [{id, erledigt, moeglich}]}}` (nur begonnene Quests; neu bei `quests_geaendert`).
+- Mengenfenster: Signal `Spielzustand.menge_fragen(daten)` mit `daten = {titel, ergebnisse: [{id, name, bild, zeile, hoechstens, zu}], los: Callable(id, n)}` – kommt bei „Benutzen auf“ (Server-Antwort „wahl“) und aus `Netz.herstellen_fragen(rezept, stand)`; das HUD öffnet `hud.fenster_oeffnen("menge", daten)` und ruft beim Wählen `daten.los.call(id, n)`.
+- Test gegen den Live-Server: `netz/test/hud_netz_test.tscn` (frisches Konto, am Ende gelöscht; schreibt eine Fehler- und eine Spielermeldung „[TEST – bitte ignorieren]“ in den Posteingang).
+- `Netz.verlassen()` (Weltwechsel): trennt die Weltverbindung, bleibt angemeldet, `Spielzustand.verbindung = "angemeldet"`, Heldenliste bleibt, die Welt (Figuren, Rucksack, Chat, Quests …) wird geleert. Danach `Netz.beitreten()`; die Welt steht in `Netz.get_meta("welt_id")` (`"beta"` | `"admin"`). Der Server meldet mit `weltid`, in welcher Welt man wirklich ist – fehlt das Admin-Recht, wird `welt_id` auf `"beta"` zurückgesetzt. Test: `netz/test/verlassen_test.tscn`.

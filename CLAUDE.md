@@ -35,9 +35,10 @@ Jede Datei hat einen Bereich; wer in einem fremden Bereich etwas braucht, schrei
 | Welt | `realtime/welt/`, Weltkarte, Gelände |
 | Konzepte | `doku/` |
 | Pipeline | `.github/`, Test-Werkzeuge in `realtime/test/` |
+| Godot-Client (neu, Umzug 14.12.2026) | `godot/` (Pfade der Skripte über `godot/pfade.py` bzw. `pfade.mjs`) |
 
 ## Erzeugte Dateien
-`echtzeit/spiel.js`, `echtzeit/index.html`, `realtime/shared/weltzonen.ts`, `realtime/server/dist/`, `realtime/test/sim.gebaut.mjs` und andere gebaute Dateien nicht von Hand committen. Die Pipeline („Welt live“) baut sie.
+`echtzeit/spiel.js`, `echtzeit/index.html`, `realtime/shared/weltzonen.ts`, `realtime/server/dist/`, `realtime/test/sim.gebaut.mjs` und andere gebaute Dateien nicht von Hand committen. Die Pipeline („Welt live“) baut sie. **Ausnahme Godot:** `godot/daten/` (Welt-Schnappschuss, 21 MB) ist erzeugt, aber eingecheckt, weil der Welt-Dump den laufenden Server braucht; `godot/modelle/`, `godot/build/` und `.godot/` sind erzeugt und stehen in `.gitignore`.
 
 ## Arbeiten und Abgeben
 - **Tokensparend arbeiten** (Dauerregel des Nutzers): gezielt lesen statt ganzer Dateien oder Verläufe. Meldungen nur bei Ergebnis, Frage an den Nutzer oder Fehler – kurz im Format AUFGABE/ERGEBNIS/PR/LIVE/PRÜFEN/OFFEN. Keine Zwischenstände, keine reinen Bestätigungen.
