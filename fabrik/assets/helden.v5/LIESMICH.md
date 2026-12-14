@@ -10,6 +10,7 @@ Die Bewegungen der Universal Animation Library (UAL1/UAL2) laufen direkt auf die
 - `haare/{mann,frau}/` – Frisuren (`frisur_*.glb`), Bärte (`bart_*.glb`, nur Mann) und Brauen-Alternativen (`brauen_*.glb`) am selben Skelett (Quaternius Hairstyles, Kopf-Knochen), Texturen 1024². Grundfarbe grau → im Editor einfärben (Vorschau `vorschau_haare.jpg`).
   Mann: Frisuren balding, buzzed, dreads, mohawk, ponytail, simpleparted, slickback; Bärte beard, moustache, muttonchops; Brauen regular, thick.
   Frau: Frisuren bob, buns, buzzedfemale, long, longdreads, ponytail_2; Brauen female.
+- `animationen/animationen_{mann,frau}.glb` – alle 50 Bewegungen des Held v4 mit denselben Namen (ruhe, gehen, laufen, hieb1h, bogen, zauber_stab, angeln, werk_*, tod …), übertragen mit `fabrik/v5_animation_umlegen.py` (Vorschau `vorschau_animationen.jpg`).
 - `inhalt.json` – maschinenlesbar: Dateien, Teile, Dreiecke, verdeckte Körperteile, Fassungen.
 
 ## Regeln fürs Anlegen
