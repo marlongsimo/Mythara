@@ -800,3 +800,7 @@ Ersetzt die bisherige Beute-Regel für die Skilling-Bosse. Axt und Spitzhacke al
 - **Inhalte ohne Build** (Nutzer 14.12.): Die Godot-App lädt alle Inhalte nach (Karte und Wege, Weltobjekte, Gebäude, Modelle für Helden, Rüstungen, Skins, NPCs, Gegner und Bosse, Texturen, Client-Daten). Godot-Ressourcenpakete ohne Code, je Plattform, versioniert in R2, mit Manifest. Neue Mechaniken, Fenster und Code brauchen weiter einen Build. Vorher Umzug von Godot in den Hauptstand, Ordner **godot/** (entschieden).
 - **Eigenes Modul-Set** (Nutzer 14.12.): Der Nutzer baut ein eigenes Modul-Set für Gebäude und weicht damit von Castle Grounds ab. Zusammen mit Held v5 ist es der erste Echtfall für das Nachladen.
 - **Nachladen ohne Castle Grounds** (Nutzer 14.12., „Fang ohne CG an“): Das Nachladen von Inhalten in der Godot-App wird ohne Castle-Grounds-Dateien aufgebaut. Gebäude kommen aus Eigenbauten und später aus dem eigenen Modul-Set. Ein privater R2-Bucket ist vorerst nicht nötig.
+- **Held v5, Entscheidungen** (Nutzer 14.12., über Figuren):
+  - Training ist ein Satz aus Oberteil und Hose. Startwahl Fernkampf: Trainings-Oberteil (Brust, wie bisher lederpanzer). Startwahl Magie: neue **Trainingshose** (Platz Beine, Werte wie die bisherige Trainingsrobe) statt magiepanzer. Schwert-Start unverändert (mit Rundschild).
+  - Waffen und Schilde bleiben die alten Modelle. Keine Frisuren unter Helmen und Hüten.
+  - v5-NPCs kommen nach Godot (PR #399).
