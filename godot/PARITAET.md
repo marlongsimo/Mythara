@@ -81,3 +81,6 @@ Alle drei Workflows sind NEU, nur von Hand startbar (`workflow_dispatch`), ohne 
 - Der gemeinsame Zweig mischt ständig `feature/realtime-engine` ein; solange das Web-Spiel läuft, bleiben beide Zweige synchron (heute 0 Commits Abstand), ein Merge ist jederzeit konfliktarm.
 - `daten/` (21 MB eingecheckt, regelmäßig neu erzeugt) und `hud/` (26 MB Bilder/Theme) bläht die Historie auf; vor dem Merge entscheiden (siehe oben).
 - Gebaute Dateien und Geheimnisse bleiben draußen (Regeln aus CLAUDE.md gelten unverändert).
+
+## Vor dem ersten Store-Release (von der Leitstelle, 14.12.)
+- **Getrennte Nachlade-Kanäle:** Jeder iOS-Build setzt heute den Zeiger `godot/ios/aktuell.json` (`ci/hochladen.sh`, Schritt „Pakete dieses Builds nach R2“). Ein Probe-/Test-Build würde damit auch die Inhalte der echten App bei allen Spielern umstellen. Vorgesehen: `godot/ios/probe/aktuell.json` und `godot/ios/live/aktuell.json` (oder je Bundle-ID); die echte App liest nur den live-Zeiger, den nur die Riftmere-Fassung oder ein ausdrücklicher Lauf setzt. Nicht eilig, solange es nur die Probe gibt; Pflicht vor dem ersten Store-Release.
