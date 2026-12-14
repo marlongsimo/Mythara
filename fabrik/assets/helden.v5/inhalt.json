@@ -1,5 +1,5 @@
 {
- "version": 1,
+ "schema": 1,
  "skelett": "Quaternius 65 Knochen (root ... ball_r)",
  "koerper": {
   "mann": {
@@ -14,7 +14,9 @@
     "koerper.hose": 2116,
     "koerper.kopf": 2602,
     "koerper.rumpf": 2544
-   }
+   },
+   "dreiecke_gesamt": 14548,
+   "mb_glb": 14.64
   },
   "frau": {
    "datei": "koerper/koerper_frau.glb",
@@ -28,7 +30,9 @@
     "koerper.hose": 2546,
     "koerper.kopf": 2808,
     "koerper.rumpf": 2762
-   }
+   },
+   "dreiecke_gesamt": 15604,
+   "mb_glb": 15.06
   }
  },
  "grundkleidung": {
@@ -67,7 +71,10 @@
     "waldgruen",
     "weinrot"
    ],
-   "leuchten": false
+   "leuchten": false,
+   "dreiecke_gesamt": 11240,
+   "mb_glb": 6.35,
+   "mb_farben": 4.87
   },
   "frau": {
    "datei": "grundkleidung/frau/ruestung_grundkleidung_frau.glb",
@@ -104,7 +111,10 @@
     "waldgruen",
     "weinrot"
    ],
-   "leuchten": false
+   "leuchten": false,
+   "dreiecke_gesamt": 11242,
+   "mb_glb": 6.37,
+   "mb_farben": 4.73
   }
  },
  "ruestungen": {
@@ -129,7 +139,10 @@
     "fassungen": [
      "training"
     ],
-    "leuchten": false
+    "leuchten": false,
+    "dreiecke_gesamt": 9977,
+    "mb_glb": 6.1,
+    "mb_farben": 0.53
    },
    "frau": {
     "datei": "ruestung/training/frau/ruestung_training_frau.glb",
@@ -151,7 +164,10 @@
     "fassungen": [
      "training"
     ],
-    "leuchten": false
+    "leuchten": false,
+    "dreiecke_gesamt": 9982,
+    "mb_glb": 6.08,
+    "mb_farben": 0.52
    }
   },
   "embersteel": {
@@ -191,7 +207,10 @@
      "seelenstahl",
      "wuestenbrand"
     ],
-    "leuchten": true
+    "leuchten": true,
+    "dreiecke_gesamt": 13371,
+    "mb_glb": 6.3,
+    "mb_farben": 6.27
    },
    "frau": {
     "datei": "ruestung/embersteel/frau/ruestung_embersteel_frau.glb",
@@ -229,7 +248,10 @@
      "seelenstahl",
      "wuestenbrand"
     ],
-    "leuchten": true
+    "leuchten": true,
+    "dreiecke_gesamt": 13372,
+    "mb_glb": 6.25,
+    "mb_farben": 6.24
    }
   },
   "pirscher": {
@@ -269,7 +291,10 @@
      "pirscher",
      "wuestenpirscher"
     ],
-    "leuchten": false
+    "leuchten": false,
+    "dreiecke_gesamt": 13360,
+    "mb_glb": 6.07,
+    "mb_farben": 4.3
    },
    "frau": {
     "datei": "ruestung/pirscher/frau/ruestung_pirscher_frau.glb",
@@ -307,7 +332,10 @@
      "pirscher",
      "wuestenpirscher"
     ],
-    "leuchten": false
+    "leuchten": false,
+    "dreiecke_gesamt": 13366,
+    "mb_glb": 6.11,
+    "mb_farben": 4.25
    }
   },
   "magier": {
@@ -342,7 +370,10 @@
      "nekromant",
      "sturmmagier"
     ],
-    "leuchten": true
+    "leuchten": true,
+    "dreiecke_gesamt": 13372,
+    "mb_glb": 5.89,
+    "mb_farben": 4.85
    },
    "frau": {
     "datei": "ruestung/magier/frau/ruestung_magier_frau.glb",
@@ -375,7 +406,10 @@
      "nekromant",
      "sturmmagier"
     ],
-    "leuchten": true
+    "leuchten": true,
+    "dreiecke_gesamt": 13373,
+    "mb_glb": 5.89,
+    "mb_farben": 4.82
    }
   },
   "bergwaechter": {
@@ -410,7 +444,10 @@
      "frostwaechter",
      "glutwaechter"
     ],
-    "leuchten": true
+    "leuchten": true,
+    "dreiecke_gesamt": 13355,
+    "mb_glb": 6.18,
+    "mb_farben": 2.04
    },
    "frau": {
     "datei": "ruestung/bergwaechter/frau/ruestung_bergwaechter_frau.glb",
@@ -443,7 +480,10 @@
      "frostwaechter",
      "glutwaechter"
     ],
-    "leuchten": true
+    "leuchten": true,
+    "dreiecke_gesamt": 13362,
+    "mb_glb": 6.08,
+    "mb_farben": 2.03
    }
   },
   "adlerjaeger": {
@@ -478,7 +518,10 @@
      "nachtfalke",
      "schneeadler"
     ],
-    "leuchten": false
+    "leuchten": false,
+    "dreiecke_gesamt": 13366,
+    "mb_glb": 5.79,
+    "mb_farben": 1.74
    },
    "frau": {
     "datei": "ruestung/adlerjaeger/frau/ruestung_adlerjaeger_frau.glb",
@@ -511,7 +554,10 @@
      "nachtfalke",
      "schneeadler"
     ],
-    "leuchten": false
+    "leuchten": false,
+    "dreiecke_gesamt": 13366,
+    "mb_glb": 5.86,
+    "mb_farben": 1.73
    }
   },
   "eiswitwe": {
@@ -541,7 +587,10 @@
      "eiswitwe",
      "nachtfrost"
     ],
-    "leuchten": true
+    "leuchten": true,
+    "dreiecke_gesamt": 13370,
+    "mb_glb": 6.02,
+    "mb_farben": 2.47
    },
    "frau": {
     "datei": "ruestung/eiswitwe/frau/ruestung_eiswitwe_frau.glb",
@@ -569,7 +618,10 @@
      "eiswitwe",
      "nachtfrost"
     ],
-    "leuchten": true
+    "leuchten": true,
+    "dreiecke_gesamt": 13369,
+    "mb_glb": 5.96,
+    "mb_farben": 2.48
    }
   }
  }
