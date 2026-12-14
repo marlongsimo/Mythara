@@ -629,6 +629,24 @@ func stil_setzen(_art: String, i: int) -> void:
 func autoangriff_setzen(an: bool) -> void:
 	_kanal({"t": "auto", "an": an})
 
+# ───── Heimteleport (Knopf „Teleport“, Taste T; wie welt/anschluss.ts teleport + welt.ts teleportFragen) ─────
+const HEIM := Vector2(6448.0, 6437.5)   # shared/wegstein.ts HEIM (Waldmark)
+func heimteleport() -> void:
+	if _region == "waldmark":
+		_system("Du bist schon in der Waldmark – der Teleport bringt dich von überall hierher zurück. | You are already in Waldmark – the teleport brings you back here from anywhere.")
+		return
+	_senden({"t": "teleport"})   # der Server prüft die Pause (5 Minuten je Konto) und antwortet {t:"teleport", ok, rest, x, y}
+
+func _heimteleport_antwort(m: Dictionary) -> void:
+	if m.get("ok", false):
+		_versetzen(float(m.get("x", HEIM.x)), float(m.get("y", HEIM.y)))   # gestreute Ankunft vom Server, sonst HEIM
+	elif m.has("text") and String(m.get("text", "")) != "":
+		_system(String(m.text))
+	else:
+		var rest := int(float(m.get("rest", 0)) / 1000.0 + 0.999)
+		var zeit := ("%d:%02d Minuten" % [rest / 60, rest % 60]) if rest >= 60 else ("%d Sekunden" % maxi(1, rest))
+		_system("Der Teleport sammelt noch Kraft – noch %s. | The teleport is still gathering strength – %s left." % [zeit, zeit])
+
 # ───── Wegstein (server: wegstein → Stelle; der Held wird versetzt) ─────
 func wegstein_reiben(ziel: String) -> void:
 	_senden({"t": "wegstein", "ziel": ziel})
@@ -1114,6 +1132,8 @@ func _nachricht(roh: String) -> void:
 			elif m.get("tat") == "fahren":
 				_system("Überfahrt nach %s für %d Splitter. | Passage to %s for %d shards." % [m.get("name", ""), int(m.get("preis", 0)), m.get("name", ""), int(m.get("preis", 0))])
 				_ueberfahrt("schiff", m, 3.0)
+		"teleport":
+			_heimteleport_antwort(m)
 		"wegstein":
 			if m.get("ok", false) and m.has("x"):
 				_system("Du reist nach %s. | You travel to %s." % [m.get("name", ""), m.get("name", "")])

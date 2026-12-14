@@ -183,8 +183,9 @@ func _werkzeug_weg(fg: Dictionary) -> void:
 	var wz: Dictionary = fg.get("werkzeug", {})
 	if wz.is_empty():
 		return
-	if is_instance_valid(wz["ba"]):
-		(wz["ba"] as Node).queue_free()
+	for nd in wz.get("knoten", []):
+		if is_instance_valid(nd):
+			(nd as Node).queue_free()
 	for k in wz["weg"]:
 		if is_instance_valid(k):
 			(k as Node3D).visible = true
@@ -200,11 +201,33 @@ func _skelett_von(n: Node) -> Skeleton3D:
 	return null
 
 func _werkzeug_an(fg: Dictionary, datei: String) -> bool:
-	var pfad := "res://modelle/utensilien/" + datei
-	if not ResourceLoader.exists(pfad):
-		return false
 	var sk := _skelett_von(fg["wurzel"])
 	if sk == null or sk.find_bone("RightHand") < 0:
+		return false
+	# Wie im Web (held3d.ts beilAnhaengen/werkzeugTeil): das Werkzeug ist dasselbe Waffenteil der Figur (waffe.holzbeil.<stufe> …), das sie angelegt in der Hand trägt – gleiche Lage und Größe
+	var g := "frau" if String((Spielzustand.held.get("aussehen", {}) as Dictionary).get("g", "mann")) == "frau" else "mann"
+	var teil := "res://modelle/figuren/held4%s_teile/waffe.%s.glb" % [g, datei.trim_suffix(".glb")]
+	if ResourceLoader.exists(teil):
+		var vorher: Array = sk.get_children()
+		haupt._teil_anhaengen(sk, teil)
+		var neu: Array = []
+		for c in sk.get_children():
+			if not vorher.has(c):
+				neu.append(c)
+		if not neu.is_empty():
+			var weg2: Array = []
+			for c in vorher:
+				if c is BoneAttachment3D:
+					for k in c.get_children():
+						if String(k.name).begins_with("waffe") or String(k.name).begins_with("schild"):
+							if (k as Node3D).visible:
+								(k as Node3D).visible = false
+								weg2.append(k)
+			fg["werkzeug"] = {"datei": datei, "knoten": neu, "weg": weg2}
+			return true
+	# Ersatz (Teil fehlt, z. B. Angelrute/Hammer): Werkzeug-Modell frei in die Hand
+	var pfad := "res://modelle/utensilien/" + datei
+	if not ResourceLoader.exists(pfad):
 		return false
 	var ba := BoneAttachment3D.new()
 	ba.bone_name = "RightHand"
@@ -235,5 +258,5 @@ func _werkzeug_an(fg: Dictionary, datei: String) -> bool:
 					if (k as Node3D).visible:
 						(k as Node3D).visible = false
 						weg.append(k)
-	fg["werkzeug"] = {"datei": datei, "ba": ba, "weg": weg}
+	fg["werkzeug"] = {"datei": datei, "knoten": [ba], "weg": weg}
 	return true
