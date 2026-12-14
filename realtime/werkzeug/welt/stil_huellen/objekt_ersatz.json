@@ -65,14 +65,16 @@
   "hoehe": 1.1
  },
  "wegrand_zaun_latten": {
-  "modell": "cg:Village_Props/CG_Fence_Picket_2m"
+  "modell": "cg:Village_Props/CG_Fence_Picket_2m",
+  "reihe": true
  },
  "wegrand_feldstein_1": {
   "modell": "cg:Rocks/CG_Rock_Medium_A",
   "hoehe": 0.55
  },
  "dorf_zaun_01": {
-  "modell": "cg:Village_Props/CG_Fence_Wood_2m"
+  "modell": "cg:Village_Props/CG_Fence_Wood_2m",
+  "reihe": true
  },
  "stil_eiche_01": {
   "modell": "nat:CommonTree_5",
@@ -149,7 +151,13 @@
   "modell": "cg:Village_Props/CG_Hay_Bale"
  },
  "k_hecke": {
-  "modell": "cg:Bushes_and_Plants/CG_Hedge_2m"
+  "modell": "cg:Bushes_and_Plants/CG_Hedge_2m",
+  "farbe": [
+   0.13,
+   0.19,
+   0.05
+  ],
+  "reihe": true
  },
  "stil_apfel_01": {
   "modell": "cg:Trees/CG_Tree_Fruit",
@@ -166,11 +174,7 @@
  },
  "k_zaun": {
   "modell": "cg:Village_Props/CG_Fence_Picket_2m",
-  "skala": [
-   1.46,
-   1,
-   1
-  ]
+  "reihe": true
  },
  "dorf_bank_01": {
   "modell": "cg:Village_Props/CG_Bench"
@@ -183,10 +187,12 @@
   "hoehe": 0.97
  },
  "dorf_palisade_01": {
-  "modell": "cg:Fortifications/CG_Palisade_4m"
+  "modell": "cg:Fortifications/CG_Palisade_4m",
+  "reihe": true
  },
  "dorf_palisade_02": {
-  "modell": "cg:Fortifications/CG_Palisade_4m"
+  "modell": "cg:Fortifications/CG_Palisade_4m",
+  "reihe": true
  },
  "wald_baumstamm_02": {
   "modell": "cg:Trees/CG_Log_Fallen"

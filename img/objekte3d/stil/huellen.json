@@ -193,9 +193,15 @@
   "dorf_marktstand_01": {},
   "dorf_marktstand_02": {},
   "dorf_marktstand_03": {},
-  "dorf_palisade_01": {},
-  "dorf_palisade_02": {},
-  "dorf_zaun_01": {},
+  "dorf_palisade_01": {
+   "reihe": true
+  },
+  "dorf_palisade_02": {
+   "reihe": true
+  },
+  "dorf_zaun_01": {
+   "reihe": true
+  },
   "hand_kessel_01": {},
   "k_faesser": {},
   "k_fels_breit": {},
@@ -205,16 +211,14 @@
   "k_grabstein_kreuz": {},
   "k_grabstein_rund": {},
   "k_grabstein_zerbrochen": {},
-  "k_hecke": {},
+  "k_hecke": {
+   "reihe": true
+  },
   "k_kiste": {},
   "k_ruine_halbmauer": {},
   "k_ruine_mauer": {},
   "k_zaun": {
-   "skala": [
-    1.46,
-    1,
-    1
-   ]
+   "reihe": true
   },
   "stil_apfel_01": {
    "baum": true
@@ -262,7 +266,9 @@
   "wegrand_feldstein_2": {},
   "wegrand_heuballen_rund": {},
   "wegrand_heuhaufen": {},
-  "wegrand_zaun_latten": {},
+  "wegrand_zaun_latten": {
+   "reihe": true
+  },
   "welt_wegweiser_01": {},
   "welt_zelt_01": {},
   "wald_baum1": {
