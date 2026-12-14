@@ -15,6 +15,7 @@ var _z := 2   # feste Zoomstufe (Live: nicht zoombar)
 var _label: Label
 var _angezeigt := Vector2.ZERO
 var _hat := false
+var _maske_gemeldet := false
 var _wk: Node
 var rot := 0.0   ## Drehung der Karte: oben = Blickrichtung der Kamera (wie im Live-Spiel, karteDrehen)
 
@@ -53,11 +54,21 @@ func _knopf(p: Control, t: String, pos: Vector2, d: int) -> void:
 	p.add_child(b)
 
 func _process(dt: float) -> void:
-	# Maske in Bildschirmpixeln (folgt Skalierung/Position der Oberfläche)
+	# Maske einheitenfrei in logischen Viewport-Koordinaten (Anteil des Bildschirms + Radius), folgt Skalierung/Position der Oberfläche.
+	# Unplausible Lage (Mitte außerhalb des Bildes, Radius ~0): keine Maske statt alles auszublenden.
 	var xf := get_screen_transform()
 	var sm := material as ShaderMaterial
-	sm.set_shader_parameter("mitte_px", xf * (size * 0.5))
-	sm.set_shader_parameter("radius_px", size.x * 0.5 * xf.get_scale().x)
+	var vr := get_viewport().get_visible_rect().size
+	var g := get_global_transform_with_canvas()
+	var mitte: Vector2 = g * (size * 0.5)
+	var rad: float = size.x * 0.5 * g.get_scale().x
+	var plausibel := vr.x > 1.0 and vr.y > 1.0 and Rect2(Vector2.ZERO, vr).has_point(mitte) and rad > 4.0
+	if not plausibel and not _maske_gemeldet:
+		_maske_gemeldet = true
+		print("MINIKARTE Grund: Maske unplausibel (Mitte=%s Radius=%s Bild=%s) – ohne Maske" % [mitte, rad, vr])
+	sm.set_shader_parameter("mitte_uv", mitte / vr if vr.x > 1.0 and vr.y > 1.0 else Vector2(0.5, 0.5))
+	sm.set_shader_parameter("ansicht", vr)
+	sm.set_shader_parameter("radius_l", rad if plausibel else 100000.0)
 	# Held-Position jedes Bild sanft nachführen
 	var ziel := _held_welt()
 	if not _hat:

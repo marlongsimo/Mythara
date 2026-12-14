@@ -15,10 +15,11 @@ func _los() -> void:
 		["iPhone klein 1560x720", Vector2i(1560, 720), Rect2(108, 0, 108, 39)],
 		["iPhone Max 2796x1290", Vector2i(2796, 1290), Rect2(177, 0, 177, 63)],
 		["iPad 2388x1668", Vector2i(2388, 1668), Rect2(0, 48, 0, 40)],
-		["ohne Rand 1560x720", Vector2i(1560, 720), Rect2()]]
+		["ohne Rand 1560x720", Vector2i(1560, 720), Rect2()],
+		["Retina: Fenster 2532x1170, Inhalt 1560x720", Vector2i(2532, 1170), Rect2(177, 0, 177, 63), Vector2i(1560, 720)]]
 	for f in faelle:
 		root.size = f[1]
-		root.content_scale_size = f[1]
+		root.content_scale_size = f[3] if f.size() > 3 else f[1]
 		root.content_scale_mode = Window.CONTENT_SCALE_MODE_CANVAS_ITEMS
 		Skala.test_sicher = f[2]
 		var cl := CanvasLayer.new()
@@ -29,7 +30,7 @@ func _los() -> void:
 		print("FALL ", f[0])
 		await create_timer(2.2).timeout
 		if ordner != "":
-			root.get_texture().get_image().save_png("%s/karte_%s.png" % [ordner, str(f[1].x)])
+			root.get_texture().get_image().save_png("%s/karte_%s%s.png" % [ordner, str(f[1].x), "_retina" if f.size() > 3 else ""])
 		cl.queue_free()
 		await process_frame
 	quit()
