@@ -35,6 +35,7 @@ Object.assign(TB, { hookparade: ['Zeig, was', 'du trägst.'], parade1: ['Alle se
 Object.assign(TB, { hooktd: ['Ich habe die ganze', 'Welt neu geordnet.'], td2: ['Neue Dörfer.', 'Neue Höfe.'], td3: ['Jedes Gehöft hat', 'ein Feld oder', 'ein Kuhgehege.'], td4: ['Wege gebündelt.', 'Mauern ohne Lücken.'], tdfrage: ['Welches Dorf', 'soll ich als Nächstes', 'ausbauen?'] });
 Object.assign(TB, { hooklh: ['Holzfällerei:', 'fünf Bäume,', 'fünf Orte.'] });
 const LH = [['lh1', 1, 'Eichen', 'Nordsaum'], ['lh2', 20, 'Eiben', 'an der Möwenbucht'], ['lh3', 35, 'Moorweiden', 'im Rabenmoor'], ['lh4', 45, 'Kernbäume', 'Flusstal bei Glutbrunn'], ['lh5', 65, 'Weltenbäume', 'Hain des Holzfällerhofs']];
+Object.assign(TB, { hookgh: ['Grauer', 'Hauptmann.'], gh1: ['Rundumschlag:', 'raus aus dem Kreis!'], gh2: ['Er fällt.'] });
 const KINO = { kino1: ['Etwas ist erwacht.'], kino2: ['Dein Weg beginnt.'], kauf1: ['Ein Auftrag.'], kauf2: ['Und dann: hinaus.'] };
 for (const [fmt, w, h] of [['quer', 1920, 1080], ['hoch', 1080, 1920]]) {
   for (const [n, z] of Object.entries(HK)) { const q = fmt === 'quer', top = q ? 90 : 300, hh = q ? 300 : 400, fz = q ? 110 : 108;

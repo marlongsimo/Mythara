@@ -14,7 +14,7 @@ import { INSTANZEN } from "../../realtime/shared/bosse";
 import { GEHEN_TEMPO } from "../../realtime/shared/feld";
 
 const SHOT = "boss", BOSS_ = true;
-const TYP = new URLSearchParams(location.search).get("boss") || "frostwitwe", ORT = INSTANZEN.find((i) => i.gegner[0].art === TYP)!.gegner[0], B = { x: ORT.x, y: ORT.y }, AN = BOSSE[TYP].phasen[0].ansagen!, A = AN[0], A2 = AN[1] || AN[0], HB = gegnerHoehe(TYP);
+const TYP = new URLSearchParams(location.search).get("boss") || "frostwitwe", ORT = INSTANZEN.find((i) => i.gegner && i.gegner[0] && i.gegner[0].art === TYP)!.gegner[0], B = { x: ORT.x, y: ORT.y }, AN = BOSSE[TYP].phasen[0].ansagen!, A = AN[0], A2 = AN[1] || AN[0], HB = gegnerHoehe(TYP);
 const H1 = { x: B.x - 0.3, y: B.y + 2.2 }, SEITE = { x: B.x + 3.0, y: B.y + 3.4 }, LOOT = { x: B.x + 0.4, y: B.y + 1.4 };
 const ALT: string[] = [], NEU = ["kopf.helm.steinvogt", "ruestung.brust.steinvogt", "ruestung.beine.steinvogt", "waffe.eidzweihaender.mythisch"];
 let alt: Figur, neu: Figur, boss: Figur, T: Teilchen, fx: SpezialFx3D, bb: Balken, hb: Balken, strahl: THREE.Group, bild: THREE.Sprite, bereit = false, ort = { ...H1 }, ziel = { ...H1 }, plan: { t: number; tun: () => void }[] = [], n = 0, lp = 1, hlp = 1, kampf = 0, tot = false, lootAn = false, gewechselt = false;
