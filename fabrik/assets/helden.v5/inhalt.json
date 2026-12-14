@@ -183,7 +183,9 @@
        "koerper.kopf",
        "koerper.hals",
        "augen",
-       "augenbrauen"
+       "augenbrauen",
+       "frisur",
+       "bart"
       ]
      },
      "oberkoerper": {
@@ -224,7 +226,9 @@
        "koerper.kopf",
        "koerper.hals",
        "augen",
-       "augenbrauen"
+       "augenbrauen",
+       "frisur",
+       "bart"
       ]
      },
      "oberkoerper": {
@@ -268,7 +272,9 @@
        "koerper.kopf",
        "koerper.hals",
        "augen",
-       "augenbrauen"
+       "augenbrauen",
+       "frisur",
+       "bart"
       ]
      },
      "oberkoerper": {
@@ -309,7 +315,9 @@
        "koerper.kopf",
        "koerper.hals",
        "augen",
-       "augenbrauen"
+       "augenbrauen",
+       "frisur",
+       "bart"
       ]
      },
      "oberkoerper": {
@@ -349,7 +357,9 @@
     "teile": {
      "helm": {
       "dreiecke": 3392,
-      "verdeckt": []
+      "verdeckt": [
+       "frisur"
+      ]
      },
      "oberkoerper": {
       "dreiecke": 6105,
@@ -385,7 +395,9 @@
     "teile": {
      "helm": {
       "dreiecke": 3392,
-      "verdeckt": []
+      "verdeckt": [
+       "frisur"
+      ]
      },
      "oberkoerper": {
       "dreiecke": 6105,
@@ -417,7 +429,7 @@
    }
   },
   "bergwaechter": {
-   "herkunft": "Bossbeute: T80-Nahkampfboss",
+   "herkunft": "Bossbeute Stufe 70: Grumhold (Hüter der Hochlande, Nahkampf)",
    "mann": {
     "datei": "ruestung/bergwaechter/mann/ruestung_bergwaechter_mann.glb",
     "knochen": 65,
@@ -428,7 +440,9 @@
        "koerper.kopf",
        "koerper.hals",
        "augen",
-       "augenbrauen"
+       "augenbrauen",
+       "frisur",
+       "bart"
       ]
      },
      "oberkoerper": {
@@ -464,7 +478,9 @@
        "koerper.kopf",
        "koerper.hals",
        "augen",
-       "augenbrauen"
+       "augenbrauen",
+       "frisur",
+       "bart"
       ]
      },
      "oberkoerper": {
@@ -492,7 +508,7 @@
    }
   },
   "adlerjaeger": {
-   "herkunft": "Bossbeute: T80-Adlerboss",
+   "herkunft": "Bossbeute Stufe 70: Die Sturmschwinge (Hüter der Hochlande, Fernkampf)",
    "mann": {
     "datei": "ruestung/adlerjaeger/mann/ruestung_adlerjaeger_mann.glb",
     "knochen": 65,
@@ -503,7 +519,9 @@
        "koerper.kopf",
        "koerper.hals",
        "augen",
-       "augenbrauen"
+       "augenbrauen",
+       "frisur",
+       "bart"
       ]
      },
      "oberkoerper": {
@@ -539,7 +557,9 @@
        "koerper.kopf",
        "koerper.hals",
        "augen",
-       "augenbrauen"
+       "augenbrauen",
+       "frisur",
+       "bart"
       ]
      },
      "oberkoerper": {
@@ -567,14 +587,16 @@
    }
   },
   "eiswitwe": {
-   "herkunft": "Bossbeute: Eiswitwe",
+   "herkunft": "Bossbeute Stufe 70: Die Frostwitwe (Hüter der Hochlande, Magie)",
    "mann": {
     "datei": "ruestung/eiswitwe/mann/ruestung_eiswitwe_mann.glb",
     "knochen": 65,
     "teile": {
      "helm": {
       "dreiecke": 3391,
-      "verdeckt": []
+      "verdeckt": [
+       "frisur"
+      ]
      },
      "oberkoerper": {
       "dreiecke": 6104,
@@ -605,7 +627,9 @@
     "teile": {
      "helm": {
       "dreiecke": 3391,
-      "verdeckt": []
+      "verdeckt": [
+       "frisur"
+      ]
      },
      "oberkoerper": {
       "dreiecke": 6102,
@@ -633,7 +657,7 @@
   }
  },
  "haare": {
-  "hinweis": "Grundfarbe grau: im Editor multiplizieren (linear ×~3,2 der Wunschfarbe). Brauen des Körpers sind Teil von koerper_*.glb; die Brauen-Dateien sind Alternativen. Unter geschlossenen Helmen Frisur, Bart und Brauen ausblenden.",
+  "hinweis": "Grundfarbe grau: im Editor multiplizieren (linear ×~3,2 der Wunschfarbe). Brauen des Körpers sind Teil von koerper_*.glb; die Brauen-Dateien sind Alternativen. Jeder Helm/Hut verdeckt die Frisur (verdeckt enthält 'frisur'); geschlossene Helme verdecken zusätzlich Bart und Brauen.",
   "mann": {
    "bart": {
     "beard": {

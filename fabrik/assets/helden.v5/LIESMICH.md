@@ -15,7 +15,7 @@ Die Bewegungen der Universal Animation Library (UAL1/UAL2) laufen direkt auf die
 ## Regeln fürs Anlegen
 - Jedes Teil trägt in der GLB `extras.verdeckt` (Komma-Liste). Diese Körperteile ausblenden, solange das Teil getragen wird.
 - Rüstungssets haben keine Schuhe: Platz Füße trägt immer die Schuhe der Grundkleidung (verdeckt `koerper.fuesse`).
-- Geschlossene Helme verdecken Kopf, Hals, Augen, Brauen (Haare/Bart dann auch ausblenden). Magier- und Eiswitwen-Hut verdecken nichts: Gesicht bleibt sichtbar.
+- Jeder Helm und Hut verdeckt die Frisur (`frisur`). Geschlossene Helme verdecken zusätzlich Kopf, Hals, Augen, Brauen und Bart (`bart`). Magier- und Eiswitwen-Hut lassen das Gesicht (mit Bart) sichtbar.
 - Fassung wechseln = Albedo- (und ggf. Leucht-)Bild im Material tauschen.
 
 ## Sets
@@ -25,9 +25,9 @@ Die Bewegungen der Universal Animation Library (UAL1/UAL2) laufen direkt auf die
 | embersteel | Standard Nahkampf | Helm, Ober, Unter | embersteel, blutstahl, frostwacht, giftklinge, koenigsgarde, schattenmond, seelenstahl, wuestenbrand (leuchtend) |
 | pirscher | Standard Fernkampf | Helm (Kapuze), Ober, Unter | pirscher, nachtpirscher, wuestenpirscher, blutpirscher, frostpirscher, moorpirscher, koenigspirscher, herbstpirscher |
 | magier | Standard Magie | Hut, Ober, Unter | magier, erzmagier, nekromant, feuermagier, sturmmagier, erdmagier, astralmagier, hexer (leuchtend) |
-| bergwaechter | Bossbeute T80-Nahkampfboss | Helm, Ober, Unter | bergwaechter, frostwaechter, glutwaechter (leuchtend) |
-| adlerjaeger | Bossbeute T80-Adlerboss | Helm, Ober, Unter | adlerjaeger, nachtfalke, schneeadler |
-| eiswitwe | Bossbeute Eiswitwe | Hut, Ober, Unter | eiswitwe, blutfrost, nachtfrost (leuchtend) |
+| bergwaechter | Bossbeute Stufe 70: Grumhold | Helm, Ober, Unter | bergwaechter, frostwaechter, glutwaechter (leuchtend) |
+| adlerjaeger | Bossbeute Stufe 70: Sturmschwinge | Helm, Ober, Unter | adlerjaeger, nachtfalke, schneeadler |
+| eiswitwe | Bossbeute Stufe 70: Frostwitwe | Hut, Ober, Unter | eiswitwe, blutfrost, nachtfrost (leuchtend) |
 
 ## Dreiecke je Figur (Körperreste + Teile + Schuhe)
 Grundkleidung ~19.600 (M) / 20.200 (F); Training wie Grundkleidung; geschlossene Helm-Sets ~18.000–18.300; Magier/Eiswitwe ~23.000–23.600 (Kopf sichtbar).
@@ -35,5 +35,4 @@ Grundkleidung ~19.600 (M) / 20.200 (F); Training wie Grundkleidung; geschlossene
 ## Offen
 - Freigabe des Nutzers für das Spiel; Einbau in Godot (Anlegen, Fassungen, Editor) durch den Godot-Lead.
 - Magier-Rock klafft beim Schwerthieb etwas auf.
-- Unter dem Magier- und Eiswitwen-Hut können lange Frisuren durchstechen (Regel im Editor/Spiel festlegen: z. B. nur kurze Frisuren unter Hüten).
 - Mobile Fassung („halb“) noch nicht erzeugt.
