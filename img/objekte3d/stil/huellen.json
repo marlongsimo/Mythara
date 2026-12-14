@@ -133,6 +133,34 @@
    6912,
    6336,
    "hochlande"
+  ],
+  [
+   6912,
+   5408,
+   7392,
+   5856,
+   "hochlande"
+  ],
+  [
+   6912,
+   5856,
+   7392,
+   6336,
+   "hochlande"
+  ],
+  [
+   7392,
+   5408,
+   7872,
+   5856,
+   "hochlande"
+  ],
+  [
+   7392,
+   5856,
+   7872,
+   6336,
+   "hochlande"
   ]
  ],
  "plaene": [
@@ -253,7 +281,30 @@
   "weidenhain_kornspeicher_01@kueste",
   "weidenhain_muehle_01",
   "weidenhain_muehle_01@hochlande",
-  "weidenhain_muehle_01@kueste"
+  "weidenhain_muehle_01@kueste",
+  "graufurt_steinhaus_02@hochlande",
+  "blume_kate_02@hochlande",
+  "blume_haus_05@hochlande",
+  "hochland_zunfthaus_01",
+  "blume_haus_06@hochlande",
+  "blume_scheune_01@hochlande",
+  "blume_landsitz_01@hochlande",
+  "blume_huette_01@hochlande",
+  "blume_baeckerei_01@hochlande",
+  "blume_kate_01@hochlande",
+  "blume_bank_01@hochlande",
+  "hochland_stadthaus_04",
+  "dorf_heldenhalle_01@hochlande",
+  "blume_villa_03@hochlande",
+  "blume_fischer_01@hochlande",
+  "blume_langhaus_01@hochlande",
+  "blume_villa_02@hochlande",
+  "blume_kapelle_01@hochlande",
+  "blume_schmiede_01@hochlande",
+  "blume_taverne_01@hochlande",
+  "blume_schuppen_01@hochlande",
+  "blume_kraeuterhaus_01@hochlande",
+  "kahl_langhaus_01@hochlande"
  ],
  "objekte": {
   "dorf_bank_01": {},
@@ -361,6 +412,9 @@
   },
   "wegrand_zaun_stein": {
    "reihe": true
+  },
+  "wald_baum2": {
+   "baum": true
   }
  }
 }

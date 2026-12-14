@@ -229,5 +229,10 @@
  "wegrand_zaun_stein": {
   "modell": "cg:Village_Props/CG_Fence_Stone_Low_2m",
   "reihe": true
+ },
+ "wald_baum2": {
+  "modell": "nat:CommonTree_2",
+  "hoehe": 8,
+  "baum": true
  }
 }
