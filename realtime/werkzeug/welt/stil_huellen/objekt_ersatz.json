@@ -349,64 +349,63 @@
   "modell": "cg:Fortifications/CG_Palisade_Gate"
  },
  "stil_eiche_01@kueste": {
-  "modell": "cg:Trees/CG_Tree_Umbrella_B",
+  "modell": "nat:Pine_1",
   "hoehe": 8.5,
-  "baum": true,
-  "anteil": 0.5,
-  "fehler": 0.05
+  "baum": true
  },
  "stil_eiche_02@kueste": {
-  "modell": "cg:Trees/CG_Tree_Cypress",
+  "modell": "nat:Pine_3",
   "hoehe": 8,
-  "baum": true,
-  "anteil": 0.5,
-  "fehler": 0.05
+  "baum": true
  },
  "stil_linde_01@kueste": {
-  "modell": "cg:Trees/CG_Tree_Cypress",
+  "modell": "nat:CommonTree_4",
   "hoehe": 8,
-  "baum": true,
-  "anteil": 0.5,
-  "fehler": 0.05
+  "baum": true
  },
  "dorf_zaun_01@kueste": {
   "modell": "cg:Village_Props/CG_Fence_Picket_2m",
   "reihe": true
  },
  "stil_eiche_01@fahle_weiten": {
-  "modell": "cg:Trees/CG_Tree_Poplar_A",
+  "modell": "nat:CommonTree_3",
   "hoehe": 8.5,
   "baum": true,
-  "anteil": 0.5,
-  "fehler": 0.05
+  "laub": [
+   1,
+   0.85,
+   0.7
+  ]
  },
  "stil_eiche_02@fahle_weiten": {
-  "modell": "cg:Trees/CG_Tree_Birch",
+  "modell": "nat:CommonTree_4",
   "hoehe": 8,
   "baum": true,
-  "anteil": 0.5,
-  "fehler": 0.05
+  "laub": [
+   1,
+   0.85,
+   0.7
+  ]
  },
  "stil_linde_01@fahle_weiten": {
-  "modell": "cg:Trees/CG_Tree_Poplar_A",
+  "modell": "nat:CommonTree_3",
   "hoehe": 8,
   "baum": true,
-  "anteil": 0.5,
-  "fehler": 0.05
+  "laub": [
+   1,
+   0.85,
+   0.7
+  ]
  },
  "stil_tanne_01@blumeninsel": {
-  "modell": "cg:Trees/CG_Tree_Oak_A",
+  "modell": "nat:CommonTree_1",
   "hoehe": 10,
-  "baum": true,
-  "anteil": 0.5,
-  "fehler": 0.05
+  "baum": true
  },
  "stil_tanne_02@blumeninsel": {
-  "modell": "cg:Trees/CG_Tree_Fruit",
+  "modell": "nat:CommonTree_2",
   "hoehe": 9,
-  "baum": true,
-  "anteil": 0.5,
-  "fehler": 0.05
+  "baum": true
  },
  "stil_birke_01@blumeninsel": {
   "modell": "nat:CommonTree_5",
@@ -422,53 +421,69 @@
   "reihe": true
  },
  "stil_laub_oliv@glutsande": {
-  "modell": "cg:Trees/CG_Tree_Umbrella_A",
+  "modell": "nat:CommonTree_3",
   "hoehe": 7,
   "baum": true,
-  "anteil": 0.5,
-  "fehler": 0.05
+  "laub": [
+   1,
+   0.7,
+   0.4
+  ]
  },
  "stil_eiche_02@glutsande": {
-  "modell": "cg:Trees/CG_Tree_Umbrella_A",
+  "modell": "nat:CommonTree_3",
   "hoehe": 8,
   "baum": true,
-  "anteil": 0.5,
-  "fehler": 0.05
+  "laub": [
+   1,
+   0.7,
+   0.4
+  ]
  },
  "stil_linde_01@glutsande": {
-  "modell": "cg:Trees/CG_Tree_Umbrella_A",
+  "modell": "nat:CommonTree_3",
   "hoehe": 8,
   "baum": true,
-  "anteil": 0.5,
-  "fehler": 0.05
+  "laub": [
+   1,
+   0.7,
+   0.4
+  ]
  },
  "stil_birke_01@glutsande": {
-  "modell": "cg:Trees/CG_Tree_Umbrella_A",
+  "modell": "nat:CommonTree_3",
   "hoehe": 8,
   "baum": true,
-  "anteil": 0.5,
-  "fehler": 0.05
+  "laub": [
+   1,
+   0.7,
+   0.4
+  ]
  },
  "stil_tanne_01@glutsande": {
-  "modell": "cg:Trees/CG_Tree_Cypress",
+  "modell": "nat:Pine_2",
   "hoehe": 10,
   "baum": true,
-  "anteil": 0.5,
-  "fehler": 0.05
+  "laub": [
+   1,
+   0.7,
+   0.4
+  ]
  },
  "stil_tanne_02@glutsande": {
-  "modell": "cg:Trees/CG_Tree_Cypress",
+  "modell": "nat:DeadTree_3",
   "hoehe": 9,
-  "baum": true,
-  "anteil": 0.5,
-  "fehler": 0.05
+  "baum": true
  },
  "stil_laub_gold@glutsande": {
-  "modell": "cg:Trees/CG_Tree_Umbrella_B",
+  "modell": "nat:CommonTree_5",
   "hoehe": 7,
   "baum": true,
-  "anteil": 0.5,
-  "fehler": 0.05
+  "laub": [
+   1,
+   0.55,
+   0.25
+  ]
  },
  "dorf_zaun_01@glutsande": {
   "modell": "cg:Village_Props/CG_Fence_Stone_Low_2m",
@@ -480,25 +495,34 @@
   ]
  },
  "stil_laub_gold@ockerlande": {
-  "modell": "cg:Trees/CG_Tree_Umbrella_B",
+  "modell": "nat:CommonTree_5",
   "hoehe": 7,
   "baum": true,
-  "anteil": 0.5,
-  "fehler": 0.05
+  "laub": [
+   1,
+   0.55,
+   0.25
+  ]
  },
  "stil_laub_oliv@ockerlande": {
-  "modell": "cg:Trees/CG_Tree_Umbrella_A",
+  "modell": "nat:CommonTree_3",
   "hoehe": 7,
   "baum": true,
-  "anteil": 0.5,
-  "fehler": 0.05
+  "laub": [
+   1,
+   0.7,
+   0.4
+  ]
  },
  "stil_birke_01@ockerlande": {
-  "modell": "cg:Trees/CG_Tree_Poplar_A",
+  "modell": "nat:CommonTree_4",
   "hoehe": 8,
   "baum": true,
-  "anteil": 0.5,
-  "fehler": 0.05
+  "laub": [
+   1,
+   0.7,
+   0.4
+  ]
  },
  "dorf_zaun_01@ockerlande": {
   "modell": "cg:Village_Props/CG_Fence_Stone_Low_2m",
