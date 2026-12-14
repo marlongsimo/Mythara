@@ -1,6 +1,60 @@
 {
- "hinweis": "Design-Overhaul, Pilot Grenzland (Julian 14.12.): Häuser-Hüllen aus Castle Grounds (CC0) für Waldmark und Weidenhain; gebiete = [x0, y0, x1, y1] in Feldern. Leeren oder löschen schaltet den Pilot ab (das Spiel baut dann wie bisher).",
+ "hinweis": "Design-Overhaul, Pilot Grenzland (Julian 14.12.): Häuser-Hüllen aus Castle Grounds (CC0) für die Waldlande (Waldmark, Weidenhain, Graufurt und Umland, Rabenmoor im Moorstil); gebiete = [x0, y0, x1, y1] in Feldern. Leeren oder löschen schaltet den Pilot ab (das Spiel baut dann wie bisher).",
  "gebiete": [
+  [
+   6144,
+   6592,
+   6272,
+   6752
+  ],
+  [
+   6656,
+   6400,
+   6784,
+   6752
+  ],
+  [
+   6400,
+   6336,
+   6784,
+   6400
+  ],
+  [
+   6272,
+   6336,
+   6400,
+   6464
+  ],
+  [
+   6528,
+   6656,
+   6592,
+   6752
+  ],
+  [
+   6592,
+   6400,
+   6656,
+   6752
+  ],
+  [
+   6496,
+   6400,
+   6592,
+   6464
+  ],
+  [
+   6784,
+   6400,
+   6912,
+   6752
+  ],
+  [
+   6272,
+   6656,
+   6400,
+   6752
+  ],
   [
    6400,
    6400,
@@ -8,10 +62,28 @@
    6464
   ],
   [
+   6336,
+   6464,
+   6592,
+   6656
+  ],
+  [
    6400,
    6656,
    6528,
    6752
+  ],
+  [
+   6272,
+   6464,
+   6336,
+   6656
+  ],
+  [
+   6144,
+   6336,
+   6272,
+   6592
   ]
  ],
  "plaene": [
@@ -22,6 +94,7 @@
   "dorf_heldenhalle_01",
   "dorf_huette_holz_01",
   "dorf_huette_holz_02",
+  "dorf_kapelle_01",
   "dorf_kapelle_holz_01",
   "dorf_kraeuterhaus_01",
   "dorf_scheune_holz_01",
@@ -29,6 +102,18 @@
   "dorf_schuppen_holz_01",
   "dorf_taverne_01",
   "dorf_wachturm_01",
+  "dorf_windmuehle_01",
+  "graufurt_bergfried_01",
+  "graufurt_faehrhaus_01",
+  "graufurt_steinhaus_01",
+  "graufurt_steinhaus_02",
+  "graufurt_turm_ost_01",
+  "moor_fischer_01",
+  "moor_huette_loch_01",
+  "moor_kate_01",
+  "moor_kate_02",
+  "moor_langhaus_01",
+  "waldmark_bank_01",
   "waldmark_bank_holz_01",
   "waldmark_rathaus_holz_01",
   "waldmark_salon_holz_01",

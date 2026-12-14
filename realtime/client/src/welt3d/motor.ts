@@ -24,7 +24,7 @@ import { Npc3D, Wanderer, NPC3D, WANDERER, ReisenderFigur, TierFigur, npcNahLade
 import { TIERPLAETZE } from "../../../shared/tiere";
 import { datenFetch } from "../daten"; /* Weltdaten von R2 mit Rückfall (Leitstelle 05.12.) */
 import { dekoVorladen, dekoStatt, dekoVorlage, dekoMaterial, dekoMass } from "./deko3d";
-import { huellenVorladen, huelleFuer } from "./stilhaus";
+import { huellenVorladen, huelleFuer, huelleKommt, huelleDa } from "./stilhaus";
 import { REISENDE } from "../../../shared/reisende";
 
 type Gebiet = { id: string; name: string; untertitel: string; ebene: string; biom: string; x: number; y: number; b: number; h: number };
@@ -252,7 +252,12 @@ export class Welt3D {
   /** Ein Gebäude nach seinem Bauplan (Teil eines Chunks) */
   private planBauen(s: Stueck, typ: Typ, x: number, y: number, dreh = 0): void {
     const b = bauen(this.ix.bauplaene[typ.id], x, this.gelaendeHoehe(x, y - 0.5), y, huelleFuer(typ.id, x, y)); /* Pilot Grenzland: Castle-Grounds-Hülle (stilhaus.ts) */ gebaeudeDrehen(b, x, y, dreh); /* #148 */ b.gruppe.traverse((o) => { const m = o as THREE.Mesh; if (!m.isMesh) return; m.receiveShadow = true; /* Schatten werfen nur die großen Teile (Wände, Dächer, Türme) – nicht Fenster, Möbel und Kleinkram */
-          if (!m.geometry.boundingBox) m.geometry.computeBoundingBox(); const g = m.geometry.boundingBox!, w = m.getWorldScale(new THREE.Vector3()); m.castShadow = Math.max((g.max.x - g.min.x) * w.x, (g.max.y - g.min.y) * w.y, (g.max.z - g.min.z) * w.z) >= 1.2; }); this.szene.add(b.gruppe); s.obj.push(b.gruppe); s.bauten.push(b); }
+          if (!m.geometry.boundingBox) m.geometry.computeBoundingBox(); const g = m.geometry.boundingBox!, w = m.getWorldScale(new THREE.Vector3()); m.castShadow = Math.max((g.max.x - g.min.x) * w.x, (g.max.y - g.min.y) * w.y, (g.max.z - g.min.z) * w.z) >= 1.2; }); this.szene.add(b.gruppe); s.obj.push(b.gruppe); s.bauten.push(b); 
+    const kommt = huelleKommt(typ.id, x, y); /* Pilot Grenzland: Hülle kam erst nach dem Bauen – dann dieses Haus einmal neu bauen (nur solange sein Chunk noch steht) */
+    if (kommt) void kommt.then(() => { if (!huelleDa(typ.id) || ![...this.st.values()].includes(s) || !s.bauten.includes(b)) return; /* Laden fehlgeschlagen: bleibt wie gebaut */
+      this.szene.remove(b.gruppe); s.obj = s.obj.filter((o) => o !== b.gruppe); s.bauten = s.bauten.filter((q) => q !== b);
+      b.gruppe.traverse((q) => { const m = q as THREE.Mesh; if (m.isMesh && m.geometry && !m.geometry.userData.geteilt) m.geometry.dispose(); });
+      this.planBauen(s, typ, x, y, dreh); }); }
   dinge(s: Stueck) {
     const typen = this.ix.typen, gruppen = new Map<number, { m: THREE.Matrix4[]; f: THREE.Color[] }>(), deko = new Map<number, { m: THREE.Matrix4[]; f: THREE.Color[] }>(), D = s.d.dinge.filter((d) => !d[5] || this.ausbauDa(d[5])) /* Stadtstufen je Spieler */, reihen = D.filter(([t]) => istReihe(typen[t]));
     for (const [t, x, y, sk0, , , dr0] of D) { const typ = typen[t], gy = this.gelaendeHoehe(x, y), dr = dr0 || 0; /* #148: Drehung in Grad */

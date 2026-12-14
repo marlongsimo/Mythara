@@ -11,7 +11,7 @@ import { MUSTER, Teile, type Muster } from "./teile";
 
 type Plan = { gebiete: [number, number, number, number][]; plaene: string[] };
 export type Huelle = { wand: THREE.Mesh | null; dach: THREE.Mesh | null };
-const vorlagen = new Map<string, THREE.Object3D>(), gebaut = new Map<string, Huelle>();
+const vorlagen = new Map<string, THREE.Object3D>(), gebaut = new Map<string, Huelle>(), laeuft = new Map<string, Promise<void>>();
 let plan: Plan | null = null;
 
 /** Beim Start: Pilotgebiete und ihre Hüllen laden (höchstens ms; was fehlt, bleibt wie bisher) */
@@ -19,7 +19,7 @@ export function huellenVorladen(basis = "../", ms = 4000): Promise<void> {
   const ordner = basis + "img/objekte3d/stil/";
   const los = new THREE.FileLoader().loadAsync(ordner + "huellen.json").then(async (t) => {
     const p = JSON.parse(String(t)) as Plan; plan = p;
-    await Promise.all(p.plaene.map((id) => gltfLader().loadAsync(ordner + id + ".glb").then((g) => { vorlagen.set(id, g.scene); }, (e) => console.warn("Hülle fehlt:", id, e)))); },
+    await Promise.all(p.plaene.map((id) => { const l = gltfLader().loadAsync(ordner + id + ".glb").then((g) => { vorlagen.set(id, g.scene); }, (e) => console.warn("Hülle fehlt:", id, e)); laeuft.set(id, l); return l; })); },
     () => { plan = null; });
   return Promise.race([los, new Promise<void>((ok) => setTimeout(ok, ms))]); }
 
@@ -27,9 +27,14 @@ export function huellenVorladen(basis = "../", ms = 4000): Promise<void> {
 function alsFloat(geo: THREE.BufferGeometry): THREE.BufferGeometry { const p = geo.attributes.position, f = new Float32Array(p.count * 3);
   for (let i = 0; i < p.count; i++) { f[i * 3] = p.getX(i); f[i * 3 + 1] = p.getY(i); f[i * 3 + 2] = p.getZ(i); }
   const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.BufferAttribute(f, 3)); if (geo.index) g.setIndex(geo.index.clone()); return g; }
+const imPilot = (x: number, y: number) => Boolean(plan && plan.gebiete.some(([x0, y0, x1, y1]) => x >= x0 && x < x1 && y >= y0 && y < y1));
+export const huelleDa = (planId: string): boolean => vorlagen.has(planId);
+/** Kam die Hülle beim Bauen noch nicht rechtzeitig (Start höchstens 4 s), meldet dies, wann sie da ist – dann baut motor.ts das Haus neu */
+export function huelleKommt(planId: string, x: number, y: number): Promise<void> | null {
+  if (vorlagen.has(planId) || !imPilot(x, y)) return null; return laeuft.get(planId) || null; }
 /** Hülle für einen Bauplan an der Stelle (x, y) – nur im Pilotgebiet und wenn geladen */
 export function huelleFuer(planId: string, x: number, y: number): Huelle | null {
-  if (!plan || !plan.gebiete.some(([x0, y0, x1, y1]) => x >= x0 && x < x1 && y >= y0 && y < y1)) return null;
+  if (!imPilot(x, y)) return null;
   let h = gebaut.get(planId);
   if (!h) { const v = vorlagen.get(planId); if (!v) return null;
     v.updateMatrixWorld(true); const teile = { huelle: new Teile(), dach: new Teile() };
