@@ -200,6 +200,14 @@ func _zeichnen() -> void:
 		fl.add_child(le)
 	for i in zeilen.size():
 		_zeile(fl, zeilen[i], i)
+	RTafel.ohne_faenger(fl)
+	RTafel.tippen(fl, func(pos: Vector2):          # Tippen = Details, Halten/Rechtsklick = Menü; Wischen scrollt
+		var i := int(floor(pos.y / (23.3 * C)))
+		if i < 0 or i >= zeilen.size() or pos.y > (i * 23.3 + 26.5) * C:
+			return null
+		return String(zeilen[i].id),
+		func(id): _detail_zeigen(id),
+		func(id): _menue_zeigen(id))
 
 func _zeile(fl: Control, q: Dictionary, i: int) -> void:
 	var id := String(q.id)
@@ -226,25 +234,7 @@ func _zeile(fl: Control, q: Dictionary, i: int) -> void:
 	t.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	t.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	b.add_child(t)
-	var press := [false, 0.0, Vector2.ZERO]
-	b.button_down.connect(func():
-		press[0] = true
-		press[1] = Time.get_ticks_msec()
-		press[2] = get_global_mouse_position())
-	b.gui_input.connect(func(e: InputEvent):
-		if e is InputEventMouseButton and e.button_index == MOUSE_BUTTON_RIGHT and e.pressed:
-			_menue_zeigen(id)
-			b.accept_event())
-	b.button_up.connect(func():
-		if not press[0]:
-			return
-		press[0] = false
-		if (get_global_mouse_position() - (press[2] as Vector2)).length() > 12.0:
-			return   # gewischt = scrollen
-		if Time.get_ticks_msec() - int(press[1]) >= 500:
-			_menue_zeigen(id)
-		else:
-			_detail_zeigen(id))
+
 
 # ── Menü, Verfolgen, Details ──
 func _menue_zeigen(id: String) -> void:

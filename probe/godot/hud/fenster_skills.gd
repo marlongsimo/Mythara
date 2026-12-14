@@ -69,6 +69,7 @@ func _zeichnen() -> void:
 	for k in GhBau.BERUFE:
 		alle.append(k)
 	var summe := 0
+	var kacheln: Array = []       # [Rect2, Skill, Level, Stand] für die Treffer-Suche
 	for i in alle.size():
 		var k: String = alle[i]
 		var kampf: bool = GhBau.SKILLS.has(k)
@@ -83,8 +84,8 @@ func _zeichnen() -> void:
 		f.position = r.position
 		f.size = r.size
 		f.tooltip_text = "%s: %s" % [Tx.t(_name(k)), Tx.t("Level {1}", [st.L])]
-		f.pressed.connect(func(): _wahl = "" if _wahl == k else k; _zeichnen())
 		raster.add_child(f)
+		kacheln.append([Rect2(f.position, f.size), k, int(st.L), st])
 		var b := TextureRect.new()
 		b.texture = GhBau.zeichen(k)
 		b.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
@@ -113,6 +114,14 @@ func _zeichnen() -> void:
 		fu.size = Vector2(maxf(0.0, sch.size.x * float(st.anteil) / 100.0), sch.size.y)
 		fu.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		sch.add_child(fu)
+	RTafel.ohne_faenger(raster)
+	RTafel.tippen(raster, func(pos: Vector2):      # Tippen = XP anzeigen, Halten/Rechtsklick = Menü (Skillbuch); Wischen scrollt das Raster
+		for t in kacheln:
+			if (t[0] as Rect2).has_point(pos):
+				return t
+		return null,
+		func(t): _wahl = "" if _wahl == String(t[1]) else String(t[1]); _zeichnen(),
+		func(t): _menue(String(t[1]), int(t[2]), t[3]))
 	_fuss_bauen(summe)
 
 ## unten: feine Linie, dann „Gesamtlevel n“ + Hinweis – oder nach Antippen Name + Level, XP-Balken, „x / y XP bis Level n“

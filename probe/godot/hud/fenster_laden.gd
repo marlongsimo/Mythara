@@ -128,11 +128,21 @@ func _neu() -> void:
 	fl.mouse_filter = Control.MOUSE_FILTER_PASS
 	sc.add_child(fl)
 	var geld := _geld()
+	var felder: Array = []        # [Rect2, Ware] für die Treffer-Suche
 	for i in waren.size():
 		var w: Array = waren[i]
 		var f := _ware(String(w[0]), int(w[1]), geld, wb)
 		f.position = Vector2((i % spalten) * (wb + LUECKE) - 3.0, (i / spalten) * (WARE_H + LUECKE) - 3.0) * P
 		fl.add_child(f)
+		felder.append([Rect2(f.position, f.size), w])
+	RTafel.ohne_faenger(fl)
+	RTafel.tippen(fl, func(pos: Vector2):          # Halten/Rechtsklick = Menü (Kaufen, Untersuchen); kurz antippen = untersuchen (eigene Aufgabe); Wischen scrollt
+		for t in felder:
+			if (t[0] as Rect2).has_point(pos):
+				return t[1]
+		return null,
+		func(_w): pass,
+		func(w): _ware_menue(String(w[0]), int(w[1])))
 	# Preiszeile
 	var py := KOPF_UNTEN + r_sicht + 3.5
 	var trenn := ColorRect.new()
@@ -221,20 +231,7 @@ func _ware(g: String, preis: int, geld: int, wb: float) -> Button:
 	pl.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	b.add_child(pl)
 	_raute(Vector2((wb + 6.0) * P * 0.5 - gesamt * 0.5 + 3.4 * P, (3.0 + 57.2) * P), 3.2 * P * 0.9, pf, b)
-	var druck := [false, 0.0]
-	b.button_down.connect(func():
-		druck[0] = true
-		druck[1] = Time.get_ticks_msec())
-	b.gui_input.connect(func(ev: InputEvent):
-		if ev is InputEventMouseButton and ev.button_index == MOUSE_BUTTON_RIGHT and ev.pressed:
-			_ware_menue(g, preis)
-			b.accept_event())
-	b.button_up.connect(func():
-		if not druck[0]:
-			return
-		druck[0] = false
-		if Time.get_ticks_msec() - int(druck[1]) >= 500:
-			_ware_menue(g, preis))   # kurz antippen = untersuchen (Untersuchen-Fenster: eigene Aufgabe)
+
 	return b
 
 func _ware_menue(g: String, preis: int) -> void:

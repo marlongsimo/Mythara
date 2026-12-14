@@ -93,3 +93,39 @@ const LOGO_H := 0.0
 static func start_grund(host: Control, _k: float, _wpt: float, _o: Vector2) -> void:
 	if not Engine.has_meta("vorspann_hinten"):
 		SStil.hintergrund(host, "res://hud/bilder/start_hintergrund.webp")
+
+
+## Tippen, Halten und Rechtsklick in Scrollbereichen. Knöpfe (MOUSE_FILTER_STOP) im Scrollbereich schlucken das Wischen mit dem Finger –
+## deshalb sind Zeilen und Felder dort nicht anfassbar (ohne_faenger), und die Fläche `fl` (PASS) erkennt die Eingabe selbst.
+## finde(pos) → Schlüssel der Zeile/des Felds unter pos (lokale Koordinaten von fl) oder null; tippen(schluessel); halten(schluessel) bei ≥ halten_ms
+## oder Rechtsklick. Wurde zwischen Drücken und Loslassen verschoben (Wischen), passiert nichts.
+static func tippen(fl: Control, finde: Callable, tippen: Callable, halten := Callable(), schwelle := 24.0, halten_ms := 500) -> void:
+	var st := [Vector2.ZERO, 0, null, false]
+	fl.gui_input.connect(func(e: InputEvent):
+		if not (e is InputEventMouseButton):
+			return
+		if e.button_index == MOUSE_BUTTON_RIGHT and e.pressed:
+			var rk = finde.call(e.position)
+			if rk != null and halten.is_valid():
+				halten.call(rk)
+			return
+		if e.button_index != MOUSE_BUTTON_LEFT:
+			return
+		if e.pressed:
+			st[0] = e.position
+			st[1] = Time.get_ticks_msec()
+			st[2] = finde.call(e.position)
+			st[3] = true
+		elif st[3]:
+			st[3] = false
+			var k = st[2]
+			if k != null and (e.position - (st[0] as Vector2)).length() < schwelle:
+				if Time.get_ticks_msec() - int(st[1]) >= halten_ms and halten.is_valid():
+					halten.call(k)
+				elif tippen.is_valid():
+					tippen.call(k))
+
+## alles unter c (auch Knöpfe) fängt keine Eingabe mehr ab
+static func ohne_faenger(c: Node) -> void:
+	for k in c.find_children("*", "Control", true, false):
+		(k as Control).mouse_filter = Control.MOUSE_FILTER_IGNORE

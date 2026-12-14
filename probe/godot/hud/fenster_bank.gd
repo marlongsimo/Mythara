@@ -208,6 +208,7 @@ func _neu() -> void:
 		le.position = Vector2(0, 14.0 * P)
 		le.size = Vector2(raster_b * P, 30.0 * P)
 		flaeche.add_child(le)
+	var fachfelder: Array = []      # [Rect2, Fach] für die Treffer-Suche
 	for e in plan:
 		if e.has("trenn"):
 			var tr := ColorRect.new()
@@ -217,7 +218,17 @@ func _neu() -> void:
 			tr.mouse_filter = Control.MOUSE_FILTER_IGNORE
 			flaeche.add_child(tr)
 			continue
-		flaeche.add_child(_fach(e))
+		var fb := _fach(e)
+		flaeche.add_child(fb)
+		fachfelder.append([Rect2(fb.position, fb.size), e])
+	RTafel.ohne_faenger(flaeche)
+	RTafel.tippen(flaeche, func(pos: Vector2):     # Tippen = abheben, Halten/Rechtsklick = Menü; Wischen scrollt
+		for t in fachfelder:
+			if (t[0] as Rect2).has_point(pos):
+				return t[1]
+		return null,
+		func(e): if int(e.n) > 0: _senden({"tat": "ab", "g": String(e.g), "menge": _stueck()}),
+		func(e): _fach_menue(e))
 	# Leiste unten: Mengen links, Platzhalter und „Alles einzahlen“ rechts
 	_leiste_bauen(o)
 
@@ -273,22 +284,7 @@ func _fach(e: Dictionary) -> Button:
 	lb.position = Vector2(3.0 + 3.5, 3.0 + 1.5) * P
 	lb.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	b.add_child(lb)
-	var druck := [false, 0.0]
-	b.button_down.connect(func():
-		druck[0] = true
-		druck[1] = Time.get_ticks_msec())
-	b.gui_input.connect(func(ev: InputEvent):
-		if ev is InputEventMouseButton and ev.button_index == MOUSE_BUTTON_RIGHT and ev.pressed:
-			_fach_menue(e)
-			b.accept_event())
-	b.button_up.connect(func():
-		if not druck[0]:
-			return
-		druck[0] = false
-		if Time.get_ticks_msec() - int(druck[1]) >= 500:
-			_fach_menue(e)
-		elif n > 0:
-			_senden({"tat": "ab", "g": g, "menge": _stueck()}))
+
 	return b
 
 ## Breite der Tafel: neben dem angedockten Rucksack (Original: min(760 px, (Breite − Rucksack − 22) / Zoom)), höchstens BREITE
