@@ -729,6 +729,174 @@
     "mb_glb": 6.03,
     "mb_farben": 0.65
    }
+  },
+  "hoernerhelm": {
+   "herkunft": "Einzelhelm: Hörnerhelm (Stärke, Tjark Sölde)",
+   "kopfteil": true,
+   "mann": {
+    "datei": "ruestung/hoernerhelm/mann/ruestung_hoernerhelm_mann.glb",
+    "knochen": 65,
+    "teile": {
+     "helm": {
+      "dreiecke": 3390,
+      "verdeckt": [
+       "koerper.kopf",
+       "augen",
+       "augenbrauen",
+       "frisur",
+       "bart"
+      ]
+     }
+    },
+    "fassungen": [
+     "hoernerhelm"
+    ],
+    "leuchten": false,
+    "dreiecke_gesamt": 3390,
+    "mb_glb": 5.78
+   },
+   "frau": {
+    "datei": "ruestung/hoernerhelm/frau/ruestung_hoernerhelm_frau.glb",
+    "knochen": 65,
+    "teile": {
+     "helm": {
+      "dreiecke": 3392,
+      "verdeckt": [
+       "koerper.kopf",
+       "augen",
+       "augenbrauen",
+       "frisur",
+       "bart"
+      ]
+     }
+    },
+    "fassungen": [
+     "hoernerhelm"
+    ],
+    "leuchten": false,
+    "dreiecke_gesamt": 3392,
+    "mb_glb": 5.79
+   }
+  },
+  "fellhaube": {
+   "herkunft": "Einzelhelm: Fellhaube (Fernkampf, Werkbank)",
+   "kopfteil": true,
+   "mann": {
+    "datei": "ruestung/fellhaube/mann/ruestung_fellhaube_mann.glb",
+    "knochen": 65,
+    "teile": {
+     "helm": {
+      "dreiecke": 3392,
+      "verdeckt": [
+       "frisur"
+      ]
+     }
+    },
+    "fassungen": [
+     "braunbaer"
+    ],
+    "leuchten": false,
+    "dreiecke_gesamt": 3392,
+    "mb_glb": 5.94
+   },
+   "frau": {
+    "datei": "ruestung/fellhaube/frau/ruestung_fellhaube_frau.glb",
+    "knochen": 65,
+    "teile": {
+     "helm": {
+      "dreiecke": 3392,
+      "verdeckt": [
+       "frisur"
+      ]
+     }
+    },
+    "fassungen": [
+     "braunbaer"
+    ],
+    "leuchten": false,
+    "dreiecke_gesamt": 3392,
+    "mb_glb": 5.91
+   }
+  },
+  "federhut": {
+   "herkunft": "Einzelhelm: Federhut (Fernkampf-Stärke, Federmutter Ravena)",
+   "kopfteil": true,
+   "mann": {
+    "datei": "ruestung/federhut/mann/ruestung_federhut_mann.glb",
+    "knochen": 65,
+    "teile": {
+     "helm": {
+      "dreiecke": 3392,
+      "verdeckt": [
+       "frisur"
+      ]
+     }
+    },
+    "fassungen": [
+     "federhut"
+    ],
+    "leuchten": false,
+    "dreiecke_gesamt": 3392,
+    "mb_glb": 5.42
+   },
+   "frau": {
+    "datei": "ruestung/federhut/frau/ruestung_federhut_frau.glb",
+    "knochen": 65,
+    "teile": {
+     "helm": {
+      "dreiecke": 3392,
+      "verdeckt": [
+       "frisur"
+      ]
+     }
+    },
+    "fassungen": [
+     "federhut"
+    ],
+    "leuchten": false,
+    "dreiecke_gesamt": 3392,
+    "mb_glb": 5.63
+   }
+  },
+  "sternenhut": {
+   "herkunft": "Einzelhelm: Sternenhut (Magieschaden, Kerkermeister)",
+   "kopfteil": true,
+   "mann": {
+    "datei": "ruestung/sternenhut/mann/ruestung_sternenhut_mann.glb",
+    "knochen": 65,
+    "teile": {
+     "helm": {
+      "dreiecke": 3392,
+      "verdeckt": [
+       "frisur"
+      ]
+     }
+    },
+    "fassungen": [
+     "sternenhut"
+    ],
+    "leuchten": false,
+    "dreiecke_gesamt": 3392,
+    "mb_glb": 6.0
+   },
+   "frau": {
+    "datei": "ruestung/sternenhut/frau/ruestung_sternenhut_frau.glb",
+    "knochen": 65,
+    "teile": {
+     "helm": {
+      "dreiecke": 3392,
+      "verdeckt": [
+       "frisur"
+      ]
+     }
+    },
+    "fassungen": [
+     "sternenhut"
+    ],
+    "leuchten": false,
+    "dreiecke_gesamt": 3392,
+    "mb_glb": 6.03
+   }
   }
  },
  "haare": {
@@ -993,6 +1161,30 @@
     "beine": "Trainingshose (neu, ersetzt magiepanzer/Trainingsrobe)"
    },
    "hinweis": "Nutzer 14.12.: Trainingsset = Oberteil + Hose. Start Fernkampf bekommt das Oberteil, Start Magie die Hose; die Trainingsrobe (Brust) entfällt. Spieldaten-Änderung (gegenstaende.ts, Startausrüstung) liegt bei Inhalte/Systeme. Kein Trainingshelm."
+  },
+  "hoernerhelm": {
+   "set": "hoernerhelm",
+   "teile": {
+    "kopf": "hoernerhelm (Modell v4: kopf.helm.staerkehelm)"
+   }
+  },
+  "fellhaube": {
+   "set": "fellhaube",
+   "teile": {
+    "kopf": "fellhaube"
+   }
+  },
+  "federhut": {
+   "set": "federhut",
+   "teile": {
+    "kopf": "federhut (Modell v4: kopf.helm.fernkampfhut)"
+   }
+  },
+  "sternenhut": {
+   "set": "sternenhut",
+   "teile": {
+    "kopf": "sternenhut (Modell v4: kopf.helm.magiehut)"
+   }
   }
  }
 }

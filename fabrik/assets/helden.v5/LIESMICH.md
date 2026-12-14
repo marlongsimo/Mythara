@@ -29,6 +29,10 @@ Die Bewegungen der Universal Animation Library (UAL1/UAL2) laufen direkt auf die
 | bergwaechter | Bossbeute Stufe 70: Grumhold | Helm, Ober, Unter | bergwaechter, frostwaechter, glutwaechter (leuchtend) |
 | adlerjaeger | Bossbeute Stufe 70: Sturmschwinge | Helm, Ober, Unter | adlerjaeger, nachtfalke, schneeadler |
 | rabenmoor | Raben-Set | Helm, Ober, Unter | dunkellila (leuchtend) |
+| hoernerhelm | Einzelhelm (Stärke) | Helm | hoernerhelm |
+| fellhaube | Einzelhelm (Fernkampf) | Haube | braunbaer |
+| federhut | Einzelhelm (Fernkampf-Stärke) | Hut | federhut |
+| sternenhut | Einzelhelm (Magie) | Hut | sternenhut |
 | eiswitwe | Bossbeute Stufe 70: Frostwitwe | Hut, Ober, Unter | eiswitwe, blutfrost, nachtfrost (leuchtend) |
 
 ## Zuordnung im Spiel (Vorschlag, `inhalt.json` → `spiel`)
