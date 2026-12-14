@@ -302,7 +302,7 @@ export class Welt3D {
         this.szene.add(fm); s.obj.push(fm); const L = s.lod || (s.lod = { nah: [], fern: [] }); L.nah.push(im); L.fern.push(fm); } }
     for (const [, g] of ersatz) for (const teil of g.v.teile) { const im = new THREE.InstancedMesh(teil.geo, teil.mat, g.m.length); g.m.forEach((m, i) => { im.setMatrixAt(i, m); im.setColorAt(i, g.f[i]); });
       im.castShadow = !(HANDY && g.v.baum); im.receiveShadow = !g.v.baum; /* Laubkarten beschatten sich sonst selbst (schwarze Kronen) */ im.computeBoundingSphere(); this.szene.add(im); s.obj.push(im);
-      if (g.v.baum && this.lodAb < 99) { const gk = [...ersatz].find(([, h]) => h === g)![0]; im.userData.lodX = s.d.cx * C + (gk & 1 ? 0.75 : 0.25) * C; im.userData.lodZ = s.d.cy * C + (gk & 2 ? 0.75 : 0.25) * C; im.userData.lodMal = 1.8;
+      if (g.v.baum && this.lodAb < 99) { const gk = [...ersatz].find(([, h]) => h === g)![0]; im.userData.lodX = s.d.cx * C + (gk & 1 ? 0.75 : 0.25) * C; im.userData.lodZ = s.d.cy * C + (gk & 2 ? 0.75 : 0.25) * C; im.userData.lodMal = HANDY ? 1.25 : 1.8; /* Handy: Bäume nicht so weit (Leistung) */
         const L = s.lod || (s.lod = { nah: [], fern: [] }); L.nah.push(im); L.fern.push(LEER); } }
     if (spaet.size) { const k = s.d.cx + "_" + s.d.cy; Promise.all(spaet).then(() => { if (this.st.get(k) === s) { this.freigeben(k); this.nachladen(); } }); } /* Modelle kamen erst nach dem Bauen: Chunk neu */
     for (const [gk, g] of deko) { const typ = typen[gk >> 2], v = dekoVorlage(typ)!, klein = v.hoehe * dekoMass(typ) < 2.2; /* Büsche */
