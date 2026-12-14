@@ -1,0 +1,576 @@
+{
+ "version": 1,
+ "skelett": "Quaternius 65 Knochen (root ... ball_r)",
+ "koerper": {
+  "mann": {
+   "datei": "koerper/koerper_mann.glb",
+   "knochen": 65,
+   "teile": {
+    "augen": 768,
+    "augenbrauen": 984,
+    "koerper.fuesse": 1480,
+    "koerper.haende": 3664,
+    "koerper.hals": 390,
+    "koerper.hose": 2116,
+    "koerper.kopf": 2602,
+    "koerper.rumpf": 2544
+   }
+  },
+  "frau": {
+   "datei": "koerper/koerper_frau.glb",
+   "knochen": 65,
+   "teile": {
+    "augen": 768,
+    "augenbrauen": 1480,
+    "koerper.fuesse": 1322,
+    "koerper.haende": 3440,
+    "koerper.hals": 478,
+    "koerper.hose": 2546,
+    "koerper.kopf": 2808,
+    "koerper.rumpf": 2762
+   }
+  }
+ },
+ "grundkleidung": {
+  "mann": {
+   "datei": "grundkleidung/mann/ruestung_grundkleidung_mann.glb",
+   "knochen": 65,
+   "teile": {
+    "oberkoerper": {
+     "dreiecke": 6107,
+     "verdeckt": [
+      "koerper.rumpf"
+     ]
+    },
+    "schuhe": {
+     "dreiecke": 1256,
+     "verdeckt": [
+      "koerper.fuesse"
+     ]
+    },
+    "unterkoerper": {
+     "dreiecke": 3877,
+     "verdeckt": [
+      "koerper.hose"
+     ]
+    }
+   },
+   "fassungen": [
+    "himmelblau",
+    "leinen",
+    "marine",
+    "schwarz",
+    "senf",
+    "steingrau",
+    "terrakotta",
+    "violett",
+    "waldgruen",
+    "weinrot"
+   ],
+   "leuchten": false
+  },
+  "frau": {
+   "datei": "grundkleidung/frau/ruestung_grundkleidung_frau.glb",
+   "knochen": 65,
+   "teile": {
+    "oberkoerper": {
+     "dreiecke": 6108,
+     "verdeckt": [
+      "koerper.rumpf"
+     ]
+    },
+    "schuhe": {
+     "dreiecke": 1258,
+     "verdeckt": [
+      "koerper.fuesse"
+     ]
+    },
+    "unterkoerper": {
+     "dreiecke": 3876,
+     "verdeckt": [
+      "koerper.hose"
+     ]
+    }
+   },
+   "fassungen": [
+    "himmelblau",
+    "leinen",
+    "marine",
+    "schwarz",
+    "senf",
+    "steingrau",
+    "terrakotta",
+    "violett",
+    "waldgruen",
+    "weinrot"
+   ],
+   "leuchten": false
+  }
+ },
+ "ruestungen": {
+  "training": {
+   "mann": {
+    "datei": "ruestung/training/mann/ruestung_training_mann.glb",
+    "knochen": 65,
+    "teile": {
+     "oberkoerper": {
+      "dreiecke": 6103,
+      "verdeckt": [
+       "koerper.rumpf"
+      ]
+     },
+     "unterkoerper": {
+      "dreiecke": 3874,
+      "verdeckt": [
+       "koerper.hose"
+      ]
+     }
+    },
+    "fassungen": [
+     "training"
+    ],
+    "leuchten": false
+   },
+   "frau": {
+    "datei": "ruestung/training/frau/ruestung_training_frau.glb",
+    "knochen": 65,
+    "teile": {
+     "oberkoerper": {
+      "dreiecke": 6107,
+      "verdeckt": [
+       "koerper.rumpf"
+      ]
+     },
+     "unterkoerper": {
+      "dreiecke": 3875,
+      "verdeckt": [
+       "koerper.hose"
+      ]
+     }
+    },
+    "fassungen": [
+     "training"
+    ],
+    "leuchten": false
+   }
+  },
+  "embersteel": {
+   "mann": {
+    "datei": "ruestung/embersteel/mann/ruestung_embersteel_mann.glb",
+    "knochen": 65,
+    "teile": {
+     "helm": {
+      "dreiecke": 3393,
+      "verdeckt": [
+       "koerper.kopf",
+       "koerper.hals",
+       "augen",
+       "augenbrauen"
+      ]
+     },
+     "oberkoerper": {
+      "dreiecke": 6104,
+      "verdeckt": [
+       "koerper.rumpf"
+      ]
+     },
+     "unterkoerper": {
+      "dreiecke": 3874,
+      "verdeckt": [
+       "koerper.hose"
+      ]
+     }
+    },
+    "fassungen": [
+     "blutstahl",
+     "embersteel",
+     "frostwacht",
+     "giftklinge",
+     "koenigsgarde",
+     "schattenmond",
+     "seelenstahl",
+     "wuestenbrand"
+    ],
+    "leuchten": true
+   },
+   "frau": {
+    "datei": "ruestung/embersteel/frau/ruestung_embersteel_frau.glb",
+    "knochen": 65,
+    "teile": {
+     "helm": {
+      "dreiecke": 3394,
+      "verdeckt": [
+       "koerper.kopf",
+       "koerper.hals",
+       "augen",
+       "augenbrauen"
+      ]
+     },
+     "oberkoerper": {
+      "dreiecke": 6104,
+      "verdeckt": [
+       "koerper.rumpf"
+      ]
+     },
+     "unterkoerper": {
+      "dreiecke": 3874,
+      "verdeckt": [
+       "koerper.hose"
+      ]
+     }
+    },
+    "fassungen": [
+     "blutstahl",
+     "embersteel",
+     "frostwacht",
+     "giftklinge",
+     "koenigsgarde",
+     "schattenmond",
+     "seelenstahl",
+     "wuestenbrand"
+    ],
+    "leuchten": true
+   }
+  },
+  "pirscher": {
+   "mann": {
+    "datei": "ruestung/pirscher/mann/ruestung_pirscher_mann.glb",
+    "knochen": 65,
+    "teile": {
+     "helm": {
+      "dreiecke": 3389,
+      "verdeckt": [
+       "koerper.kopf",
+       "koerper.hals",
+       "augen",
+       "augenbrauen"
+      ]
+     },
+     "oberkoerper": {
+      "dreiecke": 6100,
+      "verdeckt": [
+       "koerper.rumpf"
+      ]
+     },
+     "unterkoerper": {
+      "dreiecke": 3871,
+      "verdeckt": [
+       "koerper.hose"
+      ]
+     }
+    },
+    "fassungen": [
+     "blutpirscher",
+     "frostpirscher",
+     "herbstpirscher",
+     "koenigspirscher",
+     "moorpirscher",
+     "nachtpirscher",
+     "pirscher",
+     "wuestenpirscher"
+    ],
+    "leuchten": false
+   },
+   "frau": {
+    "datei": "ruestung/pirscher/frau/ruestung_pirscher_frau.glb",
+    "knochen": 65,
+    "teile": {
+     "helm": {
+      "dreiecke": 3390,
+      "verdeckt": [
+       "koerper.kopf",
+       "koerper.hals",
+       "augen",
+       "augenbrauen"
+      ]
+     },
+     "oberkoerper": {
+      "dreiecke": 6104,
+      "verdeckt": [
+       "koerper.rumpf"
+      ]
+     },
+     "unterkoerper": {
+      "dreiecke": 3872,
+      "verdeckt": [
+       "koerper.hose"
+      ]
+     }
+    },
+    "fassungen": [
+     "blutpirscher",
+     "frostpirscher",
+     "herbstpirscher",
+     "koenigspirscher",
+     "moorpirscher",
+     "nachtpirscher",
+     "pirscher",
+     "wuestenpirscher"
+    ],
+    "leuchten": false
+   }
+  },
+  "magier": {
+   "mann": {
+    "datei": "ruestung/magier/mann/ruestung_magier_mann.glb",
+    "knochen": 65,
+    "teile": {
+     "helm": {
+      "dreiecke": 3392,
+      "verdeckt": []
+     },
+     "oberkoerper": {
+      "dreiecke": 6105,
+      "verdeckt": [
+       "koerper.rumpf"
+      ]
+     },
+     "unterkoerper": {
+      "dreiecke": 3875,
+      "verdeckt": [
+       "koerper.hose"
+      ]
+     }
+    },
+    "fassungen": [
+     "astralmagier",
+     "erdmagier",
+     "erzmagier",
+     "feuermagier",
+     "hexer",
+     "magier",
+     "nekromant",
+     "sturmmagier"
+    ],
+    "leuchten": true
+   },
+   "frau": {
+    "datei": "ruestung/magier/frau/ruestung_magier_frau.glb",
+    "knochen": 65,
+    "teile": {
+     "helm": {
+      "dreiecke": 3392,
+      "verdeckt": []
+     },
+     "oberkoerper": {
+      "dreiecke": 6105,
+      "verdeckt": [
+       "koerper.rumpf"
+      ]
+     },
+     "unterkoerper": {
+      "dreiecke": 3876,
+      "verdeckt": [
+       "koerper.hose"
+      ]
+     }
+    },
+    "fassungen": [
+     "astralmagier",
+     "erdmagier",
+     "erzmagier",
+     "feuermagier",
+     "hexer",
+     "magier",
+     "nekromant",
+     "sturmmagier"
+    ],
+    "leuchten": true
+   }
+  },
+  "bergwaechter": {
+   "mann": {
+    "datei": "ruestung/bergwaechter/mann/ruestung_bergwaechter_mann.glb",
+    "knochen": 65,
+    "teile": {
+     "helm": {
+      "dreiecke": 3390,
+      "verdeckt": [
+       "koerper.kopf",
+       "koerper.hals",
+       "augen",
+       "augenbrauen"
+      ]
+     },
+     "oberkoerper": {
+      "dreiecke": 6102,
+      "verdeckt": [
+       "koerper.rumpf"
+      ]
+     },
+     "unterkoerper": {
+      "dreiecke": 3863,
+      "verdeckt": [
+       "koerper.hose"
+      ]
+     }
+    },
+    "fassungen": [
+     "bergwaechter",
+     "frostwaechter",
+     "glutwaechter"
+    ],
+    "leuchten": true
+   },
+   "frau": {
+    "datei": "ruestung/bergwaechter/frau/ruestung_bergwaechter_frau.glb",
+    "knochen": 65,
+    "teile": {
+     "helm": {
+      "dreiecke": 3391,
+      "verdeckt": [
+       "koerper.kopf",
+       "koerper.hals",
+       "augen",
+       "augenbrauen"
+      ]
+     },
+     "oberkoerper": {
+      "dreiecke": 6108,
+      "verdeckt": [
+       "koerper.rumpf"
+      ]
+     },
+     "unterkoerper": {
+      "dreiecke": 3863,
+      "verdeckt": [
+       "koerper.hose"
+      ]
+     }
+    },
+    "fassungen": [
+     "bergwaechter",
+     "frostwaechter",
+     "glutwaechter"
+    ],
+    "leuchten": true
+   }
+  },
+  "adlerjaeger": {
+   "mann": {
+    "datei": "ruestung/adlerjaeger/mann/ruestung_adlerjaeger_mann.glb",
+    "knochen": 65,
+    "teile": {
+     "helm": {
+      "dreiecke": 3392,
+      "verdeckt": [
+       "koerper.kopf",
+       "koerper.hals",
+       "augen",
+       "augenbrauen"
+      ]
+     },
+     "oberkoerper": {
+      "dreiecke": 6103,
+      "verdeckt": [
+       "koerper.rumpf"
+      ]
+     },
+     "unterkoerper": {
+      "dreiecke": 3871,
+      "verdeckt": [
+       "koerper.hose"
+      ]
+     }
+    },
+    "fassungen": [
+     "adlerjaeger",
+     "nachtfalke",
+     "schneeadler"
+    ],
+    "leuchten": false
+   },
+   "frau": {
+    "datei": "ruestung/adlerjaeger/frau/ruestung_adlerjaeger_frau.glb",
+    "knochen": 65,
+    "teile": {
+     "helm": {
+      "dreiecke": 3393,
+      "verdeckt": [
+       "koerper.kopf",
+       "koerper.hals",
+       "augen",
+       "augenbrauen"
+      ]
+     },
+     "oberkoerper": {
+      "dreiecke": 6104,
+      "verdeckt": [
+       "koerper.rumpf"
+      ]
+     },
+     "unterkoerper": {
+      "dreiecke": 3869,
+      "verdeckt": [
+       "koerper.hose"
+      ]
+     }
+    },
+    "fassungen": [
+     "adlerjaeger",
+     "nachtfalke",
+     "schneeadler"
+    ],
+    "leuchten": false
+   }
+  },
+  "eiswitwe": {
+   "mann": {
+    "datei": "ruestung/eiswitwe/mann/ruestung_eiswitwe_mann.glb",
+    "knochen": 65,
+    "teile": {
+     "helm": {
+      "dreiecke": 3391,
+      "verdeckt": []
+     },
+     "oberkoerper": {
+      "dreiecke": 6104,
+      "verdeckt": [
+       "koerper.rumpf"
+      ]
+     },
+     "unterkoerper": {
+      "dreiecke": 3875,
+      "verdeckt": [
+       "koerper.hose"
+      ]
+     }
+    },
+    "fassungen": [
+     "blutfrost",
+     "eiswitwe",
+     "nachtfrost"
+    ],
+    "leuchten": true
+   },
+   "frau": {
+    "datei": "ruestung/eiswitwe/frau/ruestung_eiswitwe_frau.glb",
+    "knochen": 65,
+    "teile": {
+     "helm": {
+      "dreiecke": 3391,
+      "verdeckt": []
+     },
+     "oberkoerper": {
+      "dreiecke": 6102,
+      "verdeckt": [
+       "koerper.rumpf"
+      ]
+     },
+     "unterkoerper": {
+      "dreiecke": 3876,
+      "verdeckt": [
+       "koerper.hose"
+      ]
+     }
+    },
+    "fassungen": [
+     "blutfrost",
+     "eiswitwe",
+     "nachtfrost"
+    ],
+    "leuchten": true
+   }
+  }
+ }
+}
