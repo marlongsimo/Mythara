@@ -52,16 +52,6 @@ export interface Figur { /** Spieltakt: Startpunkt der Bewegung zum neuen Ziel u
 
 /** Die Kampfsteuerung mit den Bildern und Namen des Helden füllen – auch außerhalb eines Kampfgebiets (dort gedimmt) */
 /** Kampfregeln v1 (eigener Held): überall nur „Angreifen“ mit dem Symbol der angelegten Waffe – keine alten Fähigkeitstasten, kein Waffenwechsel */
-let v1Hoerer = false;
-export function v1Tasten(): void { if (!aktiverHeld()) return; document.body.classList.add("kampf-v1");
-  const W = inventar().angelegt.waffe ? GEGENSTAENDE[inventar().angelegt.waffe!] : null, art = W && W.waffe ? W.waffe.art : "nah", an = document.querySelector('[data-taste="a"]') as HTMLElement | null;
-  if (an) { const img = an.querySelector("img") as HTMLImageElement | null, src = symbolBild(art === "fern" ? "symbole/armbrust" : art === "magie" ? "symbole/stab" : "symbole/schwert"), k = an.querySelector("small") as HTMLElement | null;
-    if (img && img.dataset.src !== src) { img.dataset.src = src; img.src = src; } if (k) k.textContent = "Angreifen"; an.title = "Angreifen (1)"; }
-  if (!v1Hoerer) { v1Hoerer = true; window.addEventListener("ez-inventar", () => v1Tasten()); } }
-export function tastenFuellen(held: string, modus = 0): void { const D = HELDEN[held]; if (!D) return; const sym = SYMBOL[held] || {}; if (aktiverHeld()) { v1Tasten(); return; }
-  for (const t of ["q", "e", "r"] as const) { const el = document.querySelector(`[data-taste="${t}"]`) as HTMLElement | null; if (!el) continue; const def = D[t]; (el.querySelector("small") as HTMLElement).textContent = def.name; el.title = `${def.name}: ${def.text}`; (el.querySelector("img") as HTMLImageElement).src = symbolBild(sym[t] || "sterne"); }
-  const an = document.querySelector('[data-taste="a"] img') as HTMLImageElement | null; if (an) an.src = symbolBild((sym.modi || [])[modus] || "hieb");
-  const mo = document.getElementById("ez-modus"); if (mo && !mo.innerHTML) mo.innerHTML = `<img alt="" src="${symbolBild((sym.modi || [])[modus] || "hieb")}"><b>⇄</b>`; }
 /** Kampf ohne Spielserver (Server schläft oder ist nicht erreichbar): deutlich sagen, dass es dann keine Beute gibt und die XP nicht gespeichert werden */
 function ohneServerMelden(grund: string): void {
   const text = "Keine Verbindung zum Spielserver – dieser Kampf läuft nur im Browser: keine Beute, und die XP werden nicht gespeichert. Lade die Seite neu, um es noch einmal zu versuchen." + (grund ? ` (${grund})` : "");
@@ -90,7 +80,7 @@ export class WeltKampf {
     for (const k of Object.keys(HELDENSTUFE)) delete HELDENSTUFE[k]; for (const k of Object.keys(HELDENEP)) delete HELDENEP[k];
     for (const [h, v] of Object.entries(epAlle())) { HELDENEP[h] = Number(v) || 0; HELDENSTUFE[h] = stufeAusEp(HELDENEP[h]); }
     this.bildAufbau(K); this.gebiet = gebiet;
-    if (this.eingetreten) document.body.classList.add("weltkampf"); this.tastenAn(); void this.verbinden(lx, ly, gebiet);
+    if (this.eingetreten) document.body.classList.add("weltkampf"); this.s.events.once("shutdown", () => this.ende()); void this.verbinden(lx, ly, gebiet);
     /* die Welt-Verbindung steht wieder (nach Funkloch oder App-Hintergrund): Kampfwelt sofort neu verbinden */
     const welt = () => { if (!this.vorbei && !this.netz && this.verlorenSeit) { if (this.wiederT) { clearTimeout(this.wiederT); this.wiederT = 0; } void this.wiederVerbinden(); } };
     window.addEventListener("ez-welt-verbunden", welt); this.weltHoerer = welt;
@@ -170,7 +160,7 @@ export class WeltKampf {
   abreise(teleport: boolean) { if (this.netz && this.netz.art === "server") try { this.netz.sende({ t: "abreise", tp: teleport } as unknown as Parameters<Netz["sende"]>[0]); } catch { /* zu */ } } /* teleport: neu in der Waldmark; sonst (Tür, Untergrund) gilt die neue Stelle */
   ende() { if (this.vorbei) return; this.vorbei = true; if (this.wiederT) { clearTimeout(this.wiederT); this.wiederT = 0; } if (this.weltHoerer) { window.removeEventListener("ez-welt-verbunden", this.weltHoerer); this.weltHoerer = null; } if (this.netz) { try { this.netz.sende({ t: "halt" }); } catch { /* zu */ } this.netz.ende(); }
     this.bildEnde(); this.figuren.clear();
-    for (const h of this.hoerer) { window.removeEventListener("ez-server", h); window.removeEventListener("ez-inventar", h); window.removeEventListener("ez-sprint", h); } if (this.stilHoerer) { window.removeEventListener("ez-stil", this.stilHoerer); this.stilHoerer = null; } document.body.classList.remove("weltkampf", "kampf-v1"); v1Tasten(); /* mit eigenem Held bleibt es bei „Angreifen“ */ document.querySelectorAll("#ez-karte u[data-k]").forEach((u) => u.remove()); }
+    for (const h of this.hoerer) { window.removeEventListener("ez-server", h); window.removeEventListener("ez-inventar", h); window.removeEventListener("ez-sprint", h); } if (this.stilHoerer) { window.removeEventListener("ez-stil", this.stilHoerer); this.stilHoerer = null; } document.body.classList.remove("weltkampf"); document.querySelectorAll("#ez-karte u[data-k]").forEach((u) => u.remove()); }
   /** Gilt hier Mehrkampf (viele gegen viele)? Sonst Einzelkampf */
   /** Wie viele lebende Gegner in der Nähe des eigenen Helden sind (für das Kampf-Banner) */
   gegnerNah(felder = 8): number { const z = this.z; if (!z || !this.eingetreten) return 0; const ich = z.w.find((e) => e[0] === z.ich.id); if (!ich) return 0;
@@ -313,22 +303,6 @@ export class WeltKampf {
   antippen(wx: number, wy: number): boolean { if (!this.netz || !this.z) return false; const ich = this.z.w.find((e) => e[0] === this.ichId), heilt = Boolean(ich && HELDEN[ich[2]].modi[ich[12]].art === "heil");
     let best: [number, number] | null = null; for (const e of this.z.w) { if ((e[3] === 0) !== heilt || e[10] || e[0] === this.ichId || scheibeVerborgen(e[2])) continue; const d = Math.hypot(this.zone.x0 + e[4] - wx, this.zone.y0 + e[5] - 0.6 - wy); if (d < 1.2 && (!best || d < best[0])) best = [d, e[0]]; }
     if (!best) return false; this.netz.sende({ t: "ziel", id: best[1] }); return true; }
-  /** 1: den nächsten Gegner angreifen (läuft hin, wenn er zu weit weg ist) */
-  angriff() { if (!this.netz || !this.z) return; const ich = this.z.w.find((e) => e[0] === this.ichId); if (!ich) return; const W = HELDEN[ich[2]].modi[ich[12]], heilt = W.art === "heil", d = (e: typeof ich) => Math.hypot(e[4] - ich[4], e[5] - ich[5]);
-    const z = heilt ? this.z.w.filter((e) => e[3] === 0 && !e[10] && e[0] !== ich[0] && e[7] < e[8] && d(e) < 12).sort((a, b) => a[7] / a[8] - b[7] / b[8])[0]
-      : this.z.w.find((e) => e[0] === this.z!.ich.zielId && e[3] !== 0 && !e[10] && !scheibeVerborgen(e[2])) || this.z.w.filter((e) => e[3] !== 0 && !e[10] && !scheibeVerborgen(e[2]) && d(e) < 15).sort((a, b) => d(a) - d(b))[0]; /* in der offenen Welt etwas weiter als in der Kampfszene */
-    if (!z) return; if (d(z) > W.reich + 0.3) this.netz.sende({ t: "lauf", x: z[4], y: z[5] }); this.netz.sende({ t: "ziel", id: z[0] }); }
-  /** 2–4: Fähigkeit auf das Ziel, sonst den nächsten Gegner, sonst in Blickrichtung */
-  faehig(taste: Taste) { if (!this.netz || !this.z) return; const ich = this.z.w.find((e) => e[0] === this.ichId); if (!ich) return;
-    const zi = this.z.w.find((e) => e[0] === this.z!.ich.zielId && !e[10]) || this.z.w.filter((e) => e[3] !== 0 && !e[10]).sort((a, b) => Math.hypot(a[4] - ich[4], a[5] - ich[5]) - Math.hypot(b[4] - ich[4], b[5] - ich[5]))[0];
-    const p = zi && Math.hypot(zi[4] - ich[4], zi[5] - ich[5]) < 8 ? { x: zi[4], y: zi[5] } : { x: ich[4] + Math.cos(ich[6]) * 3, y: ich[5] + Math.sin(ich[6]) * 3 }; this.netz.sende({ t: "faehig", taste, x: p.x, y: p.y }); }
-  private tastenAn() { const taste = (ev: KeyboardEvent) => { if (this.vorbei || !this.eingetreten || ev.repeat || ev.target instanceof HTMLInputElement) return; const k = ev.key.toLowerCase();
-      if (k === "1") this.angriff(); else if (k === "2" || k === "q") this.faehig("q"); else if (k === "3") this.faehig("e"); else if (k === "4" || k === "r") this.faehig("r"); else if (k === " " || k === "f" || k === "tab") { ev.preventDefault(); if (this.netz) this.netz.sende({ t: "modus" }); } };
-    window.addEventListener("keydown", taste); const druck = (ev: Event) => { const b = (ev.target as HTMLElement).closest("[data-taste], #ez-modus") as HTMLElement | null; if (!b || this.vorbei) return; ev.preventDefault(); ev.stopPropagation();
-      if (b.id === "ez-modus") { if (this.netz) this.netz.sende({ t: "modus" }); } else if (b.dataset.taste === "a") this.angriff(); else this.faehig(b.dataset.taste as Taste); };
-    const t = $("#ez-tasten"); t.addEventListener("pointerdown", druck, true);
-    this.s.events.once("shutdown", () => { window.removeEventListener("keydown", taste); t.removeEventListener("pointerdown", druck, true); this.ende(); });
-    const alt = this.ende.bind(this); this.ende = () => { window.removeEventListener("keydown", taste); t.removeEventListener("pointerdown", druck, true); alt(); }; }
 
   /* ---------- Anzeige: Leben, Erfahrung, Abklingzeiten ---------- */
   private hud(z: Zustand) { const ich = z.w.find((e) => e[0] === z.ich.id); if (!ich) return; this.lebenHud(ich[7], ich[8]); const D = HELDEN[ich[2]], W = D.modi[z.ich.modus], sym = SYMBOL[ich[2]] || {};
@@ -336,18 +310,12 @@ export class WeltKampf {
     $("#ez-name").textContent = `${D.name} · ${W.name}`; ($("#ez-lp") as HTMLElement).style.width = Math.round(100 * ich[7] / ich[8]) + "%"; $("#ez-lpzahl").textContent = `${ich[7]} / ${ich[8]}`;
     { const bild = $("#ez-ich-bild") as HTMLImageElement, src = eigenesBildnis() || "../" + D.bild; if (bild.dataset.src !== src) { bild.dataset.src = src; bild.src = src; } const st = $("#ez-ich-stufe"), s = z.ich.stufe || stufeAusEp(epAlle()[ich[2]] || 0); st.hidden = false; st.textContent = "St. " + s; }
     if (z.ich.stufe) { const s = z.ich.stufe, e = z.ich.ep || 0, von = EP_BIS[s], bis = s < STUFE_MAX ? EP_BIS[s + 1] : von; $("#ez-xpleiste").hidden = false; ($("#ez-xp") as HTMLElement).style.width = (s < STUFE_MAX ? Math.min(100, Math.round(100 * (e - von) / (bis - von))) : 100) + "%"; $("#ez-xpzahl").textContent = s < STUFE_MAX ? `${e - von} / ${bis - von} EP` : "höchste Stufe"; }
-    for (const [taste, cd, def] of [["q", z.ich.cdQ, D.q], ["e", z.ich.cdE, D.e], ["r", z.ich.cdR, D.r]] as const) { const el = $(`[data-taste="${taste}"]`); if (!el) continue; el.classList.toggle("zu", cd > 0); el.style.setProperty("--cd", cd > 0 ? String(Math.min(1, cd / def.zeit)) : "0"); (el.querySelector("u") as HTMLElement).textContent = cd > 0 ? String(Math.ceil(cd)) : "";
-      const k = el.querySelector("small") as HTMLElement; if (k.textContent !== def.name) { k.textContent = def.name; el.title = `${def.name}: ${def.text}`; (el.querySelector("img") as HTMLImageElement).src = symbolBild(sym[taste] || "sterne"); } }
-    { const an = $('[data-taste="a"]'), img = an && (an.querySelector("img") as HTMLImageElement), src = symbolBild((sym.modi || [])[z.ich.modus] || "hieb"); if (img && img.dataset.src !== src) { img.dataset.src = src; img.src = src; } }
-    document.body.classList.remove("kampf-v1"); const sk = document.getElementById("ez-skills"); if (sk) sk.hidden = true;
-    const mo = $("#ez-modus"), mt = `<img alt="" src="${symbolBild((sym.modi || [])[z.ich.modus] || "hieb")}"><b>⇄</b>`; if (mo && mo.dataset.h !== mt) { mo.dataset.h = mt; mo.innerHTML = mt; mo.title = `Waffe wechseln: ${D.modi[z.ich.modus ? 0 : 1].name} (Leertaste)`; } }
+    const sk = document.getElementById("ez-skills"); if (sk) sk.hidden = true; }
   /** Eigene Lebenspunkte für eine Anzeige außerhalb der Kampf-Kopfzeile (3D-Welt: Bogen um die Minikarte) */
   protected lebenHud(_lp: number, _max: number): void { /* 2D: steht in der Kopfzeile */ }
   /** Kampfregeln v1: Heldenlevel am Bild, Lebenspunkte, drei Skill-Balken; nur „Angreifen“ (das Symbol der angelegten Waffe) */
-  private hudV1(z: Zustand, lp: number, max: number) { document.body.classList.add("kampf-v1"); const angelegt = inventar().angelegt, W = angelegt.waffe ? GEGENSTAENDE[angelegt.waffe] : null;
+  private hudV1(z: Zustand, lp: number, max: number) { const angelegt = inventar().angelegt, W = angelegt.waffe ? GEGENSTAENDE[angelegt.waffe] : null;
     $("#ez-name").textContent = W ? W.name : "Fäuste"; ($("#ez-lp") as HTMLElement).style.width = Math.round(100 * lp / max) + "%"; $("#ez-lpzahl").textContent = `${Math.round(lp)} / ${max}`;
     const bild = $("#ez-ich-bild") as HTMLImageElement, src = eigenesBildnis() || "../img/favicon.svg"; if (bild.dataset.src !== src) { bild.dataset.src = src; bild.src = src; }
-    const st = $("#ez-ich-stufe"); st.hidden = false; st.textContent = "Lv " + (z.ich.stufe || 1); st.title = "Heldenlevel"; $("#ez-xpleiste").hidden = true; skillAnzeige(z.ich.xp!);
-    const an = $('[data-taste="a"]'), img = an && (an.querySelector("img") as HTMLImageElement), art = W && W.waffe ? W.waffe.art : "nah", src2 = symbolBild(art === "fern" ? "symbole/armbrust" : art === "magie" ? "symbole/stab" : "symbole/schwert");
-    if (img && img.dataset.src !== src2) { img.dataset.src = src2; img.src = src2; } const k = an && (an.querySelector("small") as HTMLElement); if (k && k.textContent !== "Angreifen") { k.textContent = "Angreifen"; an.title = "Angreifen (1)"; } }
+    const st = $("#ez-ich-stufe"); st.hidden = false; st.textContent = "Lv " + (z.ich.stufe || 1); st.title = "Heldenlevel"; $("#ez-xpleiste").hidden = true; skillAnzeige(z.ich.xp!); }
 }

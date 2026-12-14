@@ -1,0 +1,153 @@
+extends Control
+## Minikarte oben rechts: kreisrunder Ausschnitt der Gegend-Karte um den Helden (Nord oben), Orts-Symbole als Goldmedaillons,
+## Gegner/NPC/Spieler als Punkte, Held in der Mitte. Maske per Shader (minikarte.gdshader), Zoom-Knöpfe wie live.
+
+const X0 := 5952.0
+const Y0 := 5950.0
+const BILD_PX := 1.2                       ## Bildpunkte je Feld im Kartenbild
+const ZOOM := [1.6, 2.4, 3.6, 5.0]         ## Bildschirmpunkte je Feld
+const GOLD := Color("d9ad55")
+
+static var _daten: Dictionary = {}
+static var _tex: Texture2D
+static var _sym: Dictionary = {}
+var _z := 2   # feste Zoomstufe (Live: nicht zoombar)
+var _label: Label
+var _angezeigt := Vector2.ZERO
+var _hat := false
+var _maske_gemeldet := false
+var _wk: Node
+var rot := 0.0   ## Drehung der Karte: oben = Blickrichtung der Kamera (wie im Live-Spiel, karteDrehen)
+
+func _ready() -> void:
+	if _daten.is_empty():
+		var f := FileAccess.open("res://hud/daten/karte.json", FileAccess.READ)
+		if f == null:
+			print("MINIKARTE Grund: res://hud/daten/karte.json fehlt im Paket (Export-Filter *.json?)")
+		if f:
+			var j = JSON.parse_string(f.get_as_text())
+			if j is Dictionary:
+				_daten = j
+		_tex = load("res://hud/bilder/karte_gegend.webp")
+		if _tex == null:
+			print("MINIKARTE Grund: res://hud/bilder/karte_gegend.webp fehlt im Paket")
+	var m := ShaderMaterial.new()
+	m.shader = load("res://hud/minikarte.gdshader")
+	if m.shader == null:
+		print("MINIKARTE Grund: minikarte.gdshader lässt sich nicht laden")
+	material = m
+	# Wie das Original (motor.ts karteZeichnen): die Welt von oben, ohne Dächer und Figuren – live aus der 3D-Welt; ohne Welt das gebackene Kartenbild
+	_wk = load("res://hud/webkarte.gd").new()
+	_wk.nur_textur = true
+	add_child(_wk)
+
+func _knopf(p: Control, t: String, pos: Vector2, d: int) -> void:
+	var b := Button.new()
+	b.text = t
+	b.focus_mode = Control.FOCUS_NONE
+	b.size = Vector2(24, 24)
+	b.position = pos
+	b.theme_type_variation = "KarteKnopf"
+	b.pressed.connect(func():
+		_z = clampi(_z + d, 0, ZOOM.size() - 1)
+		queue_redraw())
+	p.add_child(b)
+
+func _process(dt: float) -> void:
+	# Maske einheitenfrei in logischen Viewport-Koordinaten (Anteil des Bildschirms + Radius), folgt Skalierung/Position der Oberfläche.
+	# Unplausible Lage (Mitte außerhalb des Bildes, Radius ~0): keine Maske statt alles auszublenden.
+	var xf := get_screen_transform()
+	var sm := material as ShaderMaterial
+	var vr := get_viewport().get_visible_rect().size
+	var g := get_global_transform_with_canvas()
+	var mitte: Vector2 = g * (size * 0.5)
+	var rad: float = size.x * 0.5 * g.get_scale().x
+	var plausibel := vr.x > 1.0 and vr.y > 1.0 and Rect2(Vector2.ZERO, vr).has_point(mitte) and rad > 4.0
+	if not plausibel and not _maske_gemeldet:
+		_maske_gemeldet = true
+		print("MINIKARTE Grund: Maske unplausibel (Mitte=%s Radius=%s Bild=%s) – ohne Maske" % [mitte, rad, vr])
+	sm.set_shader_parameter("mitte_uv", mitte / vr if vr.x > 1.0 and vr.y > 1.0 else Vector2(0.5, 0.5))
+	sm.set_shader_parameter("ansicht", vr)
+	sm.set_shader_parameter("radius_l", rad if plausibel else 100000.0)
+	# Held-Position jedes Bild sanft nachführen
+	var ziel := _held_welt()
+	if not _hat:
+		_angezeigt = ziel
+		_hat = true
+	else:
+		var d := ziel - _angezeigt
+		_angezeigt = ziel if d.length() > 80.0 else _angezeigt + d * minf(1.0, dt * 12.0)
+	# Kamera-Blickrichtung auf der Bodenebene → Karte so drehen, dass „oben“ = Blickrichtung (Nord wandert mit)
+	var kam := get_viewport().get_camera_3d()
+	if kam != null:
+		var f := -kam.global_transform.basis.z
+		var ziel_rot := -PI * 0.5 - atan2(f.z, f.x)
+		rot = lerp_angle(rot, ziel_rot, minf(1.0, dt * 14.0))
+	if _wk != null and is_instance_valid(_wk) and _wk.get("_cam") != null:
+		var px := int(size.x * xf.get_scale().x)
+		_wk.aktiv_setzen(get_viewport().get_camera_3d() != null, size.x / ZOOM[_z], px)
+	queue_redraw()
+
+func _held_welt() -> Vector2:
+	var ich := Vector2(6448, 6437.5)
+	if _daten.has("ich"):
+		ich = Vector2(_daten.ich[0], _daten.ich[1])
+	var hp = Spielzustand.held.get("pos", null)
+	if hp is Vector2:
+		var w: Vector2 = hp + Vector2(5952, 4960)
+		if Rect2(5952, 4960, 2400, 3168).has_point(w) and w.y > 5900:
+			return w
+	return ich
+
+func _symbol(s: String) -> Texture2D:
+	if not _sym.has(s):
+		var p := "res://hud/bilder/karte/%s.webp" % s
+		_sym[s] = load(p) if ResourceLoader.exists(p) else null
+	return _sym[s]
+
+func _draw() -> void:
+	var m := size * 0.5
+	var rad := size.x * 0.5
+	draw_rect(Rect2(Vector2.ZERO, size), Color("1d3a18"))
+	if _tex == null or _daten.is_empty():
+		return
+	var z: float = ZOOM[_z]
+	var mitte := _angezeigt if _hat else _held_welt()
+	var k := z / 1.0
+	if _wk != null and _wk.hat_bild():
+		draw_texture_rect(_wk.tex(), Rect2(Vector2.ZERO, size), false)   # schon mit der Kamera gedreht (oben = Blickrichtung)
+	else:
+		draw_set_transform(m, rot, Vector2.ONE)
+		draw_texture_rect(_tex, Rect2((Vector2(X0, Y0) - mitte) * k, Vector2(1500, 1000) * k), false)
+		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+	# Symbole: nur im Ausschnitt, Doppelte dicht beieinander zusammenfassen
+	var gesehen: Array = []
+	var d := 21.0
+	for q in _daten.symbole:
+		var p: Vector2 = m + ((Vector2(q.x, q.y) - mitte) * k).rotated(rot)
+		if p.distance_to(m) > rad + d:
+			continue
+		var doppelt := false
+		for g in gesehen:
+			if g.distance_to(p) < d:
+				doppelt = true
+				break
+		if doppelt:
+			continue
+		gesehen.append(p)
+		draw_circle(p, d * 0.5 + 2.0, Color(0, 0, 0, 0.5))
+		draw_circle(p, d * 0.5 + 1.0, GOLD)
+		draw_circle(p, d * 0.5, Color("3a2a14"))
+		var t := _symbol(String(q.s))
+		if t != null:
+			draw_texture_rect(t, Rect2(p - Vector2(8, 8), Vector2(16, 16)), false)
+	for gruppe in [[Spielzustand.gegner, Stil.LEBEN], [Spielzustand.npcs, Stil.GRUEN], [Spielzustand.spieler, Stil.EP]]:
+		for e in gruppe[0].values():
+			var q: Vector2 = m + (((e.get("pos", Vector2.ZERO) as Vector2) + Vector2(5952, 4960) - mitte) * k).rotated(rot)
+			if q.distance_to(m) < rad - 4.0:
+				draw_circle(q, 3.5, Color(0, 0, 0, 0.6))
+				draw_circle(q, 2.5, gruppe[1])
+	# Held: goldener Punkt mit blauem Ring
+	draw_circle(m, 8.0, Color(1, 1, 1, 0.22))   # Leuchten (box-shadow 0 0 8px #fff)
+	draw_arc(m, 7.3, 0, TAU, 28, Color("1a6cff"), 2.2)
+	draw_circle(m, 6.2, Color.WHITE)

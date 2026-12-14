@@ -1,0 +1,153 @@
+{
+  "hinweis": "Neuigkeiten und Nachrichten der Landing-Page (willkommen.html). Neueste zuerst. bild: Datei in img/echtzeit/start/ (kristall, rabe, lager, burg, insel). Nachrichten: art system (roter Punkt) oder info (goldener Punkt); jede id wird einmal als ungelesen gezählt.",
+  "neuigkeiten": [
+    {
+      "id": "n-etappe1-teaser",
+      "datum": "2026-12-07",
+      "bild": "kristall",
+      "titel": "Bald in Riftmere: Die Wacht ruft – ab Montag, 14. Dezember, 19 Uhr",
+      "aufhaenger": "Die alten Splittersteine vor den Toren erwachen. Bind dich an sie und reise durch das Splitternetz quer durchs Land.",
+      "text": "Die alten Splittersteine vor den Toren erwachen. Bind dich an sie und reise durch das Splitternetz quer durchs Land.",
+      "artikel": [
+        "Die alten Splittersteine vor den Toren erwachen. Bind dich an sie und reise durch das Splitternetz quer durchs Land.",
+        "An den neuen Jagdtafeln in Weidenhain, Grauwacht und Glutbrunn warten Aufträge der Wacht: Jag die Beute, die dir zugeteilt wird, und sammle Jagdmarken, während jeder Treffer mehr Erfahrung bringt.",
+        "Dazu kommen Amulette und Ringe als seltene Beute, Lagerscheine für volle Rucksäcke, ein Sammelbuch für deine Funde und neue Kapitel aus der Geschichte des Seelensterns.",
+        "Und für alle, die von Anfang an dabei sind: Wer bis zum 31. Dezember seinen Helden in die Welt schickt, erhält den Splitterfuchs als Gründer-Begleiter."
+      ]
+    },
+    {
+      "id": "n-fahrplan-1",
+      "datum": "2026-11-30",
+      "bild": "kristall",
+      "titel": "Was als Nächstes nach Riftmere kommt",
+      "aufhaenger": "Unser Fahrplan für die nächsten Monate.",
+      "text": "Unser Fahrplan für die nächsten Monate. Termine können sich etwas verschieben.",
+      "artikelbild": "img/echtzeit/start/fahrplan.webp",
+      "artikelbildGanz": true,
+      "artikel": [
+        "Unser Fahrplan für die nächsten Monate. Termine können sich etwas verschieben.",
+        "Mitte Dezember – Bequemer reisen: Ein Netz aus Splittersteinen über alle Regionen, Lagerscheine für große Mengen und neue Schmuckplätze für Amulett und Ring.",
+        "Ende Dezember – Neue Ausrüstung und Berufe: Handschuhe und Stiefel, ein ruhiges Minispiel für Splitterbinder, neue Bosse für Holzfäller und Bergleute und ein neues Kapitel der Geschichte.",
+        "Mitte Januar – Die Rissgrube: Ein Minispiel tief unter Steinhag: Echo-Krieger, das Rissherz und die stärksten Waffen der Hochlande. Dazu Umhänge.",
+        "Anfang Februar – Ein Markt für alle: Die Handelssiedlung Sandwaage in den Glutsanden mit einem Kontor, an dem alle Spieler kaufen und verkaufen.",
+        "Frühjahr – Das erste große Abenteuer für vier: Ein Raid für Gruppen mit drei Schwierigkeitsgraden und neuer Ausrüstung.",
+        "Updates gehen künftig zu einem angekündigten Zeitpunkt live. 15 Minuten vorher siehst du im Spiel einen Countdown."
+      ]
+    },
+    {
+      "id": "n-weiler-1",
+      "datum": "2026-11-29",
+      "bild": "lager",
+      "titel": "Weiler am Wegesrand",
+      "aufhaenger": "Höfe und Fischerorte sind zu kleinen Weilern gewachsen.",
+      "text": "Wo früher ein einzelnes Gehöft oder eine Fischerhütte stand, liegen jetzt kleine Weiler: 47 Höfe und 44 Fischerorte haben je drei Gebäude im Stil ihres Landes bekommen, mit Scheune, Wohnhaus und Hütte. Unterwegs wirkt die Welt dadurch belebter, und an den Küsten siehst du schon von Weitem, wo Fischer wohnen.",
+      "artikel": [
+        "Wo früher ein einzelnes Gehöft oder eine Fischerhütte stand, liegen jetzt kleine Weiler: 47 Höfe und 44 Fischerorte haben je drei Gebäude im Stil ihres Landes bekommen, mit Scheune, Wohnhaus und Hütte. Unterwegs wirkt die Welt dadurch belebter, und an den Küsten siehst du schon von Weitem, wo Fischer wohnen."
+      ]
+    },
+    {
+      "id": "n-ausgabe-3-5",
+      "datum": "2026-11-29",
+      "bild": "insel",
+      "titel": "Großes Update: Ankerholm, Tod und Handwerk",
+      "aufhaenger": "Eine Einsteiger-Insel, über 300 neue Orte, ein Tod mit Folgen und viel Neues für das Handwerk.",
+      "text": "Neue Heldinnen und Helden beginnen auf Ankerholm, die Welt wird dichter und sicherer, der Tod hat Folgen, und Gegnerbeute fließt in die Berufe.",
+      "artikel": [
+        "Gestrandet auf Ankerholm: Neue Heldinnen und Helden beginnen auf Ankerholm, einer kleinen Insel vor der Küste. In rund zwölf Minuten lernst du dort Holz fällen, Erz schürfen, schmelzen und schmieden, fischen und kochen und probierst an drei Übungspuppen Nahkampf, Fernkampf und Magie aus. Zum Schluss stellst du dich den Plünderern und dem Schwarzen Ole, suchst dir einen Trainingssatz aus und setzt zur Waldmark über. Eine Tafel mit Zielpfeil zeigt dir jederzeit den nächsten Schritt. Im Heldeneditor wählst du jetzt nur noch dein Aussehen. Wer schon unterwegs ist, muss nicht zurück auf die Insel.",
+        "Neue Helden: Heldinnen und Helden haben einen neuen Körper und tragen ihre Rüstung jetzt in drei Teilen: Kopf, Oberteil und Beine sind einzeln sichtbar und lassen sich frei kombinieren. Helme blenden Haare und Bart aus, damit nichts durchsticht. Deine Frisur, dein Bart und deine Farben bleiben, wie du sie gewählt hast.",
+        "Die Welt wird dichter: Über 300 neue kleine Orte sind in den Glutsanden, an der Küste, im Süden, im Westen und in den Hochlanden entstanden, darunter der Adlerhorst, das Eiserne Kreuz, der Schlafende Riese und das Gläserne Feld. Die Wege sind jetzt sicher: Auf Straßen und Pfaden greift dich kein Gegner mehr an. Gebäude stehen nicht mehr mitten im Weg. Die Fahlen Weiten sind lichter und laufen flüssiger.",
+        "Der Tod hat Folgen: Wer fällt, erwacht in der Waldmark und behält seine fünf wertvollsten Plätze, dazu alles Gebundene und alle Questgegenstände. Splitter fallen immer. Der Rest bleibt auf einem Todeshaufen: 30 Minuten nur für dich, danach 30 Minuten für alle. Deine Bank ist immer sicher. Federmutter, Wrackkapitän, Tjark und die Kammer des Rotmantels sind sichere Bosse. Grauer Hauptmann, Oberster Rabenpriester, Sandmutter, Grumhold, Sturmschwinge und Frostwitwe sind gefährlich: Dort verlierst du alles außer dem Nicht-Handelbaren. Ein Warnschild am Eingang und eine Rückfrage zeigen dir, worauf du dich einlässt.",
+        "Handwerk mit Gegnerbeute: Krebsscheren, Federn, Wolfsfell, Chitin, Wachtstein und Grünlicht-Kerne haben endlich eine Verwendung. Kochen: Krebsscheren in Salzkruste und Scherenragout. Kräuterkunde: Panzersud, Steinhaut (sehr stark) und der Leichtfuß-Trank (10 % schneller laufen). Fischen: Federköder für Hering, Klippenbarsch und Seeaal. Handwerk: die Fellhaube und Fellfutter für legendäre Jägerrüstung. Schmieden: Chitinplatten für den Kernholzschild und Wachtstahl für die Splittereisen-Rüstung. Splitterbinden: das Wachtsiegel (einmal zum Hafen von Grauwacht) und die grüne Ladung, deren Treffer manchmal heilen. Mit sehr viel Glück schenkt dir der Oberste Rabenpriester ein Rabenküken, den Begleiter der Splitterbinder.",
+        "Kleiner, aber feiner: Schmieden ab Stufe 1 mit Trainingsschwert und Trainingsschild aus einem Kupferbarren. Kräuter pflückst du jetzt mit der Hand, die Sichel brauchst du nicht mehr. Fischschwärme ziehen unregelmäßig weiter. Holz-, Erz-, Kräuter- und Fischplätze sind weniger, aber besser verteilt."
+      ]
+    },
+    {
+      "id": "n-ausgabe-2",
+      "datum": "2026-11-28",
+      "bild": "insel",
+      "titel": "Leinen los: Schiffe, Bosse und neue Siedlungen",
+      "aufhaenger": "Fünf Häfen, sieben Bosse mit neuen Tricks und fünf neue Siedlungen in den Ockerlanden.",
+      "text": "Schiffe fahren jetzt zwischen fünf Häfen, sieben Bosse kämpfen mit neuen Kernangriffen, und in den Ockerlanden sind fünf Siedlungen und 124 kleine Orte entstanden.",
+      "artikel": [
+        "Die Kapitäne legen ab: Von Kielmund, Möwenbucht, Netzbucht, Grauwacht und Rotbucht bringen dich Schiffe von Hafen zu Hafen. Die Überfahrt kostet 20 bis 60 Splitter, je nach Weg. Jeder Hafen steht erst zur Wahl, wenn du ihn einmal besucht hast.",
+        "Die bekannten Bosse kämpfen neu: Rotmantel, die Federmutter, der Wrackkapitän, Tjark Sölde, der Graue Hauptmann, der Oberste Rabenpriester und die Sandmutter haben eigene Kernangriffe, die sie vorher ansagen. Jeder hat eine Schwäche gegen einen Kampfstil. Wer sie kennt, gewinnt leichter.",
+        "In den Ockerlanden sind fünf Siedlungen entstanden: die Hafenstadt Rotbucht, das Töpferdorf Tonbrenn, Schneerast am Schneerand, die Ruine Wacht am Weißen Ende und ein Karawanenlager. Dazu kommen 124 kleine Orte mit Geschichten zum Nachlesen.",
+        "Riesenkröte, Junge Kröte, Irrlicht und Moorleiche zeigen sich jetzt in 3D. Und wer den Obersten Rabenpriester in seiner starken Fassung bezwingt, findet mit etwas Glück den Rabenfokus."
+      ]
+    },
+    {
+      "id": "n-ausgabe-1b",
+      "datum": "2026-11-28",
+      "bild": "kristall",
+      "titel": "Die Splitterlande rücken zusammen",
+      "aufhaenger": "Über 160 neue Orte, ein Dorf im Westwald und eine Weltkarte, die man gern aufklappt.",
+      "text": "Im Grenzland und in den Fahlen Weiten sind Höfe, Schreine, Türme, alte Steine, Ruinen und verlassene Brunnen aufgetaucht: über 160 kleine Orte. Dazu Pechtann im Westwald, zwei neue Quest-Waffen und eine neue Weltkarte.",
+      "artikel": [
+        "Wer durch die Splitterlande zieht, ist nicht mehr lange allein: Im Grenzland und in den Fahlen Weiten sind Höfe, Schreine, Türme, alte Steine, Ruinen und verlassene Brunnen aufgetaucht – über 160 kleine Orte mit eigenen Namen und Geschichten zum Nachlesen.",
+        "Im Westwald liegt nun Pechtann, ein Harzsiederdorf. Die Jägerin braucht Hilfe gegen die Wildschweine, und irgendwo im Wald sind die Harzeimer verschwunden.",
+        "Neue Aufgaben für Fernkämpfer und Magier: Förster Hartwig baut dir einen Eibenbogen, und an der alten Linde in Weidenhain wartet der Stab der Linde. In den Ockerlanden wartet die Steinbrecherin Rahel am Tafelberg.",
+        "Die Weltkarte zeigt jetzt drei Zoomstufen, eine Legende mit Suche, Kochstellen und „Du bist hier“. Außerdem: neuer Ladebildschirm, Platzhalter in der Bank, Pets im Rucksack und ein Schalter für flüssige oder scharfe Grafik."
+      ]
+    },
+    {
+      "id": "n-ausgabe-1",
+      "datum": "2026-11-28",
+      "bild": "lager",
+      "titel": "Neu in den Splitterlanden: Die Ockerlande",
+      "text": "Südlich der Glutsande liegen die Ockerlande: In Rotlehm, Dornhag, Tafelrast und Brunnenkreis warten neue Aufträge. Gegner zeigen jetzt ihre echte Stufe samt Gefahrenfarbe, gefundene Begleiter landen in deinem Rucksack, die Weltkarte lässt sich zoomen, und starke Gegner lassen selten legendäre und mythische Ausrüstung fallen. Dazu: zwei neue Quest-Waffen für Fernkampf und Magie.",
+      "aufhaenger": "Südlich der Glutsande öffnen sich die Ockerlande – mit neuen Aufträgen, echten Gegnerstufen und seltener Beute.",
+      "artikel": [
+        "Südlich der Glutsande liegen die Ockerlande. In Rotlehm, Dornhag, Tafelrast und Brunnenkreis warten neue Aufträge auf dich.",
+        "Gegner zeigen jetzt ihre echte Stufe. Eine Gefahrenfarbe verrät dir auf einen Blick, ob ein Kampf leicht wird oder ob du besser einen Bogen machst. Starke Gegner lassen selten legendäre und mythische Ausrüstung fallen."
+      ]
+    },
+    {
+      "id": "n-demnaechst-2",
+      "datum": "2026-11-28",
+      "bild": "insel",
+      "titel": "Demnächst: Schiffslinien und neue Bosskämpfe",
+      "text": "Bald bringen dich Kapitäne zwischen den Hafenstädten hin und her, und die bekannten Bosse lernen neue Tricks.",
+      "aufhaenger": "Bald fahren Schiffe zwischen den Hafenstädten, und die bekannten Bosse lernen neue Tricks.",
+      "artikel": [
+        "Bald bringen dich Kapitäne zwischen den Hafenstädten hin und her. Du musst die langen Wege an der Küste dann nicht mehr zu Fuß gehen.",
+        "Auch die bekannten Bosse lernen neue Tricks. Wer sie schon besiegt hat, sollte sich auf einen neuen Kampf gefasst machen."
+      ]
+    },
+    {
+      "id": "n-nordwald",
+      "datum": "2026-11-24",
+      "bild": "burg",
+      "titel": "Der Nordwald wächst",
+      "text": "Hinter der Köhlerlichtung liegen die Mauern einer verfallenen Feste – und daneben ein alter Friedhof. Der Uferweg führt durch den neuen Nordsaum dorthin."
+    },
+    {
+      "id": "n-rathaus",
+      "datum": "2026-11-23",
+      "bild": "insel",
+      "titel": "Das Rathaus der Waldmark",
+      "text": "Am Marktplatz steht jetzt ein zweistöckiges Rathaus mit Glockenturm. Über die Treppe geht es hinauf in den Ratssaal."
+    },
+    {
+      "id": "n-salon",
+      "datum": "2026-11-22",
+      "bild": "kristall",
+      "titel": "Nias Salon öffnet bald",
+      "text": "Die Wandlerin hat sich am Marktplatz niedergelassen. Bald verändert sie gegen Gold Frisur, Haarfarbe, Bart und Gesichtszüge."
+    },
+    {
+      "id": "n-unterschlupf",
+      "datum": "2026-11-21",
+      "bild": "lager",
+      "titel": "Der Unterschlupf der Banditen",
+      "text": "Unter der verlassenen Hütte in der Westmark führt ein Loch hinab in sechs Räume – das Hauptquartier der Banditen."
+    },
+    {
+      "id": "n-rabe",
+      "datum": "2026-11-20",
+      "bild": "rabe",
+      "titel": "Die Splitterlande in Erprobung",
+      "text": "Willkommen in der Beta! Die Welt wächst fast täglich. Fortschritt kann sich bis zum Start noch ändern."
+    }
+  ],
+  "nachrichten": []
+}

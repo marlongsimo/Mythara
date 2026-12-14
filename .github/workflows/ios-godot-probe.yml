@@ -1,0 +1,225 @@
+# Godot-Probe (Waldmark) für das iPhone: baut godot auf einem Mac von GitHub, exportiert das Xcode-Projekt mit Godot,
+# signiert über den App-Store-Connect-API-Schlüssel und lädt zu TestFlight hoch. EIGENE App „Riftmere Probe“ (eigene Bundle-ID) –
+# berührt die echte Riftmere-App nicht. Von Hand starten: Actions → „iOS Godot-Probe“ → Run workflow.
+# Secrets wie bei ios-app.yml: APPLE_TEAM_ID, ASC_KEY_ID, ASC_ISSUER_ID, ASC_KEY_P8. In App Store Connect muss ein App-Eintrag
+# „Riftmere Probe“ mit der unten genannten Bundle-ID existieren.
+name: iOS Godot-Probe
+# Läuft bei jedem Push auf claude/godot-probe (nur wenn godot oder diese Datei geändert wurde); ein neuerer Push bricht den laufenden Bau ab.
+on:
+  push:
+    branches: [claude/godot-probe]
+    paths: ["godot/**", ".github/workflows/ios-godot-probe.yml"]
+  workflow_dispatch:
+    inputs:
+      quelle:
+        description: "Zweig mit godot"
+        default: "feature/realtime-engine"
+      bundle_id:
+        description: "Bundle-ID der Probe-App (NICHT die der echten App)"
+        default: "de.riftmere.godotprobe"
+      ansicht:
+        description: "spiel = Godot-HUD ohne WebView (Grundwert, gilt auch bei Push) · web = Original-HUD in der WebView (webansicht/app.tscn)"
+        default: "spiel"
+
+      client:
+        description: "Zweig oder Hash des Web-Clients (Spiellogik mit Darsteller) für die App-Fassung – nur Zweig claude/godot-webview"
+        default: "claude/darsteller"
+      groesse_max_mb:
+        description: "Grenze für das Spielpaket (.pck) in MB; darüber bricht der Bau mit der Liste der größten Dateien ab"
+        default: "250"
+      godot:
+        description: "Godot-Version"
+        default: "4.6.2"
+permissions:
+  contents: read
+concurrency:
+  # Zweig claude/godot-webview (Machbarkeitstest WebView): eigene Gruppe, damit ein Testbau den Bau des Leads nicht abbricht
+  group: ios-godot-probe-${{ inputs.quelle || github.ref_name }}
+  # Lead (11.12.): ein laufender Bau wird NIE abgebrochen; wartend bleibt nur der neueste Push
+  cancel-in-progress: false
+jobs:
+  bauen:
+    runs-on: macos-26
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.quelle || 'feature/realtime-engine' }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Xcode wählen
+        run: |
+          X=$(ls -d /Applications/Xcode_26*.app 2>/dev/null | sort -V | tail -1); if [ -n "$X" ]; then sudo xcode-select -s "$X"; fi
+          xcodebuild -version
+      - name: Godot und iOS-Vorlagen holen
+        env:
+          V: ${{ inputs.godot || '4.6.2' }}
+        run: |
+          B="https://github.com/godotengine/godot-builds/releases/download/${V}-stable"
+          curl -fsSL -o "$RUNNER_TEMP/godot.zip" "$B/Godot_v${V}-stable_macos.universal.zip"
+          curl -fsSL -o "$RUNNER_TEMP/tpz.zip" "$B/Godot_v${V}-stable_export_templates.tpz"
+          unzip -q "$RUNNER_TEMP/godot.zip" -d "$RUNNER_TEMP/g"
+          T="$HOME/Library/Application Support/Godot/export_templates/${V}.stable"; mkdir -p "$T"
+          unzip -q "$RUNNER_TEMP/tpz.zip" -d "$RUNNER_TEMP/t"; cp -R "$RUNNER_TEMP"/t/templates/* "$T/"
+          echo "GODOT=$RUNNER_TEMP/g/Godot.app/Contents/MacOS/Godot" >> "$GITHUB_ENV"
+      - name: WebAnsicht bauen (GDExtension, WKWebView über der Welt – nur Zweig claude/godot-webview)
+        if: hashFiles('godot/webansicht/SConstruct') != ''
+        working-directory: godot/webansicht
+        run: |
+          python -m pip install --quiet scons
+          git clone --quiet -b godot-4.5-stable --depth 1 https://github.com/godotengine/godot-cpp
+          scons platform=ios arch=arm64 target=template_release -j"$(sysctl -n hw.ncpu)" > "$RUNNER_TEMP/scons.log" 2>&1 || { tail -60 "$RUNNER_TEMP/scons.log"; exit 1; }
+          tail -5 "$RUNNER_TEMP/scons.log"
+          rm -rf bin/*.xcframework
+          xcodebuild -create-xcframework -library bin/libwebansicht.ios.template_release.a -output bin/libwebansicht.ios.template_release.xcframework
+          xcodebuild -create-xcframework -library godot-cpp/bin/libgodot-cpp.ios.template_release.arm64.a -output bin/libgodot-cpp.ios.template_release.arm64.xcframework
+          nm -gU bin/libwebansicht.ios.template_release.a | grep -i webansicht_init
+          ls -la bin
+      - name: Test-Seite für die WebView bauen (Original-HUD aus realtime/client)
+        if: hashFiles('godot/webansicht/bauen_web.mjs') != ''
+        run: |
+          (cd realtime && npm ci --no-audit --no-fund --silent)
+          (cd godot && node webansicht/bauen_web.mjs)
+      - name: Startszene wählen (Ansicht web = WebView-Fassung)
+        if: ${{ (inputs.ansicht || 'spiel') == 'web' }}
+        working-directory: godot
+        run: |
+          python3 -c "p='project.godot'; s=open(p).read(); assert 'run/main_scene=\"res://start.tscn\"' in s; open(p,'w').write(s.replace('run/main_scene=\"res://start.tscn\"','run/main_scene=\"res://webansicht/app.tscn\"'))"
+          grep main_scene project.godot
+
+
+      - name: Client mit Darsteller holen (Zweig der Spiellogik, Eingabe „client“)
+        if: hashFiles('godot/webansicht/bauen_app.mjs') != ''
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.client || 'claude/darsteller' }}
+          path: client-src
+      - name: App-Fassung des Clients bauen (alle Seiten, Weltdaten, 2D-Bilder – ohne 3D-Modelle)
+        if: hashFiles('godot/webansicht/bauen_app.mjs') != ''
+        run: |
+          (cd client-src && git log --oneline -1)
+          (cd client-src/realtime && npm ci --no-audit --no-fund --silent && node build.mjs | tail -2)
+          (cd godot && CLIENT_WURZEL="$GITHUB_WORKSPACE/client-src" node webansicht/bauen_app.mjs)
+      - name: Entpackte Seiten-Ordner löschen (nur die Zips zählen; sonst packt Godot alles doppelt ins Spielpaket)
+        working-directory: godot
+        run: |
+          # Ursache der 1,02 GB: webansicht/app/ (entpackter Client, 4000+ Dateien, Musik, Bilder) lag im Projekt und wurde von Godot importiert und mit eingepackt
+          rm -rf webansicht/app webansicht/web
+          ls webansicht
+      - name: Daten und Modelle bauen
+        working-directory: godot
+        run: |
+          python -m pip install --quiet pillow numpy
+          python bauen_daten.py
+          python bauen_gegner.py   # alle Gegnerarten (Modelle nach modelle/figuren): ohne diesen Schritt fehlten im Bau 69 Modelle (Kuh …)
+          python bauen_skilling.py
+          python bauen_ausruestung.py
+          python bauen_modern.py
+          python bauen_texturen.py
+          python bauen_klar_texturen.py
+          (cd haus && python props_klar.py . && python bauten_klar.py bauten && python kleinteile_klar.py kleinteile && python sperren.py && python pruefen_zubehoer.py)
+          "$GODOT" --headless --path . --import
+          # Skript-Prüfung: ein Parse-Fehler in einem Skript (z. B. main.gd) lässt das Spiel nach „Ins Spiel“ abstürzen – dann den Bau abbrechen
+          for a in "offline" "offline n=0"; do
+            "$GODOT" --headless --path . --quit-after 60 -- $a > "$RUNNER_TEMP/skript.log" 2>&1 || true
+            if grep -E "SCRIPT ERROR: Parse Error|SCRIPT ERROR: Compile Error" "$RUNNER_TEMP/skript.log"; then echo "Skriptfehler (Skript-Prüfung)"; exit 1; fi
+          done
+          # Vollständigkeitsprüfung: jede Gegner-/NPC-Art braucht ein ladbares Modell, sonst bricht der Bau mit der Liste der fehlenden ab
+          "$GODOT" --headless --path . -s pruefe_modelle.gd 2>&1 | tee "$RUNNER_TEMP/modelle.log" | grep -E "MODELLPRUEFUNG|FEHLT"
+          if grep -q "FEHLT" "$RUNNER_TEMP/modelle.log"; then echo "Modelle fehlen (Vollständigkeitsprüfung)"; exit 1; fi
+      - name: Adresse der Inhalte-Pakete eintragen (öffentlich)
+        working-directory: godot
+        env:
+          ASSET_BASIS: ${{ vars.ASSET_BASIS }}
+        run: bash ci/basis_schreiben.sh
+      - name: Seiten-Pakete für die Spiel-Fassung entfernen (sparen ~135 MB)
+        working-directory: godot
+        run: |
+          # Spiel-Fassung (Godot-Oberfläche) nutzt die WebView-Pakete nicht: raus aus dem Spielpaket. Web-Fassung braucht nur app.zip.
+          # Bei Push ist inputs.ansicht leer: Grundwert ist „spiel“ (Godot-HUD, ohne WebView), ausdrücklich gewählt auf Wort des Nutzers
+          ANSICHT="${{ inputs.ansicht || 'spiel' }}"
+          if [ "$ANSICHT" != "web" ]; then rm -f webansicht/app.zip webansicht/web.zip; else rm -f webansicht/web.zip; fi
+          ls -la webansicht/*.zip 2>/dev/null || echo "keine Seiten-Pakete im Spielpaket"
+          if [ "$ANSICHT" = "web" ]; then
+            # Bauprüfung: ohne WebView-Paket oder ohne WebView-Startszene bricht der Bau ab
+            if [ ! -f webansicht/app.zip ]; then echo "::error::ANSICHT=web, aber webansicht/app.zip fehlt"; exit 1; fi
+            if ! grep -q 'run/main_scene="res://webansicht/app.tscn"' project.godot; then echo "::error::ANSICHT=web, aber Startszene ist nicht webansicht/app.tscn"; grep main_scene project.godot; exit 1; fi
+            echo "ANSICHT=web, app.zip $(du -m webansicht/app.zip | cut -f1) MB"
+          else
+            # Bauprüfung Godot-HUD: kein WebView-Paket und keine WebView-Startszene im Spielpaket
+            if ls webansicht/*.zip > /dev/null 2>&1; then echo "::error::ANSICHT=spiel, aber WebView-Pakete liegen im Paket"; ls -la webansicht/*.zip; exit 1; fi
+            if grep -q 'run/main_scene="res://webansicht/app.tscn"' project.godot; then echo "::error::ANSICHT=spiel, aber Startszene ist die WebView-Szene"; exit 1; fi
+            echo "ANSICHT=spiel (Godot-HUD, keine WebView-Pakete, Startszene $(grep run/main_scene project.godot))"
+          fi
+      - name: Xcode-Projekt exportieren
+        working-directory: godot
+        env:
+          TEAM: ${{ secrets.APPLE_TEAM_ID }}
+          BUNDLE: ${{ inputs.bundle_id || 'de.riftmere.godotprobe' }}
+        run: |
+          if [ -z "$TEAM" ]; then echo "::error::Secret APPLE_TEAM_ID fehlt"; exit 1; fi
+          sed -i '' "s/application\/app_store_team_id=\"\"/application\/app_store_team_id=\"$TEAM\"/; s/application\/bundle_identifier=\"de.riftmere.godotprobe\"/application\/bundle_identifier=\"$BUNDLE\"/" export_presets.cfg
+          mkdir -p build/ios
+          "$GODOT" --headless --path . --export-release iOS build/ios/RiftmereProbe.ipa || true
+          ls build/ios
+      - name: Größenprüfung (Spielpaket, 20 größte Dateien; bricht über Grenze ab)
+        working-directory: godot
+        env:
+          GROESSE_MAX_MB: ${{ inputs.groesse_max_mb || '250' }}
+        run: python3 groesse_pruefen.py build/ios
+      - name: WebAnsicht im Xcode-Projekt prüfen (Diagnose)
+        if: hashFiles('godot/webansicht/SConstruct') != ''
+        working-directory: godot/build/ios
+        run: |
+          grep -rl "webansicht_init" . 2>/dev/null | head || true
+          grep -rh "register_dynamic_symbol\|webansicht_init" --include=*.cpp --include=*.mm . 2>/dev/null | head -10 || true
+          grep -n "webansicht\|godot-cpp" RiftmereProbe.xcodeproj/project.pbxproj | head -20 || true
+          find . -name "*.xcframework" -maxdepth 4 | head
+      - name: API-Schlüssel ablegen
+        env:
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+        run: |
+          if [ -z "$ASC_KEY_P8" ] || [ -z "$ASC_KEY_ID" ]; then echo "::error::Secrets ASC_KEY_P8/ASC_KEY_ID fehlen"; exit 1; fi
+          mkdir -p "$RUNNER_TEMP/keys"; printf '%s\n' "$ASC_KEY_P8" > "$RUNNER_TEMP/keys/AuthKey_$ASC_KEY_ID.p8"
+      - name: Archiv bauen (signiert)
+        working-directory: godot/build/ios
+        env:
+          TEAM: ${{ secrets.APPLE_TEAM_ID }}
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+        run: |
+          # UNSIGNIERT archivieren: so entsteht kein Apple-Development-Zertifikat je Lauf (Limit). Signiert wird erst beim Export (cloud-verwaltete Distribution).
+          xcodebuild -project RiftmereProbe.xcodeproj -scheme RiftmereProbe -configuration Release -destination 'generic/platform=iOS' \
+            -archivePath "$RUNNER_TEMP/Probe.xcarchive" archive \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" PROVISIONING_PROFILE_SPECIFIER="" DEVELOPMENT_TEAM="$TEAM" \
+            CURRENT_PROJECT_VERSION="${{ github.run_number }}" | tail -40
+          test -d "$RUNNER_TEMP/Probe.xcarchive"
+      - name: Zu TestFlight hochladen
+        env:
+          TEAM: ${{ secrets.APPLE_TEAM_ID }}
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+        run: |
+          cat > "$RUNNER_TEMP/Export.plist" <<PLIST
+          <?xml version="1.0" encoding="UTF-8"?>
+          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+          <plist version="1.0"><dict>
+            <key>method</key><string>app-store-connect</string>
+            <key>destination</key><string>upload</string>
+            <key>teamID</key><string>$TEAM</string>
+            <key>signingStyle</key><string>automatic</string>
+            <key>manageAppVersionAndBuildNumber</key><false/>
+          </dict></plist>
+          PLIST
+          xcodebuild -exportArchive -archivePath "$RUNNER_TEMP/Probe.xcarchive" -exportOptionsPlist "$RUNNER_TEMP/Export.plist" \
+            -exportPath "$RUNNER_TEMP/export" -allowProvisioningUpdates -authenticationKeyPath "$RUNNER_TEMP/keys/AuthKey_$ASC_KEY_ID.p8" \
+            -authenticationKeyID "$ASC_KEY_ID" -authenticationKeyIssuerID "$ASC_ISSUER_ID"
+          echo "Probe hochgeladen (Build ${{ github.run_number }}). In App Store Connect → TestFlight (App „Riftmere Probe“) nach einigen Minuten." >> "$GITHUB_STEP_SUMMARY"
+      - name: Schlüssel entfernen
+        if: always()
+        run: rm -rf "$RUNNER_TEMP/keys"

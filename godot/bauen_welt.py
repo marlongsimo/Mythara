@@ -1,0 +1,194 @@
+#!/usr/bin/env python3
+"""Ganze Oberwelt aus den gebackenen Weltdaten (realtime/werkzeug/welt/drei.mjs): Höhenbild, Splatmap, Gehraster und Platzlisten.
+Alles kommt per Skript aus den Weltdaten, nichts wird von Hand gebaut. Chunks (32 x 32 Felder) werden im Spiel nach Bedarf geladen.
+Aufruf: python3 bauen_welt.py <Ordner mit gebackenen Weltdaten>     Ausgabe: daten/welt/*  (Untergrund, Innenräume und Sonderebenen: später)
+Bäume: außerhalb der Waldlande zeigt die Probe noch keine (kein Baummodell-Katalog); ihre Kollisionsfelder werden dort freigegeben."""
+import json, os, sys, hashlib
+import numpy as np
+from PIL import Image
+
+QUELLE = sys.argv[1]
+HIER = os.path.dirname(os.path.abspath(__file__))
+AUS = os.path.join(HIER, "daten", "welt"); os.makedirs(AUS, exist_ok=True)
+C = 32
+sys.path.insert(0, os.path.join(HIER, "haus"))
+
+idx = json.load(open(os.path.join(QUELLE, "index.json")))
+T = idx["typen"]; PLAENE = idx["bauplaene"]
+chunks = {}
+for c in idx["chunks"]:
+    d = json.load(open(os.path.join(QUELLE, c + ".json")))
+    if d["ebene"] == "oberwelt":
+        chunks[(d["cx"], d["cy"])] = d
+CX0, CX1 = min(c[0] for c in chunks), max(c[0] for c in chunks)
+CY0, CY1 = min(c[1] for c in chunks), max(c[1] for c in chunks)
+CW, CH = CX1 - CX0 + 1, CY1 - CY0 + 1
+B, H = CW * C, CH * C
+X0, Z0 = CX0 * C - 6400, CY0 * C - 6400
+print("Oberwelt:", len(chunks), "Chunks,", B, "x", H, "Felder, Ursprung", X0, Z0)
+
+ARTEN = idx["arten"]
+TYPEN = " " + "".join(ARTEN)                           # Index in der Splatmap; alle Geländearten der Weltdaten (Leerzeichen = außerhalb)
+assert len(TYPEN) <= 32
+PAL = {".": (76, 114, 49), ",": (83, 119, 51), "v": (75, 106, 49), "f": (58, 85, 38), "e": (139, 106, 68), "a": (112, 80, 48),
+       "p": (146, 138, 124), "k": (156, 148, 134), "s": (198, 178, 128), "h": (96, 88, 76), "t": (78, 60, 44), "m": (92, 76, 52),
+       "w": (52, 92, 60), "~": (52, 92, 60), "o": (40, 52, 44), "d": (122, 86, 56)}       # handabgestimmte Farben der Waldlande; sonst Farbe der Weltdaten
+def farbe_von(c):
+    if c in PAL: return PAL[c]
+    if c == " ": return PAL["."]
+    h = ARTEN[c]["farbe"].lstrip("#"); return tuple(int(h[i:i + 2], 16) for i in (0, 2, 4))
+GRAS_ARTEN = ".,vfjyT"
+KLASSE = {}
+for c in TYPEN:
+    if c == " ": KLASSE[c] = 0
+    elif c in GRAS_ARTEN: KLASSE[c] = 0
+    elif c == "a": KLASSE[c] = 2
+    elif c == "p": KLASSE[c] = 3
+    elif c == "k": KLASSE[c] = 4
+    elif ARTEN[c].get("wasser"): KLASSE[c] = 5
+    else: KLASSE[c] = 1
+LUT = np.zeros(256, np.uint8)
+for i, c in enumerate(TYPEN): LUT[ord(c)] = i
+
+splat = np.zeros((H, B), np.uint8)
+geh = np.full((H, B), 255, np.uint8)
+geh_server = np.full((H, B), 255, np.uint8)         # reine Weltdaten (wie das Raster des Servers, shared/welt/raster.ts), ohne Zusätze
+hoehe = np.zeros((H + 1, B + 1), np.float32)
+BAUM = ("baum", "tanne", "eiche", "birke", "linde", "erle", "eibe", "akazie", "apfel", "herbst", "laub", "tot_")
+KEIN = ("stamm", "busch", "schilf", "hecke")
+baum = {i for i, t in enumerate(T) if t["kategorie"] == "bewuchs" and any(k in t["id"] for k in BAUM) and not any(k in t["id"] for k in KEIN)}
+WALD = (6272 - 6400, 6592 - 6400, 6400 - 6400, 6752 - 6400)       # Waldlande (lokal): dort zeigt die Szene Bäume (30 %)
+dinge = []                                           # Gebäude, Kleinteile und Waldmark-Modelle mit eigenem glb
+from kleinteile_klar import BAU
+STEGE = {**{k: [-3.2, -2.7, 3.2, 0.1, 0.85] for k in ('dorf_bruecke_01', 'moor_bruecke_alt_01', 'moor_bruecke_alt_02', 'moor_bruecke_alt_03', 'moor_bruecke_morsch_01')}, 'dorf_bruecke_02': [-1.4, -5.2, 1.4, 0.1, 0.85], 'dorf_wehr_01': [-3.5, -1.6, 3.5, -0.1, 1.0]}   # wie natur.ts
+stege = []
+def drehe(dx, dy, dr):
+    d = ((int(dr) % 360) + 360) % 360
+    return (-dy, dx) if d == 90 else (-dx, -dy) if d == 180 else (dy, -dx) if d == 270 else (dx, dy)
+def boden_hoehe(wx, wz, gz, gx, cxx, cyy):
+    fx, fz = wx - X0, wz - Z0
+    xi, zi = int(np.floor(fx)), int(np.floor(fz)); ax, az = fx - xi, fz - zi
+    h00, h10, h01, h11 = hoehe[zi, xi], hoehe[zi, xi + 1], hoehe[zi + 1, xi], hoehe[zi + 1, xi + 1]
+    return float(h00 + (h10 - h00) * ax + (h01 - h00) * az) if ax + az < 1 else float(h11 + (h01 - h11) * (1 - ax) + (h10 - h11) * (1 - az))
+interaktionen = []                                   # Schilder, Wegweiser, Steine, Eingänge: Text zum Lesen (Tipp darauf)
+objekte = []; tnr = {}                               # Bäume, Felsen, Bauteile, Sonderorte … (Geometrie aus der Bibliothek oder glb)
+ANTEIL = 0.30                                        # Anteil der Bäume, die stehen bleiben
+WALDCH = {f'{a}_{b}' for a, b in json.load(open(os.path.join(HIER, 'daten', 'chunks.json')))}
+W3 = (0, 96, 0, 64)
+Wd = 15 # Randbreite der Höhen (C+3 Felder je Chunk, Rand 1)
+for (cx, cy), d in chunks.items():
+    gx, gz = (cx - CX0) * C, (cy - CY0) * C
+    boden = d["boden"]
+    for ly in range(C):
+        splat[gz + ly, gx:gx + C] = LUT[np.frombuffer(boden[ly + 1][1:C + 1].encode("latin-1", "replace"), np.uint8)] if False else [TYPEN.index(ch) if ch in TYPEN else 0 for ch in boden[ly + 1][1:C + 1]]
+        geh[gz + ly, gx:gx + C] = [0 if ch == "." else 255 for ch in d["geh"][ly]]
+        geh_server[gz + ly, gx:gx + C] = geh[gz + ly, gx:gx + C]
+    h = np.array(d["hoehe"], np.float32).reshape(C + 3, C + 3) / 100.0
+    hoehe[gz:gz + C + 1, gx:gx + C + 1] = h[1:C + 2, 1:C + 2]
+    for ia in d.get("interaktionen", []):
+        txt = (ia.get("daten") or {}).get("text")
+        if txt and ia.get("art") in ("lesen", "eingang"):
+            interaktionen.append([ia["id"], ia["art"], round(ia["x"] - 6400, 2), round(ia["y"] - 6400, 2), ia.get("radius", 1.8), txt])
+    for t in d["dinge"]:
+        ty = T[t[0]]; x, y = t[1] - 6400, t[2] - 6400; dr = t[6] if len(t) > 6 and t[6] else 0
+        nur_online = 0
+        if t[0] in baum:
+            if int(hashlib.md5(f"{t[1]:.2f},{t[2]:.2f}".encode()).hexdigest()[:8], 16) / 0xFFFFFFFF >= ANTEIL:
+                nur_online = 1                                      # offline nicht gezeigt (30 %), mit Server schon: der Server sperrt alle Baumfelder
+                lx, ly = int(t[1]) - cx * C, int(t[2]) - cy * C
+                if 0 <= lx < C and 0 <= ly < C: geh[gz + ly, gx + lx] = 0      # nur im Probe-Raster (geh.bild) frei, geh_server.bild bleibt unverändert
+        if ty["id"] in PLAENE and ty["kategorie"] == "gebaeude" or ty["id"] in BAU or (ty.get("glb") and ty["kategorie"] != "bewuchs" and 0 <= x < 96 and 0 <= y < 64):
+            dinge.append([ty["id"], round(t[1] - 6400, 3), round(t[2] - 6400, 3), t[3], dr, ty["kategorie"], ty.get("glb") or "", ty.get("massstab", 1)])
+        elif ty["id"] not in PLAENE and "nebel" not in ty["id"] and not (("brunnen" in ty["id"] or "marktstand" in ty["id"]) and 0 <= x < 96 and 0 <= y < 64):   # Brunnen/Stände der Waldmark: eigene Modelle (props_klar)
+            tid = tnr.setdefault(ty["id"], len(tnr))
+            ep = [tid, round(t[1] - 6400, 2), round(t[2] - 6400, 2), round(t[3], 3), dr, 1 if f"{cx}_{cy}" in WALDCH else 0, None, nur_online]
+            if ty["id"] in STEGE:                                    # Brücken/Wehre: Höhe aus dem unveränderten Gelände; begehbarer Steg wie im Spiel
+                st = STEGE[ty["id"]]; gy0 = boden_hoehe(x, y, 0, 0, 0, 0)
+                a_, b_ = drehe(st[0], st[1], dr), drehe(st[2], st[3], dr)
+                ep[6] = round(gy0, 3)
+                stege.append([round(x + min(a_[0], b_[0]), 2), round(y + min(a_[1], b_[1]), 2), round(x + max(a_[0], b_[0]), 2), round(y + max(a_[1], b_[1]), 2), round(gy0 + st[4], 3)])
+            objekte.append(ep)
+tnr_rev = {v: k for k, v in tnr.items()}
+# Kollision der gezeigten Objekte: Felder unter dem Kollisionskörper der Art (Kreis oder Rechteck, mit Maßstab) sperren – man soll durch Bäume, Felsen,
+# Bauteile und Kleinteile nicht hindurchlaufen (zusätzlich zum gebackenen Gehraster)
+def sperre(wx, wz, kol, sk):
+    art = kol.get("art")
+    if art == "kreis":
+        r = kol.get("r", 0.4) * sk
+        r0 = (wx + kol.get("x", 0) * sk - r, wz + kol.get("y", 0) * sk - r, wx + kol.get("x", 0) * sk + r, wz + kol.get("y", 0) * sk + r)
+        zx, zz = wx + kol.get("x", 0) * sk, wz + kol.get("y", 0) * sk
+    elif art == "rechteck":
+        r0 = (wx + kol["x"] * sk, wz + kol["y"] * sk, wx + (kol["x"] + kol["b"]) * sk, wz + (kol["y"] + kol["h"]) * sk)
+        zx = zz = None
+    else:
+        return 0
+    n = 0
+    for yy in range(int(np.floor(r0[1] - Z0)), int(np.ceil(r0[3] - Z0))):
+        for xx in range(int(np.floor(r0[0] - X0)), int(np.ceil(r0[2] - X0))):
+            if not (0 <= xx < B and 0 <= yy < H): continue
+            if art == "kreis":
+                if np.hypot(xx + X0 + 0.5 - zx, yy + Z0 + 0.5 - zz) > r + 0.55: continue
+            elif min(r0[2], xx + X0 + 1) - max(r0[0], xx + X0) < 0.2 or min(r0[3], yy + Z0 + 1) - max(r0[1], yy + Z0) < 0.2: continue
+            geh[yy, xx] = 255; n += 1
+    if art == "kreis" and n == 0 and 0 <= int(zx - X0) < B and 0 <= int(zz - Z0) < H:
+        geh[int(zz - Z0), int(zx - X0)] = 255; n = 1
+    return n
+gesperrt_n = 0
+Tid = {t["id"]: t for t in T}
+for p_ in objekte:
+    if p_[7]: continue                                                      # nur mit Server gezeigte Bäume: kein Zusatz im Probe-Raster
+    kol = Tid[tnr_rev[p_[0]]].get("kollision")
+    if kol: gesperrt_n += sperre(p_[1], p_[2], kol, p_[3])
+print("zusätzlich gesperrte Felder:", gesperrt_n)
+json.dump(interaktionen, open(os.path.join(AUS, "interaktionen.json"), "w"), ensure_ascii=False, separators=(",", ":")); print("Interaktionen:", len(interaktionen))
+# Gewässer: Betten abschüssig in das Gelände senken (Ufer laufen über ein paar Felder nach unten) und den Wasserspiegel leicht unter die Uferhöhe legen
+def box(a, r):
+    k = 2 * r + 1
+    c = np.cumsum(np.pad(a, ((r + 1, r), (0, 0)), mode="edge"), axis=0, dtype=np.float64); a = (c[k:] - c[:-k]) / k
+    c = np.cumsum(np.pad(a, ((0, 0), (r + 1, r)), mode="edge"), axis=1, dtype=np.float64); return ((c[:, k:] - c[:, :-k]) / k).astype(np.float32)
+nass_art = np.array([1 if KLASSE[c] == 5 else 0 for c in TYPEN], np.uint8)
+nass = nass_art[splat].astype(np.float32)                                   # (H, B) Wasserfeld
+v = np.zeros((H + 1, B + 1), np.float32); n_ = np.zeros((H + 1, B + 1), np.float32)
+for dz in (0, 1):
+    for dx in (0, 1):
+        v[dz:dz + H, dx:dx + B] += nass; n_[dz:dz + H, dx:dx + B] += 1
+v /= np.maximum(n_, 1)                                                      # Anteil Wasserfelder um jeden Gitterpunkt
+sm = v
+for _ in range(3): sm = box(sm, 1)                                          # weich: Böschung über ca. 4 Felder
+tiefe = np.clip(sm * 1.5, 0, 1) * 1.0                                       # Betttiefe in Metern
+tiefe = np.maximum(tiefe, np.where(v >= 0.5, 0.8, np.where(v > 0, 0.25, 0.0)))     # auch kleine Teiche: das Bett liegt sicher unter dem Spiegel
+orig = hoehe.copy()
+hoehe -= tiefe
+# Uferhöhe: höchste Geländehöhe ohne Wasser im Umkreis von 5 Feldern (grobes Maximum), dann weich und 30 cm tiefer als das Ufer
+ufer = np.where(v > 0, -99.0, orig).astype(np.float32)
+mx = ufer.copy()
+for d in range(-5, 6):
+    mx = np.maximum(mx, np.roll(ufer, d, 0))
+m2 = mx.copy()
+for d in range(-5, 6):
+    m2 = np.maximum(m2, np.roll(mx, d, 1))
+m2 = np.where(m2 < -50, orig, m2)                                           # weit vom Ufer (Meer): eigene Höhe
+for _ in range(3): m2 = box(m2, 2)
+spiegel = np.where(v > 0, m2 - 0.55, 0).astype(np.float32)                  # Wasserspiegel nur an Punkten mit Wasserfeldern
+sc = np.round((spiegel + 16.0) * 100.0).astype(np.int64); sc[v <= 0] = 0
+Image.fromarray(np.stack([sc >> 8, sc & 255, np.zeros_like(sc)], -1).astype(np.uint8), "RGB").save(os.path.join(AUS, "wasser.bild"), format="PNG", optimize=True)
+print("Gewässerbetten gesenkt; tiefster Punkt", round(float(hoehe.min()), 2), "m")
+# Ränder zwischen Chunks: gleiche Höhe der Nachbarn (die Chunk-Daten enthalten sie bereits)
+Image.fromarray(splat, "L").save(os.path.join(AUS, "splat.bild"), format="PNG", optimize=True)
+Image.fromarray(geh, "L").save(os.path.join(AUS, "geh.bild"), format="PNG", optimize=True)
+Image.fromarray(geh_server, "L").save(os.path.join(AUS, "geh_server.bild"), format="PNG", optimize=True)
+hc = np.round((hoehe + 16.0) * 100.0).astype(np.int64)
+assert hc.min() >= 0 and hc.max() < 65536, (hc.min(), hc.max())
+Image.fromarray(np.stack([hc >> 8, hc & 255, np.zeros_like(hc)], -1).astype(np.uint8), "RGB").save(os.path.join(AUS, "hoehe.bild"), format="PNG", optimize=True)
+json.dump({"x0": X0, "z0": Z0, "b": B, "h": H, "cx0": CX0, "cy0": CY0, "cw": CW, "ch": CH, "typen": TYPEN, "klasse": [KLASSE[c] for c in TYPEN],
+           "pal": [[round(farbe_von(c)[i] / 255, 4) for i in range(3)] for c in TYPEN],
+           "chunks": [[cx - CX0, cy - CY0] for (cx, cy) in sorted(chunks)]}, open(os.path.join(AUS, "welt.json"), "w"), separators=(",", ":"))
+json.dump(dinge, open(os.path.join(AUS, "plaetze.json"), "w"), separators=(",", ":"))
+glb = {ty["id"]: ty["glb"] for ty in T if ty.get("glb")}
+json.dump({"typen": list(tnr), "glb": {k: glb.get(k, "") for k in tnr}, "massstab": {k: next(ty.get("massstab", 1) for ty in T if ty["id"] == k) for k in tnr},
+           "kat": {k: next(ty["kategorie"] for ty in T if ty["id"] == k) for k in tnr}, "plaetze": objekte}, open(os.path.join(AUS, "objekte.json"), "w"), separators=(",", ":"))
+json.dump(stege, open(os.path.join(AUS, "stege.json"), "w"), separators=(",", ":"))
+print(len(stege), "Stege;", len(objekte), "Objekt-Plätze,", len(tnr), "Typen")
+for f in ("splat.bild", "geh.bild", "hoehe.bild", "welt.json", "plaetze.json", "objekte.json"):
+    print(f, round(os.path.getsize(os.path.join(AUS, f)) / 1e6, 2), "MB")
+print(len(dinge), "Plätze (Gebäude/Kleinteile/glb)")

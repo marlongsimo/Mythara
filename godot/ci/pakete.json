@@ -1,0 +1,144 @@
+{
+  "hinweis": "Aufteilung der nachladbaren Inhalte in Ressourcenpakete (.pck, KEIN Code). Muster sind Pfade relativ zu godot/ (mit ** für Unterordner); die ERSTE passende Zeile gewinnt, darum stehen die besonderen Pakete vor den allgemeinen. 'roh' = Dateiendungen ohne Godot-Importer (werden über include_filter eingepackt). Kleine Änderungen sollen kleine Pakete bleiben: neue Pakete einfach vor dem passenden allgemeinen eintragen. KEINE Castle-Grounds-Dateien (Nutzerwort 14.12.).",
+  "godot": "4.6.2",
+  "roh": [
+    "json",
+    "bin",
+    "bild",
+    "txt",
+    "cfg"
+  ],
+  "verboten": [
+    ".gd",
+    ".gdc",
+    ".gde",
+    ".gdextension",
+    ".so",
+    ".dll",
+    ".dylib",
+    ".cs",
+    ".tscn",
+    ".tres"
+  ],
+  "pakete": [
+    {
+      "name": "client_daten",
+      "text": "Daten des Clients (Gegenstände, Quests, Handwerk, NPCs, Zonen, Texte)",
+      "muster": [
+        "netz/*.json",
+        "hud/daten/**",
+        "hud/texte/**",
+        "daten/welt/gegner.json",
+        "daten/welt/npcs.json",
+        "daten/welt/interaktionen.json",
+        "daten/welt/gegnerstufen.json",
+        "daten/welt/schiffe.json",
+        "daten/ausruestung.json",
+        "daten/held_aussehen.json",
+        "daten/npcs.json",
+        "daten/muster.json",
+        "daten/inhalte_basis.json"
+      ]
+    },
+    {
+      "name": "welt_gelaende",
+      "text": "Gelände, Gewässer, Wege (Höhen-, Splat-, Gehraster)",
+      "muster": [
+        "daten/welt/*.bild",
+        "daten/welt/welt.json",
+        "daten/welt.json",
+        "daten/umgebung.json"
+      ]
+    },
+    {
+      "name": "welt_objekte",
+      "text": "Weltobjekte (Chunks, Szene, Plätze)",
+      "muster": [
+        "daten/welt/**",
+        "daten/welt3d/**",
+        "daten/szene.*",
+        "daten/szene_*",
+        "daten/chunks*.json"
+      ]
+    },
+    {
+      "name": "texturen",
+      "text": "Boden- und Musterbilder",
+      "muster": [
+        "daten/tex*.png",
+        "daten/muster*.png",
+        "daten/detail*.png",
+        "daten/boden.png",
+        "daten/korn_*.png"
+      ]
+    },
+    {
+      "name": "gebaeude",
+      "text": "Häuser, Bauteile, Kleinteile",
+      "muster": [
+        "haus/bauten/**/*.glb",
+        "haus/*_klar.glb",
+        "haus/kleinteile/**/*.glb"
+      ]
+    },
+    {
+      "name": "held",
+      "text": "Held (Körper, Haut, Haare, Bärte)",
+      "muster": [
+        "modelle/figuren/held*.glb",
+        "modelle/figuren/held*.webp"
+      ]
+    },
+    {
+      "name": "ausruestung",
+      "text": "Rüstungen, Waffen, Schilde (Teile-Dateien)",
+      "muster": [
+        "modelle/figuren/held*_teile/**"
+      ]
+    },
+    {
+      "name": "npcs",
+      "text": "NPC-Figuren",
+      "muster": [
+        "modelle/figuren/npc*",
+        "modelle/figuren/npc/**",
+        "modelle/figuren/stadtwache*"
+      ]
+    },
+    {
+      "name": "gegner",
+      "text": "Gegner, Tiere, Bosse",
+      "muster": [
+        "modelle/figuren/**"
+      ]
+    },
+    {
+      "name": "skilling",
+      "text": "Sammelstellen, Werkstätten, Werkzeuge, Deko",
+      "muster": [
+        "modelle/**"
+      ]
+    },
+    {
+      "name": "hud_bilder",
+      "text": "Symbole und Bilder der Oberfläche",
+      "muster": [
+        "hud/bilder/**"
+      ]
+    },
+    {
+      "name": "hud_theme",
+      "text": "Theme und Zierbilder der Oberfläche",
+      "muster": [
+        "hud/theme/**"
+      ]
+    },
+    {
+      "name": "schriften",
+      "text": "Schriftarten",
+      "muster": [
+        "hud/schrift/**"
+      ]
+    }
+  ]
+}

@@ -108,7 +108,6 @@ try {
     if (process.env.EZ_BILD) await p.screenshot({ path: process.env.EZ_BILD.replace(".png", "-wahl.png") });
     await p.click("#ez-los"); await p.waitForFunction(() => window.EZ && window.EZ.zustand(), null, { timeout: 15000 });
     check(await p.evaluate(() => { const z = window.EZ.zustand(); return z.w.filter((e) => e[1]).map((e) => e[2]).join() === "assassine" && /Vex · Dolch/.test(document.querySelector("#ez-name").textContent); }), "nach dem Start: Vex allein im Riss, die Anzeige nennt die Waffe");
-    await p.keyboard.press(" "); await p.waitForFunction(() => /Armbrust/.test(document.querySelector("#ez-name").textContent), null, { timeout: 3000 }).catch(() => {}); check(await p.evaluate(() => /Vex · Armbrust/.test(document.querySelector("#ez-name").textContent) && /Armbrust/.test(document.querySelector("#ez-modus").textContent)), "Leertaste: Waffe gewechselt, Anzeige und Knopf zeigen die Armbrust");
     check(fehler.length === 0, "Heldenwahl: keine Fehler" + (fehler.length ? " – " + fehler[0] : "")); await p.close(); }
   for (const [name, url, erwartet] of [["über den Server", `http://localhost:8765/echtzeit/?los=1&server=ws://localhost:${PORT}`, "server"], ["ohne Server", "http://localhost:8765/echtzeit/?los=1&server=", "lokal"]]) {
     const p = await br.newPage({ viewport: { width: 1280, height: 720 } }), fehler = []; await ausliefern(p); p.on("pageerror", (e) => fehler.push(String(e))); p.on("console", (m) => { if (m.type() === "error") fehler.push(m.text()); });

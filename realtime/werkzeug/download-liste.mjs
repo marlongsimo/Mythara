@@ -15,7 +15,7 @@ const WURZEL = fileURLToPath(new URL("../../", import.meta.url)).replace(/[\\/]$
 /** was das Spiel lädt (Ordner und Dateien ab der Wurzel) */
 export const MIT = ["echtzeit", "img/figuren-echt3d", "img/objekte3d", "img/echtzeit", "img/welt", "img/gegner", "img/karte", "img/symbole", "img/fx", "img/mythara", "img/figuren", "img/figuren3d", "img/app", "img/favicon.svg", "img/favicon.png", "vendor/supabase-js-2.45.4.js", "verbindung.js"];
 /** was nicht dazugehört: Test- und Werkzeugseiten, Prototypen, alte Teile von Helden v3 (basemann3d/basefrau3d.teile), die Liste selbst */
-export const OHNE = [/^echtzeit\/(figurentest|welt3d|figurenvorschau|animationen|wache-|figur3d)[^/]*$/, /^echtzeit\/_/, /^echtzeit\/download-(liste|stand)\.json$/, /^echtzeit\/pakete\//, /^img\/figuren-echt3d\/base(mann|frau)3d\.teile\//, /\.(md|txt|py|blend|psd)$/, /(^|\/)\./];
+export const OHNE = [/^img\/figuren-echt3d\/(npc5|held5)\//, /* Godot-Modelle (NPC v5, Held v5): das Web lädt sie nie, Godot holt sie aus dem Repo/den Paketen (Figuren und Godot-Lead 14.12.) */ /^echtzeit\/(figurentest|welt3d|figurenvorschau|animationen|wache-|figur3d)[^/]*$/, /^echtzeit\/_/, /^echtzeit\/download-(liste|stand)\.json$/, /^echtzeit\/pakete\//, /^img\/figuren-echt3d\/base(mann|frau)3d\.teile\//, /\.(md|txt|py|blend|psd)$/, /(^|\/)\./];
 
 /** Prüfsummen merken (Pfad, Größe, Änderungszeit) – sonst dauert jeder Bau eine halbe Minute; in einem frischen Checkout (Pipeline) wird alles neu gerechnet */
 const ZWISCHEN = fileURLToPath(new URL("../node_modules/.cache/download-liste.json", import.meta.url));
