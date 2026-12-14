@@ -92,6 +92,27 @@ jobs:
         env:
           ASSET_BASIS: ${{ vars.ASSET_BASIS }}
         run: bash ci/basis_schreiben.sh
+      - name: Inhalte-Pakete des Build-Stands bauen und Basis-Manifest einbetten
+        # Die App vergleicht je Paket die Prüfsumme mit diesem Manifest und lädt nur Abweichendes nach (statt alles nach jedem Build).
+        working-directory: godot
+        run: |
+          set -euo pipefail
+          bash ci/basis_manifest.sh ios "$RUNNER_TEMP/pakete"
+          echo "INHALTE_AUS=$RUNNER_TEMP/pakete" >> "$GITHUB_ENV"
+          echo "INHALTE_VER=$(python3 -c "import json;print(json.load(open('daten/inhalte_manifest_basis.json'))['version'])")" >> "$GITHUB_ENV"
+      - name: Pakete dieses Builds nach R2 (nur godot/…, nichts überschreiben)
+        working-directory: godot
+        env:
+          R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
+          AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          R2_BUCKET: ${{ vars.R2_BUCKET }}
+          AWS_DEFAULT_REGION: auto
+        run: |
+          set -euo pipefail
+          if [ -z "${R2_ACCOUNT_ID:-}" ] || [ -z "${AWS_ACCESS_KEY_ID:-}" ]; then echo "::warning::R2-Zugang fehlt – kein Upload, die App lädt dann Abweichendes nicht nach"; exit 0; fi
+          command -v aws >/dev/null || brew install awscli >/dev/null
+          bash ci/hochladen.sh "$INHALTE_AUS" ios "$INHALTE_VER"
       - name: Ansicht prüfen (Godot-HUD, keine WebView)
         working-directory: godot
         run: |
