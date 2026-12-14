@@ -50,7 +50,17 @@
     ]
    },
    "skala": 1.0,
-   "ziel": 5000
+   "ziel": 5000,
+   "zubehoer": [
+    [
+     "guertel",
+     "#3a2416"
+    ],
+    [
+     "schuerze",
+     "#4a3020"
+    ]
+   ]
   },
   {
    "id": "hasim",
@@ -95,7 +105,13 @@
     ]
    },
    "skala": 1.0,
-   "ziel": 5000
+   "ziel": 5000,
+   "zubehoer": [
+    [
+     "guertel",
+     "#3a2416"
+    ]
+   ]
   },
   {
    "id": "hauke_morn",
@@ -140,7 +156,13 @@
     ]
    },
    "skala": 1.0,
-   "ziel": 5000
+   "ziel": 5000,
+   "zubehoer": [
+    [
+     "guertel",
+     "#3a2416"
+    ]
+   ]
   },
   {
    "id": "kaja",
@@ -185,7 +207,13 @@
     ]
    },
    "skala": 1.0,
-   "ziel": 5000
+   "ziel": 5000,
+   "zubehoer": [
+    [
+     "guertel",
+     "#3a2416"
+    ]
+   ]
   },
   {
    "id": "kraeuterhof",
@@ -230,7 +258,13 @@
     ]
    },
    "skala": 1.0,
-   "ziel": 5000
+   "ziel": 5000,
+   "zubehoer": [
+    [
+     "schuerze",
+     "#d6ccb2"
+    ]
+   ]
   },
   {
    "id": "liam",
@@ -276,7 +310,13 @@
     ]
    },
    "skala": 1.0,
-   "ziel": 5000
+   "ziel": 5000,
+   "zubehoer": [
+    [
+     "guertel",
+     "#1e1a18"
+    ]
+   ]
   },
   {
    "id": "merle_haff",
@@ -321,7 +361,13 @@
     ]
    },
    "skala": 1.0,
-   "ziel": 5000
+   "ziel": 5000,
+   "zubehoer": [
+    [
+     "schuerze",
+     "#8a7a5e"
+    ]
+   ]
   },
   {
    "id": "mette",
@@ -366,7 +412,13 @@
     ]
    },
    "skala": 1.0,
-   "ziel": 5000
+   "ziel": 5000,
+   "zubehoer": [
+    [
+     "guertel",
+     "#3a2416"
+    ]
+   ]
   },
   {
    "id": "nalia",
@@ -411,7 +463,13 @@
     ]
    },
    "skala": 1.0,
-   "ziel": 5000
+   "ziel": 5000,
+   "zubehoer": [
+    [
+     "schuerze",
+     "#7a8a74"
+    ]
+   ]
   },
   {
    "id": "quellwaechterin",
@@ -446,7 +504,13 @@
     ]
    },
    "skala": 1.0,
-   "ziel": 5000
+   "ziel": 5000,
+   "zubehoer": [
+    [
+     "guertel",
+     "#3a2416"
+    ]
+   ]
   },
   {
    "id": "runa",
@@ -496,7 +560,17 @@
     ]
    },
    "skala": 1.0,
-   "ziel": 5000
+   "ziel": 5000,
+   "zubehoer": [
+    [
+     "guertel",
+     "#3a2416"
+    ],
+    [
+     "armbaender",
+     "#4a2e1a"
+    ]
+   ]
   },
   {
    "id": "ruwen",
@@ -542,7 +616,13 @@
     ]
    },
    "skala": 1.0,
-   "ziel": 5000
+   "ziel": 5000,
+   "zubehoer": [
+    [
+     "guertel",
+     "#3a2416"
+    ]
+   ]
   },
   {
    "id": "selma",
@@ -587,7 +667,13 @@
     ]
    },
    "skala": 1.0,
-   "ziel": 5000
+   "ziel": 5000,
+   "zubehoer": [
+    [
+     "schuerze",
+     "#8a6a42"
+    ]
+   ]
   },
   {
    "id": "telse_brack",
@@ -632,7 +718,13 @@
     ]
    },
    "skala": 1.0,
-   "ziel": 5000
+   "ziel": 5000,
+   "zubehoer": [
+    [
+     "guertel",
+     "#3a2416"
+    ]
+   ]
   },
   {
    "id": "thora",
@@ -677,7 +769,17 @@
     ]
    },
    "skala": 1.0,
-   "ziel": 5000
+   "ziel": 5000,
+   "zubehoer": [
+    [
+     "guertel",
+     "#3a2416"
+    ],
+    [
+     "armbaender",
+     "#4a2e1a"
+    ]
+   ]
   },
   {
    "id": "waerterin",
@@ -712,7 +814,13 @@
     ]
    },
    "skala": 1.0,
-   "ziel": 5000
+   "ziel": 5000,
+   "zubehoer": [
+    [
+     "guertel",
+     "#3a2416"
+    ]
+   ]
   },
   {
    "id": "wigand",
@@ -758,7 +866,17 @@
     ]
    },
    "skala": 1.0,
-   "ziel": 5000
+   "ziel": 5000,
+   "zubehoer": [
+    [
+     "guertel",
+     "#3a2416"
+    ],
+    [
+     "armbaender",
+     "#3a2416"
+    ]
+   ]
   },
   {
    "id": "bankmitarbeiter",
@@ -804,7 +922,13 @@
     ]
    },
    "skala": 1.0,
-   "ziel": 5000
+   "ziel": 5000,
+   "zubehoer": [
+    [
+     "guertel",
+     "#16161a"
+    ]
+   ]
   },
   {
    "id": "bankmitarbeiterin",
@@ -849,7 +973,13 @@
     ]
    },
    "skala": 1.0,
-   "ziel": 5000
+   "ziel": 5000,
+   "zubehoer": [
+    [
+     "guertel",
+     "#16161a"
+    ]
+   ]
   },
   {
    "id": "kaufmann",
@@ -895,7 +1025,13 @@
     ]
    },
    "skala": 1.0,
-   "ziel": 5000
+   "ziel": 5000,
+   "zubehoer": [
+    [
+     "guertel",
+     "#2a1a10"
+    ]
+   ]
   },
   {
    "id": "kauffrau",
@@ -940,7 +1076,13 @@
     ]
    },
    "skala": 1.0,
-   "ziel": 5000
+   "ziel": 5000,
+   "zubehoer": [
+    [
+     "tasche",
+     "#5a3a22"
+    ]
+   ]
   },
   {
    "id": "haendler_sued",
@@ -991,7 +1133,17 @@
     ]
    },
    "skala": 1.0,
-   "ziel": 5000
+   "ziel": 5000,
+   "zubehoer": [
+    [
+     "guertel",
+     "#4a2e18"
+    ],
+    [
+     "tasche",
+     "#7a4a26"
+    ]
+   ]
   },
   {
    "id": "marktschreier",
@@ -1042,7 +1194,17 @@
     ]
    },
    "skala": 1.0,
-   "ziel": 5000
+   "ziel": 5000,
+   "zubehoer": [
+    [
+     "guertel",
+     "#8a2a2a"
+    ],
+    [
+     "armbaender",
+     "#d8b860"
+    ]
+   ]
   },
   {
    "id": "troedler",
@@ -1087,7 +1249,13 @@
     ]
    },
    "skala": 1.0,
-   "ziel": 5000
+   "ziel": 5000,
+   "zubehoer": [
+    [
+     "guertel",
+     "#3a2416"
+    ]
+   ]
   },
   {
    "id": "troedlerin",
@@ -1135,7 +1303,13 @@
     ]
    },
    "skala": 1.0,
-   "ziel": 5000
+   "ziel": 5000,
+   "zubehoer": [
+    [
+     "schuerze",
+     "#d8cfae"
+    ]
+   ]
   },
   {
    "id": "schmiedin",
@@ -1185,7 +1359,17 @@
     ]
    },
    "skala": 1.0,
-   "ziel": 5000
+   "ziel": 5000,
+   "zubehoer": [
+    [
+     "schuerze",
+     "#26221e"
+    ],
+    [
+     "armbaender",
+     "#2a1a10"
+    ]
+   ]
   },
   {
    "id": "agnes",
@@ -1230,7 +1414,13 @@
     ]
    },
    "skala": 1.0,
-   "ziel": 5000
+   "ziel": 5000,
+   "zubehoer": [
+    [
+     "guertel",
+     "#3a2416"
+    ]
+   ]
   },
   {
    "id": "alma",
@@ -1275,7 +1465,13 @@
     ]
    },
    "skala": 1.0,
-   "ziel": 5000
+   "ziel": 5000,
+   "zubehoer": [
+    [
+     "schuerze",
+     "#4a6a30"
+    ]
+   ]
   },
   {
    "id": "hedda",
@@ -1365,7 +1561,17 @@
     ]
    },
    "skala": 1.0,
-   "ziel": 5000
+   "ziel": 5000,
+   "zubehoer": [
+    [
+     "schuerze",
+     "#d8cfae"
+    ],
+    [
+     "tasche",
+     "#7a5a30"
+    ]
+   ]
   },
   {
    "id": "merit",
@@ -1415,7 +1621,17 @@
     ]
    },
    "skala": 1.0,
-   "ziel": 5000
+   "ziel": 5000,
+   "zubehoer": [
+    [
+     "armbaender",
+     "#2a1a10"
+    ],
+    [
+     "guertel",
+     "#2a1a10"
+    ]
+   ]
   },
   {
    "id": "ysolde",
@@ -1503,7 +1719,13 @@
     ]
    },
    "skala": 1.0,
-   "ziel": 5000
+   "ziel": 5000,
+   "zubehoer": [
+    [
+     "guertel",
+     "#3a3a40"
+    ]
+   ]
   },
   {
    "id": "bertold",
@@ -1549,7 +1771,17 @@
     ]
    },
    "skala": 1.0,
-   "ziel": 5000
+   "ziel": 5000,
+   "zubehoer": [
+    [
+     "guertel",
+     "#3a2416"
+    ],
+    [
+     "tasche",
+     "#6a4a2a"
+    ]
+   ]
   },
   {
    "id": "foerster",
@@ -1600,7 +1832,13 @@
     ]
    },
    "skala": 1.0,
-   "ziel": 5000
+   "ziel": 5000,
+   "zubehoer": [
+    [
+     "guertel",
+     "#3a2416"
+    ]
+   ]
   },
   {
    "id": "gisbert",
@@ -1651,7 +1889,17 @@
     ]
    },
    "skala": 1.0,
-   "ziel": 5000
+   "ziel": 5000,
+   "zubehoer": [
+    [
+     "schuerze",
+     "#7a5a3a"
+    ],
+    [
+     "guertel",
+     "#3a2416"
+    ]
+   ]
   },
   {
    "id": "kord",
@@ -1696,7 +1944,13 @@
     ]
    },
    "skala": 1.0,
-   "ziel": 5000
+   "ziel": 5000,
+   "zubehoer": [
+    [
+     "guertel",
+     "#2a1a10"
+    ]
+   ]
   },
   {
    "id": "npcmann3d",
@@ -1742,7 +1996,13 @@
     ]
    },
    "skala": 1.0,
-   "ziel": 5000
+   "ziel": 5000,
+   "zubehoer": [
+    [
+     "guertel",
+     "#3a2416"
+    ]
+   ]
   },
   {
    "id": "npcfrau3d",
@@ -1837,7 +2097,13 @@
     ]
    },
    "skala": 1.0,
-   "ziel": 5000
+   "ziel": 5000,
+   "zubehoer": [
+    [
+     "guertel",
+     "#3a2416"
+    ]
+   ]
   },
   {
    "id": "harm",
@@ -1882,7 +2148,17 @@
     ]
    },
    "skala": 1.0,
-   "ziel": 5000
+   "ziel": 5000,
+   "zubehoer": [
+    [
+     "schuerze",
+     "#5a3a22"
+    ],
+    [
+     "guertel",
+     "#3a2416"
+    ]
+   ]
   },
   {
    "id": "hirte2",
@@ -2018,7 +2294,13 @@
     ]
    },
    "skala": 1.0,
-   "ziel": 5000
+   "ziel": 5000,
+   "zubehoer": [
+    [
+     "guertel",
+     "#3a2416"
+    ]
+   ]
   },
   {
    "id": "schmied_lehmfurt",
@@ -2064,7 +2346,17 @@
     ]
    },
    "skala": 1.0,
-   "ziel": 5000
+   "ziel": 5000,
+   "zubehoer": [
+    [
+     "schuerze",
+     "#4a3220"
+    ],
+    [
+     "armbaender",
+     "#2a1a10"
+    ]
+   ]
   },
   {
    "id": "passwaechter",
@@ -2102,7 +2394,13 @@
     ]
    },
    "skala": 1.0,
-   "ziel": 5000
+   "ziel": 5000,
+   "zubehoer": [
+    [
+     "guertel",
+     "#3a2416"
+    ]
+   ]
   },
   {
    "id": "hilde",
@@ -2147,7 +2445,13 @@
     ]
    },
    "skala": 1.0,
-   "ziel": 5000
+   "ziel": 5000,
+   "zubehoer": [
+    [
+     "schuerze",
+     "#e0d8c4"
+    ]
+   ]
   },
   {
    "id": "lambert",
@@ -2197,7 +2501,13 @@
     ]
    },
    "skala": 1.0,
-   "ziel": 5000
+   "ziel": 5000,
+   "zubehoer": [
+    [
+     "guertel",
+     "#3a2416"
+    ]
+   ]
   },
   {
    "id": "junge",
@@ -2420,7 +2730,13 @@
     ]
    },
    "skala": 1.0,
-   "ziel": 5000
+   "ziel": 5000,
+   "zubehoer": [
+    [
+     "guertel",
+     "#3a2416"
+    ]
+   ]
   },
   {
    "id": "bergfrau",
@@ -2465,7 +2781,13 @@
     ]
    },
    "skala": 1.0,
-   "ziel": 5000
+   "ziel": 5000,
+   "zubehoer": [
+    [
+     "guertel",
+     "#3a2416"
+    ]
+   ]
   },
   {
    "id": "liske",
@@ -2645,7 +2967,13 @@
     ]
    },
    "skala": 1.0,
-   "ziel": 5000
+   "ziel": 5000,
+   "zubehoer": [
+    [
+     "guertel",
+     "#3a2416"
+    ]
+   ]
   },
   {
    "id": "bergmann",
@@ -2693,7 +3021,13 @@
     ]
    },
    "skala": 1.0,
-   "ziel": 5000
+   "ziel": 5000,
+   "zubehoer": [
+    [
+     "guertel",
+     "#3a2416"
+    ]
+   ]
   },
   {
    "id": "bergmann2",
@@ -2741,7 +3075,13 @@
     ]
    },
    "skala": 1.0,
-   "ziel": 5000
+   "ziel": 5000,
+   "zubehoer": [
+    [
+     "guertel",
+     "#3a2416"
+    ]
+   ]
   },
   {
    "id": "saegemueller",
@@ -2792,7 +3132,13 @@
     ]
    },
    "skala": 1.0,
-   "ziel": 5000
+   "ziel": 5000,
+   "zubehoer": [
+    [
+     "guertel",
+     "#3a2416"
+    ]
+   ]
   },
   {
    "id": "bauer",
@@ -2837,7 +3183,13 @@
     ]
    },
    "skala": 1.0,
-   "ziel": 5000
+   "ziel": 5000,
+   "zubehoer": [
+    [
+     "guertel",
+     "#3a2416"
+    ]
+   ]
   },
   {
    "id": "kapitaen",
@@ -2878,7 +3230,13 @@
     ]
    },
    "skala": 1.0,
-   "ziel": 5000
+   "ziel": 5000,
+   "zubehoer": [
+    [
+     "guertel",
+     "#3a2416"
+    ]
+   ]
   },
   {
    "id": "sennerin",
@@ -2923,7 +3281,13 @@
     ]
    },
    "skala": 1.0,
-   "ziel": 5000
+   "ziel": 5000,
+   "zubehoer": [
+    [
+     "schuerze",
+     "#d8d0b8"
+    ]
+   ]
   },
   {
    "id": "moewen_fischer",
@@ -3011,7 +3375,13 @@
     ]
    },
    "skala": 1.0,
-   "ziel": 5000
+   "ziel": 5000,
+   "zubehoer": [
+    [
+     "guertel",
+     "#3a2416"
+    ]
+   ]
   },
   {
    "id": "karawane",
@@ -3061,7 +3431,13 @@
     ]
    },
    "skala": 1.0,
-   "ziel": 5000
+   "ziel": 5000,
+   "zubehoer": [
+    [
+     "guertel",
+     "#3a2416"
+    ]
+   ]
   },
   {
    "id": "hafen_mann",
@@ -3107,7 +3483,13 @@
     ]
    },
    "skala": 1.0,
-   "ziel": 5000
+   "ziel": 5000,
+   "zubehoer": [
+    [
+     "guertel",
+     "#3a2416"
+    ]
+   ]
   },
   {
    "id": "baecker",
@@ -3152,7 +3534,13 @@
     ]
    },
    "skala": 1.0,
-   "ziel": 5000
+   "ziel": 5000,
+   "zubehoer": [
+    [
+     "schuerze",
+     "#e8e4d8"
+    ]
+   ]
   },
   {
    "id": "glutbrunn_mann",
@@ -3197,7 +3585,13 @@
     ]
    },
    "skala": 1.0,
-   "ziel": 5000
+   "ziel": 5000,
+   "zubehoer": [
+    [
+     "guertel",
+     "#3a2416"
+    ]
+   ]
   },
   {
    "id": "hafen_frau",
@@ -3242,7 +3636,13 @@
     ]
    },
    "skala": 1.0,
-   "ziel": 5000
+   "ziel": 5000,
+   "zubehoer": [
+    [
+     "armbaender",
+     "#3a4a6a"
+    ]
+   ]
   },
   {
    "id": "junger_knecht",
@@ -3287,7 +3687,13 @@
     ]
    },
    "skala": 0.92,
-   "ziel": 5000
+   "ziel": 5000,
+   "zubehoer": [
+    [
+     "guertel",
+     "#3a2416"
+    ]
+   ]
   },
   {
    "id": "nia",
@@ -3337,7 +3743,17 @@
     ]
    },
    "skala": 1.0,
-   "ziel": 5000
+   "ziel": 5000,
+   "zubehoer": [
+    [
+     "armbaender",
+     "#3a2a1c"
+    ],
+    [
+     "guertel",
+     "#3a2416"
+    ]
+   ]
   },
   {
    "id": "glutbrunn_frau",
@@ -3428,7 +3844,13 @@
     ]
    },
    "skala": 1.0,
-   "ziel": 5000
+   "ziel": 5000,
+   "zubehoer": [
+    [
+     "guertel",
+     "#3a2416"
+    ]
+   ]
   },
   {
    "id": "alter_bauer",
@@ -3478,7 +3900,13 @@
     ]
    },
    "skala": 1.0,
-   "ziel": 5000
+   "ziel": 5000,
+   "zubehoer": [
+    [
+     "guertel",
+     "#3a2416"
+    ]
+   ]
   },
   {
    "id": "baeuerin",
@@ -3523,7 +3951,13 @@
     ]
    },
    "skala": 1.0,
-   "ziel": 5000
+   "ziel": 5000,
+   "zubehoer": [
+    [
+     "schuerze",
+     "#c8b793"
+    ]
+   ]
   },
   {
    "id": "haendler",
@@ -3569,7 +4003,13 @@
     ]
    },
    "skala": 1.0,
-   "ziel": 5000
+   "ziel": 5000,
+   "zubehoer": [
+    [
+     "guertel",
+     "#3b2a1c"
+    ]
+   ]
   },
   {
    "id": "marktfrau",
@@ -3614,7 +4054,13 @@
     ]
    },
    "skala": 1.0,
-   "ziel": 5000
+   "ziel": 5000,
+   "zubehoer": [
+    [
+     "schuerze",
+     "#e0dccb"
+    ]
+   ]
   },
   {
    "id": "schmied",
@@ -3665,7 +4111,21 @@
     ]
    },
    "skala": 1.0,
-   "ziel": 5000
+   "ziel": 5000,
+   "zubehoer": [
+    [
+     "schuerze",
+     "#4a3a2a"
+    ],
+    [
+     "guertel",
+     "#3a2416"
+    ],
+    [
+     "armbaender",
+     "#3a2416"
+    ]
+   ]
   },
   {
    "id": "wache_dorf",
@@ -3700,7 +4160,13 @@
     ]
    },
    "skala": 1.0,
-   "ziel": 5000
+   "ziel": 5000,
+   "zubehoer": [
+    [
+     "guertel",
+     "#2e2218"
+    ]
+   ]
   },
   {
    "id": "wanderer",
@@ -3751,7 +4217,17 @@
     ]
    },
    "skala": 1.0,
-   "ziel": 5000
+   "ziel": 5000,
+   "zubehoer": [
+    [
+     "guertel",
+     "#3b2a1c"
+    ],
+    [
+     "tasche",
+     "#5a3a22"
+    ]
+   ]
   }
  ]
 }

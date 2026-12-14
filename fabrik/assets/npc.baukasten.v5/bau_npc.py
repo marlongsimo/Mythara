@@ -120,6 +120,10 @@ def bauen(i, r, x):
             for o in w2: bpy.data.objects.remove(o)
         for o in objs:
             if o.type == "MESH" and o.name.startswith(("Hair", "Eyebrows")): eigene_materialien(o); tint(o, r["haar"]["farbe"])
+    if r.get("zubehoer"):
+        import sys as _s; _s.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+        from zubehoer import zubehoer as _zb
+        bpy.context.view_layer.update(); objs += _zb(arm, objs, r["zubehoer"])
     sk = float(r.get("skala", 1.0)); arm.scale = (sk, sk, sk)
     arm.location = Vector((x, 0, 0)); bericht["voll"] = sum(dreiecke(o) for o in objs); bericht["verdeckt"] = ["(Kopf des Körpers)" if helm else ""] if helm else []
     return arm, objs, bericht

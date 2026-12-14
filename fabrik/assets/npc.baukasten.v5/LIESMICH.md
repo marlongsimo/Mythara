@@ -11,3 +11,6 @@ Entscheidungen des Nutzers: Quaternius-Outfits im Mix-and-Match, keine Kopfbedec
 Geprüft: alle 82 Dateien automatisch (1 Netz, 1 Skelett, 65 Knochen, beide Bewegungen); 12 davon im Browser (three.js mit Meshopt-Decoder) beim Gehen angesehen. **Nicht in Godot geprüft.**
 Offen: Röcke (Frauen mit Kleid/Rock tragen die Zauberer-Hose), Schürze/Tasche/Armbänder/Gürtel aus v4 fehlen, einzelne NPCs sehen sich ähnlich (Agnes, Alma, Hedda).
 Herkunft: Quaternius „Universal Base Characters“, „Modular Character Outfits – Fantasy“, „Universal Animation Library“ (alle CC0 1.0).
+
+## Zubehör (15.12.2026)
+`zubehoer.py` baut Gürtel (mit Schnalle), halbe Schürze, Tasche mit Riemen (linke Schulter → rechte Hüfte, vorn und hinten) und Armbänder direkt auf die Kleidung des NPCs (Strahlen von außen, 1–2 cm Abstand) und übernimmt die Knochengewichte der Kleidung darunter; die Schürze folgt oben dem Becken, unten den Oberschenkeln. Rezeptfeld `zubehoer`: Liste `[art, farbe]`, übernommen aus den v4-Rezepten (68 NPCs: 52 Gürtel, 18 Schürzen, 10 Armbänder, 5 Taschen).
