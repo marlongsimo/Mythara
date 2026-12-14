@@ -46,6 +46,9 @@ var marker: MeshInstance3D
 var press_pos := Vector2.ZERO
 var press_down := false
 var moved := false
+var press_t := 0.0        # Zeitpunkt des Drückens (Sekunden) – Langdruck ab 0,45 s öffnet das Figuren-Menü
+var lang_fired := false
+var lang_geprueft := false
 var touches := {}
 var pinch_bis := 0.0
 var pinch_abstand := 0.0
@@ -1142,8 +1145,11 @@ func _unhandled_input(ev: InputEvent) -> void:
 				press_pos = ev.position
 				press_down = true
 				moved = false
+				press_t = jetzt
+				lang_fired = false
+				lang_geprueft = false
 			else:
-				if press_down and not moved and jetzt > pinch_bis and touches.size() < 2 and darsteller_obj == null:
+				if press_down and not moved and not lang_fired and jetzt > pinch_bis and touches.size() < 2 and darsteller_obj == null:
 					_ziel_setzen(ev.position)   # im Darsteller-Betrieb entscheidet die Seite (tipp-Paket)
 				press_down = false
 		elif ev.button_index == MOUSE_BUTTON_WHEEL_UP and ev.pressed:
@@ -1365,6 +1371,10 @@ var _kl_n := 0
 var _kl_t := 0.0
 
 func _process(dt: float) -> void:
+	if press_down and not moved and not lang_geprueft and darsteller_obj == null and online and touches.size() < 2 and Time.get_ticks_msec() / 1000.0 - press_t >= 0.45:
+		lang_geprueft = true
+		if hud_node != null and FigurenMenue.oeffnen(self, hud_node, press_pos):
+			lang_fired = true    # Menü offen: Loslassen löst keinen Tipp mehr aus (ohne Figur gilt es weiter als Tipp)
 	if not bereit:
 		return
 	_mess += 1
