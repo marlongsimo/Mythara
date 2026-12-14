@@ -158,7 +158,7 @@ const FAMILIEN: [string, StationId, string[], number, Partial<Record<E, number>>
   ["Hose (Leder)", "werkbank", leicht("jaegerhose"), 3, { L: 3, G: 1 }],
   ["Rock (Stoff)", "werkbank", leicht("magierrock"), 3, { T: 3, G: 1 }],
   ["Wams (Leder)", "werkbank", leicht("jaegerwams", "lederpanzer"), 8, { L: 4, G: 1 }],
-  ["Robe (Stoff)", "werkbank", leicht("magierrobe", "magiepanzer"), 8, { T: 4, G: 1 }],
+  ["Robe (Stoff)", "werkbank", leicht("magierrobe"), 8, { T: 4, G: 1 }],
 ];
 const einheit = (e: E, t: number): string => ({ B: "barren_" + ERZ[t], S: HOLZ[t], L: LEDER[t], G: "garn", N: "bogensehne", T: STOFF[t] })[e];
 const wert = (e: E, t: number): number => ({ B: EXP[t] * ERZ_JE_BARREN[t], S: HXP[t], L: GXP[t] * 2, G: (PFLUECK_XP + GARN_XP) * 2, N: (PFLUECK_XP + SEHNE_XP) * 2, T: WXP[t] * 2 })[e];
