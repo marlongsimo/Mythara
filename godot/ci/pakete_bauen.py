@@ -33,6 +33,9 @@ def glob_regex(muster):
             r += "(?:.*/)?"; i += 3; continue
         if muster[i:i + 2] == "**":
             r += ".*"; i += 2; continue
+        if c == "[" and "]" in muster[i:]:
+            j = muster.index("]", i)
+            r += muster[i:j + 1]; i = j + 1; continue   # Zeichenklasse wie [a-e]
         r += "[^/]*" if c == "*" else ("[^/]" if c == "?" else re.escape(c))
         i += 1
     return re.compile("^" + r + "$")

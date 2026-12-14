@@ -44,6 +44,15 @@ func _arbeit_anim(ruhe: String) -> String:
 		return ARBEIT[String(sa["beruf"])]
 	return ruhe
 
+var _npc_h = null
+## Zielhöhen der v5-NPCs (daten/npc_hoehen.json, vom Datenbau); fehlt die Datei oder der Eintrag, bleibt es bei 2,0 (v4).
+func _npc_hoehen() -> Dictionary:
+	if _npc_h == null:
+		var f := FileAccess.open("res://daten/npc_hoehen.json", FileAccess.READ)
+		var j = JSON.parse_string(f.get_as_text()) if f else null
+		_npc_h = j if j is Dictionary else {}
+	return _npc_h
+
 func _art_fuer(art: String, standard: String) -> String:
 	art = ALIAS.get(art, art)
 	art = art.replace(".", "_")   # „npc.fischer“ (Server) -> „npc_fischer“ (Modell)
@@ -53,7 +62,7 @@ func _art_fuer(art: String, standard: String) -> String:
 	if art.begins_with("npc") or art.ends_with("3d"):
 		var pfad := "res://modelle/figuren/%s.glb" % art
 		if ResourceLoader.exists(pfad):
-			haupt.FIG[art] = {"pfad": pfad, "h": 2.0, "tempo": 2.0, "ruhe": "ruhe", "lauf": "gehen"}
+			haupt.FIG[art] = {"pfad": pfad, "h": float(_npc_hoehen().get(art, 2.0)), "tempo": 2.0, "ruhe": "ruhe", "lauf": "gehen"}
 			return art
 	return standard
 
