@@ -654,6 +654,81 @@
     "mb_glb": 5.96,
     "mb_farben": 2.48
    }
+  },
+  "rabenmoor": {
+   "herkunft": "Set: Raben-Set (Rabenkapuze, Rabenpanzer, Rabenbeinschützer)",
+   "mann": {
+    "datei": "ruestung/rabenmoor/mann/ruestung_rabenmoor_mann.glb",
+    "knochen": 65,
+    "teile": {
+     "helm": {
+      "dreiecke": 3392,
+      "verdeckt": [
+       "koerper.kopf",
+       "koerper.hals",
+       "augen",
+       "augenbrauen",
+       "frisur",
+       "bart"
+      ]
+     },
+     "oberkoerper": {
+      "dreiecke": 6104,
+      "verdeckt": [
+       "koerper.rumpf"
+      ]
+     },
+     "unterkoerper": {
+      "dreiecke": 3875,
+      "verdeckt": [
+       "koerper.hose"
+      ]
+     }
+    },
+    "fassungen": [
+     "dunkellila"
+    ],
+    "leuchten": true,
+    "dreiecke_gesamt": 13371,
+    "mb_glb": 6.17,
+    "mb_farben": 0.67
+   },
+   "frau": {
+    "datei": "ruestung/rabenmoor/frau/ruestung_rabenmoor_frau.glb",
+    "knochen": 65,
+    "teile": {
+     "helm": {
+      "dreiecke": 3391,
+      "verdeckt": [
+       "koerper.kopf",
+       "koerper.hals",
+       "augen",
+       "augenbrauen",
+       "frisur",
+       "bart"
+      ]
+     },
+     "oberkoerper": {
+      "dreiecke": 6107,
+      "verdeckt": [
+       "koerper.rumpf"
+      ]
+     },
+     "unterkoerper": {
+      "dreiecke": 3873,
+      "verdeckt": [
+       "koerper.hose"
+      ]
+     }
+    },
+    "fassungen": [
+     "dunkellila"
+    ],
+    "leuchten": true,
+    "dreiecke_gesamt": 13371,
+    "mb_glb": 6.03,
+    "mb_farben": 0.65
+   }
   }
  },
  "haare": {
@@ -824,5 +899,99 @@
    "zauber_stab"
   ],
   "herkunft": "Held v4 (held4mann.glb), mit fabrik/v5_animation_umlegen.py aufs 65-Knochen-Skelett übertragen; Tempo-Faktoren wie v4 (gehen ×1,12, laufen ×0,86) setzt Godot"
+ },
+ "spiel": {
+  "hinweis": "Zuordnung Spiel-Gegenstand → v5-Set und Farbfassung (Vorschlag Figuren, Stufenfarben: Einfach grau-beige, Selten grün, Episch blau, Legendär orange, Mythisch magenta)",
+  "eisenwacht": {
+   "set": "embersteel",
+   "teile": {
+    "kopf": "eisenwachthelm",
+    "brust": "eisenwacht",
+    "beine": "eisenbeinschienen"
+   },
+   "stufen": {
+    "gewoehnlich": "embersteel",
+    "selten": "giftklinge",
+    "episch": "frostwacht",
+    "legendaer": "wuestenbrand",
+    "mythisch": "schattenmond",
+    "legendaer_wachtstahl": "koenigsgarde"
+   }
+  },
+  "jaeger": {
+   "set": "pirscher",
+   "teile": {
+    "kopf": "jaegerkapuze",
+    "brust": "jaegerwams",
+    "beine": "jaegerhose"
+   },
+   "stufen": {
+    "gewoehnlich": "wuestenpirscher",
+    "selten": "pirscher",
+    "episch": "koenigspirscher",
+    "legendaer": "herbstpirscher",
+    "mythisch": "blutpirscher",
+    "legendaer_fell": "frostpirscher"
+   }
+  },
+  "magier": {
+   "set": "magier",
+   "teile": {
+    "kopf": "magierkapuze",
+    "brust": "magierrobe",
+    "beine": "magierrock"
+   },
+   "stufen": {
+    "gewoehnlich": "erdmagier",
+    "selten": "hexer",
+    "episch": "sturmmagier",
+    "legendaer": "feuermagier",
+    "mythisch": "magier"
+   }
+  },
+  "raben": {
+   "set": "rabenmoor",
+   "teile": {
+    "kopf": "rabenkapuze",
+    "brust": "rabenpanzer",
+    "beine": "rabenbeinschuetzer"
+   },
+   "fassung": "dunkellila"
+  },
+  "loewenwacht": {
+   "set": "bergwaechter",
+   "teile": {
+    "kopf": "steinvogt_helm",
+    "brust": "steinvogt_platte",
+    "beine": "steinvogt_beinschienen"
+   },
+   "fassung": "bergwaechter"
+  },
+  "sturmfeder": {
+   "set": "adlerjaeger",
+   "teile": {
+    "kopf": "sturmfeder_haube",
+    "brust": "sturmfeder_wams",
+    "beine": "sturmfeder_hose"
+   },
+   "fassung": "schneeadler"
+  },
+  "frostschleier": {
+   "set": "eiswitwe",
+   "teile": {
+    "kopf": "frostschleier_kapuze",
+    "brust": "frostschleier_robe",
+    "beine": "frostschleier_rock"
+   },
+   "fassung": "eiswitwe"
+  },
+  "training": {
+   "set": "training",
+   "teile": {
+    "brust": "lederpanzer (Trainings-Lederpanzer)"
+   },
+   "fassung": "training",
+   "offen": "Trainingsrobe (magiepanzer) hat noch kein v5-Modell"
+  }
  }
 }

@@ -28,7 +28,16 @@ Die Bewegungen der Universal Animation Library (UAL1/UAL2) laufen direkt auf die
 | magier | Standard Magie | Hut, Ober, Unter | magier, erzmagier, nekromant, feuermagier, sturmmagier, erdmagier, astralmagier, hexer (leuchtend) |
 | bergwaechter | Bossbeute Stufe 70: Grumhold | Helm, Ober, Unter | bergwaechter, frostwaechter, glutwaechter (leuchtend) |
 | adlerjaeger | Bossbeute Stufe 70: Sturmschwinge | Helm, Ober, Unter | adlerjaeger, nachtfalke, schneeadler |
+| rabenmoor | Raben-Set | Helm, Ober, Unter | dunkellila (leuchtend) |
 | eiswitwe | Bossbeute Stufe 70: Frostwitwe | Hut, Ober, Unter | eiswitwe, blutfrost, nachtfrost (leuchtend) |
+
+## Zuordnung im Spiel (Vorschlag, `inhalt.json` → `spiel`)
+| Spiel-Satz | v5-Set | Einfach | Selten | Episch | Legendär | Mythisch | Aufwertung |
+|---|---|---|---|---|---|---|---|
+| Eisenwacht | embersteel | embersteel | giftklinge | frostwacht | wuestenbrand | schattenmond | Wachtstahl: koenigsgarde |
+| Jäger | pirscher | wuestenpirscher | pirscher | koenigspirscher | herbstpirscher | blutpirscher | Fellfutter: frostpirscher |
+| Magier | magier | erdmagier | hexer | sturmmagier | feuermagier | magier | – |
+Raben-Set → rabenmoor (dunkellila); Löwenwacht → bergwaechter (bergwaechter); Sturmfeder → adlerjaeger (schneeadler); Frostschleier → eiswitwe (eiswitwe); Trainings-Lederpanzer → training. Waffen und Schilde bleiben die alten Modelle.
 
 ## Dreiecke je Figur (Körperreste + Teile + Schuhe)
 Grundkleidung ~19.600 (M) / 20.200 (F); Training wie Grundkleidung; geschlossene Helm-Sets ~18.000–18.300; Magier/Eiswitwe ~23.000–23.600 (Kopf sichtbar).
