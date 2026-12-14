@@ -149,6 +149,8 @@ func _hoch(i: int) -> void:
 		bank_modus.call(i, id, false)
 	elif _fallen:
 		_menue(i, id, true)
+	elif id == "wegstein" or id == "reisekarte":
+		_menue(i, id, false)
 	else:
 		Netz.inventar_nutzen(i)
 
@@ -210,7 +212,11 @@ func _menue(i: int, id: String, nur_fallen: bool) -> void:
 		akt.append({"text": Tx.t("Ja, fallen lassen"), "sym": "⬇️", "tat": func(): Netz.inventar_ablegen(i), "haupt": true})
 		akt.append({"text": Tx.t("Abbrechen"), "sym": "✕", "tat": func(): pass})
 	else:
-		if g.get("platz") != null and String(g.get("platz")) != "":
+		# Original rahmen.ts: Wegstein → „Reiben“, Reisekarte → „Reisen“ (öffnet das Wegstein-Menü; erst nach dem Schließen des Aktionsmenüs)
+		if id == "wegstein" or id == "reisekarte":
+			var reise := id == "reisekarte"
+			akt.append({"text": Tx.t("Reisen") if reise else Tx.t("Reiben"), "sym": "🗺" if reise else "✨", "tat": func(): h.fenster_oeffnen.call_deferred("teleport", "teleport"), "haupt": true})
+		elif g.get("platz") != null and String(g.get("platz")) != "":
 			akt.append({"text": Tx.t("Ausrüsten"), "sym": "🛡️", "tat": func(): Netz.inventar_nutzen(i), "haupt": true})
 		elif g.get("trank"):
 			var essen := String(g.get("art", "")) == "Essen"
