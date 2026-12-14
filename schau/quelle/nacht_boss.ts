@@ -1,4 +1,4 @@
-/* Bosskampf Frostwitwe (Hochkant, mit Oberfläche): Held in Steinvogt-Rüstung mit Eidzweihänder, Eisfeld und Frostnova (Ansagen des Boss-Baukastens), sie fällt, Beute leuchtet. Kein Etappe-1-Inhalt; abgeleitet von etappe1_werbung. Shot: boss */
+/* Bosskampf (Hochkant, mit Oberfläche), ?boss=<Typ> (Standard frostwitwe; z. B. sandmutter, federmutter, grauer_hauptmann): Held in Steinvogt-Rüstung mit Eidzweihänder, Eisfeld und Frostnova (Ansagen des Boss-Baukastens), sie fällt, Beute leuchtet. Kein Etappe-1-Inhalt; abgeleitet von etappe1_werbung. Shot: boss */
 /* TikTok-Werbung (Etappe 1, ab 14.12.): echtes Spielbild MIT Oberfläche (?ui=1: Trefferzahlen, Lebensbalken, Ansagefelder), Kameras für Hochkant (Aktion mittig).
    Shots (?shot=…):  boss  – Sandfürst im Lager der Karawanenräuber: Sandsturm-Feld, Ausweichen, Spezialangriff Wirbelwind, der Boss fällt, Beute leuchtet, der Held hebt sie auf
                      beute – Kill, seltene Beute leuchtet, aufheben, anlegen (Wechsel in die neue Rüstung mit Wüstenwind), Held posiert
@@ -14,7 +14,7 @@ import { INSTANZEN } from "../../realtime/shared/bosse";
 import { GEHEN_TEMPO } from "../../realtime/shared/feld";
 
 const SHOT = "boss", BOSS_ = true;
-const ORT = INSTANZEN.find((i) => i.id === "eishoehle_hochpass")!.gegner[0], B = { x: ORT.x, y: ORT.y }, TYP = "frostwitwe", A = BOSSE.frostwitwe.phasen[0].ansagen![0], A2 = BOSSE.frostwitwe.phasen[0].ansagen![1], HB = gegnerHoehe(TYP);
+const TYP = new URLSearchParams(location.search).get("boss") || "frostwitwe", ORT = INSTANZEN.find((i) => i.gegner[0].art === TYP)!.gegner[0], B = { x: ORT.x, y: ORT.y }, AN = BOSSE[TYP].phasen[0].ansagen!, A = AN[0], A2 = AN[1] || AN[0], HB = gegnerHoehe(TYP);
 const H1 = { x: B.x - 0.3, y: B.y + 2.2 }, SEITE = { x: B.x + 3.0, y: B.y + 3.4 }, LOOT = { x: B.x + 0.4, y: B.y + 1.4 };
 const ALT: string[] = [], NEU = ["kopf.helm.steinvogt", "ruestung.brust.steinvogt", "ruestung.beine.steinvogt", "waffe.eidzweihaender.mythisch"];
 let alt: Figur, neu: Figur, boss: Figur, T: Teilchen, fx: SpezialFx3D, bb: Balken, hb: Balken, strahl: THREE.Group, bild: THREE.Sprite, bereit = false, ort = { ...H1 }, ziel = { ...H1 }, plan: { t: number; tun: () => void }[] = [], n = 0, lp = 1, hlp = 1, kampf = 0, tot = false, lootAn = false, gewechselt = false;
@@ -59,18 +59,18 @@ function ablauf(b: Buehne): { t: number; tun: () => void }[] { const p: { t: num
   const treffer = (n: number) => { splat(b, "boss", wo("b"), n); kampf = 4; lp = Math.max(0.04, lp - n / 300); T.funken(new THREE.Vector3(B.x, m.hoehe(B.x, B.y) + 1.3, B.y), 18); };
   const loot = () => { lootAn = true; strahl.visible = true; bild.visible = true; T.glanz(new THREE.Vector3(LOOT.x, m.hoehe(LOOT.x, LOOT.y) + 0.6, LOOT.y), 0xffd27a, 1.8); b.marke("beute"); };
   if (BOSS_) {
-    p.push({ t: 0.05, tun: () => { kampf = 4; bew(boss, "zauber"); feld(ort.x, ort.y); } });
+    p.push({ t: 0.05, tun: () => { kampf = 4; bew(boss, A.bewegung || "angriff"); feld(ort.x, ort.y); } });
     p.push({ t: 0.5, tun: () => { ziel = { ...SEITE }; } });
     p.push({ t: 1.1, tun: () => { splat(b, "held", wo("h"), 0); } });
     p.push({ t: 2.0, tun: () => { ziel = { ...H1 }; } });
     p.push({ t: 2.4, tun: () => { held().angriff(); b.spaeter(() => treffer(41), 0.3); } });
     p.push({ t: 3.2, tun: () => { held().angriff(); b.spaeter(() => treffer(64), 0.3); } });
-    p.push({ t: 3.9, tun: () => { bew(boss, "nova"); feld(B.x, B.y, A2); } });
+    p.push({ t: 3.9, tun: () => { bew(boss, A2.bewegung || "angriff"); feld(B.x, B.y, A2); } });
     p.push({ t: 4.4, tun: () => { held().angriff(); b.spaeter(() => treffer(71), 0.3); } });
-    p.push({ t: 5.4, tun: () => { bew(boss, "zauber"); feld(ort.x, ort.y); ziel = { ...SEITE }; } });
+    p.push({ t: 5.4, tun: () => { bew(boss, A.bewegung || "angriff"); feld(ort.x, ort.y); ziel = { ...SEITE }; } });
     p.push({ t: 6.6, tun: () => { ziel = { ...H1 }; } });
     p.push({ t: 7.0, tun: () => { held().angriff(); b.spaeter(() => { treffer(52); splat(b, "held", wo("h"), 9); hlp = 0.55; }, 0.3); } });
-    p.push({ t: 8.4, tun: () => { bew(boss, "nova"); feld(B.x, B.y, A2); ziel = { x: B.x + 4.2, y: B.y + 3.6 }; } });
+    p.push({ t: 8.4, tun: () => { bew(boss, A2.bewegung || "angriff"); feld(B.x, B.y, A2); ziel = { x: B.x + 4.2, y: B.y + 3.6 }; } });
     p.push({ t: 10.2, tun: () => { ziel = { ...H1 }; } });
     p.push({ t: 10.6, tun: () => { held().angriff(); b.spaeter(() => treffer(83), 0.3); } });
     p.push({ t: 11.4, tun: () => { held().angriff(); b.spaeter(() => treffer(77), 0.3); } });

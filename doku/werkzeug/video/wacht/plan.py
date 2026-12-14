@@ -149,6 +149,13 @@ SHORTS7["n1202"] = [("fl1", "flugort", "flug", 0.0, 9, "hooktd"), ("fl2", "flugo
 SHORTS2.update(SHORTS7)
 def jobs_td():
     return [{"szene": "flugort", "shot": "flug", "format": "hoch", "ui": 0, "fps": 30, "sek": nb * B + 0.4, "auf": 1.0, "ab": ab, "extra": f"x={x}&z={z}", "out": f"{OUT}/{i}-hoch"} for (i, x, z, ab, nb) in FLUG]
+# Skilling-Guide 14.12.: Holzfällerei, fünf Bäume an fünf Orten (Szene holzorte; Level aus shared/holz.ts, Orte aus wiki/levelguide/holzfaellerei.html; Tannen fehlen, weil sie die Kamera verdecken)
+STYLE["n1401"] = {"grade": "eq=contrast=1.06:saturation=1.12,vignette=angle=0.35", "grain": 0, "musik": 12, "vol": 0.7}
+HOLZ = [("wk1", "eiche", 6499, 6381, 10, "w=4.0"), ("wk2", "eibe", 6212, 7141, 35, ""), ("wk3", "moorweide", 6333, 6692, 45, ""), ("wk4", "kernbaum", 7207, 6935, 65, ""), ("wk5", "weltenbaum", 6399, 7011, 100, ""), ("wk6", "weltenbaum", 6399, 7011, 100, "")]
+SHORTS7["n1401"] = [("wk1", "holzorte", "", 3.0, 9, [("hooklh", 0, 5), ("lh1", 5, 9)]), ("wk2", "holzorte", "", 3.0, 9, "lh2"), ("wk3", "holzorte", "", 3.0, 9, "lh3"), ("wk4", "holzorte", "", 3.0, 9, "lh4"), ("wk5", "holzorte", "", 3.0, 9, "lh5"), ("wk6", "holzorte", "", 8.0, 7, "ctaf")]
+SHORTS2.update(SHORTS7)
+def jobs_h():
+    return [{"szene": "holzorte", "format": "hoch", "ui": 1, "fps": 30, "sek": (7 if i == "wk6" else 9) * B + 0.4, "auf": 1.0, "ab": 8.0 if i == "wk6" else 3.0, "extra": f"art={a}&x={x}&y={y}&stufe={st}" + ("&" + w if w else ""), "out": f"{OUT}/{i}-hoch"} for (i, a, x, y, st, w) in HOLZ]
 def jobs_n():
     return [dict({"szene": sz, "format": "hoch", "ui": 1, "fps": 30, "sek": beats(nb) + 0.4, "auf": 1.0, "ab": ab, "out": f"{OUT}/{i}-hoch"}, **({"shot": sh} if sh else {})) for L in SHORTS7.values() for (i, sz, sh, ab, nb, tx) in L]
 def jobs_hoch4():
@@ -173,7 +180,7 @@ def jobs(fmt, out, n):
     return J
 if __name__ == "__main__":
     if sys.argv[1] == "jobs":
-        fmt, out, n = sys.argv[2], sys.argv[3], int(sys.argv[4]); OUT = out; J = (jobs_td() if os.environ.get("NEU") == "12" else jobs_p() if os.environ.get("NEU") == "11" else jobs_f() if os.environ.get("NEU") == "10" else jobs_obj() if os.environ.get("NEU") == "9" else jobs_koch() if os.environ.get("NEU") == "8" else jobs_n() if os.environ.get("NEU") == "7" else jobs_tb2() if os.environ.get("NEU") == "6" else jobs_tb() if os.environ.get("NEU") == "5" else jobs_hoch4() if os.environ.get("NEU") == "4" else jobs_hoch2() if os.environ.get("NEU") else jobs_hoch()) if fmt == "hoch" else jobs(fmt, out, n)
+        fmt, out, n = sys.argv[2], sys.argv[3], int(sys.argv[4]); OUT = out; J = (jobs_h() if os.environ.get("NEU") == "13" else jobs_td() if os.environ.get("NEU") == "12" else jobs_p() if os.environ.get("NEU") == "11" else jobs_f() if os.environ.get("NEU") == "10" else jobs_obj() if os.environ.get("NEU") == "9" else jobs_koch() if os.environ.get("NEU") == "8" else jobs_n() if os.environ.get("NEU") == "7" else jobs_tb2() if os.environ.get("NEU") == "6" else jobs_tb() if os.environ.get("NEU") == "5" else jobs_hoch4() if os.environ.get("NEU") == "4" else jobs_hoch2() if os.environ.get("NEU") else jobs_hoch()) if fmt == "hoch" else jobs(fmt, out, n)
         J.sort(key=lambda j: -j["sek"]); buckets = [[] for _ in range(n)]; last = [0] * n
         for j in J: k = last.index(min(last)); buckets[k].append(j); last[k] += j["sek"] + 15
         for k, b in enumerate(buckets): json.dump(b, open(f"{out}/jobs{k}.json", "w"), indent=1)

@@ -35,6 +35,7 @@ export const SZENEN = {
   modellschau: ["Modellschau (Tagebuch)", "Beliebiges glb in der Kreisfahrt auf der Wiese (?glb=medien/tmp/<datei>.glb), für Vorher/Nachher-Vergleiche.", 18, "film"],
   parade: ["Werbe-Clip: Zeig, was du trägst (Hochkant)", "Fünf Helden in unterschiedlichen Rüstungen und Waffen auf dem Marktplatz, Kamerafahrt entlang der Reihe, Kran am Ende (Mitspieler sehen die Ausrüstung).", 28, "film"],
   flugort: ["Überflug über einen Ort (Hochkant)", "Kreisfahrt, die sich zum Ort hin senkt: ?x=&z=&r=&h=. Für Tagebuch-Clips zum Welt-Umbau.", 9, "film"],
+  holzorte: ["Holzfällen an verschiedenen Orten (Hochkant)", "Holzfäller-Szene mit wählbarer Baumart und Ort (?art=…&x=&y=&stufe=), echte Holzfäller-Logik, XP-Anzeige und Stufenbanner. Für Levelguide-Clips.", 20, "spiel"],
   hauptstaedte: ["Die drei Hauptstädte (07.12.)", "Überflug über Steinhag, Kielmund und Grauwacht mit geführter Kamera, je ein Ort in eigener Stimmung (Video „Was ist Riftmere?“, 07.12.).", 30, "film"],
   regionen: ["Regionen im Überflug (07.12.)", "Glutsande im Morgenlicht, Hochlande im Schneetreiben, Smaragdküste am Leuchtturm und Rabenmoor im Nebel – Kameraflug über die Regionen (Video „Was ist Riftmere?“, 07.12.).", 28, "film"],
   gruppenkampf: ["Gruppenkampf gegen Grumhold (07.12.)", "Krieger, Magierin und Bogenschützin gegen Grumhold in der Trollhalle: Zusammenspiel von Nah- und Fernkampf, Stampf-Ring und Felsbrocken mit Ansagefeldern, Ausweichen, Grumhold fällt (Video „Was ist Riftmere?“, 07.12.).", 30, "spiel"],

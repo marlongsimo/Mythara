@@ -33,6 +33,8 @@ const LAB = { lab_holz: ['5.955', '1.500'], lab_kutsche: ['5.884', '2.500'], lab
 Object.assign(TB, { hookfilm: ['Ein Schritt', 'genügt.'], film1: ['Der Wegstein', 'trägt dich fort.'], film2: ['Stufe um Stufe.'] });
 Object.assign(TB, { hookparade: ['Zeig, was', 'du trägst.'], parade1: ['Alle sehen deine', 'Ausrüstung.'], parade2: ['Jede Rüstung.', 'Jede Waffe.'] });
 Object.assign(TB, { hooktd: ['Ich habe die ganze', 'Welt neu geordnet.'], td2: ['Neue Dörfer.', 'Neue Höfe.'], td3: ['Jedes Gehöft hat', 'ein Feld oder', 'ein Kuhgehege.'], td4: ['Wege gebündelt.', 'Mauern ohne Lücken.'], tdfrage: ['Welches Dorf', 'soll ich als Nächstes', 'ausbauen?'] });
+Object.assign(TB, { hooklh: ['Holzfällerei:', 'fünf Bäume,', 'fünf Orte.'] });
+const LH = [['lh1', 1, 'Eichen', 'Nordsaum'], ['lh2', 20, 'Eiben', 'an der Möwenbucht'], ['lh3', 35, 'Moorweiden', 'im Rabenmoor'], ['lh4', 45, 'Kernbäume', 'Flusstal bei Glutbrunn'], ['lh5', 65, 'Weltenbäume', 'Hain des Holzfällerhofs']];
 const KINO = { kino1: ['Etwas ist erwacht.'], kino2: ['Dein Weg beginnt.'], kauf1: ['Ein Auftrag.'], kauf2: ['Und dann: hinaus.'] };
 for (const [fmt, w, h] of [['quer', 1920, 1080], ['hoch', 1080, 1920]]) {
   for (const [n, z] of Object.entries(HK)) { const q = fmt === 'quer', top = q ? 90 : 300, hh = q ? 300 : 400, fz = q ? 110 : 108;
@@ -68,6 +70,9 @@ for (const [fmt, w, h] of [['quer', 1920, 1080], ['hoch', 1080, 1920]]) {
   for (const [n, [v, na]] of Object.entries(LAB)) { const q = fmt === 'quer'; const p = await b.newPage({ viewport: { width: w, height: h } });
     await p.setContent(`<html><head><style>${css(w, h)}</style></head><body><div class="box" style="top:${q ? 40 : 230}px;height:200px"><div class="g" style="font-size:64px;font-weight:800">VORHER</div><div class="w" style="font-size:44px;margin-top:4px">${v} Dreiecke</div></div><div class="box" style="top:${q ? 560 : 1290}px;height:200px"><div class="g" style="font-size:64px;font-weight:800">NACHHER</div><div class="w" style="font-size:44px;margin-top:4px">${na} Dreiecke</div></div></body></html>`);
     await p.evaluate(() => document.fonts.ready); await p.waitForTimeout(250); await p.screenshot({ path: OUT + n + '-' + fmt + '.png', omitBackground: true }); await p.close(); }
+  for (const [n, lv, was, ort] of LH) { const q = fmt === 'quer'; const p = await b.newPage({ viewport: { width: w, height: h } });
+    await p.setContent(`<html><head><style>${css(w, h)}</style></head><body><div class="s" style="background:radial-gradient(ellipse 90% 300px at 50% ${q ? 830 : 1200}px,rgba(0,0,0,.65),rgba(0,0,0,0))"></div><div class="box" style="top:${q ? 680 : 1020}px;height:${q ? 340 : 420}px"><div class="g" style="font-size:${q ? 84 : 92}px;font-weight:800">Ab Level ${lv}</div><div class="w" style="font-size:${q ? 56 : 62}px;margin-top:16px">${was} fällen</div><div class="w" style="font-size:${q ? 34 : 38}px;margin-top:12px;color:#f4d48e">${ort}</div></div></body></html>`);
+    await p.evaluate(() => document.fonts.ready); await p.waitForTimeout(300); await p.screenshot({ path: OUT + n + '-' + fmt + '.png', omitBackground: true }); await p.close(); }
   for (const [n, z] of Object.entries(KINO)) { const q = fmt === 'quer', top = q ? 760 : 1020, hh = 200;
     const p = await b.newPage({ viewport: { width: w, height: h } });
     await p.setContent(`<html><head><style>${css(w, h)}</style></head><body><div class="s" style="background:radial-gradient(ellipse 80% ${hh}px at 50% ${top + hh / 2}px,rgba(0,0,0,.5),rgba(0,0,0,0))"></div><div class="box" style="top:${top}px;height:${hh}px"><div class="g" style="font-size:${q ? 74 : 70}px;font-weight:500;letter-spacing:.12em">${z.join('<br>')}</div></div></body></html>`);

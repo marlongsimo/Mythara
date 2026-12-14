@@ -947,7 +947,7 @@
       "beschreibung": "Held in Steinvogt-Rüstung mit Eidzweihänder gegen die Frostwitwe: Eisfeld, Frostnova, sie fällt, Beute leuchtet. Shot: boss.",
       "dauer": 17,
       "art": "spiel",
-      "datum": "2026-12-10",
+      "datum": "2026-12-14",
       "quer": "nacht_boss.html?auto=1&format=quer",
       "hoch": "nacht_boss.html?auto=1&format=hoch",
       "shots": [
@@ -1033,6 +1033,59 @@
           "was": "Überflug über einen Ort (?x=&z=)",
           "quer": "flugort.html?auto=1&format=quer&shot=flug",
           "hoch": "flugort.html?auto=1&format=hoch&shot=flug"
+        }
+      ]
+    },
+    {
+      "id": "holzorte",
+      "datei": "holzorte.html",
+      "titel": "Holzfällen an verschiedenen Orten (Hochkant)",
+      "beschreibung": "Holzfäller-Szene mit wählbarer Baumart und Ort (?art=…&x=&y=&stufe=), echte Holzfäller-Logik, XP-Anzeige und Stufenbanner. Für Levelguide-Clips.",
+      "dauer": 20,
+      "art": "spiel",
+      "datum": "2026-12-14",
+      "quer": "holzorte.html?auto=1&format=quer",
+      "hoch": "holzorte.html?auto=1&format=hoch",
+      "shots": [
+        {
+          "id": "totale",
+          "ab_s": 0,
+          "dauer_s": 6,
+          "was": "Überblick: Held geht an die Eibe, erste Schläge",
+          "quer": "holzorte.html?auto=1&format=quer&shot=totale",
+          "hoch": "holzorte.html?auto=1&format=hoch&shot=totale"
+        },
+        {
+          "id": "nah",
+          "ab_s": 2,
+          "dauer_s": 6,
+          "was": "Held halbnah, Beil und Späne",
+          "quer": "holzorte.html?auto=1&format=quer&shot=nah",
+          "hoch": "holzorte.html?auto=1&format=hoch&shot=nah"
+        },
+        {
+          "id": "detail",
+          "ab_s": 5.6,
+          "dauer_s": 4.5,
+          "was": "Kernschlag: die blauen Adern der Eibe glühen auf (6,7 s)",
+          "quer": "holzorte.html?auto=1&format=quer&shot=detail",
+          "hoch": "holzorte.html?auto=1&format=hoch&shot=detail"
+        },
+        {
+          "id": "aufstieg",
+          "ab_s": 9.8,
+          "dauer_s": 6,
+          "was": "Höhepunkt: Banner „Holzfällerei Stufe 30“ (11,2 s), die Eibe wird zum Stumpf (12,0 s)",
+          "quer": "holzorte.html?auto=1&format=quer&shot=aufstieg",
+          "hoch": "holzorte.html?auto=1&format=hoch&shot=aufstieg"
+        },
+        {
+          "id": "orbit",
+          "ab_s": 1,
+          "dauer_s": 8,
+          "was": "langsame Kreisfahrt um Held und Eibe",
+          "quer": "holzorte.html?auto=1&format=quer&shot=orbit",
+          "hoch": "holzorte.html?auto=1&format=hoch&shot=orbit"
         }
       ]
     },
