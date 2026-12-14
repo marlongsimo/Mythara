@@ -805,3 +805,4 @@ Ersetzt die bisherige Beute-Regel für die Skilling-Bosse. Axt und Spitzhacke al
   - Waffen und Schilde bleiben die alten Modelle. Keine Frisuren unter Helmen und Hüten.
   - v5-NPCs kommen nach Godot (PR #399).
   - **Trainingsausrüstung** (Nutzer 14.12., direkt): Start Schwert = Schwert + Rundschild; Fernkampf = Trainings-Oberteil (Werte wie bisheriges Fernkampf-Trainingsoberteil); Magie = Trainingshose (Beine, Werte wie Trainingsrobe). **Alle Spieler mit Trainingsrobe bekommen die Trainingshose** (Umrechnung einmalig). Auftrag an Integration.
+- **Keine NPC-Namensschilder** (Nutzer 14.12.): NPCs zeigen keine Namensschilder, auch keine Questfiguren. Namensschilder nur für Mitspieler.
