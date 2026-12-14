@@ -1,0 +1,40 @@
+{
+ "hinweis": "Design-Overhaul, Pilot Grenzland (Julian 14.12.): Häuser-Hüllen aus Castle Grounds (CC0) für Waldmark und Weidenhain; gebiete = [x0, y0, x1, y1] in Feldern. Leeren oder löschen schaltet den Pilot ab (das Spiel baut dann wie bisher).",
+ "gebiete": [
+  [
+   6400,
+   6400,
+   6496,
+   6464
+  ],
+  [
+   6400,
+   6656,
+   6528,
+   6752
+  ]
+ ],
+ "plaene": [
+  "dorf_baeckerei_01",
+  "dorf_haus_holz_01",
+  "dorf_haus_holz_02",
+  "dorf_haus_holz_03",
+  "dorf_huette_holz_01",
+  "dorf_huette_holz_02",
+  "dorf_kraeuterhaus_01",
+  "dorf_scheune_holz_01",
+  "dorf_schmiede_01",
+  "dorf_schuppen_holz_01",
+  "dorf_taverne_01",
+  "waldmark_bank_holz_01",
+  "waldmark_rathaus_holz_01",
+  "waldmark_salon_holz_01",
+  "weidenhain_bankschalter_01",
+  "weidenhain_bauernhaus_holz_01",
+  "weidenhain_haus_holz_02",
+  "weidenhain_haus_holz_03",
+  "weidenhain_kate_holz_01",
+  "weidenhain_kornspeicher_01",
+  "weidenhain_muehle_01"
+ ]
+}

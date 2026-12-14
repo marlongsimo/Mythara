@@ -6,7 +6,7 @@
  */
 import { readFileSync, readdirSync, existsSync } from "node:fs";
 import { join } from "node:path";
-import { WELT } from "../werkzeug/welt/laden.mjs";
+import { WELT, REALTIME } from "../werkzeug/welt/laden.mjs";
 let ok = true; const check = (b, t, e = []) => { console.log(`  ${b ? "✓" : "✗"} ${t}`); if (!b) { ok = false; for (const z of e.slice(0, 12)) console.log("      " + z); } };
 const lies = (f) => JSON.parse(readFileSync(join(WELT, f), "utf8"));
 const S = lies("bibliothek/stile.json"), P = lies("bibliothek/bauplaene.json").bauplaene, B = lies("bibliothek/objekte.json").objekte;
@@ -32,4 +32,11 @@ const ohne = [...zahl.entries()].filter(([k, n]) => !plan.has(k) && n >= 30 && !
 check(!ohne.length, "jede Objektart, die mindestens 30-mal in der Welt steht, ist zugeordnet (Modell oder eigen)", ohne);
 const sum = [...zahl.entries()].filter(([k]) => !plan.has(k)), alle = sum.reduce((a, [, n]) => a + n, 0), neu = sum.filter(([k]) => S.objekte[k] && S.objekte[k] !== "eigen").reduce((a, [, n]) => a + n, 0);
 console.log(`  ℹ ${neu} von ${alle} Objekten (${Math.round((100 * neu) / alle)} %) bekommen ein Modell aus den Paketen`);
+console.log("Pilot Grenzland: Häuser-Hüllen (img/objekte3d/stil)");
+const STIL = join(REALTIME, "..", "img", "objekte3d", "stil"), HJ = JSON.parse(readFileSync(join(STIL, "huellen.json"), "utf8"));
+check(HJ.plaene.every((id) => plan.has(id)), "jede Hülle gehört zu einem Bauplan", HJ.plaene.filter((id) => !plan.has(id)));
+check(HJ.plaene.every((id) => existsSync(join(STIL, id + ".glb"))), "zu jedem Bauplan der Liste gibt es die Datei", HJ.plaene.filter((id) => !existsSync(join(STIL, id + ".glb"))));
+check(HJ.gebiete.every((g) => g.length === 4 && g[0] < g[2] && g[1] < g[3]), "Pilotgebiete sind Rechtecke [x0, y0, x1, y1]");
+const gross = HJ.plaene.filter((id) => readFileSync(join(STIL, id + ".glb")).length > 120000);
+check(!gross.length, "jede Hülle ist höchstens 120 KB groß (Ladezeit)", gross);
 if (!ok) { console.log("FEHLGESCHLAGEN"); process.exit(1); } console.log("alles grün");

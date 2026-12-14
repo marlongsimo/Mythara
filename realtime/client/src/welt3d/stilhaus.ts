@@ -1,0 +1,41 @@
+/*
+ * Mythara – Design-Overhaul, Pilot Grenzland (Julian 14.12.): Häuser aus den Castle-Grounds-Modulen (CC0) als fertige Hüllen (Wände, Dach).
+ * Die Hüllen baut die Welt-Rolle vorab (werkzeug/welt/stil_huellen/) und legt sie unter img/objekte3d/stil/ ab; huellen.json nennt
+ * die Gebiete des Pilots und die Baupläne. Nur dort ersetzt die Hülle die selbst gezeichneten Wände und Dächer (bauten.ts) – Türflügel,
+ * Boden, Möbel, Esse, Mühlrad und das Ausblenden des Dachs bleiben wie bisher. Fehlt die Datei oder eine Hülle, baut das Spiel wie bisher (Schalter).
+ * Die Hüllen enthalten nur Positionen je Muster und Farbe; Normalen, Farben und UVs rechnet Teile wie bei allen Gebäuden (gleiche Texturen).
+ */
+import * as THREE from "three";
+import { gltfLader } from "./gltf";
+import { MUSTER, Teile, type Muster } from "./teile";
+
+type Plan = { gebiete: [number, number, number, number][]; plaene: string[] };
+export type Huelle = { wand: THREE.Mesh | null; dach: THREE.Mesh | null };
+const vorlagen = new Map<string, THREE.Object3D>(), gebaut = new Map<string, Huelle>();
+let plan: Plan | null = null;
+
+/** Beim Start: Pilotgebiete und ihre Hüllen laden (höchstens ms; was fehlt, bleibt wie bisher) */
+export function huellenVorladen(basis = "../", ms = 4000): Promise<void> {
+  const ordner = basis + "img/objekte3d/stil/";
+  const los = new THREE.FileLoader().loadAsync(ordner + "huellen.json").then(async (t) => {
+    const p = JSON.parse(String(t)) as Plan; plan = p;
+    await Promise.all(p.plaene.map((id) => gltfLader().loadAsync(ordner + id + ".glb").then((g) => { vorlagen.set(id, g.scene); }, (e) => console.warn("Hülle fehlt:", id, e)))); },
+    () => { plan = null; });
+  return Promise.race([los, new Promise<void>((ok) => setTimeout(ok, ms))]); }
+
+/** Positionen als Float32 (die Hüllen sind mit Meshopt quantisiert – Int16-Werte vertragen das Verschieben in Hauskoordinaten nicht) */
+function alsFloat(geo: THREE.BufferGeometry): THREE.BufferGeometry { const p = geo.attributes.position, f = new Float32Array(p.count * 3);
+  for (let i = 0; i < p.count; i++) { f[i * 3] = p.getX(i); f[i * 3 + 1] = p.getY(i); f[i * 3 + 2] = p.getZ(i); }
+  const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.BufferAttribute(f, 3)); if (geo.index) g.setIndex(geo.index.clone()); return g; }
+/** Hülle für einen Bauplan an der Stelle (x, y) – nur im Pilotgebiet und wenn geladen */
+export function huelleFuer(planId: string, x: number, y: number): Huelle | null {
+  if (!plan || !plan.gebiete.some(([x0, y0, x1, y1]) => x >= x0 && x < x1 && y >= y0 && y < y1)) return null;
+  let h = gebaut.get(planId);
+  if (!h) { const v = vorlagen.get(planId); if (!v) return null;
+    v.updateMatrixWorld(true); const teile = { huelle: new Teile(), dach: new Teile() };
+    v.traverse((o) => { const m = o as THREE.Mesh; if (!m.isMesh) return; let dach = false; for (let p: THREE.Object3D | null = m; p; p = p.parent) if (p.name === "dach") dach = true;
+      const mat = m.material as THREE.MeshBasicMaterial, mu = (mat.name || "").replace("muster_", "") as Muster;
+      teile[dach ? "dach" : "huelle"].add(alsFloat(m.geometry), mat.color.clone(), m.matrixWorld, { muster: MUSTER.includes(mu) ? mu : "glatt", schwanken: 0.03 }); });
+    const netz = (t: Teile) => { if (t.leer) return null; const n = t.netz(); n.geometry.userData.geteilt = true; /* je Bauplan einmal gerechnet, beim Abbau eines Chunks nicht freigeben */ return n; };
+    h = { wand: netz(teile.huelle), dach: netz(teile.dach) }; gebaut.set(planId, h); }
+  return { wand: h.wand ? h.wand.clone() : null, dach: h.dach ? h.dach.clone() : null }; }

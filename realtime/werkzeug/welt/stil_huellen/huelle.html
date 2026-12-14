@@ -1,0 +1,173 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Waldmark Probe Castle Grounds</title>
+<style>html,body{margin:0;background:#8fb4c8;overflow:hidden}canvas{display:block}</style>
+<script type="importmap">{"imports":{"three":"/three/build/three.module.js","three/addons/":"/three/examples/jsm/","meshopt":"/mo3/package/meshopt_simplifier.js"}}</script>
+</head><body>
+<script type="module">
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { MeshoptSimplifier } from 'meshopt';
+await MeshoptSimplifier.ready;
+const W = 1600, H = 1000;
+const ROOT = '/pak/castle/x/Castle_Grounds_Godot/';
+const CG = ROOT + 'models/';
+const D = await (await fetch('/vorschau/weidenhain.json')).json();
+const MAN = await (await fetch(ROOT + 'castle_grounds_manifest.json')).json();
+const PAL = {}; for (const m of MAN.materials) PAL[m.name] = m.color;
+const GEL = D.gelaende, GW = GEL[0].length, GH = GEL.length;
+
+const r = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+r.setSize(W, H); r.setPixelRatio(1); r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFSoftShadowMap; r.outputColorSpace = THREE.SRGBColorSpace;
+const scene = new THREE.Scene(); scene.background = new THREE.Color(0x8fb4c8); document.body.appendChild(r.domElement);
+scene.add(new THREE.HemisphereLight(0xdfeaff, 0x7a6a4a, 1.15));
+const sun = new THREE.DirectionalLight(0xfff0d8, 2.2); sun.position.set(-30, 55, 22); sun.castShadow = true; sun.shadow.mapSize.set(4096, 4096);
+const sc = sun.shadow.camera; sc.left = -75; sc.right = 75; sc.top = 60; sc.bottom = -60; sc.near = 1; sc.far = 220; sun.shadow.bias = -0.0006; scene.add(sun); scene.add(sun.target);
+const cam = new THREE.PerspectiveCamera(42, W / H, 0.5, 600);
+
+/* ---- Laden ---- */
+const gl = new GLTFLoader(), cache = new Map();
+const load = (n) => { if (!cache.has(n)) cache.set(n, new Promise((ok, no) => gl.load(CG + n + '.glb', (g) => ok(g.scene), undefined, no))); return cache.get(n); };
+const tris = (o) => { let t = 0; o.traverse((m) => { if (m.isMesh) t += (m.geometry.index ? m.geometry.index.count : m.geometry.attributes.position.count) / 3; }); return t; };
+const bbs = new Map(); async function bbox(n) { if (!bbs.has(n)) { const o = await load(n); o.updateMatrixWorld(true); bbs.set(n, new THREE.Box3().setFromObject(o)); } return bbs.get(n); }
+/* ---- Graustufen-Texturen (aus Village Pro, nur im Container) ---- */
+async function loadGrey(name) {
+  const img = await new Promise((ok) => { const i = new Image(); i.onload = () => ok(i); i.src = '/pak/village/x/Textures/' + name; });
+  const S = 512, c = document.createElement('canvas'); c.width = c.height = S; const x = c.getContext('2d'); x.drawImage(img, 0, 0, S, S); const d = x.getImageData(0, 0, S, S), a = d.data; let sum = 0;
+  for (let i = 0; i < a.length; i += 4) { const l = 0.3 * a[i] + 0.59 * a[i + 1] + 0.11 * a[i + 2]; a[i] = l; sum += l; }
+  const k = 0.62 * 255 / (sum / (S * S)); for (let i = 0; i < a.length; i += 4) { const v = Math.min(255, a[i] * k); a[i] = a[i + 1] = a[i + 2] = v; }
+  x.putImageData(d, 0, 0); const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 4; return t;
+}
+const TEX = { plaster: await loadGrey('T_Plaster_BaseColor.png'), wood: await loadGrey('T_WoodTrim_BaseColor.png'), roof: await loadGrey('T_RoundTiles_BaseColor.png'), thatch: await loadGrey('T_WoodTrim_BaseColor.png'), stone: await loadGrey('T_UnevenBrick_BaseColor.png') };
+const SKAL = { plaster: 0.45, wood: 0.5, roof: 0.4, stone: 0.5, thatch: 0.9 };
+const katOf = (n) => /Roof_Thatch/.test(n) ? 'thatch' : /Roof/.test(n) ? 'roof' : /Plaster/.test(n) ? 'plaster' : /Timber|Wood|Door|Bark/.test(n) ? 'wood' : /Stone|Sand|Cobble|Rock/.test(n) ? 'stone' : null;
+const texMats = new Map();
+function texMat(m, kat) {
+  const key = m.uuid + '|' + kat; if (texMats.has(key)) return texMats.get(key);
+  const c = m.clone(); c.onBeforeCompile = (sh) => {
+    sh.uniforms.tTri = { value: TEX[kat] }; sh.uniforms.sTri = { value: SKAL[kat] };
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vWP; varying vec3 vWN;').replace('#include <begin_vertex>', '#include <begin_vertex>\n vec4 wp_ = vec4(transformed, 1.0); vec3 wn_ = objectNormal;\n#ifdef USE_INSTANCING\n wp_ = instanceMatrix * wp_; wn_ = mat3(instanceMatrix) * wn_;\n#endif\n wp_ = modelMatrix * wp_; wn_ = mat3(modelMatrix) * wn_; vWP = wp_.xyz; vWN = wn_;');
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vWP; varying vec3 vWN; uniform sampler2D tTri; uniform float sTri;').replace('#include <color_fragment>', '#include <color_fragment>\n vec3 n_ = abs(normalize(vWN)); n_ = pow(n_, vec3(4.0)); n_ /= (n_.x + n_.y + n_.z); float t_ = texture2D(tTri, vWP.zy * sTri).r * n_.x + texture2D(tTri, vWP.xz * sTri).r * n_.y + texture2D(tTri, vWP.xy * sTri).r * n_.z; diffuseColor.rgb *= clamp(t_ * 1.65, 0.0, 1.8);');
+  }; c.customProgramCacheKey = () => 'tri_' + kat; texMats.set(key, c); return c;
+}
+/* ---- Dreiecke sparen: Meshopt auf Dächer, Palisade und Ganzmodelle ---- */
+const simpC = new Map();
+function simpl(geo, ratio) {
+  const key = geo.uuid + '|' + ratio; if (simpC.has(key)) return simpC.get(key);
+  const pos = geo.attributes.position, n = pos.count; const arr = new Float32Array(n * 3); for (let i = 0; i < n; i++) { arr[3 * i] = pos.getX(i); arr[3 * i + 1] = pos.getY(i); arr[3 * i + 2] = pos.getZ(i); }
+  const idx = geo.index ? Uint32Array.from(geo.index.array) : Uint32Array.from({ length: n }, (_, i) => i); const wm = new Map(), rep = new Uint32Array(n);
+  for (let i = 0; i < n; i++) { const k = Math.round(arr[3 * i] * 1000) + '_' + Math.round(arr[3 * i + 1] * 1000) + '_' + Math.round(arr[3 * i + 2] * 1000); if (!wm.has(k)) wm.set(k, i); rep[i] = wm.get(k); }
+  for (let i = 0; i < idx.length; i++) idx[i] = rep[idx[i]];
+  const tgt = Math.min(idx.length, Math.max(36, Math.floor(idx.length * ratio / 3) * 3)); let [ni] = MeshoptSimplifier.simplify(idx, arr, 3, tgt, 0.05, []); if (ni.length > tgt * 1.15) { const [n2] = MeshoptSimplifier.simplifySloppy(idx, arr, 3, null, tgt, 0.05); if (n2.length < ni.length && n2.length >= 3) ni = n2; }
+  let res = geo; if (ni.length < idx.length * 0.97) { const g = new THREE.BufferGeometry(); g.setAttribute('position', pos); if (geo.attributes.uv) g.setAttribute('uv', geo.attributes.uv); g.setIndex(new THREE.BufferAttribute(ni, 1)); res = g.toNonIndexed(); res.computeVertexNormals(); }
+  simpC.set(key, res); return res;
+}
+const RATIO = Number(new URLSearchParams(location.search).get('r') || 0.5); const MIX = new URLSearchParams(location.search).get('mix'); const SIMP = (n) => !MIX ? RATIO : (/Roof_Modules/.test(n) ? 0.65 : /House_Modules/.test(n) ? 0.5 : 0.35);
+const colMat = new Map();
+function getMat(m, ov) {
+  let key = m.uuid, col = null;
+  if (ov) for (const k in ov) if (m.name.startsWith(k)) { col = PAL[ov[k]]; key += '|' + ov[k]; }
+  const kat = katOf(m.name);
+  if (!col) return kat ? texMat(m, kat) : m;
+  if (!colMat.has(key)) { const c = m.clone(); c.color = new THREE.Color().setRGB(col[0], col[1], col[2], THREE.LinearSRGBColorSpace); colMat.set(key, kat ? texMat(c, kat) : c); }
+  return colMat.get(key);
+}
+async function inst(n, ov) {
+  const o = (await load(n)).clone(true);
+  const rt = SIMP(n);
+  o.traverse((m) => { if (m.isMesh) { if (rt) m.geometry = simpl(m.geometry, rt); m.castShadow = true; m.receiveShadow = true; m.material = Array.isArray(m.material) ? m.material.map((q) => getMat(q, ov)) : getMat(m.material, ov); } });
+  return o;
+}
+const put = (g, o, x, y, z, ry = 0, sx = 1, sy = 1, sz = 1) => { o.position.set(x, y, z); o.rotation.y = ry; o.scale.set(sx, sy, sz); g.add(o); return o; };
+const stats = { gesamt: 0, haeuser: {}, gruppen: {} }; let Z = null;
+const add = async (g, n, x, y, z, ry, sx, sy, sz, ov) => { const o = await inst(n, ov); Z.t += tris(o); return put(g, o, x, y, z, ry, sx, sy, sz); };
+const grp = (k, t) => { stats.gruppen[k] = (stats.gruppen[k] || 0) + Math.round(t); stats.gesamt += t; };
+const SRGB = (c) => new THREE.Color().setRGB(c[0], c[1], c[2], THREE.LinearSRGBColorSpace).getStyle();
+
+/* ---- Gelände (bemalt in den Farben des Pakets) ---- */
+const FARBE = { '.': 'CG_Grass_Light', ',': 'CG_Grass_Light', 'v': 'CG_Grass', 'g': 'CG_Grass_Light', 't': 'CG_Grass', 'f': 'CG_Grass_Dark', 'j': 'CG_Grass_Dark', 'e': 'CG_Dirt', 'k': 'CG_Dirt', 'p': 'CG_Cobble', 'w': 'CG_Water', '~': 'CG_Water', 'a': 'CG_Dirt', 's': 'CG_Sand', 'F': 'CG_Rock', 'M': 'CG_Water_Deep' };
+{
+  const S = 16, c = document.createElement('canvas'); c.width = GW * S; c.height = GH * S; const x = c.getContext('2d');
+  let seed = 7; const rnd = () => (seed = (seed * 1664525 + 1013904223) >>> 0) / 4294967296;
+  for (let j = 0; j < GH; j++) for (let i = 0; i < GW; i++) { x.fillStyle = SRGB(PAL[FARBE[GEL[j][i]] || 'CG_Grass_Light'] || PAL.CG_Grass); x.fillRect(i * S, j * S, S, S); }
+  for (let k = 0; k < 9000; k++) { const px = rnd() * GW * S, py = rnd() * GH * S, cc = GEL[Math.min(GH - 1, py / S | 0)][Math.min(GW - 1, px / S | 0)]; const f = PAL[FARBE[cc] || 'CG_Grass_Light']; const d = 0.85 + rnd() * 0.3; x.fillStyle = SRGB([f[0] * d, f[1] * d, f[2] * d]); x.globalAlpha = 0.55; x.beginPath(); x.arc(px, py, 3 + rnd() * 7, 0, 7); x.fill(); x.globalAlpha = 1; }
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8;
+  const pl = new THREE.Mesh(new THREE.PlaneGeometry(GW, GH), new THREE.MeshStandardMaterial({ map: t, roughness: 1 })); pl.rotation.x = -Math.PI / 2; pl.position.set(GW / 2, 0, GH / 2); pl.receiveShadow = true; scene.add(pl);
+  const rand = new THREE.Mesh(new THREE.PlaneGeometry(900, 900), new THREE.MeshStandardMaterial({ color: new THREE.Color().setRGB(...PAL.CG_Grass, THREE.LinearSRGBColorSpace), roughness: 1 })); rand.rotation.x = -Math.PI / 2; rand.position.set(GW / 2, -0.03, GH / 2); rand.receiveShadow = true; scene.add(rand);
+}
+const zelle = (x, y) => GEL[Math.max(0, Math.min(GH - 1, y | 0))][Math.max(0, Math.min(GW - 1, x | 0))];
+
+/* ---- Häuser aus Hausmodulen und Dachstreifen ---- */
+const OFFEN = { has: () => true }; /* alle Türen als echte Öffnung (2,3 m hoch) */
+const PLASTER = ['CG_Plaster_Cream', 'CG_Plaster_White', 'CG_Plaster_Ochre', 'CG_Plaster_Sage', 'CG_Plaster_Rose'];
+const hash = (s) => { let h = 0; for (const ch of s) h = (h * 31 + ch.charCodeAt(0)) >>> 0; return h; };
+const dachArt = (f) => { if (!f) return 'Red_Tile'; const [R, G, B] = f; if (B > R) return 'Slate'; if (R > 190 && G > 150) return 'Thatch'; if (R > 140 && G < 110) return 'Red_Tile'; return 'Brown_Scale'; };
+const STEIN = new Set(['dorf_heldenhalle_01', 'waldmark_bank_holz_01', 'dorf_wachturm_01', 'dorf_kapelle_holz_01', 'dorf_schmiede_01']);
+const GANZ0 = { dorf_kapelle_holz_01: ['Church/CG_Chapel_Small', 0.6], dorf_heldenhalle_01: ['Castle_Buildings/CG_Great_Hall', 0.55], dorf_wachturm_01: ['Fortifications/CG_Watchtower_Wood', 0.55] };
+const GANZ = {};
+
+const MUS = (n) => /Roof_Thatch|Hay/.test(n) ? 'stroh' : /Roof_Red|Roof_Orange/.test(n) ? 'ziegel' : /Roof_Under/.test(n) ? 'holz' : /Roof/.test(n) ? 'schindel' : /Plaster/.test(n) ? 'putz' : /Timber|Wood|Door|Bark|Thatch/.test(n) ? 'holz' : /Stone|Cobble|Rock|Brick/.test(n) ? 'stein' : /Iron|Metal|Gold/.test(n) ? 'metall' : 'glatt';
+const KACHEL = { glatt: 1, metall: 1, holz: 1.6, stein: 2.0, ziegel: 1.7, schindel: 1.5, stroh: 2.2, putz: 3 };
+const nrK = (plan, r) => (typeof r === 'string' ? Math.max(0, plan.koerper.findIndex((k) => k.id === r)) : r ?? 0);
+async function huelleKoerper(g, plan, ki, ov, art, stein, ids) {
+  const k = plan.koerper[ki]; const x0 = k.x, zS = -(k.d || 0), zN = zS - k.t, b = k.b, t = k.t, h = 3.0;
+  const pre = stein ? 'House_Modules/CG_Wall_Stone_' : 'House_Modules/CG_Wall_Timber_'; const MUSTER = stein ? ['Plain'] : ['Brace', 'Chevron', 'Cross', 'Kingpost'];
+  const fenster = (plan.fenster || []).filter((f) => nrK(plan, f.koerper) === ki);
+  const tueren = k.betretbar === false ? [] : (plan.tueren || []).filter((q) => nrK(plan, q.koerper) === ki).sort((p, q) => p.x - q.x);
+  const seiten = [{ id: 'sued', p: [x0, zS], d: [1, 0], L: b, ry: 0 }, { id: 'nord', p: [x0 + b, zN], d: [-1, 0], L: b, ry: Math.PI }, { id: 'ost', p: [x0 + b, zS], d: [0, -1], L: t, ry: Math.PI / 2 }, { id: 'west', p: [x0, zN], d: [0, 1], L: t, ry: -Math.PI / 2 }];
+  for (const s of seiten) {
+    /* Abschnitte entlang der Seite: Türen genau an ihrer Stelle (Breite Tür + Rahmen), dazwischen Wandmodule von etwa 2 m */
+    const mods = []; let c0 = 0;
+    const fuell = (a, e) => { const L = e - a; if (L < 0.05) return; const n = Math.max(1, Math.round(L / 2)), w = L / n; for (let i = 0; i < n; i++) mods.push({ c: a + (i + 0.5) * w, w, art: null }); };
+    if (s.id === 'sued') for (const q of tueren) { const w = Math.min(b, q.b + 0.36), a = Math.max(c0, q.x - x0 - w / 2); fuell(c0, a); mods.push({ c: a + w / 2, w, art: 'Tuer' }); c0 = a + w; }
+    fuell(c0, s.L);
+    for (const f of fenster) { if (f.wand !== s.id) continue; const fx = (s.id === 'sued' || s.id === 'nord') ? (f.x ?? 0) : null; let bi = -1, bd = 1e9; mods.forEach((m, i) => { if (m.art) return; const pos = s.id === 'nord' ? s.L - m.c : m.c; const d = fx === null ? Math.abs(m.c - s.L / 2) : Math.abs(x0 + pos - fx); if (d < bd) { bd = d; bi = i; } }); if (bi >= 0) mods[bi].art = 'Window'; }
+    if (s.id !== 'sued') mods.forEach((m, i) => { if (!m.art && (i % 2 === 1 || mods.length === 1) && s.L >= 3) m.art = 'Window'; });
+    let i = 0;
+    for (const m of mods) { const cx = s.p[0] + s.d[0] * m.c, cz = s.p[1] + s.d[1] * m.c;
+      if (m.art === 'Tuer') { /* echte Öffnung 2,3 m: Sturz und zwei Pfosten, den Flügel setzt das Spiel */
+        await add(g, pre + (stein ? 'Plain' : 'Brace'), cx, 2.3, cz, s.ry, m.w / 2, 0.23, 1, ov);
+        for (const q of [-1, 1]) await add(g, 'House_Modules/CG_Corner_Timber', cx + q * (m.w / 2 - 0.06), 0, cz + 0.05, 0, 1, 0.77, 1, ov);
+        if (art !== 'Flat' && !ids.porch) { ids.porch = 1; await add(g, 'House_Modules/CG_Porch_' + art, cx, 0, cz, 0, Math.min(1, m.w / 2), 1, 1, ov); } continue; }
+      const kind = m.art || MUSTER[(hash(plan.id + s.id) + i++) % MUSTER.length];
+      await add(g, pre + kind, cx, 0, cz, s.ry, m.w / 2, 1, 1, ov); }
+  }
+  if (!stein) for (const [cx, cz] of [[x0, zS], [x0 + b, zS], [x0, zN], [x0 + b, zN]]) await add(g, 'House_Modules/CG_Corner_Timber', cx, 0, cz, 0, 1, 1, 1, ov);
+  const kb = b >= t, L = kb ? b : t, span = kb ? t : b; const kind = span <= 5 ? '4m' : '6m'; const nom = kind === '4m' ? 5.8 : 8.0; const sz = (span + (kind === '4m' ? 1.8 : 2.0)) / nom; const n = Math.max(2, Math.round(L / 2)), sx = (L / n) / 2;
+  const rg = new THREE.Group(); rg.position.set(x0 + b / 2, h, (zS + zN) / 2 - 0.15); rg.rotation.y = kb ? 0 : Math.PI / 2; rg.userData.dachGruppe = true; g.add(rg);
+  for (let j = 0; j < n; j++) { const cx = -L / 2 + (j + 0.5) * L / n; const end = j === 0 || j === n - 1; await add(rg, `Roof_Modules/CG_Roof_${art}_${kind}_${end ? 'Gable' : 'Mid'}`, cx, 0, 0, j === 0 ? Math.PI : 0, sx, 0.7, sz, ov); }
+}
+async function huelle(plan) {
+  const g = new THREE.Group(); Z = { t: 0 };
+  const stein = STEIN.has(plan.id); const art = /huette|schuppen|kraeuter|scheune|schmiede|kate/.test(plan.id) ? 'Thatch' : dachArt(plan.koerper[0].dach && plan.koerper[0].dach.farbe);
+  const ov = { 'CG_Plaster': PLASTER[hash(plan.id) % PLASTER.length] }; const ids = {};
+  for (let ki = 0; ki < plan.koerper.length; ki++) { const k = plan.koerper[ki];
+    if (k.b <= 2.2 && k.t <= 2.2 && k.h >= 3.4) { const tt = 'Turret_' + art; const s = Math.min(0.75, k.h / 9.5); await add(g, 'House_Modules/CG_' + tt, k.x + k.b / 2, 0, -(k.d || 0) - k.t / 2, 0, s, k.h / 9.5 * 1.0, s, ov); continue; }
+    await huelleKoerper(g, plan, ki, ov, art, stein, ids); }
+  for (const z of (plan.zubehoer || [])) if (z.art === 'kamin') { const k0 = plan.koerper[0]; await add(g, 'House_Modules/CG_Chimney_Short', z.x ?? (k0.x + k0.b * 0.75), 3.55, -(z.d ?? ((k0.d || 0) + k0.t / 2)), 0, 0.8, 0.7, 0.8, null); break; }
+  return { g, t: Z.t };
+}
+/* Zu zwei Gruppen backen (Hülle, Dach): je Muster und Farbe ein Netz nur mit Positionen (das Spiel rechnet Normalen, Farben und UVs selbst wie bei Teile) */
+const { mergeVertices } = await import('three/addons/utils/BufferGeometryUtils.js');
+function backen(g) {
+  g.updateMatrixWorld(true); const T = { huelle: new Map(), dach: new Map() };
+  g.traverse((m) => { if (!m.isMesh) return; let dach = false; for (let p = m; p; p = p.parent) if (p.userData && p.userData.dachGruppe) dach = true;
+    const geo = m.geometry.index ? m.geometry.toNonIndexed() : m.geometry; const pos = geo.attributes.position; const mats = Array.isArray(m.material) ? m.material : [m.material];
+    const gruppen = geo.groups.length ? geo.groups : [{ start: 0, count: pos.count, materialIndex: 0 }]; const v = new THREE.Vector3();
+    for (const gr of gruppen) { const mt = mats[gr.materialIndex || 0]; const mu = MUS(mt.name || ''); const c = mt.color || new THREE.Color(1, 1, 1); const key = mu + '|' + c.getHexString(THREE.LinearSRGBColorSpace);
+      const M = T[dach ? 'dach' : 'huelle']; if (!M.has(key)) M.set(key, { mu, c: c.clone(), p: [] }); const L = M.get(key).p;
+      for (let i = gr.start; i < gr.start + gr.count; i++) { v.fromBufferAttribute(pos, i).applyMatrix4(m.matrixWorld); L.push(v.x, v.y, v.z); } } });
+  const aus = new THREE.Group();
+  for (const teil of ['huelle', 'dach']) { const grp = new THREE.Group(); grp.name = teil;
+    for (const { mu, c, p } of T[teil].values()) { let ge = new THREE.BufferGeometry(); ge.setAttribute('position', new THREE.BufferAttribute(new Float32Array(p), 3)); ge = mergeVertices(ge, 1e-4);
+      const mat = new THREE.MeshBasicMaterial({ name: 'muster_' + mu }); mat.color.copy(c); const mesh = new THREE.Mesh(ge, mat); mesh.name = teil + '_' + mu; grp.add(mesh); }
+    aus.add(grp); }
+  return aus;
+}
+const { GLTFExporter } = await import('three/addons/exporters/GLTFExporter.js');
+const PLAENE = await (await fetch('/vorschau/huellen_plaene.json')).json();
+window.__huellen = {};
+for (const plan of PLAENE) { const { g, t } = await huelle(plan); const aus = backen(g);
+  const buf = await new GLTFExporter().parseAsync(aus, { binary: true }); const u8 = new Uint8Array(buf); let s = ''; for (let i = 0; i < u8.length; i += 0x8000) s += String.fromCharCode.apply(null, u8.subarray(i, i + 0x8000));
+  window.__huellen[plan.id] = { glb: btoa(s), dreiecke: Math.round(t) }; }
+window.__fertig = true;
+</script></body></html>

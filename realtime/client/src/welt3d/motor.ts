@@ -24,6 +24,7 @@ import { Npc3D, Wanderer, NPC3D, WANDERER, ReisenderFigur, TierFigur, npcNahLade
 import { TIERPLAETZE } from "../../../shared/tiere";
 import { datenFetch } from "../daten"; /* Weltdaten von R2 mit Rückfall (Leitstelle 05.12.) */
 import { dekoVorladen, dekoStatt, dekoVorlage, dekoMaterial, dekoMass } from "./deko3d";
+import { huellenVorladen, huelleFuer } from "./stilhaus";
 import { REISENDE } from "../../../shared/reisende";
 
 type Gebiet = { id: string; name: string; untertitel: string; ebene: string; biom: string; x: number; y: number; b: number; h: number };
@@ -128,7 +129,7 @@ export class Welt3D {
     laden("Lade Weltdaten …");
     this.ix = await (await datenFetch("welt3d/index.json?t=" + Math.floor(Date.now() / 60000))).json(); this.vorhanden = new Set(this.ix.chunks);
     try { setzeKenney(await (await datenFetch("welt3d/modelle.json?v=" + this.ix.stand)).json() as Record<string, KenneyModell>); } catch { /* ohne Kenney-Modelle: Bilder */ }
-    await dekoVorladen(this.ix.typen); /* Bewuchs als instanzierte 3D-Modelle (deko3d.ts, Eilauftrag 05.12.): wenige kleine Dateien, höchstens 4 s */
+    await Promise.all([dekoVorladen(this.ix.typen), huellenVorladen()]); /* Bewuchs als instanzierte 3D-Modelle (deko3d.ts, Eilauftrag 05.12.): wenige kleine Dateien, höchstens 4 s */
     this.held.x = sx; this.held.z = sz;
     /* Ladezeit 01.12.: zuerst nur die 3×3 Chunks um den Helden holen und bauen; der Rest (bis RADIUS + 1) kommt danach im Hintergrund
        und wird im Spiel gebaut (bauSchritt, der nächste zuerst) – vorher wartete der Start auf alle 81 (Handy 49) */
@@ -250,7 +251,7 @@ export class Welt3D {
   /* ───────── Bäume, Kleinteile, Gebäude eines Chunks ───────── */
   /** Ein Gebäude nach seinem Bauplan (Teil eines Chunks) */
   private planBauen(s: Stueck, typ: Typ, x: number, y: number, dreh = 0): void {
-    const b = bauen(this.ix.bauplaene[typ.id], x, this.gelaendeHoehe(x, y - 0.5), y); gebaeudeDrehen(b, x, y, dreh); /* #148 */ b.gruppe.traverse((o) => { const m = o as THREE.Mesh; if (!m.isMesh) return; m.receiveShadow = true; /* Schatten werfen nur die großen Teile (Wände, Dächer, Türme) – nicht Fenster, Möbel und Kleinkram */
+    const b = bauen(this.ix.bauplaene[typ.id], x, this.gelaendeHoehe(x, y - 0.5), y, huelleFuer(typ.id, x, y)); /* Pilot Grenzland: Castle-Grounds-Hülle (stilhaus.ts) */ gebaeudeDrehen(b, x, y, dreh); /* #148 */ b.gruppe.traverse((o) => { const m = o as THREE.Mesh; if (!m.isMesh) return; m.receiveShadow = true; /* Schatten werfen nur die großen Teile (Wände, Dächer, Türme) – nicht Fenster, Möbel und Kleinkram */
           if (!m.geometry.boundingBox) m.geometry.computeBoundingBox(); const g = m.geometry.boundingBox!, w = m.getWorldScale(new THREE.Vector3()); m.castShadow = Math.max((g.max.x - g.min.x) * w.x, (g.max.y - g.min.y) * w.y, (g.max.z - g.min.z) * w.z) >= 1.2; }); this.szene.add(b.gruppe); s.obj.push(b.gruppe); s.bauten.push(b); }
   dinge(s: Stueck) {
     const typen = this.ix.typen, gruppen = new Map<number, { m: THREE.Matrix4[]; f: THREE.Color[] }>(), deko = new Map<number, { m: THREE.Matrix4[]; f: THREE.Color[] }>(), D = s.d.dinge.filter((d) => !d[5] || this.ausbauDa(d[5])) /* Stadtstufen je Spieler */, reihen = D.filter(([t]) => istReihe(typen[t]));
