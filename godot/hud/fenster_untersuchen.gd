@@ -12,6 +12,7 @@ const B := 300.0
 const ZEILE := 17.0
 const PLAETZE := [["kopf", "Kopf"], ["waffe", "Waffe"], ["brust", "Brust"], ["nebenhand", "Nebenhand"], ["beine", "Beine"]]
 var daten: Dictionary = {}
+var _wurzel: Control
 
 func _ready() -> void:
 	theme = Riftmere.theme()
@@ -19,6 +20,8 @@ func _ready() -> void:
 	position = Vector2.ZERO
 	size = hud.size
 	RTafel.abdunkeln(self, RTafel.DUNKEL, func(): schliessen.emit())
+	# Name/Level/Ausrüstung kommen mit der Namensliste, ggf. nach der Figur: beim Eintreffen neu zeichnen
+	Spielzustand.spieler_geaendert.connect(func(i): if is_inside_tree() and str(i) == str(daten.get("id", "")): _bauen())
 	_bauen()
 
 func _unhandled_key_input(e: InputEvent) -> void:
@@ -33,6 +36,8 @@ func _gegenstand_name(id: String) -> String:
 	return String(g.get("name", id))
 
 func _bauen() -> void:
+	if _wurzel and is_instance_valid(_wurzel):
+		_wurzel.queue_free()
 	var id = daten.get("id", -1)
 	var karte: Dictionary = Netz.spieler_karte(id)
 	var s: Dictionary = Spielzustand.spieler.get(id, Spielzustand.spieler.get(int(id) if str(id).is_valid_int() else id, {}))
@@ -47,6 +52,7 @@ func _bauen() -> void:
 		zeilen.append([Tx.t(p[1]), _gegenstand_name(gid)])
 	var h := 36.5 + zeilen.size() * ZEILE + 12.0
 	var inh := RTafel.tafel(self, "SetRahmen", Vector2(B, h), RAND)
+	_wurzel = inh.get_parent()
 	inh.add_child(RTafel.label("FensterTitel", name.to_upper(), Vector2(10.9, 6.6)))
 	RTafel.zierlinie(inh, 10.9, 31.6, B - 21.8)
 	var z := RTafel.knopf("SetZu", Rect2(B - 31.0, 9.6, 21.3, 21.3), 3.0)
