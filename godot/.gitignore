@@ -1,0 +1,12 @@
+# Erzeugt von bauen_daten.py / Godot
+.godot/
+modelle/
+build/
+*.tmp.glb
+schrift/
+!hud/schrift/
+daten/szene_roh.*
+haus/*.glb
+haus/bauten/*.glb
+haus/kleinteile/*.glb
+*.import
