@@ -13,10 +13,11 @@ S = {
  'hochlande':   {'name': 'Hochlande', 'wand': 'stein', 'stein': 'CG_Stone', 'dach': 'Slate', 'dach_klein': 'Slate', 'zaun': 'cg:Village_Props/CG_Fence_Stone_Low_2m'},
  'kahle_berge': {'name': 'Kahle Berge', 'wand': 'stein', 'stein': 'CG_Stone_Warm', 'dach': 'Thatch', 'dach_klein': 'Thatch', 'zaun': 'cg:Village_Props/CG_Fence_Stone_Low_2m'},
  'glutsande':   {'name': 'Glutsande', 'wand': 'stein', 'stein': 'CG_Plaster_Cream', 'dach': 'flach', 'dach_klein': 'flach', 'zaun': None},
+ 'blumeninsel': {'name': 'Blumeninsel', 'wand': 'stein', 'stein': 'CG_Stone_Light', 'dach': 'Red_Tile', 'dach_klein': 'Red_Tile', 'zaun': 'cg:Village_Props/CG_Fence_Picket_2m'},
  'ockerlande':  {'name': 'Ockerlande', 'wand': 'stein', 'stein': 'CG_Plaster_Ochre', 'dach': 'Brown_Scale', 'dach_klein': 'Brown_Scale', 'zaun': 'cg:Village_Props/CG_Fence_Stone_Low_2m'},
 }
 FAM = {'dorf': 'grenzland', 'weidenhain': 'grenzland', 'waldmark': 'grenzland', 'graufurt': 'grenzland', 'moor': 'moor', 'kueste': 'kueste', 'kielmund': 'kueste',
-       'hoch': 'hochlande', 'hochland': 'hochlande', 'grauwacht': 'fahle_weiten', 'kahl': 'kahle_berge', 'wueste': 'glutsande', 'lehm': 'ockerlande', 'ocker': 'ockerlande', 'blume': None}
+       'hoch': 'hochlande', 'hochland': 'hochlande', 'grauwacht': 'fahle_weiten', 'kahl': 'kahle_berge', 'wueste': 'glutsande', 'lehm': 'ockerlande', 'ocker': 'ockerlande', 'blume': 'blumeninsel'}
 O = {  # Objektart -> Modell; "eigen" = bleibt unser Modell und wird Stück für Stück verbessert
  'stil_busch_02': 'cg:Bushes_and_Plants/CG_Bush_Round_A', 'stil_busch_01': 'cg:Bushes_and_Plants/CG_Bush_Round_B', 'stil_tanne_01': 'nat:Pine_5', 'stil_tanne_02': 'nat:Pine_4',
  'ocker_akazie': 'cg:Trees/CG_Tree_Umbrella_A', 'stil_eiche_02': 'nat:CommonTree_3', 'stil_eiche_01': 'nat:CommonTree_5', 'stil_birke_01': 'cg:Trees/CG_Tree_Birch', 'stil_linde_01': 'nat:CommonTree_4',

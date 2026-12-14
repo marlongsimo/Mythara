@@ -61,6 +61,14 @@
    "dach_klein": "flach",
    "zaun": null
   },
+  "blumeninsel": {
+   "name": "Blumeninsel",
+   "wand": "stein",
+   "stein": "CG_Stone_Light",
+   "dach": "Red_Tile",
+   "dach_klein": "Red_Tile",
+   "zaun": "cg:Village_Props/CG_Fence_Picket_2m"
+  },
   "ockerlande": {
    "name": "Ockerlande",
    "wand": "stein",
@@ -85,7 +93,7 @@
   "wueste": "glutsande",
   "lehm": "ockerlande",
   "ocker": "ockerlande",
-  "blume": null
+  "blume": "blumeninsel"
  },
  "objekte": {
   "stil_busch_02": "cg:Bushes_and_Plants/CG_Bush_Round_A",

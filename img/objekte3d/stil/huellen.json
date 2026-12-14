@@ -139,28 +139,28 @@
    5408,
    7392,
    5856,
-   "hochlande"
+   "blumeninsel"
   ],
   [
    6912,
    5856,
    7392,
    6336,
-   "hochlande"
+   "blumeninsel"
   ],
   [
    7392,
    5408,
    7872,
    5856,
-   "hochlande"
+   "blumeninsel"
   ],
   [
    7392,
    5856,
    7872,
    6336,
-   "hochlande"
+   "blumeninsel"
   ],
   [
    6432,
@@ -510,7 +510,51 @@
   "ocker_lehmhaus_04",
   "dorf_huette_holz_02@ockerlande",
   "lehm_haus_05@ockerlande",
-  "lehm_haus_05"
+  "lehm_haus_05",
+  "blume_schuppen_01@blumeninsel",
+  "blume_langhaus_01@blumeninsel",
+  "blume_villa_02",
+  "blume_haus_06@blumeninsel",
+  "blume_kate_02",
+  "blume_kate_01@blumeninsel",
+  "blume_kraeuterhaus_01",
+  "hochland_stadthaus_04@blumeninsel",
+  "blume_kapelle_01@blumeninsel",
+  "blume_huette_01@blumeninsel",
+  "blume_huette_01",
+  "blume_bank_01",
+  "blume_kate_02@blumeninsel",
+  "blume_scheune_01@blumeninsel",
+  "kahl_langhaus_01@blumeninsel",
+  "blume_haus_06",
+  "blume_bank_01@blumeninsel",
+  "dorf_heldenhalle_01@blumeninsel",
+  "blume_baeckerei_01@blumeninsel",
+  "blume_scheune_01",
+  "blume_baeckerei_01",
+  "blume_kraeuterhaus_01@blumeninsel",
+  "blume_kapelle_01",
+  "blume_haus_05",
+  "hochland_zunfthaus_01@blumeninsel",
+  "graufurt_steinhaus_02@blumeninsel",
+  "blume_villa_03",
+  "blume_villa_03@blumeninsel",
+  "blume_villa_02@blumeninsel",
+  "blume_landsitz_01@blumeninsel",
+  "blume_schmiede_01@blumeninsel",
+  "weidenhain_muehle_01@blumeninsel",
+  "blume_schmiede_01",
+  "blume_fischer_01",
+  "blume_kate_01",
+  "blume_haus_05@blumeninsel",
+  "blume_schuppen_01",
+  "dorf_wachturm_01@blumeninsel",
+  "blume_taverne_01",
+  "blume_landsitz_01",
+  "blume_langhaus_01",
+  "graufurt_bergfried_01@blumeninsel",
+  "blume_fischer_01@blumeninsel",
+  "blume_taverne_01@blumeninsel"
  ],
  "objekte": {
   "dorf_bank_01": {},
