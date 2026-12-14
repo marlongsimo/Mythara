@@ -9,7 +9,7 @@ on:
     inputs:
       quelle:
         description: "Zweig mit godot"
-        default: "claude/godot-probe"
+        default: "feature/realtime-engine"
       bundle_id:
         description: "Bundle-ID der echten App (wie app/capacitor.config.json)"
         default: "de.riftmere.app"

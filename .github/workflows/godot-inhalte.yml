@@ -15,7 +15,7 @@ on:
     inputs:
       quelle:
         description: "Zweig mit godot/"
-        default: "claude/godot-probe"
+        default: "feature/realtime-engine"
       hochladen:
         description: "ja = nach R2 (godot/…) hochladen, nein = nur Artefakt"
         default: "nein"
@@ -48,7 +48,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: ${{ inputs.quelle || 'claude/godot-probe' }}
+          ref: ${{ inputs.quelle || 'feature/realtime-engine' }}
       - uses: actions/setup-node@v4
         with:
           node-version: 22
