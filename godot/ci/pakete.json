@@ -1,286 +1,321 @@
 {
-  "hinweis": "Aufteilung der nachladbaren Inhalte in Ressourcenpakete (.pck, KEIN Code). Muster sind Pfade relativ zu godot/ (mit ** für Unterordner); die ERSTE passende Zeile gewinnt, darum stehen die besonderen Pakete vor den allgemeinen. 'roh' = Dateiendungen ohne Godot-Importer (werden über include_filter eingepackt). Kleine Änderungen sollen kleine Pakete bleiben: neue Pakete einfach vor dem passenden allgemeinen eintragen. KEINE Castle-Grounds-Dateien (Nutzerwort 14.12.).",
-  "godot": "4.6.2",
-  "roh": [
-    "json",
-    "bin",
-    "bild",
-    "txt",
-    "cfg"
-  ],
-  "verboten": [
-    ".gd",
-    ".gdc",
-    ".gde",
-    ".gdextension",
-    ".so",
-    ".dll",
-    ".dylib",
-    ".cs",
-    ".tscn",
-    ".tres"
-  ],
-  "pakete": [
-    {
-      "name": "client_daten",
-      "text": "Daten des Clients (Gegenstände, Quests, Handwerk, NPCs, Zonen, Texte)",
-      "muster": [
-        "netz/*.json",
-        "hud/daten/**",
-        "hud/texte/**",
-        "daten/welt/gegner.json",
-        "daten/welt/npcs.json",
-        "daten/welt/interaktionen.json",
-        "daten/welt/gegnerstufen.json",
-        "daten/welt/schiffe.json",
-        "daten/ausruestung.json",
-        "daten/held_aussehen.json",
-        "daten/npcs.json",
-        "daten/muster.json",
-        "daten/inhalte_basis.json"
-      ]
-    },
-    {
-      "name": "welt_gelaende",
-      "text": "Gelände, Gewässer, Wege (Höhen-, Splat-, Gehraster)",
-      "muster": [
-        "daten/welt/*.bild",
-        "daten/welt/welt.json",
-        "daten/welt.json",
-        "daten/umgebung.json"
-      ]
-    },
-    {
-      "name": "welt_objekte",
-      "text": "Weltobjekte (Chunks, Szene, Plätze)",
-      "muster": [
-        "daten/welt/**",
-        "daten/welt3d/**",
-        "daten/szene.*",
-        "daten/szene_*",
-        "daten/chunks*.json"
-      ]
-    },
-    {
-      "name": "texturen",
-      "text": "Boden- und Musterbilder",
-      "muster": [
-        "daten/tex*.png",
-        "daten/muster*.png",
-        "daten/detail*.png",
-        "daten/boden.png",
-        "daten/korn_*.png"
-      ]
-    },
-    {
-      "name": "gebaeude_kueste",
-      "text": "Gebäude: Küstenhäuser",
-      "muster": [
-        "haus/bauten/**/kueste_*.glb"
-      ]
-    },
-    {
-      "name": "gebaeude_ocker",
-      "text": "Gebäude: Ocker-Häuser",
-      "muster": [
-        "haus/bauten/**/ocker_*.glb"
-      ]
-    },
-    {
-      "name": "gebaeude_lehm",
-      "text": "Gebäude: Lehmhäuser",
-      "muster": [
-        "haus/bauten/**/lehm_*.glb"
-      ]
-    },
-    {
-      "name": "gebaeude_hoch",
-      "text": "Gebäude: Hoch-Häuser",
-      "muster": [
-        "haus/bauten/**/hoch_*.glb"
-      ]
-    },
-    {
-      "name": "gebaeude_hochland",
-      "text": "Gebäude: Hochland",
-      "muster": [
-        "haus/bauten/**/hochland_*.glb"
-      ]
-    },
-    {
-      "name": "gebaeude_blume",
-      "text": "Gebäude: Blumenhäuser",
-      "muster": [
-        "haus/bauten/**/blume_*.glb"
-      ]
-    },
-    {
-      "name": "gebaeude_dorf",
-      "text": "Gebäude: Dorfhäuser",
-      "muster": [
-        "haus/bauten/**/dorf_*.glb"
-      ]
-    },
-    {
-      "name": "gebaeude_weidenhain",
-      "text": "Gebäude: Weidenhain",
-      "muster": [
-        "haus/bauten/**/weidenhain_*.glb"
-      ]
-    },
-    {
-      "name": "gebaeude_waldmark",
-      "text": "Gebäude: Waldmark",
-      "muster": [
-        "haus/bauten/**/waldmark_*.glb"
-      ]
-    },
-    {
-      "name": "gebaeude_grauwacht",
-      "text": "Gebäude: Grauwacht",
-      "muster": [
-        "haus/bauten/**/grauwacht_*.glb"
-      ]
-    },
-    {
-      "name": "gebaeude_kielmund",
-      "text": "Gebäude: Kielmund",
-      "muster": [
-        "haus/bauten/**/kielmund_*.glb"
-      ]
-    },
-    {
-      "name": "gebaeude_kahl_wueste",
-      "text": "Gebäude: Kahlland und Wüste",
-      "muster": [
-        "haus/bauten/**/kahl_*.glb",
-        "haus/bauten/**/wueste_*.glb"
-      ]
-    },
-    {
-      "name": "gebaeude_graufurt_moor",
-      "text": "Gebäude: Graufurt und Moor",
-      "muster": [
-        "haus/bauten/**/graufurt_*.glb",
-        "haus/bauten/**/moor_*.glb"
-      ]
-    },
-    {
-      "name": "gebaeude_rest",
-      "text": "Gebäude: übrige und Kleinteile",
-      "muster": [
-        "haus/bauten/**/*.glb",
-        "haus/*_klar.glb",
-        "haus/kleinteile/**/*.glb"
-      ]
-    },
-    {
-      "name": "held",
-      "text": "Held (Körper, Haut, Haare, Bärte)",
-      "muster": [
-        "modelle/figuren/held*.glb",
-        "modelle/figuren/held*.webp"
-      ]
-    },
-    {
-      "name": "ausruestung_mann_brust",
-      "text": "Rüstung Brust (Mann)",
-      "muster": [
-        "modelle/figuren/held4mann_teile/ruestung.brust*"
-      ]
-    },
-    {
-      "name": "ausruestung_mann_beine",
-      "text": "Rüstung Beine (Mann)",
-      "muster": [
-        "modelle/figuren/held4mann_teile/ruestung.beine*"
-      ]
-    },
-    {
-      "name": "ausruestung_mann_kopf",
-      "text": "Helme und Köpfe (Mann)",
-      "muster": [
-        "modelle/figuren/held4mann_teile/kopf.*"
-      ]
-    },
-    {
-      "name": "ausruestung_mann_waffen",
-      "text": "Waffen, Schilde, Übriges (Mann)",
-      "muster": [
-        "modelle/figuren/held4mann_teile/**"
-      ]
-    },
-    {
-      "name": "ausruestung_frau_brust",
-      "text": "Rüstung Brust (Frau)",
-      "muster": [
-        "modelle/figuren/held4frau_teile/ruestung.brust*"
-      ]
-    },
-    {
-      "name": "ausruestung_frau_beine",
-      "text": "Rüstung Beine (Frau)",
-      "muster": [
-        "modelle/figuren/held4frau_teile/ruestung.beine*"
-      ]
-    },
-    {
-      "name": "ausruestung_frau_kopf",
-      "text": "Helme und Köpfe (Frau)",
-      "muster": [
-        "modelle/figuren/held4frau_teile/kopf.*"
-      ]
-    },
-    {
-      "name": "ausruestung_frau_waffen",
-      "text": "Waffen, Schilde, Übriges (Frau)",
-      "muster": [
-        "modelle/figuren/held4frau_teile/**"
-      ]
-    },
-    {
-      "name": "npcs",
-      "text": "NPC-Figuren",
-      "muster": [
-        "modelle/figuren/npc*",
-        "modelle/figuren/npc/**",
-        "modelle/figuren/stadtwache*"
-      ]
-    },
-    {
-      "name": "gegner",
-      "text": "Gegner, Tiere, Bosse",
-      "muster": [
-        "modelle/figuren/**"
-      ]
-    },
-    {
-      "name": "skilling",
-      "text": "Sammelstellen, Werkstätten, Werkzeuge, Deko",
-      "muster": [
-        "modelle/**"
-      ]
-    },
-    {
-      "name": "hud_bilder",
-      "text": "Symbole und Bilder der Oberfläche",
-      "muster": [
-        "hud/bilder/**"
-      ]
-    },
-    {
-      "name": "hud_theme",
-      "text": "Theme und Zierbilder der Oberfläche",
-      "muster": [
-        "hud/theme/**"
-      ]
-    },
-    {
-      "name": "schriften",
-      "text": "Schriftarten",
-      "muster": [
-        "hud/schrift/**"
-      ]
-    }
-  ]
+ "hinweis": "Aufteilung der nachladbaren Inhalte in Ressourcenpakete (.pck, KEIN Code). Muster sind Pfade relativ zu godot/ (mit ** für Unterordner); die ERSTE passende Zeile gewinnt, darum stehen die besonderen Pakete vor den allgemeinen. 'roh' = Dateiendungen ohne Godot-Importer (werden über include_filter eingepackt). Kleine Änderungen sollen kleine Pakete bleiben: neue Pakete einfach vor dem passenden allgemeinen eintragen. KEINE Castle-Grounds-Dateien (Nutzerwort 14.12.).",
+ "godot": "4.6.2",
+ "roh": [
+  "json",
+  "bin",
+  "bild",
+  "txt",
+  "cfg"
+ ],
+ "verboten": [
+  ".gd",
+  ".gdc",
+  ".gde",
+  ".gdextension",
+  ".so",
+  ".dll",
+  ".dylib",
+  ".cs",
+  ".tscn",
+  ".tres"
+ ],
+ "pakete": [
+  {
+   "name": "client_daten",
+   "text": "Daten des Clients (Gegenstände, Quests, Handwerk, NPCs, Zonen, Texte)",
+   "muster": [
+    "netz/*.json",
+    "hud/daten/**",
+    "hud/texte/**",
+    "daten/welt/gegner.json",
+    "daten/welt/npcs.json",
+    "daten/welt/interaktionen.json",
+    "daten/welt/gegnerstufen.json",
+    "daten/welt/schiffe.json",
+    "daten/ausruestung.json",
+    "daten/held_aussehen.json",
+    "daten/npcs.json",
+    "daten/muster.json",
+    "daten/inhalte_basis.json"
+   ]
+  },
+  {
+   "name": "welt_gelaende",
+   "text": "Gelände, Gewässer, Wege (Höhen-, Splat-, Gehraster)",
+   "muster": [
+    "daten/welt/*.bild",
+    "daten/welt/welt.json",
+    "daten/welt.json",
+    "daten/umgebung.json"
+   ]
+  },
+  {
+   "name": "welt_objekte",
+   "text": "Weltobjekte (Chunks, Szene, Plätze)",
+   "muster": [
+    "daten/welt/**",
+    "daten/welt3d/**",
+    "daten/szene.*",
+    "daten/szene_*",
+    "daten/chunks*.json"
+   ]
+  },
+  {
+   "name": "texturen",
+   "text": "Boden- und Musterbilder",
+   "muster": [
+    "daten/tex*.png",
+    "daten/muster*.png",
+    "daten/detail*.png",
+    "daten/boden.png",
+    "daten/korn_*.png"
+   ]
+  },
+  {
+   "name": "gebaeude_kueste",
+   "text": "Gebäude: Küstenhäuser",
+   "muster": [
+    "haus/bauten/**/kueste_*.glb"
+   ]
+  },
+  {
+   "name": "gebaeude_ocker",
+   "text": "Gebäude: Ocker-Häuser",
+   "muster": [
+    "haus/bauten/**/ocker_*.glb"
+   ]
+  },
+  {
+   "name": "gebaeude_lehm",
+   "text": "Gebäude: Lehmhäuser",
+   "muster": [
+    "haus/bauten/**/lehm_*.glb"
+   ]
+  },
+  {
+   "name": "gebaeude_hoch",
+   "text": "Gebäude: Hoch-Häuser",
+   "muster": [
+    "haus/bauten/**/hoch_*.glb"
+   ]
+  },
+  {
+   "name": "gebaeude_hochland",
+   "text": "Gebäude: Hochland",
+   "muster": [
+    "haus/bauten/**/hochland_*.glb"
+   ]
+  },
+  {
+   "name": "gebaeude_blume",
+   "text": "Gebäude: Blumenhäuser",
+   "muster": [
+    "haus/bauten/**/blume_*.glb"
+   ]
+  },
+  {
+   "name": "gebaeude_dorf",
+   "text": "Gebäude: Dorfhäuser",
+   "muster": [
+    "haus/bauten/**/dorf_*.glb"
+   ]
+  },
+  {
+   "name": "gebaeude_weidenhain",
+   "text": "Gebäude: Weidenhain",
+   "muster": [
+    "haus/bauten/**/weidenhain_*.glb"
+   ]
+  },
+  {
+   "name": "gebaeude_waldmark",
+   "text": "Gebäude: Waldmark",
+   "muster": [
+    "haus/bauten/**/waldmark_*.glb"
+   ]
+  },
+  {
+   "name": "gebaeude_grauwacht",
+   "text": "Gebäude: Grauwacht",
+   "muster": [
+    "haus/bauten/**/grauwacht_*.glb"
+   ]
+  },
+  {
+   "name": "gebaeude_kielmund",
+   "text": "Gebäude: Kielmund",
+   "muster": [
+    "haus/bauten/**/kielmund_*.glb"
+   ]
+  },
+  {
+   "name": "gebaeude_kahl_wueste",
+   "text": "Gebäude: Kahlland und Wüste",
+   "muster": [
+    "haus/bauten/**/kahl_*.glb",
+    "haus/bauten/**/wueste_*.glb"
+   ]
+  },
+  {
+   "name": "gebaeude_graufurt_moor",
+   "text": "Gebäude: Graufurt und Moor",
+   "muster": [
+    "haus/bauten/**/graufurt_*.glb",
+    "haus/bauten/**/moor_*.glb"
+   ]
+  },
+  {
+   "name": "gebaeude_rest",
+   "text": "Gebäude: übrige und Kleinteile",
+   "muster": [
+    "haus/bauten/**/*.glb",
+    "haus/*_klar.glb",
+    "haus/kleinteile/**/*.glb"
+   ]
+  },
+  {
+   "name": "held",
+   "text": "Held (Körper, Haut, Haare, Bärte)",
+   "muster": [
+    "modelle/figuren/held*.glb",
+    "modelle/figuren/held*.webp"
+   ]
+  },
+  {
+   "name": "ausruestung_mann_brust",
+   "text": "Rüstung Brust (Mann)",
+   "muster": [
+    "modelle/figuren/held4mann_teile/ruestung.brust*"
+   ]
+  },
+  {
+   "name": "ausruestung_mann_beine",
+   "text": "Rüstung Beine (Mann)",
+   "muster": [
+    "modelle/figuren/held4mann_teile/ruestung.beine*"
+   ]
+  },
+  {
+   "name": "ausruestung_mann_kopf",
+   "text": "Helme und Köpfe (Mann)",
+   "muster": [
+    "modelle/figuren/held4mann_teile/kopf.*"
+   ]
+  },
+  {
+   "name": "ausruestung_mann_waffen",
+   "text": "Waffen, Schilde, Übriges (Mann)",
+   "muster": [
+    "modelle/figuren/held4mann_teile/**"
+   ]
+  },
+  {
+   "name": "ausruestung_frau_brust",
+   "text": "Rüstung Brust (Frau)",
+   "muster": [
+    "modelle/figuren/held4frau_teile/ruestung.brust*"
+   ]
+  },
+  {
+   "name": "ausruestung_frau_beine",
+   "text": "Rüstung Beine (Frau)",
+   "muster": [
+    "modelle/figuren/held4frau_teile/ruestung.beine*"
+   ]
+  },
+  {
+   "name": "ausruestung_frau_kopf",
+   "text": "Helme und Köpfe (Frau)",
+   "muster": [
+    "modelle/figuren/held4frau_teile/kopf.*"
+   ]
+  },
+  {
+   "name": "ausruestung_frau_waffen",
+   "text": "Waffen, Schilde, Übriges (Frau)",
+   "muster": [
+    "modelle/figuren/held4frau_teile/**"
+   ]
+  },
+  {
+   "name": "npcs_a_e",
+   "text": "NPC-Modelle v5, Anfangsbuchstaben a-e",
+   "muster": [
+    "modelle/figuren/npc_[a-e]*"
+   ]
+  },
+  {
+   "name": "npcs_f_k",
+   "text": "NPC-Modelle v5, Anfangsbuchstaben f-k",
+   "muster": [
+    "modelle/figuren/npc_[f-k]*"
+   ]
+  },
+  {
+   "name": "npcs_l_n",
+   "text": "NPC-Modelle v5, Anfangsbuchstaben l-n",
+   "muster": [
+    "modelle/figuren/npc_[l-n]*"
+   ]
+  },
+  {
+   "name": "npcs_o_s",
+   "text": "NPC-Modelle v5, Anfangsbuchstaben o-s",
+   "muster": [
+    "modelle/figuren/npc_[o-s]*"
+   ]
+  },
+  {
+   "name": "npcs_t_z",
+   "text": "NPC-Modelle v5, Anfangsbuchstaben t-z",
+   "muster": [
+    "modelle/figuren/npc_[t-z]*"
+   ]
+  },
+  {
+   "name": "npcs",
+   "text": "NPC-Figuren",
+   "muster": [
+    "modelle/figuren/npc*",
+    "modelle/figuren/npc/**",
+    "modelle/figuren/stadtwache*"
+   ]
+  },
+  {
+   "name": "gegner",
+   "text": "Gegner, Tiere, Bosse",
+   "muster": [
+    "modelle/figuren/**"
+   ]
+  },
+  {
+   "name": "skilling",
+   "text": "Sammelstellen, Werkstätten, Werkzeuge, Deko",
+   "muster": [
+    "modelle/**"
+   ]
+  },
+  {
+   "name": "hud_bilder",
+   "text": "Symbole und Bilder der Oberfläche",
+   "muster": [
+    "hud/bilder/**"
+   ]
+  },
+  {
+   "name": "hud_theme",
+   "text": "Theme und Zierbilder der Oberfläche",
+   "muster": [
+    "hud/theme/**"
+   ]
+  },
+  {
+   "name": "schriften",
+   "text": "Schriftarten",
+   "muster": [
+    "hud/schrift/**"
+   ]
+  }
+ ]
 }

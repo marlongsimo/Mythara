@@ -73,8 +73,22 @@ for g in sorted(modelle):
     shutil.copy(P(g), ziel)
 for f in FIG:
     os.makedirs("modelle/figuren", exist_ok=True); shutil.copy(P("img/figuren-echt3d", f + ".glb"), "modelle/figuren/" + f.replace(".mobil", "") + ".glb")
+# NPC v5 (Quaternius-Rig, Ordner img/figuren-echt3d/npc5, eigene Animationen ruhe/gehen im Modell) hat Vorrang; fehlt eins, bleibt die v4-Fassung
+_h5 = {}
+try:
+    _h5 = json.load(open(P("img/figuren-echt3d/npc5", "hoehen.json")))
+except Exception:
+    pass
+npc_hoehen = {}
 for f in NPC3D:
-    shutil.copy(P("img/figuren-echt3d", f + ".mobil.glb"), "modelle/figuren/" + f.replace(".", "_") + ".glb")
+    _q5 = P("img/figuren-echt3d/npc5", f + ".glb")
+    if os.path.exists(_q5):
+        shutil.copy(_q5, "modelle/figuren/" + f.replace(".", "_") + ".glb")
+        npc_hoehen[f.replace(".", "_")] = float(_h5.get(f, _h5.get("standard", {}).get("mann", 1.8)))
+    else:
+        shutil.copy(P("img/figuren-echt3d", f + ".mobil.glb"), "modelle/figuren/" + f.replace(".", "_") + ".glb")
+json.dump(npc_hoehen, open("daten/npc_hoehen.json", "w"), indent=0)   # Zielhöhe in Metern je v5-NPC (figuren.gd liest sie; fehlt der Eintrag: 2,0 wie bei v4)
+print("NPC v5:", len(npc_hoehen), "von", len(NPC3D))
 # Bildfiguren (Streifen aus 8 Einzelbildern, wie im Live-Client) und Laufwege der Bewohner
 os.makedirs("modelle/figuren/npc", exist_ok=True)
 sprites = []
