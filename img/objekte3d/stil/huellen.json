@@ -111,28 +111,28 @@
    5408,
    6432,
    5856,
-   "hochlande"
+   "fahle_weiten"
   ],
   [
    5952,
    5856,
    6432,
    6336,
-   "hochlande"
+   "fahle_weiten"
   ],
   [
    6432,
    5408,
    6912,
    5856,
-   "hochlande"
+   "fahle_weiten"
   ],
   [
    6432,
    5856,
    6912,
    6336,
-   "hochlande"
+   "fahle_weiten"
   ],
   [
    6912,
@@ -304,7 +304,36 @@
   "blume_taverne_01@hochlande",
   "blume_schuppen_01@hochlande",
   "blume_kraeuterhaus_01@hochlande",
-  "kahl_langhaus_01@hochlande"
+  "kahl_langhaus_01@hochlande",
+  "weidenhain_muehle_01@fahle_weiten",
+  "grauwacht_weberei_01@fahle_weiten",
+  "hoch_haus_06@fahle_weiten",
+  "dorf_wachturm_01@fahle_weiten",
+  "grauwacht_buergerhaus_01@fahle_weiten",
+  "hoch_fischer_01@fahle_weiten",
+  "grauwacht_tischlerei_01@fahle_weiten",
+  "graufurt_turm_ost_01@fahle_weiten",
+  "hoch_haus_03@fahle_weiten",
+  "hoch_taverne_01@fahle_weiten",
+  "moor_langhaus_01@fahle_weiten",
+  "hoch_kapelle_01@fahle_weiten",
+  "hoch_haus_02@fahle_weiten",
+  "hoch_scheune_01@fahle_weiten",
+  "weidenhain_kate_01@fahle_weiten",
+  "hoch_kate_02@fahle_weiten",
+  "hoch_schmiede_01@fahle_weiten",
+  "grauwacht_gerberei_01@fahle_weiten",
+  "dorf_windmuehle_01@fahle_weiten",
+  "grauwacht_buergerhaus_02@fahle_weiten",
+  "grauwacht_kaserne_01@fahle_weiten",
+  "hoch_haus_05@fahle_weiten",
+  "hoch_huette_01@fahle_weiten",
+  "hoch_kate_01@fahle_weiten",
+  "hoch_schuppen_01@fahle_weiten",
+  "graufurt_bergfried_01@fahle_weiten",
+  "hoch_bank_01@fahle_weiten",
+  "hoch_zunfthaus_01@fahle_weiten",
+  "hoch_langhaus_01@fahle_weiten"
  ],
  "objekte": {
   "dorf_bank_01": {},

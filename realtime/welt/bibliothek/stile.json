@@ -34,7 +34,7 @@
    "putz": "CG_Plaster_White",
    "holz": "CG_Timber_Brown",
    "dach": "Shingle",
-   "dach_klein": "Thatch",
+   "dach_klein": "Shingle",
    "zaun": "cg:Village_Props/CG_Fence_Wood_2m"
   },
   "hochlande": {
