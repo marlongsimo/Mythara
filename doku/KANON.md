@@ -804,3 +804,4 @@ Ersetzt die bisherige Beute-Regel für die Skilling-Bosse. Axt und Spitzhacke al
   - Training ist ein Satz aus Oberteil und Hose. Startwahl Fernkampf: Trainings-Oberteil (Brust, wie bisher lederpanzer). Startwahl Magie: neue **Trainingshose** (Platz Beine, Werte wie die bisherige Trainingsrobe) statt magiepanzer. Schwert-Start unverändert (mit Rundschild).
   - Waffen und Schilde bleiben die alten Modelle. Keine Frisuren unter Helmen und Hüten.
   - v5-NPCs kommen nach Godot (PR #399).
+  - **Trainingsausrüstung** (Nutzer 14.12., direkt): Start Schwert = Schwert + Rundschild; Fernkampf = Trainings-Oberteil (Werte wie bisheriges Fernkampf-Trainingsoberteil); Magie = Trainingshose (Beine, Werte wie Trainingsrobe). **Alle Spieler mit Trainingsrobe bekommen die Trainingshose** (Umrechnung einmalig). Auftrag an Integration.
