@@ -259,6 +259,60 @@
    6912,
    7330,
    "glutsande"
+  ],
+  [
+   6432,
+   6752,
+   6680,
+   7255,
+   "glutsande"
+  ],
+  [
+   6512,
+   7255,
+   6680,
+   7392,
+   "glutsande"
+  ],
+  [
+   6432,
+   7392,
+   6680,
+   7648,
+   "glutsande"
+  ],
+  [
+   6912,
+   4960,
+   7392,
+   5408,
+   "kahle_berge"
+  ],
+  [
+   7392,
+   4960,
+   7872,
+   5408,
+   "kahle_berge"
+  ],
+  [
+   7872,
+   5408,
+   8352,
+   6337,
+   "blumeninsel"
+  ],
+  [
+   5952,
+   6336,
+   6144,
+   6752
+  ],
+  [
+   6784,
+   6336,
+   6912,
+   6400
   ]
  ],
  "plaene": [
@@ -554,7 +608,10 @@
   "blume_langhaus_01",
   "graufurt_bergfried_01@blumeninsel",
   "blume_fischer_01@blumeninsel",
-  "blume_taverne_01@blumeninsel"
+  "blume_taverne_01@blumeninsel",
+  "dorf_wachturm_01@kahle_berge",
+  "weidenhain_bauernhaus_01",
+  "weidenhain_muehle_01@glutsande"
  ],
  "objekte": {
   "dorf_bank_01": {},
