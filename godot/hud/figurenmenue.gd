@@ -27,6 +27,15 @@ static func finden(haupt: Node, pos: Vector2) -> Dictionary:
 		if d < bd:
 			bd = d
 			best = {"art": art, "id": s.substr(s.find("_") + 1)}
+	# Bankmitarbeiter (kommen aus orte.gd, nicht aus den Figurenknoten)
+	var orte = haupt.get("orte_obj")
+	if orte != null:
+		for i in orte.bankier_da:
+			var bw: Node3D = orte.bankier_da[i]["wurzel"]
+			var bdist := kam.unproject_position(bw.position + Vector3(0, 1.0, 0)).distance_to(pos)
+			if bdist < bd:
+				bd = bdist
+				best = {"art": "bank", "id": str(i)}
 	return best
 
 static func oeffnen(haupt: Node, hud: Node, pos: Vector2) -> bool:
@@ -45,6 +54,15 @@ static func oeffnen(haupt: Node, hud: Node, pos: Vector2) -> bool:
 static func _gruppe(haupt: Node, hud: Node, art: String, id: String) -> Dictionary:
 	var akt: Array = []
 	match art:
+		"bank":
+			var orte = haupt.get("orte_obj")
+			if orte == null:
+				return {}
+			var b: Dictionary = orte.bank["bankiers"][int(id)]
+			var held2 = haupt.get("held")
+			var hp := Vector2(held2["wurzel"].position.x, held2["wurzel"].position.z)
+			akt.append({"text": Tx.t("Bank"), "sym": "🏦", "haupt": true, "tat": func(): orte._bank_oeffnen(Vector2(b["x"], b["z"]), hp)})
+			return {"kopf": String(b["name"]), "farbe": Color("ffd86a"), "aktionen": akt}
 		"npc":
 			var e: Dictionary = Spielzustand.npcs.get(id, {})
 			if e.is_empty():
@@ -70,8 +88,8 @@ static func _gruppe(haupt: Node, hud: Node, art: String, id: String) -> Dictiona
 				akt.append({"text": Tx.t("Flüstern"), "sym": "✉️", "tat": func(): if hud.get("_chatbox") != null: hud._chatbox.fluestern(name)})
 				akt.append({"text": Tx.t("Freund hinzufügen"), "sym": "➕", "tat": func(): Netz.freund_anfragen(name)})
 				akt.append({"text": Tx.t("Handeln"), "sym": "🤝", "tat": func(): Netz.handel_fragen(name)})
-			if akt.is_empty():
-				return {}
+			var sid = id if Spielzustand.spieler.has(id) else int(id)
+			akt.append({"text": Tx.t("Untersuchen"), "sym": "🔍", "tat": func(): hud.fenster_oeffnen("untersuchen", "untersuchen", {"id": sid})})
 			return {"kopf": name, "farbe": Color("ffffff"), "aktionen": akt}
 		"gegner":
 			var g: Dictionary = Spielzustand.gegner.get(int(id), Spielzustand.gegner.get(id, {}))
