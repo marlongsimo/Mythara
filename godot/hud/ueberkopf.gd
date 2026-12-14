@@ -86,15 +86,7 @@ func _draw() -> void:
 		var gezeigt: bool = str(id) == feind_ziel or (str(id) == _markiert and Time.get_ticks_msec() < _markiert_bis)
 		if mx > 0.0 and (lp < mx or gezeigt):   # Leiste nur bei Schaden oder beim Ziel
 			_balken(p, lp / mx, Stil.LEBEN, 54.0)
-	for id in Spielzustand.spieler:
-		var s: Dictionary = Spielzustand.spieler[id]
-		var f := _figur(id)
-		if f == null:
-			continue
-		var p = _punkt(f, kam)
-		if p != null:
-			var nm := String(s.get("name", ""))
-			draw_string(Stil.schrift_fett(), p + Vector2(-60, -18), nm, HORIZONTAL_ALIGNMENT_CENTER, 120, 14, Stil.TEXT)
+	# Keine Namensschilder über Figuren (Entscheidung des Nutzers: weder NPCs noch Mitspieler)
 	for z in _zahlen:
 		var f := _figur(z["ziel"])
 		if f == null:
