@@ -21,18 +21,19 @@ function vereinfachen(geo, anteil, fehler = 0.04) {
   const pos = geo.attributes.position, n = pos.count; const arr = new Float32Array(n * 3); for (let i = 0; i < n; i++) { arr[3 * i] = pos.getX(i); arr[3 * i + 1] = pos.getY(i); arr[3 * i + 2] = pos.getZ(i); }
   const idx = geo.index ? Uint32Array.from(geo.index.array) : Uint32Array.from({ length: n }, (_, i) => i);
   const tgt = Math.min(idx.length, Math.max(36, Math.floor(idx.length * anteil / 3) * 3)); if (tgt >= idx.length) return geo;
-  let [ni] = MeshoptSimplifier.simplify(idx, arr, 3, tgt, fehler, []); if (ni.length > tgt * 1.5) { const [n2] = MeshoptSimplifier.simplify(idx, arr, 3, tgt, fehler * 1.5, ['Prune']); if (n2.length < ni.length && n2.length >= Math.min(idx.length, 36)) ni = n2; } if (ni.length < Math.min(idx.length, 36)) return geo;
+  let [ni] = MeshoptSimplifier.simplify(idx, arr, 3, tgt, fehler, []); if (window.__grob && ni.length > tgt * 1.5) { const [n3] = MeshoptSimplifier.simplifySloppy(idx, arr, 3, null, tgt, fehler); if (n3.length >= 36) ni = n3; } if (ni.length > tgt * 1.5) { const [n2] = MeshoptSimplifier.simplify(idx, arr, 3, tgt, fehler * 1.5, ['Prune']); if (n2.length < ni.length && n2.length >= Math.min(idx.length, 36)) ni = n2; } if (ni.length < Math.min(idx.length, 36)) return geo;
   const g = geo.clone(); g.setIndex(new THREE.BufferAttribute(ni, 1)); return g; }
 window.__aus = {}; window.__info = {};
 for (const [typ, e] of Object.entries(ERS)) {
-  const [q, name] = e.modell.split(':'); const sc = (await gl.loadAsync(QUELLE[q](name))).scene; sc.updateMatrixWorld(true);
+  window.__grob = !!e.grob; /* grob: lose Einzelteile (Torbögen) notfalls grob zusammenfassen */
+  const [q, name] = e.modell.split(':'); const sc = (await gl.loadAsync(QUELLE[q](name))).scene; if (e.dreh) sc.rotation.y = e.dreh * Math.PI / 180; /* dreh: Modell um die Hochachse drehen (z. B. Längstor) */ sc.updateMatrixWorld(true);
   const proMat = new Map(); let vor = 0;
   sc.traverse((m) => { if (!m.isMesh) return; const mats = Array.isArray(m.material) ? m.material : [m.material]; const g0 = m.geometry;
     const gruppen = g0.groups.length ? g0.groups : [{ start: 0, count: (g0.index ? g0.index.count : g0.attributes.position.count), materialIndex: 0 }];
     for (const gr of gruppen) { const mt = mats[gr.materialIndex || 0]; let g = g0.clone(); if (g0.groups.length) { const idx = (g0.index ? g0.index.array : Uint32Array.from({ length: g0.attributes.position.count }, (_, i) => i)).slice(gr.start, gr.start + gr.count); g.setIndex(new THREE.BufferAttribute(Uint32Array.from(idx), 1)); g.clearGroups(); }
       for (const k of Object.keys(g.attributes)) if (!['position', 'normal', 'uv'].includes(k)) g.deleteAttribute(k);
       if (!g.attributes.uv) g.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(g.attributes.position.count * 2), 2)); if (!g.attributes.normal) g.computeVertexNormals();
-      vor += (g.index ? g.index.count : g.attributes.position.count) / 3; g = vereinfachen(g, e.baum ? 0.15 : ANTEIL[q], e.baum ? (/Pine/.test(name) ? 0.09 : 0.3) : 0.04); g.applyMatrix4(m.matrixWorld);
+      vor += (g.index ? g.index.count : g.attributes.position.count) / 3; g = vereinfachen(g, e.baum ? 0.15 : (e.anteil ?? ANTEIL[q]), e.baum ? (/Pine/.test(name) ? 0.09 : 0.3) : (e.fehler ?? 0.04)); /* anteil/fehler: stärker vereinfachen (große Ganzmodelle wie Torbögen) */ g.applyMatrix4(m.matrixWorld);
       (proMat.get(mt) || proMat.set(mt, []).get(mt)).push(g.index ? g : g); } });
   const aus = new THREE.Group(); let nach = 0; const bb = new THREE.Box3();
   const netze = [];

@@ -252,6 +252,13 @@
    8352,
    8128,
    "ockerlande"
+  ],
+  [
+   6680,
+   7200,
+   6912,
+   7330,
+   "glutsande"
   ]
  ],
  "plaene": [
@@ -629,6 +636,26 @@
   "wegrand_feldstein_3": {},
   "ocker_zelt_rund": {},
   "ocker_zelt_gross": {},
-  "ocker_ziehbrunnen": {}
+  "ocker_ziehbrunnen": {},
+  "burg_mauer_quer": {
+   "reihe": true
+  },
+  "burg_mauer_laengs": {
+   "reihe": true
+  },
+  "burg_eckturm": {},
+  "burg_turm_01": {},
+  "burg_torhaus": {},
+  "burg_torhaus_tief": {},
+  "wall_sandstein_gerade": {
+   "reihe": true
+  },
+  "wall_sandstein_ecke": {},
+  "wall_sandstein_torbogen": {},
+  "wall_planken_gerade": {
+   "reihe": true
+  },
+  "wall_planken_ecke": {},
+  "wall_planken_tor": {}
  }
 }

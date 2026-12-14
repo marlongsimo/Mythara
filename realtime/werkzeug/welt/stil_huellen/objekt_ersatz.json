@@ -272,5 +272,80 @@
  },
  "ocker_ziehbrunnen": {
   "modell": "cg:Village_Props/CG_Well_Bucket"
+ },
+ "burg_mauer_quer": {
+  "modell": "cg:Castle_Walls/CG_Wall_Straight_4m",
+  "hoehe": 4,
+  "reihe": true
+ },
+ "burg_mauer_laengs": {
+  "modell": "cg:Castle_Walls/CG_Wall_Straight_4m",
+  "hoehe": 4,
+  "reihe": true
+ },
+ "burg_eckturm": {
+  "modell": "cg:Castle_Towers/CG_Tower_Round_Large",
+  "hoehe": 6.5
+ },
+ "burg_turm_01": {
+  "modell": "cg:Castle_Towers/CG_Tower_Square_Roofed",
+  "hoehe": 8
+ },
+ "burg_torhaus": {
+  "modell": "cg:Castle_Buildings/CG_Gatehouse",
+  "anteil": 0.4,
+  "fehler": 0.02,
+  "grob": true,
+  "hoehe": 11
+ },
+ "burg_torhaus_tief": {
+  "modell": "cg:Castle_Buildings/CG_Gatehouse",
+  "anteil": 0.4,
+  "fehler": 0.02,
+  "grob": true,
+  "hoehe": 11,
+  "dreh": 90
+ },
+ "wall_sandstein_gerade": {
+  "modell": "cg:Castle_Walls/CG_Wall_Straight_4m",
+  "hoehe": 3.2,
+  "reihe": true,
+  "farbe": [
+   0.78,
+   0.62,
+   0.4
+  ]
+ },
+ "wall_sandstein_ecke": {
+  "modell": "cg:Castle_Towers/CG_Tower_Square",
+  "hoehe": 3.6,
+  "farbe": [
+   0.78,
+   0.62,
+   0.4
+  ]
+ },
+ "wall_sandstein_torbogen": {
+  "modell": "cg:Castle_Buildings/CG_Gatehouse",
+  "anteil": 0.4,
+  "fehler": 0.02,
+  "grob": true,
+  "hoehe": 10,
+  "farbe": [
+   0.78,
+   0.62,
+   0.4
+  ]
+ },
+ "wall_planken_gerade": {
+  "modell": "cg:Fortifications/CG_Palisade_4m",
+  "reihe": true
+ },
+ "wall_planken_ecke": {
+  "modell": "cg:Fortifications/CG_Palisade_4m",
+  "reihe": true
+ },
+ "wall_planken_tor": {
+  "modell": "cg:Fortifications/CG_Palisade_Gate"
  }
 }
