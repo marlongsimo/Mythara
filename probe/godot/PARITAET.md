@@ -11,11 +11,11 @@ Alles ist am Quelltext und an Dokus beurteilt, NICHTS am Gerät geprüft (Ausnah
 | Welt, Figuren, Kampf, Skilling, Orte, Kamera, Effekte | `paritaet/welt.md` | 51 | 31 | 17 | Lead (Untersuchung von Quelltext und Dateiköpfen) |
 | Ton, Einstellungen, Anzeige, Ansichten, Konto, Kampagne, Steuerung | `paritaet/sonstiges.md` | 14 | 23 | 17 | Lead |
 | HUD-Fenster und -Elemente | `hud/PARITAET_HUD.md` | 34 | 9 | 9 | HUD-Chat (Commit f237336030) |
-| Netz und Server-Nachrichten | `paritaet/netz.md` | – | – | – | Darsteller (A), angefordert, noch nicht geliefert |
+| Netz und Server-Nachrichten | `paritaet/netz.md` | 41 | 14 | 30 | Darsteller (A), Zweig claude/paritaet-netz @7ef1b382 |
 
-Summe der gelieferten Teile: **99 fertig · 63 teilweise · 43 fehlt** (ohne Netz). Die Zeilen sind nicht überschneidungsfrei (Gefahrenfarbe, Sprint, Salon, Karten stehen in mehreren Teilen); als Größenordnung brauchbar.
+Summe: **140 fertig · 77 teilweise · 73 fehlt** (davon Netz 41 · 14 · 30). Die Zeilen sind nicht überschneidungsfrei (Gefahrenfarbe, Sprint, Salon, Karten stehen in mehreren Teilen); als Größenordnung brauchbar.
 
-### Die 10 größten Lücken (vorläufig, ohne Netz-Teil)
+### Die 10 größten Lücken (mit Netz-Teil; Netz-Lücken: Gruppen (Gründen/Code/Beitreten, L), Jagdaufträge (L), Admin-Menüs Teleport/Spielstand (L), Welt-Spielerliste mit Arbeit anderer Spieler (M), Etappen/Stadtstufen, Salon, Pet, Schmuck/Splitterstein, Boss-/Kampfwelt-Instanzen (je M); Emotes und Bestenliste fand der Darsteller im Web-Client nicht – offene Fragen)
 1. **Ton und Musik fehlen ganz** (kein Audio-Code, keine Datei, kein Bus; Musik-Schalter wirkt ins Leere). Lead, M–L.
 2. **Spezial-Effekte der Angriffe, Waffen-Aufladung, Amulett** (spezialfx/aufladung/amulett) fehlen. Lead, L.
 3. **Kampagne** (Kampagnen, Bosswahl, Heldenhalle, Quest-Abschlussfenster). Darsteller/HUD, L.
