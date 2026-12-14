@@ -15,9 +15,6 @@ for f in glob.glob("**/*.import", recursive=True):
     t = open(f, encoding="utf8").read()
     s = sum(os.path.getsize(p) for p in re.findall(r'path(?:\.etc2)?="res://(\.godot/imported/[^"]+)"', t) if os.path.exists(p))
     zeilen.append((s, f[:-7]))
-for z in ("webansicht/app.zip", "webansicht/web.zip"):
-    if os.path.exists(z):
-        zeilen.append((os.path.getsize(z), z))
 zeilen.sort(reverse=True)
 print("20 größte Dateien (importiert):")
 for s, f in zeilen[:20]:
