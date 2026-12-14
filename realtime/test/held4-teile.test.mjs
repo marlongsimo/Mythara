@@ -35,5 +35,5 @@ check(T("sturmfeder_wams", "frau") === "ruestung.brust.goldadler" && /Sturmfeder
 check(T("frostschleier_robe") === "ruestung.brust.frostmagier" && /Frostschleier/.test(GEGENSTAENDE.frostschleier_robe.name), "Frostschleier heißt weiter so, Modell frostmagier");
 check(T("fellhaube") === "kopf.helm.fellhaube" && T("rabenpanzer") === "ruestung.brust.rabenmoor", "Fellhaube behält ihr Teil, Rabenset → rabenmoor");
 const s = startAusruestung("bogen"); check(s.waffe === "jagdbogen" && T(s.brust) === "ruestung.brust.trainingsleder", "Startausrüstung Bogen: Trainingsbogen und Trainingsleder");
-check(T(startAusruestung("stab").brust) === "ruestung.brust.trainingsrobe", "Startausrüstung Stab: Trainingsrobe");
+check(startAusruestung("stab").beine === "trainingshose" && !startAusruestung("stab").brust, "Startausrüstung Stab: Trainingshose auf den Beinen (Nutzer 14.12.)");
 console.log(fehler ? fehler + " Fehler" : "Helden v4 – Teile: alles in Ordnung"); process.exit(fehler ? 1 : 0);
