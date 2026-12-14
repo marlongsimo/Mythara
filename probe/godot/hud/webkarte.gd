@@ -37,7 +37,8 @@ func _ready() -> void:
 	_vp.size = Vector2i(256, 256)
 	_vp.render_target_update_mode = SubViewport.UPDATE_DISABLED
 	_vp.own_world_3d = false
-	_vp.world_3d = get_viewport().world_3d
+	if get_viewport().world_3d != null:
+		_vp.world_3d = get_viewport().world_3d
 	_vp.transparent_bg = false
 	add_child(_vp)
 	_cam = Camera3D.new()

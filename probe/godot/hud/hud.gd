@@ -54,6 +54,49 @@ func _ready() -> void:
 	resized.connect(func(): if size != _letzte: _neu())
 	_neu()
 
+var _kc_ref: Control
+
+## Selbstprüfung der Minikarte (Gerätefehler „Minikarte fehlt“): nach dem Aufbau Lage und Sichtbarkeit prüfen, in den Log schreiben
+## („MINIKARTE …“, auch in user://hud_log.txt) und eine Lage außerhalb des Bildes zurück ins Bild schieben.
+func _karte_pruefen() -> void:
+	await get_tree().create_timer(1.2).timeout
+	if not is_inside_tree():
+		return
+	var gruende: Array = []
+	var vr := get_viewport().get_visible_rect()
+	var pos := Vector2.ZERO
+	var gr := Vector2.ZERO
+	var sichtbar := false
+	var erzeugt: bool = _kc_ref != null and is_instance_valid(_kc_ref)
+	if not erzeugt:
+		gruende.append("Knoten fehlt")
+	else:
+		sichtbar = _kc_ref.is_visible_in_tree()
+		if not sichtbar:
+			gruende.append("nicht sichtbar")
+		if _karte != null and is_instance_valid(_karte):
+			var r: Rect2 = _karte.get_global_transform_with_canvas() * Rect2(Vector2.ZERO, _karte.size)
+			pos = r.position
+			gr = r.size
+			if gr.x < 8.0:
+				gruende.append("Größe 0")
+			if not vr.encloses(r.grow(-2.0)):
+				gruende.append("außerhalb des Bildes")
+				var d := Vector2.ZERO          # Rest ins Bild schieben (Container-Koordinaten)
+				if r.end.x > vr.end.x: d.x = vr.end.x - r.end.x
+				if r.position.x < vr.position.x: d.x = vr.position.x - r.position.x
+				if r.end.y > vr.end.y: d.y = vr.end.y - r.end.y
+				if r.position.y < vr.position.y: d.y = vr.position.y - r.position.y
+				_kc_ref.position += d / (scale * _kc_ref.scale)
+		else:
+			gruende.append("Kartenknoten fehlt")
+	var zeile := "MINIKARTE erzeugt=%s sichtbar=%s Position=%s Größe=%s Bild=%s HUD=%s sicher=%s Grund=%s" % [erzeugt, sichtbar, pos, gr, vr.size, size, sicher, ", ".join(gruende) if not gruende.is_empty() else "ok"]
+	print(zeile)
+	var f := FileAccess.open("user://hud_log.txt", FileAccess.READ_WRITE if FileAccess.file_exists("user://hud_log.txt") else FileAccess.WRITE)
+	if f:
+		f.seek_end()
+		f.store_line(Time.get_datetime_string_from_system() + " " + zeile)
+
 func _neu() -> void:
 	if _geplant or size.x < 50:
 		return
@@ -80,6 +123,7 @@ func _bauen() -> void:
 	_fenster = null
 	_held()
 	_chat_zeichnen()
+	_karte_pruefen.call_deferred()
 	if _offen != "":
 		var w := _offen
 		_offen = ""
@@ -107,6 +151,8 @@ func _bau_chat() -> void:
 # ── Minikarte, Röhren (Container: Ursprung rechts oben im nutzbaren Bereich) ──
 func _bau_karte() -> void:
 	var _kc := Control.new()
+	_kc.name = "Minikarte"
+	_kc_ref = _kc
 	_kc.position = Vector2(size.x - sicher.size.x, sicher.position.y)
 	_kc.scale = Vector2(S_CSS, S_CSS)
 	_kc.mouse_filter = Control.MOUSE_FILTER_IGNORE
