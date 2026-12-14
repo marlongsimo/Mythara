@@ -72,7 +72,7 @@ export const GEGENSTAENDE: Record<string, Gegenstand> = {
   magiepanzer: { id: "magiepanzer", name: "Trainingsrobe", platz: "brust", art: "Leichte Rüstung", seltenheit: "anfaenger", ebenen: ["ruestung.brust.magiepanzer"],
     abwehr: { nah: 2, fern: 2, magie: 4 }, text: "Nachtblauer Stoff mit goldenen Sternzeichen und einem Splitterstein am Kragen. Lenkt Zauber besser ab als Klingen." },
   /* Trainingshose (Nutzer 14.12.): ersetzt die Trainingsrobe der Magier (gleiche Werte, Platz Beine statt Brust). Modellebene vorläufig die des Magierrocks, bis Held v5 eine eigene mitbringt. */
-  trainingshose: { id: "trainingshose", name: "Trainingshose", platz: "beine", art: "Leichte Rüstung", seltenheit: "anfaenger", ebenen: ["ruestung.beine.magierrock"],
+  trainingshose: { id: "trainingshose", name: "Trainingshose", platz: "beine", art: "Leichte Rüstung", seltenheit: "anfaenger", ebenen: ["ruestung.beine.magierrock"], bild: "img/objekte3d/ausruestung/bilder/trainingshose.webp",
     abwehr: { nah: 2, fern: 2, magie: 4 }, text: "Nachtblauer Stoff mit goldenen Sternzeichen am Saum. Lenkt Zauber besser ab als Klingen." },
   splitter: { id: "splitter", name: "Splitter", art: "Währung", seltenheit: "gewoehnlich", stapel: 1_000_000, modell3d: "img/objekte3d/splitter.glb", symbol: "kristall",
     text: "Ein schimmernder Splitter der zerbrochenen Lande. Die kleinen sind taub: erloschen, ihre Seelenkraft längst verflogen – darum harmlos. Als Kleingeld nimmt sie jeder Bäcker." },
