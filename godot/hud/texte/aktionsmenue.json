@@ -21,5 +21,9 @@
 "Trinken": "Drink",
 "Benutzen": "Use",
 "Reiben": "Rub",
-"Reisen": "Travel"
+"Reisen": "Travel",
+"Sprechen": "Talk",
+"Handeln": "Trade",
+"Angreifen": "Attack",
+"Mit %s sprechen": "Talk to %s"
 }
