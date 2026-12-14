@@ -5,6 +5,7 @@ extends Node
 var _bild: Control
 
 func _ready() -> void:
+	await _inhalte_laden()   # nachladbare Inhalte (Ressourcenpakete) vor dem ersten Bildschirm: kein neuer Build nötig, bei Fehler bleibt der letzte gute Stand
 	if "offline" in OS.get_cmdline_user_args():
 		_spiel()
 		return
@@ -90,3 +91,40 @@ func _startbild_ueberblenden() -> void:
 	tw.tween_interval(1.2)
 	tw.tween_property(bg, "modulate:a", 0.0, 1.6)
 	tw.tween_callback(cl.queue_free)
+
+## Ladebalken „Neue Inhalte werden geladen …“: erscheint erst, wenn wirklich etwas geladen wird (Signal Inhalte.fortschritt), sonst ist nichts zu sehen
+func _inhalte_laden() -> void:
+	if not Inhalte.aktiv():
+		return
+	var cl: CanvasLayer = null
+	var balken: ProgressBar = null
+	var text: Label = null
+	var hoeren := func(anteil: float, t: String):
+		if cl == null:
+			cl = CanvasLayer.new()
+			cl.layer = 95
+			var bg := ColorRect.new()
+			bg.color = Color(0, 0, 0, 0.85)
+			bg.set_anchors_preset(Control.PRESET_FULL_RECT)
+			var box := VBoxContainer.new()
+			box.set_anchors_preset(Control.PRESET_CENTER)
+			box.custom_minimum_size = Vector2(520, 0)
+			box.position = Vector2(-260, -30)
+			box.add_theme_constant_override("separation", 12)
+			text = Label.new()
+			text.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+			balken = ProgressBar.new()
+			balken.custom_minimum_size = Vector2(520, 14)
+			balken.show_percentage = false
+			box.add_child(text)
+			box.add_child(balken)
+			bg.add_child(box)
+			cl.add_child(bg)
+			add_child(cl)
+		text.text = t
+		balken.value = anteil * 100.0
+	Inhalte.fortschritt.connect(hoeren)
+	await Inhalte.aktualisieren()
+	Inhalte.fortschritt.disconnect(hoeren)
+	if cl != null:
+		cl.queue_free()

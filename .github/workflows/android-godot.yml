@@ -13,7 +13,7 @@ on:
     inputs:
       quelle:
         description: "Zweig mit godot"
-        default: "claude/godot-probe"
+        default: "feature/realtime-engine"
       godot:
         description: "Godot-Version"
         default: "4.6.2"
@@ -31,7 +31,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: ${{ inputs.quelle || 'claude/godot-probe' }}
+          ref: ${{ inputs.quelle || 'feature/realtime-engine' }}
       - uses: actions/setup-node@v4
         with:
           node-version: 22
@@ -85,6 +85,11 @@ jobs:
       - name: Daten und Modelle bauen
         working-directory: godot
         run: bash ci/daten_bauen.sh
+      - name: Adresse der Inhalte-Pakete eintragen (öffentlich)
+        working-directory: godot
+        env:
+          ASSET_BASIS: ${{ vars.ASSET_BASIS }}
+        run: bash ci/basis_schreiben.sh
       - name: Gradle-Vorlage für die AAB einrichten
         working-directory: godot
         run: |
