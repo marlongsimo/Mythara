@@ -37,7 +37,7 @@ Die Bewegungen der Universal Animation Library (UAL1/UAL2) laufen direkt auf die
 | Eisenwacht | embersteel | embersteel | giftklinge | frostwacht | wuestenbrand | schattenmond | Wachtstahl: koenigsgarde |
 | Jäger | pirscher | wuestenpirscher | pirscher | koenigspirscher | herbstpirscher | blutpirscher | Fellfutter: frostpirscher |
 | Magier | magier | erdmagier | hexer | sturmmagier | feuermagier | magier | – |
-Raben-Set → rabenmoor (dunkellila); Löwenwacht → bergwaechter (bergwaechter); Sturmfeder → adlerjaeger (schneeadler); Frostschleier → eiswitwe (eiswitwe); Trainings-Lederpanzer und Trainingsrobe → training (beide, Nutzer 14.12.). Waffen und Schilde bleiben die alten Modelle.
+Raben-Set → rabenmoor (dunkellila); Löwenwacht → bergwaechter (bergwaechter); Sturmfeder → adlerjaeger (schneeadler); Frostschleier → eiswitwe (eiswitwe); Training (Nutzer 14.12.): Oberteil = Trainings-Lederpanzer (Start Fernkampf), Hose = neue Trainingshose statt Trainingsrobe (Start Magie). Waffen und Schilde bleiben die alten Modelle.
 
 ## Dreiecke je Figur (Körperreste + Teile + Schuhe)
 Grundkleidung ~19.600 (M) / 20.200 (F); Training wie Grundkleidung; geschlossene Helm-Sets ~18.000–18.300; Magier/Eiswitwe ~23.000–23.600 (Kopf sichtbar).

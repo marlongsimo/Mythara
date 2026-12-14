@@ -987,14 +987,12 @@
   },
   "training": {
    "set": "training",
-   "teile": {
-    "brust": [
-     "lederpanzer (Trainings-Lederpanzer)",
-     "magiepanzer (Trainingsrobe)"
-    ]
-   },
    "fassung": "training",
-   "hinweis": "Nutzer 14.12.: die Trainingskleidung gilt für beide Trainings-Brustteile; kein Helm (im Spiel gibt es keinen Trainingshelm)"
+   "teile": {
+    "brust": "Trainingsoberteil (bisher lederpanzer)",
+    "beine": "Trainingshose (neu, ersetzt magiepanzer/Trainingsrobe)"
+   },
+   "hinweis": "Nutzer 14.12.: Trainingsset = Oberteil + Hose. Start Fernkampf bekommt das Oberteil, Start Magie die Hose; die Trainingsrobe (Brust) entfällt. Spieldaten-Änderung (gegenstaende.ts, Startausrüstung) liegt bei Inhalte/Systeme. Kein Trainingshelm."
   }
  }
 }
