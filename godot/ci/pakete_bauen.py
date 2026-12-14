@@ -7,16 +7,20 @@ Aufruf (aus godot/):  python3 ci/pakete_bauen.py --plattform ios|android|windows
   Größe, SHA-256 und der Godot-Version (die App nimmt nur Pakete der eigenen Godot-Version).
 - Ruft danach ci/pck_pruefen.py: ein Paket mit Code (.gd, Bibliotheken, Szenen mit Skripten) bricht den Lauf ab (Apple-Bedingung)."""
 import argparse, datetime, fnmatch, hashlib, json, os, re, shutil, subprocess, sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import pckwerk
 
 HIER = os.path.dirname(os.path.abspath(__file__))
 GODOT_ORDNER = os.path.dirname(HIER)
 AUSSCHLUSS_ORDNER = (".godot/", ".git/", "build/", "ci/", "export/", "webansicht/", "hud/test/", "netz/test/", "netz/werkzeug/", "haus/vorschau", "__pycache__/", "android/")
+# Alle Pakete werden mit dem LINUX-Exporter gebaut (kein Android-SDK, kein Xcode, keine Signierung nötig): was sich je Zielplattform unterscheidet, ist nur das
+# Texturformat – ios/android: ETC2/ASTC, windows/linux: S3TC/BPTC, macos: beides. (Der Exporter wählt die Variante nach diesen Schaltern.)
 PLATTFORMEN = {
-    "ios": ("iOS", "texture_format/etc2_astc=true\ndisplay/high_res=true\napplication/bundle_identifier=\"de.riftmere.godotprobe\"\napplication/app_store_team_id=\"0000000000\"\napplication/short_version=\"0.1\"\napplication/version=\"1\"\n"),
-    "android": ("Android", "gradle_build/use_gradle_build=false\npackage/unique_name=\"de.riftmere.godotprobe\"\npackage/name=\"Riftmere Probe\"\narchitectures/arm64-v8a=true\n"),
-    "windows": ("Windows Desktop", "texture_format/s3tc_bptc=true\nbinary_format/architecture=\"x86_64\"\nbinary_format/embed_pck=false\n"),
-    "macos": ("macOS", "binary_format/architecture=\"universal\"\ntexture_format/s3tc_bptc=true\ntexture_format/etc2_astc=true\napplication/bundle_identifier=\"de.riftmere.godotprobe\"\n"),
-    "linux": ("Linux", "texture_format/s3tc_bptc=true\nbinary_format/architecture=\"x86_64\"\nbinary_format/embed_pck=false\n"),
+    "ios": ("Linux", "texture_format/s3tc_bptc=false\ntexture_format/etc2_astc=true\nbinary_format/architecture=\"x86_64\"\n"),
+    "android": ("Linux", "texture_format/s3tc_bptc=false\ntexture_format/etc2_astc=true\nbinary_format/architecture=\"x86_64\"\n"),
+    "windows": ("Linux", "texture_format/s3tc_bptc=true\ntexture_format/etc2_astc=false\nbinary_format/architecture=\"x86_64\"\n"),
+    "macos": ("Linux", "texture_format/s3tc_bptc=true\ntexture_format/etc2_astc=true\nbinary_format/architecture=\"x86_64\"\n"),
+    "linux": ("Linux", "texture_format/s3tc_bptc=true\ntexture_format/etc2_astc=false\nbinary_format/architecture=\"x86_64\"\n"),
 }
 
 
@@ -85,7 +89,7 @@ def main():
     a.add_argument("--plattform", required=True, choices=sorted(PLATTFORMEN))
     a.add_argument("--godot", default=os.environ.get("GODOT", "godot"))
     a.add_argument("--aus", default=os.path.join(GODOT_ORDNER, "build", "pakete"))
-    a.add_argument("--version", default=datetime.datetime.utcnow().strftime("%Y%m%d%H%M%S"))
+    a.add_argument("--version", default=datetime.datetime.now(datetime.timezone.utc).replace(tzinfo=None).strftime("%Y%m%d%H%M%S"))
     a.add_argument("--trocken", action="store_true", help="nur aufteilen und Presets schreiben, Godot nicht aufrufen")
     a.add_argument("--lokal", action="store_true", help="export_presets.cfg auch außerhalb der CI überschreiben (Sicherung als .vorher)")
     a.add_argument("--nur", default="", help="nur diese Paketnamen (Komma)")
@@ -106,7 +110,7 @@ def main():
     if o.lokal and os.path.exists(ziel):
         shutil.copy(ziel, ziel + ".vorher")
     open(ziel, "w", encoding="utf8").write(presets)
-    aus = os.path.join(o.aus, o.plattform)
+    aus = os.path.join(o.aus, o.plattform, o.version)   # Ablage wie in R2: <plattform>/<version>/…, Zeiger <plattform>/aktuell.json
     os.makedirs(aus, exist_ok=True)
     pakete = []
     for n in wahl:
@@ -115,19 +119,24 @@ def main():
         if not os.path.exists(roh_pck) or os.path.getsize(roh_pck) < 64:
             print(r.stdout[-1500:], r.stderr[-1500:])
             sys.exit("Paket %s: Export fehlgeschlagen" % n)
+        # Godot packt Projekteinstellungen und die Autoload-Skripte zwangsläufig mit ein: sofort entfernen (nachgeladener Code ist verboten)
+        behalten, entfernt = pckwerk.saeubern(roh_pck, cfg["verboten"])
+        print("  gesäubert: %d Einträge behalten, entfernt: %s" % (behalten, ", ".join(entfernt[:8]) + (" …" if len(entfernt) > 8 else "")))
         h = sha256(roh_pck)
         datei = "%s.%s.pck" % (n, h[:8])
         os.replace(roh_pck, os.path.join(aus, datei))
         text = next(p["text"] for p in cfg["pakete"] if p["name"] == n)
         pakete.append({"name": n, "datei": datei, "groesse": os.path.getsize(os.path.join(aus, datei)), "sha256": h, "text": text, "dateien": len(zu[n])})
         print("  %-14s %7.1f MB  %s" % (n, pakete[-1]["groesse"] / 1048576, datei))
-    man = {"schema": 1, "godot": cfg["godot"], "plattform": o.plattform, "version": o.version, "erzeugt": datetime.datetime.utcnow().isoformat() + "Z", "pakete": pakete}
+    man = {"schema": 1, "godot": cfg["godot"], "plattform": o.plattform, "version": o.version, "erzeugt": datetime.datetime.now(datetime.timezone.utc).replace(tzinfo=None).isoformat() + "Z", "pakete": pakete}
     mp = os.path.join(aus, "manifest.%s.%s.json" % (o.plattform, o.version))
     json.dump(man, open(mp, "w", encoding="utf8"), ensure_ascii=False, indent=1)
     print("Manifest:", mp, "– gesamt %.1f MB" % (sum(p["groesse"] for p in pakete) / 1048576))
     r = subprocess.run([sys.executable, os.path.join(HIER, "pck_pruefen.py"), aus])
     if r.returncode != 0:
         sys.exit("Codeprüfung der Pakete fehlgeschlagen – Lauf abgebrochen")
+    # Zeiger auf die neue Version (klein, wird als Einziges überschrieben): erst NACH bestandener Prüfung
+    json.dump({"version": o.version, "manifest": "%s/manifest.%s.%s.json" % (o.version, o.plattform, o.version)}, open(os.path.join(o.aus, o.plattform, "aktuell.json"), "w"))
 
 
 if __name__ == "__main__":
