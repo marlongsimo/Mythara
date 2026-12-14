@@ -72,10 +72,7 @@ func aktualisieren(pos: Vector3, dt: float) -> void:
 			continue
 		var w: Node3D = k["fg"]["wurzel"]
 		var h: float = float((k["fg"]["bb"] as Vector3).y)
-		if not namen.has(sid) or not is_instance_valid(namen[sid]):
-			var nl := _label(String(ne.get("name", sid)).replace("Wachtmann ", "").replace("Wachtfrau ", ""), h * 1.0 + 0.2, Color("ffe7b0"), 40)
-			w.add_child(nl)
-			namen[sid] = nl
+		# Keine Namensschilder über NPCs (Entscheidung des Nutzers); nur das Zeichen „!“/„?“ bleibt
 		var z := zeichen_fuer(sid)
 		if not marker.has(sid) or not is_instance_valid(marker[sid]):
 			var ml := _label("!", h * 1.0 + 0.7, Color("ffd23a"), 96)
