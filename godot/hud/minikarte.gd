@@ -170,8 +170,9 @@ func _draw() -> void:
 		var t := _symbol(String(q.s))
 		if t != null:
 			draw_texture_rect(t, Rect2(p - Vector2(8, 8), Vector2(16, 16)), false)
-	# Gegner zuletzt und größer (rot wie im Web: 7 px mit schwarzem Ring und Leuchten), damit sie nicht unter NPC/Spieler/Symbolen verschwinden (B6)
-	for gruppe in [[Spielzustand.npcs, Stil.GRUEN, 2.5], [Spielzustand.spieler, Stil.EP, 2.5], [Spielzustand.gegner, Color("e04a3a"), 3.6]]:
+	# Gegner zuletzt und größer (rot wie im Web: 7 px mit schwarzem Ring und Leuchten), damit sie nicht unter Spielern/Symbolen verschwinden (B6).
+	# Keine NPC-Punkte (Händler, Bewohner …) mehr – Wunsch des Nutzers für Build 2.0; Kartensymbole (Bank, Stationen, Skilling) bleiben.
+	for gruppe in [[Spielzustand.spieler, Stil.EP, 2.5], [Spielzustand.gegner, Color("e04a3a"), 3.6]]:
 		for e in gruppe[0].values():
 			if bool(e.get("tot", false)):
 				continue

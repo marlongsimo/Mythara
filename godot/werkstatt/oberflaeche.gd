@@ -750,6 +750,15 @@ func _aktualisieren() -> void:
 	else:
 		meldung("Aktualisieren ging nicht: " + String(r.get("fehler", "")), true)
 
+## Lesbarer Name einer geänderten Datei, z. B. „Waldmark – Boden“
+func _datei_name(p: String) -> String:
+	var arten := {"gelaende.txt": "Boden", "hoehen.json": "Höhen", "objekte.json": "Objekte", "spiel.json": "Figuren/Spiel"}
+	if p.begins_with("realtime/welt/regionen/"):
+		var teile := p.trim_prefix("realtime/welt/regionen/").split("/")
+		if teile.size() == 2:
+			return "%s – %s" % [teile[0].capitalize(), arten.get(teile[1], teile[1])]
+	return p.get_file()
+
 func _veroeffentlichen() -> void:
 	if w.ungespeichert:
 		w.speichern()
@@ -760,8 +769,39 @@ func _veroeffentlichen() -> void:
 	dlg.title = "Veröffentlichen"
 	var v := VBoxContainer.new()
 	var l := Label.new()
-	l.text = "Diese Dateien gehen als Vorschlag (Pull Request) an das Spiel:\n• " + "\n• ".join(PackedStringArray(w.quelle.geaendert.keys())) + "\n\nKurz beschreiben, was du gebaut hast:"
+	l.text = "Was soll als Vorschlag (Pull Request) ans Spiel gehen?\nNur Angehakte werden gesendet, der Rest bleibt offen."
 	v.add_child(l)
+	# Je Datei ein Haken: Änderungen aus dieser Sitzung angehakt, ältere (frühere Sitzungen) nicht – sonst gehen Versuche von früher mit
+	var haken := {}
+	var alt := 0
+	var liste := VBoxContainer.new()
+	var pfade: Array = w.quelle.geaendert.keys()
+	pfade.sort()
+	for p in pfade:
+		var neu: bool = w.quelle.aus_dieser_sitzung(p)
+		var cb := CheckBox.new()
+		cb.text = _datei_name(p) + ("" if neu else "   (frühere Sitzung)")
+		cb.button_pressed = neu
+		cb.focus_mode = Control.FOCUS_NONE
+		liste.add_child(cb)
+		haken[p] = cb
+		if not neu:
+			alt += 1
+	var rollen := ScrollContainer.new()
+	rollen.custom_minimum_size = Vector2(460, mini(260, 28 * pfade.size() + 8))
+	rollen.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	rollen.add_child(liste)
+	v.add_child(rollen)
+	if alt > 0:
+		var hl := Label.new()
+		hl.text = "%d %s aus einer früheren Sitzung: bitte nur anhaken, was wirklich mit soll." % [alt, "Änderung" if alt == 1 else "Änderungen"]
+		hl.add_theme_color_override("font_color", Color(1.0, 0.8, 0.4))
+		hl.autowrap_mode = TextServer.AUTOWRAP_WORD
+		hl.custom_minimum_size.x = 460
+		v.add_child(hl)
+	var l2 := Label.new()
+	l2.text = "Kurz beschreiben, was du gebaut hast:"
+	v.add_child(l2)
 	var text := TextEdit.new()
 	text.custom_minimum_size = Vector2(460, 90)
 	v.add_child(text)
@@ -770,9 +810,16 @@ func _veroeffentlichen() -> void:
 	ebene.add_child(dlg)
 	dlg.popup_centered()
 	dlg.confirmed.connect(func():
-		var r: Dictionary = await w.github.veroeffentlichen(w.quelle, text.text, func(t): meldung(t))
+		var gewaehlt: Array = []
+		for p in haken:
+			if (haken[p] as CheckBox).button_pressed:
+				gewaehlt.append(p)
+		if gewaehlt.is_empty():
+			meldung("Nichts angehakt – nichts gesendet.", true)
+			return
+		var r: Dictionary = await w.github.veroeffentlichen(w.quelle, text.text, func(t): meldung(t), gewaehlt)
 		if r.get("ok", false):
-			w.quelle.aenderungen_leeren()
+			w.quelle.aenderungen_leeren(gewaehlt)
 			titel_aktualisieren()
 			meldung("Gesendet! Vorschlag: " + String(r["url"]))
 			OS.shell_open(String(r["url"]))

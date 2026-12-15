@@ -14,6 +14,9 @@ for m in re.finditer(r'\b([a-z_0-9]+):\s*\{\s*datei:\s*"([^"]+)"([^}]*)\}', held
     modelle[m.group(1)] = m.group(2); rest = m.group(3)
     a = re.search(r'angriff:\s*"([^"]+)"', rest); v = re.search(r'variante:\s*"([^"]+)"', rest); t = re.search(r'teile:\s*\[([^\]]*)\]', rest)
     einzel[m.group(1)] = {"angriff": a.group(1) if a else "angriff", "variante": v.group(1) if v else "", "teile": re.findall(r'"([^"]+)"', t.group(1)) if t else []}
+    ms = re.search(r'\bmass:\s*(\d+(?:\.\d+)?)', rest); mh = re.search(r'\bmodellHoehe:\s*(\d+(?:\.\d+)?)', rest)
+    einzel[m.group(1)]["mass"] = float(ms.group(1)) if ms else None
+    einzel[m.group(1)]["modellHoehe"] = float(mh.group(1)) if mh else None
 # alle Gegnerarten des Servers (MONSTER in config.ts) plus die der Plätze: auch Tiere (Kuh, Schaf …), die der Server überall aufstellen kann
 monster = set(re.findall(r'\n  ([a-z_0-9]+): \{ name:', cfg))
 typen = sorted({a for p in g["plaetze"] for a in p["gegner"]} | (monster & set(modelle)))
@@ -31,7 +34,14 @@ for t in typen:
     if not os.path.exists(ziel):
         os.makedirs("modelle/figuren", exist_ok=True); shutil.copy(quelle, ziel); tmp = ziel + ".tmp.glb"
         subprocess.run(GT + ["dequantize", ziel, tmp], check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL); os.replace(tmp, ziel)
-    aus[t] = {"pfad": f"res://{ziel}", "h": round(2.0 * hoehe / 96.0, 3), "tempo": round(max(0.7, min(2.4, tempo / 2.6)), 2), "angriff": einzel.get(t, {}).get("angriff", "angriff")}
+    # Größe wie das Web (held3d.ts, Maßstab = (mass || h) / (modellHoehe || json.hoehe || 1,8)); Godot skaliert mit h / basis (main._figur_bauen),
+    # darum stehen hier Zielhöhe h (Meter, auch Trefferhöhe) und Modellhöhe basis; Maßstab = h / basis. Vorher fehlten mass und die echte Modellhöhe: Kühe, Wölfe usw. halb so groß, neue Bosse zu groß (Build 106).
+    ev0 = einzel.get(t, {})
+    jf0 = os.path.join(W, "img/figuren-echt3d", datei + ".json")
+    jh = json.load(open(jf0)).get("hoehe") if os.path.exists(jf0) else None
+    basis = ev0.get("modellHoehe") or (float(jh) if isinstance(jh, (int, float)) and jh > 0.05 else None) or 1.8
+    h_ziel = ev0.get("mass") or 2.0 * hoehe / 96.0
+    aus[t] = {"pfad": f"res://{ziel}", "h": round(h_ziel, 3), "basis": round(basis, 3), "tempo": round(max(0.7, min(2.4, tempo / 2.6)), 2), "angriff": einzel.get(t, {}).get("angriff", "angriff")}
     # Modelle mit mehreren Waffen/Teilen (Baukasten): nur die Teile der Variante bzw. die genannten Teile zeigen (held3d.ts gegnerTeileSichtbar)
     ev = einzel.get(t, {})
     sicht = list(ev.get("teile", []))

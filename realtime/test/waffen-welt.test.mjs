@@ -5,6 +5,7 @@
  * Tom (Heldenlevel 1) ist die Gegenprobe. Lohn mit „abholen“.
  * Aufruf: node test/waffen-welt.test.mjs   (nach node build.mjs und python3 werkzeug/weltzonen.py)
  */
+import { stationLage } from "./stationen_lage.mjs";
 import { starte, starkerHeld, roh, QUESTS } from "./questwelt.mjs";
 
 const viel = (g, n) => Array.from({ length: n }, () => g);
@@ -35,7 +36,7 @@ try {
     console.log("„Hartwigs Eibenbogen“");
     check(await mitHeld(ida, BOGEN, "foerster", "annehmen") && stand(ida, BOGEN).phase === "laeuft", "Ida nimmt die Quest bei Förster Hartwig an (Heldenlevel 25, Fernkampf 30)");
     check(await sammeln(ida, "holz", "eibe_1", 6498.5, 6525.5, "stamm_eibe", 1, 120000) && erl(ida, BOGEN, "eibe"), "Einen Eibenstamm am Waldweg gefällt");
-    { const r = await herstellen(ida, 6530.5, 6426.5 + 1.2, "bogensehne"); check(r === "ok" && erl(ida, BOGEN, "sehne"), `Eine Bogensehne an der Werkbank (${r})`); }
+    { const r = await herstellen(ida, stationLage("werkbank_osthof")[0], stationLage("werkbank_osthof")[1] + 1.2, "bogensehne"); check(r === "ok" && erl(ida, BOGEN, "sehne"), `Eine Bogensehne an der Werkbank (${r})`); }
     check(await sprich(ida, BOGEN, "hedda", "federn_tauschen") && erl(ida, BOGEN, "federn") && anzahl(ida, "rabenfedern") >= 1, "Quer: Mutter Hedda tauscht Rabenfedern gegen zwei Moorglöckchen");
     check(await sprich(ida, BOGEN, "foerster", "bauen") && erl(ida, BOGEN, "bauen") && anzahl(ida, "eibenbogen_hartwig") === 1, "Hartwig baut den Eibenbogen");
     check(await anlegen(ida, "eibenbogen_hartwig"), "Den Eibenbogen angelegt (Fernkampf 30)");

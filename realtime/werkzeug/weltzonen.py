@@ -104,30 +104,76 @@ BESONDERS = {
     # Die verfallene Feste im Nordwald (24.11.2026): fünf Waldgolems im Innenhof, Aggro 4 Felder (nur gegen Helden unter Level 15, config.ts), Leine 10, Streifen 2
     "nordwald": {"aggro": 4, "leine": 10, "wandern": 2,
                  "lager": [("waldgolem", 6286, 6371), ("waldgolem", 6300, 6366), ("waldgolem", 6359, 6376), ("waldgolem", 6294, 6381), ("waldgolem", 6353, 6388)]},
-    # Zielscheiben am Südturm der Waldmark (Phase 2 „Waldland“, Quest A1, 26.11.2026): unverwundbare Strohscheiben, greifen nie an (config.ts zielscheibe)
-    "waldmark": {"aggro": 0, "leine": 1, "wandern": 0, "lager": [("zielscheibe", 6436, 6460), ("zielscheibe", 6433, 6460)]},
-    # #190 Ankerholm (Einsteiger-Insel, Welt 0b38c32d): Plünderer und der Schwarze Ole in der Bucht, die drei Übungspuppen am Leuchtfeuer.
-    # Aggro 0: Einsteiger greifen selbst an, niemand wird überrascht. Stellen aus welt/ankerholm_orte.json (Welt 89393610: Ole auf Land, Puppen-Objekte entfernt – die Gegner stehen an ihrer Stelle).
-    "ankerholm": {"aggro": 0, "leine": 6, "wandern": 1, "lager": [("pluenderer", 12206, 9648), ("pluenderer", 12219, 9648), ("pluenderer", 12212, 9651), ("schwarzer_ole", 12214, 9644), ("puppe_nah", 12238, 9636), ("puppe_fern", 12244, 9636), ("puppe_magie", 12250, 9636)]},
-    # Der Moosrain im Osthof (Quest „Der stille Rain“, 23.11.2026): zehn passive Mooshocker (#81: drei mehr) in lockeren Gruppen nordöstlich der Windmühle, Leine 8, Streifen 2
-    "osthof": {"aggro": 0, "leine": 8, "wandern": 2,
-               "lager": [("mooshocker", 6576, 6418), ("mooshocker", 6578, 6410), ("mooshocker", 6583, 6414), ("mooshocker", 6585, 6406), ("mooshocker", 6589, 6417), ("mooshocker", 6580, 6403), ("mooshocker", 6566, 6408), ("mooshocker", 6572, 6414), ("mooshocker", 6574, 6405), ("mooshocker", 6591, 6409)]  # +3 (#81)
-               # Kuhgehege (Handwerk, 25.11.2026): zehn friedliche Kühe hinter Zaun (shared/handwerk_welt.json), Kuhhaut für die Werkbank
-               + [("kuh", 6522, 6409), ("kuh", 6527, 6408), ("kuh", 6533, 6409), ("kuh", 6539, 6408), ("kuh", 6524, 6412), ("kuh", 6530, 6412), ("kuh", 6536, 6413), ("kuh", 6521, 6416), ("kuh", 6528, 6416), ("kuh", 6538, 6417)]},
+    # Feste Lager (Zielscheiben der Waldmark, Plünderer und Puppen auf Ankerholm, Moosrain und Kuhgehege im Osthof, Süden): die Plätze stehen seit 15.12.2026 in
+    # welt/lager.json (Feld „plaetze“, Werkstatt mit Reglern); hier nur noch die Werte der Region
+    "waldmark": {"aggro": 0, "leine": 1, "wandern": 0, "lager": []},   # Zielscheiben: unverwundbar, greifen nie an (config.ts zielscheibe)
+    "ankerholm": {"aggro": 0, "leine": 6, "wandern": 1, "lager": []},  # #190 Einsteiger-Insel: Aggro 0, Einsteiger greifen selbst an
+    "osthof": {"aggro": 0, "leine": 8, "wandern": 2, "lager": []},     # Moosrain („Der stille Rain“) und Kuhgehege
+    "fl_201_211": {"leine": 12, "wandern": 3, "lager": []},          # Süden (#126): Heckenhof bis Lehmfurt
 }
-# Süden (#126, welt/sueden_orte.json): Gegnerplätze von Heckenhof bis Lehmfurt (Stufe 2–30), Tiere zur Stimmung; zu den Gebieten oben dazu
-SUEDEN = {
-    "fl_201_211": [("feldhase", 6480, 6821), ("feldhase", 6478, 6819), ("kraehenschwarm", 6480, 6819), ("kraehenschwarm", 6482, 6819),
-                   ("schaf", 6504, 6818), ("schaf", 6502, 6816), ("schaf", 6504, 6816),
-                   ("schilfkroete", 6458, 7198), ("schilfkroete", 6456, 7196), ("ente", 6455, 7194),
-                   ("wegelagerer_knueppel", 6432, 6950), ("wegelagerer_knueppel", 6432, 6948), ("wegelagerer_schleuder", 6434, 6948),
-                   ("wegelagerer_knueppel", 6496, 7166), ("wegelagerer_schleuder", 6496, 7164), ("wegelagerer_schleuder", 6498, 7164)],
-    "fl_186_211": [("wildbienen_schwarm", 6414, 6916), ("wildbienen_schwarm", 6412, 6914),
-                   ("fuchs", 6366, 6998), ("fuchs", 6364, 6996), ("wildschwein", 6366, 6996), ("wildschwein", 6368, 6996),
-                   ("graupelz", 6342, 6968), ("heidewolf", 6340, 6966), ("heidewolf", 6342, 6966)],
-    "fl_201_225": [("steinschlucker", 6506, 7234), ("steinschlucker", 6504, 7232), ("steinschlucker", 6506, 7232)],
-}
-for rid, l in SUEDEN.items(): BESONDERS.setdefault(rid, {"leine": 12, "wandern": 3, "lager": []})["lager"] += l
+# Feste Lager aus welt/lager.json (Feld „plaetze“, seit 15.12.2026 statt der Listen hier): jeder Gegner auf seinem Platz (Versatz zur Mitte x/y, in der Reihenfolge von „g“),
+# ohne Ausweichen auf ein freies Feld – so wie vorher die Listen in BESONDERS und SUEDEN. Region: die erste, die die Mitte enthält (auch Untergrund/Insel).
+# Setzt die Werkstatt „radius“ oder passt die Zahl der Gegner nicht mehr zu den Plätzen, stehen sie in Ringen wie die übrigen Lager (Hinweis).
+LAGER_DATEI = os.environ.get("LAGER_DATEI") or os.path.join(WURZEL, "realtime", "welt", "lager.json")   # LAGER_DATEI: Probe-Datei (test/lager-einstellbar)
+_L = json.load(open(LAGER_DATEI, encoding="utf-8")) if os.path.exists(LAGER_DATEI) else {"lager": []}
+LAGER_REICH = {}
+def _region_alle(x, y, ebene=True):
+    for rid_, e_ in welt["regionen"].items():
+        R_ = e_["region"]
+        if R_.get("ebene") and not ebene: continue
+        ux_, uy_ = R_["ursprung"]; bw_, bh_ = R_["chunks"]
+        if ux_ * C <= x < (ux_ + bw_) * C and uy_ * C <= y < (uy_ + bh_) * C: return rid_
+    return None
+GP_ALIAS = {"wolf": ["heidewolf"], "strandraeuber": ["strandraeuber_saebel", "strandraeuber_armbrust"], "karawanenraeuber": ["karawanenraeuber_saebel", "karawanenraeuber_bogen"],
+            "wegelagerer": ["wegelagerer_knueppel", "wegelagerer_schleuder"]}
+import re as _re
+BEKANNT = set(_re.findall(r"^  ([a-z_0-9]+): \{ name:", open(os.path.join(WURZEL, "realtime", "shared", "config.ts"), encoding="utf-8").read(), _re.M))
+GP = {}; GP_AUS = {"fehlt": 0, "unbekannt": 0}
+# Je Lager einstellbar (Nutzer 15.12., Werkstatt): radius = Ringabstand der Aufstellung, wandern = Umherstreifen, leine = Verfolgungsweite. Fehlt ein Feld, gilt der Standard
+# (radius 2, ab 9 Gegnern 3; wandern und leine der Region, sonst 4 bzw. 14). Grenzen: radius 1–8, wandern 0–10, leine 6–20 (außerhalb: auf die Grenze gesetzt, mit Hinweis).
+LAGER_GRENZEN = {"radius": (1, 8), "wandern": (0, 10), "leine": (6, 20)}
+def _lagerwert(lg, k):
+    v = lg.get(k)
+    if v is None: return None
+    try: v = float(v)
+    except (TypeError, ValueError): print(f"  Hinweis: Lager {lg.get('nr')} {lg.get('name')}: {k} = {lg.get(k)!r} ist keine Zahl – Standard"); return None
+    lo, hi = LAGER_GRENZEN[k]
+    if v < lo or v > hi: print(f"  Hinweis: Lager {lg.get('nr')} {lg.get('name')}: {k} {v:g} außerhalb {lo}–{hi} – auf {min(hi, max(lo, v)):g} gesetzt"); v = min(hi, max(lo, v))
+    return int(v) if v == int(v) else v
+LAGER_ERSATZ = {"sandskorpion": "glutskorpion", "sandsteingolem": "ockerhyaene", "donnereber": "heidewolf", "blattgehoern": "heidewolf", "waldorakel": "mangrovenlurch",
+                "hochlandgreif": "klippenadler", "splittergolem": "bergtroll", "splittergnom": "hochlandwidder", "runenbrecher": "hochlandbaer", "mondgeist": "hochlandwidder",
+                "eisfang": "frostwolf", "eisbergtroll": "eisgolem"}
+import math as _m
+def _aufstellung(lg):
+    """Gegner eines Lagers aus welt/lager.json mit ihren Weltfeldern: [(art, x, y, eigene Werte)]. Reihe der Arten aus „g“ (mit LAGER_ERSATZ und GP_ALIAS);
+    Plätze aus „plaetze“ (fest, Versatz zur Mitte), sonst Ringe um die Mitte (6, 12, 18 Plätze im Abstand radius). Unbekannte Arten fallen weg (gezählt)."""
+    reihe = []; zaehler = {}
+    for a_, n_ in lg["g"].items():
+        a2 = LAGER_ERSATZ.get(a_, a_)
+        for _ in range(n_):
+            al = GP_ALIAS.get(a2, [a2]); k_ = zaehler.get(a2, 0); zaehler[a2] = k_ + 1; reihe.append(al[k_ % len(al)])
+    r_, wd_, le_ = _lagerwert(lg, "radius"), _lagerwert(lg, "wandern"), _lagerwert(lg, "leine")
+    abst = r_ if r_ is not None else (2 if len(reihe) <= 8 else 3)
+    eigen = {**({"wandern": wd_} if wd_ is not None else {}), **({"leine": le_} if le_ is not None else {})}
+    pl = lg.get("plaetze")
+    if pl is not None and (r_ is not None or len(pl) != len(reihe)):
+        print(f"  Hinweis: Lager {lg.get('nr')} {lg.get('name')}: {'radius gesetzt' if r_ is not None else f'{len(reihe)} Gegner, aber {len(pl)} Plätze'} – Aufstellung in Ringen statt fester Plätze"); pl = None
+    aus = []
+    for k_, art in enumerate(reihe):
+        if art not in BEKANNT: GP_AUS["unbekannt"] += 1; continue
+        if pl is not None: ox, oy = int(pl[k_][0]), int(pl[k_][1])
+        elif k_ == 0: ox, oy = 0, 0
+        else:   # Ringe um die Mitte: 6, 12, 18 Plätze
+            ring = 1 if k_ <= 6 else 2 if k_ <= 18 else 3; n_ring = {1: 6, 2: 12, 3: 18}[ring]; k0 = {1: 1, 2: 7, 3: 19}[ring]
+            ang = 2 * _m.pi * (k_ - k0) / n_ring; ox, oy = round(_m.cos(ang) * abst * ring), round(_m.sin(ang) * abst * ring)
+        aus.append((art, int(lg["x"]) + ox, int(lg["y"]) + oy, eigen))
+    return aus
+for lg in [l for l in _L["lager"] if l.get("plaetze") is not None]:
+    rid_ = _region_alle(int(lg["x"]), int(lg["y"]))
+    if rid_ is None: print(f"  Hinweis: festes Lager {lg.get('nr')} {lg.get('name')}: keine Region bei {lg['x']},{lg['y']} – übersprungen"); continue
+    for (art, gx, gy, eigen) in _aufstellung(lg):
+        BESONDERS.setdefault(rid_, {"leine": 12, "wandern": 3, "lager": []}).setdefault("lager", []).append((art, gx, gy))
+        if eigen: LAGER_REICH[(art, gx, gy)] = {**LAGER_REICH.get((art, gx, gy), {}), **eigen}
 # Lager nach Weltkoordinaten (#155): sie kommen in das erste Gebiet der Oberwelt, das die Stelle enthält – unabhängig vom Zuschnitt der Kacheln
 # (die Salzpfanne lag erst in fl_216_198, dann in fl_228_198, je nach Stand der Welt)
 LAGER_ORT = [
@@ -147,65 +193,25 @@ for (art_, lx, ly) in LAGER_ORT:
 # KANON „Wege sind sicher“ (Nutzer 28.11.): Lager, die bewusst am Weg stehen (Quest-Szenen), bekommen eine kleinere Reichweite, damit sie den Weg nicht erreichen
 # (Wandern + Aggro + 2 ≤ Abstand zum Weg; Prüfung werkzeug/welt/wegsicher.py, test/welt-wegsicher.test.mjs). Mit Quests abgestimmt (28.11.). Die übrigen Lager am Weg
 # sind dafür verschoben (Westmark, Nordwald, Aschenwerth, Fahle Weiten, Ostufer, Glutsande, Küste; Mehrkampf-Bereiche mitverschoben).
-LAGER_REICH = {**{k: {"aggro": 2.5, "wandern": 0} for k in [("deserteur_schwert", 6640, 6110), ("deserteur_schwert", 6638, 6108), ("deserteur_armbrust", 6640, 6108), ("deserteur_armbrust", 6638, 6110)]},   # E3 „Fahnenflucht“: Grenzposten
-               **{k: {"wandern": 0} for k in [("kraehenschwarm", 6480, 6819), ("kraehenschwarm", 6482, 6819), ("kraehenschwarm", 6481, 6821)]}}   # S1 „Saat und Krähen“: über dem Acker (Aggro 4 der Gegnerart)
+LAGER_REICH = {**LAGER_REICH, **{k: {"aggro": 2.5, "wandern": 0} for k in [("deserteur_schwert", 6640, 6110), ("deserteur_schwert", 6638, 6108), ("deserteur_armbrust", 6640, 6108), ("deserteur_armbrust", 6638, 6110)]},   # E3 „Fahnenflucht“: Grenzposten
+               **{k: {"wandern": 0} for k in [("kraehenschwarm", 6481, 6821)]}}   # S1 „Saat und Krähen“: über dem Acker (Aggro 4 der Gegnerart)
 # #130 Gegnerdichte (Welt, welt/gegnerplaetze.json): spätestens alle ~25 Felder ein Gegnerplatz. Plätze mit quelle „fehlt“ (Modell nötig: Ockerlande, Hochlande,
 # Frostkrone, Drachenarm) vorerst ausgelassen, die des Südens stehen schon oben. Namen der Welt → Gegner (abwechselnd bei Gruppen); unbekannte Gegner fallen weg.
 GP_DATEI = os.path.join(WURZEL, "realtime", "welt", "gegnerplaetze.json")
 # #138: Modelle des Nutzers sind da (Figuren 8c2ed9b25) – deren Plätze mit quelle „fehlt“ gelten jetzt; der Drakling erst, wenn er als Bodengegner da ist
 GP_MODELL_DA = {"steppenwolf", "ockerhyaene", "hochlandwidder", "hochlandbaer", "klippenadler", "bergtroll", "tundraelch", "frostwolf", "eisgolem", "drakling"}  # Drakling als Bodengegner: Figuren 7cd8342fd
-GP_ALIAS = {"wolf": ["heidewolf"], "strandraeuber": ["strandraeuber_saebel", "strandraeuber_armbrust"], "karawanenraeuber": ["karawanenraeuber_saebel", "karawanenraeuber_bogen"],
-            "wegelagerer": ["wegelagerer_knueppel", "wegelagerer_schleuder"]}
-import re as _re
-BEKANNT = set(_re.findall(r"^  ([a-z_0-9]+): \{ name:", open(os.path.join(WURZEL, "realtime", "shared", "config.ts"), encoding="utf-8").read(), _re.M))
-GP = {}; GP_AUS = {"fehlt": 0, "unbekannt": 0}
 # Gegner-Lager v2 (Welt, Nutzer 09.12.: „Lager verschieben bitte übernehmen“): welt/lager.json ERSETZT die Gegnerplätze (#130, Füllplätze) und die Streifgebiete (#143).
 # Nur Gegnerarten, die es heute gibt; was noch fehlt, wird durch eine vorhandene Art ähnlicher Stufe ersetzt (LAGER_ERSATZ, bis die Modelle und Werte da sind).
-LAGER_DATEI = os.environ.get("LAGER_DATEI") or os.path.join(WURZEL, "realtime", "welt", "lager.json")   # LAGER_DATEI: Probe-Datei (test/lager-einstellbar)
-# Je Lager einstellbar (Nutzer 15.12., Werkstatt): radius = Ringabstand der Aufstellung, wandern = Umherstreifen, leine = Verfolgungsweite. Fehlt ein Feld, gilt der Standard
-# (radius 2, ab 9 Gegnern 3; wandern und leine der Region, sonst 4 bzw. 14). Grenzen: radius 1–8, wandern 0–10, leine 6–20 (außerhalb: auf die Grenze gesetzt, mit Hinweis).
-LAGER_GRENZEN = {"radius": (1, 8), "wandern": (0, 10), "leine": (6, 20)}
-def _lagerwert(lg, k):
-    v = lg.get(k)
-    if v is None: return None
-    try: v = float(v)
-    except (TypeError, ValueError): print(f"  Hinweis: Lager {lg.get('nr')} {lg.get('name')}: {k} = {lg.get(k)!r} ist keine Zahl – Standard"); return None
-    lo, hi = LAGER_GRENZEN[k]
-    if v < lo or v > hi: print(f"  Hinweis: Lager {lg.get('nr')} {lg.get('name')}: {k} {v:g} außerhalb {lo}–{hi} – auf {min(hi, max(lo, v)):g} gesetzt"); v = min(hi, max(lo, v))
-    return int(v) if v == int(v) else v
-LAGER_ERSATZ = {"sandskorpion": "glutskorpion", "sandsteingolem": "ockerhyaene", "donnereber": "heidewolf", "blattgehoern": "heidewolf", "waldorakel": "mangrovenlurch",
-                "hochlandgreif": "klippenadler", "splittergolem": "bergtroll", "splittergnom": "hochlandwidder", "runenbrecher": "hochlandbaer", "mondgeist": "hochlandwidder",
-                "eisfang": "frostwolf", "eisbergtroll": "eisgolem"}
 LAGER2 = os.path.exists(LAGER_DATEI)
 if LAGER2:
-    import math as _m
-    _L = json.load(open(LAGER_DATEI, encoding="utf-8"))
-    def _region_von(x, y):
-        for rid_, e_ in welt["regionen"].items():
-            R_ = e_["region"]
-            if R_.get("ebene"): continue
-            ux_, uy_ = R_["ursprung"]; bw_, bh_ = R_["chunks"]
-            if ux_ * C <= x < (ux_ + bw_) * C and uy_ * C <= y < (uy_ + bh_) * C: return rid_
-        return None
+    _region_von = lambda x, y: _region_alle(x, y, ebene=False)
     for lg in _L["lager"]:
-        reihe = []; zaehler = {}
-        for a_, n_ in lg["g"].items():
-            a2 = LAGER_ERSATZ.get(a_, a_)
-            for _ in range(n_):
-                al = GP_ALIAS.get(a2, [a2]); k_ = zaehler.get(a2, 0); zaehler[a2] = k_ + 1; reihe.append(al[k_ % len(al)])
+        if lg.get("plaetze") is not None: continue   # feste Lager: oben in BESONDERS
         rid_ = _region_von(lg["x"], lg["y"])
-        if rid_ is None: GP_AUS["unbekannt"] += len(reihe); continue
-        r_, wd_, le_ = _lagerwert(lg, "radius"), _lagerwert(lg, "wandern"), _lagerwert(lg, "leine")
-        abst = r_ if r_ is not None else (2 if len(reihe) <= 8 else 3)
-        eigen = {**({"wandern": wd_} if wd_ is not None else {}), **({"leine": le_} if le_ is not None else {})}
-        for k_, art in enumerate(reihe):
-            if art not in BEKANNT: GP_AUS["unbekannt"] += 1; continue
-            if k_ == 0: ox, oy = 0, 0
-            else:   # Ringe um die Mitte: 6, 12, 18 Plätze
-                ring = 1 if k_ <= 6 else 2 if k_ <= 18 else 3; n_ring = {1: 6, 2: 12, 3: 18}[ring]; k0 = {1: 1, 2: 7, 3: 19}[ring]
-                ang = 2 * _m.pi * (k_ - k0) / n_ring; ox, oy = round(_m.cos(ang) * abst * ring), round(_m.sin(ang) * abst * ring)
-            GP.setdefault(rid_, []).append((art, int(lg["x"]) + ox, int(lg["y"]) + oy))
-            if eigen: LAGER_REICH[(art, int(lg["x"]) + ox, int(lg["y"]) + oy)] = {**LAGER_REICH.get((art, int(lg["x"]) + ox, int(lg["y"]) + oy), {}), **eigen}
+        if rid_ is None: GP_AUS["unbekannt"] += sum(lg["g"].values()); continue
+        for (art, gx, gy, eigen) in _aufstellung(lg):
+            GP.setdefault(rid_, []).append((art, gx, gy))
+            if eigen: LAGER_REICH[(art, gx, gy)] = {**LAGER_REICH.get((art, gx, gy), {}), **eigen}
     for t in _L.get("streutiere", []):
         rid_ = _region_von(t["x"], t["y"])
         if rid_ and t["art"] in BEKANNT: GP.setdefault(rid_, []).append((t["art"], int(t["x"]), int(t["y"])))

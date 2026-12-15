@@ -46,6 +46,37 @@ func region_geladen() -> void:
 				continue
 			_regionen.append({"id": String(r["id"]), "x0": int(r["ursprung"][0]) * 32, "y0": int(r["ursprung"][1]) * 32, "b": int(r["chunks"][0]) * 32, "h": int(r["chunks"][1]) * 32, "fl": String(r["id"]).begins_with("fl_")})
 		_regionen.sort_custom(func(a, b): return int(a["fl"]) < int(b["fl"]))
+		_gespeichertes_zeigen()
+
+## Beim Start: Boden aus dem Zwischenspeicher (eigene, noch nicht ins Spiel gebaute Änderungen und geholte Stände) zeigen.
+## Die Spielwelt im Hintergrund kommt aus dem Godot-Schnappschuss; ohne das wären gemalte Felder nach einem Neustart unsichtbar,
+## würden aber trotzdem gespeichert und veröffentlicht (Fehler #515).
+func _gespeichertes_zeigen() -> void:
+	var gel = w.haupt.gelaende_obj
+	if gel == null or gel.splat_b.is_empty():
+		return
+	var zeichen := String(gel.zeichen)
+	var n := 0
+	for r in _regionen:
+		var pfad := "realtime/welt/regionen/%s/gelaende.txt" % r["id"]
+		if not FileAccess.file_exists(w.quelle.CACHE + pfad):
+			continue
+		var z := _zeilen_von(String(r["id"]))
+		for ly in z.size():
+			var zeile: String = z[ly]
+			var fz: int = int(r["y0"]) + ly - 6400 - int(gel.z0)
+			if fz < 0 or fz >= gel.h:
+				continue
+			for lx in zeile.length():
+				var fx: int = int(r["x0"]) + lx - 6400 - int(gel.x0)
+				if fx < 0 or fx >= gel.b:
+					continue
+				var i: int = gel.splat_b[fz * gel.b + fx]
+				if i < zeichen.length() and zeichen[i] != zeile[lx]:
+					_anzeige(int(r["x0"]) + lx, int(r["y0"]) + ly, zeile[lx])
+					n += 1
+	if n > 0:
+		print("WERKSTATT gespeicherter Boden gezeigt: ", n, " Felder")
 
 func sichtbar(an: bool) -> void:
 	_an = an

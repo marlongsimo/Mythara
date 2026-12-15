@@ -33,3 +33,9 @@ Alles in `ci/` darf nie in ein Paket (steht in `AUSSCHLUSS_ORDNER`).
 - **Jeder App-Build lädt denselben Stand nach R2** (`ci/hochladen.sh`, nur `godot/…`, Vorhandenes übersprungen, Zeiger zuletzt). Die Pakete sind bitgleich reproduzierbar (zweimal gebaut = gleiche SHA-256).
 - **Tempo:** 4 Downloads parallel, HTTPRequest mit Thread und 1-MB-Blöcken (Standard: kein Thread, 64 KB je Bild), eigene Überwachung: 20 s ohne neue Bytes = Abbruch und Weiterstart mit Zwischenspeicher/Build-Stand, höchstens 240 s je Paket. Der Ladebalken zeigt MB.
 - **Diag-Foto:** zeigt die Zeile `Inhalte: …` (ok/Fehler, Stand, Pakete im Cache, Build-Stand, Dauer, letzter Fehler).
+
+## Frage vor dem Laden (15.12., Entwurf vom Nutzer freigegeben)
+- Ab **5 MB** (`Inhalte.FRAGE_AB`) zeigt die App das Fenster „Neue Inhalte für Riftmere“ (`hud/inhalte_fenster.gd`): Größe, WLAN-Hinweis, „Jetzt laden“ und „Später“. Kleinere Updates laden ohne Frage.
+- **Später:** Start mit dem zuletzt geladenen Stand (bzw. Build-Stand); beim nächsten Start kommt die Frage wieder (`Inhalte.spaeter`, Diag „später (xx MB)“).
+- **Pflicht:** Feld `"pflicht": true` im Manifest (Workflow `godot-inhalte.yml`, Eingabe `pflicht`, Integration & Builds) – dann nur „Jetzt laden“ mit „Dieses Update ist nötig, um weiterzuspielen.“
+- Test lokal (Paket-Server wie oben, leerer Zwischenspeicher): `godot --headless --path . res://ci/inhalte_frage_test.tscn -- inhalte`.

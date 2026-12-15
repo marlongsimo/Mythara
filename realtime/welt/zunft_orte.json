@@ -139,15 +139,15 @@
    ],
    "bankkiste": {
     "id": "kraeutergarten_bankkiste",
-    "x": 6469.4,
-    "y": 6437.8
+    "x": 6469.5,
+    "y": 6436.5
    },
    "stationen": [
     {
      "id": "kessel_kraeutergarten",
      "station": "kessel",
-     "x": 6469.4,
-     "y": 6441
+     "x": 6471.5,
+     "y": 6440.5
     }
    ],
    "kraeuter": [

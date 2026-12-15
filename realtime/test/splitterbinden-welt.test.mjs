@@ -6,6 +6,7 @@
  * Eva hat ihren Wegstein verloren: Agnes macht einen neuen, die Ladungen bleiben.
  * Aufruf: node test/splitterbinden-welt.test.mjs   (nach node build.mjs)
  */
+import { stationLage } from "./stationen_lage.mjs";
 import { createServer } from "node:http"; import { spawn } from "node:child_process"; import { createRequire } from "node:module";
 import { QB, QUEST_A1, QUEST_A3, QUEST_B1, LADUNG_MAX, xpFuer, teilAn } from "./sim.gebaut.mjs";
 /* Teil-Schalter wie der Server sie sieht: Umgebung an/aus übersteuert, sonst Etappe 1 (ETAPPE1_AN bzw. ETAPPE1_WELTEN) – so bleibt der Test vor und nach dem 14.12. gültig */
@@ -69,7 +70,7 @@ async function sammeln(s, art, id, x, y, g, n, ms = 120000) { await stelle(s, x 
 async function herstellen(s, x, y, rezept, menge = 1) { if (x !== null) await stelle(s, x + 1.2, y); s.handwerk = []; sende(s, { t: "handwerk", tat: "start", rezept, menge });
   const a = (await warte(s, (m) => m.t === "handwerk" && (m.tat === "nein" || m.tat === "start"))) || {}; if (a.tat !== "start") return a.text || "?";
   await (s.handwerk.find((m) => m.tat === "stop") || warte(s, (m) => m.t === "handwerk" && m.tat === "stop", 30000)); await schlaf(300); return "ok"; }
-const AGNES = [6450.5, 6681.6], QUELLE = [6567.8, 6696.4], FEUER = [6442, 6687.9], WERKBANK = [6530.5, 6426.5], BINDESTEIN = [6453.2, 6679.4], TOTHOLZ = [6446.5, 6677.5];
+const AGNES = [6450.5, 6681.6], QUELLE = [6567.8, 6696.4], FEUER = [6442, 6687.9], WERKBANK = stationLage("werkbank_osthof"), BINDESTEIN = [6453.2, 6679.4], TOTHOLZ = [6446.5, 6677.5];
 const lad = (s) => (s.inv && s.inv.ladungen && s.inv.ladungen.wegstein) || 0;
 const reiben = async (s, ziel) => { sende(s, { t: "wegstein", ziel }); return (await warte(s, (m) => m.t === "wegstein")) || {}; };
 /** Glut/Resonanz: jedes Fenster sofort antippen */
@@ -116,7 +117,7 @@ try {
   check(await herstellen(anna, ...BINDESTEIN, "wegstein_laden_licht", 1) === "ok" && anzahl(anna, "seelenlicht") === 1 && anzahl(anna, "splitter") === vorS2 - 1 && lad(anna) >= vorL + 1, "1 Splitter + 1 Seelenlicht → 1 Ladung");
 
   console.log("Wegstein");
-  await stelle(anna, 6530.5, 6430.5); const vor = lad(anna); let w = await reiben(anna, "weidenhain_linde");
+  await stelle(anna, WERKBANK[0], WERKBANK[1] + 4); const vor = lad(anna); let w = await reiben(anna, "weidenhain_linde");
   check(w.ok && Math.floor(w.x) >= 6450 && Math.floor(w.x) <= 6453 && Math.floor(w.y) >= 6681 && Math.floor(w.y) <= 6686 && w.region === "weidenhain" && lad(anna) === vor - 1, `Reiben → Linde: Position vom Server (gestreut, Bereich 4 × 6), eine Ladung weniger (${vor} → ${lad(anna)})`);
   w = await reiben(anna, "weidenhain_linde"); check(!w.ok && /noch warm/.test(w.text || ""), "Gleich noch einmal: Abklingzeit (" + w.text + ")");
   await schlaf(4200); if (SPLITTERNETZ_AN) { w = await reiben(anna, "nordsaum"); check(!w.ok && /Nordsaum/.test(w.text || ""), "Splitternetz (Etappe 1): Nordsaum (statt Osthof) ohne A3 und ungebunden: gesperrt"); }

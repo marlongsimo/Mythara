@@ -93,39 +93,51 @@ func _startbild_ueberblenden() -> void:
 	tw.tween_property(bg, "modulate:a", 0.0, 1.6)
 	tw.tween_callback(cl.queue_free)
 
-## Ladebalken „Neue Inhalte werden geladen …“: erscheint erst, wenn wirklich etwas geladen wird (Signal Inhalte.fortschritt), sonst ist nichts zu sehen
+## Fenster „Neue Inhalte“ (hud/inhalte_fenster.gd, Entwurf vom Nutzer freigegeben 15.12.): ab 5 MB erst die Frage („Jetzt laden“/„Später“, bei Pflicht nur laden),
+## dann der Ladebalken. Erscheint nur, wenn wirklich etwas geladen wird. Danach geht es direkt weiter (Build 106: blieb stehen, Fehlerliste B9).
+var _lade_cl: CanvasLayer
+var _lade_f: Control
+
 func _inhalte_laden() -> void:
 	if not Inhalte.aktiv():
 		return
-	var cl: CanvasLayer = null
-	var balken: ProgressBar = null
-	var text: Label = null
-	var hoeren := func(anteil: float, t: String):
-		if cl == null:
-			cl = CanvasLayer.new()
-			cl.layer = 95
-			var bg := ColorRect.new()
-			bg.color = Color(0, 0, 0, 0.85)
-			bg.set_anchors_preset(Control.PRESET_FULL_RECT)
-			var box := VBoxContainer.new()
-			box.set_anchors_preset(Control.PRESET_CENTER)
-			box.custom_minimum_size = Vector2(520, 0)
-			box.position = Vector2(-260, -30)
-			box.add_theme_constant_override("separation", 12)
-			text = Label.new()
-			text.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-			balken = ProgressBar.new()
-			balken.custom_minimum_size = Vector2(520, 14)
-			balken.show_percentage = false
-			box.add_child(text)
-			box.add_child(balken)
-			bg.add_child(box)
-			cl.add_child(bg)
-			add_child(cl)
-		text.text = t
-		balken.value = anteil * 100.0
-	Inhalte.fortschritt.connect(hoeren)
-	await Inhalte.aktualisieren()
-	Inhalte.fortschritt.disconnect(hoeren)
-	if cl != null:
-		cl.queue_free()
+	Inhalte.fortschritt.connect(_lade_fortschritt)
+	await Inhalte.aktualisieren(_lade_frage)
+	Inhalte.fortschritt.disconnect(_lade_fortschritt)
+	_lade_weg()
+
+func _lade_fenster() -> Control:
+	if _lade_cl == null:
+		_lade_cl = CanvasLayer.new()
+		_lade_cl.layer = 95
+		_lade_f = Control.new()
+		_lade_f.set_script(load("res://hud/inhalte_fenster.gd"))
+		_lade_f.set_anchors_preset(Control.PRESET_FULL_RECT)
+		_lade_cl.add_child(_lade_f)
+		add_child(_lade_cl)
+	return _lade_f
+
+func _lade_weg() -> void:
+	if _lade_cl != null:
+		_lade_cl.queue_free()
+	_lade_cl = null
+	_lade_f = null
+
+## Zustimmung (Inhalte.aktualisieren ruft das nur ab 5 MB): true = laden, false = „Später“ (alter Stand, beim nächsten Start wieder gefragt)
+func _lade_frage(info: Dictionary) -> bool:
+	var f := _lade_fenster()
+	f.frage(info)
+	var ja: bool = await f.antwort
+	if ja:
+		f.laden(info)
+	return ja
+
+func _lade_fortschritt(anteil: float, _t: String) -> void:
+	if _lade_cl == null and anteil >= 1.0:
+		return   # nichts geladen (nur Zwischenspeicher eingehängt): kein Fenster
+	var f := _lade_fenster()
+	if f.get("_modus") == "frage":
+		return
+	if (f.get("_info") as Dictionary).is_empty():
+		f.laden({"gesamt": Inhalte.lade_gesamt})   # kleines Update ohne Frage
+	f.fortschritt(anteil)

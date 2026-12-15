@@ -1,7 +1,8 @@
 extends RFenster
 ## Ausrüstung im Theme-Look (Original rahmen.ts tabZeichnen „ausruestung“, index.html .kreuz/.ifeld): Kopf oben, Waffe – Brust – Nebenhand in der Mitte,
 ## Beine unten; leere Felder zeigen das blasse Platzsymbol. Oben links der Knopf „i“ (Werte der Ausrüstung).
-## Antippen eines belegten Feldes zeigt unten Name + „Ablegen“ (Netz.inventar_ausziehen). Liest Spielzustand.inventar.ausgeruestet.
+## Kurz antippen eines belegten Feldes legt sofort ab (Netz.inventar_ausziehen, ohne Rückfrage, doku/steuerung.md: kurz = erste Aktion);
+## lange drücken oder Rechtsklick öffnet das Aktionsmenü. Liest Spielzustand.inventar.ausgeruestet.
 ## Nur Theme (hud/riftmere.tres). Besitzer: HUD.
 static func themed() -> bool: return true
 static func titel() -> String: return "Ausrüstung"
@@ -17,7 +18,6 @@ const PLATZBILD := {
 }
 const SLOT := 48.1       ## CSS-Punkte
 const LUECKE := 4.2
-var _wahl := ""
 var _wurzel: Control
 
 func _init() -> void:
@@ -47,10 +47,8 @@ func _zeichnen() -> void:
 	var inv = Spielzustand.get("inventar")
 	if inv is Dictionary and inv.get("ausgeruestet") is Dictionary:
 		aus = inv["ausgeruestet"]
-	if _wahl != "" and String(aus.get(_wahl, "")) == "":
-		_wahl = ""
 	var C := 3.0
-	var hoch := -22.0 if _wahl != "" else 0.0
+	var hoch := 0.0
 	for p in PLAETZE:
 		var id := String(aus.get(p[0], ""))
 		var f := Button.new()
@@ -61,7 +59,12 @@ func _zeichnen() -> void:
 		f.size = r.size
 		f.tooltip_text = _gegenstandsname(id) if id != "" else Tx.t(PLATZ_NAME[p[0]]) + " (" + Tx.t("leer") + ")"
 		var pl: String = p[0]
-		f.pressed.connect(func(): _wahl = "" if (_wahl == pl or String(aus.get(pl, "")) == "") else pl; _zeichnen())
+		if id != "":
+			f.button_down.connect(func(): _runter_zeit = Time.get_ticks_msec(); _lang_offen = false; _lang_pruefen(pl, _runter_zeit))
+			f.button_up.connect(func(): _hoch(pl))
+			f.gui_input.connect(func(e: InputEvent):
+				if e is InputEventMouseButton and e.button_index == MOUSE_BUTTON_RIGHT and e.pressed:
+					_menue(pl))
 		_wurzel.add_child(f)
 		var bild := TextureRect.new()
 		bild.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
@@ -76,44 +79,39 @@ func _zeichnen() -> void:
 			bild.texture = GhBau.svg_tex("platz_" + pl, GhBau.strich_svg(PLATZBILD.get(pl, "")), roundi(k), Color("cdb98a"))
 			bild.modulate = Color(1, 1, 1, 0.35)
 		f.add_child(bild)
-	if _wahl != "":
-		_auswahl_bauen(_gegenstandsname(String(aus[_wahl])))
+
+
+## Kurz/lang wie im Rucksack: 0,5 s halten öffnet das Menü, sonst legt Loslassen ab
+const LANG_MS := 500
+var _runter_zeit := 0
+var _lang_offen := false
+func _lang_pruefen(pl: String, start: int) -> void:
+	await get_tree().create_timer(LANG_MS / 1000.0).timeout
+	if _runter_zeit == start and not _lang_offen and is_instance_valid(self):
+		_lang_offen = true
+		_menue(pl)
+
+func _hoch(pl: String) -> void:
+	var war_lang := _lang_offen or Time.get_ticks_msec() - _runter_zeit >= LANG_MS
+	_runter_zeit = 0
+	if war_lang:
+		return
+	Netz.inventar_ausziehen(pl)
+
+func _menue(pl: String) -> void:
+	_runter_zeit = 0
+	_lang_offen = true
+	var aus: Dictionary = Spielzustand.inventar.get("ausgeruestet", {}) if Spielzustand.inventar.get("ausgeruestet") is Dictionary else {}
+	var id := String(aus.get(pl, ""))
+	var h := Bhl.hud_von(self)
+	if id == "" or h == null or not h.has_method("fenster_oeffnen"):
+		return
+	var akt: Array = [{"text": Tx.t("Ablegen"), "sym": "⬇️", "tat": func(): Netz.inventar_ausziehen(pl), "haupt": true}]
+	var p: Vector2 = h.get_local_mouse_position()
+	h.fenster_oeffnen("aktionsmenue", "aktionsmenue", {"x": p.x, "y": p.y, "gruppen": [{"kopf": Bhl.name_von(id), "farbe": Bhl.name_farbe(Bhl.seltenheit(id)), "aktionen": akt}]})
 
 static func _gegenstandsname(id: String) -> String:
 	var g = Netz.gegenstand(id)
 	if g is Dictionary and g.has("name"):
 		return String(g["name"])
 	return id.replace("_", " ").capitalize()
-
-## „Auswahl“ unten (.twahl): Name links, rechts „Ablegen“ und ✕
-func _auswahl_bauen(name_: String) -> void:
-	var C := 3.0
-	var rp := mit_rand(Rect2(Vector2(12.4, 205.0) * C, Vector2(152.8, 21.3) * C))
-	var p := Panel.new()
-	p.theme_type_variation = "Zaehler"
-	p.position = rp.position
-	p.size = rp.size
-	p.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_wurzel.add_child(p)
-	var l := Label.new()
-	l.theme_type_variation = "KopfZahl"
-	l.text = name_
-	l.position = Vector2(RAND + 24.0, RAND + 6.0)
-	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	p.add_child(l)
-	var x := rp.size.x - RAND - 12.0
-	for e in [["✕", 70.0, false], [Tx.t("Ablegen"), 190.0, true]]:
-		var bw: float = e[1]
-		x -= bw
-		var k := Button.new()
-		k.theme_type_variation = "EingabeKnopf"
-		k.text = e[0]
-		k.focus_mode = Control.FOCUS_NONE
-		k.position = Vector2(x, RAND + 4.0)
-		k.size = Vector2(bw, rp.size.y - 2.0 * RAND - 8.0)
-		if e[2]:
-			k.pressed.connect(func(): Netz.inventar_ausziehen(_wahl); _wahl = ""; _zeichnen())
-		else:
-			k.pressed.connect(func(): _wahl = ""; _zeichnen())
-		p.add_child(k)
-		x -= 10.0

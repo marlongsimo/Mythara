@@ -21,8 +21,9 @@ for (const s of JSON.parse(readFileSync(join(WELT, "bedienstellen.json"), "utf8"
 for (const s of JSON.parse(readFileSync(join(WELT, "troedler_standorte.json"), "utf8")).standorte) kreise.push([s.x, s.y, 6]);
 const KG = new Map(); for (const k of kreise) for (let gy = Math.floor((k[1] - k[2]) / 64); gy <= Math.floor((k[1] + k[2]) / 64); gy++) for (let gx = Math.floor((k[0] - k[2]) / 64); gx <= Math.floor((k[0] + k[2]) / 64); gx++) { const s = gx + "," + gy; (KG.get(s) || KG.set(s, []).get(s)).push(k); }
 const ausgenommen = (x, y) => (KG.get(Math.floor(x / 64) + "," + Math.floor(y / 64)) || []).some(([a, b, r]) => (a - x) ** 2 + (b - y) ** 2 <= r * r);
-/* Gegnerplätze: neue aus der Datei plus vorhandene Lager aus weltzonen.py */
+/* Gegnerplätze: neue aus der Datei plus vorhandene Lager aus weltzonen.py und die festen Lager aus lager.json (Feld „plaetze“, seit 15.12. aus weltzonen.py umgezogen) */
 const P = D.plaetze.map((p) => [p.x, p.y]); for (const [, x, y] of readFileSync(new URL("../werkzeug/weltzonen.py", import.meta.url), "utf8").matchAll(/\("\w+",\s*(\d{4,5}),\s*(\d{4,5})\)/g)) P.push([+x, +y]);
+for (const l of JSON.parse(readFileSync(join(WELT, "lager.json"), "utf8")).lager) for (const [dx, dy] of l.plaetze || []) P.push([l.x + dx, l.y + dy]);
 const PG = new Map(); for (const [x, y] of P) { const s = Math.floor(x / 32) + "," + Math.floor(y / 32); (PG.get(s) || PG.set(s, []).get(s)).push([x, y]); }
 const naechster = (x, y) => { let best = Infinity; for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) for (const [a, b] of PG.get((Math.floor(x / 32) + dx) + "," + (Math.floor(y / 32) + dy)) || []) best = Math.min(best, Math.hypot(a - x, b - y)); return best; };
 /* kleine Inselchen wie im Werkzeug ausnehmen: Größe der Landstücke (begehbar, 4er-Nachbarschaft) */
