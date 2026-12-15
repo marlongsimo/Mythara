@@ -823,4 +823,5 @@ Ersetzt die bisherige Beute-Regel für die Skilling-Bosse. Axt und Spitzhacke al
 - **Heldeneditor v5** (Nutzer 15.12.): Editor und Salon zeigen Held v5. Zusätzliche Frisuren: Mann Glatze und Kurzhaar, Frau Kurzhaar und lange Dreads. EINE Haarfarbe gilt für Haare, Bart und Augenbrauen. Neu: einstellbare Farbe des Oberteils (Grundkleidung bzw. Training) aus einer kleinen Palette.
 - **Godot: Sammelbuch vertagt** (Nutzer 15.12., „gibt es noch nicht“). **Inaktivität und Anmelde-Sperre wie im Web:** automatische Abmeldung nach 5 Minuten ohne Aktivität, und kein Spielzugang, wenn das Konto schon woanders angemeldet ist.
 - **Abmelden nach Inaktivität** (Nutzer 15.12.): führt wie das normale Abmelden auf die Willkommensseite, nicht in den Login. Die Anmeldung bleibt bestehen, nur die Welt-Verbindung wird getrennt.
-- **Abmelde-Sperre** (Nutzer 15.12.): Abmelden ist jederzeit möglich, außer im Kampf und bis 15 s nach dem letzten Kampfgeschehen (vorher 10 s im Web). Gilt für Godot und das Web.
+- **Abmelde-Sperre** (Nutzer 15.12.): Abmelden ist jederzeit möglich, außer im Kampf und bis 15 s nach dem letzten Kampfgeschehen. Gilt nur für Godot; im Web wird nichts mehr geändert (Nutzer 15.12.).
+- **Web eingefroren** (Nutzer 15.12.): Am Web-Client wird nichts mehr geändert. Neue Regeln und Funktionen nur noch in Godot. Bugfixes am Web nur nach Rückfrage.
