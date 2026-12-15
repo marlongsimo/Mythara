@@ -8,7 +8,7 @@
  },
  "aktionen": {
   "faustschlag": {
-   "bilder": 9,
+   "bilder": 15,
    "rate": 12,
    "schleife": false
   },
@@ -18,12 +18,12 @@
    "schleife": true
   },
   "ruhe": {
-   "bilder": 6,
+   "bilder": 48,
    "rate": 6,
    "schleife": true
   },
   "tod": {
-   "bilder": 8,
+   "bilder": 13,
    "rate": 10,
    "schleife": false
   }

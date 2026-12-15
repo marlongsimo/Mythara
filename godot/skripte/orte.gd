@@ -205,6 +205,10 @@ func tipp(bild: Vector2, p: Vector3, kamera: Camera3D, held_pos: Vector3) -> boo
 	# Schilder, Wegweiser, Steine, Eingänge, Türen
 	var best = _interaktion_bei(p)
 	if best != null:
+		var tuer: bool = best.size() > 6 and best[6] is Dictionary
+		if not tuer and String(best[1]) != "eingang":
+			_chat(String(best[5]))   # Schild/Hausinschrift: Text zeigen, der Held läuft trotzdem dorthin (kein toter Tipp)
+			return false
 		_interaktion_tun(best, held)
 		return true
 	return false
@@ -239,8 +243,13 @@ func _interaktion_bei(p: Vector3):
 	var best = null
 	var bd := 1e9
 	for ia in interaktionen:
+		if String(ia[0]).contains("bankschalter"):
+			continue   # die Bankschalter sind Stationen mit eigenem Treffer (tipp/ziele), kein Lesetext
 		var d := Vector2(float(ia[2]) - p.x, float(ia[3]) - p.z).length()
-		if d <= float(ia[4]) + 0.4 and d < bd:
+		var tuer: bool = ia.size() > 6 and ia[6] is Dictionary
+		# Lesetexte (Schilder, Haustüren) fangen nur einen Tipp ganz nah am Ding ab; sonst schluckten sie jeden Tipp im Haus ohne Ziel (Fehlerliste B1)
+		var radius := float(ia[4]) + 0.4 if (tuer or String(ia[1]) == "eingang") else minf(float(ia[4]) + 0.4, 1.0)
+		if d <= radius and d < bd:
 			bd = d
 			best = ia
 	return best

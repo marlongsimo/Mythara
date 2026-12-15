@@ -113,3 +113,13 @@ Format je Eintrag: Befund · Ursache · Zuständig · Stand · Build.
 - **Ursache:** `Einstellungen.debug_hud` stand auf `true`; ältere Einstellungsdateien enthalten es mit true gespeichert.
 - **Behoben:** Vorgabe `false`, neuer Speicherschlüssel `debug_hud_an` (alte Werte zählen nicht mehr); einschaltbar im Admin-Fenster (Reiter Spielstand, „Messanzeige an/aus“, wirkt für die Zahlen sofort, die Debug-Leiste beim nächsten Start).
 - **Zuständig:** Godot-Client. **Build:** ab 105.
+
+
+## B1 – Tipp ins Haus bewegt den Helden nicht, kein Zielmarker (Meldung des Nutzers 15.12., Build 104)
+- **Ursache (belegt, gerechnet):** `orte.gd _interaktion_bei` fing jeden Tipp ab, der ≤ Radius+0,4 an einem Lesetext (Schild, Haustür, Bankschalter-Text) lag, zeigte nur den Text im Chat und kehrte mit „verarbeitet“ zurück – `_laufen_nach` (und damit der Marker) kam nie. Im Waldmark-Bankhaus lagen alle 12 Innenfelder im Radius der Interaktionen (Schalter links/rechts, bank_tuer): 12 von 12 → kein Tipp ging durch. Das Raster (Tür offen, Innenraum frei) und der Strahl (reine Bodenebene) waren nicht die Ursache.
+- **Behoben:** Bankschalter-Texte entfallen (Station hat eigenen Treffer); Lesetexte fangen nur noch ≤ 1,0 Feld ab und lassen den Tipp danach weiterlaufen (Text im Chat + Held läuft hin); Türen/Eingänge mit Ziel behalten ihren Radius. Nach der Änderung: 0 von 12 Innenfeldern abgefangen.
+- **Zuständig:** Godot-Client (orte.gd). **Build:** ab 105.
+
+## B6 – Minikarte ohne rote Gegnerpunkte (Meldung des Nutzers 15.12.)
+- **Befund/Ursache:** Das Zeichnen der Gegnerpunkte war da (`minikarte.gd`), aber klein (5 px), vor NPC/Spielern gezeichnet, ohne Leuchten; im Web sind sie 7 px mit schwarzem Ring und Leuchten (`#ez-karte u.feind`). Dass sie am Gerät gar nicht sichtbar waren, ist nicht belegt.
+- **Behoben:** Gegner zuletzt gezeichnet, Radius 3,6 + Ring + Leuchten, Tote ausgelassen. **Stand:** am Gerät prüfen.

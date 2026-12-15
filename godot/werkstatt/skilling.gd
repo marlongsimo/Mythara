@@ -278,6 +278,9 @@ func eingabe(ev: InputEvent) -> bool:
 	if not _neu_art.is_empty() and p != null:
 		_neu_setzen(floor(p.x + 6400.0) + 0.5, floor(p.z + 6400.0) + 0.5)
 		return true
+	if not _sk_art.is_empty() and p != null:
+		_sk_setzen(floor(p.x + 6400.0) + 0.5, floor(p.z + 6400.0) + 0.5)
+		return true
 	if _neu and p != null and not gewaehlt.is_empty():
 		_neu = false
 		var q: int = gewaehlt["q"]
@@ -387,17 +390,118 @@ func loeschen() -> void:
 	if QUELLEN[q].get("fest", false):
 		w.ui.meldung("Diese Station steht im Spielcode – sie lässt sich verschieben, aber nicht löschen.", true)
 		return
-	if liste.size() <= 1:
-		w.ui.meldung("Die letzte Stelle einer Gruppe bleibt (sonst fehlt die Gruppe).", true)
+	var e = liste[int(gewaehlt["i"])]
+	var sid := String(e.get("id", "")) if e is Dictionary else ""
+	var gr: Dictionary = gewaehlt.get("gruppe", {})
+	if sid == "" and gr.has("id"):
+		sid = String(gr["id"])   # Fischfeld: der Fanggrund
+	var wer := _verweise(sid)
+	if not wer.is_empty() and _loeschen_bestaetigt != sid:
+		_loeschen_bestaetigt = sid
+		w.ui.meldung("Achtung: „%s“ wird gebraucht von %s. Nochmal Entf = trotzdem löschen (die Prüfung meldet es dann)." % [sid, ", ".join(PackedStringArray(wer))], true)
 		return
+	_loeschen_bestaetigt = ""
 	var vorher = daten[q].duplicate(true)
 	liste.remove_at(int(gewaehlt["i"]))
+	var Q: Dictionary = QUELLEN[q]
+	if liste.is_empty() and Q["aussen"] != "":
+		(daten[q][Q["aussen"]] as Array).erase(gr)   # leere Lichtung/Senke/Fanggrund fällt weg
+		w.ui.meldung("Letzte Stelle gelöscht – „%s“ fällt mit weg." % String(gr.get("name", "Gruppe")))
 	gewaehlt = {}
 	_aenderung_fertig(q, vorher, "Skilling löschen")
+
+## Wer eine Kennung braucht (Quests, Tests, Code): welt/stationen_verweise.json und welt/skilling_verweise.json („verweise“: id → [Text])
+func _verweise(id: String) -> Array:
+	if id == "":
+		return []
+	for pf in ["realtime/welt/skilling_verweise.json", "realtime/welt/stationen_verweise.json"]:
+		var v = w.quelle.json(pf)
+		if v is Dictionary and v.get("verweise", {}) is Dictionary and v["verweise"].has(id):
+			return v["verweise"][id]
+	return []
+
+## Neue Skilling-Stelle der gewählten Art (Kennung ws_<art>_<n>): in die nächste Gruppe im Umkreis von 30 Feldern, sonst eine neue Gruppe
+const SK_UMKREIS := 30.0
+var _sk_art: Array = []   ## [Quellen-Index, Art]
+func _sk_arten() -> Array:
+	var aus: Array = []
+	for q in QUELLEN.size():
+		if not daten.has(q):
+			continue
+		var arten := {}
+		for lg in _listen(q):
+			var a := String(lg[1].get("art", "")) if QUELLEN[q]["name"] == "Fisch" else ""
+			if a != "":
+				arten[a] = true
+				continue
+			for e in lg[0]:
+				if e is Dictionary and String(e.get("art", "")) != "":
+					arten[String(e["art"])] = true
+		var l: Array = arten.keys()
+		l.sort()
+		for a in l:
+			aus.append([q, a])
+	return aus
+
+func _gruppe_mitte(g: Dictionary, liste: Array) -> Vector2:
+	if g.has("x") and g.has("y"):
+		return Vector2(float(g["x"]), float(g["y"]))
+	var m := Vector2.ZERO
+	for e in liste:
+		m += _xy(e)
+	return m / maxf(1.0, float(liste.size()))
+
+func _sk_setzen(x: float, y: float) -> void:
+	var q: int = _sk_art[0]
+	var art: String = _sk_art[1]
+	_sk_art = []
+	var Q: Dictionary = QUELLEN[q]
+	var vorher: Dictionary = daten[q].duplicate(true)
+	var region := String(w.boden._region_von(int(floor(x)), int(floor(y))).get("id", ""))
+	var fisch: bool = Q["name"] == "Fisch"
+	if fisch:
+		var gel = w.haupt.gelaende_obj
+		var zc := String(w.boden.zeichen_bei(int(floor(x)), int(floor(y))))
+		var zi: int = String(gel.zeichen).find(zc) if zc != "" else -1
+		if zi < 0 or int(gel.nass_art[zi]) != 1:
+			w.ui.meldung("Fischgründe nur auf Wasser setzen.", true)
+			return
+	var neu_e = [x, y] if fisch else {"id": _ws_id(q, art), "art": art, "x": x, "y": y, "region": region}
+	if Q["aussen"] == "":
+		(daten[q][Q["innen"]] as Array).append(neu_e)
+	else:
+		var beste = null
+		var bd := SK_UMKREIS
+		for lg in _listen(q):
+			if fisch and String(lg[1].get("art", "")) != art:
+				continue
+			if (lg[0] as Array).is_empty():
+				continue
+			var dd := _gruppe_mitte(lg[1], lg[0]).distance_to(Vector2(x, y))
+			if dd < bd:
+				bd = dd
+				beste = lg
+		if beste != null:
+			(beste[0] as Array).append(neu_e)
+		else:
+			var g := {}
+			match String(Q["aussen"]):
+				"lichtungen":
+					g = {"name": "Lichtung (Werkstatt)", "baeume": [neu_e]}
+				"senken":
+					g = {"name": "Senke (Werkstatt)", "x": x, "y": y, "r": 6, "adern": [neu_e]}
+				"gruende":
+					g = {"id": _ws_id(q, "fang"), "name": "Fanggrund (Werkstatt)", "art": art, "region": region, "aktiv": 2, "felder": [neu_e]}
+			(daten[q][Q["aussen"]] as Array).append(g)
+			w.ui.meldung("Neue Gruppe „%s“ angelegt." % g["name"])
+	_aenderung_fertig(q, vorher, "Skilling setzen")
+	if not fisch:
+		w.ui.meldung("„%s“ gesetzt (%s)." % [art, neu_e["id"]])
 
 func abbrechen() -> void:
 	_neu = false
 	_neu_art = []
+	_sk_art = []
 	_ziehen = false
 
 ## Undo über Schnappschuss der ganzen Datei (die Dateien sind klein)
@@ -438,7 +542,7 @@ func ui_bauen(c: VBoxContainer) -> void:
 	t.add_theme_font_size_override("font_size", 16)
 	c.add_child(t)
 	var h := Label.new()
-	h.text = ("Grün Holz · braun Erz · hellblau Seelenlicht · blau Fisch · rosa Kräuter." if titel != "Stationen" else "Orange = Kochstellen, gelb = Werkstätten, Bank, Bankkisten, Friseur, lila = Kräuterkessel. Neue Kennungen ws_…; braucht eine Quest die Station, warnt Entf zuerst. „◆ Kartensymbol“ zeigt, wo das Symbol landet (setzt das Spiel selbst).") + "\nAnklicken = wählen, ziehen = verschieben, Entf = löschen.\nNeue Stelle: eine wählen, „Gleiche dazu“, dann klicken."
+	h.text = ("Grün Holz · braun Erz · hellblau Seelenlicht · blau Fisch · rosa Kräuter." if titel != "Stationen" else "Orange = Kochstellen, gelb = Werkstätten, Bank, Bankkisten, Friseur, lila = Kräuterkessel. Neue Kennungen ws_…; braucht eine Quest die Station, warnt Entf zuerst. „◆ Kartensymbol“ zeigt, wo das Symbol landet (setzt das Spiel selbst).") + "\nAnklicken = wählen, ziehen = verschieben, Entf = löschen.\nNeue Stelle: unter „Neu setzen“ die Art wählen oder eine Stelle wählen und „Gleiche dazu“, dann klicken."
 	h.autowrap_mode = TextServer.AUTOWRAP_WORD
 	h.custom_minimum_size.x = 220
 	c.add_child(h)
@@ -454,6 +558,26 @@ func ui_bauen(c: VBoxContainer) -> void:
 			_neu = true
 			w.ui.meldung("In die Welt klicken, wo die neue Stelle hin soll."))
 	c.add_child(b)
+	if titel != "Stationen":
+		var sl := Label.new()
+		sl.text = "Neu setzen:"
+		c.add_child(sl)
+		var so := OptionButton.new()
+		so.focus_mode = Control.FOCUS_NONE
+		var sk_liste: Array = []
+		so.add_item("– wählen –")
+		so.pressed.connect(func():   # Arten erst beim Öffnen (die Daten kommen mit der Region)
+			so.clear()
+			so.add_item("– wählen –")
+			sk_liste = _sk_arten()
+			for sa in sk_liste:
+				so.add_item("%s: %s" % [QUELLEN[sa[0]]["name"], sa[1]]))
+		so.item_selected.connect(func(k):
+			if k > 0 and k - 1 < sk_liste.size():
+				_sk_art = sk_liste[k - 1]
+				w.ui.meldung("„%s“: in die Welt klicken (kommt in die nächste Gruppe, sonst eine neue)." % _sk_art[1])
+			so.select(0))
+		c.add_child(so)
 	if titel == "Stationen":
 		var nl := Label.new()
 		nl.text = "Neu setzen:"
