@@ -123,7 +123,19 @@ def kraeuter(d):                                                                
     for y, links in ((350, True), (300, False), (250, True), (200, False)):
         blatt(256, y, 200 if links else -20, 120, 62)
     blatt(256, 162, -90, 110, 64)
-neu_dick("schneidertisch", schneidertisch, 3); neu_dick("kraeuter", kraeuter, 3)
+def seelenlicht(d):                                                                                 # Seelenlicht: Flamme in Flamme mit hellem Kern, zwei Funken
+    def flamme(cx, cy, r, h, schwung):
+        pts = [(cx + r * math.cos(math.radians(t)), cy + r * math.sin(math.radians(t))) for t in range(-20, 201, 10)]
+        for k in range(0, 21):                                                                      # linke Flanke hoch zur geschwungenen Spitze
+            u = k / 20; pts.append((cx - r * (1 - u) ** 1.4 + schwung * math.sin(u * math.pi) * 0.5 + schwung * u ** 3, cy - h * u))
+        for k in range(20, -1, -1):                                                                 # rechte Flanke zurück
+            u = k / 20; pts.append((cx + r * (1 - u) ** 1.1 + schwung * math.sin(u * math.pi) * 0.9 + schwung * u ** 3, cy - h * u))
+        return pts
+    d.polygon(flamme(256, 316, 96, 236, 34), fill=255)
+    d.polygon(flamme(256, 330, 58, 150, 20), fill=0)
+    d.polygon(flamme(256, 342, 30, 80, 10), fill=255)
+    for x, y, r in ((160, 214, 14), (356, 252, 11), (344, 170, 8)): d.ellipse((x - r, y - r, x + r, y + r), fill=255)
+neu_dick("schneidertisch", schneidertisch, 3); neu_dick("kraeuter", kraeuter, 3); neu_dick("seelenlicht", seelenlicht, 3)
 # ---- Übersicht: 143 px und 30 px
 alle = list(fertig); U = Image.new("RGBA", (len(alle) * 150, 210), (52, 70, 52, 255))
 for j, n in enumerate(alle): U.alpha_composite(fertig[n], (j * 150 + 3, 2)); U.alpha_composite(fertig[n].resize((27, 30), Image.LANCZOS), (j * 150 + 60, 172))
