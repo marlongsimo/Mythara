@@ -9,7 +9,7 @@
   "ankerholm_kupfer_1": ["test test/ankerholm-quest-welt.test.mjs"],
   "ankerholm_steg": ["test test/ankerholm-quest-welt.test.mjs"],
   "backofen_haferstedt": ["test test/inhalt-phase10.test.mjs"],
-  "bankschalter": ["code client/src/welt3d/spielwelt.ts"],
+  "bankschalter": ["code client/src/welt3d/spielwelt.ts","test test/stationen-kollision.test.mjs"],
   "bankschalter_links": ["test test/bank-wand.test.mjs"],
   "bergwerk_bankkiste": ["test test/steinhag-stadt.test.mjs"],
   "bindestein_obelisk": ["test test/phase4-inhalte.test.mjs"],
