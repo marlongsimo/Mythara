@@ -3,7 +3,6 @@ extends CanvasLayer
 
 var w   ## werkstatt.gd
 var ebene: Control
-var gegner_zeigen := false
 var _region_wahl: OptionButton
 var _regionen: Array = []
 var _raster_wahl: OptionButton
@@ -23,6 +22,8 @@ var _reiter: HFlowContainer
 var alte_zeigen := false         ## Palette: auch alte Teile (ohne neues Modell) zeigen
 var _neu_ids := {}               ## ids der neuen Teile (stile.json, huellen.json, Hafen-/Brückenbaukasten)
 var _filter_aktiv := false       ## nur wenn die Listen der Welt da sind (sonst alles zeigen)
+var _neu_name := {}              ## id -> Name nach dem neuen Modell (stile.json), z. B. „Laubbaum 1 (Sommer)“
+var _doppelt := {}               ## ids, deren neues Modell schon ein anderer Eintrag zeigt (nur einer je Modell in der Palette)
 var _neu_fuellen: Array = []     ## [fuellen, suche] je Liste
 var boden_knopf: CheckButton
 
@@ -131,12 +132,6 @@ func _oben_bauen() -> void:
 	nb.focus_mode = Control.FOCUS_NONE
 	nb.toggled.connect(func(an): w.boden_umschalten(an))
 	h.add_child(nb)
-	var gk := CheckButton.new()
-	gk.text = "Gegner"
-	gk.tooltip_text = "Gegner der Spielwelt zeigen"
-	gk.focus_mode = Control.FOCUS_NONE
-	gk.toggled.connect(func(an): gegner_zeigen = an)
-	h.add_child(gk)
 	var luecke := Control.new()
 	luecke.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	h.add_child(luecke)
@@ -292,12 +287,25 @@ func _liste_bauen(titel: String, eintraege: Array) -> Control:
 	v.add_child(liste)
 	var fuellen := func(filter: String):
 		liste.clear()
+		var nur_neu := _filter_aktiv and not alte_zeigen
+		var zeilen: Array = []
+		var zahl := {}
 		for e in eintraege:
-			var name := String(e.get("name", e["id"]))
-			if _filter_aktiv and not alte_zeigen and not _neu_ids.has(String(e["id"])):
+			var id := String(e["id"])
+			var name := String(e.get("name", id))
+			if nur_neu:
+				if not _neu_ids.has(id) or _doppelt.has(id):
+					continue
+				name = String(_neu_name.get(id, name))
+			if filter != "" and not (name.to_lower().contains(filter.to_lower()) or id.contains(filter.to_lower())):
 				continue
-			if filter != "" and not (name.to_lower().contains(filter.to_lower()) or String(e["id"]).contains(filter.to_lower())):
-				continue
+			zeilen.append([name, e])
+			zahl[name] = int(zahl.get(name, 0)) + 1
+		if nur_neu:
+			zeilen.sort_custom(func(x, y): return String(x[0]).naturalnocasecmp_to(String(y[0])) < 0)
+		for z in zeilen:
+			var e: Dictionary = z[1]
+			var name: String = z[0] if int(zahl[z[0]]) == 1 else "%s · %s" % [z[0], String(e["id"])]   # gleiche Namen unterscheidbar
 			var i := liste.add_item(name)
 			liste.set_item_metadata(i, String(e["id"]))
 			liste.set_item_tooltip(i, String(e["id"]) + ("  (Platzhalter: kein 3D-Modell)" if w.modelle != null and w.modelle.art(String(e["id"])) == "platzhalter" else ""))
@@ -333,6 +341,33 @@ func _neu_bestimmen() -> void:
 		for pre in ["hafen_", "bruecke_holz", "steg_holz", "modul_"]:
 			if String(id).begins_with(pre):
 				_neu_ids[id] = true
+	# Mehrere alte Kennungen zeigen dasselbe neue Modell (z. B. wald_baum1, stil_eiche_01 → nat:Laubbaum_1_Sommer):
+	# in der Palette nur einer davon, benannt nach dem neuen Modell
+	if st is Dictionary:
+		var je_modell := {}
+		var ids: Array = (st.get("objekte", {}) as Dictionary).keys()
+		ids.sort_custom(func(a, b): return (String(a).begins_with("stil_") and not String(b).begins_with("stil_")) or (String(a).begins_with("stil_") == String(b).begins_with("stil_") and String(a) < String(b)))
+		for id in ids:
+			var m := String(st["objekte"][id])
+			if m.begins_with("eigen") or not _neu_ids.has(id) or not w.bib.has(id):
+				continue
+			if je_modell.has(m):
+				_doppelt[id] = true
+			else:
+				je_modell[m] = id
+				_neu_name[id] = modell_name(m)
+
+## „nat:Laubbaum_1_Sommer“ → „Laubbaum 1 (Sommer)“, „prop:zaun/Hecke_Feld_2m“ → „Hecke Feld 2m“
+static func modell_name(m: String) -> String:
+	var n := m.get_slice(":", 1) if m.contains(":") else m
+	n = n.get_file()
+	var teile := n.split("_", false)
+	var jz := {"Sommer": "Sommer", "Herbst": "Herbst", "Fruehling": "Frühling", "Winter": "Winter"}
+	var zusatz := ""
+	if teile.size() > 1 and jz.has(teile[teile.size() - 1]):
+		zusatz = " (%s)" % jz[teile[teile.size() - 1]]
+		teile.remove_at(teile.size() - 1)
+	return " ".join(teile).replace("CommonTree", "Steppenbaum").replace("Faesser", "Fässer").replace("Mittel", "mittel").replace("Klein", "klein").replace("Gross", "groß") + zusatz
 
 # Haus-Vorlagen: mehrere gewählte Objekte zusammen sichern und wieder setzen (user://werkstatt/vorlagen.json)
 const VORLAGEN := "user://werkstatt/vorlagen.json"
