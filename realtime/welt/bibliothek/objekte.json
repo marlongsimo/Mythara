@@ -1563,6 +1563,13 @@
    "tiefe": "boden",
    "interaktion": null,
    "spiegelbar": true,
+   "lauf": [
+    -1.4,
+    -5.2,
+    1.4,
+    0.1,
+    0.85
+   ],
    "herkunft": "erzeugt von werkzeug/welt/haus.py ohne Bildvorlage – frei verwendbar"
   },
   {
@@ -1998,6 +2005,13 @@
     "radius": 2.0
    },
    "spiegelbar": true,
+   "lauf": [
+    -3.5,
+    -1.6,
+    3.5,
+    -0.1,
+    1
+   ],
    "herkunft": "erzeugt von werkzeug/welt/haus.py ohne Bildvorlage – frei verwendbar"
   },
   {
@@ -9473,6 +9487,13 @@
    "durchscheinend": true,
    "interaktion": null,
    "spiegelbar": true,
+   "lauf": [
+    -3.2,
+    -2.7,
+    3.2,
+    0.1,
+    0.85
+   ],
    "herkunft": "erzeugt von werkzeug/welt/haus.py ohne Bildvorlage – frei verwendbar",
    "modell3d": {
     "url": "img/objekte3d/skilling/sammeln/hanf-geerntet.glb",
@@ -9497,6 +9518,13 @@
    "tiefe": "boden",
    "interaktion": null,
    "spiegelbar": true,
+   "lauf": [
+    -3.2,
+    -2.7,
+    3.2,
+    0.1,
+    0.85
+   ],
    "herkunft": "erzeugt von werkzeug/welt/haus.py ohne Bildvorlage – frei verwendbar"
   },
   {
@@ -9517,6 +9545,13 @@
    "tiefe": "boden",
    "interaktion": null,
    "spiegelbar": true,
+   "lauf": [
+    -3.2,
+    -2.7,
+    3.2,
+    0.1,
+    0.85
+   ],
    "herkunft": "erzeugt von werkzeug/welt/haus.py ohne Bildvorlage – frei verwendbar"
   },
   {
@@ -9537,6 +9572,13 @@
    "tiefe": "boden",
    "interaktion": null,
    "spiegelbar": true,
+   "lauf": [
+    -3.2,
+    -2.7,
+    3.2,
+    0.1,
+    0.85
+   ],
    "herkunft": "erzeugt von werkzeug/welt/haus.py ohne Bildvorlage – frei verwendbar"
   },
   {
@@ -9557,6 +9599,13 @@
    "tiefe": "boden",
    "interaktion": null,
    "spiegelbar": true,
+   "lauf": [
+    -3.2,
+    -2.7,
+    3.2,
+    0.1,
+    0.85
+   ],
    "herkunft": "Brückenbaukasten der eigenen Gebäudepipeline (werkzeug/welt/bruecken_ketten.py); Bild vorläufig von dorf_bruecke_01"
   },
   {
@@ -9577,6 +9626,13 @@
    "tiefe": "boden",
    "interaktion": null,
    "spiegelbar": true,
+   "lauf": [
+    -3.2,
+    -2.7,
+    3.2,
+    0.1,
+    0.85
+   ],
    "herkunft": "Brückenbaukasten der eigenen Gebäudepipeline (werkzeug/welt/bruecken_ketten.py); Bild vorläufig von dorf_bruecke_01"
   },
   {
@@ -9597,6 +9653,13 @@
    "tiefe": "boden",
    "interaktion": null,
    "spiegelbar": true,
+   "lauf": [
+    -3.2,
+    -2.7,
+    3.2,
+    0.1,
+    0.85
+   ],
    "herkunft": "Brückenbaukasten der eigenen Gebäudepipeline (werkzeug/welt/bruecken_ketten.py); Bild vorläufig von dorf_bruecke_01"
   },
   {
@@ -9617,6 +9680,13 @@
    "tiefe": "boden",
    "interaktion": null,
    "spiegelbar": true,
+   "lauf": [
+    -3.2,
+    -2.7,
+    3.2,
+    0.1,
+    0.85
+   ],
    "herkunft": "Brückenbaukasten der eigenen Gebäudepipeline (werkzeug/welt/bruecken_ketten.py); Bild vorläufig von dorf_bruecke_01"
   },
   {
@@ -9637,6 +9707,13 @@
    "tiefe": "boden",
    "interaktion": null,
    "spiegelbar": true,
+   "lauf": [
+    -3.2,
+    -2.7,
+    3.2,
+    0.1,
+    0.85
+   ],
    "herkunft": "Brückenbaukasten der eigenen Gebäudepipeline (werkzeug/welt/bruecken_ketten.py); Bild vorläufig von dorf_bruecke_01"
   },
   {
@@ -9657,6 +9734,13 @@
    "tiefe": "boden",
    "interaktion": null,
    "spiegelbar": true,
+   "lauf": [
+    -3.2,
+    -2.7,
+    3.2,
+    0.1,
+    0.85
+   ],
    "herkunft": "Brückenbaukasten der eigenen Gebäudepipeline (werkzeug/welt/bruecken_ketten.py); Bild vorläufig von dorf_bruecke_01"
   },
   {
@@ -9677,6 +9761,13 @@
    "tiefe": "boden",
    "interaktion": null,
    "spiegelbar": true,
+   "lauf": [
+    -3.2,
+    -2.7,
+    3.2,
+    0.1,
+    0.85
+   ],
    "herkunft": "Brückenbaukasten der eigenen Gebäudepipeline (werkzeug/welt/bruecken_ketten.py); Bild vorläufig von dorf_bruecke_01"
   },
   {
@@ -9697,6 +9788,13 @@
    "tiefe": "boden",
    "interaktion": null,
    "spiegelbar": true,
+   "lauf": [
+    -3.2,
+    -2.7,
+    3.2,
+    0.1,
+    0.85
+   ],
    "herkunft": "Brückenbaukasten der eigenen Gebäudepipeline (werkzeug/welt/bruecken_ketten.py); Bild vorläufig von dorf_bruecke_01"
   },
   {
@@ -9717,6 +9815,13 @@
    "tiefe": "boden",
    "interaktion": null,
    "spiegelbar": true,
+   "lauf": [
+    -3.2,
+    -2.7,
+    3.2,
+    0.1,
+    0.85
+   ],
    "herkunft": "Brückenbaukasten der eigenen Gebäudepipeline (werkzeug/welt/bruecken_ketten.py); Bild vorläufig von dorf_bruecke_01"
   },
   {
@@ -9737,6 +9842,13 @@
    "tiefe": "boden",
    "interaktion": null,
    "spiegelbar": true,
+   "lauf": [
+    -3.2,
+    -2.7,
+    3.2,
+    0.1,
+    0.85
+   ],
    "herkunft": "Brückenbaukasten der eigenen Gebäudepipeline (werkzeug/welt/bruecken_ketten.py); Bild vorläufig von dorf_bruecke_01"
   },
   {
@@ -10506,6 +10618,13 @@
    "tiefe": "boden",
    "interaktion": null,
    "spiegelbar": true,
+   "lauf": [
+    -3.2,
+    -2.7,
+    3.2,
+    0.1,
+    0.85
+   ],
    "herkunft": "erzeugt von werkzeug/welt/haus.py ohne Bildvorlage – frei verwendbar"
   },
   {
