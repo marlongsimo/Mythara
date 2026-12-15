@@ -296,37 +296,9 @@ func _lage(c: Control, tex: Texture2D, rect: Rect2, bereich: Rect2, tint: Shader
 	c.add_child(t)
 
 ## modus „kopf“: Porträt (384²-Streifen) füllt rect; „ganz“: Editor-Streifen, unten bündig, mittig; waffe: Waffenebenen mitzeichnen
-func _figur(c: Control, rect: Rect2, modus: String, r: int, a: Dictionary, waffe := "") -> void:
-	var g := String(a["g"])
-	var wurzel := "res://hud/bilder/held/%s/" % g
-	var kopf := modus == "kopf"
-	var quelle := "portraet" if kopf else "editor"
-	var bezug: Dictionary = _json(wurzel + "portraet/portraet.json" if kopf else wurzel + "held.%s.json" % g).get("bezug", {})
-	var rr := ((r % 8) + 8) % 8
-	var fb := Vector2(384, 384)
-	if not kopf:
-		var ed := _json(wurzel + "editor/editor.json")
-		fb = Vector2(float(ed.get("breite", 158)), float(ed.get("hoehe", 165)))
-	var ziel := rect
-	if not kopf:
-		var s := minf(rect.size.x / fb.x, rect.size.y / fb.y)
-		ziel = Rect2(rect.position + Vector2((rect.size.x - fb.x * s) * 0.5, rect.size.y - fb.y * s), fb * s)
-	var bereich := Rect2(Vector2(rr * fb.x, 0), fb)
-	var teile: Array = []
-	for w in WAFFEN:
-		if w[0] == waffe:
-			teile = w[4]
-	var liste: Array = []
-	for t in teile:
-		liste.append([t + ".hinten", null, 0.0])
-	liste.append_array(_ebenen(a, bezug))
-	for t in teile:
-		liste.append([t + ".vorn", null, 0.0])
-	for e in liste:
-		var pfad: String = wurzel + quelle + "/" + String(e[0]) + ".webp"
-		if not ResourceLoader.exists(pfad):
-			continue
-		_lage(c, load(pfad), ziel, bereich, _tint(e[1], e[2]) if e[1] != null else null)
+func _figur(c: Control, rect: Rect2, modus: String, r: int, a: Dictionary, _waffe_ := "") -> void:
+	# Held v5 in 3D (hud/held_vorschau.gd): Körper, Frisur, Bart, Haar-/Hautfarbe; drehbar über r (0–7, 2 = vorn)
+	HeldVorschau.neu(c, rect, modus, r, a)
 
 # ---------- Aufbau ----------
 
@@ -351,16 +323,18 @@ func _bauen() -> void:
 		_bau_waffe(c)
 
 func _hintergrund() -> void:
-	var t := TextureRect.new()
-	t.texture = load("res://hud/bilder/held_hintergrund.webp")
-	t.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	t.stretch_mode = TextureRect.STRETCH_SCALE
-	t.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var ts := t.texture.get_size()
-	var k := maxf(size.x / ts.x, size.y / ts.y)
-	t.size = ts * k
-	t.position = (size - ts * k) * 0.5
-	add_child(t)
+	# Das gemalte 2D-Bild (alte Stadtkarte) nur als Rückfall: läuft der 3D-Vorspann dahinter (Engine-Meta „vorspann_hinten“, start.gd) oder steht der Salon in der Spielwelt, bleibt dort die 3D-Welt sichtbar
+	if not Engine.has_meta("vorspann_hinten") and salon.is_empty():
+		var t := TextureRect.new()
+		t.texture = load("res://hud/bilder/held_hintergrund.webp")
+		t.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		t.stretch_mode = TextureRect.STRETCH_SCALE
+		t.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		var ts := t.texture.get_size()
+		var k := maxf(size.x / ts.x, size.y / ts.y)
+		t.size = ts * k
+		t.position = (size - ts * k) * 0.5
+		add_child(t)
 	# Überzug: radial, ellipse at 50% 30%, rgba(40,30,18,.55) → rgba(8,6,4,.92) bei 75 %
 	var img := Image.create(96, 48, false, Image.FORMAT_RGBA8)
 	for y in 48:
