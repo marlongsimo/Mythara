@@ -27,9 +27,17 @@ func _gegner_fg(id) -> Dictionary:
 	var k: Dictionary = fig.knoten.get("Gegner_%s" % str(id), {})
 	return k.get("fg", {})
 
+## Dreht die Figur im Kampf zu einem Ziel (Weltpunkt in Godot-Feldern); figuren.gd wendet blick_ziel an, solange blick_bis nicht abgelaufen ist
+func _zuwenden(fg: Dictionary, von: Vector2, nach: Vector2) -> void:
+	if fg.is_empty() or von.distance_to(nach) < 0.05:
+		return
+	var d := nach - von
+	fg["blick_ziel"] = atan2(d.x, d.y)   # Modell blickt bei rotation.y = 0 nach +z
+	fg["blick_bis"] = Time.get_ticks_msec() + 1500
+
 func _ereignis(e: Dictionary) -> void:
 	var art := String(e.get("art", ""))
-	var ziel = e.get("ziel_id", -1)
+	var ziel := int(e.get("ziel_id", -1))   # JSON-Zahlen sind Floats; Dictionary.has(12.0) trifft den Schlüssel 12 nicht
 	var pos: Vector2 = e.get("pos", Vector2.ZERO)
 	var gegner_ziel := Spielzustand.gegner.has(ziel)
 	if art == "schaden" or art == "kritisch" or art == "verfehlt":
@@ -38,6 +46,11 @@ func _ereignis(e: Dictionary) -> void:
 			if not haupt.held.is_empty():
 				var waffe := String(Spielzustand.held.get("waffe", "schwert"))
 				_bewegung(haupt.held, ANGRIFF_WAFFE.get(waffe, "stich"), 0.6)
+				# Held und Gegner drehen sich zueinander (wie im Web: Held blickt zum Ziel, das Ziel zum Angreifer)
+				var gp: Vector2 = Spielzustand.gegner[ziel].get("pos", pos)
+				var hp: Vector2 = Spielzustand.held.get("pos", gp)
+				_zuwenden(haupt.held, hp, gp)
+				_zuwenden(_gegner_fg(ziel), gp, hp)
 			if art != "verfehlt":
 				_bewegung(_gegner_fg(ziel), "treffer", 0.45)
 		elif bool(e.get("ich", false)):
@@ -56,3 +69,7 @@ func _ereignis(e: Dictionary) -> void:
 				var typ := String(Spielzustand.gegner[best].get("art", ""))
 				var a := String(haupt.FIG.get(typ, {}).get("angriff", "angriff"))
 				_bewegung(_gegner_fg(best), a, 0.7)
+				var gpos: Vector2 = Spielzustand.gegner[best]["pos"]
+				_zuwenden(_gegner_fg(best), gpos, pos)    # der Angreifer blickt zum Helden
+				if not haupt.held.is_empty():
+					_zuwenden(haupt.held, pos, gpos)      # der Held blickt zum Angreifer
