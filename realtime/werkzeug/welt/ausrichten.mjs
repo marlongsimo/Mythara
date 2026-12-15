@@ -4,7 +4,7 @@
  *            liegen damit alle Wände auf Feldkanten und Türen sind ganze Felder breit.
  *   Alles andere mit Kollision (Bäume, Kisten, Zäune, Felsen …): die Form sitzt mittig auf den Feldern, die sie sperrt
  *            (ein Baum genau in der Mitte seines Feldes). Die gesperrten Felder ändern sich dabei nicht.
- *   Ohne Kollision (Schilf, Nebel, Brücken, Wasserbauten): unverändert.
+ *   Ohne Kollision (Schilf, Nebel, Brücken, Wasserbauten) und Baukasten-Teile mit raster (Mauern, Zäune: Ende an Ende): unverändert.
  * Schreibt die Regionen (objekte.json) zurück. Läuft auch am Anfang von bauen.mjs mit, damit neu erzeugte Gebiete ausgerichtet bleiben.
  * Aufruf (im Ordner realtime): node werkzeug/welt/ausrichten.mjs [region …]
  */
@@ -17,7 +17,7 @@ export async function ausrichten(namen, still = false) {
   const G = await gemeinsam(), bib = bibliothek(), OBJ = new Map(bib.objekte.objekte.map((o) => [o.id, o])), summe = { gebaeude: 0, dinge: 0, gleich: 0, frei: 0 };
   for (const n of namen) {
     const d = region(n, true) /* roh: schreibt objekte.json zurück – nie die ausgelichtete Liste */; let geaendert = false;
-    for (const p of d.objekte) { const def = OBJ.get(p.objekt), k = def && def.kollision; if (!k) { summe.frei++; continue; }
+    for (const p of d.objekte) { const def = OBJ.get(p.objekt), k = def && def.kollision; if (!k || def.raster) { summe.frei++; continue; }   /* Baukasten-Teile (raster: Mauern, Zäune, Brücken) rasten Ende an Ende, nicht auf Feldmitten (15.12.) */
       const alt = [p.x, p.y];
       if (k.art === "gebaeude") { const s = p.s ?? 1, x0 = k.koerper[0].x0 * s, y1 = k.koerper[0].y1 * s;
         p.x = r2(Math.round(p.x + x0) - x0); p.y = r2(Math.round(p.y + y1) - y1); summe.gebaeude++; }
