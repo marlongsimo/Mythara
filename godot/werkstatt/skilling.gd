@@ -321,7 +321,8 @@ func loeschen() -> void:
 		if String(g.get("name", "")) == "bankgebaeude":
 			w.ui.meldung("Bankgebäude sind Baupläne der Welt – das Gebäude im Reiter Objekte löschen.", true)
 			return
-		var verweise = w.quelle.json("realtime/welt/stationen_verweise.json")
+		var vdatei = w.quelle.json("realtime/welt/stationen_verweise.json")
+		var verweise = vdatei.get("verweise", {}) if vdatei is Dictionary else {}
 		if verweise is Dictionary and verweise.has(id) and _loeschen_bestaetigt != id:
 			_loeschen_bestaetigt = id
 			w.ui.meldung("Achtung: „%s“ wird gebraucht von %s. Nochmal Entf = trotzdem löschen (die Prüfung meldet es dann)." % [id, ", ".join(PackedStringArray(verweise[id]))], true)
