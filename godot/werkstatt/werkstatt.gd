@@ -9,6 +9,10 @@ const Kamera := preload("res://werkstatt/kamera.gd")
 const Oberflaeche := preload("res://werkstatt/oberflaeche.gd")
 const Wege := preload("res://werkstatt/wege.gd")
 const Boden := preload("res://werkstatt/boden.gd")
+const Lager := preload("res://werkstatt/lager.gd")
+const Npcs := preload("res://werkstatt/npcs.gd")
+const Hoehe := preload("res://werkstatt/hoehe.gd")
+const Skilling := preload("res://werkstatt/skilling.gd")
 const Pruefungen := preload("res://werkstatt/pruefungen.gd")
 const GitHub := preload("res://werkstatt/github.gd")
 
@@ -18,6 +22,11 @@ var kamera: Kamera
 var ui: Oberflaeche
 var wege: Wege
 var boden: Boden
+var lager: Lager
+var npcs: Npcs
+var hoehe: Hoehe
+var skilling: Skilling
+var stationen: Skilling
 var pruefungen: Pruefungen
 var github: GitHub
 var haupt: Node3D        ## main.gd (Spielwelt)
@@ -78,6 +87,16 @@ func _ready() -> void:
 	add_child(wege)
 	boden = Boden.new(self)
 	add_child(boden)
+	lager = Lager.new(self)
+	add_child(lager)
+	npcs = Npcs.new(self)
+	add_child(npcs)
+	hoehe = Hoehe.new(self)
+	add_child(hoehe)
+	skilling = Skilling.new(self)
+	add_child(skilling)
+	stationen = Skilling.new(self, true)
+	add_child(stationen)
 	pruefungen = Pruefungen.new(self)
 	github = GitHub.new()
 	add_child(github)
@@ -165,6 +184,11 @@ func region_laden(id: String) -> void:
 	kamera.zu(Vector3(ox + b * 0.5, 0, oz + h * 0.5), clampf(maxf(b, h) * 0.9, 30.0, 400.0))
 	wege.region_geladen()
 	boden.region_geladen()
+	lager.region_geladen()
+	npcs.region_geladen()
+	hoehe.region_geladen()
+	skilling.region_geladen()
+	stationen.region_geladen()
 	ungespeichert = false
 	ui.region_geladen()
 	ui.meldung("%s geladen: %d Objekte (%s)" % [region.get("name", id), objekte.size(), quelle.herkunft(region_pfad("objekte.json"))])
@@ -238,6 +262,11 @@ func speichern() -> void:
 	quelle.json_schreiben(region_pfad("objekte.json"), objekte, "Objekte in %s" % region.get("name", region["id"]))
 	wege.speichern()
 	boden.speichern()
+	lager.speichern()
+	npcs.speichern()
+	hoehe.speichern()
+	skilling.speichern()
+	stationen.speichern()
 	ungespeichert = false
 	ui.region_geladen()
 	ui.meldung("Gespeichert (%d Dateien warten auf „Veröffentlichen“)." % quelle.geaendert.size())
@@ -482,6 +511,26 @@ func _unhandled_input(ev: InputEvent) -> void:
 		if boden.eingabe(ev):
 			get_viewport().set_input_as_handled()
 		return
+	if modus == "lager":
+		if lager.eingabe(ev):
+			get_viewport().set_input_as_handled()
+		return
+	if modus == "npcs":
+		if npcs.eingabe(ev):
+			get_viewport().set_input_as_handled()
+		return
+	if modus == "gelaende":
+		if hoehe.eingabe(ev):
+			get_viewport().set_input_as_handled()
+		return
+	if modus == "skilling":
+		if skilling.eingabe(ev):
+			get_viewport().set_input_as_handled()
+		return
+	if modus == "stationen":
+		if stationen.eingabe(ev):
+			get_viewport().set_input_as_handled()
+		return
 	_objekte_eingabe(ev)
 
 func _objekte_eingabe(ev: InputEvent) -> void:
@@ -581,6 +630,10 @@ func _taste(k: InputEventKey) -> bool:
 			platzieren_ende()
 			auswahl.clear()
 			wege.abbrechen()
+			lager.abbrechen()
+			npcs.abbrechen()
+			skilling.abbrechen()
+			stationen.abbrechen()
 			ui.eigenschaften_zeigen()
 			return true
 		KEY_Z:
@@ -622,6 +675,14 @@ func _taste(k: InputEventKey) -> bool:
 				loeschen(auswahl.duplicate())
 			elif modus == "wege":
 				wege.punkt_loeschen()
+			elif modus == "lager":
+				lager.loeschen()
+			elif modus == "npcs":
+				npcs.loeschen()
+			elif modus == "skilling":
+				skilling.loeschen()
+			elif modus == "stationen":
+				stationen.loeschen()
 			return true
 		KEY_G:
 			ui.raster_umschalten()
@@ -642,6 +703,16 @@ func _taste(k: InputEventKey) -> bool:
 			ui.modus_setzen("wege"); return true
 		KEY_3:
 			ui.modus_setzen("boden"); return true
+		KEY_4:
+			ui.modus_setzen("lager"); return true
+		KEY_5:
+			ui.modus_setzen("npcs"); return true
+		KEY_6:
+			ui.modus_setzen("gelaende"); return true
+		KEY_7:
+			ui.modus_setzen("skilling"); return true
+		KEY_8:
+			ui.modus_setzen("stationen"); return true
 	return false
 
 # ───────────────────────── Auswahl-Rahmen in 3D ─────────────────────────
@@ -693,6 +764,25 @@ func _selbsttest() -> void:
 		if a.begins_with("bilder="):
 			ordner = a.substr(7)
 	await _warten(40)
+	if "hafen" in OS.get_cmdline_user_args():
+		# Hafenbaukasten am Teich der Waldmark: Plattform, Steg mit Kopf, Mitte, Joch, Ende, Poller, Kran
+		var teile := [["hafen_platte_4x4", 34.0, 46.0], ["hafen_steg_b4_kopf", 24.5, 46.0], ["hafen_steg_b4_mitte_2m", 26.0, 46.0], ["hafen_steg_b4_mitte_2m", 28.0, 46.0],
+			["hafen_steg_b4_joch", 29.0, 46.0], ["hafen_steg_b4_mitte_2m", 30.0, 46.0], ["hafen_steg_b4_poller", 27.0, 47.6], ["hafen_ladekran", 35.0, 45.0]]
+		var neu: Array = []
+		for t in teile:
+			neu.append({"id": neue_id(t[0]), "objekt": t[0], "x": t[1], "y": t[2]})
+		hinzufuegen(neu, "Hafen")
+		print("SELBSTTEST Hafen-Arten: ", neu.map(func(e): return modelle.art(e["objekt"])))
+		kamera.zu(Vector3(ox + 30.0, 0, oz + 46.0), 22.0)
+		for id in auswahl:
+			var kn: Node3D = knoten[id]
+			print("SELBSTTEST ", id, " Teile ", kn.get_child_count(), " Umriss ", modelle.aabb(kn))
+		auswahl.clear()
+		ui.eigenschaften_zeigen()
+		await _warten(20)
+		await _bild(ordner, "9_hafen")
+		get_tree().quit()
+		return
 	await _bild(ordner, "1_region")
 	var n0 := objekte.size()
 	var mitte := Vector2(float(region["chunks"][0]) * 16.0, float(region["chunks"][1]) * 16.0)
@@ -757,6 +847,70 @@ func _selbsttest() -> void:
 	_maus_druck(vp * Vector2(0.47, 0.35), false)
 	await _warten(10)
 	await _bild(ordner, "5_boden")
+	# 6. Lager setzen und Art dazu, 7. NPC setzen
+	ui.modus_setzen("lager")
+	lager._neu = "lager"
+	_maus_klick(vp * Vector2(0.62, 0.3))
+	print("SELBSTTEST Lager: ", lager.gewaehlt, " ", lager.daten["lager"][-1])
+	await _warten(10)
+	await _bild(ordner, "7_lager")
+	ui.modus_setzen("npcs")
+	npcs._neu = "junge"
+	_maus_klick(vp * Vector2(0.5, 0.55))
+	print("SELBSTTEST NPC: ", npcs._liste()[-1])
+	await _warten(15)
+	await _bild(ordner, "8_npcs")
+	# Händler bzw. Quest-Figur verschieben und drehen (npc_orte.json)
+	if not npcs._feste_knoten.is_empty():
+		var k: String = npcs._feste_knoten.keys()[0]
+		for kk in npcs._feste_knoten:
+			if kamera.cam.unproject_position(npcs._feste_knoten[kk].position).distance_to(vp * 0.5) < kamera.cam.unproject_position(npcs._feste_knoten[k].position).distance_to(vp * 0.5):
+				k = kk
+		var fp := kamera.cam.unproject_position((npcs._feste_knoten[k] as Node3D).position + Vector3(0, 1.0, 0))
+		_maus_druck(fp, true)
+		_maus_bewegen(fp + Vector2(40, 0))
+		_maus_druck(fp + Vector2(40, 0), false)
+		npcs.fest_drehen()
+		print("SELBSTTEST Händler/Quest verschoben: ", k, " ", npcs.orte[k.get_slice("/", 0)][k.get_slice("/", 1)])
+	# 8. Gelände: Hügel heben, Teich (Wasser) malen
+	ui.modus_setzen("gelaende")
+	kamera.zu(Vector3(ox + 20.0, 0, oz + 44.0), 30.0)
+	await _warten(5)
+	hoehe.werkzeug = "heben"
+	hoehe.staerke = 0.6
+	for k in 6:
+		_maus_druck(vp * Vector2(0.4, 0.45), true)
+		_maus_druck(vp * Vector2(0.4, 0.45), false)
+	hoehe.werkzeug = "wasser"
+	hoehe.groesse = 3
+	_maus_druck(vp * Vector2(0.62, 0.6), true)
+	for k in 8:
+		_maus_bewegen(vp * Vector2(0.62 + k * 0.015, 0.6 + k * 0.01))
+	_maus_druck(vp * Vector2(0.74, 0.68), false)
+	await _warten(15)
+	await _bild(ordner, "10_gelaende")
+	print("SELBSTTEST Gelände: Zusatz Mitte ", hoehe._werte.keys(), " geändert ", hoehe._schmutzig.keys())
+	# 9. Skilling: eine Stelle wählen und verschieben, eine gleiche dazu
+	ui.modus_setzen("skilling")
+	kamera.zu(Vector3(ox + 48.0, 0, oz + 32.0), 90.0)
+	await _warten(5)
+	if not skilling._punkte.is_empty():
+		var sp: Dictionary = skilling._punkte[0]
+		for kand in skilling._punkte:   # die Stelle, die der Bildmitte am nächsten ist (nicht unter einer Leiste)
+			if kamera.cam.unproject_position(kand["pos"]).distance_to(vp * 0.5) < kamera.cam.unproject_position(sp["pos"]).distance_to(vp * 0.5):
+				sp = kand
+		var px := kamera.cam.unproject_position(sp["pos"] + Vector3(0, 0.8, 0))
+		_maus_druck(px, true)
+		_maus_bewegen(px + Vector2(30, 10))
+		_maus_druck(px + Vector2(30, 10), false)
+		print("SELBSTTEST Skilling verschoben: ", skilling.QUELLEN[sp["q"]]["name"], " ", sp["liste"][sp["i"]] if sp["i"] < sp["liste"].size() else "", " geändert: ", skilling._schmutzig.keys())
+	await _warten(10)
+	await _bild(ordner, "11_skilling")
+	ui.modus_setzen("stationen")
+	kamera.zu(Vector3(ox + 52.0, 0, oz + 32.0), 40.0)
+	await _warten(10)
+	print("SELBSTTEST Stationen sichtbar: ", stationen._punkte.size())
+	await _bild(ordner, "12_stationen")
 	ui.modus_setzen("objekte")
 	ui._pruefen_zeigen(pruefungen.alle())
 	await _warten(3)

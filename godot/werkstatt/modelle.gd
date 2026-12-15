@@ -27,7 +27,49 @@ func art(typ: String) -> String:
 		return "bib"
 	if welt.obj_glb.has(typ) and String(welt.obj_glb[typ]) != "" and ResourceLoader.exists("res://modelle/" + String(welt.obj_glb[typ]).replace("img/objekte3d/", "")):
 		return "glb"
+	if roh_pfad(typ) != "":
+		return "roh"
 	return "platzhalter"
+
+## Modelle, die (noch) in keinem Inhaltspaket stehen, z. B. der Hafenbaukasten: das glb aus der Bibliothek (modell3d.url) direkt laden –
+## aus dem Zwischenspeicher (beim Aktualisieren geholt, user://werkstatt/quelle/<url>) oder in der Entwicklung aus dem Repo.
+func roh_pfad(typ: String) -> String:
+	var m = bib.get(typ, {}).get("modell3d", null)
+	if not (m is Dictionary) or String(m.get("url", "")) == "":
+		return ""
+	var url := String(m["url"])
+	for imp in ["res://modelle/" + url.replace("img/objekte3d/", ""), "res://werkstatt/modelle/" + url.replace("img/objekte3d/", "")]:
+		if ResourceLoader.exists(imp):
+			return imp   # vom Bau entpackt (werkstatt/modelle_roh.py) – zur Laufzeit kann Godot meshopt-glb nicht lesen
+	for d in ["user://werkstatt/quelle/" + url, preload("res://werkstatt/quelle.gd").repo_pfad(url)]:
+		if d != "" and FileAccess.file_exists(d):
+			return d
+	return ""
+
+var _roh_cache := {}
+func _roh_laden(pfad: String) -> Node3D:
+	if pfad.begins_with("res://"):
+		return haupt.inst_sicher(pfad)
+	if not _roh_cache.has(pfad):
+		var doc := GLTFDocument.new()
+		var zustand := GLTFState.new()
+		_roh_cache[pfad] = null
+		if doc.append_from_file(pfad, zustand) == OK:
+			var n := doc.generate_scene(zustand) as Node3D
+			if n != null:
+				_kollision_weg(n)
+				_roh_cache[pfad] = n   # Vorlage (nicht im Baum); jede Verwendung ist eine Kopie
+	var v: Node3D = _roh_cache[pfad]
+	return v.duplicate() as Node3D if v != null else null
+
+## Kollisionsquader (Namen mit „-colonly“/„-convcolonly“) sind beim Laden zur Laufzeit sichtbare Netze – entfernen
+func _kollision_weg(n: Node) -> void:
+	for c in n.get_children():
+		if String(c.name).contains("colonly"):
+			n.remove_child(c)
+			c.free()
+		else:
+			_kollision_weg(c)
 
 ## Neues Modell (Knoten mit Kind „dach“ bei Gebäuden). Lage setzt der Aufrufer über platzieren().
 func bauen(typ: String) -> Node3D:
@@ -60,6 +102,11 @@ func bauen(typ: String) -> Node3D:
 			wurzel.add_child(innen)
 			for t in v["teile"]:
 				_mi(innen, t[0], t[1], null)
+		"roh":
+			var inst := _roh_laden(roh_pfad(typ))
+			if inst != null:
+				inst.scale = Vector3.ONE * float(bib.get(typ, {}).get("massstab", 1.0))
+				wurzel.add_child(inst)
 		_:
 			var groesse := _kollisionsgroesse(typ)
 			var bm := BoxMesh.new()

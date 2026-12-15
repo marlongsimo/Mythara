@@ -1402,6 +1402,11 @@ func _nachricht(roh: String) -> void:
 				_system("%s möchte dein Freund sein – sieh unter Freunde nach. | %s wants to be your friend – see Friends." % [von, von])
 			Spielzustand.freundanfrage_neu.emit(von, bool(m.get("angenommen", false)))
 			freunde_laden()
+		"salon":   # Nias Salon: {tat: "ok", held, preis, text} oder {tat: "nein", text}
+			_salon_antwort(m)
+		"aussehen":   # Serverweite Vorgabe: Leder-Look für alle (LEDER=an|aus)
+			Spielzustand.leder_look = bool(m.get("leder", true))
+			Spielzustand.leder_look_geaendert.emit()
 		"weltid":   # in welcher Welt der Server uns wirklich hat (wie der Web-Client: rift_welt zurücksetzen, wenn das Recht fehlt)
 			set_meta("welt_id", String(m.get("id", "beta")))
 		"inventar":
@@ -1411,6 +1416,8 @@ func _nachricht(roh: String) -> void:
 		"getrunken":
 			if m.get("wirkungen") is Array: _wirkungen(m.wirkungen)
 			var g := gegenstand(String(m.get("g", "")))
+			if m.get("gebet", false):
+				Spielzustand.gebet.emit(int(m.get("n", 0)), int(m.get("lp", 0)), int(m.get("max", 0)))
 			if not m.get("gebet", false) and int(m.get("n", 0)) > 0:
 				_system("%s: +%d Leben (%d / %d) | +%d health" % [g.get("name", "Trank"), int(m.n), int(m.get("lp", 0)), int(m.get("max", 0)), int(m.n)])
 		"todeshaufen":
@@ -1468,8 +1475,199 @@ func _nachricht(roh: String) -> void:
 			if m.has("gesamtPunkte"):
 				Spielzustand.questpunkte = int(m.gesamtPunkte)
 				Spielzustand.quests_geaendert.emit()
-		"gast_aus", "update":
+		"admin_stand":   # Antwort auf admin_befehl: {ok, text, stand?, neuLaden?}
+			Spielzustand.admin_stand = {"ok": bool(m.get("ok", false)), "text": String(m.get("text", "")), "stand": m.get("stand", {}) if m.get("stand") is Dictionary else {}}
+			Spielzustand.admin_stand_geaendert.emit()
+			if bool(m.get("neuLaden", false)) and bool(m.get("ok", false)):
+				_admin_neu_laden()   # Inventar und Quests kommen frisch aus dem neuen Stand
+		"admin_ziele":   # {ok, liste: [{id,name,kategorie,region,stufe?}]} oder {ok:false, text}
+			if bool(m.get("ok", false)) and m.get("liste") is Array:
+				Spielzustand.admin_ziele = m.liste
+				Spielzustand.admin_ziele_geaendert.emit()
+			else:
+				Spielzustand.melden(String(m.get("text", "Teleport geht nicht.")), "fehler")
+		"admin_teleport":   # {ok, id, name, x, y, region}: der Server hat die Stelle schon gesetzt (wie Wegstein)
+			if bool(m.get("ok", false)) and m.has("x") and m.has("y"):
+				_system("Teleport: %s" % String(m.get("name", "Ziel")))
+				_versetzen(float(m.x), float(m.y))
+			else:
+				Spielzustand.melden(String(m.get("text", "Teleport geht nicht.")), "fehler")
+		"pet":   # Gründer-Pet beim Anmelden / Fund beim Sammeln: {tat:"fund", id, wo?}
+			if String(m.get("tat", "")) == "fund":
+				Spielzustand.pet_fund.emit(String(m.get("id", "")), String(m.get("wo", "")))
+		"gast_aus":
 			Spielzustand.melden(String(m.get("text", "")), "fehler")
+		"update":   # Update-Countdown (server/src/update.ts): stufe countdown | live | laeuft
+			_update_stand(m)
+		"etappen":   # welche Etappen in dieser Welt gelten (shared/etappen.ts): {an: [Nummern]}
+			var an: Array = []
+			for e in (m.get("an", []) if m.get("an") is Array else []): an.append(int(e))
+			Spielzustand.etappen = an
+			Spielzustand.etappen_empfangen = true
+			Spielzustand.etappen_geaendert.emit()
+		"stufe":   # Heldenstufe hat sich geändert (Aufstieg)
+			if m.has("stufe") and not Spielzustand.held.is_empty():
+				var neu_h: Dictionary = Spielzustand.held.duplicate()
+				neu_h["level"] = int(m.stufe)
+				Spielzustand.held_setzen(neu_h)
+		"film":   # Filmmodus erlaubt (nur Admins), studio = Admin-Welt
+			Spielzustand.film = {"erlaubt": bool(m.get("erlaubt", false)), "studio": bool(m.get("studio", false))}
+			Spielzustand.film_geaendert.emit()
+
+## ───── Update-Countdown, Etappen, Filmmodus (Server → Client) ─────
+## Update: Spielzustand.update = {stufe: "countdown" | "live" | "laeuft", um (Unix-ms des Live-Gangs), versatz (Serveruhr − Geräteuhr, ms; wie UpdateStand in welt.ts), text („Neu: …“), sperre (keine neuen Instanzen/Durchgänge), minuten}
+## + Signal update_geaendert (das HUD-Band hud/updateband.gd liest das). Die Erinnerung steht außerdem als Chatzeile.
+func _update_stand(m: Dictionary) -> void:
+	Spielzustand.update = {"stufe": String(m.get("stufe", "")), "um": float(m.get("um", 0)), "versatz": float(m.get("jetzt", 0)) - Time.get_unix_time_from_system() * 1000.0,
+		"text": String(m.get("text", "")), "sperre": bool(m.get("sperre", false)), "minuten": int(m.get("minuten", 0))}
+	Spielzustand.update_geaendert.emit()
+
+## Millisekunden bis zum Live-Gang (Serveruhr); -1, wenn kein Countdown läuft
+func update_rest_ms() -> float:
+	var s: Dictionary = Spielzustand.update
+	if s.is_empty() or String(s.stufe) != "countdown":
+		return -1.0
+	return maxf(0.0, float(s.um) - (Time.get_unix_time_from_system() * 1000.0 + float(s.versatz)))
+
+## Gilt diese Etappe (Nummer, z. B. 1) in der Welt, in der der Spieler ist? (shared/etappen.ts, Server meldet beim Anmelden)
+func etappe_an(nummer: int) -> bool:
+	return nummer in Spielzustand.etappen
+
+## Filmmodus (nur Admins; Server prüft): art = "spezial" (daten.id: wirbelwind | arkansiegel | eisenschuss | ranken | bruch | null), "unverwundbar" (daten.an), "angriff" (daten.an),
+## "statisten" (daten.art, daten.anzahl bis 30), "statisten_weg". Spielzustand.film = {erlaubt, studio}.
+func film_befehl(art: String, daten := {}) -> void:
+	if not Spielzustand.film.get("erlaubt", false):
+		return
+	var m := {"t": "film_" + art}
+	m.merge(daten)
+	_kanal(m)
+
+# ───── Admin-Welt (nur Admins in Riftmere Admin, welt_id "admin"; der Server prüft jedes Mal) ─────
+## Spielstand der Admin-Welt: m = {tat: "lesen" | "voreinstellung"(name) | "skill"(skill, level) | "splitter"(anzahl) | "gegenstand"(id, anzahl) | "quest"(id, stand) | "alleQuests"(stand) | "merker" | "bossfassung"(name)}
+## Antwort: Spielzustand.admin_stand {ok, text, stand} + Signal admin_stand_geaendert. Bei „neuLaden“ verbindet sich Netz kurz neu (wie das Neuladen im Web).
+func admin_befehl(m: Dictionary) -> void:
+	var d := m.duplicate()
+	d["t"] = "admin_stand"
+	_senden(d)
+
+func _admin_neu_laden() -> void:
+	await get_tree().create_timer(0.7).timeout
+	verlassen()
+	await get_tree().create_timer(0.3).timeout
+	beitreten()
+
+## Teleportziele anfordern (Antwort: Signal Spielzustand.admin_ziele_geaendert); admin_ziele() gibt die zuletzt bekannte Liste
+func admin_ziele_laden() -> void:
+	_senden({"t": "admin_ziele"})
+
+func admin_ziele() -> Array:
+	return Spielzustand.admin_ziele.duplicate(true)
+
+## Zu einem Ziel springen (id aus admin_ziele); der Server setzt die Stelle, Netz versetzt den Helden
+func admin_teleport(id: String) -> void:
+	_pos_melden(true)
+	_senden({"t": "admin_teleport", "id": id})
+
+# ───── Pets (shared/pets.ts, #170): jedes Pet ist ein Gegenstand „pet_<id>“ im Rucksack; es folgt dem Helden und alle sehen es ─────
+var _pets := {}
+## Alle Pets (netz/pets.json): {id: {name, beruf, tat, gruender, nur_beute, text, gegenstand, bild}}
+func pets() -> Dictionary:
+	if _pets.is_empty():
+		var f := FileAccess.open("res://netz/pets.json", FileAccess.READ)
+		if f:
+			var d = JSON.parse_string(f.get_as_text())
+			if d is Dictionary: _pets = d
+	return _pets
+
+## Pet-Id zu einem Gegenstand („pet_nagbert“ → „nagbert“), sonst „“
+func pet_aus_gegenstand(gegenstand: String) -> String:
+	if gegenstand.begins_with("pet_") and pets().has(gegenstand.substr(4)): return gegenstand.substr(4)
+	return ""
+
+## Pets, die der Held im Rucksack hat (Ids)
+func pets_im_rucksack() -> Array:
+	var r := []
+	for id in pets():
+		if anzahl_im_rucksack(String(pets()[id].gegenstand)) > 0: r.append(id)
+	return r
+
+## Das aktive Pet des eigenen Helden (Id, „“ = keins) – aus der Spielerliste der Welt
+func pet_aktiv() -> String:
+	for s in Spielzustand.welt_spieler:
+		if String(s.get("name", "")) == (String(Spielzustand.konto.get("name", "")) if Spielzustand.konto is Dictionary else ""): return String(s.get("pet", ""))
+	return ""
+
+## Pet rufen (folgt ab jetzt) – der Server prüft, ob es im Rucksack liegt; sonst Systemtext
+func pet_rufen(id: String) -> void:
+	_senden({"t": "pet", "tat": "rufen", "id": id})
+
+## Pet wegschicken
+func pet_weg() -> void:
+	_senden({"t": "pet", "tat": "weg"})
+# ───── Nias Salon (shared/salon.ts, #207): neues Aussehen gegen Splitter ─────
+var _salon := {}
+## Daten des Salons (netz/salon.json): {name, wer, region, x, y (Godot-Felder), weit, preis, waehrung, gruss, ja, nein, danach}
+func salon_daten() -> Dictionary:
+	if _salon.is_empty():
+		var f := FileAccess.open("res://netz/salon.json", FileAccess.READ)
+		if f:
+			var d = JSON.parse_string(f.get_as_text())
+			if d is Dictionary: _salon = d
+	return _salon
+
+## Ist der Held (Godot-Felder) nah genug an Nias Salon, um das Aussehen zu ändern? (wie amSalon: Umkreis `weit` um die Tür)
+func am_salon(pos: Vector2) -> bool:
+	var s := salon_daten()
+	return not s.is_empty() and Vector2(float(s.x), float(s.y)).distance_to(pos) <= float(s.weit)
+
+## Neues Aussehen bestellen: {g, frisur, bart, haar, haut} wie im Heldeneditor (die Startwaffe bleibt). Der Server prüft Nähe, Splitter und Aussehen und zieht den Preis erst jetzt ab.
+## Antwort: Signal Spielzustand.salon_ergebnis(ok, text, preis); bei Erfolg ist Spielzustand.held.aussehen (und die Heldenliste) schon neu.
+func salon_bitten(aussehen: Dictionary) -> void:
+	_aktiv_zuletzt = Time.get_ticks_msec()
+	_pos_melden(true)   # der Server prüft die Nähe an der zuletzt gemeldeten Stelle
+	_senden({"t": "salon", "aussehen": aussehen})
+
+func _salon_antwort(m: Dictionary) -> void:
+	var ok := String(m.get("tat", "")) == "ok"
+	var text := String(m.get("text", ""))
+	if ok and m.get("held") is Dictionary and m.held.get("aussehen") is Dictionary:
+		var neu_a: Dictionary = m.held.aussehen
+		if not Spielzustand.held.is_empty():
+			var h: Dictionary = Spielzustand.held.duplicate()
+			h["aussehen"] = neu_a
+			Spielzustand.held_setzen(h)
+		var hl: Array = Spielzustand.helden
+		for i in hl.size():
+			if String(hl[i].get("klasse", "")) == String(_ich.get("held", "")) or hl.size() == 1:
+				hl[i]["aussehen"] = neu_a
+		Spielzustand.helden_geaendert.emit()
+		_system("%s | Looks changed." % (text if text != "" else "Neues Aussehen."))
+	elif not ok:
+		_system(text if text != "" else "Das geht gerade nicht. | Not possible right now.")
+	Spielzustand.salon_ergebnis.emit(ok, text, int(m.get("preis", 0)))
+
+# ───── Heilende Stellen / Beten (shared/heilstellen.ts): Kapellen, nur mit Schalter, Abklingzeit je Konto auf dem Server ─────
+var _heilstellen := []
+## Alle Heilstellen (netz/heilstellen.json): [{id, name, x, y (Godot-Felder), weit, schalter, abkling_min, zu, geheilt, voll}]
+func heilstellen() -> Array:
+	if _heilstellen.is_empty():
+		var f := FileAccess.open("res://netz/heilstellen.json", FileAccess.READ)
+		if f:
+			var d = JSON.parse_string(f.get_as_text())
+			if d is Array: _heilstellen = d
+	return _heilstellen
+
+## Die Heilstelle in Reichweite von pos (Godot-Felder) oder {} (nur Entfernung; ob sie offen ist, entscheidet der Server)
+func heilstelle_bei(pos: Vector2) -> Dictionary:
+	for h in heilstellen():
+		if Vector2(float(h.x), float(h.y)).distance_to(pos) <= float(h.weit): return h
+	return {}
+
+## Beten: meldet die Stelle und bittet den Server. Die Antwort steht im Chat (zu / Abklingzeit / geheilt / „fehlt nichts“); bei Heilung zusätzlich Signal Spielzustand.gebet(heilung, lp, max).
+func beten() -> void:
+	_aktiv_zuletzt = Time.get_ticks_msec()
+	_pos_melden(true)
+	_senden({"t": "beten"})
 
 func _kanal_auf() -> void:
 	var t := await Konto.token()

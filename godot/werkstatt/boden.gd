@@ -108,9 +108,44 @@ func _anzeige(wx: int, wy: int, c: String) -> void:
 	if _bild == null:
 		_bild = (gel.typ_tex as ImageTexture).get_image()
 	gel.splat_b[fz * gel.b + fx] = i
+	_wasser_vorschau(fx, fz, int(gel.nass_art[i]) == 1)
 	_bild.set_pixel(fx, fz, Color8(i, i, i, 255) if _bild.get_format() != Image.FORMAT_R8 else Color8(i, 0, 0, 255))
 	_bild_neu = true
 	_chunks_neu[w.haupt.welt_mgr._chunk_von(float(wx - 6400), float(wy - 6400))] = true
+
+## Wasser vorab zeigen: Mulde (60 cm) und Wasserspiegel an den vier Ecken des Felds; drei.mjs rechnet beim Bauen die echte Mulde.
+var _vorschau := {}   ## Gitterecke (Vector2i) -> [Höhe vorher, Wasser vorher] (Bildwerte)
+func _wasser_vorschau(fx: int, fz: int, nass: bool) -> void:
+	var gel = w.haupt.gelaende_obj
+	for q in [Vector2i(0, 0), Vector2i(1, 0), Vector2i(0, 1), Vector2i(1, 1)]:
+		var e: Vector2i = Vector2i(fx, fz) + q
+		var i: int = (e.y * (gel.b + 1) + e.x) * 3
+		if i + 1 >= gel.hoehe_b.size():
+			continue
+		var h: int = int(gel.hoehe_b[i]) * 256 + int(gel.hoehe_b[i + 1])
+		var wv: int = int(gel.wasser_b[i]) * 256 + int(gel.wasser_b[i + 1])
+		if nass and not _vorschau.has(e) and wv == 0:
+			_vorschau[e] = [h, wv]
+			var neu_h := maxi(0, h - 60)
+			gel.hoehe_b[i] = neu_h >> 8
+			gel.hoehe_b[i + 1] = neu_h & 255
+			var spiegel := maxi(1, h - 15)
+			gel.wasser_b[i] = spiegel >> 8
+			gel.wasser_b[i + 1] = spiegel & 255
+		elif not nass and _vorschau.has(e):
+			# nur zurück, wenn kein Nachbarfeld dieser Ecke mehr Wasser ist
+			var noch := false
+			for n in [Vector2i(-1, -1), Vector2i(0, -1), Vector2i(-1, 0), Vector2i(0, 0)]:
+				var f: Vector2i = e + n
+				if f.x >= 0 and f.y >= 0 and f.x < gel.b and f.y < gel.h and int(gel.nass_art[gel.splat_b[f.y * gel.b + f.x]]) == 1:
+					noch = true
+			if not noch:
+				var alt: Array = _vorschau[e]
+				_vorschau.erase(e)
+				gel.hoehe_b[i] = int(alt[0]) >> 8
+				gel.hoehe_b[i + 1] = int(alt[0]) & 255
+				gel.wasser_b[i] = int(alt[1]) >> 8
+				gel.wasser_b[i + 1] = int(alt[1]) & 255
 
 func _process(_dt: float) -> void:
 	if _bild_neu:

@@ -27,7 +27,7 @@ Stand: 14.12.2026, Netz.gd/Konto.gd auf `claude/godot-netz-2` @7fa6ab9a. Entstan
 | Verbindung | Sprache an den Server (anmeldung.sprache) | fertig | Netz |  | Einstellungen.sprache |
 | Verbindung | Zustandsdeltas (zd), Gleiten, Namensliste (namen) | fertig | Netz |  | gleiten.gd, delta_leser.gd |
 | Verbindung | Update-Ankündigung (t:update, updateband.ts: Countdown vor 19:00) | fehlt | Netz | S | Nachricht auswerten + HUD-Band; Neustart-Hinweis |
-| Verbindung | Gast-Modus (gast_aus, Gäste ohne Konto) | fehlt | Netz | S | Godot verlangt Konto (App-Review: Anmeldung) – Gast vermutlich nicht nötig, Entscheidung |
+| Verbindung | Gast-Modus (gast_aus, Gäste ohne Konto) | entfällt (Nutzer 15.12.) | Netz | S | Kein Gast-Modus in der App (Entscheidung des Nutzers 15.12.). |
 | Telemetrie | Bildzeiten (bildzeit.ts, t:bildzeit alle 2 Min, Statistik) | fehlt | Netz | S | Godot misst lokal (messung.gd), sendet nichts |
 | Telemetrie | Ladezeit beim Einstieg (ladezeit.ts, t:ladezeit) | fehlt | Netz | S |  |
 | Telemetrie | Lebenspunkte melden (t:leben) | fehlt | Netz | S | für Statistik; wirkt nur auf Server-Anzeige |
@@ -42,7 +42,7 @@ Stand: 14.12.2026, Netz.gd/Konto.gd auf `claude/godot-netz-2` @7fa6ab9a. Entstan
 | Chat | Chat-Empfang, Systemzeilen, Kanal-Farben | fertig | Netz |  | Spielzustand.chat |
 | Chat | Blockieren/Blockierliste (t:blockiert) | fertig | Netz |  | Netz.blockierte/blockieren |
 | Chat | Spielerkarte (Flüstern, Freund, Blockieren, Melden) | fertig | Netz |  | Netz.spieler_karte; Karte beim HUD |
-| Chat | Emotes | fehlt | Netz |  | im Web-Client nicht gefunden – kein Gegenstück, vermutlich nicht vorhanden |
+| Chat | Emotes | entfällt (Nutzer 15.12.) | Netz |  | Keine Emotes (Entscheidung des Nutzers 15.12.). |
 | Chat | Sprechblasen über Köpfen | fertig | Darsteller |  | blase3d, auch App |
 | Gruppe | Koop-Gruppe gründen/beitreten/verlassen (gruppe.ts, Server: Gruppe, Code aus 6 Buchstaben) | fehlt | Netz | L | Nur Chat-Kanal „gruppe“ vorhanden; Gründen/Code/Beitreten/Anführer, Mitspieler in den Kampf holen fehlt |
 | Freunde | Freundesliste, Anfragen (rpg_my_friends, rpg_request_friend, rpg_answer_friend) | fertig | Netz |  | Netz.freunde_* |
@@ -66,7 +66,7 @@ Stand: 14.12.2026, Netz.gd/Konto.gd auf `claude/godot-netz-2` @7fa6ab9a. Entstan
 | Quests | Quest abholen (t:abholen), Abschlussfenster (abschluss.ts) | fertig | Netz |  | Fenster beim HUD |
 | Quests | Quest-Details/Schritte (Quest-Tab) | teilweise | Netz | S | quest_details mit Ids; Schritt-Texte fehlen in quests.json |
 | Quests | Questobjekte benutzen (t:qding), Gegner untersuchen (t:untersucht) | teilweise | Netz | S | qding fertig, untersucht fehlt |
-| Quests | Kampagnen (kampagne.ts: Gespräche und Kämpfe als Abfolge) | fehlt | Lead | M | im Web hinter freigabe.ts abgeschaltet – klären, ob nötig |
+| Quests | Kampagnen (kampagne.ts: Gespräche und Kämpfe als Abfolge) | entfällt (Nutzer 15.12.) | Lead | M | Kampagnen bleiben abgeschaltet (Entscheidung des Nutzers 15.12.). |
 | Quests | Boss-Eingang: öffentlich oder eigene Instanz (bosswahl.ts, t:bosswahl) | fehlt | Netz | M |  |
 | Quests | Jagdaufträge (jagd.ts, t:jagd: Tafel, Wahl, Abbruch, Stand) | fehlt | Netz | L | Etappe 1; plus Fenster und Leistensymbol beim HUD |
 | Kampf | Ziel wählen, Autoangriff, Stil, Spezial (t:ziel, t:auto, t:stil, t:spezial) | teilweise | Netz | S | spezial fehlt |
@@ -82,7 +82,7 @@ Stand: 14.12.2026, Netz.gd/Konto.gd auf `claude/godot-netz-2` @7fa6ab9a. Entstan
 | Spielwelt | Folge-Angriff: Figuren treten beiseite (t:fort) | fehlt | Netz | S |  |
 | Spielwelt | Filmmodus (filmmodus.ts, t:film) | fehlt | Netz | S | Entwickler-/Marketing-Funktion |
 | Sonstiges | Sammelbuch (sammelbuch.ts, Migration 058) | fehlt | Netz | M | Daten per Supabase; plus Fenster beim HUD |
-| Sonstiges | Bestenliste | fehlt | Netz |  | im Web-Client nicht gefunden (nur Willkommensseite/Web) – Quelle klären |
+| Sonstiges | Bestenliste | entfällt (Nutzer 15.12.) | Netz |  | Bestenliste nicht im Spiel, nur auf der Website (Entscheidung des Nutzers 15.12.). |
 | Sonstiges | Skills/Berufe-Anzeige (skills.ts, skillfuehrer.ts) | teilweise | Netz | S | Werte aus ich/inventar; Skill-Führer-Texte beim HUD |
 | Sonstiges | Einsteigertipps, Hilfen (einsteigertipps.ts) | fehlt | HUD | S | Oberfläche |
 | Sonstiges | Service Worker / Erst-Download (sw.ts, download.ts) | fehlt | Lead |  | entfällt in der App (Daten im App-Paket) |

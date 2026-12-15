@@ -150,6 +150,7 @@ TESTS=(
   mitspieler-welt
   herkunft-godot
   trainingshose
+  npc-orte
   reihe-drehung
   schmuck
   lagerschein
