@@ -970,6 +970,26 @@ func _initialize() -> void:
 	ar_b.set_corner_radius_all(24)
 	t.set_type_variation("ArBild", "Panel")
 	t.set_stylebox("panel", "ArBild", ar_b)
+	# ── Quest-Abschlussfenster (#77, abschluss.ts; Bilder gebacken aus .ez-abschluss: Kasten, Lohnfeld, Questpunkte, Wahlfeld aus/an, Okay; Ecken abgeschrägt) ──
+	t.set_type_variation("AbKasten", "Panel")
+	t.set_stylebox("panel", "AbKasten", box("ab_kasten", 45, 45, 45, 45, false))
+	t.set_type_variation("AbLohn", "Panel")
+	t.set_stylebox("panel", "AbLohn", box("ab_lohn", 24, 24, 24, 24, false))
+	t.set_type_variation("AbPunkte", "Panel")
+	t.set_stylebox("panel", "AbPunkte", box("ab_punkte", 27, 27, 27, 27, false))
+	t.set_type_variation("AbWopt", "Panel")
+	t.set_stylebox("panel", "AbWopt", box("ab_wopt", 27, 27, 27, 27, false))
+	t.set_type_variation("AbWoptAn", "Panel")
+	t.set_stylebox("panel", "AbWoptAn", box("ab_wopt_an", 27, 27, 27, 27, false))
+	knopf(t, "AbOkay", box("ab_okay", 27, 27, 27, 27, false), Vector4(0, 0, 0, 0))
+	for av in [["AbH2", cinzel, 51, "ffd36a"], ["AbTitel", cinzel, 42, "f3e3b5"], ["AbGlueck", load("res://hud/schrift/cormorant-garamond-latin-400-italic.woff2"), 38, "e9dcb8"],
+			["AbLohnB", inter_f2, 40, "ffe7b0"], ["AbLohnS", inter, 34, "a8946a"], ["AbPunkteB", cinzel, 84, "ffd36a"], ["AbPunkteS", cinzel, 34, "e9cf8e"], ["AbPunkteEm", inter, 34, "cdb98a"],
+			["AbWahlH3", cinzel, 38, "ffd36a"], ["AbWahlK", inter, 33, "a8946a"], ["AbWoptB", inter_f2, 36, "ffe7b0"], ["AbWoptS", inter, 33, "a8946a"], ["AbDanach", inter, 38, "cdb98a"],
+			["AbBoden", inter, 38, "ffb48a"], ["AbOkayText", cinzel, 45, "ffe9a8"], ["AbStern", inter, 66, "ffd36a"]]:
+		t.set_type_variation(av[0], "Label")
+		t.set_font("font", av[0], av[1])
+		t.set_font_size("font_size", av[0], av[2])
+		t.set_color("font_color", av[0], Color(av[3]))
 	# ── Wirkungsschilder (Original wirkanzeige.ts: Georgia 600 11 px #f3e6c4, Grund rgba(30,55,30,.85), Rand 1 px #8fbf6a, Radius 10, Zeit #cfe8b8) ──
 	t.set_type_variation("WirkSchild", "Panel")
 	var ws := StyleBoxFlat.new()
