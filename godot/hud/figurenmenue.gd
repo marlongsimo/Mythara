@@ -1,54 +1,94 @@
 class_name FigurenMenue
-## Langes Drücken auf eine Figur (NPC, Mitspieler, Gegner) öffnet das Aktionsmenü – wie spielwelt.ts (Kopf mit Name, Aktionen je nach Figur).
+## Langes Drücken ÜBERALL öffnet das Aktionsmenü – wie spielwelt.ts: je ein Block für alles unter dem Finger (NPC, Mitspieler, Gegner, Bankier; dazu die Blöcke aus main.ziele_bei(pos) für Sammelstelle,
+## Station, Bodengegenstand, Tür …) und zuletzt immer „Hierhin laufen“. Auf leerem Boden nur „Hierhin laufen“.
 ## Nativ im Godot-Client: Figur aus main.figuren_verwalter.knoten (Schlüssel „Npc_<id>“, „Spieler_<id>“, „Gegner_<id>“), Daten aus Spielzustand, Aktionen über Netz.
-## Aufruf: FigurenMenue.oeffnen(haupt, hud, pos) – pos in Bildschirmpunkten; Rückgabe true, wenn eine Figur getroffen und das Menü geöffnet wurde.
+## Aufruf: FigurenMenue.oeffnen(haupt, hud, pos) – pos in Bildschirmpunkten; Rückgabe true, wenn das Menü geöffnet wurde (online immer).
+## Schnittstelle zu main.gd (Lead, optional): `ziele_bei(pos) -> Array` von Blöcken {kopf, farbe (Color|String), aktionen: [{text, sym, tat: Callable, haupt}]} und `hierhin(pos)` (Laufen zum Bodenpunkt unter pos).
 
 const RADIUS := 70.0
+const FARBEN := {"figur": Color("ffd86a"), "spieler": Color("ffffff"), "objekt": Color("7fd4ff"), "gegner": Color("ff8a6a"), "ding": Color("ff9a2e")}
 
-static func finden(haupt: Node, pos: Vector2) -> Dictionary:
+## Alle Figuren unter dem Finger (höchstens 3, nächste zuerst): [{art, id, d}]
+static func finden_alle(haupt: Node, pos: Vector2) -> Array:
 	var vw = haupt.get("figuren_verwalter")
 	var kam: Camera3D = haupt.get("kamera")
-	if vw == null or kam == null:
-		return {}
-	var best := {}
-	var bd := RADIUS
-	for n in vw.knoten:
-		var s := String(n)
-		var art := ""
-		for p in ["Npc_", "Spieler_", "Gegner_"]:
-			if s.begins_with(p):
-				art = p.trim_suffix("_").to_lower()
-		if art == "":
-			continue
-		var w3: Node3D = vw.knoten[n]["fg"]["wurzel"]
-		if not w3.visible:
-			continue
-		var d := kam.unproject_position(w3.position + Vector3(0, 1.0, 0)).distance_to(pos)
-		if d < bd:
-			bd = d
-			best = {"art": art, "id": s.substr(s.find("_") + 1)}
+	var treffer: Array = []
+	if kam == null:
+		return treffer
+	if vw != null:
+		for n in vw.knoten:
+			var s := String(n)
+			var art := ""
+			for p in ["Npc_", "Spieler_", "Gegner_"]:
+				if s.begins_with(p):
+					art = p.trim_suffix("_").to_lower()
+			if art == "":
+				continue
+			var w3: Node3D = vw.knoten[n]["fg"]["wurzel"]
+			if not w3.visible:
+				continue
+			var d := kam.unproject_position(w3.position + Vector3(0, 1.0, 0)).distance_to(pos)
+			if d < RADIUS:
+				treffer.append({"art": art, "id": s.substr(s.find("_") + 1), "d": d})
 	# Bankmitarbeiter (kommen aus orte.gd, nicht aus den Figurenknoten)
 	var orte = haupt.get("orte_obj")
 	if orte != null:
 		for i in orte.bankier_da:
 			var bw: Node3D = orte.bankier_da[i]["wurzel"]
 			var bdist := kam.unproject_position(bw.position + Vector3(0, 1.0, 0)).distance_to(pos)
-			if bdist < bd:
-				bd = bdist
-				best = {"art": "bank", "id": str(i)}
-	return best
+			if bdist < RADIUS:
+				treffer.append({"art": "bank", "id": str(i), "d": bdist})
+	treffer.sort_custom(func(a, b): return a["d"] < b["d"])
+	return treffer.slice(0, 3)
+
+## Bodenpunkt unter dem Finger (Godot-Felder) – wie main._ziel_setzen
+static func _boden(haupt: Node, pos: Vector2) -> Variant:
+	var kam: Camera3D = haupt.get("kamera")
+	if kam == null:
+		return null
+	var o := kam.project_ray_origin(pos)
+	var n := kam.project_ray_normal(pos)
+	if absf(n.y) < 0.0001:
+		return null
+	var t := -o.y / n.y
+	if t < 0.0:
+		return null
+	var p := o + n * t
+	if haupt.has_method("_h"):
+		for i in 3:
+			p = o + n * ((haupt._h(p.x, p.z) - o.y) / n.y)
+	return Vector2(p.x, p.z)
+
+static func _hierhin(haupt: Node, pos: Vector2) -> void:
+	if haupt.has_method("hierhin"):
+		haupt.hierhin(pos)
+		return
+	var ziel = _boden(haupt, pos)
+	if ziel is Vector2:
+		Netz.gehe_zu(ziel)
 
 static func oeffnen(haupt: Node, hud: Node, pos: Vector2) -> bool:
 	if hud == null or not hud.has_method("fenster_oeffnen"):
 		return false
-	var f := finden(haupt, pos)
-	if f.is_empty():
-		return false
-	var g := _gruppe(haupt, hud, String(f["art"]), String(f["id"]))
-	if g.is_empty():
-		return false
+	var gruppen: Array = []
+	for f in finden_alle(haupt, pos):
+		var g := _gruppe(haupt, hud, String(f["art"]), String(f["id"]))
+		if not g.is_empty():
+			gruppen.append(g)
+	if haupt.has_method("ziele_bei"):
+		for g in haupt.ziele_bei(pos):
+			if g is Dictionary and not (g.get("aktionen", []) as Array).is_empty():
+				var gg: Dictionary = (g as Dictionary).duplicate()
+				if not gg.has("kopf") and gg.has("name"):
+					gg["kopf"] = gg["name"]          # Format der Lead: name statt kopf
+				var fa = gg.get("farbe")
+				if fa is String and FARBEN.has(fa):
+					gg["farbe"] = FARBEN[fa]          # Kurzname („objekt“, „ding“ …) → Farbe
+				gruppen.append(gg)
+	# immer zuletzt: Hierhin laufen (spielwelt.ts: { kopf: "", aktionen: [gehen] })
+	gruppen.append({"kopf": "", "aktionen": [{"text": Tx.t("Hierhin laufen"), "sym": "👣", "tat": func(): _hierhin(haupt, pos)}]})
 	var lokal: Vector2 = (hud as Control).get_global_transform().affine_inverse() * pos if hud is Control else pos
-	hud.fenster_oeffnen("aktionsmenue", "aktionsmenue", {"x": lokal.x, "y": lokal.y, "gruppen": [g]})
+	hud.fenster_oeffnen("aktionsmenue", "aktionsmenue", {"x": lokal.x, "y": lokal.y, "gruppen": gruppen})
 	return true
 
 static func _gruppe(haupt: Node, hud: Node, art: String, id: String) -> Dictionary:
