@@ -50,6 +50,8 @@ func _ready() -> void:
 	Spielzustand.freunde_geaendert.connect(func(): _fenster_neu("spieler"))
 	if Spielzustand.has_signal("menge_fragen"):       # „Benutzen auf“ / Herstellen mit Auswahl → Mengenfenster (daten: titel, ergebnisse, los)
 		Spielzustand.connect("menge_fragen", func(d: Dictionary): fenster_oeffnen("menge", "menge", d))
+	if Spielzustand.has_signal("boss_fragen"):
+		Spielzustand.connect("boss_fragen", func(d: Dictionary): fenster_oeffnen("bosswahl", "bosswahl", d))
 	Spielzustand.quests_geaendert.connect(func(): _fenster_neu("quests"))
 	Spielzustand.quests_geaendert.connect(_abschluss_pruefen)
 	resized.connect(func(): if size != _letzte: _neu())

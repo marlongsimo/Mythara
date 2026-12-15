@@ -36,6 +36,8 @@ signal welt_spieler_geaendert()
 signal folgen_geaendert(name: String)
 ## Herstell-Auswahl „Wie viele?“ (Mengenfenster): daten = {titel, ergebnisse: [{id, name, bild, zeile, hoechstens, zu}], los: Callable(id: String, n: int)} – das HUD öffnet hud.fenster_oeffnen("menge", daten)
 signal menge_fragen(daten: Dictionary)
+## Boss-Eingang: Wahl „Öffentlich / Eigene Instanz“ (HUD: fenster_bosswahl.gd); daten = {id, name, eintritt, tod_oeffentlich, tod_instanz, weiter: Callable(wahl)}
+signal boss_fragen(daten: Dictionary)
 ## Handel zwischen Spielern: Spielzustand.handel geändert ({} = kein Handel; {anfrage_von} = jemand fragt; sonst offener Handel)
 signal handel_geaendert()
 ## Freunde: Liste, Anfragen oder Online-Stand geändert
