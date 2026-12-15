@@ -69,6 +69,8 @@ jobs:
           git ls-files realtime/welt | grep -E '\.(json|txt)$' > "$RUNNER_TEMP/welt.txt"
           git ls-files img/objekte3d/stil/huellen.json >> "$RUNNER_TEMP/welt.txt"   # Liste der neuen Teile (Palette)
           git ls-files realtime/werkzeug/welt/bodenbaukasten/boden_schichten.json >> "$RUNNER_TEMP/welt.txt"
+          # Rohstoffe und Kochstellen, die die Werkstatt bearbeitet, liegen in realtime/shared (sonst zeigt sie nur Kräuter)
+          git ls-files realtime/shared/holz_standorte.json realtime/shared/bergbau_standorte.json realtime/shared/seelenlicht_standorte.json realtime/shared/fanggruende.json realtime/shared/kochstellen.json realtime/shared/tierplaetze.json >> "$RUNNER_TEMP/welt.txt"
           git ls-files realtime/shared/config.ts >> "$RUNNER_TEMP/welt.txt"   # Angriffsweiten der Gegner (Warnung „zu nah am Weg“ im Reiter Lager)
           rsync -a --files-from="$RUNNER_TEMP/welt.txt" ./ "$Z/"
           # Stand (Blob-sha je Datei): „Aktualisieren“ lädt danach nur Geändertes

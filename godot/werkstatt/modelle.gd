@@ -18,8 +18,38 @@ func _init(h, w, bibliothek: Dictionary) -> void:
 	_platzhalter_mat.albedo_color = Color(0.85, 0.55, 0.25, 0.75)
 	_platzhalter_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 
-func art(typ: String) -> String:
+## Häuser mit Stil-Hülle heißen im Godot-Datenbau „<typ>__<stil>“ (#502, bauten_klar.py: Stil der Lage aus huellen.json „gebiete“).
+## Ohne das fand die Werkstatt sie nicht und zeigte orange Platzhalter (Befund des Nutzers 15.12.).
+var stile: Array = []          ## Stilnamen aus huellen.json (gebiete)
+var stil_gebiete: Array = []   ## [x0, y0, x1, y1, stil] in Weltfeldern
+var stil_jetzt := ""           ## Stil an der Stelle, die gerade gebaut wird (setzt werkstatt.gd)
+func stile_lesen(h) -> void:
+	if not (h is Dictionary):
+		return
+	for g in h.get("gebiete", []):
+		stil_gebiete.append(g)
+		if not stile.has(String(g[4])):
+			stile.append(String(g[4]))
+
+func stil_von(wx: float, wy: float) -> String:
+	for g in stil_gebiete:
+		if wx >= float(g[0]) and wy >= float(g[1]) and wx < float(g[2]) and wy < float(g[3]):
+			return String(g[4])
+	return ""
+
+## Dateiname des Hausmodells (ohne .glb) oder ""
+func haus_datei(typ: String) -> String:
+	if stil_jetzt != "" and ResourceLoader.exists("res://haus/bauten/%s__%s.glb" % [typ, stil_jetzt]):
+		return typ + "__" + stil_jetzt
 	if ResourceLoader.exists("res://haus/bauten/%s.glb" % typ):
+		return typ
+	for st in stile:
+		if ResourceLoader.exists("res://haus/bauten/%s__%s.glb" % [typ, st]):
+			return typ + "__" + String(st)
+	return ""
+
+func art(typ: String) -> String:
+	if haus_datei(typ) != "":
 		return "gebaeude"
 	if ResourceLoader.exists("res://haus/kleinteile/%s.glb" % typ):
 		return "klein"
@@ -79,7 +109,7 @@ func bauen(typ: String) -> Node3D:
 	wurzel.set_meta("art", a)
 	match a:
 		"gebaeude":
-			var v: Dictionary = welt._vorlage(typ)
+			var v: Dictionary = welt._vorlage(haus_datei(typ))
 			var klar: Material = haupt._klar_material()
 			var dach := Node3D.new()
 			dach.name = "dach"
