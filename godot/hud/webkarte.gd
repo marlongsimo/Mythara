@@ -91,6 +91,9 @@ func karte_nachricht(m: Dictionary, seiten_breite_pkt: float) -> bool:
 	_anzeige.visible = true
 	return true
 
+var bild_held := Vector2.ZERO   ## Heldenlage (Weltfelder x/z) beim letzten Kartenbild
+var bild_vor := Vector2(0, -1)   ## Blickrichtung (x/z) beim letzten Kartenbild
+
 func _process(dt: float) -> void:
 	if not _an:
 		return
@@ -117,6 +120,8 @@ func _process(dt: float) -> void:
 		vor = Vector3.FORWARD
 	vor = vor.normalized()
 	_cam.global_transform = Transform3D(Basis.looking_at(Vector3.DOWN, vor), held + Vector3(0, 200.0, 0))
+	bild_held = Vector2(held.x, held.z)   # Lage des Schnappschusses: Symbole der Minikarte richten sich danach (sonst wandern sie gegen das Bild)
+	bild_vor = Vector2(vor.x, vor.z)
 	_cam.environment = _umgebung()
 	_vp.render_target_update_mode = SubViewport.UPDATE_ONCE
 	_hat_bild = true
