@@ -48,6 +48,9 @@ func _ready() -> void:
 	Spielzustand.meldung_neu.connect(_meldung_zeigen)
 	Spielzustand.handel_geaendert.connect(_handel_geaendert)
 	Spielzustand.freunde_geaendert.connect(func(): _fenster_neu("spieler"))
+	# Tür/Treppe zu einem Boss-Raum (Lead: orte.gd): Spielzustand.boss_fenster_gewuenscht(instanz, ziel) → Boss-Wahl
+	if Spielzustand.has_signal("boss_fenster_gewuenscht"):
+		Spielzustand.connect("boss_fenster_gewuenscht", func(instanz: Dictionary, ziel: Vector2): fenster_oeffnen("bosswahl", "bosswahl", {"instanz": instanz, "ziel": ziel}))
 	if Spielzustand.has_signal("menge_fragen"):       # „Benutzen auf“ / Herstellen mit Auswahl → Mengenfenster (daten: titel, ergebnisse, los)
 		Spielzustand.connect("menge_fragen", func(d: Dictionary): fenster_oeffnen("menge", "menge", d))
 	Spielzustand.quests_geaendert.connect(func(): _fenster_neu("quests"))
