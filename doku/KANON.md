@@ -825,3 +825,4 @@ Ersetzt die bisherige Beute-Regel für die Skilling-Bosse. Axt und Spitzhacke al
 - **Abmelden nach Inaktivität** (Nutzer 15.12.): führt wie das normale Abmelden auf die Willkommensseite, nicht in den Login. Die Anmeldung bleibt bestehen, nur die Welt-Verbindung wird getrennt.
 - **Abmelde-Sperre** (Nutzer 15.12.): Abmelden ist jederzeit möglich, außer im Kampf und bis 15 s nach dem letzten Kampfgeschehen. Gilt nur für Godot; im Web wird nichts mehr geändert (Nutzer 15.12.).
 - **Web eingefroren** (Nutzer 15.12.): Am Web-Client wird nichts mehr geändert. Neue Regeln und Funktionen nur noch in Godot. Bugfixes am Web nur nach Rückfrage.
+- **Migration 064 Heldenaussehen v5** (Nutzer 15.12.): „ja einspielen“.
