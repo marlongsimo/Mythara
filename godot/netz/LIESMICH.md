@@ -97,3 +97,9 @@ Inaktivität (1000 „ruhe“), zweimal abgelehnte Anmeldung (4401). Das Token f
 - `Netz.gegner_info(typ)` → Bestiarium-Text (`""` = keiner, dann im Web auch kein Knopf); `Netz.gegner_untersuchen(typ, kopf := "")` schreibt „Kopf: Text“ in den Chat und meldet `{t:"untersucht", typ, x, y}` (zählt für Quests, z. B. Mooshocker). Daten `netz/gegner_info.json` (Skript `netz/werkzeug/gegner.mjs`).
 - `Netz.bank_orte()` = `{schalter: [{id, ort, x, y, bank}], bankiers: [{id, name, titel, ort, modell, x, y, richtung, schalter, bank}]}` (Godot-Felder, `netz/bank_orte.json`, Skript `netz/werkzeug/bank.mjs`); `Netz.bank_bei(pos, radius := 1.5)` → `{art: "bankier"|"schalter", id, name, bank, pos}` oder `{}`.
 - Test live: `netz/test/aktionsmenue_test.tscn` (frisches Konto, am Ende gelöscht; Mitspieler simuliert).
+
+## Kampfkanal (Paket 2, 15.12.)
+- `Netz.spezial(an: bool)` – Spezialangriff für den nächsten Angriff markieren/zurücknehmen ({t:"spezial", an}). Stand in `Spielzustand.held.spezial = {energie 0–100, markiert, kann}` (aus `ich.spez` des Servers; `kann` = Waffe hat einen Spezialangriff und ist geladen).
+- `Netz.halt()` – stehen bleiben ({t:"halt"}, verwirft auch das Hingehen-Ziel); `Netz.richtung(x, y)` – Laufrichtung −1…1 für einen Stick ({t:"richtung"}, wie kampf.ts entprellt; im Web heute ungenutzt).
+- `ausruestung` (Rüstung/Waffe melden) wird NICHT gesendet: Der Server ignoriert die Meldung für Konten mit Server-Inventar (alle Spieler hier) und rechnet mit seiner eigenen Ausrüstung; Wechsel laufen über `inventar_nutzen` (inv anlegen). Eine Sperre „kein Wechsel im Kampf“ gibt es auf dem Server nicht (nur die alte 2D-Oberfläche hatte keine Wechsel-Knöpfe).
+- Test live: `netz/test/kampfkanal_test.tscn` (frisches Konto, am Ende gelöscht).

@@ -623,6 +623,30 @@ func _quests_melden() -> void:
 	Spielzustand.quests_setzen(d, int(Spielzustand.questpunkte))
 
 # ───── Kampfstil und Autoangriff (Kampfwelt) ─────
+## Spezialangriff für den nächsten Angriff markieren (an = true) oder die Markierung zurücknehmen (wie der Knopf im Web, ez-spezial).
+## Stand: Spielzustand.held.spezial = {energie 0–100, markiert, kann}; „kann“ heißt: die Waffe hat einen Spezialangriff und ist geladen.
+func spezial(an: bool) -> void:
+	_aktiv_zuletzt = Time.get_ticks_msec()
+	_kanal({"t": "spezial", "an": an})
+
+## Stehen bleiben (Laufziel verwerfen; der Server hält den Helden an). Wie der Web-Client beim Verlassen des Kampfs.
+func halt() -> void:
+	_aktiv_zuletzt = Time.get_ticks_msec()
+	_ankunft = {}
+	_kanal({"t": "halt"})
+
+## Laufrichtung (Stick/Tasten, x und y von −1 bis 1; (0, 0) = stehen). Im Web heute ungenutzt (Laufen nur per Tippen), für einen Stick im HUD.
+var _richtung_gesendet := {"x": 0.0, "y": 0.0, "t": -1e9}
+func richtung(x: float, y: float) -> void:
+	x = clampf(x, -1.0, 1.0); y = clampf(y, -1.0, 1.0)
+	var j := Time.get_ticks_msec()
+	var g := _richtung_gesendet
+	if (x == g.x and y == g.y) or (j - g.t < 60 and Vector2(x, y).distance_to(Vector2(g.x, g.y)) < 0.4 and (x != 0.0 or y != 0.0)):
+		return   # gleich oder zu dicht hintereinander (wie kampf.ts)
+	_richtung_gesendet = {"x": x, "y": y, "t": j}
+	_aktiv_zuletzt = j
+	_kanal({"t": "richtung", "x": snappedf(x, 0.01), "y": snappedf(y, 0.01)})
+
 ## i: Index des Stils der Kampfart (1 = Standard, wie STILE in shared/kampfwerte.ts); art nur zur Anzeige
 func stil_setzen(_art: String, i: int) -> void:
 	_kanal({"t": "stil", "stil": i})
@@ -1394,6 +1418,11 @@ func _zustand(z: Dictionary) -> void:
 				neu["ausdauer"] = float(ich.ausdauer[0]); neu["ausdauer_max"] = 100.0; neu["rennt"] = int(ich.ausdauer[1]) == 1
 			if not neu.has("ausdauer"):
 				neu["ausdauer"] = 100.0; neu["ausdauer_max"] = 100.0; neu["rennt"] = false
+			# Spezialangriff (Etappe 2): [Energie 0–100, markiert, kann] – kann = die Waffe hat einen Spezialangriff und ist geladen
+			if ich.get("spez") is Array and ich.spez.size() >= 3:
+				neu["spezial"] = {"energie": float(ich.spez[0]), "markiert": int(ich.spez[1]) == 1, "kann": int(ich.spez[2]) == 1}
+			else:
+				neu["spezial"] = {"energie": 0.0, "markiert": false, "kann": false}
 			neu.merge({"id": id, "name": String(_ich.get("name", "")), "held": String(_ich.get("held", "")), "level": int(ich.get("stufe", alt.get("level", 1))),
 				"ep": ich.get("ep", alt.get("ep", 0)), "aussehen": alt.get("aussehen", {})}, true)
 			Spielzustand.held_setzen(neu)
