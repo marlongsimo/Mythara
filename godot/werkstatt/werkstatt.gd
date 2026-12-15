@@ -472,6 +472,9 @@ func einfuegen(versatz := Vector2(2, 2)) -> void:
 ## rueckwaerts = an den Anfang statt ans Ende.
 func anbau_laenge(objekt: String) -> Array:
 	var b: Dictionary = bib.get(objekt, {})
+	var ra = b.get("raster", null)   # Baukasten von Welt (#499): raster.laenge in Metern entlang x, Ursprung Mitte
+	if ra is Dictionary and float(ra.get("laenge", 0.0)) > 0.0:
+		return [float(ra["laenge"]), "x"]
 	var an = b.get("anbau", null)
 	if an is Dictionary and float(an.get("laenge", 0.0)) > 0.0:
 		return [float(an["laenge"]), String(an.get("achse", "x"))]
@@ -1002,6 +1005,23 @@ func _selbsttest() -> void:
 	rueckgaengig()
 	rueckgaengig()
 	auswahl = [haus]
+	# Baukasten (#499): Mauerteil setzen und zweimal anhängen
+	var mauer := ""
+	for bid in bib:
+		if String(bib[bid].get("gruppe", "")) == "Mauern & Zäune" and float((bib[bid].get("raster", {}) as Dictionary).get("laenge", 0.0)) >= 2.0:
+			mauer = bid
+			break
+	if mauer != "":
+		var me: Dictionary = {"id": neue_id(mauer), "objekt": mauer, "x": 40.0, "y": 50.0}
+		hinzufuegen([me], "Mauer")
+		anhaengen()
+		anhaengen()
+		drehen(90.0)
+		anhaengen()
+		print("SELBSTTEST Baukasten: ", mauer, " Länge ", anbau_laenge(mauer), " Teile ", objekte.filter(func(o): return o["objekt"] == mauer).map(func(o): return Vector2(o["x"], o["y"])))
+		kamera.zu(Vector3(ox + 44.0, 0, oz + 50.0), 16.0)
+		await _warten(30)
+		await _bild(ordner, "2b_mauer")
 	# 2. Baum setzen, dann mit der Maus verschieben (Raster 2 m)
 	platzieren_beginnen("stil_eiche_01")
 	_maus_bewegen(vp * Vector2(0.7, 0.62))

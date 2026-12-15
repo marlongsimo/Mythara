@@ -401,9 +401,27 @@ func _links_bauen() -> void:
 			f[0].call(f[1].text))
 	_links.add_child(alt)
 	_links.add_child(_palette)
-	for kat in KATEGORIEN:
+	# Baukasten-Gruppen von Welt (#499, Feld „gruppe“): eigene Reiter vor den übrigen
+	var gruppen: Array = []
+	for id in w.bib:
+		var g := String(w.bib[id].get("gruppe", ""))
+		if g != "" and not gruppen.has(g):
+			gruppen.append(g)
+	gruppen.sort()
+	var kategorien: Array = []
+	for g in gruppen:
+		kategorien.append([g, [], g])
+	kategorien.append_array(KATEGORIEN)
+	for kat in kategorien:
 		var eintraege: Array = []
 		for id in w.bib:
+			var g := String(w.bib[id].get("gruppe", ""))
+			if kat.size() > 2:
+				if g == kat[2]:
+					eintraege.append(w.bib[id])
+				continue
+			if g != "":
+				continue
 			var hafen := String(id).begins_with("hafen_")
 			if (hafen and kat[0] == "Hafen") or (not hafen and String(w.bib[id].get("kategorie", "")) in kat[1]):
 				eintraege.append(w.bib[id])
@@ -495,6 +513,8 @@ func _neu_bestimmen() -> void:
 			if not eigen.has(id):
 				_neu_ids[id] = true
 	for id in w.bib:
+		if String(w.bib[id].get("herkunft", "")) == "riftmere_bau" or String(w.bib[id].get("gruppe", "")) != "":
+			_neu_ids[id] = true   # Mauer- und Brückenbaukasten (#499)
 		for pre in ["hafen_", "bruecke_holz", "steg_holz", "modul_"]:
 			if String(id).begins_with(pre):
 				_neu_ids[id] = true
