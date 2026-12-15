@@ -142,7 +142,7 @@ for (cx, cy), d in chunks.items():
             nm = "n:" + neu if neu else ty["id"]
             if neu: NEU[nm] = (neu, ty["id"])
             tid = tnr.setdefault(nm, len(tnr))
-            ep = [tid, round(t[1] - 6400, 2), round(t[2] - 6400, 2), round(t[3], 3), dr, 1 if (f"{cx}_{cy}" in WALDCH and not neu) else 0, None, nur_online]   # neue Modelle immer als glb (Bibliothek kennt sie nicht)
+            ep = [tid, round(t[1] - 6400, 2), round(t[2] - 6400, 2), round(t[3], 3), dr, 1 if (f"{cx}_{cy}" in WALDCH and not neu and not ty.get("fluegel")) else 0, None, nur_online]   # neue Modelle immer als glb (Bibliothek kennt sie nicht)
             if ty["id"] in STEGE:                                    # Brücken/Wehre: Höhe aus dem unveränderten Gelände; begehbarer Steg wie im Spiel
                 st = STEGE[ty["id"]]; gy0 = boden_hoehe(x, y, 0, 0, 0, 0)
                 a_, b_ = drehe(st[0], st[1], dr), drehe(st[2], st[3], dr)
