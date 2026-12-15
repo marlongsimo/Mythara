@@ -186,56 +186,56 @@
    "name": "ausruestung_mann_brust",
    "text": "Rüstung Brust (Mann)",
    "muster": [
-    "modelle/figuren/held4mann_teile/ruestung.brust*"
+    "modelle/figuren/held5mann_teile/ruestung.brust*"
    ]
   },
   {
    "name": "ausruestung_mann_beine",
    "text": "Rüstung Beine (Mann)",
    "muster": [
-    "modelle/figuren/held4mann_teile/ruestung.beine*"
+    "modelle/figuren/held5mann_teile/ruestung.beine*"
    ]
   },
   {
    "name": "ausruestung_mann_kopf",
    "text": "Helme und Köpfe (Mann)",
    "muster": [
-    "modelle/figuren/held4mann_teile/kopf.*"
+    "modelle/figuren/held5mann_teile/kopf.*"
    ]
   },
   {
    "name": "ausruestung_mann_waffen",
    "text": "Waffen, Schilde, Übriges (Mann)",
    "muster": [
-    "modelle/figuren/held4mann_teile/**"
+    "modelle/figuren/held5mann_teile/**"
    ]
   },
   {
    "name": "ausruestung_frau_brust",
    "text": "Rüstung Brust (Frau)",
    "muster": [
-    "modelle/figuren/held4frau_teile/ruestung.brust*"
+    "modelle/figuren/held5frau_teile/ruestung.brust*"
    ]
   },
   {
    "name": "ausruestung_frau_beine",
    "text": "Rüstung Beine (Frau)",
    "muster": [
-    "modelle/figuren/held4frau_teile/ruestung.beine*"
+    "modelle/figuren/held5frau_teile/ruestung.beine*"
    ]
   },
   {
    "name": "ausruestung_frau_kopf",
    "text": "Helme und Köpfe (Frau)",
    "muster": [
-    "modelle/figuren/held4frau_teile/kopf.*"
+    "modelle/figuren/held5frau_teile/kopf.*"
    ]
   },
   {
    "name": "ausruestung_frau_waffen",
    "text": "Waffen, Schilde, Übriges (Frau)",
    "muster": [
-    "modelle/figuren/held4frau_teile/**"
+    "modelle/figuren/held5frau_teile/**"
    ]
   },
   {

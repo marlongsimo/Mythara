@@ -21,7 +21,7 @@ func _initialize() -> void:
 			print("WERKZEUG FEHLER ", k, " ist '", d, "' soll '", soll[k], "'")
 	# Waffenteil des Werkzeugs (wie im Web werkzeugTeil): modelle/figuren/held4<g>_teile/waffe.<name>.glb muss im Paket liegen
 	for g in ["mann", "frau"]:
-		var td := "res://modelle/figuren/held4%s_teile" % g
+		var td := "res://modelle/figuren/held5%s_teile" % g
 		if not DirAccess.dir_exists_absolute(td) and not DirAccess.dir_exists_absolute(ProjectSettings.globalize_path(td)):
 			continue   # Paket nicht gebaut (reiner Namenstest)
 		for k in soll:

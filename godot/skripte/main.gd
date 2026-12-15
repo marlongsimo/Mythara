@@ -5,8 +5,8 @@ extends Node3D
 # Figuren wie im Live-Client (welt3d/held3d.ts, kampf3d.ts): Held 2,0 m; Gegner 2,0 m x MONSTER.hoehe / 96 (shared/config.ts);
 # Maßstab = Zielhöhe / 1,8 (Grundgröße der Modelle). sicht: nur diese Teile (Waffen/Schilde, Frisuren) zeigen, alle anderen der Gruppe aus.
 var FIG := {
-	"held": {"pfad": "res://modelle/figuren/held4mann.glb", "h": 2.0, "tempo": 5.0, "ruhe": "ruhe", "lauf": "laufen",
-		"aus": ["kopf.haar.", "kopf.bart."], "sicht": ["kopf.haar.undercut"], "haar": Color8(72, 46, 28), "haar_gebaut": Color8(182, 182, 182),
+	"held": {"pfad": "res://modelle/figuren/held5mann.glb", "h": 2.0, "tempo": 5.0, "ruhe": "ruhe", "lauf": "laufen",
+		"aus": ["kopf.haar.", "kopf.bart."], "sicht": ["kopf.haar.slickback"], "haar": Color8(72, 46, 28), "haar_gebaut": Color8(143, 144, 141),
 		"teile": ["waffe.schwert.ritter", "schild.rund"]},
 	"bandit_spaeher": {"pfad": "res://modelle/figuren/bandit_baukasten3d.glb", "h": 2.0, "tempo": 1.6, "ruhe": "ruhe_bogen", "lauf": "gehen_bogen", "aus": ["waffe.", "schild."], "sicht": ["waffe.bogen"]},
 	"bandit_dolch": {"pfad": "res://modelle/figuren/bandit_baukasten3d.glb", "h": 2.0, "tempo": 1.5, "ruhe": "ruhe", "lauf": "gehen", "aus": ["waffe.", "schild."], "sicht": ["waffe.dolch"]},
@@ -692,7 +692,7 @@ func _skelett_finden(n: Node) -> Skeleton3D:
 	return null
 
 func _teil_anhaengen(skel: Skeleton3D, pfad: String) -> void:
-	# Teil (Waffe, Schild, Rüstung) aus held4mann.teile: an Knochen gehängte Teile kommen als BoneAttachment3D,
+	# Teil (Waffe, Schild, Rüstung) aus held5mann_teile (Waffen aus held4): an Knochen gehängte Teile kommen als BoneAttachment3D,
 	# gehäutete Teile als MeshInstance3D mit eigener Haut -> an das Skelett des Helden binden (wie welt3d/teilanhaengen.ts)
 	var ps: PackedScene = load(pfad)
 	if ps == null:
@@ -803,7 +803,7 @@ func _figur_bauen(art: String) -> Dictionary:
 	var skel := _skelett_finden(inst)
 	if skel != null:
 		for t in f.get("teile", []):
-			_teil_anhaengen(skel, "res://modelle/figuren/%s/%s.glb" % [f.get("teile_ordner", "held4mann_teile"), t])
+			_teil_anhaengen(skel, "res://modelle/figuren/%s/%s.glb" % [f.get("teile_ordner", "held5mann_teile"), t])
 	var ap := _ap_finden(inst)
 	var ruhe_n: String = f["ruhe"]
 	var lauf_n: String = f["lauf"]

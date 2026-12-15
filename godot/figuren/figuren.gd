@@ -215,7 +215,7 @@ func _werkzeug_an(fg: Dictionary, datei: String) -> bool:
 		return false
 	# Wie im Web (held3d.ts beilAnhaengen/werkzeugTeil): das Werkzeug ist dasselbe Waffenteil der Figur (waffe.holzbeil.<stufe> …), das sie angelegt in der Hand trägt – gleiche Lage und Größe
 	var g := "frau" if String((Spielzustand.held.get("aussehen", {}) as Dictionary).get("g", "mann")) == "frau" else "mann"
-	var teil := "res://modelle/figuren/held4%s_teile/waffe.%s.glb" % [g, datei.trim_suffix(".glb")]
+	var teil := "res://modelle/figuren/held5%s_teile/waffe.%s.glb" % [g, datei.trim_suffix(".glb")]
 	if ResourceLoader.exists(teil):
 		var vorher: Array = sk.get_children()
 		haupt._teil_anhaengen(sk, teil)

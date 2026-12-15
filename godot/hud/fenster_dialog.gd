@@ -268,7 +268,7 @@ static func kopf_fuer(wer: String, npc := "") -> Texture2D:
 	if wer == "Du":
 		var h = Spielzustand.get("held")
 		var a = h.get("aussehen", {}) if h is Dictionary else {}
-		art = "held4frau" if a is Dictionary and a.get("g", "mann") == "frau" else "held4mann"
+		art = "held5frau" if a is Dictionary and a.get("g", "mann") == "frau" else "held5mann"
 	else:
 		var id := npc.get_slice(":", 1) if ":" in npc else npc
 		for k in _npcs:

@@ -2,7 +2,7 @@ extends Node3D
 ## Vitrine für Figuren: godot --path . res://haus/figurenvitrine.tscn -- fig=npc.agnes,npc.bauer,held4mann clip=gehen
 ## Stellt die Modelle aus res://modelle/figuren/<name>.glb nebeneinander, spielt den Clip ab und schreibt Clipnamen, Längen, Höhe und Werkstoffzahl ins Log (Zeilen „FIG …“).
 func _ready() -> void:
-	var namen: PackedStringArray = ["held4mann", "held4frau"]
+	var namen: PackedStringArray = ["held5mann", "held5frau"]
 	var clip := "ruhe"
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("fig="): namen = a.substr(4).split(",")

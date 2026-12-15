@@ -59,7 +59,7 @@ os.makedirs("daten", exist_ok=True)
 json.dump(welt, open("daten/welt.json", "w"), separators=(",", ":"))
 # Modelle kopieren (Quelle bleibt unberührt)
 NPC3D = ["npc.nia", "npc.buergermeister_waldmark", "npc.marktfrau", "npc.alter_bauer", "npc.junger_knecht", "npc.fischer", "stadtwache3d"]   # 3D-Bewohner der Waldmark (welt3d/npc3d.ts)
-FIG = ["held4mann.mobil", "held4frau.mobil", "bandit_baukasten3d.mobil", "wildschwein3d.mobil", "mooshocker3d.mobil", "waldgolem3d.mobil", "fuchs3d.mobil", "wegelagerer_knueppel3d.mobil", "wegelagerer_schleuder3d.mobil"]
+FIG = ["bandit_baukasten3d.mobil", "wildschwein3d.mobil", "mooshocker3d.mobil", "waldgolem3d.mobil", "fuchs3d.mobil", "wegelagerer_knueppel3d.mobil", "wegelagerer_schleuder3d.mobil"]
 # WebView-Betrieb: die Seite schickt jede NPC-Datei (npc.<name>) – ALLE Baukasten-Modelle (npc.*.mobil.glb, 82 Stück, zusammen ~9 MB) kommen ins Paket,
 # damit keine Figur auf die neutrale Ersatzfigur fällt (Godot-HUD-Fassung hatte sie schon)
 import glob as _glob
@@ -80,6 +80,8 @@ try:
 except Exception:
     pass
 npc_hoehen = {}
+for _g in ("mann", "frau"):   # Held v5 (Quaternius-Rig, 65 Knochen, Grundkleidung als Körpernetze); liegt in img/figuren-echt3d/held5/
+    os.makedirs("modelle/figuren", exist_ok=True); shutil.copy(P("img/figuren-echt3d/held5", f"held5{_g}.glb"), f"modelle/figuren/held5{_g}.glb")
 for f in NPC3D:
     _q5 = P("img/figuren-echt3d/npc5", f + ".glb")
     if os.path.exists(_q5):
@@ -109,19 +111,19 @@ WANDERER = [
 ]
 json.dump({"sprites": sprites, "wache": {"x": wache["x"], "y": wache["y"], "links": bool(wache.get("links"))}, "wanderer": WANDERER}, open("daten/npcs.json", "w"), indent=1)
 TEILE_ALLE = ["waffe.schwert.ritter.mobil", "schild.rund.mobil", "waffe.bogen.jagd.mobil", "waffe.stab.hirte.mobil"]   # alle drei Startwaffen (Mitspieler wählen frei)
-for g in ("mann", "frau"):
+for g in ("mann", "frau"):   # Waffen/Schilde kommen weiter aus held4<g>.teile (held5<g>.json: waffen_aus), liegen aber im Teile-Ordner des v5-Helden
     for f in TEILE_ALLE:
-        os.makedirs(f"modelle/figuren/held4{g}_teile", exist_ok=True); shutil.copy(P(f"img/figuren-echt3d/held4{g}.teile", f + ".glb"), f"modelle/figuren/held4{g}_teile/" + f.replace(".mobil", "") + ".glb")
+        os.makedirs(f"modelle/figuren/held5{g}_teile", exist_ok=True); shutil.copy(P(f"img/figuren-echt3d/held4{g}.teile", f + ".glb"), f"modelle/figuren/held5{g}_teile/" + f.replace(".mobil", "") + ".glb")
 # Frisuren und Bärte mit Baufarbe (Heldeneditor, shared/aussehen.ts) -> daten/held_aussehen.json
 _ha = {}
 for g in ("mann", "frau"):
-    _d = json.load(open(P(f"img/figuren-echt3d/held4{g}.json")))
+    _d = json.load(open(P(f"img/figuren-echt3d/held5/held5{g}.json")))
     _ha[g] = {"frisuren": {e["id"]: [e["teil"], e["gebaut"]] for e in _d["frisuren"]}, "baerte": {e["id"]: [e["teil"], e["gebaut"]] for e in _d["baerte"]},
               "frisur_alt": _d.get("frisur_ersetzt", {}), "bart_alt": _d.get("bart_ersetzt", {})}
 json.dump(_ha, open("daten/held_aussehen.json", "w"))
 for g in ("mann", "frau"):   # Hautfarben: fertig gefärbte Körpertexturen (gleiche UV wie die Körpertextur im Modell)
     for f in ("hell", "mittel", "oliv", "braun", "dunkel"):
-        shutil.copy(P(f"img/figuren-echt3d/held4{g}.haut.{f}.webp"), f"modelle/figuren/held4{g}.haut.{f}.webp")
+        shutil.copy(P(f"img/figuren-echt3d/held5/held5{g}.haut.{f}.webp"), f"modelle/figuren/held5{g}.haut.{f}.webp")
 print("OK", welt["b"], "x", welt["h"], "glb:", {k: len(v["items"]) for k, v in welt["glb"].items()}, "props:", {k: len(v["items"]) for k, v in welt["props"].items()}, "gebaeude:", len(welt["gebaeude"]))
 
 # Bodentextur: Farben je Feld weich verlaufen lassen + Rauschen (24 px je Feld)
