@@ -56,6 +56,7 @@ func _ready() -> void:
 	_neu()
 
 var _kc_ref: Control
+var _admin_taste: Button
 
 ## Quest-Abschlussfenster (abschluss.ts): sobald eine Quest „abholbereit“ ist und kein Gespräch offen ist, einmal öffnen; Okay holt den Lohn ab
 var _abschluss_gezeigt := {}
@@ -248,6 +249,21 @@ func _bau_karte() -> void:
 	ub.scale = Vector2(Riftmere.PX, Riftmere.PX)
 	ub.position.y = sicher.position.y + 8.0 * 923.0 / 393.0
 	add_child(ub)
+	# Admin-Taste (nur in der Admin-Welt): öffnet das Admin-Menü (Spielstand, Teleport)
+	_admin_taste = Button.new()
+	_admin_taste.theme_type_variation = "AdBtn"
+	_admin_taste.text = "ADMIN"
+	_admin_taste.focus_mode = Control.FOCUS_NONE
+	_admin_taste.scale = Vector2(Riftmere.PX, Riftmere.PX)
+	_admin_taste.position = Vector2(sicher.position.x + 8.0 * 923.0 / 393.0, sicher.position.y + 54.0 * 923.0 / 393.0)
+	_admin_taste.visible = false
+	_admin_taste.pressed.connect(func(): fenster_oeffnen("admin", "admin"))
+	add_child(_admin_taste)
+	var admin_uhr := Timer.new()
+	admin_uhr.wait_time = 1.0
+	admin_uhr.autostart = true
+	admin_uhr.timeout.connect(func(): _admin_taste.visible = str(Netz.get_meta("welt_id", "beta")) == "admin" and Spielzustand.verbindung == "im_spiel")
+	add_child(admin_uhr)
 	# Folgen-Balken oben mittig (spielwelt.ts: top 64 px)
 	var fo := Folgenband.new()
 	fo.name = "Folgenband"
