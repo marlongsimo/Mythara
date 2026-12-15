@@ -86,3 +86,17 @@ Format je Eintrag: Befund · Ursache · Zuständig · Stand · Build.
 - **Zuständig:** Godot-HUD/Netz (hier vom Bugs-Zweig behoben).
 - **Behoben (Zweig `claude/godot-bugs3`):** `Netz.heimteleport()` + `_heimteleport_antwort()` (gleiche Nachricht wie das Web, `_versetzen` wie beim Wegstein); `hud.gd _menue("teleport")` ruft es direkt auf. Das Wegstein-Menü bleibt dem Wegstein-Reiben vorbehalten.
 - **Stand:** Fix liegt vor, nicht am Gerät/Server geprüft (kein Godot/Server im Container). Gerätetest: außerhalb der Waldmark Knopf drücken → Reise zum Heimort; sofort nochmal → „sammelt noch Kraft“; in der Waldmark → Hinweis. Taste T im Godot-HUD nicht geprüft.
+
+## F-A – Beim Spielstart nicht das gewählte Aussehen (Meldung des Nutzers 15.12., nach Build 104 angehen)
+- **Befund:** Beim Start zeigt die eigene Figur eine Standardfigur (helles Hemd, Irokese) statt des gewählten Aussehens (Frisur, Haarfarbe usw.). Erst nach dem An- oder Ablegen eines Ausrüstungsteils erscheint das richtige Aussehen.
+- **Ursache:** noch nicht belegt. Vermutung: Das Aussehen wird beim ersten Held-Zustand nicht angewendet, nur beim Ausrüstungswechsel (`figuren.gd` `_held_pruefen` bzw. Held-Aufbau in `main._held_bauen`, `Aussehen.art_fuer` mit `Spielzustand.held.aussehen`; Aussehen kommt evtl. erst nach dem ersten Bild).
+- **Zuständig:** offen (Godot-Lead, Figuren).
+- **Stand:** nur eingetragen, nicht begonnen (Pause bis nach Build 104).
+- **Build:** 104.
+
+## F-B – Riesiger XP-Drop bei der ersten Aktion nach dem Start (Meldung des Nutzers 15.12., nach Build 104 angehen)
+- **Befund:** Bei der ersten Aktion nach dem Start erscheint ein riesiger XP-Drop.
+- **Ursache:** noch nicht belegt. Vermutung: Der gesamte bisherige XP-Stand wird als Zuwachs gegen 0 gewertet. Der Startwert muss als Basis gelten, ohne Drop (Stelle suchen, an der XP-Drops aus `held.berufe`/XP-Änderungen berechnet werden: `Netz._inventar` setzt `held["berufe"]`, `hud`-XP-Drops).
+- **Zuständig:** offen (HUD/Netz).
+- **Stand:** nur eingetragen, nicht begonnen (Pause bis nach Build 104).
+- **Build:** 104.
