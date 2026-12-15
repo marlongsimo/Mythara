@@ -272,7 +272,9 @@ func _gebacken_ausblenden() -> void:
 				var p = liste[i]
 				var gleich := false
 				if p is Array:
-					gleich = int(p[0]) == ti and absf(float(p[1]) - x) < 0.6 and absf(float(p[2]) - z) < 0.6
+					var pt := String(wm.obj_typen[int(p[0])]) if int(p[0]) < wm.obj_typen.size() else ""
+					var art_gleich := int(p[0]) == ti or pt == "n:" + typ or pt.begins_with("n:" + typ + "@")   # Deko-Bäume mit neuem Modell (#495)
+					gleich = art_gleich and absf(float(p[1]) - x) < 0.6 and absf(float(p[2]) - z) < 0.6
 				elif p is Dictionary:
 					# Godots Kleinteile (haus/kleinteile.json) führen alle Palisaden als dorf_palisade_01 – sonst bleiben z. B.
 					# dorf_palisade_02 gebacken stehen und lassen sich nicht löschen (Befund des Nutzers 15.12.)
@@ -970,6 +972,19 @@ func _selbsttest() -> void:
 		elif am == "gebaeude":
 			haeuser += 1
 	print("SELBSTTEST Häuser mit Modell: ", haeuser, ", Platzhalter: ", platz)
+	var stilbaeume := 0
+	for kid in knoten:
+		if modelle.stil_typ(String(eintrag(kid).get("objekt", ""))) != "":
+			stilbaeume += 1
+	var n_rest := 0
+	for kk in haupt.welt_mgr.obj_je_chunk:
+		for p in haupt.welt_mgr.obj_je_chunk[kk]:
+			if String(haupt.welt_mgr.obj_typen[int(p[0])]).begins_with("n:"):
+				var px := float(p[1]) - ox
+				var pz := float(p[2]) - oz
+				if px >= 0 and pz >= 0 and px < float(region["chunks"][0]) * 32.0 and pz < float(region["chunks"][1]) * 32.0:
+					n_rest += 1
+	print("SELBSTTEST neue Baummodelle in der Werkstatt: ", stilbaeume, ", gebackene neue Bäume ohne Gegenstück: ", n_rest)
 	print("SELBSTTEST offen beim Start: ", quelle.geaendert.size(), ", Gegner in der Welt: ", haupt.gegner.size())
 	if "bodenvergleich" in OS.get_cmdline_user_args():
 		# Vorher/Nachher für den Nutzer: gleiche Ansichten mit altem und neuem Boden
