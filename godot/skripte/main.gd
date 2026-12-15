@@ -1398,6 +1398,8 @@ func _process(dt: float) -> void:
 		# Messung F8: Abstand Kamerapunkt (rig) zum Helden VOR der Kamera-Nachführ dieses Bildes (= Nachhängen um ein Bild) und Bildzeiten, alle 2 s
 		var lag := (rig.position - ((held["wurzel"] as Node3D).position + Vector3(0, 1.0, 0))).length()
 		_kl_lag = maxf(_kl_lag, lag)
+		if _kl_n == 0:
+			print("KAMLOG Held ", (held["wurzel"] as Node3D).position, " Boden ", gelaende_obj.steh_hoehe((held["wurzel"] as Node3D).position.x, (held["wurzel"] as Node3D).position.z), " Karte ", "Untergrund" if unter_aktiv else "Oberwelt", " dist ", dist, " Kamera ", kamera.global_position if kamera != null else "?")
 		_kl_dt_max = maxf(_kl_dt_max, dt)
 		_kl_n += 1
 		_kl_t += dt
@@ -1531,6 +1533,8 @@ func _karte_pruefen() -> void:
 func _karte_setzen(unten: bool) -> void:
 	unter_aktiv = unten
 	gelaende_obj = gelaende_unter if unten else gelaende_welt
+	var hp: Vector3 = held["wurzel"].position
+	held["wurzel"].position = Vector3(hp.x, gelaende_obj.steh_hoehe(hp.x, hp.z), hp.z)   # Höhe der neuen Karte übernehmen
 	if unten:
 		env_vor = we.environment
 		licht_vor = licht.light_energy
