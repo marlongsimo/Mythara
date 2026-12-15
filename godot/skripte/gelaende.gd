@@ -87,7 +87,7 @@ var stege: Array = []          # begehbare Brücken: [x0, z0, x1, z1, Höhe]
 var nass_art := PackedByteArray()   # je Geländeart: 1 = Wasser
 
 ## Weltbilder einlesen (vor allem anderen aufrufen). u = daten/welt/welt.json
-func daten(u: Dictionary) -> void:
+func daten(u: Dictionary, ordner := "res://daten/welt") -> void:
 	b = int(u["b"])
 	h = int(u["h"])
 	x0 = float(u["x0"])
@@ -97,21 +97,21 @@ func daten(u: Dictionary) -> void:
 	for i in zeichen.length():
 		nass_art[i] = 1 if int(u["klasse"][i]) == 5 else 0
 	var hi := Image.new()
-	hi.load_png_from_buffer(FileAccess.get_file_as_bytes("res://daten/welt/hoehe.bild"))
+	hi.load_png_from_buffer(FileAccess.get_file_as_bytes(ordner + "/hoehe.bild"))
 	hoehe_b = hi.get_data()
 	var si := Image.new()
-	si.load_png_from_buffer(FileAccess.get_file_as_bytes("res://daten/welt/splat.bild"))
+	si.load_png_from_buffer(FileAccess.get_file_as_bytes(ordner + "/splat.bild"))
 	splat_b = si.get_data()
 	var gi := Image.new()
-	gi.load_png_from_buffer(FileAccess.get_file_as_bytes("res://daten/welt/geh.bild"))
+	gi.load_png_from_buffer(FileAccess.get_file_as_bytes(ordner + "/geh.bild"))
 	geh_b = gi.get_data()
 	var gs := Image.new()
-	gs.load_png_from_buffer(FileAccess.get_file_as_bytes("res://daten/welt/geh_server.bild"))
+	gs.load_png_from_buffer(FileAccess.get_file_as_bytes(ordner + "/geh_server.bild"))
 	geh_server_b = gs.get_data()
 	var wi := Image.new()
-	wi.load_png_from_buffer(FileAccess.get_file_as_bytes("res://daten/welt/wasser.bild"))
+	wi.load_png_from_buffer(FileAccess.get_file_as_bytes(ordner + "/wasser.bild"))
 	wasser_b = wi.get_data()
-	stege = JSON.parse_string(FileAccess.get_file_as_string("res://daten/welt/stege.json"))
+	stege = JSON.parse_string(FileAccess.get_file_as_string(ordner + "/stege.json"))
 	typ_tex = ImageTexture.create_from_image(si)
 
 ## Höhe an einem Gitterpunkt (Zentimeter + 16 m)
