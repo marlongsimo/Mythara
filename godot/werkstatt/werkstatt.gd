@@ -15,6 +15,7 @@ const Hoehe := preload("res://werkstatt/hoehe.gd")
 const Skilling := preload("res://werkstatt/skilling.gd")
 const Pruefungen := preload("res://werkstatt/pruefungen.gd")
 const GitHub := preload("res://werkstatt/github.gd")
+const Boden3D := preload("res://werkstatt/boden3d.gd")
 
 var quelle: Quelle
 var modelle: Modelle
@@ -83,6 +84,7 @@ func _ready() -> void:
 	ebene.name = "Werkstatt_Objekte"
 	haupt.add_child(ebene)
 	modelle = Modelle.new(haupt, haupt.welt_mgr, bib)
+	_boden3d_starten()
 	wege = Wege.new(self)
 	add_child(wege)
 	boden = Boden.new(self)
@@ -141,6 +143,29 @@ func _spielwelt_anpassen() -> void:
 	haupt.welt_mgr.radius_halten = 7
 	if haupt.licht != null:
 		haupt.licht.directional_shadow_max_distance = 220.0
+
+# ───────────────────────── Bodenbaukasten (nur Werkstatt) ─────────────────────────
+var _boden_alt: Material
+var _boden_neu: Material
+var neuer_boden := false
+func _boden3d_starten() -> void:
+	var gel = haupt.gelaende_obj
+	_boden_alt = gel.mat
+	var b := Boden3D.new()
+	_boden_neu = b.bauen(gel, quelle)
+	if _boden_neu == null:
+		print("WERKSTATT ", b.fehler)
+		return
+	boden_umschalten(true)
+
+func boden_umschalten(an: bool) -> void:
+	if _boden_neu == null:
+		return
+	neuer_boden = an
+	if ui != null and ui.boden_knopf != null:
+		ui.boden_knopf.set_pressed_no_signal(an)
+	haupt.gelaende_obj.mat = _boden_neu if an else _boden_alt
+	haupt.welt_mgr.alles_neu()
 
 func _process(_dt: float) -> void:
 	if not bereit:
@@ -764,6 +789,20 @@ func _selbsttest() -> void:
 		if a.begins_with("bilder="):
 			ordner = a.substr(7)
 	await _warten(40)
+	if "bodenvergleich" in OS.get_cmdline_user_args():
+		# Vorher/Nachher für den Nutzer: gleiche Ansichten mit altem und neuem Boden
+		var ansichten := [[Vector3(ox + 48.0, 0, oz + 34.0), 34.0, 55.0, 0.6], [Vector3(ox + 64.0, 0, oz + 50.0), 14.0, 50.0, 0.9], [Vector3(ox + 30.0, 0, oz + 30.0), 70.0, 60.0, 0.3]]
+		for i in ansichten.size():
+			var a: Array = ansichten[i]
+			kamera.yaw = a[3]
+			kamera.pitch = a[2]
+			kamera.zu(a[0], a[1])
+			for an in [false, true]:
+				boden_umschalten(an)
+				await _warten(25)
+				await _bild(ordner, "boden_%d_%s" % [i + 1, "nachher" if an else "vorher"])
+		get_tree().quit()
+		return
 	if "hafen" in OS.get_cmdline_user_args():
 		# Hafenbaukasten am Teich der Waldmark: Plattform, Steg mit Kopf, Mitte, Joch, Ende, Poller, Kran
 		var teile := [["hafen_platte_4x4", 34.0, 46.0], ["hafen_steg_b4_kopf", 24.5, 46.0], ["hafen_steg_b4_mitte_2m", 26.0, 46.0], ["hafen_steg_b4_mitte_2m", 28.0, 46.0],
