@@ -111,6 +111,13 @@ func alle() -> Array:
 	aus.append(_e(haeuser_ueber.is_empty(), "Häuser überlappen nicht" if haeuser_ueber.is_empty() else "Häuser überlappen: " + ", ".join(PackedStringArray(haeuser_ueber.slice(0, 5)))))
 	aus.append(_e(tuer_zu.is_empty(), "Alle Türen erreichbar" if tuer_zu.is_empty() else "%d Türen versperrt: %s" % [tuer_zu.size(), _ids(tuer_zu)]))
 	aus.append(_e(weg_zu.is_empty(), "Wege frei" if weg_zu.is_empty() else "%d Bäume/Felsen auf Wegen: %s" % [weg_zu.size(), _ids(weg_zu)], true))
+	# Gegnerlager in der Nähe der Region: Abstand zu Orten und Wällen, Größe (wie test/welt-lager.test.mjs)
+	var lager_fehler: Array = []
+	for l in w.lager.daten.get("lager", []):
+		if w.lager._nah(float(l["x"]), float(l["y"])):
+			for f in w.lager.regeln(l):
+				lager_fehler.append("%s: %s" % [l.get("name", "Lager"), f])
+	aus.append(_e(lager_fehler.is_empty(), "Gegnerlager passen" if lager_fehler.is_empty() else "Lager: " + "; ".join(PackedStringArray(lager_fehler.slice(0, 3)))))
 	# Dreiecke je Chunk (nur die bearbeitbaren Objekte der Region; Gelände und Gras kommen dazu)
 	var je_chunk := {}
 	var zaehler := {}

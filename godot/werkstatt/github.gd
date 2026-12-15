@@ -110,7 +110,34 @@ func welt_holen(quelle, melde: Callable) -> Dictionary:
 		if not quelle.geaendert.has(p):
 			alt[p] = baum["dateien"][p]
 	_stand_sichern({"commit": commit, "dateien": alt})
+	# Neue Modelle (meshopt-komprimiert) kann Godot zur Laufzeit nicht entpacken: sie kommen mit dem nächsten Werkstatt-Build
+	# (werkstatt/modelle_roh.py); bis dahin zeigt die Palette einen Platzhalter. _modelle_holen bleibt für unkomprimierte glb.
 	return {"ok": true, "neu": neu, "gleich": gleich, "behalten": behalten}
+
+## Modelle der Bibliothek, die in keinem Inhaltspaket stehen (z. B. Hafenbaukasten), als glb in den Zwischenspeicher holen
+func _modelle_holen(quelle, commit: String, melde: Callable) -> int:
+	var bib = quelle.json("realtime/welt/bibliothek/objekte.json")
+	if not (bib is Dictionary):
+		return 0
+	var fehlt: Array = []
+	for o in bib.get("objekte", []):
+		var m = o.get("modell3d", null)
+		if m is Dictionary and String(m.get("url", "")).ends_with(".glb"):
+			var url := String(m["url"])
+			if not ResourceLoader.exists("res://modelle/" + url.replace("img/objekte3d/", "")) and not FileAccess.file_exists(quelle.CACHE + url) and not (url in fehlt):
+				fehlt.append(url)
+	var n := 0
+	for i in fehlt.size():
+		var url: String = fehlt[i]
+		melde.call("Lade Modell %d von %d: %s" % [i + 1, fehlt.size(), url.get_file()])
+		var r := await _anfrage(HTTPClient.METHOD_GET, RAW + commit + "/" + url, null, [], false)
+		if r["code"] == 200:
+			DirAccess.make_dir_recursive_absolute((quelle.CACHE + url).get_base_dir())
+			var f := FileAccess.open(quelle.CACHE + url, FileAccess.WRITE)
+			f.store_buffer(r["roh"])
+			f.close()
+			n += 1
+	return n
 
 # ───────────────────────── Anmeldung ─────────────────────────
 func _mac() -> bool:

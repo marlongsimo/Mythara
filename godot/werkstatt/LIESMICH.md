@@ -3,7 +3,7 @@
 Eigene Mac-App zum Bauen der Welt per Drag and Drop. Gleicher Godot-Code und gleiche Modelle wie die Spiel-App; die Spiel-App bleibt unberührt.
 
 ## Start
-- **Mac-App:** Preset „Werkstatt macOS“ (Feature `werkstatt` → `run/main_scene.werkstatt` in `project.godot`), gebaut von `.github/workflows/werkstatt-macos.yml` (nur von Hand). Unsigniert: erstes Öffnen per Rechtsklick → Öffnen.
+- **Mac-App:** Preset „Werkstatt macOS“ (Feature `werkstatt` → `run/main_scene.werkstatt` in `project.godot`), gebaut von `.github/workflows/werkstatt-macos.yml` (nur von Hand). Ad-hoc signiert (kein Developer-ID-Zertifikat): erstes Öffnen per Rechtsklick → Öffnen. Meldet macOS „beschädigt und kann nicht geöffnet werden“, im Terminal einmal `xattr -cr "/Applications/Riftmere Werkstatt.app"` eingeben (Pfad anpassen, falls die App woanders liegt) und erneut öffnen.
 - **Entwicklung (Linux):** `godot --path godot res://werkstatt/werkstatt.tscn -- region=waldmark` (vorher `ci/daten_bauen.sh` für Modelle).
 - **Selbsttest mit Bildern:** `xvfb-run godot --path godot --rendering-driver opengl3 --resolution 1600x900 res://werkstatt/werkstatt.tscn -- selbsttest bilder=/tmp/bilder [speichern]`
 - **Formatprüfung:** `godot --headless --path godot -s res://werkstatt/test_format.gd` – alle Weltdateien werden Zeichen für Zeichen gleich zurückgeschrieben.
