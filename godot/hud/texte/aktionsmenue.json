@@ -36,5 +36,12 @@
 "Die angelegte Rüstung passt sich an.": "The equipped armour adapts.",
 "Zurück": "Back",
 "Nias Salon": "Nia's Salon",
-"Zum Spiegel": "To the mirror"
+"Zum Spiegel": "To the mirror",
+"Kopf": "Head",
+"Waffe": "Weapon",
+"Brust": "Chest",
+"Nebenhand": "Off hand",
+"Beine": "Legs",
+"Folgen": "Follow",
+"Du folgst %s": "You are following %s"
 }
