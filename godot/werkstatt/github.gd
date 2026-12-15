@@ -274,7 +274,9 @@ func _token_dialog(eltern: Control) -> bool:
 	return true
 
 # ───────────────────────── Veröffentlichen ─────────────────────────
-func veroeffentlichen(quelle, beschreibung: String, melde: Callable) -> Dictionary:
+func veroeffentlichen(quelle, beschreibung: String, melde: Callable, pfade: Array = []) -> Dictionary:
+	if pfade.is_empty():
+		pfade = quelle.geaendert.keys()   # ohne Auswahl: alle offenen Änderungen
 	var eltern: Control = get_parent().ui.ebene
 	if not await anmelden(eltern, melde):
 		return {"ok": false, "fehler": "nicht bei GitHub angemeldet"}
@@ -289,7 +291,7 @@ func veroeffentlichen(quelle, beschreibung: String, melde: Callable) -> Dictiona
 		return {"ok": false, "fehler": baum["fehler"]}
 	var stand: Dictionary = _stand().get("dateien", {})
 	var konflikt: Array = []
-	for p in quelle.geaendert:
+	for p in pfade:
 		if stand.has(p) and String(baum["dateien"].get(p, "")) != String(stand[p]):
 			konflikt.append(p)
 	if not konflikt.is_empty():
@@ -298,9 +300,9 @@ func veroeffentlichen(quelle, beschreibung: String, melde: Callable) -> Dictiona
 	var basis_baum := String(com["json"]["tree"]["sha"])
 	var eintraege: Array = []
 	var i := 0
-	for p in quelle.geaendert:
+	for p in pfade:
 		i += 1
-		melde.call("Sende %d von %d …" % [i, quelle.geaendert.size()])
+		melde.call("Sende %d von %d …" % [i, pfade.size()])
 		var b := await _anfrage(HTTPClient.METHOD_POST, API + "/git/blobs", {"content": quelle.text(p), "encoding": "utf-8"})
 		if b["code"] != 201:
 			return {"ok": false, "fehler": "Datei %s nicht gesendet (%d)" % [p, b["code"]]}
@@ -310,7 +312,7 @@ func veroeffentlichen(quelle, beschreibung: String, melde: Callable) -> Dictiona
 		return {"ok": false, "fehler": "Baum nicht angelegt (%d)" % t["code"]}
 	var datum := Time.get_datetime_string_from_system().replace("T", "-").replace(":", "")
 	var titel := "Werkstatt: " + (beschreibung.strip_edges().split("\n")[0] if beschreibung.strip_edges() != "" else "Weltänderungen")
-	var nachricht := titel + "\n\n" + beschreibung.strip_edges() + "\n\nGeändert mit der Riftmere Werkstatt:\n- " + "\n- ".join(PackedStringArray(quelle.geaendert.keys()))
+	var nachricht := titel + "\n\n" + beschreibung.strip_edges() + "\n\nGeändert mit der Riftmere Werkstatt:\n- " + "\n- ".join(PackedStringArray(pfade))
 	var c := await _anfrage(HTTPClient.METHOD_POST, API + "/git/commits", {"message": nachricht, "tree": String(t["json"]["sha"]), "parents": [basis]})
 	if c["code"] != 201:
 		return {"ok": false, "fehler": "Commit nicht angelegt (%d)" % c["code"]}
@@ -318,7 +320,7 @@ func veroeffentlichen(quelle, beschreibung: String, melde: Callable) -> Dictiona
 	var z := await _anfrage(HTTPClient.METHOD_POST, API + "/git/refs", {"ref": "refs/heads/" + zweig, "sha": String(c["json"]["sha"])})
 	if z["code"] != 201:
 		return {"ok": false, "fehler": "Zweig nicht angelegt (%d)" % z["code"]}
-	var text := "Gebaut mit der Riftmere Werkstatt.\n\n" + beschreibung.strip_edges() + "\n\n**Geänderte Dateien**\n- `" + "`\n- `".join(PackedStringArray(quelle.geaendert.keys())) + "`\n\nPrüfung: Werkstatt-Schnellprüfung; volle Welt-Tests laufen in der CI. Merge nur nach Vorschau und Wort des Nutzers (Inhalt)."
+	var text := "Gebaut mit der Riftmere Werkstatt.\n\n" + beschreibung.strip_edges() + "\n\n**Geänderte Dateien**\n- `" + "`\n- `".join(PackedStringArray(pfade)) + "`\n\nPrüfung: Werkstatt-Schnellprüfung; volle Welt-Tests laufen in der CI. Merge nur nach Vorschau und Wort des Nutzers (Inhalt)."
 	var pr := await _anfrage(HTTPClient.METHOD_POST, API + "/pulls", {"title": titel, "head": zweig, "base": ZIEL, "body": text})
 	if pr["code"] != 201:
 		return {"ok": false, "fehler": "Vorschlag (PR) nicht angelegt (%d)" % pr["code"]}

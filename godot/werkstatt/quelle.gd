@@ -8,16 +8,56 @@ const CACHE := "user://werkstatt/quelle/"
 const BASIS := "res://werkstatt/welt_basis/"
 const AENDERUNGEN := "user://werkstatt/aenderungen.json"
 
+const ZEITEN := "user://werkstatt/aenderungen_zeit.json"
+const STAND := "user://werkstatt/stand.json"
+const BASIS_STAND := "res://werkstatt/welt_basis/stand.json"
+
 var geaendert := {}   ## Pfad (z. B. "realtime/welt/regionen/waldmark/objekte.json") -> Kurzbeschreibung
+var zeiten := {}      ## Pfad -> Zeitpunkt der letzten Änderung (Unix-Sekunden); fehlt bei Änderungen von vor dem 15.12.
+var start := 0.0      ## Start dieser Sitzung: ältere Änderungen sind „aus einer früheren Sitzung“
 
 func _init() -> void:
+	start = Time.get_unix_time_from_system()
 	DirAccess.make_dir_recursive_absolute(CACHE)
 	var t := _lesen_roh_aus(AENDERUNGEN)
 	if t != "":
 		var j = JSON.parse_string(t)
 		if j is Dictionary:
 			geaendert = j
+	var z = JSON.parse_string(_lesen_roh_aus(ZEITEN)) if FileAccess.file_exists(ZEITEN) else null
+	if z is Dictionary:
+		zeiten = z
 	_aufraeumen()
+
+## Änderung aus dieser Sitzung? (sonst aus einer früheren – wird beim Veröffentlichen nicht vorausgewählt)
+func aus_dieser_sitzung(pfad: String) -> bool:
+	return float(zeiten.get(pfad, 0.0)) >= start
+
+## Git-Kennung (Blob-sha) eines Textes – so lässt sich ohne Netz prüfen, ob er dem geholten Stand gleicht
+static func blob_sha(inhalt: String) -> String:
+	var b := inhalt.to_utf8_buffer()
+	var h := HashingContext.new()
+	h.start(HashingContext.HASH_SHA1)
+	h.update(("blob %d" % b.size()).to_utf8_buffer())
+	h.update(PackedByteArray([0]))
+	h.update(b)
+	return h.finish().hex_encode()
+
+## Blob-sha der Datei im zuletzt geholten (bzw. mitgelieferten) Stand, "" wenn unbekannt
+func _stand_sha(pfad: String) -> String:
+	for d in [STAND, BASIS_STAND]:
+		if FileAccess.file_exists(d):
+			var j = JSON.parse_string(FileAccess.get_file_as_string(d))
+			if j is Dictionary:
+				return String((j.get("dateien", {}) as Dictionary).get(pfad, ""))
+	return ""
+
+## Gleicht der Text dem Stand, von dem aus bearbeitet wurde? Dann ist es keine Änderung.
+func _wie_vorher(pfad: String, inhalt: String) -> bool:
+	var s := _stand_sha(pfad)
+	if s != "":
+		return blob_sha(inhalt) == s
+	return inhalt == _basis_text(pfad)
 
 ## Stand ohne eigene Änderung: mitgelieferter Schnappschuss, sonst das Repo
 func _basis_text(pfad: String) -> String:
@@ -29,8 +69,9 @@ func _aufraeumen() -> void:
 	var weg := false
 	for pfad in geaendert.keys():
 		var c := _lesen_roh_aus(CACHE + pfad)
-		if c == "" or c == _basis_text(pfad):
+		if c == "" or _wie_vorher(pfad, c):
 			geaendert.erase(pfad)
+			zeiten.erase(pfad)
 			weg = true
 	if weg:
 		_aenderungen_sichern()
@@ -83,12 +124,24 @@ func schreiben(pfad: String, inhalt: String, grund: String) -> void:
 	var f := FileAccess.open(ziel, FileAccess.WRITE)
 	f.store_string(inhalt)
 	f.close()
-	geaendert[pfad] = grund
+	if _wie_vorher(pfad, inhalt):
+		# zurückgeändert (z. B. Rückgängig, Verschieben und zurück): keine offene Änderung mehr
+		geaendert.erase(pfad)
+		zeiten.erase(pfad)
+	else:
+		geaendert[pfad] = grund
+		zeiten[pfad] = Time.get_unix_time_from_system()
 	_aenderungen_sichern()
 
-## Nach dem Veröffentlichen bzw. Verwerfen: Liste leeren (die Dateien bleiben als neuer Stand im Zwischenspeicher)
-func aenderungen_leeren() -> void:
-	geaendert.clear()
+## Nach dem Veröffentlichen: die gesendeten Dateien aus der Liste nehmen (sie bleiben als neuer Stand im Zwischenspeicher);
+## ohne Angabe alle. Nicht gesendete Änderungen bleiben offen.
+func aenderungen_leeren(pfade: Array = []) -> void:
+	if pfade.is_empty():
+		geaendert.clear()
+		zeiten.clear()
+	for p in pfade:
+		geaendert.erase(p)
+		zeiten.erase(p)
 	_aenderungen_sichern()
 
 ## Eine Änderung verwerfen: Datei aus dem Zwischenspeicher löschen, damit wieder der geholte/mitgelieferte Stand gilt
@@ -96,6 +149,7 @@ func verwerfen(pfad: String) -> void:
 	if FileAccess.file_exists(CACHE + pfad):
 		DirAccess.remove_absolute(CACHE + pfad)
 	geaendert.erase(pfad)
+	zeiten.erase(pfad)
 	_aenderungen_sichern()
 
 func _aenderungen_sichern() -> void:
@@ -103,6 +157,9 @@ func _aenderungen_sichern() -> void:
 	var f := FileAccess.open(AENDERUNGEN, FileAccess.WRITE)
 	f.store_string(JSON.stringify(geaendert, " "))
 	f.close()
+	var z := FileAccess.open(ZEITEN, FileAccess.WRITE)
+	z.store_string(JSON.stringify(zeiten))
+	z.close()
 
 ## Alle Regionen (Ordner unter realtime/welt/regionen), die eine region.json haben
 func regionen() -> Array:

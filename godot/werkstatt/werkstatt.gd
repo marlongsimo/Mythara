@@ -395,6 +395,17 @@ func _hinzufuegen(e: Dictionary) -> void:
 	_knoten_neu(e)
 	geaendert_markieren()
 
+func _wieder_einsetzen(zurueck: Array) -> void:
+	for z in zurueck:
+		var e: Dictionary = z[1]
+		var i: int = int(z[0])
+		if i < 0 or i > objekte.size():
+			objekte.append(e)
+		else:
+			objekte.insert(i, e)
+		_knoten_neu(e)
+	geaendert_markieren()
+
 func _entfernen(id: String) -> void:
 	var n: Node3D = knoten.get(id)
 	if n == null:
@@ -428,10 +439,13 @@ func loeschen(ids: Array) -> void:
 	if ids.is_empty():
 		return
 	undo.create_action("Löschen")
+	var zurueck: Array = []   ## [alte Stelle in objekte, Eintrag] – Rückgängig setzt sie genau dorthin (sonst ändert sich die Reihenfolge der Datei)
 	for id in ids:
 		var e: Dictionary = eintrag(id)
 		undo.add_do_method(_entfernen.bind(id))
-		undo.add_undo_method(_hinzufuegen.bind(e))
+		zurueck.append([objekte.find(e), e])
+	zurueck.sort_custom(func(a, b): return int(a[0]) < int(b[0]))
+	undo.add_undo_method(_wieder_einsetzen.bind(zurueck))
 	undo.commit_action()
 	auswahl.clear()
 	ui.eigenschaften_zeigen()
