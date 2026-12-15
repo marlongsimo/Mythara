@@ -1,0 +1,931 @@
+{
+ "figur": "held5mann",
+ "stand": "15.12.2026",
+ "hinweis": "Held v5 (Quaternius-Körper, 65 Knochen + Griffknochen RightHand/LeftHand/LeftLowerArm wie v4). Quelle: fabrik/assets/helden.v5. Grundkleidung steckt im Körper als koerper.rumpf/koerper.hose/koerper.fuesse und verschwindet über \"verdeckt\", sobald ein Rüstungsteil den Platz belegt. Waffen, Schilde und Werkzeuge kommen unverändert aus held4<g>.teile (Knoten RightHand/LeftHand/LeftLowerArm).",
+ "koerper": {
+  "datei": "held5mann.glb",
+  "netze": [
+   "koerper.augen",
+   "koerper.brauen",
+   "koerper.fuesse",
+   "koerper.haende",
+   "koerper.hals",
+   "koerper.hose",
+   "koerper.kopf",
+   "koerper.rumpf",
+   "kopf.bart.beard",
+   "kopf.bart.moustache",
+   "kopf.bart.muttonchops",
+   "kopf.haar.balding",
+   "kopf.haar.buzzed",
+   "kopf.haar.dreads",
+   "kopf.haar.mohawk",
+   "kopf.haar.ponytail",
+   "kopf.haar.simpleparted",
+   "kopf.haar.slickback"
+  ],
+  "material_haut": "Body",
+  "grundkleidung": {
+   "brust": "koerper.rumpf",
+   "beine": "koerper.hose",
+   "fuesse": "koerper.fuesse",
+   "farbe": "leinen"
+  },
+  "immer_sichtbar_ohne_ruestung": [
+   "koerper.kopf",
+   "koerper.hals",
+   "koerper.haende",
+   "koerper.augen",
+   "koerper.brauen",
+   "koerper.rumpf",
+   "koerper.hose",
+   "koerper.fuesse"
+  ]
+ },
+ "teile": {
+  "kopf.helm.adlerjaeger": {
+   "art": "huelle",
+   "platz": "helm",
+   "verdeckt": [
+    "kopf",
+    "hals",
+    "augen",
+    "brauen"
+   ],
+   "haar": false,
+   "bart": false,
+   "stufen": null,
+   "fassungen": {
+    "-": "schneeadler"
+   },
+   "dreiecke": 3392,
+   "set": "adlerjaeger",
+   "datei": "held5mann.teile/kopf.helm.adlerjaeger.glb"
+  },
+  "kopf.helm.bergwaechter": {
+   "art": "huelle",
+   "platz": "helm",
+   "verdeckt": [
+    "kopf",
+    "hals",
+    "augen",
+    "brauen"
+   ],
+   "haar": false,
+   "bart": false,
+   "stufen": null,
+   "fassungen": {
+    "-": "bergwaechter"
+   },
+   "dreiecke": 3390,
+   "set": "bergwaechter",
+   "datei": "held5mann.teile/kopf.helm.bergwaechter.glb"
+  },
+  "kopf.helm.eiswitwe": {
+   "art": "huelle",
+   "platz": "helm",
+   "verdeckt": [],
+   "haar": false,
+   "bart": true,
+   "stufen": null,
+   "fassungen": {
+    "-": "eiswitwe"
+   },
+   "dreiecke": 3391,
+   "set": "eiswitwe",
+   "datei": "held5mann.teile/kopf.helm.eiswitwe.glb"
+  },
+  "kopf.helm.embersteel": {
+   "art": "huelle",
+   "platz": "helm",
+   "verdeckt": [
+    "kopf",
+    "hals",
+    "augen",
+    "brauen"
+   ],
+   "haar": false,
+   "bart": false,
+   "stufen": [
+    "gewoehnlich",
+    "selten",
+    "episch",
+    "legendaer",
+    "mythisch"
+   ],
+   "fassungen": {
+    "gewoehnlich": "embersteel",
+    "selten": "giftklinge",
+    "episch": "frostwacht",
+    "legendaer": "wuestenbrand",
+    "mythisch": "schattenmond"
+   },
+   "dreiecke": 3393,
+   "set": "embersteel",
+   "datei": "held5mann.teile/kopf.helm.embersteel.<stufe>.glb"
+  },
+  "kopf.helm.federhut": {
+   "art": "huelle",
+   "platz": "helm",
+   "verdeckt": [],
+   "haar": false,
+   "bart": true,
+   "stufen": null,
+   "fassungen": {
+    "-": "federhut"
+   },
+   "dreiecke": 3392,
+   "set": "federhut",
+   "datei": "held5mann.teile/kopf.helm.federhut.glb"
+  },
+  "kopf.helm.fellhaube": {
+   "art": "huelle",
+   "platz": "helm",
+   "verdeckt": [],
+   "haar": false,
+   "bart": true,
+   "stufen": null,
+   "fassungen": {
+    "-": "braunbaer"
+   },
+   "dreiecke": 3392,
+   "set": "fellhaube",
+   "datei": "held5mann.teile/kopf.helm.fellhaube.glb"
+  },
+  "kopf.helm.hoernerhelm": {
+   "art": "huelle",
+   "platz": "helm",
+   "verdeckt": [
+    "kopf",
+    "augen",
+    "brauen"
+   ],
+   "haar": false,
+   "bart": false,
+   "stufen": null,
+   "fassungen": {
+    "-": "hoernerhelm"
+   },
+   "dreiecke": 3390,
+   "set": "hoernerhelm",
+   "datei": "held5mann.teile/kopf.helm.hoernerhelm.glb"
+  },
+  "kopf.helm.magier": {
+   "art": "huelle",
+   "platz": "helm",
+   "verdeckt": [],
+   "haar": false,
+   "bart": true,
+   "stufen": [
+    "gewoehnlich",
+    "selten",
+    "episch",
+    "legendaer",
+    "mythisch"
+   ],
+   "fassungen": {
+    "gewoehnlich": "erdmagier",
+    "selten": "hexer",
+    "episch": "sturmmagier",
+    "legendaer": "feuermagier",
+    "mythisch": "magier"
+   },
+   "dreiecke": 3392,
+   "set": "magier",
+   "datei": "held5mann.teile/kopf.helm.magier.<stufe>.glb"
+  },
+  "kopf.helm.pirscher": {
+   "art": "huelle",
+   "platz": "helm",
+   "verdeckt": [
+    "kopf",
+    "hals",
+    "augen",
+    "brauen"
+   ],
+   "haar": false,
+   "bart": false,
+   "stufen": [
+    "gewoehnlich",
+    "selten",
+    "episch",
+    "legendaer",
+    "mythisch"
+   ],
+   "fassungen": {
+    "gewoehnlich": "wuestenpirscher",
+    "selten": "pirscher",
+    "episch": "koenigspirscher",
+    "legendaer": "herbstpirscher",
+    "mythisch": "blutpirscher"
+   },
+   "dreiecke": 3389,
+   "set": "pirscher",
+   "datei": "held5mann.teile/kopf.helm.pirscher.<stufe>.glb"
+  },
+  "kopf.helm.rabenmoor": {
+   "art": "huelle",
+   "platz": "helm",
+   "verdeckt": [
+    "kopf",
+    "hals",
+    "augen",
+    "brauen"
+   ],
+   "haar": false,
+   "bart": false,
+   "stufen": null,
+   "fassungen": {
+    "-": "dunkellila"
+   },
+   "dreiecke": 3392,
+   "set": "rabenmoor",
+   "datei": "held5mann.teile/kopf.helm.rabenmoor.glb"
+  },
+  "kopf.helm.sternenhut": {
+   "art": "huelle",
+   "platz": "helm",
+   "verdeckt": [],
+   "haar": false,
+   "bart": true,
+   "stufen": null,
+   "fassungen": {
+    "-": "sternenhut"
+   },
+   "dreiecke": 3392,
+   "set": "sternenhut",
+   "datei": "held5mann.teile/kopf.helm.sternenhut.glb"
+  },
+  "ruestung.beine.adlerjaeger": {
+   "art": "huelle",
+   "platz": "beine",
+   "verdeckt": [
+    "hose"
+   ],
+   "haar": true,
+   "bart": true,
+   "stufen": null,
+   "fassungen": {
+    "-": "schneeadler"
+   },
+   "dreiecke": 3871,
+   "set": "adlerjaeger",
+   "datei": "held5mann.teile/ruestung.beine.adlerjaeger.glb"
+  },
+  "ruestung.beine.bergwaechter": {
+   "art": "huelle",
+   "platz": "beine",
+   "verdeckt": [
+    "hose"
+   ],
+   "haar": true,
+   "bart": true,
+   "stufen": null,
+   "fassungen": {
+    "-": "bergwaechter"
+   },
+   "dreiecke": 3863,
+   "set": "bergwaechter",
+   "datei": "held5mann.teile/ruestung.beine.bergwaechter.glb"
+  },
+  "ruestung.beine.eiswitwe": {
+   "art": "huelle",
+   "platz": "beine",
+   "verdeckt": [
+    "hose"
+   ],
+   "haar": true,
+   "bart": true,
+   "stufen": null,
+   "fassungen": {
+    "-": "eiswitwe"
+   },
+   "dreiecke": 3875,
+   "set": "eiswitwe",
+   "datei": "held5mann.teile/ruestung.beine.eiswitwe.glb"
+  },
+  "ruestung.beine.embersteel": {
+   "art": "huelle",
+   "platz": "beine",
+   "verdeckt": [
+    "hose"
+   ],
+   "haar": true,
+   "bart": true,
+   "stufen": [
+    "gewoehnlich",
+    "selten",
+    "episch",
+    "legendaer",
+    "mythisch"
+   ],
+   "fassungen": {
+    "gewoehnlich": "embersteel",
+    "selten": "giftklinge",
+    "episch": "frostwacht",
+    "legendaer": "wuestenbrand",
+    "mythisch": "schattenmond"
+   },
+   "dreiecke": 3874,
+   "set": "embersteel",
+   "datei": "held5mann.teile/ruestung.beine.embersteel.<stufe>.glb"
+  },
+  "ruestung.beine.magier": {
+   "art": "huelle",
+   "platz": "beine",
+   "verdeckt": [
+    "hose"
+   ],
+   "haar": true,
+   "bart": true,
+   "stufen": [
+    "gewoehnlich",
+    "selten",
+    "episch",
+    "legendaer",
+    "mythisch"
+   ],
+   "fassungen": {
+    "gewoehnlich": "erdmagier",
+    "selten": "hexer",
+    "episch": "sturmmagier",
+    "legendaer": "feuermagier",
+    "mythisch": "magier"
+   },
+   "dreiecke": 3875,
+   "set": "magier",
+   "datei": "held5mann.teile/ruestung.beine.magier.<stufe>.glb"
+  },
+  "ruestung.beine.pirscher": {
+   "art": "huelle",
+   "platz": "beine",
+   "verdeckt": [
+    "hose"
+   ],
+   "haar": true,
+   "bart": true,
+   "stufen": [
+    "gewoehnlich",
+    "selten",
+    "episch",
+    "legendaer",
+    "mythisch"
+   ],
+   "fassungen": {
+    "gewoehnlich": "wuestenpirscher",
+    "selten": "pirscher",
+    "episch": "koenigspirscher",
+    "legendaer": "herbstpirscher",
+    "mythisch": "blutpirscher"
+   },
+   "dreiecke": 3871,
+   "set": "pirscher",
+   "datei": "held5mann.teile/ruestung.beine.pirscher.<stufe>.glb"
+  },
+  "ruestung.beine.rabenmoor": {
+   "art": "huelle",
+   "platz": "beine",
+   "verdeckt": [
+    "hose"
+   ],
+   "haar": true,
+   "bart": true,
+   "stufen": null,
+   "fassungen": {
+    "-": "dunkellila"
+   },
+   "dreiecke": 3875,
+   "set": "rabenmoor",
+   "datei": "held5mann.teile/ruestung.beine.rabenmoor.glb"
+  },
+  "ruestung.beine.trainingshose": {
+   "art": "huelle",
+   "platz": "beine",
+   "verdeckt": [
+    "hose"
+   ],
+   "haar": true,
+   "bart": true,
+   "stufen": null,
+   "fassungen": {
+    "-": "training"
+   },
+   "dreiecke": 3874,
+   "set": "training",
+   "datei": "held5mann.teile/ruestung.beine.trainingshose.glb"
+  },
+  "ruestung.brust.adlerjaeger": {
+   "art": "huelle",
+   "platz": "brust",
+   "verdeckt": [
+    "rumpf"
+   ],
+   "haar": true,
+   "bart": true,
+   "stufen": null,
+   "fassungen": {
+    "-": "schneeadler"
+   },
+   "dreiecke": 6103,
+   "set": "adlerjaeger",
+   "datei": "held5mann.teile/ruestung.brust.adlerjaeger.glb"
+  },
+  "ruestung.brust.bergwaechter": {
+   "art": "huelle",
+   "platz": "brust",
+   "verdeckt": [
+    "rumpf"
+   ],
+   "haar": true,
+   "bart": true,
+   "stufen": null,
+   "fassungen": {
+    "-": "bergwaechter"
+   },
+   "dreiecke": 6102,
+   "set": "bergwaechter",
+   "datei": "held5mann.teile/ruestung.brust.bergwaechter.glb"
+  },
+  "ruestung.brust.eiswitwe": {
+   "art": "huelle",
+   "platz": "brust",
+   "verdeckt": [
+    "rumpf"
+   ],
+   "haar": true,
+   "bart": true,
+   "stufen": null,
+   "fassungen": {
+    "-": "eiswitwe"
+   },
+   "dreiecke": 6104,
+   "set": "eiswitwe",
+   "datei": "held5mann.teile/ruestung.brust.eiswitwe.glb"
+  },
+  "ruestung.brust.embersteel": {
+   "art": "huelle",
+   "platz": "brust",
+   "verdeckt": [
+    "rumpf"
+   ],
+   "haar": true,
+   "bart": true,
+   "stufen": [
+    "gewoehnlich",
+    "selten",
+    "episch",
+    "legendaer",
+    "mythisch"
+   ],
+   "fassungen": {
+    "gewoehnlich": "embersteel",
+    "selten": "giftklinge",
+    "episch": "frostwacht",
+    "legendaer": "wuestenbrand",
+    "mythisch": "schattenmond"
+   },
+   "dreiecke": 6104,
+   "set": "embersteel",
+   "datei": "held5mann.teile/ruestung.brust.embersteel.<stufe>.glb"
+  },
+  "ruestung.brust.magier": {
+   "art": "huelle",
+   "platz": "brust",
+   "verdeckt": [
+    "rumpf"
+   ],
+   "haar": true,
+   "bart": true,
+   "stufen": [
+    "gewoehnlich",
+    "selten",
+    "episch",
+    "legendaer",
+    "mythisch"
+   ],
+   "fassungen": {
+    "gewoehnlich": "erdmagier",
+    "selten": "hexer",
+    "episch": "sturmmagier",
+    "legendaer": "feuermagier",
+    "mythisch": "magier"
+   },
+   "dreiecke": 6105,
+   "set": "magier",
+   "datei": "held5mann.teile/ruestung.brust.magier.<stufe>.glb"
+  },
+  "ruestung.brust.pirscher": {
+   "art": "huelle",
+   "platz": "brust",
+   "verdeckt": [
+    "rumpf"
+   ],
+   "haar": true,
+   "bart": true,
+   "stufen": [
+    "gewoehnlich",
+    "selten",
+    "episch",
+    "legendaer",
+    "mythisch"
+   ],
+   "fassungen": {
+    "gewoehnlich": "wuestenpirscher",
+    "selten": "pirscher",
+    "episch": "koenigspirscher",
+    "legendaer": "herbstpirscher",
+    "mythisch": "blutpirscher"
+   },
+   "dreiecke": 6100,
+   "set": "pirscher",
+   "datei": "held5mann.teile/ruestung.brust.pirscher.<stufe>.glb"
+  },
+  "ruestung.brust.rabenmoor": {
+   "art": "huelle",
+   "platz": "brust",
+   "verdeckt": [
+    "rumpf"
+   ],
+   "haar": true,
+   "bart": true,
+   "stufen": null,
+   "fassungen": {
+    "-": "dunkellila"
+   },
+   "dreiecke": 6104,
+   "set": "rabenmoor",
+   "datei": "held5mann.teile/ruestung.brust.rabenmoor.glb"
+  },
+  "ruestung.brust.training": {
+   "art": "huelle",
+   "platz": "brust",
+   "verdeckt": [
+    "rumpf"
+   ],
+   "haar": true,
+   "bart": true,
+   "stufen": null,
+   "fassungen": {
+    "-": "training"
+   },
+   "dreiecke": 6103,
+   "set": "training",
+   "datei": "held5mann.teile/ruestung.brust.training.glb"
+  }
+ },
+ "waffen_aus": "held4mann.teile",
+ "aktionen": {
+  "angeln": {
+   "dauer": 2.5,
+   "schleife": false
+  },
+  "angeln_einholen": {
+   "dauer": 1,
+   "schleife": true
+  },
+  "angeln_warten": {
+   "dauer": 2,
+   "schleife": true
+  },
+  "angriff": {
+   "dauer": 1,
+   "schleife": false
+  },
+  "armbrust1h": {
+   "dauer": 1,
+   "schleife": false
+  },
+  "block": {
+   "dauer": 0.333,
+   "schleife": false
+  },
+  "bogen": {
+   "dauer": 1,
+   "schleife": false
+  },
+  "bogen_spannen": {
+   "dauer": 1.167,
+   "schleife": true
+  },
+  "dolchwurf": {
+   "dauer": 1,
+   "schleife": false
+  },
+  "gehen": {
+   "dauer": 1,
+   "schleife": true
+  },
+  "gehen_2h": {
+   "dauer": 1.042,
+   "schleife": true
+  },
+  "gehen_aufrecht": {
+   "dauer": 1.042,
+   "schleife": true
+  },
+  "gehen_bogen": {
+   "dauer": 1.042,
+   "schleife": true
+  },
+  "gehen_buch": {
+   "dauer": 1.042,
+   "schleife": false
+  },
+  "hieb1h": {
+   "dauer": 1,
+   "schleife": false
+  },
+  "hieb2h": {
+   "dauer": 1,
+   "schleife": false
+  },
+  "hieb_kolben": {
+   "dauer": 1,
+   "schleife": false
+  },
+  "knacken": {
+   "dauer": 1.583,
+   "schleife": true
+  },
+  "laufen": {
+   "dauer": 0.833,
+   "schleife": true
+  },
+  "laufen_2h": {
+   "dauer": 0.667,
+   "schleife": true
+  },
+  "laufen_aufrecht": {
+   "dauer": 0.667,
+   "schleife": true
+  },
+  "laufen_bogen": {
+   "dauer": 0.667,
+   "schleife": true
+  },
+  "laufen_buch": {
+   "dauer": 0.667,
+   "schleife": false
+  },
+  "ruhe": {
+   "dauer": 8,
+   "schleife": true
+  },
+  "ruhe_2h": {
+   "dauer": 8,
+   "schleife": true
+  },
+  "ruhe_aufrecht": {
+   "dauer": 8,
+   "schleife": true
+  },
+  "ruhe_bogen": {
+   "dauer": 8,
+   "schleife": true
+  },
+  "ruhe_buch": {
+   "dauer": 8,
+   "schleife": false
+  },
+  "schild_laufen": {
+   "dauer": 1.042,
+   "schleife": true
+  },
+  "schleichen": {
+   "dauer": 1.167,
+   "schleife": true
+  },
+  "schnitzen": {
+   "dauer": 1.167,
+   "schleife": true
+  },
+  "spezial_bogen": {
+   "dauer": 2,
+   "schleife": false
+  },
+  "spezial_buch": {
+   "dauer": 2,
+   "schleife": false
+  },
+  "spezial_schildbogen": {
+   "dauer": 2,
+   "schleife": false
+  },
+  "spezial_speer": {
+   "dauer": 2,
+   "schleife": false
+  },
+  "spezial_stab": {
+   "dauer": 2,
+   "schleife": false
+  },
+  "stehlen": {
+   "dauer": 1.5,
+   "schleife": false
+  },
+  "stich": {
+   "dauer": 1,
+   "schleife": false
+  },
+  "stich2h": {
+   "dauer": 1,
+   "schleife": false
+  },
+  "teleport_weg": {
+   "dauer": 0.875,
+   "schleife": false
+  },
+  "tod": {
+   "dauer": 1.292,
+   "schleife": false
+  },
+  "trinken": {
+   "dauer": 1.5,
+   "schleife": false
+  },
+  "werk_fuegen": {
+   "dauer": 1.375,
+   "schleife": true
+  },
+  "werk_hammer": {
+   "dauer": 1.083,
+   "schleife": true
+  },
+  "werk_naehen": {
+   "dauer": 1.583,
+   "schleife": true
+  },
+  "werk_ofen": {
+   "dauer": 2,
+   "schleife": true
+  },
+  "werk_schnitzen": {
+   "dauer": 1.167,
+   "schleife": true
+  },
+  "werk_weben": {
+   "dauer": 1.583,
+   "schleife": true
+  },
+  "zauber_buch": {
+   "dauer": 1,
+   "schleife": false
+  },
+  "zauber_stab": {
+   "dauer": 1,
+   "schleife": false
+  }
+ },
+ "frisuren": [
+  {
+   "id": "undercut",
+   "teil": "kopf.haar.slickback",
+   "gebaut": [
+    143,
+    144,
+    141
+   ]
+  },
+  {
+   "id": "knoten",
+   "teil": "kopf.haar.simpleparted",
+   "gebaut": [
+    143,
+    144,
+    141
+   ]
+  },
+  {
+   "id": "stachel",
+   "teil": "kopf.haar.mohawk",
+   "gebaut": [
+    143,
+    144,
+    141
+   ]
+  },
+  {
+   "id": "langzopf",
+   "teil": "kopf.haar.ponytail",
+   "gebaut": [
+    143,
+    144,
+    141
+   ]
+  },
+  {
+   "id": "offen",
+   "teil": "kopf.haar.dreads",
+   "gebaut": [
+    143,
+    144,
+    141
+   ]
+  }
+ ],
+ "baerte": [
+  {
+   "id": "kurz",
+   "teil": "kopf.bart.muttonchops",
+   "gebaut": [
+    143,
+    144,
+    141
+   ]
+  },
+  {
+   "id": "vollbart",
+   "teil": "kopf.bart.beard",
+   "gebaut": [
+    143,
+    144,
+    141
+   ]
+  },
+  {
+   "id": "spitzbart",
+   "teil": "kopf.bart.moustache",
+   "gebaut": [
+    143,
+    144,
+    141
+   ]
+  },
+  {
+   "id": "lang",
+   "teil": "kopf.bart.beard",
+   "gebaut": [
+    143,
+    144,
+    141
+   ]
+  },
+  {
+   "id": "zoepfe",
+   "teil": "kopf.bart.beard",
+   "gebaut": [
+    143,
+    144,
+    141
+   ]
+  }
+ ],
+ "frisuren_v5_ohne_spielkennung": [
+  "balding",
+  "buzzed"
+ ],
+ "hautfarben": [
+  "hell",
+  "mittel",
+  "oliv",
+  "braun",
+  "dunkel"
+ ],
+ "haut_textur": "held5mann.haut.<farbe>.webp",
+ "ersetzt": {
+  "kopf.helm.eisenwacht": "kopf.helm.embersteel",
+  "ruestung.brust.eisenwacht": "ruestung.brust.embersteel",
+  "ruestung.beine.eisenschienen": "ruestung.beine.embersteel",
+  "kopf.helm.jaegerkapuze": "kopf.helm.pirscher",
+  "ruestung.brust.jaeger": "ruestung.brust.pirscher",
+  "ruestung.beine.jaeger": "ruestung.beine.pirscher",
+  "kopf.helm.magierkapuze": "kopf.helm.magier",
+  "ruestung.brust.magier": "ruestung.brust.magier",
+  "ruestung.beine.magierrock": "ruestung.beine.magier",
+  "kopf.helm.rabe": "kopf.helm.rabenmoor",
+  "ruestung.brust.rabe": "ruestung.brust.rabenmoor",
+  "ruestung.beine.rabe": "ruestung.beine.rabenmoor",
+  "kopf.helm.steinvogt": "kopf.helm.bergwaechter",
+  "ruestung.brust.steinvogt": "ruestung.brust.bergwaechter",
+  "ruestung.beine.steinvogt": "ruestung.beine.bergwaechter",
+  "kopf.helm.sturmfeder": "kopf.helm.adlerjaeger",
+  "ruestung.brust.sturmfeder": "ruestung.brust.adlerjaeger",
+  "ruestung.beine.sturmfeder": "ruestung.beine.adlerjaeger",
+  "kopf.helm.frostschleier": "kopf.helm.eiswitwe",
+  "ruestung.brust.frostschleier": "ruestung.brust.eiswitwe",
+  "ruestung.beine.frostschleier": "ruestung.beine.eiswitwe",
+  "ruestung.brust.lederpanzer": "ruestung.brust.training",
+  "ruestung.brust.magiepanzer": "ruestung.brust.training",
+  "ruestung.beine.trainingshose": "ruestung.beine.trainingshose",
+  "kopf.helm.fellhaube": "kopf.helm.fellhaube",
+  "kopf.helm.staerkehelm": "kopf.helm.hoernerhelm",
+  "kopf.helm.fernkampfhut": "kopf.helm.federhut",
+  "kopf.helm.magiehut": "kopf.helm.sternenhut"
+ },
+ "frisur_ersetzt": {
+  "glatze": "glatze",
+  "militaer": "undercut",
+  "undercut_bun": "knoten",
+  "zerzaust": "stachel",
+  "zopf_eng": "langzopf",
+  "scheitel": "offen"
+ },
+ "bart_ersetzt": {
+  "ohne": "ohne",
+  "stoppeln": "kurz",
+  "vollbart": "vollbart",
+  "hufeisen": "spitzbart",
+  "schnurrbart": "spitzbart",
+  "wikinger": "lang"
+ }
+}
