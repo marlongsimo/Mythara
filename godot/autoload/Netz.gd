@@ -1276,8 +1276,8 @@ func laeuft(e: Dictionary, jetzt := -1.0) -> bool:
 
 func _process(dt: float) -> void:
 	_folgen_schritt(dt)
-	if _soll_verbunden and _ws != null and _offen and not _ich.is_empty() and Time.get_ticks_msec() - _aktiv_zuletzt >= UNTAETIG_MS:
-		_untaetig_abmelden()   # 5 Minuten ohne Eingabe: wie im Web zurück zur Willkommensseite
+	if _soll_verbunden and not _ich.is_empty() and _untaetig_ms() >= UNTAETIG_MS:
+		_untaetig_abmelden()   # 5 Minuten ohne Eingabe (auch im Hintergrund): wie im Web zurück zur Willkommensseite
 		return
 	if _ws != null:
 		_ws.poll()
@@ -1329,7 +1329,7 @@ func _wachhund(dt: float) -> void:
 	_da_takt += dt
 	if _da_takt >= 60.0:
 		_da_takt = 0.0
-		if j - _aktiv_zuletzt < 300000:
+		if j - _aktiv_zuletzt < 300000 and _hintergrund_seit < 0:
 			_ws.send_text('{"t":"da"}')
 
 # ───── Ein Konto, ein Gerät und Abmeldung bei Inaktivität (wie der Web-Client: abmeldung.ts, sitz.ts) ─────
@@ -1362,14 +1362,28 @@ func _abmelde_grund(grund: String, rest: int) -> void:
 	Spielzustand.abmelde_grund = {"grund": grund, "rest": rest}
 	Spielzustand.abmelde_grund_geaendert.emit()
 
+## Wie lange ohne Eingabe (ms). Zwei Uhren: die Spieluhr (get_ticks_msec) steht auf Handys, solange die App schläft; die Wanduhr läuft weiter.
+## Zählt die größere – so läuft der 5-Minuten-Timer auch im Hintergrund (App verlassen, Bildschirm aus) und beim Zurückkommen stimmt die Zeit.
+var _aktiv_gesehen := -1
+var _aktiv_wall := 0.0
+func _untaetig_ms() -> float:
+	var jetzt_w := Time.get_unix_time_from_system()
+	if _aktiv_zuletzt != _aktiv_gesehen:   # es gab eine Eingabe oder Spielaktion (die ~20 Stellen setzen nur _aktiv_zuletzt)
+		_aktiv_gesehen = _aktiv_zuletzt
+		_aktiv_wall = jetzt_w
+	return maxf(float(Time.get_ticks_msec() - _aktiv_zuletzt), (jetzt_w - _aktiv_wall) * 1000.0)
+
 ## Sekunden bis zur Abmeldung bei Inaktivität (-1 = nicht im Spiel). Das Web zeigt keine Warnung; das HUD darf eine einblenden.
 func untaetig_rest_s() -> int:
 	if not _soll_verbunden or _ws == null or not _offen: return -1
-	return maxi(0, ceili((UNTAETIG_MS - (Time.get_ticks_msec() - _aktiv_zuletzt)) / 1000.0))
+	return maxi(0, ceili((UNTAETIG_MS - _untaetig_ms()) / 1000.0))
 
 ## Für Prüfungen: Inaktivität vorspulen (wie EZ_UNTAETIG im Web)
 func untaetig_vorspulen(ms: int) -> void:
+	_untaetig_ms()   # Wanduhr-Stand vorher abgleichen
 	_aktiv_zuletzt -= ms
+	_aktiv_gesehen = _aktiv_zuletzt
+	_aktiv_wall -= ms / 1000.0
 
 func _untaetig_abmelden() -> void:
 	verlassen()   # Verbindungen mit Grund „abmelden“ zu = Konto sofort frei; angemeldet bleibt der Spieler, Spielzustand.verbindung = „angemeldet“ (HUD: Willkommensseite)
@@ -1412,6 +1426,9 @@ func _vordergrund() -> void:
 	var weg := j - _hintergrund_seit if _hintergrund_seit >= 0 else 0
 	_hintergrund_seit = -1
 	if not _soll_verbunden:
+		return
+	if not _ich.is_empty() and _untaetig_ms() >= UNTAETIG_MS:
+		_untaetig_abmelden()   # länger als 5 Minuten weg: abgemeldet, Willkommensseite (die Verbindung kann schon tot sein)
 		return
 	if _ws == null:
 		_wieder_versuch = 0
@@ -2245,7 +2262,8 @@ func _pos_melden(sofort := false) -> void:
 	var g := _pos_gesendet
 	var w := arbeit_eigene() if l == 0 else {}   # #67: was der Held gerade tut (wer läuft, arbeitet nicht)
 	var wk := JSON.stringify(w) if not w.is_empty() else ""
-	if sofort or ((Vector2(g.x, g.y).distance_to(p) > 2 or l != g.l) and j - g.t > 160) or j - g.t > 2000 or (wk != String(g.get("w", "")) and j - g.t > 160):
+	# Die Stelle alle 2 s zählt beim Server als Aktivität (welt.ts zuletzt): im Hintergrund NICHT mehr, sonst hält ein laufender, aber verlassener Client die Verbindung ewig offen
+	if sofort or ((Vector2(g.x, g.y).distance_to(p) > 2 or l != g.l) and j - g.t > 160) or (j - g.t > 2000 and _hintergrund_seit < 0) or (wk != String(g.get("w", "")) and j - g.t > 160):
 		_pos_gesendet = {"x": p.x, "y": p.y, "t": j, "l": l, "w": wk}
 		var m := {"t": "pos", "x": p.x, "y": p.y, "b": snappedf(float(h.get("blick", 0.0)), 0.01), "l": l, "wx": snappedf(p.x + URSPRUNG, 0.01), "wy": snappedf(p.y + URSPRUNG, 0.01)}
 		if not w.is_empty(): m["w"] = w

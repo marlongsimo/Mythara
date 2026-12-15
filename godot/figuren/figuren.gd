@@ -30,6 +30,17 @@ const NPC_RADIUS := 70.0
 const NPC_HALTEN := 90.0
 const ALIAS := {"karawanenraeuber": "bandit_dolch", "strandraeuber": "bandit_dolch", "wegelagerer": "wegelagerer_knueppel", "wolf": "steppenwolf"}
 
+## Gehen oder Laufen: Held und Mitspieler (Held-v5-Körper) haben „gehen“ UND „laufen“. Bisher spielte jede Bewegung „laufen“ (Gehen nur langsamer abgespielt).
+## Geschwindigkeit in Feldern/s: Gehen 2 (1 Feld je Tick à 0,5 s), Sprint 4 (shared/sprint.ts) – darüber mit Schwelle 3 entscheiden, geglättet gegen Ruckler.
+const RENN_SCHWELLE := 3.0
+func _bewegungsclip(fg: Dictionary, v: float, standard: String) -> String:
+	if standard != "laufen" or v > RENN_SCHWELLE:
+		return standard
+	var ap = fg.get("ap")
+	if ap != null and (ap as AnimationPlayer).has_animation("gehen"):
+		return "gehen"
+	return standard
+
 ## Kurze Kampfbewegung (kampf.gd) hat Vorrang vor Stehen/Gehen
 func _ueber(fg: Dictionary, standard: String) -> String:
 	if fg.has("ueber") and int(fg.get("ueber_bis", 0)) > Time.get_ticks_msec():
@@ -84,6 +95,7 @@ func _setzen(k: Dictionary, e: Dictionary) -> void:
 		k["alt"] = p
 		k["neu"] = false
 	var bewegt: Vector2 = p - (k["alt"] as Vector2)
+	k["v"] = lerpf(float(k.get("v", 0.0)), bewegt.length() / maxf(get_process_delta_time(), 0.001), 0.15)   # Felder/s, geglättet
 	w.position = Vector3(p.x, haupt.gelaende_obj.steh_hoehe(p.x, p.y), p.y)
 	var geht: bool = Netz.laeuft(e)
 	if bewegt.length() > 0.001:
@@ -95,7 +107,7 @@ func _setzen(k: Dictionary, e: Dictionary) -> void:
 	if bool(e.get("tot", false)) and (fg["ap"] as AnimationPlayer).has_animation("tod") if fg.get("ap") != null else false:
 		haupt._anim(fg, "tod")
 	else:
-		haupt._anim(fg, _ueber(fg, fg["lauf"] if geht else fg["ruhe"]))
+		haupt._anim(fg, _ueber(fg, _bewegungsclip(fg, float(k["v"]), fg["lauf"]) if geht else fg["ruhe"]))
 	k["alt"] = p
 
 ## Eigener Held: ändert sich die angelegte Ausrüstung (Inventar), wird die Figur neu aufgebaut
@@ -117,7 +129,8 @@ func _held_pruefen(h: Dictionary) -> void:
 	alt.queue_free()
 	haupt.held = neu
 
-func _process(_dt: float) -> void:
+var _held_v := 0.0
+func _process(dt: float) -> void:
 	if Spielzustand.verbindung != "im_spiel" or haupt == null:
 		return
 	var h: Dictionary = Spielzustand.held
@@ -132,7 +145,8 @@ func _process(_dt: float) -> void:
 			w.rotation.y = lerp_angle(w.rotation.y, atan2(d.x, d.y), 0.3)
 		elif int(fg.get("blick_bis", 0)) > Time.get_ticks_msec():
 			w.rotation.y = lerp_angle(w.rotation.y, float(fg.get("blick_ziel", w.rotation.y)), 0.25)   # im Kampf zum Ziel drehen (kampf.gd)
-		haupt._anim(fg, _ueber(fg, fg["lauf"] if Netz.laeuft(h) else _arbeit_anim(fg["ruhe"])))
+		_held_v = lerpf(_held_v, d.length() / maxf(dt, 0.001), 0.15)   # Felder/s, geglättet
+		haupt._anim(fg, _ueber(fg, _bewegungsclip(fg, _held_v, fg["lauf"]) if Netz.laeuft(h) else _arbeit_anim(fg["ruhe"])))
 		_werkzeug_pruefen(fg)
 		held_alt = p
 		if haupt.vorspann_obj == null or not haupt.vorspann_obj.aktiv:
