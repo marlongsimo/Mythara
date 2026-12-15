@@ -44,6 +44,8 @@ signal reise_ereignis(e: Dictionary)
 signal geschosse_geaendert()
 ## Wirkungen (Tränke, Essen) des eigenen Helden
 signal wirkungen_geaendert()
+## Update-Countdown (server/src/update.ts → Updateband im HUD); Netz füllt `update` mit der Servernachricht t:"update" und sendet das Signal
+signal update_geaendert()
 ## eigene Todeshaufen (Karte/Minikarte)
 signal todeshaufen_geaendert()
 ## Tipp auf eine Werkstatt (Feuer, Herd, Werkbank …): das HUD zeigt das Rezeptfenster; stand = Standplatz für Netz.herstellen
@@ -117,6 +119,7 @@ var reise: Dictionary = {}
 var geschosse: Dictionary = {}
 ## Wirkungen: [{id, name, symbol, text (z. B. „Defense +2“), bis (Time.get_ticks_msec)}]
 var wirkungen: Array = []
+var update: Dictionary = {}   # {stufe, um (Unix-ms), versatz (Serveruhr − Geräteuhr, ms), text, sperre, minuten} – leer = kein Update angekündigt
 ## Todeshaufen: id -> {pos: Vector2 (Godot-Felder), region, offen_ab (ms), bis (ms), n} – Zeiten in Time.get_ticks_msec
 var todeshaufen: Dictionary = {}
 ## Quest-Stände unverändert vom Server (auch „auftrag_N…“): id -> Stand

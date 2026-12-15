@@ -991,6 +991,24 @@ func _initialize() -> void:
 		t.set_font("font", wv[0], wirk_font)
 		t.set_font_size("font_size", wv[0], 36)
 		t.set_color("font_color", wv[0], Color(wv[1]))
+	# ── Update-Band (updateband.ts: Grund #2a2012, Rand 1,5 px #c99a3c, Cinzel 700 13 px #ffe7b0, Zeit Inter 700 15 px #ffd36a; rot in der letzten Minute) ──
+	for ub in [["UbBand", Color("c99a3c")], ["UbBandRot", Color("d0483a")]]:
+		t.set_type_variation(ub[0], "Panel")
+		var ubs := StyleBoxFlat.new()
+		ubs.bg_color = Color(42.0 / 255.0, 32.0 / 255.0, 18.0 / 255.0, 0.97)
+		ubs.border_color = ub[1]
+		ubs.set_border_width_all(5)
+		ubs.set_corner_radius_all(18)
+		ubs.content_margin_left = 36
+		ubs.content_margin_right = 36
+		ubs.content_margin_top = 18
+		ubs.content_margin_bottom = 21
+		t.set_stylebox("panel", ub[0], ubs)
+	for uv in [["UbTitel", cinzel, 39, "ffe7b0"], ["UbZeit", inter_f2, 45, "ffd36a"], ["UbZeitRot", inter_f2, 45, "ff8a76"], ["UbNeu", inter_f2, 36, "d8c69c"], ["UbSperre", inter_f2, 34, "ffb48a"]]:
+		t.set_type_variation(uv[0], "Label")
+		t.set_font("font", uv[0], uv[1])
+		t.set_font_size("font_size", uv[0], uv[2])
+		t.set_color("font_color", uv[0], Color(uv[3]))
 	# ── Eingabefeld ──
 	t.set_type_variation("Eingabe", "LineEdit")
 	var ef := box("eingabe_feld", 24, 24, 24, 24, false)
