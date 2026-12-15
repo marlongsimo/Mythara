@@ -125,6 +125,18 @@ Die offene Welt, Türme, Untergrund und die Boss-Räume sind EINE Kampfwelt „w
 - Test live mit zwei frischen Konten (beide danach gelöscht): `netz/test/soziales_test.tscn` (`--rolle=a|b`, je eigener `XDG_DATA_HOME`, gemeinsame `--datei=…`).
 - Der Servertyp `untersucht` (Gegner untersuchen) kam schon mit Paket 1 (`Netz.gegner_untersuchen`).
 
+## Nias Salon (Paket 6)
+- `Netz.salon_daten()` (aus `netz/salon.json`, erzeugt von `werkzeug/salon.mjs`), `Netz.am_salon(pos)`, `Netz.salon_bitten(aussehen)` (meldet die Stelle, sendet `salon`).
+- Antwort: Signal `Spielzustand.salon_ergebnis(ok, text, preis)`; bei Erfolg sind `Spielzustand.held.aussehen` und die Heldenliste neu. Der Server prüft Aussehen, Nähe und Splitter (500) und bucht erst dann ab.
+- Serverschalter „Leder-Look“: `Spielzustand.leder_look` + Signal `leder_look_geaendert`.
+- Test: `netz/test/salon_test.tscn` (live, frisches Konto; ein gültig anderes Aussehen ist ohne Splitter und vor Ort nicht prüfbar).
+
+## Pets (Paket 6)
+- `Netz.pets()` (aus `netz/pets.json`, erzeugt von `werkzeug/pets.mjs`): `{id: {name, beruf, tat, gruender, nur_beute, text, gegenstand, bild}}`; `pet_aus_gegenstand(g)`, `pets_im_rucksack()`.
+- `Netz.pet_rufen(id)` / `pet_weg()`: der Server prüft den Rucksack (sonst Systemtext „Diesen Begleiter hast du noch nicht gefunden.“). `Netz.pet_aktiv()` liest das eigene Pet aus `Spielzustand.welt_spieler`; fremde Pets stehen dort als `pet`.
+- Signal `Spielzustand.pet_fund(id, wo)`: Fund beim Sammeln oder Gründer-Pet beim Anmelden (`wo` ≠ „“).
+- Test: `netz/test/pet_test.tscn` (live, frisches Konto; ein echter Fund ist nicht prüfbar).
+
 ## Admin-Welt (Paket 7; nur Admins in „Riftmere Admin“, der Server prüft jedes Mal)
 - `Netz.admin_befehl(m)`: `{tat: lesen | voreinstellung(name) | skill(skill, level) | splitter(anzahl) | gegenstand(id, anzahl) | quest(id, stand) | alleQuests(stand) | merker | bossfassung(name)}`. Antwort: `Spielzustand.admin_stand {ok, text, stand}` + Signal `admin_stand_geaendert`. Bei „neuLaden“ verbindet sich Netz nach 0,7 s neu (`verlassen()` + `beitreten()`), damit Inventar und Quests frisch kommen.
 - `Netz.admin_ziele_laden()` → `Spielzustand.admin_ziele [{id, name, kategorie stadt|region|splitterstein|boss, region, stufe?}]` + Signal `admin_ziele_geaendert`; `Netz.admin_ziele()` gibt die Liste.

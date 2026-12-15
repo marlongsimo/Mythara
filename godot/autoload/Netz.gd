@@ -1402,6 +1402,11 @@ func _nachricht(roh: String) -> void:
 				_system("%s möchte dein Freund sein – sieh unter Freunde nach. | %s wants to be your friend – see Friends." % [von, von])
 			Spielzustand.freundanfrage_neu.emit(von, bool(m.get("angenommen", false)))
 			freunde_laden()
+		"salon":   # Nias Salon: {tat: "ok", held, preis, text} oder {tat: "nein", text}
+			_salon_antwort(m)
+		"aussehen":   # Serverweite Vorgabe: Leder-Look für alle (LEDER=an|aus)
+			Spielzustand.leder_look = bool(m.get("leder", true))
+			Spielzustand.leder_look_geaendert.emit()
 		"weltid":   # in welcher Welt der Server uns wirklich hat (wie der Web-Client: rift_welt zurücksetzen, wenn das Recht fehlt)
 			set_meta("welt_id", String(m.get("id", "beta")))
 		"inventar":
@@ -1513,6 +1518,89 @@ func admin_ziele() -> Array:
 func admin_teleport(id: String) -> void:
 	_pos_melden(true)
 	_senden({"t": "admin_teleport", "id": id})
+		"pet":   # Gründer-Pet beim Anmelden / Fund beim Sammeln: {tat:"fund", id, wo?}
+			if String(m.get("tat", "")) == "fund":
+				Spielzustand.pet_fund.emit(String(m.get("id", "")), String(m.get("wo", "")))
+		"gast_aus", "update":
+			Spielzustand.melden(String(m.get("text", "")), "fehler")
+
+# ───── Pets (shared/pets.ts, #170): jedes Pet ist ein Gegenstand „pet_<id>“ im Rucksack; es folgt dem Helden und alle sehen es ─────
+var _pets := {}
+## Alle Pets (netz/pets.json): {id: {name, beruf, tat, gruender, nur_beute, text, gegenstand, bild}}
+func pets() -> Dictionary:
+	if _pets.is_empty():
+		var f := FileAccess.open("res://netz/pets.json", FileAccess.READ)
+		if f:
+			var d = JSON.parse_string(f.get_as_text())
+			if d is Dictionary: _pets = d
+	return _pets
+
+## Pet-Id zu einem Gegenstand („pet_nagbert“ → „nagbert“), sonst „“
+func pet_aus_gegenstand(gegenstand: String) -> String:
+	if gegenstand.begins_with("pet_") and pets().has(gegenstand.substr(4)): return gegenstand.substr(4)
+	return ""
+
+## Pets, die der Held im Rucksack hat (Ids)
+func pets_im_rucksack() -> Array:
+	var r := []
+	for id in pets():
+		if anzahl_im_rucksack(String(pets()[id].gegenstand)) > 0: r.append(id)
+	return r
+
+## Das aktive Pet des eigenen Helden (Id, „“ = keins) – aus der Spielerliste der Welt
+func pet_aktiv() -> String:
+	for s in Spielzustand.welt_spieler:
+		if String(s.get("name", "")) == (String(Spielzustand.konto.get("name", "")) if Spielzustand.konto is Dictionary else ""): return String(s.get("pet", ""))
+	return ""
+
+## Pet rufen (folgt ab jetzt) – der Server prüft, ob es im Rucksack liegt; sonst Systemtext
+func pet_rufen(id: String) -> void:
+	_senden({"t": "pet", "tat": "rufen", "id": id})
+
+## Pet wegschicken
+func pet_weg() -> void:
+	_senden({"t": "pet", "tat": "weg"})
+# ───── Nias Salon (shared/salon.ts, #207): neues Aussehen gegen Splitter ─────
+var _salon := {}
+## Daten des Salons (netz/salon.json): {name, wer, region, x, y (Godot-Felder), weit, preis, waehrung, gruss, ja, nein, danach}
+func salon_daten() -> Dictionary:
+	if _salon.is_empty():
+		var f := FileAccess.open("res://netz/salon.json", FileAccess.READ)
+		if f:
+			var d = JSON.parse_string(f.get_as_text())
+			if d is Dictionary: _salon = d
+	return _salon
+
+## Ist der Held (Godot-Felder) nah genug an Nias Salon, um das Aussehen zu ändern? (wie amSalon: Umkreis `weit` um die Tür)
+func am_salon(pos: Vector2) -> bool:
+	var s := salon_daten()
+	return not s.is_empty() and Vector2(float(s.x), float(s.y)).distance_to(pos) <= float(s.weit)
+
+## Neues Aussehen bestellen: {g, frisur, bart, haar, haut} wie im Heldeneditor (die Startwaffe bleibt). Der Server prüft Nähe, Splitter und Aussehen und zieht den Preis erst jetzt ab.
+## Antwort: Signal Spielzustand.salon_ergebnis(ok, text, preis); bei Erfolg ist Spielzustand.held.aussehen (und die Heldenliste) schon neu.
+func salon_bitten(aussehen: Dictionary) -> void:
+	_aktiv_zuletzt = Time.get_ticks_msec()
+	_pos_melden(true)   # der Server prüft die Nähe an der zuletzt gemeldeten Stelle
+	_senden({"t": "salon", "aussehen": aussehen})
+
+func _salon_antwort(m: Dictionary) -> void:
+	var ok := String(m.get("tat", "")) == "ok"
+	var text := String(m.get("text", ""))
+	if ok and m.get("held") is Dictionary and m.held.get("aussehen") is Dictionary:
+		var neu_a: Dictionary = m.held.aussehen
+		if not Spielzustand.held.is_empty():
+			var h: Dictionary = Spielzustand.held.duplicate()
+			h["aussehen"] = neu_a
+			Spielzustand.held_setzen(h)
+		var hl: Array = Spielzustand.helden
+		for i in hl.size():
+			if String(hl[i].get("klasse", "")) == String(_ich.get("held", "")) or hl.size() == 1:
+				hl[i]["aussehen"] = neu_a
+		Spielzustand.helden_geaendert.emit()
+		_system("%s | Looks changed." % (text if text != "" else "Neues Aussehen."))
+	elif not ok:
+		_system(text if text != "" else "Das geht gerade nicht. | Not possible right now.")
+	Spielzustand.salon_ergebnis.emit(ok, text, int(m.get("preis", 0)))
 
 func _kanal_auf() -> void:
 	var t := await Konto.token()

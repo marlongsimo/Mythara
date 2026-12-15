@@ -1029,6 +1029,27 @@ func _initialize() -> void:
 		t.set_font("font", uv[0], uv[1])
 		t.set_font_size("font_size", uv[0], uv[2])
 		t.set_color("font_color", uv[0], Color(uv[3]))
+	# ── Folgen-Balken (spielwelt.ts folgen: rgba(30,20,8,.82), Radius 8, Georgia 600 13 px #f3e3b5) ──
+	t.set_type_variation("FolgBand", "Panel")
+	var fb := StyleBoxFlat.new()
+	fb.bg_color = Color(30.0 / 255.0, 20.0 / 255.0, 8.0 / 255.0, 0.82)
+	fb.set_corner_radius_all(24)
+	fb.content_margin_left = 30
+	fb.content_margin_right = 30
+	fb.content_margin_top = 12
+	fb.content_margin_bottom = 12
+	t.set_stylebox("panel", "FolgBand", fb)
+	t.set_type_variation("FolgText", "Label")
+	t.set_font("font", "FolgText", load("res://hud/schrift/cormorant-garamond-latin-600-normal.woff2"))
+	t.set_font_size("font_size", "FolgText", 39)
+	t.set_color("font_color", "FolgText", Color("f3e3b5"))
+	t.set_type_variation("FolgZu", "Button")
+	for fz in ["normal", "hover", "pressed", "focus", "disabled"]:
+		t.set_stylebox(fz, "FolgZu", StyleBoxEmpty.new())
+	t.set_font("font", "FolgZu", load("res://hud/schrift/inter-latin-600-normal.woff2"))
+	t.set_font_size("font_size", "FolgZu", 39)
+	t.set_color("font_color", "FolgZu", Color("f3e3b5"))
+	t.set_color("font_hover_color", "FolgZu", Color("ffd36a"))
 	# ── Eingabefeld ──
 	t.set_type_variation("Eingabe", "LineEdit")
 	var ef := box("eingabe_feld", 24, 24, 24, 24, false)
