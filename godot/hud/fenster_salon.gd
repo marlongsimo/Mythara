@@ -1,7 +1,7 @@
 extends "res://hud/figurenwahl.gd"
 ## Nias Salon in der Waldmark (salon.ts, #207): erst Nias Gruß mit „Ja/Nein“, dann der Spiegel – Aussehen wählen wie im Heldeneditor (figurenwahl.gd mit gesetztem `salon`), Vorschau, Preis, Bestätigen.
 ## Daten/Netz (Darsteller #431): Netz.salon_daten() {name, wer, x, y, weit, preis, waehrung, gruss, ja, nein, danach}, Netz.am_salon(pos), Netz.salon_bitten(aussehen), Signal Spielzustand.salon_ergebnis(ok, text, preis);
-## bei ok sind Spielzustand.held.aussehen und die Heldenliste schon neu. Öffnen: hud.fenster_oeffnen("salon", "salon") (Aufrufer: Tür/Nia – Lead). Besitzer: HUD.
+## bei ok sind Spielzustand.held.aussehen und die Heldenliste schon neu. Öffnen: Salonrede.sprechen/direkt (Gespräch mit Nia; hud/salonrede.gd) – hud.fenster_oeffnen("salon", "salon", {"spiegel": true}) überspringt den Gruß. Die Salontür öffnet nichts mehr. Besitzer: HUD.
 signal schliessen
 var daten: Dictionary = {}
 var _grussmodus := true
@@ -19,7 +19,7 @@ func _ready() -> void:
 	for k in ["g", "frisur", "bart", "haar", "haut", "oberteil"]:
 		if not _a.has(k):
 			_a[k] = {"g": "mann", "frisur": "undercut", "bart": "ohne", "haar": "dunkelbraun", "haut": "mittel", "oberteil": "leinen"}[k]
-	_grussmodus = String(sd.get("gruss", "")) != ""
+	_grussmodus = String(sd.get("gruss", "")) != "" and not bool(daten.get("spiegel", false))   # {"spiegel": true}: Gruß schon im Gespräch mit Nia gehört
 	if Spielzustand.has_signal("salon_ergebnis"):
 		Spielzustand.connect("salon_ergebnis", _ergebnis)
 	super._ready()

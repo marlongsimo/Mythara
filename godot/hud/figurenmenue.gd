@@ -111,12 +111,17 @@ static func _gruppe(haupt: Node, hud: Node, art: String, id: String) -> Dictiona
 			var held = haupt.get("held")
 			var stand: Vector2 = haupt._npc_stand(Vector2(e["pos"]), Vector2(held["wurzel"].position.x, held["wurzel"].position.z))
 			var laden := String(e.get("laden", ""))
+			var salon := String(e.get("salon", "")) != ""   # Nia im Salon (netz/npcs.json: "salon": "nia")
 			akt.append({"text": Tx.t("Sprechen"), "sym": "💬", "haupt": true, "tat": func():
 				Spielzustand.tat_zeigen(Tx.t("Mit %s sprechen") % name)
-				if laden != "" and String(e.get("quest", "")) == "":
+				if salon:
+					Salonrede.sprechen(hud, stand)
+				elif laden != "" and String(e.get("quest", "")) == "":
 					Haendlerrede.sprechen(hud, laden, stand)   # Händler/Bewohner: lokale Rede wie im Web (der Server kennt nur Questfiguren); Questfiguren mit Laden: Menü „Sprechen“ = Quest-Gespräch
 				else:
 					Netz.npc_ansprechen(id, stand)})
+			if salon:
+				akt.append({"text": Tx.t("Neues Aussehen"), "sym": "💇", "tat": func(): Salonrede.direkt(hud, stand)})
 			if laden != "":
 				akt.append({"text": Tx.t("Handeln"), "sym": "🛒", "tat": func():
 					Netz.hingehen(stand, func(): hud.fenster_oeffnen("laden", "laden", {"id": laden}))})
