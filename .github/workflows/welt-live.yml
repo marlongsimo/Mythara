@@ -1,5 +1,5 @@
 # Arbeitsstände automatisch live stellen: neue Commits der Welt-Pipeline und der Figuren-Fabrik nach feature/realtime-engine
-# (Spielserver, Render) und das gebaute Spiel nach main (Webseite). Einzelheiten: .github/scripts/welt-live.sh
+# (Spielserver, danach automatisch Hetzner) und das gebaute Spiel nach main (Webseite). Einzelheiten: .github/scripts/welt-live.sh
 name: Welt live
 
 on:
