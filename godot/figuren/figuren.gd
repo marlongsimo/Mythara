@@ -16,9 +16,55 @@ func starten(h) -> void:
 	Spielzustand.spieler_entfernt.connect(func(id): _weg("Spieler_%s" % str(id)))
 	Spielzustand.gegner_entfernt.connect(func(id): _weg("Gegner_%s" % str(id)))
 	Spielzustand.npc_entfernt.connect(func(id): _weg("Npc_%s" % str(id)))
+	Spielzustand.chat_neu.connect(_blase)
 	var kampf = load("res://figuren/kampf.gd").new()
 	add_child(kampf)
 	kampf.starten(h, self)
+
+## Sprechblase über dem Sprecher bei öffentlichem Chat (Web: blase3d in welt3d/mitspieler.ts – höchstens 60 Zeichen, 3,5 s + 60 ms je Zeichen, höchstens 9 s).
+## Die Kennung des Senders kommt als Zahl (JSON-Zahl kann Float sein) – deshalb int(): Schlüssel von Spielzustand.spieler und Netz._held_id sind int.
+func _blase(zeile: Dictionary) -> void:
+	if String(zeile.get("kanal", "")) != "oeffentlich" or haupt == null:
+		return
+	var idr = zeile.get("id", -1)
+	if not (idr is int or idr is float) or int(idr) < 0:
+		return
+	var sid := int(idr)
+	var wurzel: Node3D = null
+	if sid == Netz._held_id and haupt.held != null and not haupt.held.is_empty():
+		wurzel = haupt.held["wurzel"]
+	elif knoten.has("Spieler_%s" % str(sid)):
+		wurzel = (knoten["Spieler_%s" % str(sid)]["fg"] as Dictionary)["wurzel"]
+	if wurzel == null or not is_instance_valid(wurzel):
+		return
+	var text := String(zeile.get("text", ""))
+	text = text.substr(0, 58) + "…" if text.length() > 60 else text
+	if text.strip_edges() == "":
+		return
+	var alt := wurzel.get_node_or_null("Sprechblase")
+	if alt != null:
+		alt.free()
+	var l := Label3D.new()
+	l.name = "Sprechblase"
+	l.text = text
+	l.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	l.no_depth_test = true
+	l.fixed_size = false
+	l.pixel_size = 0.0055
+	l.font_size = 44
+	l.outline_size = 14
+	l.outline_modulate = Color(0.12, 0.07, 0.03, 0.95)
+	l.modulate = Color("fff3d8")
+	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	l.width = 520.0
+	l.position = Vector3(0, 2.7, 0)
+	l.render_priority = 10
+	wurzel.add_child(l)
+	var dauer := minf(9.0, 3.5 + float(text.length()) * 0.06)
+	var tw := l.create_tween()
+	tw.tween_interval(dauer)
+	tw.tween_property(l, "modulate:a", 0.0, 0.4)
+	tw.tween_callback(l.queue_free)
 
 func _weg(n: String) -> void:
 	if knoten.has(n):
