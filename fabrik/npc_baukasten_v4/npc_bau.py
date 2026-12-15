@@ -23,7 +23,8 @@ def dezimieren(ob, r):
 def tris(ob): ob.data.calc_loop_triangles(); return len(ob.data.loop_triangles)
 
 class Npc(Szene):
-    """Szene mit Körper plus Hautschalen für nicht bedeckte Stellen."""
+    """Szene mit Körper plus Hautschalen für nicht bedeckte Stellen; Schalen weich schattiert (wie die Rüstungen des Helden), nicht flächig kantig."""
+    def schale(s, *a, glatt=True, **k): return super().schale(*a, glatt=glatt, **k)
     def haut(s, teil, pred, slot, name, dicke=0.002):
         return s.schale(teil, pred, dicke, slot, name, s.hautfarbe)
 def holen(s, pfad, name):
@@ -88,9 +89,46 @@ def kleiden(s, rez, mit_haar):
         s.fertig(bm, "LowerBody", "Tasche", F("tasche", "leder"))
     # --- Kopfbedeckung ---------------------------------------------------------------------------------------------------------------------------------
     if "hut" in t:
-        s.hut("Helmet", "Hut", F("hut", "farbe1"), krempe=0.17, dicke=kopf_dick)
-    if "kappe" in t: s.schale("Head", lambda c, g: c.z > s.z_kopf - 0.11 and c.y > -0.08, kopf_dick + 0.004, "Helmet", "Kappe", F("kappe", "farbe1"))
+        s.hut("Helmet", "Hut", F("hut", "farbe1"), krempe=0.17, z0=s.z_kopf - 0.088, dicke=kopf_dick)
+    if "kappe" in t: s.schale("Head", lambda c, g: c.z > s.z_kopf - 0.09 and c.y > -0.08, kopf_dick + 0.004, "Helmet", "Kappe", F("kappe", "farbe1"))
     if "kopftuch" in t: s.schale("Head", lambda c, g: c.z > zh + 0.10 and (c.y > -0.025 or c.z > s.z_kopf - 0.06), kopf_dick + 0.004, "Helmet", "Kopftuch", F("kopftuch", "farbe1"))
+
+
+def kompaktes_bild(objekte, img, breite=512, rand=3):
+    """Das Hautbild des Helden ist ein Atlas voller Kleidung. Der NPC braucht nur die Inseln von Kopf und Händen: sie werden in ein kleines Bild gleicher Pixeldichte umgepackt
+    (UVs der Netze angepasst). Das Gesicht bleibt so scharf wie im 1024er Original, das Bild wird viel kleiner."""
+    import numpy as np
+    B, H0 = img.size; src = np.empty(B * H0 * 4, dtype=np.float32); img.pixels.foreach_get(src); src = src.reshape(H0, B, 4)
+    elter = {}
+    def find(k):
+        while elter.setdefault(k, k) != k: elter[k] = elter[elter[k]]; k = elter[k]
+        return k
+    schluessel = lambda uv: (round(uv[0], 4), round(uv[1], 4))
+    for o in objekte:
+        uv = o.data.uv_layers.active.data
+        for pg in o.data.polygons:
+            ks = [schluessel(uv[l].uv) for l in pg.loop_indices]
+            for k in ks[1:]: elter[find(k)] = find(ks[0])
+    kasten = {}
+    for k in list(elter):
+        r = find(k); b = kasten.setdefault(r, [k[0], k[1], k[0], k[1]]); b[0] = min(b[0], k[0]); b[1] = min(b[1], k[1]); b[2] = max(b[2], k[0]); b[3] = max(b[3], k[1])
+    rechtecke = []
+    for r, (u0, v0, u1, v1) in kasten.items():
+        x0 = max(0, int(math.floor(u0 * B)) - rand); x1 = min(B, int(math.ceil(u1 * B)) + rand); y0 = max(0, int(math.floor(v0 * H0)) - rand); y1 = min(H0, int(math.ceil(v1 * H0)) + rand); rechtecke.append((r, x0, y0, x1, y1))
+    rechtecke.sort(key=lambda q: -(q[4] - q[2])); H = breite; dst = np.zeros((H, breite, 4), dtype=np.float32); dst[:, :, 3] = 1.0; dst[:, :, :3] = 0.6
+    x = 0; y = 0; zeile = 0; platz = {}
+    for r, x0, y0, x1, y1 in rechtecke:
+        w, h = x1 - x0, y1 - y0
+        if x + w > breite: x = 0; y += zeile; zeile = 0
+        if y + h > H: raise SystemExit("kompaktes Bild zu klein: %d Inseln" % len(rechtecke))
+        dst[y:y + h, x:x + w] = src[y0:y1, x0:x1]; platz[r] = (x0, y0, x, y); x += w; zeile = max(zeile, h)
+    for o in objekte:
+        uv = o.data.uv_layers.active.data
+        for l in range(len(uv)):
+            k = schluessel(uv[l].uv); x0, y0, nx, ny = platz[find(k)]; uv[l].uv = ((nx + uv[l].uv[0] * B - x0) / breite, (ny + uv[l].uv[1] * H0 - y0) / H)
+    neu = bpy.data.images.new("Haut_kompakt", breite, H, alpha=False); neu.colorspace_settings.name = "sRGB"; neu.pixels.foreach_set(dst.ravel()); neu.update(); neu.pack()
+    print("BILD", len(rechtecke), "Inseln in", breite, "px, belegt bis Zeile", y + zeile)
+    return neu
 
 def haarwahl(rez, name, kopfbedeckt):
     g = rez.get("koerper", "mann"); fr = rez.get("frisur", "kurz"); h = sum(map(ord, name))
@@ -104,7 +142,7 @@ def bauen(name, rez):
     ton = HAUT[min(5, int(rez.get("haut", 1)))]; s.hautfarbe = K["hautfarbe"][f"{g}.{ton}"]
     body = bpy.data.materials["Body"]
     for n in body.node_tree.nodes:
-        if n.type == "TEX_IMAGE": n.image = bpy.data.images.load(P(K["haut"][g].replace("{ton}", ton)), check_existing=True)
+        if n.type == "TEX_IMAGE": n.image = kompaktes_bild([s.teile["Head"], s.teile["Hands"]], bpy.data.images.load(P(K["haut"][g].replace("{ton}", ton)), check_existing=True))
     kopfbedeckt = any(n in dict(rez["teile"]) for n in ("hut", "kappe", "kopftuch")); hw = haarwahl(rez, name, kopfbedeckt); bart = rez.get("bart") if g == "mann" else None
     kleiden(s, rez, bool(hw))
     haare = []; hf = rez.get("haarfarbe", "#4a3020")
