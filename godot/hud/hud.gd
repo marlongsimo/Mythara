@@ -222,6 +222,12 @@ func _bau_karte() -> void:
 	ub.scale = Vector2(Riftmere.PX, Riftmere.PX)
 	ub.position.y = sicher.position.y + 8.0 * 923.0 / 393.0
 	add_child(ub)
+	# Folgen-Balken oben mittig (spielwelt.ts: top 64 px)
+	var fo := Folgenband.new()
+	fo.name = "Folgenband"
+	fo.scale = Vector2(Riftmere.PX, Riftmere.PX)
+	fo.position.y = sicher.position.y + 64.0 * 923.0 / 393.0
+	add_child(fo)
 
 ## Eine Werte-Röhre (body.leder .ez-werte .bal): rinne = Innenrechteck, Ringe 2 dunkel / 3 Gold / 2 dunkel, Füllung mit Lichtverlauf, Medaille oben, Raute unten
 func _roehre2(c: Control, rinne: Rect2, anteil: float, oben: Color, unten: Color, symbol: String, zahl: String, med: float, stein: float) -> void:

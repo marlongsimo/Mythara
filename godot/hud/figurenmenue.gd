@@ -87,9 +87,12 @@ static func _gruppe(haupt: Node, hud: Node, art: String, id: String) -> Dictiona
 			if Konto.angemeldet() and name != ich:
 				akt.append({"text": Tx.t("Flüstern"), "sym": "✉️", "tat": func(): if hud.get("_chatbox") != null: hud._chatbox.fluestern(name)})
 				akt.append({"text": Tx.t("Freund hinzufügen"), "sym": "➕", "tat": func(): Netz.freund_anfragen(name)})
-				akt.append({"text": Tx.t("Handeln"), "sym": "🤝", "tat": func(): Netz.handel_fragen(name)})
 			var sid = id if Spielzustand.spieler.has(id) else int(id)
 			akt.append({"text": Tx.t("Untersuchen"), "sym": "🔍", "tat": func(): hud.fenster_oeffnen("untersuchen", "untersuchen", {"id": sid})})
+			if name != ich:
+				akt.append({"text": Tx.t("Folgen"), "sym": "👣", "tat": func(): Netz.folgen(name)})
+				if Konto.angemeldet():
+					akt.append({"text": Tx.t("Handeln"), "sym": "🤝", "tat": func(): Netz.handel_fragen(name)})
 			return {"kopf": name, "farbe": Color("ffffff"), "aktionen": akt}
 		"gegner":
 			var g: Dictionary = Spielzustand.gegner.get(int(id), Spielzustand.gegner.get(id, {}))
@@ -101,6 +104,10 @@ static func _gruppe(haupt: Node, hud: Node, art: String, id: String) -> Dictiona
 				if hud.has_method("gegner_aktion"):
 					hud.gegner_aktion(int(id), "Angriff")
 				Netz.angreifen(int(id))})
+			var typ := String(g.get("typ", ""))
+			if typ != "" and Netz.gegner_info(typ) != "":
+				var kopf := "%s (Lvl %d)" % [Gefahr.anzeigename(a, g), int(info["stufe"])]
+				akt.append({"text": Tx.t("Untersuchen"), "sym": "🔍", "tat": func(): Netz.gegner_untersuchen(typ, kopf)})
 			var lv: Dictionary = {}
 			if int(info["stufe"]) > 0:
 				lv = {"text": "Lvl %d" % int(info["stufe"]), "farbe": info["farbe"]}

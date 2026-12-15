@@ -30,5 +30,7 @@
 "Waffe": "Weapon",
 "Brust": "Chest",
 "Nebenhand": "Off hand",
-"Beine": "Legs"
+"Beine": "Legs",
+"Folgen": "Follow",
+"Du folgst %s": "You are following %s"
 }
