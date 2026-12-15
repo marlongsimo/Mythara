@@ -33,105 +33,87 @@
  },
  "aktionen": {
   "block": {
-   "bilder": 17,
+   "bilder": 8,
    "rate": 24,
    "schleife": false
   },
   "bogen": {
-   "bilder": 25,
+   "bilder": 24,
    "rate": 24,
-   "schleife": false,
-   "mehr": {
-    "treffer": 14
-   }
+   "schleife": false
   },
   "bogen_spannen": {
-   "bilder": 21,
+   "bilder": 28,
    "rate": 24,
    "schleife": false
   },
   "dolchwurf": {
-   "bilder": 25,
+   "bilder": 24,
    "rate": 24,
-   "schleife": false,
-   "mehr": {
-    "treffer": 13
-   }
+   "schleife": false
   },
   "gehen": {
-   "bilder": 33,
+   "bilder": 24,
    "rate": 24,
    "schleife": true
   },
   "gehen_bogen": {
-   "bilder": 33,
+   "bilder": 25,
    "rate": 24,
    "schleife": true
   },
   "hieb1h": {
-   "bilder": 21,
+   "bilder": 24,
    "rate": 24,
-   "schleife": false,
-   "mehr": {
-    "treffer": 11
-   }
+   "schleife": false
   },
   "laufen": {
-   "bilder": 21,
+   "bilder": 20,
    "rate": 24,
    "schleife": true
   },
   "nachladen": {
-   "bilder": 33,
+   "bilder": 28,
    "rate": 24,
    "schleife": false
   },
   "ruhe": {
-   "bilder": 49,
+   "bilder": 192,
    "rate": 24,
    "schleife": true
   },
   "ruhe_bogen": {
-   "bilder": 49,
+   "bilder": 192,
    "rate": 24,
    "schleife": true
   },
   "schiessen": {
-   "bilder": 13,
+   "bilder": 24,
    "rate": 24,
-   "schleife": false,
-   "mehr": {
-    "treffer": 3
-   }
+   "schleife": false
   },
   "schild_laufen": {
-   "bilder": 21,
+   "bilder": 25,
    "rate": 24,
    "schleife": true
   },
   "stich": {
-   "bilder": 17,
+   "bilder": 24,
    "rate": 24,
-   "schleife": false,
-   "mehr": {
-    "treffer": 9
-   }
+   "schleife": false
   },
   "tod": {
-   "bilder": 41,
+   "bilder": 31,
    "rate": 24,
-   "schleife": false,
-   "mehr": {
-    "halten": 40
-   }
+   "schleife": false
   },
   "treffer": {
-   "bilder": 13,
+   "bilder": 12,
    "rate": 24,
    "schleife": false
   },
   "zielen": {
-   "bilder": 17,
+   "bilder": 24,
    "rate": 24,
    "schleife": false
   }
