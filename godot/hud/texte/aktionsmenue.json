@@ -92,5 +92,8 @@
 "%d Sekunden": "%d seconds",
 "Die Verbindung dort ist abgebrochen – in etwa %s ist dein Konto wieder frei.": "The connection there was lost – your account will be free again in about %s.",
 "Es ist aktuell schon ein Gerät in Riftmere. ": "A device is already in Riftmere. ",
-"Im Kampf – Abmelden in %d s möglich": "In combat – you can log out in %d s"
+"Im Kampf – Abmelden in %d s möglich": "In combat – you can log out in %d s",
+"Messanzeige": "Network readout",
+"Messanzeige an": "Readout on",
+"Messanzeige aus": "Readout off"
 }

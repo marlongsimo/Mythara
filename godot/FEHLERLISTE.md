@@ -95,3 +95,21 @@ Format je Eintrag: Befund · Ursache · Zuständig · Stand · Build.
 - **Behoben (Zweig `claude/npc-reden`):** Händler/Bewohner: lokale Rede wie im Web (`hud/haendlerrede.gd`, Daten `netz/haendler.json` aus `shared/laeden.ts`, EN in `hud/texte/haendler.json`): Gruß oder weitere Zeile, „Nein danke.“/„Laden ansehen“ (Bewohner: „Auf Wiedersehen.“), dann Abschied. Gilt für Menü „Sprechen“ und Antippen (vorher öffnete das Antippen direkt den Laden). Questfiguren bleiben beim Server. Test `ci/haendler_test.tscn`.
 - **Stand:** Fix liegt vor. Questfiguren ohne aktuellen Dialog bekommen weiter „Hier ist niemand.“ (wie im Web). Client-Fix: kommt mit dem nächsten Build (GDScript, kein Nachladen).
 - **F12 Doppelfiguren (behoben):** 23 Händler (`laden_*`) standen mit der Questfigur gleichen Namens an derselben Stelle. `Netz._npcs_setzen` fasst sie jetzt zusammen wie das Web (`anStelle`): die Questfigur bleibt, der Laden hängt an ihr. Kurzer Tipp = Händlergruß mit „Laden ansehen“, Menü „Sprechen“ = Quest-Gespräch, „Handeln“ = Laden. Test `ci/npcs_zusammen_test` 5/5.
+
+
+## F-A – Beim Spielstart nicht das gewählte Aussehen (Meldung des Nutzers 15.12.)
+- **Befund:** Beim Start Standardfigur (Irokese, helles Hemd); erst nach An-/Ablegen eines Ausrüstungsteils das gewählte Aussehen.
+- **Ursache (wahrscheinlich, nicht am Gerät belegt):** `Netz.gd` (Namensliste) setzte `held.aussehen` bei jeder Liste neu aus `_aussehen(id)`; fehlt dort der Eintrag, ist das `{}` und überschrieb das gewählte Aussehen → `Aussehen.art_fuer` lieferte die Standardfigur. Erst die nächste Liste (nach Ausrüstungswechsel) enthielt es.
+- **Behoben:** eine leere Meldung überschreibt ein vorhandenes Aussehen nicht mehr.
+- **Zuständig:** Godot-Client (Netz). **Build:** ab 105. **Stand:** am Gerät zu prüfen (Start mit Nicht-Standard-Frisur).
+
+## F-B – Riesiger XP-Drop bei der ersten Aktion (Meldung des Nutzers 15.12.)
+- **Befund:** erste Aktion nach dem Start → riesiger XP-Drop.
+- **Ursache:** `hud/xpdrops.gd` nahm den ersten Held-Stand als Basis. Berufe kommen aber erst mit dem Inventar (`Netz._inventar` setzt `held.berufe`), also nach dem Kampf-Stand: die Basis war leer, der Berufsstand wurde als Zuwachs aus 0 gewertet.
+- **Behoben:** nur Werte, die in der Basis schon vorkamen, zählen als Zuwachs; ein nachgereichter Stand ist Basis. Test `ci/xpdrops_test` 3/3.
+- **Zuständig:** HUD. **Build:** ab 105.
+
+## F-C – Messanzeige oben links ungefragt an (Meldung des Nutzers 15.12.)
+- **Ursache:** `Einstellungen.debug_hud` stand auf `true`; ältere Einstellungsdateien enthalten es mit true gespeichert.
+- **Behoben:** Vorgabe `false`, neuer Speicherschlüssel `debug_hud_an` (alte Werte zählen nicht mehr); einschaltbar im Admin-Fenster (Reiter Spielstand, „Messanzeige an/aus“, wirkt für die Zahlen sofort, die Debug-Leiste beim nächsten Start).
+- **Zuständig:** Godot-Client. **Build:** ab 105.
