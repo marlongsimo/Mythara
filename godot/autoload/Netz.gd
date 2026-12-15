@@ -1794,7 +1794,9 @@ func _kanal_nachricht(m: Dictionary) -> void:
 					Spielzustand.spieler[id]["ausruestung"] = _ausruestung(id)
 					Spielzustand.spieler_geaendert.emit(id)
 			if _namen.has(_held_id) and not Spielzustand.held.is_empty():
-				Spielzustand.held["aussehen"] = _aussehen(_held_id)
+				var ausn := _aussehen(_held_id)
+				if not ausn.is_empty() or not (Spielzustand.held.get("aussehen", null) is Dictionary and not (Spielzustand.held["aussehen"] as Dictionary).is_empty()):
+					Spielzustand.held["aussehen"] = ausn   # eine leere Meldung der Namensliste überschreibt das gewählte Aussehen nicht (Fehlerliste F-A)
 				Spielzustand.held["waffe"] = _waffe(_held_id)
 				Spielzustand.held["ausruestung_namen"] = _ausruestung(_held_id)
 				Spielzustand.held_geaendert.emit()

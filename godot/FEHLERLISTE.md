@@ -86,3 +86,20 @@ Format je Eintrag: Befund · Ursache · Zuständig · Stand · Build.
 - **Zuständig:** Godot-HUD/Netz (hier vom Bugs-Zweig behoben).
 - **Behoben (Zweig `claude/godot-bugs3`):** `Netz.heimteleport()` + `_heimteleport_antwort()` (gleiche Nachricht wie das Web, `_versetzen` wie beim Wegstein); `hud.gd _menue("teleport")` ruft es direkt auf. Das Wegstein-Menü bleibt dem Wegstein-Reiben vorbehalten.
 - **Stand:** Fix liegt vor, nicht am Gerät/Server geprüft (kein Godot/Server im Container). Gerätetest: außerhalb der Waldmark Knopf drücken → Reise zum Heimort; sofort nochmal → „sammelt noch Kraft“; in der Waldmark → Hinweis. Taste T im Godot-HUD nicht geprüft.
+
+## F-A – Beim Spielstart nicht das gewählte Aussehen (Meldung des Nutzers 15.12.)
+- **Befund:** Beim Start Standardfigur (Irokese, helles Hemd); erst nach An-/Ablegen eines Ausrüstungsteils das gewählte Aussehen.
+- **Ursache (wahrscheinlich, nicht am Gerät belegt):** `Netz.gd` (Namensliste) setzte `held.aussehen` bei jeder Liste neu aus `_aussehen(id)`; fehlt dort der Eintrag, ist das `{}` und überschrieb das gewählte Aussehen → `Aussehen.art_fuer` lieferte die Standardfigur. Erst die nächste Liste (nach Ausrüstungswechsel) enthielt es.
+- **Behoben:** eine leere Meldung überschreibt ein vorhandenes Aussehen nicht mehr.
+- **Zuständig:** Godot-Client (Netz). **Build:** ab 105. **Stand:** am Gerät zu prüfen (Start mit Nicht-Standard-Frisur).
+
+## F-B – Riesiger XP-Drop bei der ersten Aktion (Meldung des Nutzers 15.12.)
+- **Befund:** erste Aktion nach dem Start → riesiger XP-Drop.
+- **Ursache:** `hud/xpdrops.gd` nahm den ersten Held-Stand als Basis. Berufe kommen aber erst mit dem Inventar (`Netz._inventar` setzt `held.berufe`), also nach dem Kampf-Stand: die Basis war leer, der Berufsstand wurde als Zuwachs aus 0 gewertet.
+- **Behoben:** nur Werte, die in der Basis schon vorkamen, zählen als Zuwachs; ein nachgereichter Stand ist Basis. Test `ci/xpdrops_test` 3/3.
+- **Zuständig:** HUD. **Build:** ab 105.
+
+## F-C – Messanzeige oben links ungefragt an (Meldung des Nutzers 15.12.)
+- **Ursache:** `Einstellungen.debug_hud` stand auf `true`; ältere Einstellungsdateien enthalten es mit true gespeichert.
+- **Behoben:** Vorgabe `false`, neuer Speicherschlüssel `debug_hud_an` (alte Werte zählen nicht mehr); einschaltbar im Admin-Fenster (Reiter Spielstand, „Messanzeige an/aus“, wirkt für die Zahlen sofort, die Debug-Leiste beim nächsten Start).
+- **Zuständig:** Godot-Client. **Build:** ab 105.

@@ -178,6 +178,10 @@ func _bauen() -> void:
 		_teleport_bauen()
 
 func _stand_bauen() -> void:
+	_kopf(Tx.t("Messanzeige"))   # Netz-Messwerte oben links: standardmäßig aus (Fehlerliste F-C)
+	_reihe([_knopf(Tx.t("Messanzeige an") if not Einstellungen.debug_hud else Tx.t("Messanzeige aus"), "AdBtn", func():
+		Einstellungen.debug_hud = not Einstellungen.debug_hud
+		_bauen())])
 	_kopf(Tx.t("Voreinstellung"))
 	_reihe([
 		_knopf(Tx.t("Frisch"), "AdBtn", func(): _voreinstellung("frisch")),
