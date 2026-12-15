@@ -68,7 +68,16 @@ if os.path.exists(_q) and not os.path.exists(_z):
 # Banken: Bankmitarbeiter und Schalter (shared/bank.ts, export/bank_dump.mjs)
 _b = json.load(open("welt/bank_quelle.json"))
 json.dump({"bankiers": [{"id": x["id"], "name": x["name"], "modell": x["modell"].replace(".", "_"), "x": round(x["x"] - 6400, 2), "z": round(x["y"] - 6400, 2), "blick": x.get("blick", [0, 1]), "schalter": x.get("schalter", "")} for x in _b["bankiers"]],
-           "schalter": [{"id": x["id"], "x": round(x["x"] - 6400, 2), "z": round(x["y"] - 6400, 2), "name": x.get("bank", "Bank")} for x in _b["schalter"]]}, open("daten/welt/bank.json", "w"), ensure_ascii=False)
+           "schalter": [{"id": x["id"], "x": round(x["x"] - 6400, 2), "z": round(x["y"] - 6400, 2), "name": x.get("bank", "Bank")} for x in _b["schalter"]],
+           "kisten": [{"id": x["id"], "x": round(x["x"] - 6400, 2), "z": round(x["y"] - 6400, 2)} for x in _b.get("kisten", [])]}, open("daten/welt/bank.json", "w"), ensure_ascii=False)
+_sj = os.path.join(WURZEL, "img", "objekte3d", "stationen_modelle.json")   # Kollisionskästen/Stehplätze je Station (PR #473)
+if os.path.exists(_sj):
+    shutil.copy(_sj, "daten/welt/stationen_modelle.json")
+for _bq, _bz in (("bank/bankschalter.glb", "bankschalter"), ("steinhag/bankkiste.glb", "bankkiste")):   # Stationsmodelle 15.12.: Bankschalter und Bankkiste (orte.gd zeichnet sie an jedem Schalter/jeder Kiste)
+    _q = os.path.join(WURZEL, "img", "objekte3d", _bq); _z = "modelle/bank/" + _bz + ".glb"
+    if os.path.exists(_q):
+        os.makedirs("modelle/bank", exist_ok=True); shutil.copy(_q, _z)
+        subprocess.run(GT + ["dequantize", _z, _z + ".tmp.glb"], check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL); os.replace(_z + ".tmp.glb", _z)
 for n in ("npc.bankmitarbeiter", "npc.bankmitarbeiterin", "npc.kapitaen"):
     z = "modelle/figuren/" + n.replace(".", "_") + ".glb"; q = os.path.join(WURZEL, "img", "figuren-echt3d", n + ".mobil.glb")
     if os.path.exists(q) and not os.path.exists(z):

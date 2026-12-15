@@ -72,6 +72,33 @@ def boden_hoehe(wx, wz, gz, gx, cxx, cyy):
     xi, zi = int(np.floor(fx)), int(np.floor(fz)); ax, az = fx - xi, fz - zi
     h00, h10, h01, h11 = hoehe[zi, xi], hoehe[zi, xi + 1], hoehe[zi + 1, xi], hoehe[zi + 1, xi + 1]
     return float(h00 + (h10 - h00) * ax + (h01 - h00) * az) if ax + az < 1 else float(h11 + (h01 - h11) * (1 - ax) + (h10 - h11) * (1 - az))
+# Gelöschte Stationen (Werkstatt, stationen_orte.json: Wert null): das eigenständige Weltmodell der Station verschwindet. Welche Objekte das sind, steht in
+# realtime/welt/stationen_verweise.json „objekte“ {stationsId: {region, id, objekt}}; die Lage kommt aus regionen/<region>/objekte.json (+ ursprung·32).
+# (Früher nur gelöschte; seit 15.12. ALLE, weil die neuen Stationsmodelle aus den Listen gezeichnet werden.) Gelöscht ist eine Station, wenn sie in stationen_orte.json (Gruppen werkstaetten, bankkisten, …) den Wert null hat oder in stationen_verweise.json unter „geloescht“ steht
+# (Kochstellen und Kessel werden dort durch Weglassen gelöscht; die Liste „geloescht“ bildet Systeme daraus).
+def _gelöschte_objekte():
+    wurzel = os.path.join(HIER, "..", "realtime")
+    vf = os.path.join(wurzel, "welt", "stationen_verweise.json")
+    of = os.path.join(wurzel, "welt", "stationen_orte.json")
+    if UNTER or not os.path.exists(vf): return []
+    verw = json.load(open(vf))
+    weg_ids = set(verw.get("geloescht", []))
+    if os.path.exists(of):
+        for gruppe, d in json.load(open(of)).items():
+            if isinstance(d, dict):
+                weg_ids |= {k for k, v in d.items() if v is None}
+    weg = []
+    for sid, v in verw.get("objekte", {}).items():
+        # ALLE Stationen mit eigenem Weltmodell: das neue Stationsmodell (skilling.gd/orte.gd) ersetzt überall das alte gebackene Objekt (Wunsch des Nutzers 15.12.)
+        try:
+            rg = json.load(open(os.path.join(wurzel, "welt", "regionen", v["region"], "region.json")))["ursprung"]
+            for q in json.load(open(os.path.join(wurzel, "welt", "regionen", v["region"], "objekte.json"))):
+                if q.get("id") == v["id"]: weg.append((v["objekt"], rg[0] * 32 + q["x"], rg[1] * 32 + q["y"])); break
+        except Exception:
+            continue
+    return weg
+VERBORGEN = _gelöschte_objekte()
+print("Objekte gelöschter Stationen (ausgeblendet):", len(VERBORGEN))
 interaktionen = []                                   # Schilder, Wegweiser, Steine, Eingänge: Text zum Lesen (Tipp darauf)
 objekte = []; tnr = {}                               # Bäume, Felsen, Bauteile, Sonderorte … (Geometrie aus der Bibliothek oder glb)
 ANTEIL = 0.30                                        # Anteil der Bäume, die stehen bleiben
@@ -97,6 +124,7 @@ for (cx, cy), d in chunks.items():
             interaktionen.append(eintrag)
     for t in d["dinge"]:
         ty = T[t[0]]; x, y = t[1] - 6400, t[2] - 6400; dr = t[6] if len(t) > 6 and t[6] else 0
+        if VERBORGEN and any(ty["id"] == vo and abs(t[1] - vx) < 0.3 and abs(t[2] - vy) < 0.3 for vo, vx, vy in VERBORGEN): continue   # Station gelöscht
         nur_online = 0
         if t[0] in baum:
             if int(hashlib.md5(f"{t[1]:.2f},{t[2]:.2f}".encode()).hexdigest()[:8], 16) / 0xFFFFFFFF >= ANTEIL:

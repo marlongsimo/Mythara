@@ -149,6 +149,18 @@ func gesperrt(fx: int, fz: int) -> bool:
 		return true
 	return geh_bytes()[fz * b + fx] != 0
 
+## Felder unter einem Rechteck (Weltfelder x/z) für das Gehen sperren (Stationen: Werkbank, Bankschalter …). Godot hat keine Physik, der Held läuft über das Raster;
+## online entscheidet der Server (geh_server), dort muss die Station ebenfalls im Raster stehen.
+func sperren(x: float, z: float, breite: float, tiefe: float) -> void:
+	var fx0 := int(floor(x - breite * 0.5 - x0))
+	var fx1 := int(floor(x + breite * 0.5 - x0))
+	var fz0 := int(floor(z - tiefe * 0.5 - z0))
+	var fz1 := int(floor(z + tiefe * 0.5 - z0))
+	for fz in range(maxi(fz0, 0), mini(fz1, h - 1) + 1):
+		for fx in range(maxi(fx0, 0), mini(fx1, b - 1) + 1):
+			geh_b[fz * b + fx] = 255
+			geh_server_b[fz * b + fx] = 255
+
 func material_bauen(u: Dictionary) -> void:
 	mat = ShaderMaterial.new()
 	var sh := Shader.new()

@@ -8,7 +8,7 @@
  */
 
 /** So viele verschiedene Gegenstände fasst ein Bankkonto */
-import { STATIONEN_ORTE, stelleSetzen } from "./stationen_orte";
+import { STATIONEN_ORTE, stellenAbgleichen } from "./stationen_orte";
 export const BANK_PLAETZE = 200;
 /** Reiter der Bank: höchstens so viele; ein leerer Reiter verschwindet, die folgenden rücken auf */
 export const BANK_REITER = 9;
@@ -40,14 +40,13 @@ export const BANKGEBAEUDE: { id: string; stadt: string; x: number; y: number; ba
   { id: "dornhag", stadt: "Dornhag", x: 7299, y: 7404, bankier: ["Laila Silberwolle", "Bankmitarbeiterin"] },
   { id: "rotbucht", stadt: "Rotbucht", x: 7851, y: 7383, bankier: ["Zainab Perlmuth", "Bankmitarbeiterin"] },
 ];
-for (const B of BANKGEBAEUDE) stelleSetzen(B, STATIONEN_ORTE.bankgebaeude[B.id]); /* Positionen aus welt/stationen_orte.json (Werkstatt, 15.12.) – vor den abgeleiteten Schaltern */
-for (const B of BANKGEBAEUDE) BANKSCHALTER.push({ id: B.id + "_bankschalter", ort: "waldmark", x: B.x - 1.4, y: B.y - 1.9, bank: "Bank von " + B.stadt });
+for (const B of BANKGEBAEUDE) BANKSCHALTER.push({ id: B.id + "_bankschalter", ort: "waldmark", x: B.x - 1.4, y: B.y - 1.9, bank: "Bank von " + B.stadt }); /* Wort des Nutzers 15.12.: das Gebäude ist nur ein Haus, die Bank ist der Schalter – verschiebbar wie jeder Schalter (welt/stationen_orte.json bankschalter) */
 /* #167: die zweite Bank von Steinhag im Zunftviertel (Welt 72658709, hochlande_orte.json → hauptstadt.banken): der Kunde steht vor der Tür und schaut nach Norden,
    die Bankmitarbeiterin steht drinnen hinter dem Schalter */
 /* #174: die Hafenbank von Kielmund (Welt 7a15f6624): Schalter vor der Tür (Süden), der Bankier drinnen */
 BANKSCHALTER.push({ id: "kielmund_hafenbank_bankschalter", ort: "waldmark", x: 6414, y: 7333.4, bank: "Hafenbank von Kielmund" });
 BANKSCHALTER.push({ id: "steinhag_zunftbank_bankschalter", ort: "waldmark", x: 7065, y: 5916.4, bank: "Zunftbank von Steinhag" });
-for (const B of BANKSCHALTER) stelleSetzen(B, STATIONEN_ORTE.bankschalter[B.id]); /* Positionen aus welt/stationen_orte.json (die Schalter der Bankgebäude stehen dort nicht, sie folgen dem Gebäude) */
+stellenAbgleichen(BANKSCHALTER, STATIONEN_ORTE.bankschalter, (id, o) => ({ id, ort: "waldmark" as const, x: o.x, y: o.y, bank: "Bank" })); /* Positionen aus welt/stationen_orte.json (die Schalter der Bankgebäude stehen dort nicht, sie folgen dem Gebäude) */
 export const istBankschalter = (id: string): boolean => BANKSCHALTER.some((b) => b.id === id);
 
 export interface Bankier { id: string; name: string; titel: string; ort: "waldmark" | "weidenhain"; modell: string; x: number; y: number; blick: [number, number]; schalter: string; /** Name der Bank im Fenster (sonst nach ort) */ bank?: string }
@@ -94,14 +93,14 @@ export const BANKKISTEN: Bankkiste[] = [
   { id: "passwacht_bankkiste", name: "Bankkiste der Passwacht", x: 6960.5, y: 5607.9, ort: "waldmark" }, /* Hochlande-Kräuter (Eisenhut, Nebelkraut) */
   { id: "kraeuterhof_bankkiste", name: "Bankkiste vom Kräuterhof", x: 6416.5, y: 7067.9, ort: "waldmark" }, /* Beete am Kräuterhof */
 ];
-for (const K of BANKKISTEN) stelleSetzen(K, STATIONEN_ORTE.bankkisten[K.id]); /* Positionen aus welt/stationen_orte.json (Zunft-Kisten: shared/zunft.ts) */
+stellenAbgleichen(BANKKISTEN, STATIONEN_ORTE.bankkisten, (id, o) => ({ id, name: "Bankkiste", x: o.x, y: o.y, ort: "waldmark" })); /* neu (ws_): Kennung = Interaktion des Kistenmodells, das die Werkstatt setzt */ /* Positionen aus welt/stationen_orte.json (Zunft-Kisten: shared/zunft.ts) */
 export const istBankkiste = (id: string): boolean => BANKKISTEN.some((k) => k.id === id);
 /** Steht man an einer Bankkiste (und nicht an einer richtigen Bank)? */
 export const nahAnBankkiste = (ort: string, x: number, y: number): boolean => BANKKISTEN.some((k) => k.ort === ort && Math.hypot(k.x - x, k.y - y) <= BANK_WEIT);
 /** Was an einer Bankkiste geht: ablegen (auch alles) und abheben */
 export const KISTE_TATEN = new Set(["ein", "ab", "alles"]);
 
-/** Steht man nah genug an einer Bank? (Schalter oder Bankmitarbeiter, im selben Ort) */
+/** Steht man nah genug an einer Bank? Am Schalter oder beim Bankier (Wort des Nutzers 15.12.: der Schalter ist anklickbar, der Bankier öffnet die Bank über seinen Dialog wie bisher) */
 export function nahAnBank(ort: string, x: number, y: number): boolean {
   return BANKSCHALTER.some((b) => b.ort === ort && Math.hypot(b.x - x, b.y - y) <= BANK_WEIT) || BANKIERS.some((b) => b.ort === ort && Math.hypot(b.x - x, b.y - y) <= BANK_WEIT);
 }
