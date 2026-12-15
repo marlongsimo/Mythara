@@ -12,6 +12,7 @@ var _inhalt: Control
 var _menue: Control
 var _geplant := false
 var _uhr: Timer
+static var test_grund: Dictionary = {}   # nur Bildschirmfotos
 
 func _ready() -> void:
 	entwurf_hoehe = 923.0
@@ -19,6 +20,8 @@ func _ready() -> void:
 	theme = Riftmere.theme()
 	neu_angeordnet.connect(_neu)
 	Spielzustand.konto_geaendert.connect(_neu)
+	if Spielzustand.has_signal("abmelde_grund_geaendert"):   # Netz (#459): Abmeldung wegen Inaktivität/anderem Gerät
+		Spielzustand.connect("abmelde_grund_geaendert", _neu)
 	Einstellungen.geaendert.connect(func(n): if n == "sprache": _neu())
 	Welten.lesen()
 	_uhr = Timer.new()
@@ -122,7 +125,33 @@ func _bauen() -> void:
 	c.add_child(ins)
 	SStil.icon(c, "insspiel", Vector2(151.3, 242.0) * P, 36, Color("f3d895"))
 	c.add_child(_txt("WkHauptText", Tx.t("Ins Spiel"), Rect2(169.0, 231.7, 100.0, 32.7), HORIZONTAL_ALIGNMENT_LEFT, true))
+	var mt := _meldung_text()
+	if mt != "":
+		c.add_child(_txt("WkMeldung", mt, Rect2(40.0, 266.5, 302.0, 28.0), HORIZONTAL_ALIGNMENT_CENTER, true, true))
 	_sprachwahl(wpt, o, u)
+
+## Grund, warum man auf der Willkommensseite landet (wie willkommen.html: ruhe | anderes | bereits)
+func _meldung_text() -> String:
+	var g: Dictionary = test_grund
+	if g.is_empty():
+		var v: Variant = Spielzustand.get("abmelde_grund")
+		if v is Dictionary:
+			g = v
+	match String(g.get("grund", "")):
+		"ruhe":
+			return Tx.t("Du warst 5 Minuten untätig und wurdest aus dem Spiel abgemeldet. Mit „Ins Spiel“ geht es weiter.")
+		"anderes":
+			return Tx.t("Du hast dich auf einem anderen Gerät angemeldet – dort geht es weiter.")
+		"bereits":
+			var rest := int(g.get("rest", -1))
+			if Netz.has_method("belegt_text"):
+				return String(Netz.call("belegt_text", rest))
+			var t := Tx.t("Es ist aktuell schon ein Gerät in Riftmere. ")
+			if rest > 0:
+				var zeit: String = (Tx.t("%d Minuten") % int(ceil(rest / 60.0))) if rest >= 90 else (Tx.t("%d Sekunden") % rest)
+				return t + Tx.t("Die Verbindung dort ist abgebrochen – in etwa %s ist dein Konto wieder frei.") % zeit
+			return t + Tx.t("Melde dich dort ab (Einstellungen → Abmelden) oder warte, bis es wegen Inaktivität abgemeldet wird – dann geht es hier weiter.")
+	return ""
 
 func _kasten(c: Control, r: Rect2, icon: String, titel: String, breite: float) -> void:
 	c.add_child(RTafel.panel("WkKasten", r, 6.0))

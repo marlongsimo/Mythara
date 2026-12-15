@@ -807,7 +807,7 @@ func _initialize() -> void:
 	cinzel_k2.spacing_glyph = 1
 	for v in [["WkGruss", cinzel, 29, "efe5cf"], ["WkGrussName", cinzel, 29, "f3d895"], ["WkH2", cinzel, 28, "efe5cf"], ["WkH3", cinzel, 27, "f3d895"],
 			["WkP", corm, 24, "e6dcc6"], ["WkZeit", corm, 21, "b7aa8e"], ["WkMehr", inter_f2, 18, "d9b25f"], ["WkWeltName", cinzel, 27, "d9b25f"],
-			["WkWeltInfo", corm, 20, "b7aa8e"], ["WkOnline", corm, 21, "9fd08a"], ["WkHauptText", cinzel_k2, 39, "efe5cf"], ["WkBadgeText", inter_f2, 15, "1a1208"]]:
+			["WkWeltInfo", corm, 20, "b7aa8e"], ["WkMeldung", corm, 24, "b7aa8e"], ["WkOnline", corm, 21, "9fd08a"], ["WkHauptText", cinzel_k2, 39, "efe5cf"], ["WkBadgeText", inter_f2, 15, "1a1208"]]:
 		t.set_type_variation(v[0], "Label")
 		t.set_font("font", v[0], v[1])
 		t.set_font_size("font_size", v[0], v[2])
