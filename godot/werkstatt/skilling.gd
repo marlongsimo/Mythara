@@ -91,6 +91,9 @@ const SPIEGEL := {"Holz": "holz", "Erz": "erz", "Seelenlicht": "licht", "Kräute
 var _vorlage_id := {}
 var _vorlage_art := {}
 func spiel_spiegeln() -> void:
+	if QUELLEN == STATIONEN:
+		_stationen_spiegeln()
+		return
 	if QUELLEN != SKILLING or w.haupt == null or w.haupt.get("skilling_obj") == null:
 		return
 	var so = w.haupt.skilling_obj
@@ -349,6 +352,101 @@ func _ws_id(q: int, art: String) -> String:
 	while text.contains("\"ws_%s_%d\"" % [art, n]):
 		n += 1
 	return "ws_%s_%d" % [art, n]
+
+## Stationen: Die Spielwelt zeigt Werkstätten (Netz.handwerk) und Bankschalter/-kisten (orte.gd, bank.json) aus ihrem Schnappschuss.
+## Neu gesetzte Stationen erschienen dort nur als Markierung, verschobene blieben stehen (Befund des Nutzers 15.12.).
+## Darum bekommt die Spielwelt die Listen aus den Werkstatt-Daten: gleiche Kennung → neue Lage, null → weg, ws_… → neu (mit Modell).
+var _snap_werk: Array = []
+var _snap_bank := {}
+func _stationen_spiegeln() -> void:
+	if w.haupt == null or w.haupt.get("skilling_obj") == null:
+		return
+	var hw: Dictionary = Netz.handwerk()
+	if _snap_werk.is_empty() and hw.has("werkstaetten"):
+		_snap_werk = (hw["werkstaetten"] as Array).duplicate(true)
+	var so: Dictionary = {}
+	var koch: Array = []
+	for q in daten:
+		var dat := String(QUELLEN[q]["datei"])
+		if dat.ends_with("stationen_orte.json"):
+			so = daten[q]
+		elif dat.ends_with("kochstellen.json"):
+			koch = daten[q].get("stellen", [])
+	var werk: Dictionary = so.get("werkstaetten", {}) if so.get("werkstaetten", {}) is Dictionary else {}
+	var koch_id := {}
+	for k in koch:
+		if k is Dictionary:
+			koch_id[String(k.get("id", ""))] = k
+	var neu: Array = []
+	var da := {}
+	for e in _snap_werk:
+		var id := String(e.get("id", ""))
+		da[id] = true
+		var n: Dictionary = e.duplicate()
+		if werk.has(id):
+			if werk[id] == null:
+				continue
+			n["x"] = float(werk[id]["x"]) - 6400.0
+			n["y"] = float(werk[id]["y"]) - 6400.0
+		elif koch_id.has(id):
+			n["x"] = float(koch_id[id]["x"]) - 6400.0
+			n["y"] = float(koch_id[id]["y"]) - 6400.0
+		elif String(e.get("station", "")) in ["feuer", "herd", "kessel", "backofen", "raeucherhuette"] and not koch.is_empty() and id.contains("_") and not werk.has(id) and _koch_aus_datei(id):
+			continue   # Kochstelle aus der Datei gelöscht
+		neu.append(n)
+	for id in werk:
+		if not da.has(id) and werk[id] is Dictionary and werk[id].has("station"):
+			neu.append({"id": id, "station": werk[id]["station"], "name": String(werk[id]["station"]).capitalize(), "x": float(werk[id]["x"]) - 6400.0, "y": float(werk[id]["y"]) - 6400.0})
+	for id in koch_id:
+		if not da.has(id) and id != "":
+			var k: Dictionary = koch_id[id]
+			neu.append({"id": id, "station": k.get("station", "feuer"), "name": k.get("name", ""), "x": float(k["x"]) - 6400.0, "y": float(k["y"]) - 6400.0})
+	hw["werkstaetten"] = neu
+	var sk = w.haupt.skilling_obj
+	for i in sk.werk_da:
+		if is_instance_valid(sk.werk_da[i]):
+			(sk.werk_da[i] as Node).queue_free()
+	sk.werk_da.clear()
+	# Bank: Schalter und Kisten
+	var ob = w.haupt.get("orte_obj")
+	if ob == null or not (ob.get("bank") is Dictionary):
+		return
+	if _snap_bank.is_empty():
+		_snap_bank = (ob.bank as Dictionary).duplicate(true)
+	for paar in [["schalter", "bankschalter"], ["kisten", "bankkisten"]]:
+		var gruppe: Dictionary = so.get(paar[1], {}) if so.get(paar[1], {}) is Dictionary else {}
+		var liste: Array = []
+		var bekannt := {}
+		for e in _snap_bank.get(paar[0], []):
+			var id := String(e.get("id", ""))
+			bekannt[id] = true
+			var n: Dictionary = e.duplicate()
+			if gruppe.has(id):
+				if gruppe[id] == null:
+					continue
+				n["x"] = float(gruppe[id]["x"]) - 6400.0
+				n["z"] = float(gruppe[id]["y"]) - 6400.0
+			liste.append(n)
+		for id in gruppe:
+			if not bekannt.has(id) and gruppe[id] is Dictionary:
+				liste.append({"id": id, "x": float(gruppe[id]["x"]) - 6400.0, "z": float(gruppe[id]["y"]) - 6400.0, "name": "Bank"})
+		ob.bank[paar[0]] = liste
+	for k in ob.bankmodell_da:
+		if is_instance_valid(ob.bankmodell_da[k]):
+			(ob.bankmodell_da[k] as Node).queue_free()
+	ob.bankmodell_da.clear()
+
+var _koch_ids_datei := {}
+func _koch_aus_datei(id: String) -> bool:
+	# stand die Kochstelle in der mitgelieferten kochstellen.json? (dann ist „fehlt jetzt“ = gelöscht)
+	if _koch_ids_datei.is_empty():
+		var d = w.quelle.json("realtime/shared/kochstellen.json")
+		_koch_ids_datei["-"] = true
+		if d is Dictionary:
+			for k in d.get("stellen", []):
+				if k is Dictionary:
+					_koch_ids_datei[String(k.get("id", ""))] = true
+	return _koch_ids_datei.has(id)
 
 ## Kennung der gewählten Station (für Löschen und Warnung)
 func _gewaehlt_id() -> String:

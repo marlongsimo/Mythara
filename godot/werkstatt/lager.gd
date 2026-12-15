@@ -434,21 +434,7 @@ func _leiste_fuellen() -> void:
 			return
 		var neu := e.duplicate(true); neu["g"][a] = 4
 		_eintrag_setzen(liste, i, neu, "Art dazu"), "+ Gegnerart dazu"))
-	var st := HBoxContainer.new()
-	var sl := Label.new()
-	sl.text = "Stufe"
-	st.add_child(sl)
-	for j in 2:
-		var sp := SpinBox.new()
-		sp.min_value = 1
-		sp.max_value = 99
-		sp.value = int((e.get("st", [1, 1]) as Array)[j])
-		var jj := j
-		sp.value_changed.connect(func(v):
-			var neu := e.duplicate(true); neu["st"][jj] = int(v)
-			_eintrag_setzen(liste, i, neu, "Stufe"))
-		st.add_child(sp)
-	_leiste.add_child(st)
+	# Stufe: Feld ausgeblendet (Nutzer 15.12. „Stufe weg“), der Wert in lager.json bleibt unverändert
 	for k in ["radius", "wandern", "leine"]:
 		var zeile := VBoxContainer.new()
 		var kopf := Label.new()
