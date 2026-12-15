@@ -1,8 +1,8 @@
 class_name FensterBosswahl
 extends Control
 ## Wahl am Boss-Eingang (bosswahl.ts, #125): zwei Karten „Öffentlich“ / „Eigene Instanz“, bei gefährlichem Tod erst eine Rückfrage („Ich weiß, was ich tue“ / „Umkehren“, „Bei diesem Boss nicht mehr fragen“).
-## Öffnen: hud.fenster_oeffnen("bosswahl", "bosswahl", daten) oder Signal Spielzustand.boss_fragen(daten). daten = {id, name, eintritt (Gegenstand-Id oder ""), tod_oeffentlich, tod_instanz ("sicher"|"gefaehrlich"|"normal"),
-## weiter: Callable(wahl: "oeffentlich"|"instanz")}. Maße in Bildschirmpunkten (Messung am Original, 852×393), Bilder gebacken (BwKarte, BwKarteZuletzt, BwJa, BwNein). Besitzer: HUD.
+## Öffnen: hud.fenster_oeffnen("bosswahl", "bosswahl", {"instanz": I, "ziel": Vector2 (Godot-Felder)}) – I = Eintrag aus Netz.instanzen()/boss_eingang(ziel) (id, name, eintritt, tod_oeffentlich, tod_instanz).
+## Nach der Wahl (und der Rückfrage bei „gefährlich“): Netz.boss_betreten(id, wahl, ziel) (wählt beim Server, springt hinein); alternativ daten.weiter = Callable(wahl) statt dessen. Maße in Bildschirmpunkten (Messung am Original, 852×393), Bilder gebacken (BwKarte, BwKarteZuletzt, BwJa, BwNein). Besitzer: HUD.
 signal schliessen
 static func titel() -> String: return "Boss"
 static func frei() -> bool: return true
@@ -13,7 +13,6 @@ const B := 397.6
 const INNEN := 361.5
 const X0 := 18.0
 const KARTE_B := 177.2
-const CFG := "user://boss.cfg"
 const SYMBILD := {"🛡": "res://hud/bilder/am_sym_1f6e1.png", "☠": "res://hud/bilder/am_sym_2620.png"}
 const TODTEXT := {
 	"sicher": {"sym": "🛡", "titel": "Sicher", "kurz": "Wer hier fällt, verliert nichts.", "zusatz": ""},
@@ -24,6 +23,12 @@ var _wurzel: Control
 var _merk := false
 
 func _ready() -> void:
+	if daten.has("instanz"):
+		var d: Dictionary = (daten["instanz"] as Dictionary).duplicate()
+		d["ziel"] = daten.get("ziel", Vector2.ZERO)
+		if daten.has("weiter"):
+			d["weiter"] = daten["weiter"]
+		daten = d
 	theme = Riftmere.theme()
 	var hud := GhHilfe.hud_von(self)
 	position = Vector2.ZERO
@@ -39,35 +44,18 @@ func _unhandled_key_input(e: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 		schliessen.emit()
 
-# ── Merken (je Instanz in diesem Gerät): letzte Wahl und „nicht mehr fragen“ ──
+# ── Merken: letzte Wahl und „nicht mehr fragen“ liegen im Netz (je Instanz, Gerät/Server) ──
 func _id() -> String:
 	return String(daten.get("id", ""))
 
-func _cfg() -> ConfigFile:
-	var c := ConfigFile.new()
-	c.load(CFG)
-	return c
-
 func _zuletzt() -> String:
-	return String(_cfg().get_value("zuletzt", _id(), ""))
+	return Netz.boss_wahl_zuletzt(_id())
 
 func _ohne_frage() -> bool:
-	return bool(_cfg().get_value("ohne_frage", _id(), false))
-
-func _speichern(abschnitt: String, v) -> void:
-	var c := _cfg()
-	c.set_value(abschnitt, _id(), v)
-	c.save(CFG)
+	return Netz.boss_ohne_frage(_id())
 
 func _tod(wahl: String) -> String:
 	return String(daten.get("tod_oeffentlich" if wahl == "oeffentlich" else "tod_instanz", "normal"))
-
-func _hat(eintritt: String) -> int:
-	var n := 0
-	for p in Spielzustand.inventar.get("plaetze", []):
-		if String(p.get("id", "")) == eintritt:
-			n += int(p.get("n", 1))
-	return n
 
 func _hoehe(text: String, variante: String, breite_pt: float) -> float:
 	var f: Font = theme.get_font("font", variante)
@@ -145,7 +133,7 @@ func _karten() -> void:
 	var t_in := _tod("instanz")
 	var gleich := t_oe == t_in
 	var G: Dictionary = Netz.gegenstand(eintritt) if eintritt != "" else {}
-	var hat := _hat(eintritt) if eintritt != "" else 0
+	var hat := Netz.anzahl_im_rucksack(eintritt) if eintritt != "" else 0
 	var zuletzt := _zuletzt()
 	var texte := [Tx.t("In der offenen Welt – wer da ist, kämpft mit. Jeder mit genug Schaden bekommt eigene Beute."), Tx.t("Du kämpfst allein, niemand stört.")]
 	var band_h := 0.0
@@ -226,11 +214,14 @@ func _gewaehlt(w: String) -> void:
 	_los(w)
 
 func _los(w: String) -> void:
-	_speichern("zuletzt", w)
 	var weiter = daten.get("weiter")
+	var id := _id()
+	var ziel: Vector2 = daten.get("ziel", Vector2.ZERO)
 	schliessen.emit()
 	if weiter is Callable and (weiter as Callable).is_valid():
 		(weiter as Callable).call(w)
+	else:
+		Netz.boss_betreten(id, w, ziel)
 
 func _frage(w: String) -> void:
 	var gross_h := 12.0 * 2.0 + 19.0 + 2.0 + _hoehe(Tx.t("Wirklich eintreten? Wer hier fällt, verliert alles außer dem Nicht-Handelbaren."), "BwBandGefT", INNEN - 28.0) + 2.0 + 14.0 + 2.0
@@ -245,7 +236,7 @@ func _frage(w: String) -> void:
 	ja.add_child(jt)
 	ja.pressed.connect(func():
 		if _merk:
-			_speichern("ohne_frage", true)
+			Netz.boss_ohne_frage_merken(_id())
 		_los(w))
 	inh.add_child(ja)
 	var nein := RTafel.knopf("BwNein", Rect2(X0 + KARTE_B + 7.1, y, KARTE_B, 30.2), 0.0)
@@ -271,12 +262,13 @@ func _frage(w: String) -> void:
 
 static func testdaten(variante: String) -> Dictionary:
 	var d := {"id": "test_boss", "name": "Der Wächter von Rabenmoor", "eintritt": "ritterschwert", "tod_oeffentlich": "sicher", "tod_instanz": "gefaehrlich", "weiter": Callable()}
+	d = {"instanz": d, "ziel": Vector2.ZERO}
 	if variante == "gleich":
-		d["tod_instanz"] = "sicher"
+		d["instanz"]["tod_instanz"] = "sicher"
 	elif variante == "frage":
-		d["frage"] = "instanz"
+		d["instanz"]["frage"] = "instanz"
 	elif variante == "normal":
-		d["tod_oeffentlich"] = "normal"
-		d["tod_instanz"] = "normal"
-		d["eintritt"] = ""
+		d["instanz"]["tod_oeffentlich"] = "normal"
+		d["instanz"]["tod_instanz"] = "normal"
+		d["instanz"]["eintritt"] = ""
 	return d
