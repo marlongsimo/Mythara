@@ -1468,8 +1468,48 @@ func _nachricht(roh: String) -> void:
 			if m.has("gesamtPunkte"):
 				Spielzustand.questpunkte = int(m.gesamtPunkte)
 				Spielzustand.quests_geaendert.emit()
+		"pet":   # Gründer-Pet beim Anmelden / Fund beim Sammeln: {tat:"fund", id, wo?}
+			if String(m.get("tat", "")) == "fund":
+				Spielzustand.pet_fund.emit(String(m.get("id", "")), String(m.get("wo", "")))
 		"gast_aus", "update":
 			Spielzustand.melden(String(m.get("text", "")), "fehler")
+
+# ───── Pets (shared/pets.ts, #170): jedes Pet ist ein Gegenstand „pet_<id>“ im Rucksack; es folgt dem Helden und alle sehen es ─────
+var _pets := {}
+## Alle Pets (netz/pets.json): {id: {name, beruf, tat, gruender, nur_beute, text, gegenstand, bild}}
+func pets() -> Dictionary:
+	if _pets.is_empty():
+		var f := FileAccess.open("res://netz/pets.json", FileAccess.READ)
+		if f:
+			var d = JSON.parse_string(f.get_as_text())
+			if d is Dictionary: _pets = d
+	return _pets
+
+## Pet-Id zu einem Gegenstand („pet_nagbert“ → „nagbert“), sonst „“
+func pet_aus_gegenstand(gegenstand: String) -> String:
+	if gegenstand.begins_with("pet_") and pets().has(gegenstand.substr(4)): return gegenstand.substr(4)
+	return ""
+
+## Pets, die der Held im Rucksack hat (Ids)
+func pets_im_rucksack() -> Array:
+	var r := []
+	for id in pets():
+		if anzahl_im_rucksack(String(pets()[id].gegenstand)) > 0: r.append(id)
+	return r
+
+## Das aktive Pet des eigenen Helden (Id, „“ = keins) – aus der Spielerliste der Welt
+func pet_aktiv() -> String:
+	for s in Spielzustand.welt_spieler:
+		if String(s.get("name", "")) == (String(Spielzustand.konto.get("name", "")) if Spielzustand.konto is Dictionary else ""): return String(s.get("pet", ""))
+	return ""
+
+## Pet rufen (folgt ab jetzt) – der Server prüft, ob es im Rucksack liegt; sonst Systemtext
+func pet_rufen(id: String) -> void:
+	_senden({"t": "pet", "tat": "rufen", "id": id})
+
+## Pet wegschicken
+func pet_weg() -> void:
+	_senden({"t": "pet", "tat": "weg"})
 
 func _kanal_auf() -> void:
 	var t := await Konto.token()

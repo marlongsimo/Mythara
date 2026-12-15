@@ -56,6 +56,8 @@ signal geschosse_geaendert()
 signal wirkungen_geaendert()
 ## Update-Countdown (server/src/update.ts → Updateband im HUD); Netz füllt `update` mit der Servernachricht t:"update" und sendet das Signal
 signal update_geaendert()
+## Pet gefunden (beim Sammeln) oder als Gründer-Pet beim Anmelden: id, wo („“ oder Fundort-Text)
+signal pet_fund(id: String, wo: String)
 ## eigene Todeshaufen (Karte/Minikarte)
 signal todeshaufen_geaendert()
 ## Tipp auf eine Werkstatt (Feuer, Herd, Werkbank …): das HUD zeigt das Rezeptfenster; stand = Standplatz für Netz.herstellen

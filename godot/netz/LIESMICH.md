@@ -124,3 +124,9 @@ Die offene Welt, Türme, Untergrund und die Boss-Räume sind EINE Kampfwelt „w
 - `Netz.zu_freund(name)` – zum Freund teleportieren (Servertyp `zufreund`: nur online, nicht im Kampf, Gebiet frei; auf der Startinsel Ankerholm abgelehnt). Antwort: `Spielzustand.zu_freund_ergebnis(name, ok, text)`; bei Erfolg springt der Held (wie Wegstein), sonst Systemzeile mit dem Grund.
 - Test live mit zwei frischen Konten (beide danach gelöscht): `netz/test/soziales_test.tscn` (`--rolle=a|b`, je eigener `XDG_DATA_HOME`, gemeinsame `--datei=…`).
 - Der Servertyp `untersucht` (Gegner untersuchen) kam schon mit Paket 1 (`Netz.gegner_untersuchen`).
+
+## Pets (Paket 6)
+- `Netz.pets()` (aus `netz/pets.json`, erzeugt von `werkzeug/pets.mjs`): `{id: {name, beruf, tat, gruender, nur_beute, text, gegenstand, bild}}`; `pet_aus_gegenstand(g)`, `pets_im_rucksack()`.
+- `Netz.pet_rufen(id)` / `pet_weg()`: der Server prüft den Rucksack (sonst Systemtext „Diesen Begleiter hast du noch nicht gefunden.“). `Netz.pet_aktiv()` liest das eigene Pet aus `Spielzustand.welt_spieler`; fremde Pets stehen dort als `pet`.
+- Signal `Spielzustand.pet_fund(id, wo)`: Fund beim Sammeln oder Gründer-Pet beim Anmelden (`wo` ≠ „“).
+- Test: `netz/test/pet_test.tscn` (live, frisches Konto; ein echter Fund ist nicht prüfbar).
