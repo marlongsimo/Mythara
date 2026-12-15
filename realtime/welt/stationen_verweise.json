@@ -7,6 +7,7 @@
   "amboss_lehmfurt": ["test test/inhalt-sueden.test.mjs"],
   "backofen_haferstedt": ["test test/inhalt-phase10.test.mjs"],
   "bankschalter": ["code client/src/welt3d/spielwelt.ts"],
+  "bankschalter_links": ["test test/bank-wand.test.mjs"],
   "bergwerk_bankkiste": ["test test/steinhag-stadt.test.mjs"],
   "bindestein_obelisk": ["test test/phase4-inhalte.test.mjs"],
   "brennofen_zunft": ["test test/steinhag-stadt.test.mjs"],
