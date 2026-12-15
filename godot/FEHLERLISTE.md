@@ -17,7 +17,7 @@
 | F-C | Messanzeige ungefragt an | debug_hud Vorgabe true | Godot-Client | behoben (**#479**) |
 | B1 | Tipp ins Haus ohne Bewegung/Marker | Lesetexte fingen Tipps ab (12/12 Felder im Bankhaus) | Godot-Client | behoben (**#483**) |
 | B2 | Bankschalter nicht anklickbar | Treffer nur am Bodenpunkt, Modell 2,45 m hoch | Godot-Client | behoben (**#478**) |
-| B3 | Bank durch die Wand | Server nahAnBank nur Abstand; Client Standfeld ohne Sichtlinie | Client + **Systeme** | Client behoben (**#478**); **Server offen** (Issue an Systeme: Wandprüfung in `shared/bank.ts nahAnBank`) |
+| B3 | Bank durch die Wand | Server nahAnBank nur Abstand; Client Standfeld ohne Sichtlinie | Client + **Systeme** | Client behoben (**#478**), Server behoben (**#480**, Wandprüfung `nahAnBank`, live) |
 | B4 | Minikarten-Symbole wandern | Symbole mit geglättetem Held, Bild = Schnappschuss | Godot-Client | behoben (**#478**) |
 | B5 | Klick auf Minikarte läuft nicht | mouse_filter IGNORE, keine Eingabe | Godot-Client | behoben (**#478**) |
 | B6 | Keine roten Gegnerpunkte | Punkte klein/unter anderen; Sichtbarkeit am Gerät nicht belegt | Godot-Client | behoben (**#483**), am Gerät prüfen |
