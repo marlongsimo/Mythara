@@ -157,3 +157,8 @@ Die offene Welt, Türme, Untergrund und die Boss-Räume sind EINE Kampfwelt „w
 - **Warnung:** Das Web hat keine. `Netz.untaetig_rest_s()` gibt die Restsekunden (-1 = nicht im Spiel), falls das HUD eine einblenden will. `Netz.untaetig_vorspulen(ms)` ist nur für Tests.
 - **Bonus:** `verlassen()` (Weltwechsel) schloss bisher mit „verlassen“ und gab das Konto nicht frei; jetzt „abmelden“.
 - Test: `netz/test/sperre_test.tscn` (zwei Prozesse, zwei Geräte, dasselbe frische Konto).
+
+## Gebet / Heilstellen (Paket 8)
+- `Netz.heilstellen()` (aus `netz/heilstellen.json`, erzeugt von `werkzeug/heilstellen.mjs`): `[{id, name, x, y, weit, schalter, abkling_min, zu, geheilt, voll}]` in Godot-Feldern; `Netz.heilstelle_bei(pos)`.
+- `Netz.beten()` meldet die Stelle und bittet den Server. Die Antwort steht im Chat (zu / Abklingzeit / geheilt / „fehlt nichts“); bei Heilung zusätzlich Signal `Spielzustand.gebet(heilung, lp, max)`.
+- Test: `netz/test/gebet_test.tscn` (live; die Ablehnung fern von der Kapelle – eine offene Kapelle braucht den Questschalter).

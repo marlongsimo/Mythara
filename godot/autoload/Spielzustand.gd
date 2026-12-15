@@ -65,6 +65,8 @@ signal wirkungen_geaendert()
 signal update_geaendert()
 ## Warum der Spieler aus dem Spiel kam (Netz setzt abmelde_grund = {grund: "ruhe" | "bereits" | "anderes", rest: Sekunden bis das Konto frei wird oder -1})
 signal abmelde_grund_geaendert()
+## Gebet hat geheilt: Heilung (Leben), Leben jetzt, Höchstleben
+signal gebet(heilung: int, lp: int, max: int)
 ## Admin-Welt: Antwort des Servers auf Netz.admin_befehl (admin_stand = {ok, text, stand})
 signal admin_stand_geaendert()
 ## Admin-Welt: Teleportziele da (admin_ziele = [{id, name, kategorie "stadt"|"region"|"splitterstein"|"boss", region, stufe?}])
