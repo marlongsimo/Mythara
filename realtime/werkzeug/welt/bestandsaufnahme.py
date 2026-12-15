@@ -124,7 +124,7 @@ unerreichbar = int(((dist < 0) & g2).sum() * S * S)
 
 # ───── 3. Gegner (wie welt-gegnerdichte: Ausnahmekreise frei, Inselchen < 400 Felder aus) ─────
 GD = lies('welt', 'gegnerplaetze.json'); P = [(p['x'], p['y']) for p in GD['plaetze']]
-for x, y in re.findall(r'\("\w+",\s*(\d{4,5}),\s*(\d{4,5})\)', open(os.path.join(RT, 'werkzeug', 'weltzonen.py'), encoding='utf8').read()):
+for x, y in re.findall(r'\("\w+",\s*(\d{4,5}),\s*(\d{4,5})\)', open(os.path.join(RT, 'werkzeug', 'weltzonen.py'), encoding='utf8').read()) + [(x, y) for _a, x, y in [(a, str(l['x'] + d[0]), str(l['y'] + d[1])) for l in json.load(open(os.path.join(RT, 'welt', 'lager.json'), encoding='utf8'))['lager'] if l.get('plaetze') for a, d in zip([a for a, n in l['g'].items() for _ in range(n)], l['plaetze'])]]:   # dazu feste Lager aus lager.json (15.12.)
     if 0 <= int(x) - X0 < B and 0 <= int(y) - Y0 < H: P.append((int(x), int(y)))
 pm = np.ones((H, B), bool)
 for x, y in P: pm[int(y) - Y0, int(x) - X0] = False

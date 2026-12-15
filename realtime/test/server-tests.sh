@@ -157,6 +157,7 @@ TESTS=(
   bank-wand
   stationen-kollision
   lager-einstellbar
+  lager-fest
   reihe-drehung
   schmuck
   lagerschein

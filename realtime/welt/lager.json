@@ -1,5 +1,5 @@
 {
-"hinweis": "Gegner-Lager v2 (Welt, Nutzer 09.12.): lager = Gruppen (g: Art → Anzahl), streutiere = einzelne Tiere. Gelesen von werkzeug/weltzonen.py; ersetzt die Gegnerplätze #130 und die Streifgebiete #143. Quelle: Lagerplan v2 (doku/welt/lagerplan, Zweig claude/mythara-world-pipeline-z4ynx5) mit den Verschiebungen aus doku/konzepte/big-update/lager-quests.md; Skript doku/welt/lagerplan/lager_v2_bauen.py. Nicht von Hand ändern, ohne die Prüfregeln zu beachten (test/welt-lager.test.mjs, welt-wegsicher).",
+"hinweis": "Gegner-Lager v2 (Welt, Nutzer 09.12.): lager = Gruppen (g: Art → Anzahl), streutiere = einzelne Tiere. Gelesen von werkzeug/weltzonen.py; ersetzt die Gegnerplätze #130 und die Streifgebiete #143. Quelle: Lagerplan v2 (doku/welt/lagerplan, Zweig claude/mythara-world-pipeline-z4ynx5) mit den Verschiebungen aus doku/konzepte/big-update/lager-quests.md; Skript doku/welt/lagerplan/lager_v2_bauen.py. Nicht von Hand ändern, ohne die Prüfregeln zu beachten (test/welt-lager.test.mjs, welt-wegsicher). Feste Lager (seit 15.12.2026, vorher in weltzonen.py): Feld „plaetze“ = Versatz jedes Gegners zur Mitte x/y in der Reihenfolge von g; sie stehen genau dort (auch nah an Orten), mit „radius“ in Ringen. „quest“ = Quest-Id.",
 "lager": [
 {
 "nr": 1,
@@ -2467,6 +2467,490 @@
 "st": [
 10,
 16
+]
+},
+{
+"nr": 186,
+"name": "Moosrain",
+"reg": "Osthof",
+"x": 6576,
+"y": 6418,
+"g": {
+"mooshocker": 10
+},
+"st": [
+1,
+1
+],
+"plaetze": [
+[
+0,
+0
+],
+[
+2,
+-8
+],
+[
+7,
+-4
+],
+[
+9,
+-12
+],
+[
+13,
+-1
+],
+[
+4,
+-15
+],
+[
+-10,
+-10
+],
+[
+-4,
+-4
+],
+[
+-2,
+-13
+],
+[
+15,
+-9
+]
+],
+"quest": "osthof_der_stille_rain"
+},
+{
+"nr": 187,
+"name": "Kuhgehege",
+"reg": "Osthof",
+"x": 6522,
+"y": 6409,
+"g": {
+"kuh": 10
+},
+"st": [
+1,
+1
+],
+"plaetze": [
+[
+0,
+0
+],
+[
+5,
+-1
+],
+[
+11,
+0
+],
+[
+17,
+-1
+],
+[
+2,
+3
+],
+[
+8,
+3
+],
+[
+14,
+4
+],
+[
+-1,
+7
+],
+[
+6,
+7
+],
+[
+16,
+8
+]
+]
+},
+{
+"nr": 188,
+"name": "Zielscheiben am Südturm",
+"reg": "Waldmark",
+"x": 6436,
+"y": 6460,
+"g": {
+"zielscheibe": 2
+},
+"st": [
+1,
+1
+],
+"plaetze": [
+[
+0,
+0
+],
+[
+-3,
+0
+]
+],
+"quest": "waldmark_sehnen_fuer_den_wachturm"
+},
+{
+"nr": 189,
+"name": "Plünderer in der Bucht",
+"reg": "Ankerholm",
+"x": 12206,
+"y": 9648,
+"g": {
+"pluenderer": 3,
+"schwarzer_ole": 1
+},
+"st": [
+1,
+1
+],
+"plaetze": [
+[
+0,
+0
+],
+[
+13,
+0
+],
+[
+6,
+3
+],
+[
+8,
+-4
+]
+],
+"quest": "ankerholm_gestrandet"
+},
+{
+"nr": 190,
+"name": "Übungspuppen am Leuchtfeuer",
+"reg": "Ankerholm",
+"x": 12238,
+"y": 9636,
+"g": {
+"puppe_nah": 1,
+"puppe_fern": 1,
+"puppe_magie": 1
+},
+"st": [
+1,
+1
+],
+"plaetze": [
+[
+0,
+0
+],
+[
+6,
+0
+],
+[
+12,
+0
+]
+],
+"quest": "ankerholm_gestrandet"
+},
+{
+"nr": 191,
+"name": "Feldhasen am Heckenhof",
+"reg": "Süden",
+"x": 6480,
+"y": 6821,
+"g": {
+"feldhase": 2
+},
+"st": [
+1,
+1
+],
+"plaetze": [
+[
+0,
+0
+],
+[
+-2,
+-2
+]
+]
+},
+{
+"nr": 192,
+"name": "Krähen über dem Acker",
+"reg": "Süden",
+"x": 6480,
+"y": 6819,
+"g": {
+"kraehenschwarm": 2
+},
+"st": [
+1,
+1
+],
+"plaetze": [
+[
+0,
+0
+],
+[
+2,
+0
+]
+],
+"wandern": 0,
+"quest": "heckenhof_saat_und_kraehen"
+},
+{
+"nr": 193,
+"name": "Schafe am Heckenhof",
+"reg": "Süden",
+"x": 6504,
+"y": 6818,
+"g": {
+"schaf": 3
+},
+"st": [
+1,
+1
+],
+"plaetze": [
+[
+0,
+0
+],
+[
+-2,
+-2
+],
+[
+0,
+-2
+]
+]
+},
+{
+"nr": 194,
+"name": "Schilfkröten am Schilfsee",
+"reg": "Süden",
+"x": 6458,
+"y": 7198,
+"g": {
+"schilfkroete": 2,
+"ente": 1
+},
+"st": [
+1,
+1
+],
+"plaetze": [
+[
+0,
+0
+],
+[
+-2,
+-2
+],
+[
+-3,
+-4
+]
+]
+},
+{
+"nr": 195,
+"name": "Wegelager Nord",
+"reg": "Süden",
+"x": 6432,
+"y": 6950,
+"g": {
+"wegelagerer_knueppel": 2,
+"wegelagerer_schleuder": 1
+},
+"st": [
+1,
+1
+],
+"plaetze": [
+[
+0,
+0
+],
+[
+0,
+-2
+],
+[
+2,
+-2
+]
+],
+"quest": "kueste_die_suedstrasse"
+},
+{
+"nr": 196,
+"name": "Wegelager Süd",
+"reg": "Süden",
+"x": 6496,
+"y": 7166,
+"g": {
+"wegelagerer_knueppel": 1,
+"wegelagerer_schleuder": 2
+},
+"st": [
+1,
+1
+],
+"plaetze": [
+[
+0,
+0
+],
+[
+0,
+-2
+],
+[
+2,
+-2
+]
+]
+},
+{
+"nr": 197,
+"name": "Wildbienen",
+"reg": "Süden",
+"x": 6414,
+"y": 6916,
+"g": {
+"wildbienen_schwarm": 2
+},
+"st": [
+1,
+1
+],
+"plaetze": [
+[
+0,
+0
+],
+[
+-2,
+-2
+]
+]
+},
+{
+"nr": 198,
+"name": "Füchse und Wildschweine",
+"reg": "Süden",
+"x": 6366,
+"y": 6998,
+"g": {
+"fuchs": 2,
+"wildschwein": 2
+},
+"st": [
+1,
+1
+],
+"plaetze": [
+[
+0,
+0
+],
+[
+-2,
+-2
+],
+[
+0,
+-2
+],
+[
+2,
+-2
+]
+]
+},
+{
+"nr": 199,
+"name": "Senke des Graupelzes",
+"reg": "Süden",
+"x": 6342,
+"y": 6968,
+"g": {
+"graupelz": 1,
+"heidewolf": 2
+},
+"st": [
+1,
+1
+],
+"plaetze": [
+[
+0,
+0
+],
+[
+-2,
+-2
+],
+[
+0,
+-2
+]
+],
+"quest": "erlengrund_der_graupelz"
+},
+{
+"nr": 200,
+"name": "Steinschlucker",
+"reg": "Süden",
+"x": 6506,
+"y": 7234,
+"g": {
+"steinschlucker": 3
+},
+"st": [
+1,
+1
+],
+"plaetze": [
+[
+0,
+0
+],
+[
+-2,
+-2
+],
+[
+0,
+-2
+]
 ]
 }
 ],
