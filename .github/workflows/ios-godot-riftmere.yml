@@ -60,6 +60,7 @@ jobs:
           python bauen_gegner.py   # alle Gegnerarten (Modelle nach modelle/figuren): ohne diesen Schritt fehlten im Bau 69 Modelle (Kuh …)
           python bauen_skilling.py
           python bauen_ausruestung.py
+          python bauen_ton.py   # Musik und Klänge (Paket „ton“, autoload/Ton.gd)
           python bauen_modern.py
           python bauen_texturen.py
           python bauen_klar_texturen.py
