@@ -148,11 +148,9 @@
  {"id":"ws_21","objekt":"palisade_2m","x":87,"y":58.35},
  {"id":"ws_22","objekt":"palisade_2m","x":89,"y":58.35},
  {"id":"ws_23","objekt":"palisade_ecke","x":90.35,"y":58.35},
- {"id":"ws_24","objekt":"palisade_2m","x":90,"y":58},
  {"id":"ws_25","objekt":"palisade_2m","x":90.35,"y":57,"dreh":90},
  {"id":"ws_27","objekt":"palisade_2m","x":90.35,"y":55,"dreh":90},
  {"id":"ws_28","objekt":"palisade_ecke","x":90.35,"y":7.65},
- {"id":"ws_29","objekt":"palisade_2m","x":90,"y":58,"dreh":90},
  {"id":"ws_30","objekt":"palisade_2m","x":90.35,"y":51,"dreh":90},
  {"id":"ws_31","objekt":"palisade_2m","x":90.35,"y":53,"dreh":90},
  {"id":"ws_32","objekt":"palisade_2m","x":90.35,"y":9,"dreh":90},
@@ -177,8 +175,6 @@
  {"id":"ws_54","objekt":"palisade_tor_4m","x":90.35,"y":32,"dreh":90,"spiegeln":true},
  {"id":"ws_55","objekt":"palisade_ecke","x":11.65,"y":58.35},
  {"id":"ws_56","objekt":"palisade_2m","x":13,"y":58.35},
- {"id":"ws_57","objekt":"palisade_2m","x":12,"y":58,"dreh":90},
- {"id":"ws_59","objekt":"palisade_2m","x":12,"y":58},
  {"id":"ws_60","objekt":"palisade_2m","x":15,"y":58.35},
  {"id":"ws_61","objekt":"palisade_2m","x":17,"y":58.35},
  {"id":"ws_62","objekt":"palisade_2m","x":19,"y":58.35},
@@ -194,7 +190,6 @@
  {"id":"ws_72","objekt":"palisade_2m","x":39,"y":58.35},
  {"id":"ws_73","objekt":"palisade_2m","x":41,"y":58.35},
  {"id":"ws_74","objekt":"palisade_2m","x":43,"y":58.35},
- {"id":"ws_75","objekt":"palisade_2m","x":44,"y":58},
  {"id":"ws_77","objekt":"palisade_2m","x":11.65,"y":57,"dreh":90},
  {"id":"ws_78","objekt":"palisade_2m","x":11.65,"y":55,"dreh":90},
  {"id":"ws_79","objekt":"palisade_2m","x":11.65,"y":53,"dreh":90},
@@ -259,6 +254,5 @@
  {"id":"ws_138","objekt":"palisade_2m","x":83,"y":7.65},
  {"id":"ws_139","objekt":"palisade_2m","x":85,"y":7.65},
  {"id":"ws_140","objekt":"palisade_2m","x":87,"y":7.65},
- {"id":"ws_141","objekt":"palisade_2m","x":89,"y":7.65},
- {"id":"ws_142","objekt":"palisade_2m","x":90,"y":8}
+ {"id":"ws_141","objekt":"palisade_2m","x":89,"y":7.65}
 ]
