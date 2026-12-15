@@ -1632,8 +1632,12 @@ func _fisch_test() -> void:
 	while not bereit or skilling_obj == null:
 		await get_tree().process_frame
 	var stelle: Array = []
+	var prefix := "spiegelsee"
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("fang="):
+			prefix = a.substr(5)
 	for o in skilling_obj.objekte:
-		if o[0] == "fang":
+		if o[0] == "fang" and String(o[7]).begins_with(prefix):
 			stelle = o
 			break
 	if stelle.is_empty():
