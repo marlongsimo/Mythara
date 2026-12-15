@@ -19,3 +19,6 @@ Kampf (Blick, Angriff, Trefferzahlen, Stil), Gehen-Clip, Häuser betreten, Minik
 3. Automatischer Ablauf Werkstatt → Godot-Daten → Nachladen.
 4. Bugs (oben).
 Danach: Figuren-Werkstatt, Rüstungs-Werkstatt, Lore v2 umsetzen (`doku/konzepte/lore-riftmere-v2.md`), Intro-Film, Mauer ziehen, nahtloses Bearbeiten.
+
+## Nach der Chat-Umstellung (Nutzer 15.12.)
+- **Code-Lager in die Lager-Datei umziehen** (Server & Systeme): Feste Lager aus `realtime/werkzeug/weltzonen.py` nach `realtime/welt/lager.json` oder in eine eigene Datendatei im selben Format, Quest-Lager mit `"quest": true`. Betroffen: Osthof (10 Mooshocker am Moosrain für „Der stille Rain“, 10 Kühe im Kuhgehege), Waldmark (Zielscheiben), Ankerholm (Plünderer, Schwarzer Ole, Puppen), SUEDEN (fl_201_211 …). Danach zeigt die Werkstatt sie ohne eigene Änderung, mit Reglern. Befund der Werkstatt.
