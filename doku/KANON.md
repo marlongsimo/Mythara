@@ -811,3 +811,4 @@ Ersetzt die bisherige Beute-Regel für die Skilling-Bosse. Axt und Spitzhacke al
 - **Keine Wechselsperre im Kampf** (Nutzer 15.12.): Ausrüstung darf im Kampf jederzeit gewechselt werden, es gibt keine Sperre und keinen Hinweis „Wechseln erst in n s“.
 - **Töne** (Nutzer 15.12.): Fehlende Töne (Schritte, Klicks, Sammeln, Stufenaufstieg, Beute, Questabschluss, Teleport, Boss-Warnung, Umgebung) kommen aus CC0-Quellen, jede Datei mit Quelle in QUELLEN.md, über das Nachlade-Paket „ton“. Offen: Herkunft und Lizenz der Musik „Sanctuary of the Ancient“ und der freesound-Klänge vor dem Store-Release.
 - **Musik „Sanctuary of the Ancient“** (heiligtum.mp3): vom Nutzer selbst erstellt (Nutzer 15.12., „Von mir selber“). Eigenes Werk, im Spiel und im App Store frei nutzbar.
+- **Nur CC0 bzw. eigene Töne** (Nutzer 15.12., „B“): Die zwei CC-BY-Klänge (Zauber, Heilung) werden durch CC0 ersetzt. Damit ist keine Namensnennung nötig. Alle Töne im Spiel sind CC0 oder eigenes Werk.
