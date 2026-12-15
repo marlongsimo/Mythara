@@ -10,7 +10,7 @@ extends Skala
 
 const OHNE_WAFFENWAHL := true
 const FRISUREN := {
-	"mann": [["glatze", "Glatze"], ["undercut", "Undercut"], ["knoten", "Haarknoten"], ["stachel", "Stachelig"], ["langzopf", "Langer Zopf"], ["offen", "Schulterlang"], ["halbglatze", "Halbglatze"], ["kurzhaar", "Kurz geschoren"]],
+	"mann": [["glatze", "Glatze"], ["undercut", "Undercut"], ["knoten", "Haarknoten"], ["stachel", "Stachelig"], ["langzopf", "Langer Zopf"], ["offen", "Dreads"], ["halbglatze", "Halbglatze"], ["kurzhaar", "Kurz geschoren"]],
 	"frau": [["glatze", "Glatze"], ["dutt", "Dutt"], ["wellen", "Gewellt"], ["bob", "Bob"], ["seitenzopf", "Seitenzopf"], ["pferdeschwanz", "Pferdeschwanz"], ["kurzhaar", "Kurz geschoren"], ["dreads", "Lange Dreads"]],
 }
 const FRISUR_BILD := {
