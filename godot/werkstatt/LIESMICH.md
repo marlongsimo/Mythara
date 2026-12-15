@@ -26,3 +26,8 @@ Eigene Mac-App zum Bauen der Welt per Drag and Drop. Gleicher Godot-Code und gle
 - Keine Geheimnisse in Dateien: die GitHub-Anmeldung liegt nur im macOS-Schlüsselbund. Die Client-ID der OAuth-App ist öffentlich (Variable `WERKSTATT_GITHUB_CLIENT_ID`).
 - Keine Castle-Grounds-Dateien. `werkstatt/` liegt in keinem Inhaltspaket (`ci/pakete_bauen.py`, AUSSCHLUSS_ORDNER).
 - Veröffentlichen legt `claude/werkstatt-<datum>-<zeit>` an und stellt einen PR gegen `feature/realtime-engine`; die Integration prüft, der Nutzer gibt frei.
+
+## Absprachen (15.12.)
+- **Welt:** Die Werkstatt schreibt nur Quellen (`regionen/<r>/objekte.json`, `gelaende.txt`). Neue Objekte heißen `ws_<Nummer>` (kein Welt-Skript löscht dieses Präfix). Erzeugte Dateien (`orte_wegenetz.json`, `wegenetz.json`, `gegnerplaetze.json` …) werden nur angezeigt.
+- **Godot-Lead:** Einstieg per Feature-Tag und Ausschluss aus den Inhaltspaketen freigegeben; eigene Workflows, `godot-inhalte.yml` bleibt unberührt.
+- **Offen:** automatischer Schritt „Welt backen → Godot-Daten → Pakete“ nach dem Merge (Vorschlag liegt bei Godot-Lead). Bis dahin wird „Veröffentlichen“ nicht genutzt.
