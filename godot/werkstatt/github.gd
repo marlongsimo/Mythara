@@ -110,7 +110,8 @@ func welt_holen(quelle, melde: Callable) -> Dictionary:
 		if not quelle.geaendert.has(p):
 			alt[p] = baum["dateien"][p]
 	_stand_sichern({"commit": commit, "dateien": alt})
-	neu += await _modelle_holen(quelle, commit, melde)
+	# Neue Modelle (meshopt-komprimiert) kann Godot zur Laufzeit nicht entpacken: sie kommen mit dem nächsten Werkstatt-Build
+	# (werkstatt/modelle_roh.py); bis dahin zeigt die Palette einen Platzhalter. _modelle_holen bleibt für unkomprimierte glb.
 	return {"ok": true, "neu": neu, "gleich": gleich, "behalten": behalten}
 
 ## Modelle der Bibliothek, die in keinem Inhaltspaket stehen (z. B. Hafenbaukasten), als glb in den Zwischenspeicher holen

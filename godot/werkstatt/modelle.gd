@@ -38,9 +38,9 @@ func roh_pfad(typ: String) -> String:
 	if not (m is Dictionary) or String(m.get("url", "")) == "":
 		return ""
 	var url := String(m["url"])
-	var imp := "res://modelle/" + url.replace("img/objekte3d/", "")
-	if ResourceLoader.exists(imp):
-		return imp
+	for imp in ["res://modelle/" + url.replace("img/objekte3d/", ""), "res://werkstatt/modelle/" + url.replace("img/objekte3d/", "")]:
+		if ResourceLoader.exists(imp):
+			return imp   # vom Bau entpackt (werkstatt/modelle_roh.py) – zur Laufzeit kann Godot meshopt-glb nicht lesen
 	for d in ["user://werkstatt/quelle/" + url, preload("res://werkstatt/quelle.gd").repo_pfad(url)]:
 		if d != "" and FileAccess.file_exists(d):
 			return d

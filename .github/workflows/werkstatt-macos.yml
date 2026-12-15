@@ -50,6 +50,11 @@ jobs:
       - name: Daten und Modelle bauen
         working-directory: godot
         run: bash ci/daten_bauen.sh
+      - name: Werkstatt-Modelle ohne Spielmodell entpacken (z. B. Hafenbaukasten) und importieren
+        working-directory: godot
+        run: |
+          python3 werkstatt/modelle_roh.py
+          "$GODOT" --headless --path . --import > /dev/null 2>&1 || true
       - name: Weltquellen mitliefern (Schnappschuss realtime/welt, nur .json/.txt) und Client-ID eintragen
         run: |
           set -euo pipefail
