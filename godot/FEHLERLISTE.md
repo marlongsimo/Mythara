@@ -100,3 +100,11 @@ Format je Eintrag: Befund · Ursache · Zuständig · Stand · Build.
 - **Zuständig:** offen (HUD/Netz).
 - **Stand:** nur eingetragen, nicht begonnen (Pause bis nach Build 104).
 - **Build:** 104.
+
+## F-C – Messanzeige oben links ist ungefragt an (Meldung des Nutzers 15.12., nach Build 104 angehen)
+- **Befund:** Im Spiel steht oben links eine Messanzeige („Netz · Puffer 0.15 s / Takt … Jitter … / Held: Abw. … Tempo …“), obwohl der Nutzer sie nicht eingeschaltet hat (Screenshot Build 97).
+- **Ursache:** noch nicht belegt. Vermutung: Debug-Anzeige läuft ohne Schalter (Netz-Diagnose in `main.gd`/`Netz.gd`; `Einstellungen.debug_hud` steht standardmäßig auf `true`, nur im Prüf-Build `pruefbuild` aus).
+- **Soll:** standardmäßig AUS; höchstens über die Einstellungen oder das Admin-Menü einschaltbar.
+- **Zuständig:** offen (Godot-Lead/HUD).
+- **Stand:** nur eingetragen, nicht begonnen (Pause bis nach Build 104).
+- **Build:** 97 und später.
