@@ -1,5 +1,5 @@
 {
- "hinweis": "Design-Overhaul, Pilot Grenzland (Julian 14.12.): Häuser-Hüllen aus Castle Grounds (CC0) für die Waldlande (Waldmark, Weidenhain, Graufurt und Umland, Rabenmoor im Moorstil); gebiete = [x0, y0, x1, y1] in Feldern. Leeren oder löschen schaltet den Pilot ab (das Spiel baut dann wie bisher). objekte: Objektarten, die im Pilotgebiet als Modell aus obj/<id>.glb erscheinen (Castle Grounds, Stylized Nature; baum = zufällig gedreht, skala = x,y,z). Gebiete mit 5. Eintrag (Stil): dort gilt <bauplan>@<stil>, wenn es die Datei gibt (Regionsstil für Häuser anderer Familien), sonst <bauplan>.",
+ "hinweis": "Design-Overhaul (Julian 14./15.12.): Häuser-Hüllen (Wände, Dach) aus der eigenen Gebäudepipeline je Regionsstil (plaene: Bauplan@Stil, gebiete: Rechteck -> Stil); Objekte (Bäume, Felsen, Zäune, Mauern, Props, Brücken) aus den eigenen Pipelines (Natur, Props, Mauer- und Brückenbaukasten), dazu ocker_akazie (Quaternius Stylized Nature, CC0) und hand_kessel_01 (Quaternius Fantasy Props, CC0). Castle Grounds wird nicht verwendet.",
  "gebiete": [
   [
    6144,

@@ -20,7 +20,7 @@ check(Object.values(S.familien).every((s) => s === null || s in S.stile), "famil
 const DACH = new Set(["ziegel", "ziegel_braun", "schiefer", "schindel", "stroh", "flach"]), WAND = new Set(["fachwerk", "holz", "stein", "marmor", "putz", "backstein", "bretter"]), FARBE = new Set(S.inventar.farben || []);
 const schlecht = Object.entries(S.stile).filter(([, s]) => !WAND.has(s.wand) || !DACH.has(s.dach) || !DACH.has(s.dach_klein) || !s.name).map(([k]) => k);
 check(!schlecht.length, "jeder Stil hat Name, eine Wandart und eine Deckung der Gebäudepipeline", schlecht);
-const ref = (m) => { const [q, n] = m.split(":"); return q === "cg" ? S.inventar.cg.includes(n) : q === "nat" ? S.inventar.nat.includes(n) : q === "fp" ? S.inventar.fp.includes(n) : false; };
+const ref = (m) => { const i = m.indexOf(":"), q = m.slice(0, i), n = m.slice(i + 1); return q !== "cg" && Array.isArray(S.inventar[q]) && S.inventar[q].includes(n); };   /* Castle Grounds (cg) ist nicht mehr erlaubt (Julian 15.12.) */
 const zaeune = Object.entries(S.stile).filter(([, s]) => s.zaun && !ref(s.zaun)).map(([k, s]) => `${k}: ${s.zaun}`);
 check(!zaeune.length, "Zäune der Stile stehen im Inventar", zaeune);
 console.log("Objektarten");

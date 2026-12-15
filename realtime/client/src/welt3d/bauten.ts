@@ -37,7 +37,7 @@ export function gebaeudeDrehen(b: Gebaeude, X: number, Z: number, dreh: number):
   const um = (x: number, z: number) => drehe(x - X, z - Z, dreh).map((v, i) => v + (i ? Z : X)) as [number, number];
   b.raeume = b.raeume.map((r) => { const a = um(r.x0, r.z0), c = um(r.x1, r.z1); return { x0: Math.min(a[0], c[0]), x1: Math.max(a[0], c[0]), z0: Math.min(a[1], c[1]), z1: Math.max(a[1], c[1]) }; });
   for (const t of b.tueren) [t.x, t.z] = um(t.x, t.z); for (const f of b.feuer) [f.x, f.z] = um(f.x, f.z); }
-/** huelle (stilhaus.ts, Pilot Grenzland): fertige Wände und Dach aus den Castle-Grounds-Modulen statt der selbst gezeichneten – Türflügel, Boden, Möbel und Zubehör bleiben */
+/** huelle (stilhaus.ts, Pilot Grenzland): fertige Wände und Dach aus der eigenen Gebäudepipeline statt der selbst gezeichneten – Türflügel, Boden, Möbel und Zubehör bleiben */
 export function bauen(plan: Bauplan, X: number, Y: number, Z: number, huelle: Huelle | null = null): Gebaeude {
   const g = new THREE.Group(); g.position.set(X, Y, Z);
   const mauer = new Teile(), K = plan.koerper, nr = (r?: string | number) => (typeof r === "string" ? Math.max(0, K.findIndex((k) => k.id === r)) : r ?? 0);

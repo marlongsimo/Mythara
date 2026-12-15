@@ -253,7 +253,7 @@ export class Welt3D {
   /* ───────── Bäume, Kleinteile, Gebäude eines Chunks ───────── */
   /** Ein Gebäude nach seinem Bauplan (Teil eines Chunks) */
   private planBauen(s: Stueck, typ: Typ, x: number, y: number, dreh = 0): void {
-    const b = bauen(this.ix.bauplaene[typ.id], x, this.gelaendeHoehe(x, y - 0.5), y, huelleFuer(typ.id, x, y)); /* Pilot Grenzland: Castle-Grounds-Hülle (stilhaus.ts) */ gebaeudeDrehen(b, x, y, dreh); /* #148 */ b.gruppe.traverse((o) => { const m = o as THREE.Mesh; if (!m.isMesh) return; m.receiveShadow = true; /* Schatten werfen nur die großen Teile (Wände, Dächer, Türme) – nicht Fenster, Möbel und Kleinkram */
+    const b = bauen(this.ix.bauplaene[typ.id], x, this.gelaendeHoehe(x, y - 0.5), y, huelleFuer(typ.id, x, y)); /* Design-Overhaul: Hülle aus der eigenen Gebäudepipeline (stilhaus.ts) */ gebaeudeDrehen(b, x, y, dreh); /* #148 */ b.gruppe.traverse((o) => { const m = o as THREE.Mesh; if (!m.isMesh) return; m.receiveShadow = true; /* Schatten werfen nur die großen Teile (Wände, Dächer, Türme) – nicht Fenster, Möbel und Kleinkram */
           if (!m.geometry.boundingBox) m.geometry.computeBoundingBox(); const g = m.geometry.boundingBox!, w = m.getWorldScale(new THREE.Vector3()); m.castShadow = Math.max((g.max.x - g.min.x) * w.x, (g.max.y - g.min.y) * w.y, (g.max.z - g.min.z) * w.z) >= 1.2; }); this.szene.add(b.gruppe); s.obj.push(b.gruppe); s.bauten.push(b); 
     const kommt = huelleKommt(typ.id, x, y); /* Pilot Grenzland: Hülle kam erst nach dem Bauen – dann dieses Haus einmal neu bauen (nur solange sein Chunk noch steht) */
     if (kommt) void kommt.then(() => { if (!huelleDa(typ.id, x, y) || ![...this.st.values()].includes(s) || !s.bauten.includes(b)) return; /* Laden fehlgeschlagen: bleibt wie gebaut */

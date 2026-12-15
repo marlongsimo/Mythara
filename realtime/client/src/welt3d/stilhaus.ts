@@ -1,5 +1,5 @@
 /*
- * Mythara – Design-Overhaul, Pilot Grenzland (Julian 14.12.): Häuser aus den Castle-Grounds-Modulen (CC0) als fertige Hüllen (Wände, Dach).
+ * Mythara – Design-Overhaul, alle Regionen (Julian 14./15.12.): Häuser aus der eigenen Gebäudepipeline als fertige Hüllen (Wände, Dach).
  * Die Hüllen baut die Welt-Rolle vorab (werkzeug/welt/stil_huellen/) und legt sie unter img/objekte3d/stil/ ab; huellen.json nennt
  * die Gebiete des Pilots und die Baupläne. Nur dort ersetzt die Hülle die selbst gezeichneten Wände und Dächer (bauten.ts) – Türflügel,
  * Boden, Möbel, Esse, Mühlrad und das Ausblenden des Dachs bleiben wie bisher. Fehlt die Datei oder eine Hülle, baut das Spiel wie bisher (Schalter).
