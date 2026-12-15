@@ -80,27 +80,8 @@ jobs:
         working-directory: godot
         env:
           HELD_HALB: "1"   # Handy: halbe Held-Modelle
-        run: |
-          python -m pip install --quiet pillow numpy
-          python bauen_daten.py
-          python bauen_gegner.py   # alle Gegnerarten (Modelle nach modelle/figuren): ohne diesen Schritt fehlten im Bau 69 Modelle (Kuh …)
-          python bauen_skilling.py
-          python bauen_ausruestung.py
-          python bauen_ton.py   # Musik und Klänge (Paket „ton“, autoload/Ton.gd)
-          python bauen_modern.py
-          python bauen_texturen.py
-          python bauen_klar_texturen.py
-          python bauen_stilmodelle.py   # neue Objektmodelle (Palisaden, Zäune, Bäume, Props), sonst fehlen sie
-          (cd haus && python props_klar.py . && python bauten_klar.py bauten && python kleinteile_klar.py kleinteile && python sperren.py && python pruefen_zubehoer.py)
-          "$GODOT" --headless --path . --import
-          # Skript-Prüfung: ein Parse-Fehler in einem Skript (z. B. main.gd) lässt das Spiel nach „Ins Spiel“ abstürzen – dann den Bau abbrechen
-          for a in "offline" "offline n=0"; do
-            "$GODOT" --headless --path . --quit-after 60 -- $a > "$RUNNER_TEMP/skript.log" 2>&1 || true
-            if grep -E "SCRIPT ERROR: Parse Error|SCRIPT ERROR: Compile Error" "$RUNNER_TEMP/skript.log"; then echo "Skriptfehler (Skript-Prüfung)"; exit 1; fi
-          done
-          # Vollständigkeitsprüfung: jede Gegner-/NPC-Art braucht ein ladbares Modell, sonst bricht der Bau mit der Liste der fehlenden ab
-          "$GODOT" --headless --path . -s pruefe_modelle.gd 2>&1 | tee "$RUNNER_TEMP/modelle.log" | grep -E "MODELLPRUEFUNG|FEHLT"
-          if grep -q "FEHLT" "$RUNNER_TEMP/modelle.log"; then echo "Modelle fehlen (Vollständigkeitsprüfung)"; exit 1; fi
+        # gemeinsamer Bau wie Android/Werkstatt/Inhalte (inkl. bauen_glb.py, Skript- und Modellprüfung) – sonst fehlen Objektmodelle (Build 2.0, 15.12.)
+        run: bash ci/daten_bauen.sh
       - name: Adresse der Inhalte-Pakete eintragen (öffentlich)
         working-directory: godot
         env:
