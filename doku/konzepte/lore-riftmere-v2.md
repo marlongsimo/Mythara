@@ -1,7 +1,7 @@
 # Riftmere – Lore v2 „Die Gerufenen“ (Vorschlag der Leitstelle, 15.12.2026)
 
 Grundlage: Lore-Kern vom 02.12. (`lore-leitfaden.md` 1–7, freigegeben), Bestandsaufnahme (`lore-bestand.md`) und die Wahl des Nutzers vom 15.12.: **Variante B „Die Gerufenen“**.
-Status: **Entwurf zur Freigabe.** Was der Nutzer freigibt, kommt in `KANON.md`.
+Status: **Freigegeben vom Nutzer (15.12.2026)**, inklusive der drei offenen Fragen (siehe 11).
 Regel: Alles, was heute im Spiel steht und hier nicht ausdrücklich geändert wird, bleibt gültig.
 
 ---
@@ -72,7 +72,7 @@ Damit gelöst: Joris „übers Endlose Meer“ und Hasims „aus dem Westen?“ 
 
 - **Die Siegelsteine** im Spiel (Splitterstein-Netz aus Etappe 1) sind die Fortschrittsanzeige der Hauptgeschichte: Jedes geweckte Siegel ist ein Stück wiedererwachte Wacht.
 - **Die Wacht neu wecken** ist der Bogen über alle Ausgaben (wie im Leitfaden). Die Spieler sind gemeinsam die neue Wacht.
-- **Kein Endpunkt ohne Fortsetzung:** Die Wahl in Akt 7 kann als Server-Ereignis enden (welche Seite gewinnt), offen für ein MMO.
+- **Die Wahl in Akt 7 trifft jeder Spieler für sich** (Nutzer 15.12.). Sie prägt seine weitere Geschichte (Titel, Ausrüstung, Dialoge), nicht die ganze Welt.
 
 ## 7. Skilling in der Lore
 
@@ -140,8 +140,8 @@ Damit gelöst: Joris „übers Endlose Meer“ und Hasims „aus dem Westen?“ 
 11. Akt 7 „Riftmere“ (Insel, erster Riss, die Wahl) als eigene Ausgabe.
 12. Intro-Film (3 Min.) nach diesem Text: Traum vom grünen Licht → Seeschwalbe → Splittersturm → Leuchtfeuer flammt auf → Titel „Riftmere“.
 
-## 11. Offene Fragen an den Nutzer
+## 11. Entscheidungen des Nutzers (15.12.2026)
 
-1. **„Gerufener“** als Begriff – oder lieber ein anderes Wort (z. B. „Sternerufener“, „Lichtträger“)?
-2. **Akt 7, die Wahl:** soll die ganze Welt gemeinsam entscheiden (Server-Ereignis) oder jeder Spieler für sich?
-3. **Endloses Meer im Westen** statt Südosten – passt das zur Karte, die du im Kopf hast?
+1. Der Begriff **„Gerufener“** bleibt.
+2. **Akt 7, die Wahl:** Jeder Spieler entscheidet für sich selbst (kein gemeinsames Server-Ereignis).
+3. Das **Endlose Meer liegt im Westen** (Karte und KANON werden angepasst).
