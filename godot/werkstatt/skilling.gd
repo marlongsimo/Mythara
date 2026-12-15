@@ -20,8 +20,20 @@ const SKILLING := [
 const STATIONEN := [
 	{"name": "Kochstelle", "datei": "realtime/shared/kochstellen.json", "aussen": "", "innen": "stellen", "artfeld": "station", "regionfeld": "ort", "farbe": Color(1.0, 0.55, 0.2), "symbol": true},
 	# stationen_orte.json (Systeme): Gruppen id → {x, y[, station]}; nur verschieben (die Stationen selbst stehen im Spielcode)
-	{"name": "Station", "datei": "realtime/welt/stationen_orte.json", "gruppen": ["werkstaetten", "bankschalter", "bankgebaeude", "bankkisten", "salon"],
-		"artfeld": "station", "farbe": Color(0.95, 0.85, 0.3), "symbol": true, "fest": true, "zeilen": true},
+	# Neu und Löschen (Format von Systeme 15.12.): neue Schlüssel ws_…; Code-Einträge (ohne ws_) werden mit null gelöscht, ws_-Einträge entfernt
+	{"name": "Station", "datei": "realtime/welt/stationen_orte.json", "gruppen": ["werkstaetten", "bankschalter", "bankkisten", "salons", "salon"],
+		"artfeld": "station", "farbe": Color(0.95, 0.85, 0.3), "symbol": true, "zeilen": true},
+	{"name": "Kräuterkessel", "datei": "realtime/welt/kraeuter_standorte.json", "aussen": "", "innen": "kessel", "regionfeld": "region", "farbe": Color(0.75, 0.45, 0.95)},
+]
+## Was sich im Reiter Stationen neu setzen lässt: [Anzeige, Datei-Endung, Gruppe bzw. Liste, Stationsart]
+const NEU_ARTEN := [
+	["Amboss", "stationen_orte.json", "werkstaetten", "amboss"], ["Esse", "stationen_orte.json", "werkstaetten", "esse"],
+	["Werkbank", "stationen_orte.json", "werkstaetten", "werkbank"], ["Schneidertisch", "stationen_orte.json", "werkstaetten", "schneidertisch"],
+	["Bindestein", "stationen_orte.json", "werkstaetten", "bindestein"], ["Bankkiste", "stationen_orte.json", "bankkisten", ""],
+	["Bankschalter", "stationen_orte.json", "bankschalter", ""], ["Friseur", "stationen_orte.json", "salons", ""],
+	["Feuer (Kochen)", "kochstellen.json", "stellen", "feuer"], ["Herd", "kochstellen.json", "stellen", "herd"],
+	["Backofen", "kochstellen.json", "stellen", "backofen"], ["Kessel (Kochen)", "kochstellen.json", "stellen", "kessel"],
+	["Räucherhütte", "kochstellen.json", "stellen", "raeucherhuette"], ["Kräuterkessel", "kraeuter_standorte.json", "kessel", ""],
 ]
 var QUELLEN: Array = SKILLING
 var titel := "Skilling-Stellen"
@@ -37,6 +49,8 @@ var _knoten: Node3D
 var _leiste: VBoxContainer
 var _punkte: Array = []        ## [{q, liste, i, pos: Vector3}]
 var _mats := {}
+var _neu_art: Array = []        ## Eintrag aus NEU_ARTEN, der als Nächstes gesetzt wird
+var _loeschen_bestaetigt := ""  ## id, deren Warnung schon gezeigt wurde (zweites Entf löscht)
 
 func _init(werkstatt, stationen := false) -> void:
 	w = werkstatt
@@ -63,7 +77,7 @@ func _ready() -> void:
 func region_geladen() -> void:
 	if daten.is_empty():
 		for q in QUELLEN.size():
-			var d = w.quelle.json(QUELLEN[q]["datei"])
+			var d = w.datei_geteilt(QUELLEN[q]["datei"])
 			if d is Dictionary:
 				daten[q] = d
 	gewaehlt = {}
@@ -84,9 +98,15 @@ func _listen(q: int) -> Array:
 		for g in Q["gruppen"]:
 			var v = d.get(g, null)
 			if v is Dictionary and v.has("x"):
-				aus.append([[v], {"name": g, "ids": [g]}])
+				aus.append([[v], {"name": g, "ids": [g], "einzeln": true}])
 			elif v is Dictionary:
-				aus.append([v.values(), {"name": g, "ids": v.keys()}])
+				var werte: Array = []
+				var ids: Array = []
+				for k in v:
+					if v[k] is Dictionary:   # null = gelöscht
+						werte.append(v[k])
+						ids.append(k)
+				aus.append([werte, {"name": g, "ids": ids}])
 		return aus
 	if Q["aussen"] == "":
 		return [[d.get(Q["innen"], []), {}]]
@@ -110,7 +130,7 @@ func _art(e, gruppe: Dictionary, q := -1) -> String:
 	if e is Dictionary:
 		var f := String(QUELLEN[q].get("artfeld", "art")) if q >= 0 else "art"
 		var a := String(e.get(f, e.get("art", "")))
-		return a if a != "" else {"bankschalter": "Bankschalter", "bankgebaeude": "Bankgebäude", "bankkisten": "Bankkiste", "salon": "Friseur"}.get(String(gruppe.get("name", "")), String(gruppe.get("name", "")))
+		return a if a != "" else {"bankschalter": "Bankschalter", "bankkisten": "Bankkiste", "salon": "Friseur", "salons": "Friseur", "": String(QUELLEN[q]["name"]) if q >= 0 else ""}.get(String(gruppe.get("name", "")), String(gruppe.get("name", "")))
 	return String(gruppe.get("art", ""))
 
 func _zeichnen() -> void:
@@ -184,6 +204,8 @@ func _setze_xy(e, x: float, y: float, q := -1) -> void:
 		e[0] = x
 		e[1] = y
 	else:
+		if e.has("stehen") and e["stehen"] is Array:   # Standplatz (Kräuterkessel) wandert mit
+			e["stehen"] = [snappedf(float(e["stehen"][0]) + x - float(e["x"]), 0.1), snappedf(float(e["stehen"][1]) + y - float(e["y"]), 0.1)]
 		e["x"] = x
 		e["y"] = y
 		var rf := String(QUELLEN[q].get("regionfeld", "region")) if q >= 0 else "region"
@@ -208,6 +230,9 @@ func eingabe(ev: InputEvent) -> bool:
 			_aenderung_fertig(int(gewaehlt["q"]), _vorher, "Skilling verschieben")
 		return true
 	var p = w.boden_treffer(mb.position)
+	if not _neu_art.is_empty() and p != null:
+		_neu_setzen(floor(p.x + 6400.0) + 0.5, floor(p.z + 6400.0) + 0.5)
+		return true
 	if _neu and p != null and not gewaehlt.is_empty():
 		_neu = false
 		var q: int = gewaehlt["q"]
@@ -239,11 +264,81 @@ func _neue_id(q: int, art: String) -> String:
 					n = maxi(n, int(id.substr(art.length() + 1)))
 	return "%s_%d" % [art, n + 1]
 
+## Neue Station nach NEU_ARTEN setzen (Kennung ws_<art>_<n>, eindeutig in der Datei)
+func _neu_setzen(x: float, y: float) -> void:
+	var na: Array = _neu_art
+	_neu_art = []
+	var q := -1
+	for i in QUELLEN.size():
+		if String(QUELLEN[i]["datei"]).ends_with(na[1]):
+			q = i
+	if q < 0 or not daten.has(q):
+		w.ui.meldung("Datei für „%s“ fehlt." % na[0], true)
+		return
+	var vorher: Dictionary = daten[q].duplicate(true)
+	var d: Dictionary = daten[q]
+	var art: String = na[3] if na[3] != "" else {"bankkisten": "bankkiste", "bankschalter": "bankschalter", "salons": "salon", "kessel": "kraeuterkessel"}.get(na[2], na[2])
+	var id := _ws_id(q, art)
+	var r: Dictionary = w.boden._region_von(int(floor(x)), int(floor(y)))
+	if na[1] == "stationen_orte.json":
+		var gruppe: String = na[2]
+		if gruppe == "salons" and not d.has("salons"):
+			w.ui.meldung("Mehrere Friseure gehen erst mit der neuen Datei von Systeme (salons).", true)
+			return
+		if not (d.get(gruppe, null) is Dictionary):
+			d[gruppe] = {}
+		d[gruppe][id] = {"station": na[3], "x": x, "y": y} if na[3] != "" else {"x": x, "y": y}
+	elif na[1] == "kochstellen.json":
+		(d["stellen"] as Array).append({"id": id, "station": na[3], "x": x, "y": y, "ort": r.get("id", ""), "name": String(na[0]).get_slice(" (", 0)})
+	else:
+		(d["kessel"] as Array).append({"id": id, "ort": "Kräuterkessel (Werkstatt)", "x": x, "y": y, "stehen": [x, snappedf(y + 1.2, 0.1)], "region": r.get("id", "")})
+	_aenderung_fertig(q, vorher, "Station setzen")
+	w.ui.meldung("„%s“ gesetzt (%s)." % [na[0], id])
+
+func _ws_id(q: int, art: String) -> String:
+	var text := JSON.stringify(daten[q])
+	var n := 1
+	while text.contains("\"ws_%s_%d\"" % [art, n]):
+		n += 1
+	return "ws_%s_%d" % [art, n]
+
+## Kennung der gewählten Station (für Löschen und Warnung)
+func _gewaehlt_id() -> String:
+	var g: Dictionary = gewaehlt.get("gruppe", {})
+	if g.has("ids") and int(gewaehlt["i"]) < (g["ids"] as Array).size():
+		return String(g["ids"][gewaehlt["i"]])
+	var e = gewaehlt["liste"][gewaehlt["i"]]
+	return String(e.get("id", "")) if e is Dictionary else ""
+
 func loeschen() -> void:
 	if gewaehlt.is_empty():
 		return
 	var q: int = gewaehlt["q"]
 	var liste: Array = gewaehlt["liste"]
+	if titel == "Stationen":
+		var id := _gewaehlt_id()
+		var g: Dictionary = gewaehlt.get("gruppe", {})
+		var vdatei = w.quelle.json("realtime/welt/stationen_verweise.json")
+		var verweise = vdatei.get("verweise", {}) if vdatei is Dictionary else {}
+		if verweise is Dictionary and verweise.has(id) and _loeschen_bestaetigt != id:
+			_loeschen_bestaetigt = id
+			w.ui.meldung("Achtung: „%s“ wird gebraucht von %s. Nochmal Entf = trotzdem löschen (die Prüfung meldet es dann)." % [id, ", ".join(PackedStringArray(verweise[id]))], true)
+			return
+		_loeschen_bestaetigt = ""
+		var vorher: Dictionary = daten[q].duplicate(true)
+		if g.has("ids"):
+			var gruppe: String = g["name"]
+			if g.get("einzeln", false):
+				daten[q][gruppe] = null
+			elif id.begins_with("ws_"):
+				(daten[q][gruppe] as Dictionary).erase(id)
+			else:
+				daten[q][gruppe][id] = null   # Code-Eintrag: mit null löschen (Format von Systeme)
+		else:
+			liste.remove_at(int(gewaehlt["i"]))
+		gewaehlt = {}
+		_aenderung_fertig(q, vorher, "Station löschen")
+		return
 	if QUELLEN[q].get("fest", false):
 		w.ui.meldung("Diese Station steht im Spielcode – sie lässt sich verschieben, aber nicht löschen.", true)
 		return
@@ -257,6 +352,7 @@ func loeschen() -> void:
 
 func abbrechen() -> void:
 	_neu = false
+	_neu_art = []
 	_ziehen = false
 
 ## Undo über Schnappschuss der ganzen Datei (die Dateien sind klein)
@@ -271,7 +367,10 @@ func _aenderung_fertig(q: int, vorher: Dictionary, name: String) -> void:
 	w.undo.commit_action()
 
 func _daten_setzen(q: int, d: Dictionary) -> void:
-	daten[q] = d.duplicate(true)
+	# an Ort und Stelle ersetzen: Skilling und Stationen teilen sich z. B. kraeuter_standorte.json
+	var ziel: Dictionary = daten[q]
+	ziel.clear()
+	ziel.merge(d.duplicate(true))
 	gewaehlt = {}
 	_schmutzig[q] = true
 	w.geaendert_markieren()
@@ -293,7 +392,7 @@ func ui_bauen(c: VBoxContainer) -> void:
 	t.add_theme_font_size_override("font_size", 16)
 	c.add_child(t)
 	var h := Label.new()
-	h.text = ("Grün Holz · braun Erz · hellblau Seelenlicht · blau Fisch · rosa Kräuter." if titel != "Stationen" else "Orange = Kochstellen, gelb = Werkstätten, Bank, Bankkisten, Friseur (nur verschieben). „◆ Kartensymbol“ zeigt, wo das Symbol landet (setzt das Spiel selbst).") + "\nAnklicken = wählen, ziehen = verschieben, Entf = löschen.\nNeue Stelle: eine wählen, „Gleiche dazu“, dann klicken."
+	h.text = ("Grün Holz · braun Erz · hellblau Seelenlicht · blau Fisch · rosa Kräuter." if titel != "Stationen" else "Orange = Kochstellen, gelb = Werkstätten, Bank, Bankkisten, Friseur, lila = Kräuterkessel. Neue Kennungen ws_…; braucht eine Quest die Station, warnt Entf zuerst. „◆ Kartensymbol“ zeigt, wo das Symbol landet (setzt das Spiel selbst).") + "\nAnklicken = wählen, ziehen = verschieben, Entf = löschen.\nNeue Stelle: eine wählen, „Gleiche dazu“, dann klicken."
 	h.autowrap_mode = TextServer.AUTOWRAP_WORD
 	h.custom_minimum_size.x = 220
 	c.add_child(h)
@@ -303,12 +402,27 @@ func ui_bauen(c: VBoxContainer) -> void:
 	b.pressed.connect(func():
 		if gewaehlt.is_empty():
 			w.ui.meldung("Erst eine Stelle wählen.", true)
-		elif QUELLEN[int(gewaehlt["q"])].get("fest", false):
-			w.ui.meldung("Neue Werkstätten und Banken legt Systeme im Spielcode an – hier nur verschieben.", true)
+		elif QUELLEN[int(gewaehlt["q"])].has("gruppen"):
+			w.ui.meldung("Werkstätten, Bank und Friseur unter „Neu setzen“ wählen.", true)
 		else:
 			_neu = true
 			w.ui.meldung("In die Welt klicken, wo die neue Stelle hin soll."))
 	c.add_child(b)
+	if titel == "Stationen":
+		var nl := Label.new()
+		nl.text = "Neu setzen:"
+		c.add_child(nl)
+		var o := OptionButton.new()
+		o.focus_mode = Control.FOCUS_NONE
+		o.add_item("– wählen –")
+		for na in NEU_ARTEN:
+			o.add_item(na[0])
+		o.item_selected.connect(func(k):
+			if k > 0:
+				_neu_art = NEU_ARTEN[k - 1]
+				w.ui.meldung("„%s“: in die Welt klicken." % _neu_art[0])
+			o.select(0))
+		c.add_child(o)
 	_leiste = VBoxContainer.new()
 	c.add_child(_leiste)
 	var hw := Label.new()

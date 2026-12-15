@@ -200,11 +200,11 @@ static func objekt_zeilen(daten: Dictionary, alt: String) -> String:
 	for k in daten:
 		var v = daten[k]
 		var schluessel := JSON.stringify(String(k))
-		if v is Dictionary and not v.is_empty() and (v.values() as Array).all(func(x): return x is Dictionary):
+		if v is Dictionary and not v.is_empty() and (v.values() as Array).all(func(x): return x is Dictionary or x == null):
 			var zeilen: PackedStringArray = []
 			for id in v:
 				var sid := JSON.stringify(String(id))
-				zeilen.append("  " + String(bekannt.get(sid + _kompakt(v[id]), sid + ": " + _kompakt(v[id]))))
+				zeilen.append("  " + String(bekannt.get(sid + _kompakt(v[id]), sid + ": " + _kompakt(v[id]))))   # null = gelöscht
 			teile.append(" %s: {\n%s\n }" % [schluessel, ",\n".join(zeilen)])
 		elif v is Dictionary:
 			# einzelnes Objekt (z. B. "salon"): eine Zeile wie bei Systeme
