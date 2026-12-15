@@ -162,7 +162,9 @@ func _boden3d_starten() -> void:
 	if _boden_neu == null:
 		print("WERKSTATT ", b.fehler)
 		return
-	boden_umschalten(true)
+	# Nutzer 15.12.: Boden wie bisher; der neue Boden nur über den Schalter „Neuer Boden“
+	if ui != null and ui.boden_knopf != null:
+		ui.boden_knopf.set_pressed_no_signal(false)
 
 func boden_umschalten(an: bool) -> void:
 	if _boden_neu == null:

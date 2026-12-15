@@ -396,6 +396,10 @@ func loeschen() -> void:
 	if sid == "" and gr.has("id"):
 		sid = String(gr["id"])   # Fischfeld: der Fanggrund
 	var wer := _verweise(sid)
+	if wer.is_empty() and liste.size() == 1 and String(gr.get("name", "")) != "":
+		wer = _verweise(String(gr["name"]))   # letzte Stelle: die ganze Gruppe fällt weg (skilling_verweise.json kennt Gruppennamen)
+		if not wer.is_empty():
+			sid = String(gr["name"])
 	if not wer.is_empty() and _loeschen_bestaetigt != sid:
 		_loeschen_bestaetigt = sid
 		w.ui.meldung("Achtung: „%s“ wird gebraucht von %s. Nochmal Entf = trotzdem löschen (die Prüfung meldet es dann)." % [sid, ", ".join(PackedStringArray(wer))], true)
