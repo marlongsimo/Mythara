@@ -249,6 +249,10 @@ func _bau_karte() -> void:
 	ub.scale = Vector2(Riftmere.PX, Riftmere.PX)
 	ub.position.y = sicher.position.y + 8.0 * 923.0 / 393.0
 	add_child(ub)
+	# Überblenden beim Sprung (Held wird geleert und tritt neu ein)
+	var ueb := Ueberblende.new()
+	ueb.name = "Ueberblende"
+	add_child(ueb)
 	# Admin-Taste (nur in der Admin-Welt): öffnet das Admin-Menü (Spielstand, Teleport)
 	_admin_taste = Button.new()
 	_admin_taste.theme_type_variation = "AdBtn"
