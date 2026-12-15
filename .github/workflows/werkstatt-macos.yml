@@ -2,7 +2,7 @@
 # Nur von Hand (Actions → „Werkstatt macOS“ → Run workflow) – kein Auslöser bei Push, kein Bau ohne Wort der Leitstelle bzw. des Nutzers.
 # Ergebnis: Riftmere-Werkstatt-Mac.zip als Artefakt und (auf Wunsch) als Download im Release „werkstatt“ (feste Adresse für den Nutzer).
 # Unsigniert, solange es kein „Developer ID Application“-Zertifikat gibt: Start beim ersten Mal per Rechtsklick → Öffnen.
-# Öffentlich (kein Geheimnis): vars.WERKSTATT_GITHUB_CLIENT_ID = Client-ID der GitHub-OAuth-App für die Anmeldung (Device Flow), vars.ASSET_BASIS = Inhaltspakete.
+# Öffentlich (kein Geheimnis): vars.WERKSTATT_GITHUB_CLIENT_ID = Client-ID der GitHub App (nicht OAuth App) für die Anmeldung per Device Flow, vars.ASSET_BASIS = Inhaltspakete.
 # Die Spiel-App bleibt unberührt: die Werkstatt startet nur über das Feature „werkstatt“ des Presets „Werkstatt macOS“ (project.godot: run/main_scene.werkstatt).
 name: Werkstatt macOS
 on:
