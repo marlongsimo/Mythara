@@ -276,10 +276,10 @@ func _bankmodelle(pos: Vector3) -> void:
 	if not _bank_gesperrt:
 		_bank_gesperrt = true
 		for sch in bank.get("schalter", []):
-			haupt.gelaende_welt.sperren(float(sch["x"]), float(sch["z"]), 1.5, 1.0)
+			haupt.skilling_obj.station_sperren("bankschalter", float(sch["x"]), float(sch["z"]))
 		for k in bank.get("kisten", []):
-			haupt.gelaende_welt.sperren(float(k["x"]), float(k["z"]), 1.0, 1.0)
-	var quellen := [["s", bank.get("schalter", []), "res://modelle/bank/bankschalter.glb", 1.6], ["k", bank.get("kisten", []), "res://modelle/bank/bankkiste.glb", 1.1]]
+			haupt.skilling_obj.station_sperren("bankkiste", float(k["x"]), float(k["z"]))
+	var quellen := [["s", bank.get("schalter", []), "res://modelle/bank/bankschalter.glb", 0.0], ["k", bank.get("kisten", []), "res://modelle/bank/bankkiste.glb", 0.0]]
 	for q in quellen:
 		var liste: Array = q[1]
 		for i in liste.size():

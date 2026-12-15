@@ -85,16 +85,39 @@ func _werk_sync(pos: Vector3) -> void:
 			werk_da.erase(i)
 
 var _stationen_gesperrt := false
-## Felder unter allen Stationen sperren (einmal): Fußabdruck wie die Modellgröße in darsteller.gd WERKSTATT_MODELLE, Esse/Amboss 1 Feld
+## Stationsmodelle (Werkstatt, PR #473): Kollisionskästen/Stehplätze je Art, Maßstab = Meter, Ursprung am Boden (Fundament 0,1 m darunter)
+var _smod: Dictionary = {}
+func stationsdaten(art: String) -> Dictionary:
+	if _smod.is_empty():
+		var f := FileAccess.open("res://daten/welt/stationen_modelle.json", FileAccess.READ)
+		if f != null:
+			var j = JSON.parse_string(f.get_as_text())
+			if j is Dictionary:
+				_smod = j.get("modelle", {})
+		if _smod.is_empty():
+			_smod = {"-": {}}
+	return _smod.get(("lagerfeuer" if art == "feuer" else art), {})
+
+## Felder unter einer Station sperren: Kollisionskästen aus der JSON (nur die bodennahen), sonst 1 Feld
+func station_sperren(art: String, x: float, z: float) -> void:
+	var sd := stationsdaten(art)
+	var n := 0
+	for k in sd.get("kollision", []):
+		if float(k[1]) > 0.6:
+			continue
+		gel.sperren(x + (float(k[0]) + float(k[3])) * 0.5, z + (float(k[2]) + float(k[5])) * 0.5, float(k[3]) - float(k[0]), float(k[5]) - float(k[2]))
+		n += 1
+	if n == 0:
+		gel.sperren(x, z, 0.9, 0.9)
+
+## Felder unter allen Stationen sperren (einmal)
 func _stationen_sperren(liste: Array) -> void:
 	_stationen_gesperrt = true
-	var mm: Dictionary = (load("res://skripte/darsteller.gd") as GDScript).get_script_constant_map()["WERKSTATT_MODELLE"]
 	for w in liste:
-		var st := String(w["station"])
-		var gr := float(mm[st][1]) if mm.has(st) else 1.0
-		gel.sperren(float(w["x"]), float(w["y"]), minf(gr, 2.4) * 0.85, minf(gr, 2.4) * 0.85)
+		station_sperren(String(w["station"]), float(w["x"]), float(w["y"]))
 
-## Modell (glb) an Ort und Stelle stellen: auf die größte waagerechte Ausdehnung `ziel` Meter skaliert, Unterkante auf dem Boden; null, wenn es sich nicht laden lässt
+## Modell (glb) an Ort und Stelle stellen. ziel > 0: auf diese größte waagerechte Ausdehnung skaliert, Unterkante am Boden;
+## ziel <= 0: Originalmaßstab (Meter), Ursprung am Boden (Stationsmodelle). null, wenn es sich nicht laden lässt
 func modell_an(pfad: String, ziel: float, x: float, z: float) -> Node3D:
 	var ps = load(pfad)
 	if not (ps is PackedScene):
@@ -104,9 +127,10 @@ func modell_an(pfad: String, ziel: float, x: float, z: float) -> Node3D:
 	w.position = Vector3(x, gel.steh_hoehe(x, z), z)
 	var m: Node3D = (ps as PackedScene).instantiate()
 	w.add_child(m)
-	var kasten := _aabb(m)
-	m.scale = Vector3.ONE * (ziel / maxf(maxf(kasten.size.x, kasten.size.z), 0.001))
-	m.position.y = -_aabb(m).position.y
+	if ziel > 0.0:
+		var kasten := _aabb(m)
+		m.scale = Vector3.ONE * (ziel / maxf(maxf(kasten.size.x, kasten.size.z), 0.001))
+		m.position.y = -_aabb(m).position.y
 	return w
 
 ## Neu gesetzte Stationen (ws_…): Werkbank, Schneidertisch, Herd, Kessel, Backofen, Räucherhütte als Modell (Größe wie darsteller.gd WERKSTATT_MODELLE), Lagerfeuer und Bindestein als einfache Körper
@@ -119,11 +143,7 @@ func _werk_neu(art: String, x: float, z: float) -> Node3D:
 		var ps = load(String(modelle_[art][0]))
 		if ps is PackedScene:
 			var m: Node3D = (ps as PackedScene).instantiate()
-			w.add_child(m)
-			var kasten := _aabb(m)
-			var gross := maxf(maxf(kasten.size.x, kasten.size.z), 0.001)
-			m.scale = Vector3.ONE * (float(modelle_[art][1]) / gross)
-			m.position.y = -_aabb(m).position.y   # Boden unter das Modell
+			w.add_child(m)   # Originalmaßstab, Ursprung am Boden (Werkstatt)
 			return w
 	var stein := StandardMaterial3D.new()
 	stein.albedo_color = Color(0.30, 0.29, 0.30)
