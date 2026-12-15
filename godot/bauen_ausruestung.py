@@ -44,7 +44,8 @@ for g in ("mann", "frau"):
             v = 4 if ist_waffe(eb) else 5          # nur Waffen/Schilde aus v4; Rüstung nur v5
             V = V4 if v == 4 else V5
             t = teil_v4(eb, V, e["seltenheit"])
-            T = V["teile"].get(V["ersetzt"].get(eb, eb)) or V["teile"].get(".".join(eb.split(".")[:-1]) if eb.split(".")[-1] in STUFEN4 and len(eb.split(".")) > 2 else eb) or V["teile"].get(t) or {}
+            sp = eb.split("."); basis = ".".join(sp[:-1]) if len(sp) > 2 and sp[-1] in STUFEN4 else eb
+            T = V["teile"].get(V["ersetzt"].get(basis, basis)) or V["teile"].get(".".join(t.split(".")[:-1]) if t.split(".")[-1] in STUFEN4 else t) or V["teile"].get(t) or {}
             q = teil_datei(v, g, t)
             if q is None:
                 continue
