@@ -1,5 +1,5 @@
 extends SceneTree
-## Vollständigkeitsprüfung (Bau bricht ab, wenn etwas fehlt): jede Gegner-, NPC- und Tierart muss ein ladbares Modell haben.
+## Vollständigkeitsprüfung (Bau bricht ab, wenn etwas fehlt): jede Gegner-, NPC- und Tierart sowie jede neue Objektart der Welt muss ein ladbares Modell haben.
 ## Aufruf: godot --headless --path . -s pruefe_modelle.gd   (Exit-Code 1 bei Lücken)
 func _initialize() -> void:
 	var fehlt: Array = []
@@ -30,6 +30,21 @@ func _initialize() -> void:
 				fehlt.append("Werkstatt %s -> %s" % [st, dk["WERKSTATT_MODELLE"][st][0]])
 		elif not (dk["WERKSTATT_KOERPER"] as Array).has(st):
 			fehlt.append("Werkstatt %s: weder Modell noch Körper" % st)
+	# Neue Objektarten der Welt (Zäune, Hecken, Mauern, Palisaden, Zelte, Bäume aus img/objekte3d/stil/obj): jedes Modell muss unter modelle/stil/obj liegen
+	# (bauen_stilmodelle.py). Fehlte bis Build 106 im Bau: Palisaden u. a. der Waldmark unsichtbar.
+	for wf in ["res://daten/welt/objekte.json", "res://daten/untergrund/objekte.json"]:
+		if not FileAccess.file_exists(wf):
+			continue
+		var oj = JSON.parse_string(FileAccess.get_file_as_string(wf))
+		var glbs: Dictionary = oj.get("glb", {}) if oj is Dictionary else {}
+		for k in glbs:
+			var q := String(glbs[k])
+			if not q.begins_with("img/objekte3d/stil/obj/"):
+				continue
+			var mp := "res://modelle/" + q.replace("img/objekte3d/", "")
+			geprueft += 1
+			if not (load(mp) is PackedScene):
+				fehlt.append("Objektart %s -> %s" % [k, mp])
 	print("MODELLPRUEFUNG %d geprüft, %d fehlen" % [geprueft, fehlt.size()])
 	for f in fehlt:
 		print("  FEHLT: ", f)
