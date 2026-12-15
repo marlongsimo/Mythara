@@ -275,6 +275,15 @@ func _detail_zeigen(id: String) -> void:
 	var q := _quest(id)
 	if q.is_empty() or _hud == null:
 		return
+	# Schritttexte und „Was jetzt?“ aus dem echten Stand (quest_text.gd), sonst bleibt der statische Text aus quests.json
+	var roh = GhHilfe.zustand("quests_roh")
+	if roh is Dictionary and roh.has(id):
+		var qq := q.duplicate()
+		var jt := QuestText.jetzt(id, String(roh[id]))
+		if jt != "":
+			qq["jetzt"] = jt
+		qq["erledigt"] = QuestText.erledigt(id, String(roh[id]))
+		q = qq
 	_detail = QuestDetail.new(q, _stand(id), func(): _detail.queue_free(); _detail = null, func(an): _verfolgen(id, an))
 	_hud.add_child(_detail)
 

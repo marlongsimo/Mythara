@@ -51,10 +51,35 @@ func _ready() -> void:
 	if Spielzustand.has_signal("menge_fragen"):       # „Benutzen auf“ / Herstellen mit Auswahl → Mengenfenster (daten: titel, ergebnisse, los)
 		Spielzustand.connect("menge_fragen", func(d: Dictionary): fenster_oeffnen("menge", "menge", d))
 	Spielzustand.quests_geaendert.connect(func(): _fenster_neu("quests"))
+	Spielzustand.quests_geaendert.connect(_abschluss_pruefen)
 	resized.connect(func(): if size != _letzte: _neu())
 	_neu()
 
 var _kc_ref: Control
+
+## Quest-Abschlussfenster (abschluss.ts): sobald eine Quest „abholbereit“ ist und kein Gespräch offen ist, einmal öffnen; Okay holt den Lohn ab
+var _abschluss_gezeigt := {}
+var _abschluss_warten := false
+func _abschluss_pruefen() -> void:
+	var roh = Spielzustand.get("quests_roh")
+	if not (roh is Dictionary):
+		return
+	for id in _abschluss_gezeigt.keys():
+		if String(roh.get(id, "")) != "abholbereit":
+			_abschluss_gezeigt.erase(id)
+	for id in roh:
+		if String(roh[id]) == "abholbereit" and not _abschluss_gezeigt.has(id):
+			if _offen == "dialog":
+				# nach dem Gespräch (ez-quest-abholen im Web kommt am Ende des Dialogs): kurz später erneut prüfen
+				if not _abschluss_warten:
+					_abschluss_warten = true
+					get_tree().create_timer(0.8).timeout.connect(func():
+						_abschluss_warten = false
+						_abschluss_pruefen())
+				return
+			_abschluss_gezeigt[id] = true
+			fenster_oeffnen("abschluss", "abschluss", {"id": String(id)})
+			return
 
 ## Selbstprüfung der Minikarte (Gerätefehler „Minikarte fehlt“): nach dem Aufbau Lage und Sichtbarkeit prüfen, in den Log schreiben
 ## („MINIKARTE …“, auch in user://hud_log.txt) und eine Lage außerhalb des Bildes zurück ins Bild schieben.
@@ -210,6 +235,18 @@ func _bau_karte() -> void:
 	_zahl_ebene.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_zahl_ebene.draw.connect(_zahl_zeichnen)
 	_kc.add_child(_zahl_ebene)
+	# Wirkungsschilder rechtsbündig unter dem Kartenring (wirkanzeige.ts: top = Kartenrahmen unten + 6, right = Kartenrahmen rechts)
+	var wirk := Wirkanzeige.new()
+	wirk.name = "Wirkungen"
+	wirk.scale = Vector2(1.0 / 3.0, 1.0 / 3.0)     # Wirkanzeige rechnet in Bildpunkten (3 je CSS-Punkt)
+	wirk.position = Vector2(cx + ringd * 0.5 - Wirkanzeige.MAX_BREITE / 3.0, cy + ringd * 0.5 + 6.0)
+	_kc.add_child(wirk)
+	# Update-Band oben mittig (updateband.ts: top 8 px)
+	var ub := Updateband.new()
+	ub.name = "Updateband"
+	ub.scale = Vector2(Riftmere.PX, Riftmere.PX)
+	ub.position.y = sicher.position.y + 8.0 * 923.0 / 393.0
+	add_child(ub)
 
 ## Eine Werte-Röhre (body.leder .ez-werte .bal): rinne = Innenrechteck, Ringe 2 dunkel / 3 Gold / 2 dunkel, Füllung mit Lichtverlauf, Medaille oben, Raute unten
 func _roehre2(c: Control, rinne: Rect2, anteil: float, oben: Color, unten: Color, symbol: String, zahl: String, med: float, stein: float) -> void:
@@ -454,11 +491,12 @@ func fenster_oeffnen(datei: String, schluessel := "", daten = null) -> void:
 	if _offen == sk:
 		fenster_schliessen()
 		return
-	fenster_schliessen()
+	fenster_schliessen(true)
 	var pfad := "res://hud/fenster_%s.gd" % datei
 	if not ResourceLoader.exists(pfad):
 		return
 	_offen = sk
+	Ton.fenster(true)
 	var skript: GDScript = load(pfad)
 	var inh: Control = skript.new()
 	if daten != null and "daten" in inh:
@@ -571,7 +609,9 @@ func _ueberlagerung_oeffnen(datei: String, daten) -> void:
 	add_child(inh)
 	_ueber = inh
 
-func fenster_schliessen() -> void:
+func fenster_schliessen(stumm := false) -> void:
+	if _offen != "" and not stumm:
+		Ton.fenster(false)
 	_offen = ""
 	if _fenster and is_instance_valid(_fenster):
 		_fenster.queue_free()

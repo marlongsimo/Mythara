@@ -19,6 +19,15 @@ var lautstaerke := 0.8:
 	set(v):
 		lautstaerke = v
 		_aendern("lautstaerke")
+## Ton (autoload/Ton.gd): Musik = lautstaerke; Effekte und Umgebung getrennt ein/aus
+var effekte_an := true:
+	set(v):
+		effekte_an = v
+		_aendern("effekte_an")
+var umgebung_an := true:
+	set(v):
+		umgebung_an = v
+		_aendern("umgebung_an")
 var sprache := "de":
 	set(v):
 		sprache = v
@@ -33,6 +42,8 @@ func _ready() -> void:
 		daecher_aus = bool(cf.get_value("anzeige", "daecher_aus", daecher_aus))
 		lautstaerke = float(cf.get_value("app", "lautstaerke", lautstaerke))
 		sprache = String(cf.get_value("app", "sprache", sprache))
+		effekte_an = bool(cf.get_value("app", "effekte_an", effekte_an))
+		umgebung_an = bool(cf.get_value("app", "umgebung_an", umgebung_an))
 	_laden = false
 	if OS.has_feature("pruefbuild"):   # Export-Merkmal „pruefbuild“ (Apple-Prüf-Build): kein Debug-HUD
 		debug_hud = false
@@ -46,5 +57,7 @@ func _aendern(name: String) -> void:
 	cf.set_value("anzeige", "daecher_aus", daecher_aus)
 	cf.set_value("app", "lautstaerke", lautstaerke)
 	cf.set_value("app", "sprache", sprache)
+	cf.set_value("app", "effekte_an", effekte_an)
+	cf.set_value("app", "umgebung_an", umgebung_an)
 	cf.save(DATEI)
 	geaendert.emit(name)

@@ -1,15 +1,17 @@
 #!/usr/bin/env python3
 """Ganze Oberwelt aus den gebackenen Weltdaten (realtime/werkzeug/welt/drei.mjs): Höhenbild, Splatmap, Gehraster und Platzlisten.
 Alles kommt per Skript aus den Weltdaten, nichts wird von Hand gebaut. Chunks (32 x 32 Felder) werden im Spiel nach Bedarf geladen.
-Aufruf: python3 bauen_welt.py <Ordner mit gebackenen Weltdaten>     Ausgabe: daten/welt/*  (Untergrund, Innenräume und Sonderebenen: später)
+Aufruf: python3 bauen_welt.py <Ordner mit gebackenen Weltdaten> [untergrund]     Ausgabe: daten/welt/* (Oberwelt) bzw. daten/untergrund/* (alle Chunks, die nicht
+Oberwelt sind: Höhlen, Stollen, Gruften, Türme, Innenräume, Ankerholm, Horst; liegen im Streifen ab Weltfeld y 9600, siehe index.json gebiete)
 Bäume: außerhalb der Waldlande zeigt die Probe noch keine (kein Baummodell-Katalog); ihre Kollisionsfelder werden dort freigegeben."""
 import json, os, sys, hashlib
 import numpy as np
 from PIL import Image
 
 QUELLE = sys.argv[1]
+UNTER = len(sys.argv) > 2 and sys.argv[2] == "untergrund"   # zweite Karte: alle Nicht-Oberwelt-Chunks
 HIER = os.path.dirname(os.path.abspath(__file__))
-AUS = os.path.join(HIER, "daten", "welt"); os.makedirs(AUS, exist_ok=True)
+AUS = os.path.join(HIER, "daten", "untergrund" if UNTER else "welt"); os.makedirs(AUS, exist_ok=True)
 C = 32
 sys.path.insert(0, os.path.join(HIER, "haus"))
 
@@ -18,14 +20,14 @@ T = idx["typen"]; PLAENE = idx["bauplaene"]
 chunks = {}
 for c in idx["chunks"]:
     d = json.load(open(os.path.join(QUELLE, c + ".json")))
-    if d["ebene"] == "oberwelt":
+    if (d["ebene"] != "oberwelt") == UNTER:
         chunks[(d["cx"], d["cy"])] = d
 CX0, CX1 = min(c[0] for c in chunks), max(c[0] for c in chunks)
 CY0, CY1 = min(c[1] for c in chunks), max(c[1] for c in chunks)
 CW, CH = CX1 - CX0 + 1, CY1 - CY0 + 1
 B, H = CW * C, CH * C
 X0, Z0 = CX0 * C - 6400, CY0 * C - 6400
-print("Oberwelt:", len(chunks), "Chunks,", B, "x", H, "Felder, Ursprung", X0, Z0)
+print("Untergrund:" if UNTER else "Oberwelt:", len(chunks), "Chunks,", B, "x", H, "Felder, Ursprung", X0, Z0)
 
 ARTEN = idx["arten"]
 TYPEN = " " + "".join(ARTEN)                           # Index in der Splatmap; alle Geländearten der Weltdaten (Leerzeichen = außerhalb)
@@ -88,7 +90,11 @@ for (cx, cy), d in chunks.items():
     for ia in d.get("interaktionen", []):
         txt = (ia.get("daten") or {}).get("text")
         if txt and ia.get("art") in ("lesen", "eingang"):
-            interaktionen.append([ia["id"], ia["art"], round(ia["x"] - 6400, 2), round(ia["y"] - 6400, 2), ia.get("radius", 1.8), txt])
+            eintrag = [ia["id"], ia["art"], round(ia["x"] - 6400, 2), round(ia["y"] - 6400, 2), ia.get("radius", 1.8), txt]
+            dz = (ia.get("daten") or {}).get("ziel")
+            if isinstance(dz, list) and len(dz) == 2:      # Türen/Treppen/Höhleneingänge: Knopftext und Ziel (Godot-Felder), „tat“ = Kennung der Tür im Spiel
+                eintrag.append({"knopf": (ia.get("daten") or {}).get("knopf", ""), "ziel": [round(dz[0] - 6400, 2), round(dz[1] - 6400, 2)], "tat": (ia.get("daten") or {}).get("tat", "")})
+            interaktionen.append(eintrag)
     for t in d["dinge"]:
         ty = T[t[0]]; x, y = t[1] - 6400, t[2] - 6400; dr = t[6] if len(t) > 6 and t[6] else 0
         nur_online = 0
