@@ -1,0 +1,30 @@
+extends SceneTree
+## Prüfung: Die Werkstatt schreibt unveränderte Weltdateien Zeichen für Zeichen gleich zurück (keine unnötigen Unterschiede im PR).
+## Aufruf: godot --headless --path godot -s res://werkstatt/test_format.gd
+
+const Quelle := preload("res://werkstatt/quelle.gd")
+
+func _init() -> void:
+	var q := Quelle.new()
+	var dateien: Array = ["realtime/welt/orte_wegenetz.json", "realtime/welt/wegenetz.json", "realtime/welt/lager.json", "realtime/welt/gegnerplaetze.json"]
+	for r in q.regionen():
+		dateien.append("realtime/welt/regionen/%s/objekte.json" % r["id"])
+	var gut := 0
+	var schlecht: Array = []
+	for p in dateien:
+		var alt := q.text(p)
+		if alt == "":
+			continue
+		var daten = JSON.parse_string(alt)
+		var neu := Quelle.formatiert(daten, alt)
+		if neu == alt:
+			gut += 1
+		else:
+			var i := 0
+			while i < mini(alt.length(), neu.length()) and alt[i] == neu[i]:
+				i += 1
+			schlecht.append("%s ab Zeichen %d: alt «%s» neu «%s»" % [p, i, alt.substr(maxi(0, i - 30), 60).c_escape(), neu.substr(maxi(0, i - 30), 60).c_escape()])
+	print("FORMAT gleich: %d, verschieden: %d" % [gut, schlecht.size()])
+	for s in schlecht.slice(0, 12):
+		print("FORMAT ", s)
+	quit(1 if not schlecht.is_empty() else 0)

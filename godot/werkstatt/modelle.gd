@@ -1,0 +1,133 @@
+extends RefCounted
+## Baut für eine Objektart (id aus realtime/welt/bibliothek/objekte.json) dasselbe Modell wie das Spiel:
+## Gebäude aus haus/bauten/<id>.glb (Hülle + Dach getrennt), Kleinteile aus haus/kleinteile/<id>.glb, Bäume/Felsen aus der Szenen-Bibliothek,
+## sonst das glb aus daten/welt/objekte.json; fehlt alles, ein Platzhalter-Quader in der Größe der Kollision.
+## Nutzt die geladenen Teile des Chunk-Managers (welt.gd) mit, ändert ihn aber nicht.
+
+var haupt     ## main.gd
+var welt      ## welt.gd (Chunk-Manager)
+var bib := {} ## id -> Eintrag aus bibliothek/objekte.json
+var _platzhalter_mat: StandardMaterial3D
+var _aabb_cache := {}
+
+func _init(h, w, bibliothek: Dictionary) -> void:
+	haupt = h
+	welt = w
+	bib = bibliothek
+	_platzhalter_mat = StandardMaterial3D.new()
+	_platzhalter_mat.albedo_color = Color(0.85, 0.55, 0.25, 0.75)
+	_platzhalter_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+
+func art(typ: String) -> String:
+	if ResourceLoader.exists("res://haus/bauten/%s.glb" % typ):
+		return "gebaeude"
+	if ResourceLoader.exists("res://haus/kleinteile/%s.glb" % typ):
+		return "klein"
+	if welt.szene != null and welt.szene.bib_mesh(typ) != null:
+		return "bib"
+	if welt.obj_glb.has(typ) and String(welt.obj_glb[typ]) != "" and ResourceLoader.exists("res://modelle/" + String(welt.obj_glb[typ]).replace("img/objekte3d/", "")):
+		return "glb"
+	return "platzhalter"
+
+## Neues Modell (Knoten mit Kind „dach“ bei Gebäuden). Lage setzt der Aufrufer über platzieren().
+func bauen(typ: String) -> Node3D:
+	var wurzel := Node3D.new()
+	wurzel.name = typ
+	var a := art(typ)
+	wurzel.set_meta("art", a)
+	match a:
+		"gebaeude":
+			var v: Dictionary = welt._vorlage(typ)
+			var klar: Material = haupt._klar_material()
+			var dach := Node3D.new()
+			dach.name = "dach"
+			wurzel.add_child(dach)
+			for t in v["huelle"]:
+				_mi(wurzel, t[0], t[1], klar)
+			for t in v["dach"]:
+				_mi(dach, t[0], t[1], klar)
+		"klein":
+			_mi(wurzel, welt._klein_mesh(typ), Transform3D.IDENTITY, haupt._klar_material())
+		"bib":
+			_mi(wurzel, welt.szene.bib_mesh(typ), Transform3D.IDENTITY, null)
+		"glb":
+			var pfad := String(welt.obj_glb[typ]).replace("img/objekte3d/", "")
+			var v: Dictionary = welt._glb_vorlage(pfad)
+			var s := float(welt.obj_masst.get(typ, 1.0))
+			var innen := Node3D.new()
+			innen.scale = Vector3.ONE * s
+			innen.position.y = -float(v["unten"]) * s
+			wurzel.add_child(innen)
+			for t in v["teile"]:
+				_mi(innen, t[0], t[1], null)
+		_:
+			var groesse := _kollisionsgroesse(typ)
+			var bm := BoxMesh.new()
+			bm.size = groesse
+			var mi := _mi(wurzel, bm, Transform3D(Basis.IDENTITY, Vector3(0, groesse.y * 0.5, 0)), _platzhalter_mat)
+			mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	return wurzel
+
+func _mi(eltern: Node3D, mesh: Mesh, t: Transform3D, mat: Material) -> MeshInstance3D:
+	var mi := MeshInstance3D.new()
+	mi.mesh = mesh
+	mi.transform = t
+	if mat != null:
+		mi.material_override = mat
+	eltern.add_child(mi)
+	return mi
+
+func _kollisionsgroesse(typ: String) -> Vector3:
+	var e: Dictionary = bib.get(typ, {})
+	var k = e.get("kollision", null)
+	if k is Dictionary:
+		match String(k.get("art", "")):
+			"rechteck":
+				return Vector3(maxf(0.4, float(k.get("b", 1))), 1.2, maxf(0.4, float(k.get("h", 1))))
+			"kreis":
+				var r := float(k.get("r", 0.5)) * 2.0
+				return Vector3(r, maxf(1.0, r), r)
+			"gebaeude":
+				var x0 := 0.0; var x1 := 0.0; var y0 := 0.0; var y1 := 0.0
+				for kp in k.get("koerper", []):
+					x0 = minf(x0, float(kp["x0"])); x1 = maxf(x1, float(kp["x1"]))
+					y0 = minf(y0, float(kp["y0"])); y1 = maxf(y1, float(kp["y1"]))
+				return Vector3(maxf(1.0, x1 - x0), 3.0, maxf(1.0, y1 - y0))
+	return Vector3(1, 1, 1)
+
+## Lage wie im Spiel: x/y in Feldern der Region, Drehung „dreh“ in Grad, Größe „s“
+func platzieren(knoten: Node3D, eintrag: Dictionary, ox: float, oz: float) -> void:
+	var x := ox + float(eintrag.get("x", 0))
+	var z := oz + float(eintrag.get("y", 0))
+	var s := float(eintrag.get("s", 1.0))
+	var hy: float = haupt._h(x, z - 0.5) if knoten.get_meta("art", "") == "gebaeude" else haupt._h(x, z)
+	knoten.position = Vector3(x, hy, z)
+	knoten.rotation = Vector3(0, -deg_to_rad(float(eintrag.get("dreh", 0))), 0)
+	knoten.scale = Vector3.ONE * s
+
+## Umriss des Modells (lokal, ohne Lage) – für Auswahl und Prüfungen
+func aabb(knoten: Node3D) -> AABB:
+	var typ := String(knoten.name)
+	if _aabb_cache.has(typ):
+		return _aabb_cache[typ]
+	var teile: Array = []
+	haupt._meshes_sammeln(knoten, Transform3D.IDENTITY, teile)
+	var r: AABB = haupt._aabb_von(teile) if not teile.is_empty() else AABB(Vector3(-0.5, 0, -0.5), Vector3.ONE)
+	_aabb_cache[typ] = r
+	return r
+
+## Dreiecke eines Modells (für die Handy-Last-Prüfung)
+func dreiecke(knoten: Node3D) -> int:
+	var teile: Array = []
+	haupt._meshes_sammeln(knoten, Transform3D.IDENTITY, teile)
+	var n := 0
+	for t in teile:
+		var m: Mesh = t[0]
+		for i in m.get_surface_count():
+			var arr := m.surface_get_arrays(i)
+			var idx = arr[Mesh.ARRAY_INDEX]
+			if idx != null and (idx as PackedInt32Array).size() > 0:
+				n += (idx as PackedInt32Array).size() / 3
+			else:
+				n += (arr[Mesh.ARRAY_VERTEX] as PackedVector3Array).size() / 3
+	return n
