@@ -239,7 +239,7 @@ func _unten_bauen() -> void:
 	p.offset_top = -30
 	ebene.add_child(p)
 	var l := Label.new()
-	l.text = "Klick wählen  ·  Ziehen verschieben  ·  R drehen  ·  Entf löschen  ·  ⌘Z zurück  ·  rechte Maus Blick drehen  ·  Rad Zoom  ·  F Gewähltes zeigen"
+	l.text = "Klick wählen  ·  Ziehen verschieben  ·  R drehen  ·  T anhängen  ·  Entf löschen  ·  ⌘Z zurück  ·  rechte Maus Blick drehen  ·  Rad Zoom  ·  F Gewähltes zeigen"
 	l.add_theme_font_size_override("font_size", 13)
 	l.modulate = Color(1, 1, 1, 0.75)
 	p.add_child(l)
@@ -401,9 +401,27 @@ func _links_bauen() -> void:
 			f[0].call(f[1].text))
 	_links.add_child(alt)
 	_links.add_child(_palette)
-	for kat in KATEGORIEN:
+	# Baukasten-Gruppen von Welt (#499, Feld „gruppe“): eigene Reiter vor den übrigen
+	var gruppen: Array = []
+	for id in w.bib:
+		var g := String(w.bib[id].get("gruppe", ""))
+		if g != "" and not gruppen.has(g):
+			gruppen.append(g)
+	gruppen.sort()
+	var kategorien: Array = []
+	for g in gruppen:
+		kategorien.append([g, [], g])
+	kategorien.append_array(KATEGORIEN)
+	for kat in kategorien:
 		var eintraege: Array = []
 		for id in w.bib:
+			var g := String(w.bib[id].get("gruppe", ""))
+			if kat.size() > 2:
+				if g == kat[2]:
+					eintraege.append(w.bib[id])
+				continue
+			if g != "":
+				continue
 			var hafen := String(id).begins_with("hafen_")
 			if (hafen and kat[0] == "Hafen") or (not hafen and String(w.bib[id].get("kategorie", "")) in kat[1]):
 				eintraege.append(w.bib[id])
@@ -495,6 +513,8 @@ func _neu_bestimmen() -> void:
 			if not eigen.has(id):
 				_neu_ids[id] = true
 	for id in w.bib:
+		if String(w.bib[id].get("herkunft", "")) == "riftmere_bau" or String(w.bib[id].get("gruppe", "")) != "":
+			_neu_ids[id] = true   # Mauer- und Brückenbaukasten (#499)
 		for pre in ["hafen_", "bruecke_holz", "steg_holz", "modul_"]:
 			if String(id).begins_with(pre):
 				_neu_ids[id] = true
@@ -701,6 +721,12 @@ func eigenschaften_zeigen() -> void:
 		else: neu.erase("spiegeln")
 		w.aendern([id], [neu], "Spiegeln"))
 	_eigenschaften.add_child(sp)
+	var anh := HBoxContainer.new()
+	var ak := _farbknopf("＋ Anhängen →", func(): w.anhaengen(), Color(0.18, 0.44, 0.31), "Kopie genau ans Ende setzen, lückenlos (Taste T)")
+	ak.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	anh.add_child(ak)
+	anh.add_child(_knopf("←", func(): w.anhaengen(true), "An den Anfang anhängen (Shift+T)"))
+	_eigenschaften.add_child(anh)
 	_eigenschaften.add_child(_knopf("⟲ 90° drehen", func(): w.drehen(90.0), "Taste R"))
 	_eigenschaften.add_child(_farbknopf("🗑 Löschen", func(): w.loeschen([id]), Color(0.42, 0.17, 0.17), "Taste Entf"))
 	var dr := Label.new()
