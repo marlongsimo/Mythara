@@ -1473,7 +1473,9 @@ func _nachricht(roh: String) -> void:
 			if m.has("gesamtPunkte"):
 				Spielzustand.questpunkte = int(m.gesamtPunkte)
 				Spielzustand.quests_geaendert.emit()
-		"gast_aus":
+		"pet":   # Gründer-Pet beim Anmelden / Fund beim Sammeln: {tat:"fund", id, wo?}
+			if String(m.get("tat", "")) == "fund":
+				Spielzustand.pet_fund.emit(String(m.get("id", "")), String(m.get("wo", "")))
 		"admin_stand":   # Antwort auf admin_befehl: {ok, text, stand?, neuLaden?}
 			Spielzustand.admin_stand = {"ok": bool(m.get("ok", false)), "text": String(m.get("text", "")), "stand": m.get("stand", {}) if m.get("stand") is Dictionary else {}}
 			Spielzustand.admin_stand_geaendert.emit()
@@ -1491,7 +1493,7 @@ func _nachricht(roh: String) -> void:
 				_versetzen(float(m.x), float(m.y))
 			else:
 				Spielzustand.melden(String(m.get("text", "Teleport geht nicht.")), "fehler")
-		"gast_aus", "update":
+		"gast_aus":
 			Spielzustand.melden(String(m.get("text", "")), "fehler")
 		"update":   # Update-Countdown (server/src/update.ts): stufe countdown | live | laeuft
 			_update_stand(m)
@@ -1563,11 +1565,6 @@ func admin_ziele() -> Array:
 func admin_teleport(id: String) -> void:
 	_pos_melden(true)
 	_senden({"t": "admin_teleport", "id": id})
-		"pet":   # Gründer-Pet beim Anmelden / Fund beim Sammeln: {tat:"fund", id, wo?}
-			if String(m.get("tat", "")) == "fund":
-				Spielzustand.pet_fund.emit(String(m.get("id", "")), String(m.get("wo", "")))
-		"gast_aus", "update":
-			Spielzustand.melden(String(m.get("text", "")), "fehler")
 
 # ───── Pets (shared/pets.ts, #170): jedes Pet ist ein Gegenstand „pet_<id>“ im Rucksack; es folgt dem Helden und alle sehen es ─────
 var _pets := {}
