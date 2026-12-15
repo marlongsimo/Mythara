@@ -9,3 +9,6 @@ Die Skripte enthalten noch Pfade aus der Arbeitsumgebung der Figuren-Sitzung; vo
 4. `teile.py <g> <helden.v5> <ordner>`: Rüstungsteile je Platz und Stufe (`kopf.helm.*`, `ruestung.brust.*`, `ruestung.beine.*`).
 5. `manifest.py`: `held5<g>.json` (Aufbau wie `held4<g>.json`, dazu `koerper.grundkleidung` und `waffen_aus`).
 6. `komp_webp.mjs`: Meshopt + WebP. `vorschau.py`: Vorschaubild.
+
+## Handy-Fassung „halb“
+Mit `HALB=1` bauen `koerper.py` und `teile.py` die halbe Fassung aus denselben Quellen, also nicht aus den vollen Spieldateien. Gesicht und Hände werden auf 70 % verkleinert, Magier und Bosssets auf 60 %, die Bergwächter-Brust auf 80 % (sonst verschwindet die Rune), alles andere auf 50 %. Texturen haben 512 Pixel (Normal/ORM 256). Danach wie bei voll `griff.py`, `brauen.py` und `komp_webp.mjs`, Ausgabe mit `.halb` vor der Endung (`held5<g>.halb.glb`, `held5<g>.teile/<teil>[.<stufe>].halb.glb`). Die Haut ist `held5<g>.haut.<farbe>.halb.webp`, die volle Hauttextur auf 512 verkleinert. `NUR=<set>,…` baut nur einzelne Sets. `manifest.py` trägt alles unter `halb` in `held5<g>.json` ein.
