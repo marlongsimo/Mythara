@@ -398,6 +398,10 @@ func _ready() -> void:
 	welt_mgr.starten(self, gelaende_obj, modern_obj, szene_obj)
 	gelaende_welt = gelaende_obj
 	_untergrund_bauen()
+	if "dfisch" in OS.get_cmdline_user_args():
+		_fisch_test()
+	if "dziele" in OS.get_cmdline_user_args():
+		_ziele_test()
 	# echte glb-Objekte (Kessel, Herd …) wieder setzen: Unterkante auf den Boden wie welt3d/weltglb.ts
 	for q in JSON.parse_string(FileAccess.get_file_as_string("res://haus/kleinteile/glbteile.json")):
 		var pfad := "res://modelle/" + String(q["glb"])
@@ -1097,25 +1101,36 @@ func _ziel_setzen(pos: Vector2) -> void:
 			return
 		if _npc_antippen(pos):
 			return
-	var o := kamera.project_ray_origin(pos)
-	var n := kamera.project_ray_normal(pos)
-	if absf(n.y) < 0.0001:
+	var p = _boden_punkt(pos)
+	if p == null:
 		return
-	var t := -o.y / n.y
-	if t < 0.0:
-		return
-	var p := o + n * t
-	for i in 3:
-		var t2 := (_h(p.x, p.z) - o.y) / n.y
-		p = o + n * t2
 	if quests_obj != null and quests_obj.antippen(p, held["wurzel"].position):
 		return
 	if orte_obj != null and orte_obj.tipp(pos, p, kamera, held["wurzel"].position):
 		return
+	_laufen_nach(p)
+
+## Bodenpunkt (Weltkoordinaten) unter einem Bildpunkt; null = kein Treffer (Himmel)
+func _boden_punkt(pos: Vector2):
+	var o := kamera.project_ray_origin(pos)
+	var n := kamera.project_ray_normal(pos)
+	if absf(n.y) < 0.0001:
+		return null
+	var t := -o.y / n.y
+	if t < 0.0:
+		return null
+	var p := o + n * t
+	for i in 3:
+		var t2 := (_h(p.x, p.z) - o.y) / n.y
+		p = o + n * t2
+	return p
+
+## Zum Bodenpunkt p laufen (online: Absicht an den Server, offline: eigene Wegsuche)
+func _laufen_nach(p: Vector3) -> void:
 	if not Spielzustand.sammel_ziel.is_empty():
 		Spielzustand.sammel_ziel = {}   # woandershin getippt
-	p.x = clampf(p.x, float(umgebung["x0"]) + 1.0, float(umgebung["x0"]) + float(umgebung["b"]) - 1.0)
-	p.z = clampf(p.z, float(umgebung["z0"]) + 1.0, float(umgebung["z0"]) + float(umgebung["h"]) - 1.0)
+	p.x = clampf(p.x, float(gelaende_obj.x0) + 1.0, float(gelaende_obj.x0) + float(gelaende_obj.b) - 1.0)   # Grenzen der aktiven Karte (Oberwelt oder Untergrund)
+	p.z = clampf(p.z, float(gelaende_obj.z0) + 1.0, float(gelaende_obj.z0) + float(gelaende_obj.h) - 1.0)
 	if online:
 		Netz.gehe_zu(Vector2(p.x, p.z))   # Absicht an den Server; er entscheidet Weg und Schritte
 		marker.position = Vector3(p.x, _h(p.x, p.z) + 0.05, p.z)
@@ -1130,6 +1145,33 @@ func _ziel_setzen(pos: Vector2) -> void:
 	var e: Vector3 = weg[weg.size() - 1]
 	marker.position = Vector3(e.x, _h(e.x, e.z) + 0.05, e.z)
 	marker.visible = true
+
+## Langdruck-Menü (Regel „Langdruck überall“, hud/figurenmenue.gd): alles unter dem Finger außer Figuren als
+## [{art, name, farbe, aktionen: [{text, sym, tat: Callable, haupt: bool}]}]. Die Taten laufen wie beim Tipp (hingehen, dann erst Fenster/Aktion).
+func ziele_bei(pos: Vector2) -> Array:
+	var aus: Array = []
+	if kamera == null or held.is_empty():
+		return aus
+	var hp: Vector3 = held["wurzel"].position
+	if online:
+		if boden_obj != null:
+			var d: Dictionary = boden_obj.ziel_bei(pos, kamera)
+			if not d.is_empty():
+				aus.append(d)
+		if skilling_obj != null:
+			for d in [skilling_obj.ziel_stelle(pos, kamera, hp), skilling_obj.ziel_werkstatt(pos, kamera, hp), skilling_obj.ziel_wegstein(pos, kamera, hp)]:
+				if not (d as Dictionary).is_empty():
+					aus.append(d)
+	var p = _boden_punkt(pos)
+	if p != null and orte_obj != null:
+		aus.append_array(orte_obj.ziele(pos, p, kamera, hp))
+	return aus
+
+## „Hierhin laufen“ aus dem Langdruck-Menü: zum Bodenpunkt unter dem Bildpunkt (ohne Treffer-Aktionen)
+func hierhin(pos: Vector2) -> void:
+	var p = _boden_punkt(pos)
+	if p != null:
+		_laufen_nach(p)
 
 func _unhandled_input(ev: InputEvent) -> void:
 	if not bereit:
@@ -1246,13 +1288,16 @@ func _oberflaeche_bauen() -> void:
 		Spielzustand.dialog_neu.connect(_dialog_zeigen)
 		# Tipp auf eine Werkstatt -> Rezeptfenster des HUD (Rezepte: Netz.rezepte_fuer(station))
 		Spielzustand.werkstatt_gewaehlt.connect(func(station: String, wname: String, stand: Vector2):
-			if station == "wegstein":
-				# Tipp auf einen Wegstein: hingehen und das Wegstein-Menü (Ziele aus Netz.reisen()) öffnen
-				if online:
-					Netz.gehe_zu(stand)
-				hud_inst.fenster_oeffnen("teleport", "teleport")
-				return
-			hud_inst.fenster_oeffnen("herstellen", "herstellen", {"station": station, "name": wname, "stand": stand}))
+			# Regel: erst hinlaufen, dann das Fenster (bei neuem Ziel/Kampf öffnet sich nichts; Netz.hingehen verwirft die Ankunft dann)
+			var oeffnen := func():
+				if station == "wegstein":
+					hud_inst.fenster_oeffnen("teleport", "teleport")   # Wegstein-Menü (Ziele aus Netz.reisen())
+				else:
+					hud_inst.fenster_oeffnen("herstellen", "herstellen", {"station": station, "name": wname, "stand": stand})
+			if online and stand != Vector2.INF:
+				Netz.hingehen(stand, oeffnen)
+			else:
+				oeffnen.call())
 	var wurzel := Control.new()
 	wurzel.set_anchors_preset(Control.PRESET_FULL_RECT)
 	wurzel.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -1549,3 +1594,62 @@ func _karte_setzen(unten: bool) -> void:
 		licht.shadow_enabled = schatten_an
 	if fackel != null:
 		fackel.visible = unten
+
+## Test (Argument `dziele`): Langdruck-Ziele und „Hierhin laufen“ an bekannten Stellen (Bankschalter, Schild/Tür, leerer Boden)
+func _ziele_test() -> void:
+	while not bereit or orte_obj == null:
+		await get_tree().process_frame
+	await get_tree().create_timer(2.0).timeout
+	var pkt := {}
+	if not orte_obj.bank["schalter"].is_empty():
+		var b: Dictionary = orte_obj.bank["schalter"][0]
+		pkt["Bankschalter"] = Vector3(b["x"], 0, b["z"])
+	for ia in orte_obj.interaktionen:
+		if float(ia[2]) > 0.0 and float(ia[2]) < 90.0 and float(ia[3]) > 0.0 and float(ia[3]) < 60.0:
+			pkt["Schild " + str(ia[0])] = Vector3(ia[2], 0, ia[3])
+			break
+	pkt["leerer Boden"] = held["wurzel"].position + Vector3(3, 0, 3)
+	for k in pkt:
+		var w: Vector3 = pkt[k]
+		w.y = _h(w.x, w.z)
+		held["wurzel"].position = Vector3(w.x - 2.5, _h(w.x - 2.5, w.z), w.z)
+		await get_tree().create_timer(1.0).timeout
+		var bild := kamera.unproject_position(w)
+		var z := ziele_bei(bild)
+		var namen: Array = []
+		for e in z:
+			var akt: Array = []
+			for a in e["aktionen"]:
+				akt.append(a["text"])
+			namen.append("%s[%s]" % [e["name"], ",".join(akt)])
+		held["hat_ziel"] = false
+		hierhin(bild)
+		print("ZIELE ", k, " -> ", namen, " | hierhin: ", held.get("hat_ziel", false))
+	get_tree().quit()
+
+## Test (Argument `dfisch`): Wellenkreise, dann Schnur/Pose, Strömung (Schaum) und Platsch an der ersten Fangstelle (Bilder aus dem Film)
+func _fisch_test() -> void:
+	while not bereit or skilling_obj == null:
+		await get_tree().process_frame
+	var stelle: Array = []
+	var prefix := "spiegelsee"
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("fang="):
+			prefix = a.substr(5)
+	for o in skilling_obj.objekte:
+		if o[0] == "fang" and String(o[7]).begins_with(prefix):
+			stelle = o
+			break
+	if stelle.is_empty():
+		print("FISCH keine Fangstelle")
+		return
+	var sp := Vector2(stelle[2], stelle[3])
+	held["wurzel"].position = Vector3(sp.x - 2.8, _h(sp.x - 2.8, sp.y), sp.y)
+	held["wurzel"].rotation.y = PI / 2.0
+	await get_tree().create_timer(3.0).timeout
+	Spielzustand.sammel_ziel = {"text": "Test", "id": String(stelle[7]), "beruf": "fisch", "name": "", "pos": sp}
+	Spielzustand.sammeln = {"aktiv": true, "beruf": "fisch", "id": String(stelle[7]), "moment_bis": 0.0}
+	await get_tree().create_timer(3.0).timeout
+	Spielzustand.sammeln["moment_bis"] = float(Time.get_ticks_msec()) + 3000.0
+	await get_tree().create_timer(3.0).timeout
+	Spielzustand.sammel_ereignis.emit({"beruf": "fisch", "tat": "fang"})

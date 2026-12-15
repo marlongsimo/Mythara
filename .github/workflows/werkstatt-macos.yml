@@ -1,7 +1,8 @@
 # Riftmere Werkstatt für den Mac (Rolle Werkstatt): eigene App zum Weltbauen per Drag and Drop, gleicher Godot-Code wie die Spiel-App.
 # Nur von Hand (Actions → „Werkstatt macOS“ → Run workflow) – kein Auslöser bei Push, kein Bau ohne Wort der Leitstelle bzw. des Nutzers.
 # Ergebnis: Riftmere-Werkstatt-Mac.zip als Artefakt und (auf Wunsch) als Download im Release „werkstatt“ (feste Adresse für den Nutzer).
-# Unsigniert, solange es kein „Developer ID Application“-Zertifikat gibt: Start beim ersten Mal per Rechtsklick → Öffnen.
+# Ad-hoc signiert, solange es kein „Developer ID Application“-Zertifikat gibt: Start beim ersten Mal per Rechtsklick → Öffnen
+# (meldet macOS trotzdem „beschädigt“: im Terminal  xattr -cr "/Applications/Riftmere Werkstatt.app"  und erneut öffnen).
 # Öffentlich (kein Geheimnis): Client-ID der GitHub App „Riftmere Werkstatt“ (Device Flow, nur auf diesem Repo installiert) in godot/werkstatt/github_client.json, optional überschrieben von vars.WERKSTATT_GITHUB_CLIENT_ID, vars.ASSET_BASIS = Inhaltspakete.
 # Die Spiel-App bleibt unberührt: die Werkstatt startet nur über das Feature „werkstatt“ des Presets „Werkstatt macOS“ (project.godot: run/main_scene.werkstatt).
 name: Werkstatt macOS
@@ -50,12 +51,23 @@ jobs:
       - name: Daten und Modelle bauen
         working-directory: godot
         run: bash ci/daten_bauen.sh
+      - name: Werkstatt-Modelle ohne Spielmodell entpacken (z. B. Hafenbaukasten) und importieren
+        working-directory: godot
+        run: |
+          python3 werkstatt/modelle_roh.py
+          "$GODOT" --headless --path . --import > /dev/null 2>&1 || true
+      - name: Bodenbaukasten mitliefern (nur Werkstatt)
+        run: |
+          mkdir -p godot/werkstatt/boden3d
+          cp img/echtzeit/boden3d/boden_farbe_512.webp img/echtzeit/boden3d/boden_hoehe_512.webp godot/werkstatt/boden3d/ 2>/dev/null || echo "Bodenbaukasten fehlt – Werkstatt zeigt den bisherigen Boden"
+          (cd godot && "$GODOT" --headless --path . --import > /dev/null 2>&1 || true)
       - name: Weltquellen mitliefern (Schnappschuss realtime/welt, nur .json/.txt) und Client-ID eintragen
         run: |
           set -euo pipefail
           Z=godot/werkstatt/welt_basis
           rm -rf "$Z"; mkdir -p "$Z"
           git ls-files realtime/welt | grep -E '\.(json|txt)$' > "$RUNNER_TEMP/welt.txt"
+          git ls-files realtime/werkzeug/welt/bodenbaukasten/boden_schichten.json >> "$RUNNER_TEMP/welt.txt"
           rsync -a --files-from="$RUNNER_TEMP/welt.txt" ./ "$Z/"
           # Stand (Blob-sha je Datei): „Aktualisieren“ lädt danach nur Geändertes
           python3 - "$Z/stand.json" <<'PY'
@@ -94,6 +106,20 @@ jobs:
           mkdir -p build
           "$GODOT" --headless --path . --export-release "Werkstatt macOS" build/Riftmere-Werkstatt-Mac.zip
           ls -la build
+      - name: Ad-hoc signieren und mit ditto packen (sonst meldet macOS „beschädigt“)
+        # Ohne Developer-ID-Zertifikat: Ad-hoc-Signatur (codesign -s -). Ein unsigniertes bzw. beim Packen zerstörtes Bundle lehnt macOS auf
+        # Apple Silicon als „beschädigt“ ab. ditto erhält Symlinks, Rechte und Signatur (ein normales zip zerstört das Bundle).
+        working-directory: godot/build
+        run: |
+          set -euo pipefail
+          rm -rf app && mkdir app && ditto -x -k Riftmere-Werkstatt-Mac.zip app
+          APP=$(ls -d app/*.app | head -1)
+          xattr -cr "$APP"
+          codesign --force --deep --sign - "$APP"
+          codesign --verify --deep --strict --verbose=2 "$APP"
+          rm -f Riftmere-Werkstatt-Mac.zip
+          (cd app && ditto -c -k --sequesterRsrc --keepParent "$(basename "$APP")" ../Riftmere-Werkstatt-Mac.zip)
+          ls -la Riftmere-Werkstatt-Mac.zip
       - uses: actions/upload-artifact@v4
         with:
           name: riftmere-werkstatt-mac

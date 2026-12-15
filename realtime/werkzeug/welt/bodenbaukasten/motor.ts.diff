@@ -1,0 +1,69 @@
+--- motor_original.ts	2026-12-15 09:09:36.912263728 +0100
++++ motor.ts	2026-12-15 09:09:36.942261135 +0100
+@@ -20,6 +20,8 @@
+ import { Npc3D, Wanderer, NPC3D, WANDERER, ReisenderFigur, TierFigur, npcNahLaden, npcGpuSchritt, npcZeichner } from "./npc3d";
+ import { TIERPLAETZE } from "../../../shared/tiere";
+ import { REISENDE } from "../../../shared/reisende";
++import { Boden3D, bodenPuffer, type SchichtInfo, type GelaendeArt } from "./boden3d";
++import BODEN_SCHICHTEN from "./boden_schichten.json";
+ 
+ type Gebiet = { id: string; name: string; untertitel: string; ebene: string; biom: string; x: number; y: number; b: number; h: number };
+ type Index = { stand: string; chunkFelder: number; start: [number, number]; gebiete: Gebiet[]; arten: Record<string, { id: string; farbe: string; wasser: boolean; begehbar: boolean }>;
+@@ -89,6 +91,11 @@
+ for (const A of (GELAENDE as { arten: { zeichen: string; farbe?: string }[] }).arten) if (A.farbe && !FARBE[A.zeichen]) FARBE[A.zeichen] = A.farbe; /* #164: neue Geländearten der Welt ohne Code-Änderung (eigene Farben oben gehen vor) */
+ const FARBEN = new Map<string, THREE.Color>(Object.entries(FARBE).map(([k, v]) => [k, new THREE.Color(v)]));
+ const farbe = (z: string) => FARBEN.get(z) || FARBEN.get(".")!;
++/* Bodenbaukasten (15.12.2026): Bodentexturen statt Eckfarben × Pinsel. ?boden=alt zeigt den bisherigen Boden.
++   Jede Art wird auf ihre Farbe aus FARBE/gelaende.json getönt; Schicht, Rand und Tönung je Art: boden3d.ts STANDARD oder „boden3d“ in gelaende.json */
++const BODEN_AN = P_BODEN() !== "alt";
++function P_BODEN() { try { return new URLSearchParams(location.search).get("boden"); } catch { return null; } }
++const BODEN3D = new Boden3D(Object.keys(FARBE), farbe, (BODEN_SCHICHTEN as { schichten: SchichtInfo[] }).schichten, (GELAENDE as { arten: GelaendeArt[] }).arten);
+ 
+ /** Höchstens so viel Spielzeit je Bild (s). Nur für Tests auf langsamen Rechnern ohne Grafikkarte: ?zeitraffer=1 erlaubt bis 0,3 s je Bild */
+ const DT_MAX = new URLSearchParams(location.search).get("zeitraffer") === "1" ? 0.3 : 0.1;
+@@ -117,8 +124,11 @@
+     for (let i = 0; i < (HANDY ? 3 : 6); i++) { const l = new THREE.PointLight(0xff9a40, 0, 13, 1.6); this.feuerLichter.push(l); this.szene.add(l); }
+     const s = this.licht.shadow, sw = HANDY ? 26 : 38; s.mapSize.set(HANDY ? 1024 : 2048, HANDY ? 1024 : 2048); s.camera.left = s.camera.bottom = -sw; s.camera.right = s.camera.top = sw; /* Handy: kleinere Schattenkarte über einen engeren Bereich */ s.camera.near = 1; s.camera.far = 160; s.bias = -0.0006; s.normalBias = 0.04; this.licht.castShadow = true;
+     BODEN.map = pinsel();
++    /* Bodentexturen parallel zu den Weltdaten laden (Handy 256 px je Schicht, Rechner 512 px) */
++    const bodenFertig = BODEN_AN ? BODEN3D.laden(BILD + "img/echtzeit/boden3d/", HANDY ? 256 : 512).catch((e) => console.warn("Bodentexturen nicht geladen – Boden einfarbig", e)) : Promise.resolve();
+     laden("Lade Weltdaten …");
+     this.ix = await (await fetch("welt3d/index.json?t=" + Math.floor(Date.now() / 60000))).json(); this.vorhanden = new Set(this.ix.chunks);
++    await bodenFertig;
+     try { setzeKenney(await (await fetch("welt3d/modelle.json?v=" + this.ix.stand)).json() as Record<string, KenneyModell>); } catch { /* ohne Kenney-Modelle: Bilder */ }
+     this.held.x = sx; this.held.z = sz;
+     /* Ladezeit 01.12.: zuerst nur die 3×3 Chunks um den Helden holen und bauen; der Rest (bis RADIUS + 1) kommt danach im Hintergrund
+@@ -212,27 +222,30 @@
+     const d = s.d, W = C + 3, x0 = d.cx * C, y0 = d.cy * C, unten = d.ebene !== "oberwelt" && d.art !== "draussen", wolken = d.art === "draussen";
+     const z = (tx: number, ty: number) => d.boden[ty + 1]?.[tx + 1] ?? " ", h = (lx: number, ly: number) => d.hoehe[(ly + 1) * W + lx + 1] / 100;
+     const unter = (q: string) => (AUFLAGE.has(q) ? "." : wolken && (q === "X" || q === " ") ? "wolke" : q); /* #164: um den Horst Wolken statt Schwarz */
++    const art3d = (q: string) => (wolken && (q === "X" || q === " ") ? "wolke" : q), BP = bodenPuffer(); /* Bodenbaukasten: Art je Feld für den Shader */
+     const U: number[][] = []; for (let ly = 0; ly <= C; ly++) for (let lx = 0; lx <= C; lx++) { let r = 0, g = 0, b = 0;
+       for (const [dx, dy] of [[-1, -1], [0, -1], [-1, 0], [0, 0]]) { const f = farbe(unter(z(lx + dx, ly + dy))); r += f.r; g += f.g; b += f.b; }
+       const j = 1 + (zufall((lx + x0) * 0.7, (ly + y0) * 1.3) - 0.5) * 0.14 + (zufall(Math.floor((lx + x0) / 3), Math.floor((ly + y0) / 3)) - 0.5) * 0.1 + (zufall(Math.floor((lx + x0) / 9), Math.floor((ly + y0) / 9)) - 0.5) * 0.12;
+-      const hell = unten ? Math.max(0.45, 1 - h(lx, ly) * 0.12) : 1; U[ly * (C + 1) + lx] = [(r / 4) * j * hell, (g / 4) * j * hell, (b / 4) * j * hell]; }
++      const hell = unten ? Math.max(0.45, 1 - h(lx, ly) * 0.12) : 1; U[ly * (C + 1) + lx] = BODEN_AN ? [j * hell, j * hell, j * hell] /* Farbe kommt aus der Textur */ : [(r / 4) * j * hell, (g / 4) * j * hell, (b / 4) * j * hell]; }
+     /* Wasserspiegel je Eckpunkt (gemeinsam für benachbarte Kacheln, also ohne Stufen): knapp über dem höchsten Punkt ringsum */
+     const wl = (cx: number, cy: number) => { let m = -9; for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) m = Math.max(m, h(Math.max(-1, Math.min(C + 1, cx + dx)), Math.max(-1, Math.min(C + 1, cy + dy)))); return m + 0.06; };
+     const pos: number[] = [], col: number[] = [], uv: number[] = [], nor: number[] = [], wpos: number[] = [], mpos: number[] = [], wcol: number[] = [], mcol: number[] = [];
+     for (let ty = 0; ty < C; ty++) for (let tx = 0; tx < C; tx++) {
+-      const q = z(tx, ty), scharf = AUFLAGE.has(q), fz = farbe(q), jit = 1 + (zufall((tx + x0) * 1.7, (ty + y0) * 0.9) - 0.5) * 0.12;
++      const q = z(tx, ty), scharf = AUFLAGE.has(q) && !BODEN_AN, fz = farbe(q), jit = 1 + (zufall((tx + x0) * 1.7, (ty + y0) * 0.9) - 0.5) * 0.12;
+       const ecken = [[tx, ty], [tx + 1, ty], [tx + 1, ty + 1], [tx, ty + 1]];
+       const v = ecken.map(([lx, ly]) => ({ lx, ly, p: [lx + x0, h(lx, ly), ly + y0], c: scharf ? [fz.r * jit, fz.g * jit, fz.b * jit] : U[ly * (C + 1) + lx] }));
+       const tri = (tx + ty) % 2 ? [[0, 3, 1], [1, 3, 2]] : [[0, 3, 2], [0, 2, 1]];
+       for (const t of tri) for (const i of t) { const e = v[i]; pos.push(...e.p); col.push(...e.c); uv.push(e.p[0] / 7, e.p[2] / 7);
+         const n = new THREE.Vector3(h(e.lx - 1, e.ly) - h(e.lx + 1, e.ly), 2, h(e.lx, e.ly - 1) - h(e.lx, e.ly + 1)).normalize(); nor.push(n.x, n.y, n.z); }
++      if (BODEN_AN) BODEN3D.feld(BP, (dx, dy) => art3d(z(tx + dx, ty + dy)), tx + x0, ty + y0, tri.length * 3);
+       if (this.ix.arten[q]?.wasser) { const X = tx + x0, Y = ty + y0; const moor = q === "o", nass = (a: number, b: number) => Boolean(this.ix.arten[z(a, b)]?.wasser);
+         /* Schaum: Ecke liegt am Ufer, wenn eines der vier anliegenden Felder kein Wasser ist */
+         const schaum = (cx: number, cy: number) => (nass(cx - 1, cy - 1) && nass(cx, cy - 1) && nass(cx - 1, cy) && nass(cx, cy) ? (moor ? 0.9 : 0.86) : moor ? 1.15 : 1.32);
+         for (const [ax, ay] of [[0, 0], [0, 1], [1, 1], [0, 0], [1, 1], [1, 0]]) { (moor ? mpos : wpos).push(X + ax, wl(tx + ax, ty + ay), Y + ay); const f = schaum(tx + ax, ty + ay); (moor ? mcol : wcol).push(f, f, f); } }
+     }
+     const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute("color", new THREE.Float32BufferAttribute(col, 3)); g.setAttribute("uv", new THREE.Float32BufferAttribute(uv, 2)); g.setAttribute("normal", new THREE.Float32BufferAttribute(nor, 3)); g.computeBoundingSphere();
+-    const m = new THREE.Mesh(g, BODEN); m.receiveShadow = true; this.szene.add(m); s.obj.push(m); s.boden = m;
++    if (BODEN_AN) BODEN3D.anhaengen(g, BP);
++    const m = new THREE.Mesh(g, BODEN_AN ? BODEN3D.material : BODEN); m.receiveShadow = true; this.szene.add(m); s.obj.push(m); s.boden = m;
+     for (const [p, c, mat] of [[wpos, wcol, WASSER], [mpos, mcol, MOORWASSER]] as const) if (p.length) { const wg = new THREE.BufferGeometry(); wg.setAttribute("position", new THREE.Float32BufferAttribute(p, 3)); wg.setAttribute("color", new THREE.Float32BufferAttribute(c, 3)); wg.setAttribute("uv", new THREE.Float32BufferAttribute(new Array((p.length / 3) * 2).fill(0), 2)); wg.computeVertexNormals(); const wm = new THREE.Mesh(wg, mat); wm.receiveShadow = true; this.szene.add(wm); s.obj.push(wm); }
+   }
+ 

@@ -1,0 +1,176 @@
+{
+ "raster": [
+  4,
+  4
+ ],
+ "groessen": [
+  512,
+  256
+ ],
+ "rand": {
+  "512": 24,
+  "256": 12
+ },
+ "schichten": [
+  {
+   "name": "gras",
+   "mass": 7.0,
+   "mittel_linear": [
+    0.10147,
+    0.1999,
+    0.03259
+   ],
+   "mittel_srgb": "#557731"
+  },
+  {
+   "name": "gras_trocken",
+   "mass": 7.0,
+   "mittel_linear": [
+    0.2915,
+    0.22885,
+    0.0775
+   ],
+   "mittel_srgb": "#90804d"
+  },
+  {
+   "name": "gras_blumen",
+   "mass": 7.0,
+   "mittel_linear": [
+    0.1757,
+    0.25116,
+    0.08088
+   ],
+   "mittel_srgb": "#678340"
+  },
+  {
+   "name": "waldboden",
+   "mass": 4.0,
+   "mittel_linear": [
+    0.11692,
+    0.07114,
+    0.02557
+   ],
+   "mittel_srgb": "#5c492b"
+  },
+  {
+   "name": "erde",
+   "mass": 3.0,
+   "mittel_linear": [
+    0.21813,
+    0.13026,
+    0.06273
+   ],
+   "mittel_srgb": "#7f6445"
+  },
+  {
+   "name": "lehm_rissig",
+   "mass": 4.0,
+   "mittel_linear": [
+    0.37045,
+    0.23606,
+    0.11155
+   ],
+   "mittel_srgb": "#a1835c"
+  },
+  {
+   "name": "schlamm",
+   "mass": 4.0,
+   "mittel_linear": [
+    0.06408,
+    0.0443,
+    0.02434
+   ],
+   "mittel_srgb": "#473a2a"
+  },
+  {
+   "name": "sand",
+   "mass": 5.0,
+   "mittel_linear": [
+    0.58332,
+    0.43542,
+    0.23088
+   ],
+   "mittel_srgb": "#c8af83"
+  },
+  {
+   "name": "kies",
+   "mass": 2.5,
+   "mittel_linear": [
+    0.16287,
+    0.14476,
+    0.11659
+   ],
+   "mittel_srgb": "#686157"
+  },
+  {
+   "name": "kopfstein",
+   "mass": 3.4,
+   "mittel_linear": [
+    0.20366,
+    0.20268,
+    0.19601
+   ],
+   "mittel_srgb": "#787874"
+  },
+  {
+   "name": "steinplatten",
+   "mass": 4.2,
+   "mittel_linear": [
+    0.28756,
+    0.28996,
+    0.28129
+   ],
+   "mittel_srgb": "#8d8f8a"
+  },
+  {
+   "name": "fels",
+   "mass": 7.0,
+   "mittel_linear": [
+    0.16133,
+    0.14528,
+    0.11728
+   ],
+   "mittel_srgb": "#6e695e"
+  },
+  {
+   "name": "schnee",
+   "mass": 6.0,
+   "mittel_linear": [
+    0.69097,
+    0.75804,
+    0.85416
+   ],
+   "mittel_srgb": "#d8e1ed"
+  },
+  {
+   "name": "eis",
+   "mass": 5.0,
+   "mittel_linear": [
+    0.33837,
+    0.56168,
+    0.75747
+   ],
+   "mittel_srgb": "#9bc4e1"
+  },
+  {
+   "name": "dielen",
+   "mass": 2.0,
+   "mittel_linear": [
+    0.17887,
+    0.08711,
+    0.03432
+   ],
+   "mittel_srgb": "#735133"
+  },
+  {
+   "name": "acker",
+   "mass": 4.0,
+   "mittel_linear": [
+    0.17189,
+    0.09512,
+    0.04206
+   ],
+   "mittel_srgb": "#715538"
+  }
+ ]
+}

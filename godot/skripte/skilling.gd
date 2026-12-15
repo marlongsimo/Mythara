@@ -15,6 +15,30 @@ var da := {}                   # Index -> Knoten
 var _zeit := 0.0
 const BERUF := {"holz": "holz", "erz": "berg", "kraut": "kraut", "pflanze": "pflanze", "licht": "licht", "fang": "fisch", "wurm": "wurm"}
 var _ring_mat: StandardMaterial3D
+var _wellen_mat: ShaderMaterial        # Wellenkreise der Fangstellen (Vorlage; je Stelle ein Duplikat, damit „schaum“ einzeln gesetzt werden kann)
+const WELLEN_SHADER := """
+shader_type spatial;
+render_mode unshaded, blend_mix, depth_draw_never, cull_disabled;
+uniform vec4 farbe : source_color = vec4(0.85, 0.95, 1.0, 1.0);
+uniform float schaum = 0.0;      // 1 = Strömung: schneller, weißer, unruhiger (Moment „Strömung lesen!“)
+void fragment() {
+	vec2 q = UV * 2.0 - 1.0;
+	float r = length(q);
+	float ph = fract(sin(dot(NODE_POSITION_WORLD.xz, vec2(12.9898, 78.233))) * 43758.5453);   // Phase je Stelle: nicht im Gleichtakt
+	float t = TIME * (0.38 + 0.9 * schaum) + ph * 3.0;
+	float a = 0.0;
+	for (int i = 0; i < 3; i++) {
+		float k = fract(t + float(i) / 3.0);               // Alter des Rings 0..1
+		float rr = 0.12 + k * 0.85;
+		float breite = 0.055 + 0.03 * k;
+		a += smoothstep(breite, 0.0, abs(r - rr)) * (1.0 - k) * (1.0 - k);
+	}
+	a *= 1.15 * step(r, 1.0);
+	float flimmer = schaum * (0.5 + 0.5 * sin(TIME * 22.0 + r * 40.0 + ph * 6.0)) * smoothstep(1.0, 0.2, r);
+	ALBEDO = mix(farbe.rgb, vec3(1.0), schaum);
+	ALPHA = clamp(a + flimmer * 0.45, 0.0, 1.0);
+}
+"""
 var _erde_mat: StandardMaterial3D
 
 func starten(h: Node) -> void:
@@ -32,6 +56,11 @@ func starten(h: Node) -> void:
 	_ring_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	_ring_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	_ring_mat.albedo_color = Color(0.85, 0.95, 1.0, 0.55)
+	var wsh := Shader.new()
+	wsh.code = WELLEN_SHADER
+	_wellen_mat = ShaderMaterial.new()
+	_wellen_mat.shader = wsh
+	Spielzustand.sammel_ereignis.connect(_fisch_ereignis)
 	_erde_mat = StandardMaterial3D.new()
 	_erde_mat.albedo_color = Color(0.35, 0.24, 0.15)
 	_erde_mat.roughness = 1.0
@@ -161,6 +190,7 @@ func aktualisieren(pos: Vector3, dt: float) -> void:
 	if nur_vorlagen:
 		_werkstatt_nur_amboss(pos, dt)   # Werkstätten, die nicht im Hausbau stecken (Amboss), bleiben statische Welt
 		return
+	_angeln_sync(dt)
 	_zeit += dt
 	if _zeit < 0.5 or objekte.is_empty():
 		return
@@ -204,16 +234,16 @@ func _bauen(o: Array) -> Node3D:
 	if art == "fang":
 		var wy: float = gel.wasser_punkt(int(floor(x - gel.x0)), int(floor(z - gel.z0)))
 		w.position = Vector3(x, wy + 0.04, z)
-		for r in 2:
-			var t := TorusMesh.new()
-			t.inner_radius = 0.34 + 0.22 * r
-			t.outer_radius = 0.42 + 0.22 * r
-			var mi := MeshInstance3D.new()
-			mi.mesh = t
-			mi.material_override = _ring_mat
-			mi.scale = Vector3(1, 0.05, 1)
-			mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-			w.add_child(mi)
+		var q := QuadMesh.new()
+		q.size = Vector2(3.2, 3.2)
+		var wm := MeshInstance3D.new()
+		wm.mesh = q
+		wm.rotation.x = -PI / 2.0
+		var mat: ShaderMaterial = _wellen_mat.duplicate() as ShaderMaterial
+		wm.material_override = mat
+		wm.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		w.add_child(wm)
+		w.set_meta("wellen", mat)
 		_zustand_setzen(w, o)
 		return w
 	if art == "wurm":
@@ -319,12 +349,134 @@ func _zustand_setzen(w: Node3D, o: Array) -> void:
 	else:
 		w.visible = not leer   # Licht, Fangstelle, Wurmacker: leer = unsichtbar
 
+# ───── Angeln: Schnur, Pose, Strömung (Schaum), Platsch beim Fang ─────
+var _pose: MeshInstance3D
+var _schnur: MeshInstance3D
+var _schaum_id := ""      # Stelle, an der gerade geschäumt wird
+var _angel_zeit := 0.0
+
+func _angel_knoten() -> void:
+	if _pose != null:
+		return
+	var sm := SphereMesh.new()
+	sm.radius = 0.07
+	sm.height = 0.14
+	_pose = MeshInstance3D.new()
+	_pose.mesh = sm
+	var pm := StandardMaterial3D.new()
+	pm.albedo_color = Color(0.95, 0.25, 0.2)
+	pm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	_pose.material_override = pm
+	_pose.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_pose.visible = false
+	add_child(_pose)
+	var cm := CylinderMesh.new()
+	cm.top_radius = 0.012
+	cm.bottom_radius = 0.012
+	cm.height = 1.0
+	_schnur = MeshInstance3D.new()
+	_schnur.mesh = cm
+	var lm := StandardMaterial3D.new()
+	lm.albedo_color = Color(0.9, 0.9, 0.85, 0.8)
+	lm.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	lm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	_schnur.material_override = lm
+	_schnur.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_schnur.visible = false
+	add_child(_schnur)
+
+## Jedes Bild: Schnur und Pose, solange der Held angelt; Schaum an der Stelle im Strömungsmoment
+func _angeln_sync(dt: float) -> void:
+	var s: Dictionary = Spielzustand.sammeln
+	var angelt: bool = bool(s.get("aktiv", false)) and String(s.get("beruf", "")) == "fisch"
+	var z: Dictionary = Spielzustand.sammel_ziel
+	var ziel_pos = z.get("pos", null)
+	var jetzt := float(Time.get_ticks_msec())
+	# Schaum: Moment läuft an der angelten Stelle
+	var schaum_id := ""
+	if angelt and float(s.get("moment_bis", 0)) > jetzt:
+		schaum_id = String(s.get("id", ""))
+	if schaum_id != _schaum_id:
+		for i in da:
+			var o: Array = objekte[i]
+			if o[0] == "fang" and (String(o[7]) == _schaum_id or String(o[7]) == schaum_id):
+				var m = (da[i] as Node3D).get_meta("wellen", null)
+				if m != null:
+					(m as ShaderMaterial).set_shader_parameter("schaum", 1.0 if String(o[7]) == schaum_id and schaum_id != "" else 0.0)
+		_schaum_id = schaum_id
+	if not angelt or not (ziel_pos is Vector2) or haupt.held.is_empty():
+		if _pose != null and _pose.visible:
+			_pose.visible = false
+			_schnur.visible = false
+		return
+	_angel_knoten()
+	_angel_zeit += dt
+	var zp: Vector2 = ziel_pos
+	var wy: float = gel.wasser_punkt(int(floor(zp.x - gel.x0)), int(floor(zp.y - gel.z0)))
+	var ende := Vector3(zp.x, wy + 0.03 + 0.025 * sin(_angel_zeit * 3.0), zp.y)
+	var hw: Node3D = haupt.held["wurzel"]
+	var vorn := hw.global_transform.basis.z.normalized()
+	var start := hw.position + Vector3(0, 1.35, 0) + vorn * 0.7           # etwa die Spitze der Rute
+	_pose.position = ende
+	_pose.visible = true
+	var d := ende - start
+	var l := maxf(d.length(), 0.01)
+	var mitte := (start + ende) * 0.5 - Vector3(0, minf(0.35, l * 0.04), 0)   # leichter Durchhang
+	_schnur.visible = true
+	var ba := Basis(Quaternion(Vector3.UP, d / l))
+	_schnur.global_transform = Transform3D(ba.scaled_local(Vector3(1, l, 1)), mitte)
+
+## Platsch: Wasserspritzer und ein Ring an der Stelle (Fang)
+func _platsch(zp: Vector2) -> void:
+	var wy: float = gel.wasser_punkt(int(floor(zp.x - gel.x0)), int(floor(zp.y - gel.z0)))
+	var c := CPUParticles3D.new()
+	c.one_shot = true
+	c.emitting = true
+	c.amount = 14 if OS.has_feature("mobile") else 28
+	c.lifetime = 0.7
+	c.explosiveness = 0.95
+	c.direction = Vector3.UP
+	c.spread = 35.0
+	c.initial_velocity_min = 1.6
+	c.initial_velocity_max = 3.2
+	c.gravity = Vector3(0, -9.0, 0)
+	var q := SphereMesh.new()
+	q.radius = 0.035
+	q.height = 0.07
+	var m := StandardMaterial3D.new()
+	m.albedo_color = Color(0.85, 0.95, 1.0, 0.85)
+	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	q.material = m
+	c.mesh = q
+	add_child(c)
+	c.global_position = Vector3(zp.x, wy + 0.05, zp.y)
+	get_tree().create_timer(1.2).timeout.connect(func():
+		if is_instance_valid(c):
+			c.queue_free())
+
+func _fisch_ereignis(e: Dictionary) -> void:
+	if String(e.get("beruf", "")) != "fisch":
+		return
+	var z: Dictionary = Spielzustand.sammel_ziel
+	var zp = z.get("pos", null)
+	if zp is Vector2 and String(e.get("tat", "")) == "fang":
+		_platsch(zp)
+
 func _zustaende() -> void:
 	for i in da:
 		_zustand_setzen(da[i], objekte[i])
 
 ## Antippen: nächste Stelle im Bild (höchstens 60 Bildpunkte). true = verarbeitet
 func antippen(bild: Vector2, kamera: Camera3D, held_pos: Vector3) -> bool:
+	var best := _stelle_finden(bild, kamera)
+	if best < 0:
+		return false
+	_stelle_tun(best, held_pos)
+	return true
+
+## Index der Sammelstelle unter dem Bildpunkt (−1 = keine)
+func _stelle_finden(bild: Vector2, kamera: Camera3D) -> int:
 	var best := -1
 	var bd := 60.0
 	for i in da:
@@ -345,18 +497,28 @@ func antippen(bild: Vector2, kamera: Camera3D, held_pos: Vector3) -> bool:
 			if sp2.distance_to(bild) < bd:
 				bd = sp2.distance_to(bild)
 				best = i
-	if best < 0:
-		return false
+	return best
+
+## Tätigkeit an der Stelle: hinlaufen und sammeln (Netz.sammeln läuft selbst hin)
+func _stelle_tun(best: int, held_pos: Vector3) -> void:
 	var o: Array = objekte[best]
 	var beruf: String = BERUF[o[0]]
 	var s: Dictionary = Spielzustand.sammeln
 	if String(s.get("id", "")) == String(o[7]) and float(s.get("moment_bis", 0)) > float(Time.get_ticks_msec()):
 		Netz.sammeln_moment()
-		return true
+		return
 	Netz.sammeln(beruf, String(o[7]), _stand(o, Vector2(held_pos.x, held_pos.z)))
 	Spielzustand.tat_zeigen(_tun_text(o))
 	Spielzustand.sammel_ziel = {"text": _tun_text(o), "id": String(o[7]), "beruf": beruf, "name": String(o[9]) if o.size() > 9 else "", "pos": Vector2(o[2], o[3])}
-	return true
+
+## Langdruck-Menü: die Sammelstelle unter dem Finger als Eintrag mit der Tätigkeit („Eiche fällen“ …)
+func ziel_stelle(bild: Vector2, kamera: Camera3D, held_pos: Vector3) -> Dictionary:
+	var best := _stelle_finden(bild, kamera)
+	if best < 0:
+		return {}
+	var o: Array = objekte[best]
+	var n: String = String(o[9]) if o.size() > 9 and String(o[9]) != "" else String(o[0])
+	return {"art": "stelle", "name": n, "farbe": "objekt", "aktionen": [{"text": _tun_text(o), "sym": "⛏", "haupt": true, "tat": func(): _stelle_tun(best, held_pos)}]}
 
 ## Text der Tätigkeit wie live (sammeln3d.ts texte.tun / leerKnopf): „Eiche fällen“, „Eisenader abbauen“ …
 func _tun_text(o: Array) -> String:
@@ -406,6 +568,13 @@ func _stand(o: Array, held: Vector2) -> Vector2:
 
 ## Tipp auf eine Werkstatt (Netz.handwerk()["werkstaetten"], Godot-Felder): Rezeptfenster öffnen. true = verarbeitet
 func werkstatt_antippen(bild: Vector2, kamera: Camera3D, held_pos: Vector3) -> bool:
+	var best := _werkstatt_finden(bild, kamera, held_pos)
+	if best.is_empty():
+		return false
+	_werkstatt_tun(best, held_pos)
+	return true
+
+func _werkstatt_finden(bild: Vector2, kamera: Camera3D, held_pos: Vector3) -> Dictionary:
 	var best: Dictionary = {}
 	var bd := 70.0
 	for w in Netz.handwerk().get("werkstaetten", []):
@@ -417,15 +586,22 @@ func werkstatt_antippen(bild: Vector2, kamera: Camera3D, held_pos: Vector3) -> b
 		if sp.distance_to(bild) < bd:
 			bd = sp.distance_to(bild)
 			best = w
-	if best.is_empty():
-		return false
+	return best
+
+func _werkstatt_tun(best: Dictionary, held_pos: Vector3) -> void:
 	var stand := _werk_stand(Vector2(best["x"], best["y"]), Vector2(held_pos.x, held_pos.z))
 	if stand == Vector2.INF:
 		Spielzustand.melden("Hier kommst du nicht an die Werkstatt heran. | You cannot reach the workstation here.", "info")
-		return true
+		return
 	Spielzustand.tat_zeigen("%s benutzen" % String(best.get("name", best["station"])))
 	Spielzustand.werkstatt_gewaehlt.emit(String(best["station"]), String(best.get("name", best["station"])), stand)
-	return true
+
+func ziel_werkstatt(bild: Vector2, kamera: Camera3D, held_pos: Vector3) -> Dictionary:
+	var best := _werkstatt_finden(bild, kamera, held_pos)
+	if best.is_empty():
+		return {}
+	var n := String(best.get("name", best["station"]))
+	return {"art": "station", "name": n, "farbe": "objekt", "aktionen": [{"text": "%s benutzen" % n, "sym": "🔨", "haupt": true, "tat": func(): _werkstatt_tun(best, held_pos)}]}
 
 ## Wegsteine in der Welt (Interaktionen „…wegstein…“ aus daten/welt/interaktionen.json): Tipp darauf öffnet das Wegstein-Menü (Wunsch des Nutzers 14.12.;
 ## im Web kommt das Menü sonst aus dem Rucksack). Meldet wie eine Werkstatt: werkstatt_gewaehlt("wegstein", name, stand); main.gd öffnet das Teleport-Menü.
@@ -442,6 +618,13 @@ func _wegsteine_laden() -> void:
 				_wegsteine.append({"id": str(e[0]), "x": float(e[2]), "z": float(e[3])})
 
 func wegstein_antippen(bild: Vector2, kamera: Camera3D, held_pos: Vector3) -> bool:
+	var best := _wegstein_finden(bild, kamera, held_pos)
+	if best.is_empty():
+		return false
+	_wegstein_tun(best, held_pos)
+	return true
+
+func _wegstein_finden(bild: Vector2, kamera: Camera3D, held_pos: Vector3) -> Dictionary:
 	if not _wegsteine_geladen:
 		_wegsteine_laden()
 	var best: Dictionary = {}
@@ -453,14 +636,20 @@ func wegstein_antippen(bild: Vector2, kamera: Camera3D, held_pos: Vector3) -> bo
 		if sp.distance_to(bild) < bd:
 			bd = sp.distance_to(bild)
 			best = w
-	if best.is_empty():
-		return false
+	return best
+
+func _wegstein_tun(best: Dictionary, held_pos: Vector3) -> void:
 	var stand := _werk_stand(Vector2(best["x"], best["z"]), Vector2(held_pos.x, held_pos.z))
 	if stand == Vector2.INF:
 		stand = Vector2(held_pos.x, held_pos.z)   # nicht erreichbar: Menü trotzdem öffnen (der Server prüft Ziel, Ladung, Kampf)
 	Spielzustand.tat_zeigen("Wegstein benutzen")
 	Spielzustand.werkstatt_gewaehlt.emit("wegstein", "Wegstein", stand)
-	return true
+
+func ziel_wegstein(bild: Vector2, kamera: Camera3D, held_pos: Vector3) -> Dictionary:
+	var best := _wegstein_finden(bild, kamera, held_pos)
+	if best.is_empty():
+		return {}
+	return {"art": "station", "name": "Wegstein", "farbe": "objekt", "aktionen": [{"text": "Wegstein benutzen", "sym": "🧭", "haupt": true, "tat": func(): _wegstein_tun(best, held_pos)}]}
 
 ## Standplatz höchstens 2,6 Felder an der Werkstatt, begehbar, dem Helden am nächsten (nicht durch eine Wand: freie Linie zur Werkstatt)
 func _werk_stand(ort: Vector2, held: Vector2) -> Vector2:

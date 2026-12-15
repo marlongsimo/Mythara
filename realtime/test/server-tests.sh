@@ -125,6 +125,7 @@ TESTS=(
   wachtsiegel-welt
   fuer-die-wacht-welt
   salon-welt
+  aussehen-v5
   seo-kopf
   statistik
   statistik-welt
@@ -150,6 +151,7 @@ TESTS=(
   mitspieler-welt
   herkunft-godot
   trainingshose
+  npc-orte
   reihe-drehung
   schmuck
   lagerschein
