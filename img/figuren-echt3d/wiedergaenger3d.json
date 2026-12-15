@@ -1,1 +1,36 @@
-{"teile": {"koerper": {"art": "koerper", "platz": null, "bewegungen": []}}, "aktionen": {"gehen": {"bilder": 49, "rate": 24, "schleife": true}, "ruhe": {"bilder": 25, "rate": 24, "schleife": true}, "stich2h": {"bilder": 20, "rate": 24, "schleife": false}, "tod": {"bilder": 20, "rate": 24, "schleife": false}, "treffer": {"bilder": 15, "rate": 24, "schleife": false}}}
+{
+ "teile": {
+  "koerper": {
+   "art": "koerper",
+   "platz": null,
+   "bewegungen": []
+  }
+ },
+ "aktionen": {
+  "gehen": {
+   "bilder": 24,
+   "rate": 24,
+   "schleife": true
+  },
+  "ruhe": {
+   "bilder": 192,
+   "rate": 24,
+   "schleife": true
+  },
+  "stich2h": {
+   "bilder": 30,
+   "rate": 24,
+   "schleife": false
+  },
+  "tod": {
+   "bilder": 31,
+   "rate": 24,
+   "schleife": false
+  },
+  "treffer": {
+   "bilder": 12,
+   "rate": 24,
+   "schleife": false
+  }
+ }
+}
