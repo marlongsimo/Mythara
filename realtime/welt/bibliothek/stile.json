@@ -3,79 +3,66 @@
  "stile": {
   "grenzland": {
    "name": "Grenzland / Waldlande",
-   "wand": "fachwerk",
-   "putz": "CG_Plaster_Cream",
-   "holz": "CG_Timber_Brown",
-   "dach": "Red_Tile",
-   "dach_klein": "Red_Tile",
-   "zaun": "cg:Fortifications/CG_Palisade_4m"
+   "wand": "holz",
+   "dach": "ziegel",
+   "dach_klein": "ziegel",
+   "zaun": null
   },
   "moor": {
    "name": "Moor (Rabenmoor)",
-   "wand": "fachwerk",
-   "putz": "CG_Plaster_Sage",
-   "holz": "CG_Timber_Dark",
-   "dach": "Thatch",
-   "dach_klein": "Thatch",
-   "zaun": "cg:Village_Props/CG_Fence_Wood_2m"
+   "wand": "holz",
+   "dach": "ziegel",
+   "dach_klein": "ziegel",
+   "zaun": null
   },
   "kueste": {
    "name": "Smaragdküste",
-   "wand": "stein",
-   "putz": "CG_Plaster_White",
-   "stein": "CG_Stone_Light",
-   "dach": "Slate",
-   "dach_klein": "Slate",
-   "zaun": "cg:Village_Props/CG_Fence_Picket_2m"
+   "wand": "putz",
+   "dach": "ziegel",
+   "dach_klein": "ziegel",
+   "zaun": null
   },
   "fahle_weiten": {
    "name": "Fahle Weiten",
    "wand": "fachwerk",
-   "putz": "CG_Plaster_White",
-   "holz": "CG_Timber_Brown",
-   "dach": "Shingle",
-   "dach_klein": "Shingle",
-   "zaun": "cg:Village_Props/CG_Fence_Wood_2m"
+   "dach": "schindel",
+   "dach_klein": "schindel",
+   "zaun": null
   },
   "hochlande": {
    "name": "Hochlande",
    "wand": "stein",
-   "stein": "CG_Stone",
-   "dach": "Slate",
-   "dach_klein": "Slate",
-   "zaun": "cg:Village_Props/CG_Fence_Stone_Low_2m"
+   "dach": "schiefer",
+   "dach_klein": "schiefer",
+   "zaun": null
   },
   "kahle_berge": {
    "name": "Kahle Berge",
    "wand": "stein",
-   "stein": "CG_Stone_Warm",
-   "dach": "Thatch",
-   "dach_klein": "Thatch",
-   "zaun": "cg:Village_Props/CG_Fence_Stone_Low_2m"
+   "dach": "stroh",
+   "dach_klein": "stroh",
+   "zaun": null
   },
   "glutsande": {
    "name": "Glutsande",
-   "wand": "stein",
-   "stein": "CG_Plaster_Cream",
-   "dach": "flach",
-   "dach_klein": "flach",
+   "wand": "putz",
+   "dach": "ziegel_braun",
+   "dach_klein": "ziegel_braun",
    "zaun": null
   },
   "blumeninsel": {
    "name": "Blumeninsel",
    "wand": "stein",
-   "stein": "CG_Stone_Light",
-   "dach": "Red_Tile",
-   "dach_klein": "Red_Tile",
-   "zaun": "cg:Village_Props/CG_Fence_Picket_2m"
+   "dach": "ziegel",
+   "dach_klein": "ziegel",
+   "zaun": null
   },
   "ockerlande": {
    "name": "Ockerlande",
-   "wand": "stein",
-   "stein": "CG_Plaster_Ochre",
-   "dach": "Brown_Scale",
-   "dach_klein": "Brown_Scale",
-   "zaun": "cg:Village_Props/CG_Fence_Stone_Low_2m"
+   "wand": "backstein",
+   "dach": "ziegel_braun",
+   "dach_klein": "ziegel_braun",
+   "zaun": null
   }
  },
  "familien": {

@@ -5,16 +5,16 @@ ziel, CG, NAT, FP = sys.argv[1:5]
 inv = {'cg': sorted(f"{d}/{f[:-4]}" for d in os.listdir(CG) if os.path.isdir(os.path.join(CG, d)) for f in os.listdir(os.path.join(CG, d)) if f.endswith('.glb')),
        'nat': sorted(f[:-5] for f in os.listdir(NAT) if f.endswith('.gltf')),
        'fp': sorted(f[:-5] for f in os.listdir(FP) if f.endswith('.gltf'))}
-S = {
- 'grenzland':   {'name': 'Grenzland / Waldlande', 'wand': 'fachwerk', 'putz': 'CG_Plaster_Cream', 'holz': 'CG_Timber_Brown', 'dach': 'Red_Tile', 'dach_klein': 'Red_Tile', 'zaun': 'cg:Fortifications/CG_Palisade_4m'},
- 'moor':        {'name': 'Moor (Rabenmoor)', 'wand': 'fachwerk', 'putz': 'CG_Plaster_Sage', 'holz': 'CG_Timber_Dark', 'dach': 'Thatch', 'dach_klein': 'Thatch', 'zaun': 'cg:Village_Props/CG_Fence_Wood_2m'},
- 'kueste':      {'name': 'Smaragdküste', 'wand': 'stein', 'putz': 'CG_Plaster_White', 'stein': 'CG_Stone_Light', 'dach': 'Slate', 'dach_klein': 'Slate', 'zaun': 'cg:Village_Props/CG_Fence_Picket_2m'},
- 'fahle_weiten':{'name': 'Fahle Weiten', 'wand': 'fachwerk', 'putz': 'CG_Plaster_White', 'holz': 'CG_Timber_Brown', 'dach': 'Shingle', 'dach_klein': 'Shingle', 'zaun': 'cg:Village_Props/CG_Fence_Wood_2m'},
- 'hochlande':   {'name': 'Hochlande', 'wand': 'stein', 'stein': 'CG_Stone', 'dach': 'Slate', 'dach_klein': 'Slate', 'zaun': 'cg:Village_Props/CG_Fence_Stone_Low_2m'},
- 'kahle_berge': {'name': 'Kahle Berge', 'wand': 'stein', 'stein': 'CG_Stone_Warm', 'dach': 'Thatch', 'dach_klein': 'Thatch', 'zaun': 'cg:Village_Props/CG_Fence_Stone_Low_2m'},
- 'glutsande':   {'name': 'Glutsande', 'wand': 'stein', 'stein': 'CG_Plaster_Cream', 'dach': 'flach', 'dach_klein': 'flach', 'zaun': None},
- 'blumeninsel': {'name': 'Blumeninsel', 'wand': 'stein', 'stein': 'CG_Stone_Light', 'dach': 'Red_Tile', 'dach_klein': 'Red_Tile', 'zaun': 'cg:Village_Props/CG_Fence_Picket_2m'},
- 'ockerlande':  {'name': 'Ockerlande', 'wand': 'stein', 'stein': 'CG_Plaster_Ochre', 'dach': 'Brown_Scale', 'dach_klein': 'Brown_Scale', 'zaun': 'cg:Village_Props/CG_Fence_Stone_Low_2m'},
+S = {  # Häuser aus der eigenen Gebäudepipeline (Julian 15.12.: je Region einheitlich eine Wandart und eine Deckung)
+ 'grenzland':   {'name': 'Grenzland / Waldlande', 'wand': 'holz', 'dach': 'ziegel', 'dach_klein': 'ziegel', 'zaun': None},
+ 'moor':        {'name': 'Moor (Rabenmoor)', 'wand': 'holz', 'dach': 'ziegel', 'dach_klein': 'ziegel', 'zaun': None},
+ 'kueste':      {'name': 'Smaragdküste', 'wand': 'putz', 'dach': 'ziegel', 'dach_klein': 'ziegel', 'zaun': None},
+ 'fahle_weiten':{'name': 'Fahle Weiten', 'wand': 'fachwerk', 'dach': 'schindel', 'dach_klein': 'schindel', 'zaun': None},
+ 'hochlande':   {'name': 'Hochlande', 'wand': 'stein', 'dach': 'schiefer', 'dach_klein': 'schiefer', 'zaun': None},
+ 'kahle_berge': {'name': 'Kahle Berge', 'wand': 'stein', 'dach': 'stroh', 'dach_klein': 'stroh', 'zaun': None},
+ 'glutsande':   {'name': 'Glutsande', 'wand': 'putz', 'dach': 'ziegel_braun', 'dach_klein': 'ziegel_braun', 'zaun': None},
+ 'blumeninsel': {'name': 'Blumeninsel', 'wand': 'stein', 'dach': 'ziegel', 'dach_klein': 'ziegel', 'zaun': None},
+ 'ockerlande':  {'name': 'Ockerlande', 'wand': 'backstein', 'dach': 'ziegel_braun', 'dach_klein': 'ziegel_braun', 'zaun': None},
 }
 FAM = {'dorf': 'grenzland', 'weidenhain': 'grenzland', 'waldmark': 'grenzland', 'graufurt': 'grenzland', 'moor': 'moor', 'kueste': 'kueste', 'kielmund': 'kueste',
        'hoch': 'hochlande', 'hochland': 'hochlande', 'grauwacht': 'fahle_weiten', 'kahl': 'kahle_berge', 'wueste': 'glutsande', 'lehm': 'ockerlande', 'ocker': 'ockerlande', 'blume': 'blumeninsel'}
