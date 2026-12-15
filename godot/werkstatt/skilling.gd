@@ -197,20 +197,18 @@ func _zeichnen() -> void:
 				var pos := Vector3(p.x - 6400.0, w.haupt._h(p.x - 6400.0, p.y - 6400.0), p.y - 6400.0)
 				var wahl: bool = not gewaehlt.is_empty() and gewaehlt["liste"] == liste and int(gewaehlt["i"]) == i
 				var m := MeshInstance3D.new()
-				var cm := CylinderMesh.new()
-				cm.top_radius = 0.35
-				cm.bottom_radius = 0.35
-				cm.height = 1.6
+				var cm := TorusMesh.new()   # flacher Ring am Boden: das Modell bleibt sichtbar (Nutzer 15.12.)
+				cm.inner_radius = 0.75 if not wahl else 0.9
+				cm.outer_radius = 0.95 if not wahl else 1.2
 				m.mesh = cm
 				m.material_override = _mats["wahl"] if wahl else _mats[q]
-				m.position = pos + Vector3(0, 0.8, 0)
+				m.position = pos + Vector3(0, 0.15, 0)
 				_knoten.add_child(m)
 				var t := Label3D.new()
 				t.text = _art(liste[i], lg[1], q)
-				if liste[i] is Dictionary and liste[i].has("name"):
-					t.text += "\n" + String(liste[i]["name"])
-				elif lg[1].has("ids") and i < (lg[1]["ids"] as Array).size():
-					t.text += "\n" + String(lg[1]["ids"][i])
+				if wahl and liste[i] is Dictionary and liste[i].has("name"):
+					t.text += "\n" + String(liste[i]["name"])   # Kennungen nur rechts unter „Details“
+				t.visible = wahl or titel != "Stationen"
 				t.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 				t.no_depth_test = true
 				t.font_size = 32
@@ -218,7 +216,7 @@ func _zeichnen() -> void:
 				t.outline_size = 8
 				t.position = pos + Vector3(0, 2.0, 0)
 				_knoten.add_child(t)
-				if QUELLEN[q].get("symbol", false):
+				if QUELLEN[q].get("symbol", false) and wahl:
 					var s := Label3D.new()
 					s.text = "◆ Kartensymbol"
 					s.billboard = BaseMaterial3D.BILLBOARD_ENABLED
