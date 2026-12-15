@@ -273,7 +273,11 @@ func _gebacken_ausblenden() -> void:
 				if p is Array:
 					gleich = int(p[0]) == ti and absf(float(p[1]) - x) < 0.6 and absf(float(p[2]) - z) < 0.6
 				elif p is Dictionary:
-					gleich = String(p["id"]) == typ and absf(float(p["x"]) - x) < 1.6 and absf(float(p["y"]) - z) < 1.6
+					# Godots Kleinteile (haus/kleinteile.json) führen alle Palisaden als dorf_palisade_01 – sonst bleiben z. B.
+					# dorf_palisade_02 gebacken stehen und lassen sich nicht löschen (Befund des Nutzers 15.12.)
+					var pid := String(p["id"])
+					var art_gleich := pid == typ or (pid.begins_with("dorf_palisade") and typ.begins_with("dorf_palisade"))
+					gleich = art_gleich and absf(float(p["x"]) - x) < 1.6 and absf(float(p["y"]) - z) < 1.6
 				if gleich:
 					_entfernt_gebacken.append([d, k, p])
 					liste.remove_at(i)
@@ -946,6 +950,14 @@ func _selbsttest() -> void:
 	auto_wechsel = false
 	region_laden(vorher_r)
 	await _warten(20)
+	var rest_klein := 0
+	for kk in haupt.welt_mgr.klein_je_chunk:
+		for q in haupt.welt_mgr.klein_je_chunk[kk]:
+			var qx := float(q["x"]) - ox
+			var qz := float(q["y"]) - oz
+			if qx >= 0 and qz >= 0 and qx < float(region["chunks"][0]) * 32.0 and qz < float(region["chunks"][1]) * 32.0:
+				rest_klein += 1
+	print("SELBSTTEST gebackene Kleinteile im Gebiet (nicht bearbeitbar): ", rest_klein)
 	print("SELBSTTEST offen beim Start: ", quelle.geaendert.size(), ", Gegner in der Welt: ", haupt.gegner.size())
 	if "bodenvergleich" in OS.get_cmdline_user_args():
 		# Vorher/Nachher für den Nutzer: gleiche Ansichten mit altem und neuem Boden
