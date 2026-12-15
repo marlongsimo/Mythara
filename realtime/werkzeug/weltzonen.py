@@ -161,7 +161,18 @@ BEKANNT = set(_re.findall(r"^  ([a-z_0-9]+): \{ name:", open(os.path.join(WURZEL
 GP = {}; GP_AUS = {"fehlt": 0, "unbekannt": 0}
 # Gegner-Lager v2 (Welt, Nutzer 09.12.: „Lager verschieben bitte übernehmen“): welt/lager.json ERSETZT die Gegnerplätze (#130, Füllplätze) und die Streifgebiete (#143).
 # Nur Gegnerarten, die es heute gibt; was noch fehlt, wird durch eine vorhandene Art ähnlicher Stufe ersetzt (LAGER_ERSATZ, bis die Modelle und Werte da sind).
-LAGER_DATEI = os.path.join(WURZEL, "realtime", "welt", "lager.json")
+LAGER_DATEI = os.environ.get("LAGER_DATEI") or os.path.join(WURZEL, "realtime", "welt", "lager.json")   # LAGER_DATEI: Probe-Datei (test/lager-einstellbar)
+# Je Lager einstellbar (Nutzer 15.12., Werkstatt): radius = Ringabstand der Aufstellung, wandern = Umherstreifen, leine = Verfolgungsweite. Fehlt ein Feld, gilt der Standard
+# (radius 2, ab 9 Gegnern 3; wandern und leine der Region, sonst 4 bzw. 14). Grenzen: radius 1–8, wandern 0–10, leine 6–20 (außerhalb: auf die Grenze gesetzt, mit Hinweis).
+LAGER_GRENZEN = {"radius": (1, 8), "wandern": (0, 10), "leine": (6, 20)}
+def _lagerwert(lg, k):
+    v = lg.get(k)
+    if v is None: return None
+    try: v = float(v)
+    except (TypeError, ValueError): print(f"  Hinweis: Lager {lg.get('nr')} {lg.get('name')}: {k} = {lg.get(k)!r} ist keine Zahl – Standard"); return None
+    lo, hi = LAGER_GRENZEN[k]
+    if v < lo or v > hi: print(f"  Hinweis: Lager {lg.get('nr')} {lg.get('name')}: {k} {v:g} außerhalb {lo}–{hi} – auf {min(hi, max(lo, v)):g} gesetzt"); v = min(hi, max(lo, v))
+    return int(v) if v == int(v) else v
 LAGER_ERSATZ = {"sandskorpion": "glutskorpion", "sandsteingolem": "ockerhyaene", "donnereber": "heidewolf", "blattgehoern": "heidewolf", "waldorakel": "mangrovenlurch",
                 "hochlandgreif": "klippenadler", "splittergolem": "bergtroll", "splittergnom": "hochlandwidder", "runenbrecher": "hochlandbaer", "mondgeist": "hochlandwidder",
                 "eisfang": "frostwolf", "eisbergtroll": "eisgolem"}
@@ -184,7 +195,9 @@ if LAGER2:
                 al = GP_ALIAS.get(a2, [a2]); k_ = zaehler.get(a2, 0); zaehler[a2] = k_ + 1; reihe.append(al[k_ % len(al)])
         rid_ = _region_von(lg["x"], lg["y"])
         if rid_ is None: GP_AUS["unbekannt"] += len(reihe); continue
-        abst = 2 if len(reihe) <= 8 else 3
+        r_, wd_, le_ = _lagerwert(lg, "radius"), _lagerwert(lg, "wandern"), _lagerwert(lg, "leine")
+        abst = r_ if r_ is not None else (2 if len(reihe) <= 8 else 3)
+        eigen = {**({"wandern": wd_} if wd_ is not None else {}), **({"leine": le_} if le_ is not None else {})}
         for k_, art in enumerate(reihe):
             if art not in BEKANNT: GP_AUS["unbekannt"] += 1; continue
             if k_ == 0: ox, oy = 0, 0
@@ -192,6 +205,7 @@ if LAGER2:
                 ring = 1 if k_ <= 6 else 2 if k_ <= 18 else 3; n_ring = {1: 6, 2: 12, 3: 18}[ring]; k0 = {1: 1, 2: 7, 3: 19}[ring]
                 ang = 2 * _m.pi * (k_ - k0) / n_ring; ox, oy = round(_m.cos(ang) * abst * ring), round(_m.sin(ang) * abst * ring)
             GP.setdefault(rid_, []).append((art, int(lg["x"]) + ox, int(lg["y"]) + oy))
+            if eigen: LAGER_REICH[(art, int(lg["x"]) + ox, int(lg["y"]) + oy)] = {**LAGER_REICH.get((art, int(lg["x"]) + ox, int(lg["y"]) + oy), {}), **eigen}
     for t in _L.get("streutiere", []):
         rid_ = _region_von(t["x"], t["y"])
         if rid_ and t["art"] in BEKANNT: GP.setdefault(rid_, []).append((t["art"], int(t["x"]), int(t["y"])))
@@ -222,7 +236,7 @@ if os.path.exists(STREIF_DATEI) and not LAGER2:
         if not all(a in BEKANNT for a in arten): STREIF_AUS += 1; print(f"  Hinweis: Streifgebiet {s.get('id')}: Gegner {s['gegner']} unbekannt – übersprungen"); continue
         STREIF.setdefault(s.get("region"), []).append({**s, "arten": arten})
 aus = ["/* Erzeugt von werkzeug/weltzonen.py – nicht von Hand ändern. Kampfgebiete der offenen Welt (jede Region außer den sicheren): Gehraster, Start, Lager der Gegner, Mehrkampf-Bereiche. */",
-       "export interface WeltKampfGebiet { region: string; karte: string; name: string; x0: number; y0: number; b: number; h: number; stufe: number; /** Gehraster je Zeile in Lauflängen („12.3T.“ = 12 frei, 3 gesperrt, 1 frei; #122) */ lauf: string[]; /** dieselben Zeilen ausgeschrieben (erst beim ersten Gebrauch) */ zeilen: string[]; start: number[][]; lager: { art: string; x: number; y: number; gruppe: number; gp?: number; /** #143: Streifgebiet (Rechteck wie x/y) – das Tier wandert für sich darin */ streif?: number[]; /** je Lager (LAGER_REICH): eigene Aggro-Reichweite und Wandern */ aggro?: number; wandern?: number }[]; mehrkampf: number[][]; aggro: number; leine: number; wandern: number }",
+       "export interface WeltKampfGebiet { region: string; karte: string; name: string; x0: number; y0: number; b: number; h: number; stufe: number; /** Gehraster je Zeile in Lauflängen („12.3T.“ = 12 frei, 3 gesperrt, 1 frei; #122) */ lauf: string[]; /** dieselben Zeilen ausgeschrieben (erst beim ersten Gebrauch) */ zeilen: string[]; start: number[][]; lager: { art: string; x: number; y: number; gruppe: number; gp?: number; /** #143: Streifgebiet (Rechteck wie x/y) – das Tier wandert für sich darin */ streif?: number[]; /** je Lager (LAGER_REICH, lager.json): eigene Aggro-Reichweite, Wandern und Leine */ aggro?: number; wandern?: number; leine?: number }[]; mehrkampf: number[][]; aggro: number; leine: number; wandern: number }",
        "const ROH: Omit<WeltKampfGebiet, \"zeilen\">[] = ["]
 # #122 (Entscheidung des Nutzers, 27.11.): die ganze Welt ist Kampfwelt, auch das Festland. Die Raster stehen in Lauflängen in der Datei (sonst rund 8 MB)
 FESTLAND: set = set()
@@ -277,4 +291,4 @@ aus.append("export const laufAus = (l: string): string => l.replace(/(\\d+)([^\\
 aus.append("for (const z of WELTKAMPF) Object.defineProperty(z, \"zeilen\", { configurable: true, enumerable: false, get() { const v = z.lauf.map(laufAus); Object.defineProperty(z, \"zeilen\", { value: v }); return v; } });")
 aus.append("/** Alle Regionen der Welt (auch die sicheren) – der Server lässt dort die gemeinsame Welt zu (Anwesenheit, Chat) */")
 aus.append("export const WELTREGIONEN: string[] = " + json.dumps([r for r in welt["regionen"] if r not in FESTLAND]) + ";")
-open(os.path.join(WURZEL, "realtime", "shared", "weltzonen.ts"), "w").write("\n".join(aus) + "\n")
+open(os.environ.get("WELTZONEN_AUS") or os.path.join(WURZEL, "realtime", "shared", "weltzonen.ts"), "w").write("\n".join(aus) + "\n")   # WELTZONEN_AUS: Probe (test/lager-einstellbar)
