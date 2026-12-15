@@ -1211,7 +1211,7 @@ func belastungstest() -> void:
 func heldentest() -> void:
 	while haupt.kamera == null or not haupt.bereit:
 		await get_tree().process_frame
-	var teile := ["kopf.helm.plattenpanzer.mythisch", "ruestung.brust.plattenpanzer.mythisch", "ruestung.beine.plattenpanzer.mythisch", "schild.sternen.mythisch", "waffe.eidschwert.mythisch"]
+	var teile := ["kopf.helm.embersteel.mythisch", "ruestung.brust.embersteel.mythisch", "ruestung.beine.embersteel.mythisch", "schild.sternen.mythisch", "waffe.eidschwert.mythisch"]
 	nimm([
 		{"t": "fig", "id": "ich", "a": {"art": "held", "ich": true, "aussehen": {"g": "mann", "haut": "mittel"}, "waffe": "schwert", "teile": teile}, "h": 1.8},
 		{"t": "fs", "id": "ich", "x": 6400.0 + 48.0, "y": 6400.0 + 39.0},

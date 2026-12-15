@@ -1,11 +1,15 @@
 #!/usr/bin/env python3
 """Ausrüstung der Helden (Rüstung, Helme, Waffen, Schilde): Gegenstand -> Teile-Dateien je Geschlecht (wie held4.ts teilV4).
 Quelle: welt/ausruestung_quelle.json (export/ausruestung_dump.mjs). Schreibt daten/ausruestung.json und kopiert die Mobil-Teile nach
-modelle/figuren/held4<g>_teile/ (entpackt)."""
+modelle/figuren/held5<g>_teile/ (entpackt).
+Held v5: Rüstung/Helme aus img/figuren-echt3d/held5/held5<g>.teile (held5<g>.json), Waffen/Schilde/Werkzeug weiter aus held4<g>.teile (held5<g>.json: waffen_aus).
+Gegenstände ohne v5-Teil (Handschuhe, Füße, Umhänge, Amulette) entfallen – die Grundkleidung (Körpernetze) bleibt sichtbar. v4-Rüstung passt NICHT aufs v5-Skelett."""
 import json, os, shutil, subprocess, sys
 HIER = os.path.dirname(os.path.abspath(__file__)); import sys as _sys; _sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); from pfade import WURZEL
 os.chdir(HIER)
 STUFEN4 = ["gewoehnlich", "selten", "episch", "legendaer", "mythisch"]
+FIG5 = os.path.join(WURZEL, "img", "figuren-echt3d", "held5")
+FIG4 = os.path.join(WURZEL, "img", "figuren-echt3d")
 GT = os.environ.get("GLTF_TRANSFORM", "npx --yes @gltf-transform/cli@4").split()
 nur_zaehlen = "--zaehlen" in sys.argv
 
@@ -21,43 +25,48 @@ def teil_v4(eid, V, selt):
     ers = selt if selt and selt in st else "selten" if "selten" in st else (st[0] if st else "")
     return b4 + "." + ers if ers else b4
 
+def ordner(version, g): return os.path.join(FIG5, f"held5{g}.teile") if version == 5 else os.path.join(FIG4, f"held4{g}.teile")
+def teil_datei(version, g, t):
+    for sfx in (".mobil.glb", ".glb"):
+        f = os.path.join(ordner(version, g), t + sfx)
+        if os.path.exists(f): return f
+    return None
+def ist_waffe(eb): return eb.startswith("waffe.") or eb.startswith("schild.")
+
 quelle = json.load(open("welt/ausruestung_quelle.json"))
-aus = {}; dateien = {"mann": set(), "frau": set()}
+aus = {}; dateien = {"mann": {}, "frau": {}}   # Teil -> Quelldatei
 for g in ("mann", "frau"):
-    V = json.load(open(os.path.join(WURZEL, "img", "figuren-echt3d", f"held4{g}.json")))
+    V5 = json.load(open(os.path.join(FIG5, f"held5{g}.json")))
+    V4 = json.load(open(os.path.join(FIG4, f"held4{g}.json")))
     for iid, e in quelle.items():
         teile = []; ebenen = []; verd = set(); haar = True; bart = True
         for eb in e["ebenen"]:
-            t = teil_v4(eb, V, e["seltenheit"]); b4 = V["ersetzt"].get(".".join(eb.split(".")[:-1]) if eb.split(".")[-1] in STUFEN4 and len(eb.split(".")) > 2 else eb, eb)
-            T = V["teile"].get(V["ersetzt"].get(eb, eb)) or V["teile"].get(b4) or {}
-            if not any(os.path.exists(os.path.join(WURZEL, "img", "figuren-echt3d", f"held4{g}.teile", t + sfx)) for sfx in (".mobil.glb", ".glb")):
+            v = 4 if ist_waffe(eb) else 5          # nur Waffen/Schilde aus v4; Rüstung nur v5
+            V = V4 if v == 4 else V5
+            t = teil_v4(eb, V, e["seltenheit"])
+            sp = eb.split("."); basis = ".".join(sp[:-1]) if len(sp) > 2 and sp[-1] in STUFEN4 else eb
+            T = V["teile"].get(V["ersetzt"].get(basis, basis)) or V["teile"].get(".".join(t.split(".")[:-1]) if t.split(".")[-1] in STUFEN4 else t) or V["teile"].get(t) or {}
+            q = teil_datei(v, g, t)
+            if q is None:
                 continue
             teile.append(t); ebenen.append(eb); verd.update(T.get("verdeckt", []))
             if T.get("haar") is False: haar = False
             if T.get("bart") is False: bart = False
-            dateien[g].add(t)
+            dateien[g][t] = q
         if teile:
             aus.setdefault(iid, {})[g] = {"teile": teile, "ebenen": ebenen, "verdeckt": sorted(verd), "haar": haar, "bart": bart, "platz": e["platz"]}
-for _g in dateien:   # Werkzeug-Teile in der Hand beim Sammeln/Werken (figuren.gd _werkzeug_an, wie held3d.ts werkzeugTeil), auch ohne Gegenstand in der Quelle
+for _g in dateien:   # Werkzeug-Teile in der Hand beim Sammeln/Werken (figuren.gd _werkzeug_an), aus v4
     for _t in ("waffe.angelrute", "waffe.hammer", "waffe.messer"):
-        if any(os.path.exists(os.path.join(WURZEL, "img", "figuren-echt3d", f"held4{_g}.teile", _t + _s)) for _s in (".mobil.glb", ".glb")): dateien[_g].add(_t)
+        q = teil_datei(4, _g, _t)
+        if q: dateien[_g][_t] = q
 print("Gegenstände:", len(aus), "Teile-Dateien:", {g: len(v) for g, v in dateien.items()})
 if nur_zaehlen:
-    tot = 0
-    for g, ts in dateien.items():
-        for t in ts:
-            for sfx in (".mobil.glb", ".glb"):
-                f = os.path.join(WURZEL, "img", "figuren-echt3d", f"held4{g}.teile", t + sfx)
-                if os.path.exists(f): tot += os.path.getsize(f); break
-    print("Größe (gepackt) MB:", round(tot / 1e6, 1)); sys.exit()
+    print("Größe (gepackt) MB:", round(sum(os.path.getsize(q) for g in dateien for q in dateien[g].values()) / 1e6, 1)); sys.exit()
 os.makedirs("daten", exist_ok=True); json.dump(aus, open("daten/ausruestung.json", "w"), separators=(",", ":"))
 for g, ts in dateien.items():
-    ordner = f"modelle/figuren/held4{g}_teile"; os.makedirs(ordner, exist_ok=True)
-    for t in sorted(ts):
-        ziel = os.path.join(ordner, t + ".glb")
+    ordner_z = f"modelle/figuren/held5{g}_teile"; os.makedirs(ordner_z, exist_ok=True)
+    for t, q in sorted(ts.items()):
+        ziel = os.path.join(ordner_z, t + ".glb")
         if os.path.exists(ziel): continue
-        for sfx in (".mobil.glb", ".glb"):
-            q = os.path.join(WURZEL, "img", "figuren-echt3d", f"held4{g}.teile", t + sfx)
-            if os.path.exists(q):
-                shutil.copy(q, ziel); subprocess.run(GT + ["dequantize", ziel, ziel + ".tmp.glb"], check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL); os.replace(ziel + ".tmp.glb", ziel); break
+        shutil.copy(q, ziel); subprocess.run(GT + ["dequantize", ziel, ziel + ".tmp.glb"], check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL); os.replace(ziel + ".tmp.glb", ziel)
 print("Ausrüstung gebaut")
