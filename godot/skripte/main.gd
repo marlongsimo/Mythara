@@ -1081,8 +1081,7 @@ func _npc_antippen(pos: Vector2) -> bool:
 	Spielzustand.tat_zeigen("Mit %s sprechen" % String(e.get("name", "")).replace("Wachtmann ", "").replace("Wachtfrau ", ""))
 	var stand := _npc_stand(Vector2(e["pos"]), Vector2(held["wurzel"].position.x, held["wurzel"].position.z))
 	if String(e.get("laden", "")) != "":
-		var lid: String = e["laden"]
-		Netz.hingehen(stand, func(): hud_node.fenster_oeffnen("laden", "laden", {"id": lid}))
+		Haendlerrede.sprechen(hud_node, String(e["laden"]), stand)   # wie im Web: erst reden (Gruß), dann „Laden ansehen“
 	else:
 		Netz.npc_ansprechen(best, stand)
 	return true
