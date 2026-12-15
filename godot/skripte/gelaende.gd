@@ -83,6 +83,7 @@ var geh_b: PackedByteArray      # 0 = begehbar (Probe: mit Zusätzen für den Of
 var geh_server_b: PackedByteArray   # 0 = begehbar, reine Weltdaten = Raster des Servers (Spiel mit Server)
 var wasser_b: PackedByteArray   # Wasserspiegel je Gitterpunkt (wie Höhenbild; 0 = kein Wasser)
 var zeichen: String
+var hoehe_max := 1000.0         # Obergrenze der Geländehöhe (Untergrund: Felswände flach halten, sonst verdecken sie den Helden)
 var stege: Array = []          # begehbare Brücken: [x0, z0, x1, z1, Höhe]
 var nass_art := PackedByteArray()   # je Geländeart: 1 = Wasser
 
@@ -117,7 +118,7 @@ func daten(u: Dictionary, ordner := "res://daten/welt") -> void:
 ## Höhe an einem Gitterpunkt (Zentimeter + 16 m)
 func hoehe_punkt(fx: int, fz: int) -> float:
 	var i := (clampi(fz, 0, h) * (b + 1) + clampi(fx, 0, b)) * 3
-	return float(int(hoehe_b[i]) * 256 + int(hoehe_b[i + 1])) / 100.0 - 16.0
+	return minf(float(int(hoehe_b[i]) * 256 + int(hoehe_b[i + 1])) / 100.0 - 16.0, hoehe_max)
 
 ## Geländehöhe (wie welt3d.ts: zwei Dreiecke je Feld)
 func hoehe_bei(x: float, z: float) -> float:

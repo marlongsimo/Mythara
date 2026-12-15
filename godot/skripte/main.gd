@@ -1492,6 +1492,7 @@ func _untergrund_bauen() -> void:
 	var u2: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://daten/untergrund/welt.json"))
 	gelaende_unter = load("res://skripte/gelaende.gd").new()
 	gelaende_unter.daten(u2, "res://daten/untergrund")
+	gelaende_unter.hoehe_max = 1.5   # Felswände niedrig halten: die Kamera schaut von schräg oben, hohe Wände verdeckten den Helden
 	gelaende_unter.material_bauen(u2)
 	unter_mgr = load("res://skripte/welt.gd").new()
 	unter_mgr.name = "WeltUntergrund"
