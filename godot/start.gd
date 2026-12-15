@@ -44,6 +44,7 @@ func _wechsel(v: String) -> void:
 			_zeigen("res://hud/anmeldung.tscn")
 
 func _spiel() -> void:
+	Inhalte.phase("welt laden (main.tscn)")
 	get_tree().change_scene_to_file("res://main.tscn")
 
 ## 3D-Vorspann hinter Anmeldung und Willkommen: main.tscn schon beim Start im Hintergrund laden (Engine-Meta „vorspann_hinten“, hud/rtafel.gd zeichnet dann keinen
