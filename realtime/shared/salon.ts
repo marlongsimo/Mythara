@@ -5,6 +5,7 @@
  * Der Server prüft Nähe, Splitter und Aussehen, zieht den Preis erst beim Bestätigen ab und speichert (Migration 053 rpg_held_aussehen_setzen).
  */
 import { Held, heldPruefen, aussehenSchluessel } from "./aussehen";
+import { STATIONEN_ORTE, stelleSetzen } from "./stationen_orte";
 
 export const SALON = {
   name: "Nias Salon", wer: "Nia", region: "waldmark",
@@ -15,6 +16,7 @@ export const SALON = {
   ja: "Zeig mir den Spiegel.", nein: "Ein andermal.",
   danach: "Steht dir. Und falls nicht: Ich bin jeden Tag hier.",
 };
+stelleSetzen(SALON, STATIONEN_ORTE.salon); /* Position aus welt/stationen_orte.json (Werkstatt, 15.12.) */
 /** Tat der Tür (spiel.json daten.tat), die den Salon öffnet */
 export const SALON_TAT = "salon";
 
