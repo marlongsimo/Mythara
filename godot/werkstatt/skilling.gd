@@ -97,7 +97,11 @@ func spiel_spiegeln() -> void:
 	if QUELLEN != SKILLING or w.haupt == null or w.haupt.get("skilling_obj") == null:
 		return
 	var so = w.haupt.skilling_obj
-	var arten: Array = SPIEGEL.values()
+	var arten: Array = []   # nur Arten, deren Datei geladen ist – fehlt sie, bleiben die Stellen der Spielwelt stehen
+	for q in daten:
+		var k = SPIEGEL.get(String(QUELLEN[q]["name"]))
+		if k != null:
+			arten.append(k)
 	if _vorlage_id.is_empty():
 		for o in so.objekte:
 			if arten.has(o[0]):

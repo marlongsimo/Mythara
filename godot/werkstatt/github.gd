@@ -107,7 +107,10 @@ func welt_holen(quelle, melde: Callable) -> Dictionary:
 		f.close()
 		neu += 1
 	# Listen der neuen Teile (Palette „nur neue Teile“) liegen außerhalb von realtime/welt
-	for p in ["img/objekte3d/stil/huellen.json"]:
+	# … ebenso Rohstoffe und Kochstellen (realtime/shared), die die Werkstatt bearbeitet – eigene Änderungen bleiben
+	for p in ["img/objekte3d/stil/huellen.json", "realtime/shared/holz_standorte.json", "realtime/shared/bergbau_standorte.json", "realtime/shared/seelenlicht_standorte.json", "realtime/shared/fanggruende.json", "realtime/shared/kochstellen.json", "realtime/shared/config.ts"]:
+		if quelle.geaendert.has(p):
+			continue
 		var r := await _anfrage(HTTPClient.METHOD_GET, RAW + commit + "/" + p, null, [], false)
 		if r["code"] == 200:
 			var ziel: String = quelle.CACHE + p

@@ -84,6 +84,7 @@ func _ready() -> void:
 	ebene.name = "Werkstatt_Objekte"
 	haupt.add_child(ebene)
 	modelle = Modelle.new(haupt, haupt.welt_mgr, bib)
+	modelle.stile_lesen(quelle.json("img/objekte3d/stil/huellen.json"))
 	_boden3d_starten()
 	wege = Wege.new(self)
 	add_child(wege)
@@ -276,7 +277,7 @@ func _gebacken_ausblenden() -> void:
 					# Godots Kleinteile (haus/kleinteile.json) führen alle Palisaden als dorf_palisade_01 – sonst bleiben z. B.
 					# dorf_palisade_02 gebacken stehen und lassen sich nicht löschen (Befund des Nutzers 15.12.)
 					var pid := String(p["id"])
-					var art_gleich := pid == typ or (pid.begins_with("dorf_palisade") and typ.begins_with("dorf_palisade"))
+					var art_gleich := pid == typ or pid.begins_with(typ + "__") or (pid.begins_with("dorf_palisade") and typ.begins_with("dorf_palisade"))   # Häuser mit Hülle: „typ__stil“ (#502)
 					gleich = art_gleich and absf(float(p["x"]) - x) < 1.6 and absf(float(p["y"]) - z) < 1.6
 				if gleich:
 					_entfernt_gebacken.append([d, k, p])
@@ -295,6 +296,7 @@ func _gebacken_zuruecklegen() -> void:
 func _knoten_neu(e: Dictionary) -> Node3D:
 	if not e.has("id"):
 		e["id"] = neue_id(String(e["objekt"]))
+	modelle.stil_jetzt = modelle.stil_von(ox + float(e.get("x", 0)) + 6400.0, oz + float(e.get("y", 0)) + 6400.0)
 	var n := modelle.bauen(String(e["objekt"]))
 	ebene.add_child(n)
 	modelle.platzieren(n, e, ox, oz)
@@ -531,6 +533,7 @@ func daecher(an: bool) -> void:
 func platzieren_beginnen(typ: String) -> void:
 	platzieren_ende()
 	_platzieren = typ
+	modelle.stil_jetzt = modelle.stil_von(kamera.mitte.x + 6400.0, kamera.mitte.z + 6400.0)
 	_geist = modelle.bauen(typ)
 	ebene.add_child(_geist)
 	_geist_einfaerben(_geist)
@@ -958,6 +961,15 @@ func _selbsttest() -> void:
 			if qx >= 0 and qz >= 0 and qx < float(region["chunks"][0]) * 32.0 and qz < float(region["chunks"][1]) * 32.0:
 				rest_klein += 1
 	print("SELBSTTEST gebackene Kleinteile im Gebiet (nicht bearbeitbar): ", rest_klein)
+	var platz := 0
+	var haeuser := 0
+	for kid in knoten:
+		var am := String((knoten[kid] as Node3D).get_meta("art", ""))
+		if am == "platzhalter":
+			platz += 1
+		elif am == "gebaeude":
+			haeuser += 1
+	print("SELBSTTEST Häuser mit Modell: ", haeuser, ", Platzhalter: ", platz)
 	print("SELBSTTEST offen beim Start: ", quelle.geaendert.size(), ", Gegner in der Welt: ", haupt.gegner.size())
 	if "bodenvergleich" in OS.get_cmdline_user_args():
 		# Vorher/Nachher für den Nutzer: gleiche Ansichten mit altem und neuem Boden
