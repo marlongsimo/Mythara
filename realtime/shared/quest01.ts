@@ -90,7 +90,7 @@ export const QUEST1: QuestDef = {
         /* die Ankunft erzählen (Rückmeldung des Nutzers, 28.11.): wer man ist, wie man herkam, wo man ist, wer wartet – bis Ankerholm (#190) die Überfahrt selbst erzählt */
         { wenn: NEU, anbieten: true, zeilen: [...z("Jori", "Du! Bitte, warte! Du bist neu hier, oder? Kommst du mit den Auswanderern, von den Schiffen übers Endlose Meer?"),
           ...z(ICH, "Ja. Ein Fuhrmann hat mich von der Küste mitgenommen, bis hierher. Wo bin ich?"),
-          ...z("Jori", "In der Waldmark! Hier kommen alle an, die neu in die Splitterlande wollen. Ich bin Jori. Und du kommst genau richtig: Bürgermeister Hagan Voss braucht Hilfe!"),
+          ...z("Jori", "In der Waldmark! Hier kommen alle an, die neu nach Riftmere wollen. Ich bin Jori. Und du kommst genau richtig: Bürgermeister Hagan Voss braucht Hilfe!"),
           ...z(ICH, "Was ist denn los?"),
           ...z("Jori", "Die Straße nach Weidenhain ist gesperrt. Schon wieder. Die Wagen kommen nicht durch, und im Dorf reden alle nur noch darüber. Der Bürgermeister sucht jemanden, der sich die Sache ansehen kann.")],
           antworten: ["warum", "annehmen", "verwerfen"] },

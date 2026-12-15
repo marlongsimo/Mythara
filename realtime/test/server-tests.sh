@@ -148,6 +148,7 @@ TESTS=(
   aussehen
   mitspieler-welt
   herkunft-godot
+  trainingshose
   reihe-drehung
   schmuck
   lagerschein

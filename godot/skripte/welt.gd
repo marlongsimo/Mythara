@@ -1,0 +1,351 @@
+extends Node3D
+## Chunk-Manager der ganzen Oberwelt: nur Chunks (32 x 32 Felder) um den Helden sind geladen.
+## Je Chunk: Geländenetz (aus Höhenbild + Splatmap), Gras, Gebäude (ein Modell je Bauplan, MultiMesh), Kleinteile.
+## Alles kommt aus den Weltdaten (daten/welt/*, haus/bauten/bauten.json, haus/kleinteile/kleinteile.json) – nichts von Hand gebaut.
+
+const C := 32
+var haupt: Node3D
+var gel
+var mod
+var radius_laden := 4
+var radius_halten := 5
+var chunks := {}             # Vector2i -> Node3D
+var warteschlange: Array = []
+var bau_ms_gesamt := 0.0
+var bau_anzahl := 0
+var letzter_held := Vector2i(-9999, -9999)
+
+var gebaeude_je_chunk := {}  # Vector2i -> Array von Plätzen (Dictionary)
+var klein_je_chunk := {}     # Vector2i -> Array
+var innen_je_chunk := {}     # Vector2i -> Array von Rect2 (Innenräume begehbarer Häuser: kein Gras)
+var vorlagen := {}           # Bauplan -> {"huelle": [...], "dach": [...]}
+var klein_meshes := {}       # Kleinteil-Art -> Mesh
+var alle_daecher: Array = [] # Dach-Teile betretbarer Häuser (nur geladene)
+var raeume: Array = []       # {"dach": Node3D, "rect": Rect2} (nur geladene)
+var obj_je_chunk := {}       # Vector2i -> Array von Plätzen (Bäume, Felsen, Bauteile …)
+var obj_typen: Array = []
+var obj_glb := {}
+var obj_masst := {}
+var glb_teile := {}          # glb-Pfad -> {"teile": [[Mesh, Transform3D]], "unten": float}
+var szene                    # szene.gd (Bibliothek)
+var gegner_je_chunk := {}    # Vector2i -> Array von Gegnerplätzen
+var gegner_von := {}         # Vector2i -> Array von Gegner-Dictionaries (nur geladene Chunks)
+var wasser_mat: Material
+var moor_mat: Material
+
+func starten(h: Node3D, g, m, sz) -> void:
+	Spielzustand.verbindung_geaendert.connect(func(_n): alles_neu())
+	haupt = h
+	gel = g
+	mod = m
+	szene = sz
+	for i in (sz.j["materials"] as Array).size():
+		var w := String(sz.j["materials"][i].get("water", ""))
+		if w == "wasser":
+			wasser_mat = sz.mats[i]
+		elif w == "moor":
+			moor_mat = sz.mats[i]
+	for p in haupt.gegner_plaetze:
+		var k := _chunk_von(float(p[0]), float(p[1]))
+		if not gegner_je_chunk.has(k):
+			gegner_je_chunk[k] = []
+		gegner_je_chunk[k].append(p)
+	var ob: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://daten/welt/objekte.json"))
+	obj_typen = ob["typen"]
+	obj_glb = ob["glb"]
+	obj_masst = ob["massstab"]
+	for p in ob["plaetze"]:
+		var k := _chunk_von(float(p[1]), float(p[2]))
+		if not obj_je_chunk.has(k):
+			obj_je_chunk[k] = []
+		obj_je_chunk[k].append(p)
+	for pl in JSON.parse_string(FileAccess.get_file_as_string("res://haus/bauten/bauten.json")):
+		var k := _chunk_von(float(pl["x"]), float(pl["y"]))
+		if not gebaeude_je_chunk.has(k):
+			gebaeude_je_chunk[k] = []
+		gebaeude_je_chunk[k].append(pl)
+		var sc := float(pl["s"])
+		for r in pl.get("raeume", []):
+			var rr := Rect2(float(pl["x"]) + float(r[0]) * sc, float(pl["y"]) + float(r[2]) * sc, (float(r[1]) - float(r[0])) * sc, (float(r[3]) - float(r[2])) * sc)
+			if not innen_je_chunk.has(k):
+				innen_je_chunk[k] = []
+			innen_je_chunk[k].append(rr.grow(0.3))
+	for q in JSON.parse_string(FileAccess.get_file_as_string("res://haus/kleinteile/kleinteile.json")):
+		var k := _chunk_von(float(q["x"]), float(q["y"]))
+		if not klein_je_chunk.has(k):
+			klein_je_chunk[k] = []
+		klein_je_chunk[k].append(q)
+
+func _chunk_von(x: float, z: float) -> Vector2i:
+	return Vector2i(int(floor((x - gel.x0) / float(C))), int(floor((z - gel.z0) / float(C))))
+
+func _vorlage(id: String) -> Dictionary:
+	if not vorlagen.has(id):
+		var inst: Node = haupt.inst_sicher("res://haus/bauten/%s.glb" % id)
+		var teile := {"huelle": [], "dach": []}
+		if inst != null:
+			haupt._bau_teile(inst, Transform3D.IDENTITY, teile)
+			inst.free()
+		vorlagen[id] = teile
+	return vorlagen[id]
+
+func _klein_mesh(id: String) -> Mesh:
+	if not klein_meshes.has(id):
+		var sz: Node = haupt.inst_sicher("res://haus/kleinteile/%s.glb" % id)
+		if sz == null:
+			klein_meshes[id] = null
+			return null
+		var mesh: Mesh = null
+		var st: Array = [sz]
+		while st.size() > 0 and mesh == null:
+			var n: Node = st.pop_back()
+			if n is MeshInstance3D:
+				mesh = (n as MeshInstance3D).mesh
+			for c in n.get_children():
+				st.append(c)
+		sz.free()
+		klein_meshes[id] = mesh
+	return klein_meshes[id]
+
+func _mm(eltern: Node3D, mesh: Mesh, xfs: Array, mat: Material, schatten := true, sicht := 0.0) -> void:
+	if xfs.is_empty():
+		return
+	var mm := MultiMesh.new()
+	mm.transform_format = MultiMesh.TRANSFORM_3D
+	mm.mesh = mesh
+	mm.instance_count = xfs.size()
+	for i in xfs.size():
+		mm.set_instance_transform(i, xfs[i])
+	var mmi := MultiMeshInstance3D.new()
+	mmi.multimesh = mm
+	mmi.material_override = mat
+	mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if schatten else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	if sicht > 0.0:
+		mmi.visibility_range_end = sicht                          # Sichtweite (Nebel endet bei ca. 115): Fernes wird nicht gezeichnet
+		mmi.visibility_range_end_margin = 12.0
+		mmi.visibility_range_fade_mode = GeometryInstance3D.VISIBILITY_RANGE_FADE_SELF
+	eltern.add_child(mmi)
+
+func _bauen(k: Vector2i) -> void:
+	var t0 := Time.get_ticks_usec()
+	var wurzel := Node3D.new()
+	wurzel.name = "chunk_%d_%d" % [k.x, k.y]
+	wurzel.set_meta("daecher", [])
+	wurzel.add_child(gel.chunk_netz(k.x, k.y))
+	var wm = gel.wasser_chunk(k.x, k.y, wasser_mat, moor_mat)
+	if wm != null:
+		wurzel.add_child(wm)
+	var h := Callable(haupt, "_h")
+	wurzel.add_child(mod.gras_chunk(k.x, k.y, gel, h, innen_je_chunk.get(k, [])))
+	var klar: Material = haupt._klar_material()
+	# Gebäude: je Bauplan ein MultiMesh für Hülle und Dach; betretbare Häuser bekommen ein eigenes Dach-Teil
+	var huellen := {}
+	var daecher := {}
+	for pl in gebaeude_je_chunk.get(k, []):
+		var id: String = pl["id"]
+		var sc := float(pl["s"])
+		var xf := Transform3D(Basis(Vector3.UP, -deg_to_rad(float(pl["dreh"]))).scaled(Vector3.ONE * sc), Vector3(float(pl["x"]), haupt._h(float(pl["x"]), float(pl["y"]) - 0.5), float(pl["y"])))
+		var v := _vorlage(id)
+		if not huellen.has(id):
+			huellen[id] = []
+			daecher[id] = []
+		huellen[id].append(xf)
+		if not (pl.get("raeume", []) as Array).is_empty():
+			var dn := Node3D.new()
+			dn.transform = xf
+			for t in v["dach"]:
+				var mi := MeshInstance3D.new()
+				mi.mesh = t[0]
+				mi.transform = t[1]
+				mi.material_override = klar
+				dn.add_child(mi)
+			wurzel.add_child(dn)
+			alle_daecher.append(dn)
+			(wurzel.get_meta("daecher") as Array).append(dn)
+			for r in pl["raeume"]:
+				raeume.append({"dach": dn, "rect": Rect2(float(pl["x"]) + float(r[0]) * sc, float(pl["y"]) + float(r[2]) * sc, (float(r[1]) - float(r[0])) * sc, (float(r[3]) - float(r[2])) * sc)})
+		else:
+			daecher[id].append(xf)
+	for id in huellen:
+		var v := _vorlage(id)
+		for t in v["huelle"]:
+			_mm(wurzel, t[0], _mit_lage(huellen[id], t[1]), klar)
+		for t in v["dach"]:
+			_mm(wurzel, t[0], _mit_lage(daecher[id], t[1]), klar)
+	# Kleinteile (Palisaden, Hecken, Fässer …)
+	var arten := {}
+	for q in klein_je_chunk.get(k, []):
+		if not arten.has(q["id"]):
+			arten[q["id"]] = []
+		var x := float(q["x"])
+		var z := float(q["y"])
+		arten[q["id"]].append(Transform3D(Basis(Vector3.UP, float(q["ry"])).scaled(Vector3.ONE * float(q["s"])), Vector3(x, haupt._h(x, z), z)))
+	for id in arten:
+		_mm(wurzel, _klein_mesh(id), arten[id], klar, false)
+	_objekte_bauen(k, wurzel)
+	_gegner_bauen(k)
+	haupt.add_child(wurzel)
+	chunks[k] = wurzel
+	bau_ms_gesamt += float(Time.get_ticks_usec() - t0) / 1000.0
+	bau_anzahl += 1
+
+func _mit_lage(xfs: Array, lokal: Transform3D) -> Array:
+	var r: Array = []
+	for x in xfs:
+		r.append((x as Transform3D) * lokal)
+	return r
+
+func _entladen(k: Vector2i) -> void:
+	var w: Node3D = chunks[k]
+	for g in gegner_von.get(k, []):
+		haupt.gegner_entfernen(g)
+	gegner_von.erase(k)
+	for dn in w.get_meta("daecher"):
+		alle_daecher.erase(dn)
+		raeume = raeume.filter(func(r): return r["dach"] != dn)
+	w.queue_free()
+	chunks.erase(k)
+
+## Chunks um den Helden laden (höchstens einen je Aufruf, damit es nicht ruckelt) und ferne entladen
+func aktualisieren(held: Vector3, sofort := false) -> void:
+	var hk := _chunk_von(held.x, held.z)
+	if hk != letzter_held:
+		letzter_held = hk
+		warteschlange.clear()
+		for r in range(0, radius_laden + 1):
+			for dz in range(-r, r + 1):
+				for dx in range(-r, r + 1):
+					if maxi(absi(dx), absi(dz)) != r:
+						continue
+					var k := Vector2i(hk.x + dx, hk.y + dz)
+					if k.x < 0 or k.y < 0 or k.x >= int(gel.b / C) or k.y >= int(gel.h / C) or chunks.has(k):
+						continue
+					warteschlange.append(k)
+		for k in chunks.keys():
+			if maxi(absi(k.x - hk.x), absi(k.y - hk.y)) > radius_halten:
+				_entladen(k)
+	var n := 1000 if sofort else 1
+	while n > 0 and not warteschlange.is_empty():
+		var k: Vector2i = warteschlange.pop_front()
+		if not chunks.has(k):
+			_bauen(k)
+		n -= 1
+
+func _zuf(x: float, y: float) -> float:
+	var v := sin(x * 12.9898 + y * 78.233) * 43758.5453
+	return v - floor(v)
+
+func _glb_vorlage(pfad: String) -> Dictionary:
+	if not glb_teile.has(pfad):
+		var r := {"teile": [], "unten": 0.0}
+		var res := "res://modelle/" + pfad
+		if ResourceLoader.exists(res):
+			var o: Node3D = haupt.inst_sicher(res)
+			if o == null:
+				return r
+			var tl: Array = []
+			haupt._meshes_sammeln(o, Transform3D.IDENTITY, tl)
+			r["teile"] = tl
+			r["unten"] = haupt._aabb_von(tl).position.y
+			o.free()
+		glb_teile[pfad] = r
+	return glb_teile[pfad]
+
+## Bäume, Felsen, Bauteile, Kleinteile, Sonderorte eines Chunks: je Objektart ein MultiMesh (Bibliothek) bzw. je glb-Teil eines
+func _objekte_bauen(k: Vector2i, wurzel: Node3D) -> void:
+	var liste: Array = obj_je_chunk.get(k, [])
+	if liste.is_empty():
+		return
+	var gruppen := {}
+	var zaeune: Array = []
+	for p in liste:
+		if String(obj_typen[int(p[0])]).begins_with("dorf_zaun"):
+			zaeune.append(p)
+	var voll: bool = Spielzustand.verbindung == "im_spiel" or Einstellungen.dichte_voll   # mit Server: ALLE Bäume (der Server sperrt alle Baumfelder); offline nur 30 %
+	for p in liste:
+		if int(p[7]) == 1 and not voll:
+			continue
+		var typ: String = obj_typen[int(p[0])]
+		var x := float(p[1])
+		var z := float(p[2])
+		var sk := float(p[3])
+		var dr := float(p[4])
+		var baum := (typ.begins_with("stil_") or typ.begins_with("wald_baum") or typ.begins_with("holz_")) and not typ.contains("stamm") and not typ.contains("busch") and not typ.contains("schilf")
+		var ry := 0.0
+		if baum:
+			ry = _zuf(x, z) * TAU
+			sk *= 0.9 + _zuf(z, x) * 0.2
+		elif typ.begins_with("dorf_zaun"):
+			var waag := 99.0
+			var senk := 99.0
+			for q in zaeune:
+				var ax := absf(float(q[1]) - x)
+				var ay := absf(float(q[2]) - z)
+				if ax + ay < 0.1:
+					continue
+				if ay < 0.3 and ax < 2.6:
+					waag = minf(waag, ax)
+				if ax < 0.3 and ay < 2.6:
+					senk = minf(senk, ay)
+			if senk < waag:
+				ry = PI / 2.0
+		ry -= deg_to_rad(dr)
+		var mesh: Mesh = szene.bib_mesh(typ)
+		if mesh != null:
+			var hy: float = (float(p[6]) if p[6] != null else haupt._h(x, z)) - (0.1 if baum else 0.0)
+			if not gruppen.has(typ):
+				gruppen[typ] = []
+			gruppen[typ].append(Transform3D(Basis(Vector3.UP, ry).scaled(Vector3.ONE * sk), Vector3(x, hy, z)))
+		elif String(obj_glb[typ]) != "" and int(p[5]) == 0:
+			var pfad := String(obj_glb[typ]).replace("img/objekte3d/", "")
+			var v := _glb_vorlage(pfad)
+			if (v["teile"] as Array).is_empty():
+				continue
+			var s2 := sk * float(obj_masst[typ])
+			var gk := "glb:" + pfad
+			if not gruppen.has(gk):
+				gruppen[gk] = []
+			gruppen[gk].append(Transform3D(Basis(Vector3.UP, ry).scaled(Vector3.ONE * s2), Vector3(x, (float(p[6]) if p[6] != null else haupt._h(x, z)) - float(v["unten"]) * s2, z)))
+	for gk in gruppen:
+		if String(gk).begins_with("glb:"):
+			for t in _glb_vorlage(String(gk).substr(4))["teile"]:
+				_mm(wurzel, t[0], _mit_lage(gruppen[gk], t[1]), null, true, 95.0)
+		else:
+			_mm(wurzel, szene.bib_mesh(gk), gruppen[gk], null, true, 95.0 if (String(gk).begins_with("stil_") or String(gk).begins_with("wald_baum") or String(gk).begins_with("holz_")) else 0.0)
+
+## Gegner an den Gegnerplätzen des Chunks (gegner_je_platz je Platz, Art gewürfelt aus der Liste des Platzes, fest je Platz)
+func _gegner_bauen(k: Vector2i) -> void:
+	if haupt.online:
+		return   # mit Server kommen Gegner nur vom Server
+	var liste: Array = gegner_je_chunk.get(k, [])
+	if liste.is_empty():
+		return
+	var neu: Array = []
+	for pl in liste:
+		var r := RandomNumberGenerator.new()
+		r.seed = int(float(pl[0]) * 73.0) * 7919 + int(float(pl[1]) * 31.0)
+		for i in haupt.gegner_je_platz:
+			var art: String = pl[2][r.randi() % (pl[2] as Array).size()]
+			if not haupt.FIG.has(art):
+				continue
+			var p := Vector3(float(pl[0]) + r.randf_range(-4.0, 4.0), 0, float(pl[1]) + r.randf_range(-4.0, 4.0))
+			if not haupt._frei(p.x, p.z):
+				p = Vector3(float(pl[0]), 0, float(pl[1]))
+				if not haupt._frei(p.x, p.z):
+					continue
+			neu.append(haupt.gegner_spawnen(art, p, Vector3(float(pl[0]), 0, float(pl[1]))))
+	gegner_von[k] = neu
+
+func gegner_neu() -> void:
+	for k in gegner_von.keys():
+		for g in gegner_von[k]:
+			haupt.gegner_entfernen(g)
+	gegner_von.clear()
+	for k in chunks.keys():
+		_gegner_bauen(k)
+
+## Betriebsart gewechselt (offline <-> mit Server): alle Chunks neu bauen (Baumdichte, Gehraster)
+func alles_neu() -> void:
+	for k in chunks.keys():
+		_entladen(k)
+	letzter_held = Vector2i(-9999, -9999)

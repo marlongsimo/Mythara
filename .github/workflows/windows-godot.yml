@@ -1,0 +1,83 @@
+# Riftmere (Godot) für Windows: baut godot auf einem Linux-Runner (Godot exportiert Windows-Programme auch von Linux aus, ohne Wine, weil
+# die Programmdatei nicht nachbearbeitet wird: application/modify_resources=false) → Riftmere-Windows.zip mit der .exe (Spielpaket eingebettet).
+# Nur von Hand (Actions → „Windows Godot“ → Run workflow) – kein Auslöser bei Push, kein Bau ohne Wort des Nutzers.
+# GEHEIMNISSE (freiwillig): WINDOWS_CERTIFICATE (Code-Signing-Zertifikat .pfx, base64) und WINDOWS_CERTIFICATE_PASSWORD. Ohne sie bleibt die .exe
+# UNSIGNIERT (Windows SmartScreen warnt dann bei jedem Download); signiert wird mit osslsigncode.
+# STAND: nicht ausgeführt/getestet.
+name: Windows Godot
+on:
+  workflow_dispatch:
+    inputs:
+      quelle:
+        description: "Zweig mit godot"
+        default: "feature/realtime-engine"
+      godot:
+        description: "Godot-Version"
+        default: "4.6.2"
+permissions:
+  contents: read
+concurrency:
+  group: windows-godot-${{ inputs.quelle || github.ref_name }}
+  cancel-in-progress: false
+jobs:
+  bauen:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      V: ${{ inputs.godot || '4.6.2' }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.quelle || 'feature/realtime-engine' }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Godot und Vorlagen holen
+        run: |
+          B="https://github.com/godotengine/godot-builds/releases/download/${V}-stable"
+          curl -fsSL -o "$RUNNER_TEMP/godot.zip" "$B/Godot_v${V}-stable_linux.x86_64.zip"
+          curl -fsSL -o "$RUNNER_TEMP/tpz.zip" "$B/Godot_v${V}-stable_export_templates.tpz"
+          unzip -q "$RUNNER_TEMP/godot.zip" -d "$RUNNER_TEMP/g"
+          T="$HOME/.local/share/godot/export_templates/${V}.stable"; mkdir -p "$T"
+          unzip -q "$RUNNER_TEMP/tpz.zip" -d "$RUNNER_TEMP/t"; cp -R "$RUNNER_TEMP"/t/templates/* "$T/"
+          chmod +x "$RUNNER_TEMP/g/Godot_v${V}-stable_linux.x86_64"
+          echo "GODOT=$RUNNER_TEMP/g/Godot_v${V}-stable_linux.x86_64" >> "$GITHUB_ENV"
+      - name: Daten und Modelle bauen
+        working-directory: godot
+        run: bash ci/daten_bauen.sh
+      - name: Adresse der Inhalte-Pakete eintragen (öffentlich)
+        working-directory: godot
+        env:
+          ASSET_BASIS: ${{ vars.ASSET_BASIS }}
+        run: bash ci/basis_schreiben.sh
+      - name: Windows exportieren
+        working-directory: godot
+        run: |
+          mkdir -p build
+          "$GODOT" --headless --path . --export-release "Windows" build/Riftmere.exe
+          ls -la build
+      - name: Signieren (nur mit Zertifikat)
+        working-directory: godot
+        env:
+          PFX: ${{ secrets.WINDOWS_CERTIFICATE }}
+          PW: ${{ secrets.WINDOWS_CERTIFICATE_PASSWORD }}
+        run: |
+          if [ -z "$PFX" ]; then echo "KEIN Zertifikat (WINDOWS_CERTIFICATE) – Riftmere.exe bleibt unsigniert"; exit 0; fi
+          sudo apt-get install -y osslsigncode > /dev/null
+          echo "$PFX" | base64 -d > "$RUNNER_TEMP/cert.pfx"
+          osslsigncode sign -pkcs12 "$RUNNER_TEMP/cert.pfx" -pass "$PW" -n "Riftmere" -t http://timestamp.digicert.com -in build/Riftmere.exe -out build/Riftmere.signiert.exe
+          mv build/Riftmere.signiert.exe build/Riftmere.exe
+          rm -f "$RUNNER_TEMP/cert.pfx"
+      - name: Paket schnüren
+        working-directory: godot/build
+        run: |
+          zip -q Riftmere-Windows.zip Riftmere.exe
+          ls -la Riftmere-Windows.zip
+          python3 ../groesse_pruefen.py . || true
+      - uses: actions/upload-artifact@v4
+        with:
+          name: riftmere-windows
+          path: godot/build/Riftmere-Windows.zip

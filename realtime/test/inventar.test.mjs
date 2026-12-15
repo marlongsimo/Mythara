@@ -49,7 +49,7 @@ check(await I.inventarLaden(sb, "u-niemand") === null, "Ohne eigenen Helden: kei
 { const cara = await I.inventarLaden(sb, "u-cara"), dan = await I.inventarLaden(sb, "u-dan");
   check(cara.inv.angelegt.brust === "lederpanzer" && cara.inv.v === 3, "Bogen, schon gespeichertes Inventar: der Lederpanzer wird einmal nachgereicht");
   check(!dan.inv.angelegt.brust && I.kompakt(dan.inv.rucksack).length === 1, "Stab mit Magiepanzer im Rucksack: nichts doppelt nachgereicht");
-  const neu = I.invPruefen(null, "stab"); check(neu.angelegt.brust === "magiepanzer" && neu.angelegt.waffe === "hirtenstab", "Neuer Held mit Stab: Stab und Magiepanzer"); }
+  const neu = I.invPruefen(null, "stab"); check(neu.angelegt.beine === "trainingshose" && !neu.angelegt.brust && neu.angelegt.waffe === "hirtenstab", "Neuer Held mit Stab: Stab und Trainingshose auf den Beinen"); }
 const gesehen = []; I.inventarHoeren("u-anna", (inv) => gesehen.push(inv));
 check(I.ablegen(sb, "u-anna", "nebenhand") === null && JSON.stringify(I.inventarVon("u-anna")) === JSON.stringify({ angelegt: { waffe: "ritterschwert" }, rucksack: L("rundschild"), v: 3, merker: ["schmieden", "handwerkteilung"] }), "Ablegen: der Schild wandert in den Rucksack");
 check(I.anlegen(sb, "u-anna", 0) === null && I.inventarVon("u-anna").angelegt.nebenhand === "rundschild", "Anlegen aus dem Rucksack");

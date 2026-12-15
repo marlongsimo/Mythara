@@ -1,0 +1,112 @@
+# Riftmere (Godot) für Android: baut godot auf einem Linux-Runner und exportiert
+#   · eine AAB für den Play Store (Export-Preset „Android AAB“, Paketname de.riftmere.godot – VOR dem ersten Upload mit dem Nutzer klären) und
+#   · eine APK zum direkten Testen (Preset „Android“, de.riftmere.godotprobe).
+# Nur von Hand (Actions → „Android Godot“ → Run workflow) – kein Auslöser bei Push, kein Bau ohne Wort des Nutzers.
+# GEHEIMNISSE (alle freiwillig; es steht nichts davon in Dateien): ANDROID_KEYSTORE (Schlüsseldatei .jks, base64), ANDROID_KEYSTORE_PASSWORD,
+# ANDROID_KEY_ALIAS (sonst „riftmere“) – dieselben Namen wie im Desktop-Build. Ohne sie wird mit einem Test-Schlüssel signiert: installierbar,
+# aber der Play Store nimmt nur eine mit dem eigenen Schlüssel signierte AAB (Play App Signing) an. Der Upload selbst geschieht von Hand
+# (Play Console) – ein Dienstkonto-Schlüssel (GOOGLE_PLAY_SERVICE_ACCOUNT_JSON) ist dafür noch NICHT eingerichtet.
+# STAND: nicht ausgeführt/getestet (kein Android-SDK in der Entwicklungsumgebung). Der erste Lauf zeigt, welche SDK-/NDK-Version Godot 4.6.2 verlangt.
+name: Android Godot
+on:
+  workflow_dispatch:
+    inputs:
+      quelle:
+        description: "Zweig mit godot"
+        default: "feature/realtime-engine"
+      godot:
+        description: "Godot-Version"
+        default: "4.6.2"
+permissions:
+  contents: read
+concurrency:
+  group: android-godot-${{ inputs.quelle || github.ref_name }}
+  cancel-in-progress: false
+jobs:
+  bauen:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    env:
+      V: ${{ inputs.godot || '4.6.2' }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.quelle || 'feature/realtime-engine' }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - name: Godot und Android-Vorlagen holen
+        run: |
+          B="https://github.com/godotengine/godot-builds/releases/download/${V}-stable"
+          curl -fsSL -o "$RUNNER_TEMP/godot.zip" "$B/Godot_v${V}-stable_linux.x86_64.zip"
+          curl -fsSL -o "$RUNNER_TEMP/tpz.zip" "$B/Godot_v${V}-stable_export_templates.tpz"
+          unzip -q "$RUNNER_TEMP/godot.zip" -d "$RUNNER_TEMP/g"
+          T="$HOME/.local/share/godot/export_templates/${V}.stable"; mkdir -p "$T"
+          unzip -q "$RUNNER_TEMP/tpz.zip" -d "$RUNNER_TEMP/t"; cp -R "$RUNNER_TEMP"/t/templates/* "$T/"
+          chmod +x "$RUNNER_TEMP/g/Godot_v${V}-stable_linux.x86_64"
+          echo "GODOT=$RUNNER_TEMP/g/Godot_v${V}-stable_linux.x86_64" >> "$GITHUB_ENV"
+      - name: Android-SDK einrichten
+        run: |
+          export SDK="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
+          yes | "$SDK/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
+          "$SDK/cmdline-tools/latest/bin/sdkmanager" "platform-tools" "build-tools;35.0.1" "platforms;android-35" "cmake;3.10.2.4988404" "ndk;28.1.13356709"
+          mkdir -p "$HOME/.config/godot"
+          printf '[gd_resource type="EditorSettings" format=3]\n\n[resource]\nexport/android/android_sdk_path = "%s"\nexport/android/java_sdk_path = "%s"\n' "$SDK" "$JAVA_HOME" > "$HOME/.config/godot/editor_settings-4.6.tres"
+      - name: Schlüssel bereitstellen
+        env:
+          KS: ${{ secrets.ANDROID_KEYSTORE }}
+          KSP: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KSA: ${{ secrets.ANDROID_KEY_ALIAS }}
+        run: |
+          # Test-Schlüssel (Debug) immer; eigener Schlüssel nur, wenn die Geheimnisse gesetzt sind
+          keytool -genkeypair -v -keystore "$RUNNER_TEMP/debug.keystore" -storepass android -alias androiddebugkey -keypass android -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US" > /dev/null
+          echo "GODOT_ANDROID_KEYSTORE_DEBUG_PATH=$RUNNER_TEMP/debug.keystore" >> "$GITHUB_ENV"
+          echo "GODOT_ANDROID_KEYSTORE_DEBUG_USER=androiddebugkey" >> "$GITHUB_ENV"
+          echo "GODOT_ANDROID_KEYSTORE_DEBUG_PASSWORD=android" >> "$GITHUB_ENV"
+          if [ -n "$KS" ] && [ -n "$KSP" ]; then
+            echo "$KS" | base64 -d > "$RUNNER_TEMP/release.jks"
+            echo "GODOT_ANDROID_KEYSTORE_RELEASE_PATH=$RUNNER_TEMP/release.jks" >> "$GITHUB_ENV"
+            echo "GODOT_ANDROID_KEYSTORE_RELEASE_USER=${KSA:-riftmere}" >> "$GITHUB_ENV"
+            echo "GODOT_ANDROID_KEYSTORE_RELEASE_PASSWORD=$KSP" >> "$GITHUB_ENV"
+            echo "SCHLUESSEL=eigener" >> "$GITHUB_ENV"
+          else
+            echo "SCHLUESSEL=test" >> "$GITHUB_ENV"
+            echo "GODOT_ANDROID_KEYSTORE_RELEASE_PATH=$RUNNER_TEMP/debug.keystore" >> "$GITHUB_ENV"
+            echo "GODOT_ANDROID_KEYSTORE_RELEASE_USER=androiddebugkey" >> "$GITHUB_ENV"
+            echo "GODOT_ANDROID_KEYSTORE_RELEASE_PASSWORD=android" >> "$GITHUB_ENV"
+          fi
+      - name: Daten und Modelle bauen
+        working-directory: godot
+        run: bash ci/daten_bauen.sh
+      - name: Adresse der Inhalte-Pakete eintragen (öffentlich)
+        working-directory: godot
+        env:
+          ASSET_BASIS: ${{ vars.ASSET_BASIS }}
+        run: bash ci/basis_schreiben.sh
+      - name: Gradle-Vorlage für die AAB einrichten
+        working-directory: godot
+        run: |
+          mkdir -p android/build
+          unzip -q -o "$HOME/.local/share/godot/export_templates/${V}.stable/android_source.zip" -d android/build
+          echo "${V}.stable" > android/.build_version
+      - name: AAB und APK exportieren
+        working-directory: godot
+        run: |
+          mkdir -p build
+          "$GODOT" --headless --path . --export-release "Android AAB" build/riftmere.aab
+          "$GODOT" --headless --path . --export-release "Android" build/riftmere-probe.apk || true
+          ls -la build
+          echo "SCHLÜSSEL=$SCHLUESSEL (test = nur Testschlüssel, NICHT für den Play Store)"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: riftmere-android
+          path: |
+            godot/build/riftmere.aab
+            godot/build/riftmere-probe.apk

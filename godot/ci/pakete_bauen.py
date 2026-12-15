@@ -1,0 +1,146 @@
+#!/usr/bin/env python3
+"""Baut die nachladbaren Ressourcenpakete (.pck, OHNE Code) für EINE Plattform und das Manifest dazu.
+Aufruf (aus godot/):  python3 ci/pakete_bauen.py --plattform ios|android|windows|macos|linux --godot <Pfad> --aus build/pakete [--version V] [--trocken]
+- Teilt alle Dateien nach ci/pakete.json auf (erste passende Zeile gewinnt), schreibt für jedes Paket ein Export-Preset (Plattform-Texturformat!)
+  in export_presets.cfg (nur in der CI erlaubt, die Datei wird überschrieben; lokal mit --lokal) und ruft Godot mit --export-pack auf.
+- Benennt jedes Paket nach dem Inhalt (<name>.<sha8>.pck, nie wieder überschrieben) und schreibt manifest.<plattform>.<version>.json mit Version, Datei,
+  Größe, SHA-256 und der Godot-Version (die App nimmt nur Pakete der eigenen Godot-Version).
+- Ruft danach ci/pck_pruefen.py: ein Paket mit Code (.gd, Bibliotheken, Szenen mit Skripten) bricht den Lauf ab (Apple-Bedingung)."""
+import argparse, datetime, fnmatch, hashlib, json, os, re, shutil, subprocess, sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import pckwerk
+
+HIER = os.path.dirname(os.path.abspath(__file__))
+GODOT_ORDNER = os.path.dirname(HIER)
+AUSSCHLUSS_ORDNER = (".godot/", ".git/", "build/", "ci/", "export/", "webansicht/", "hud/test/", "netz/test/", "netz/werkzeug/", "haus/vorschau", "__pycache__/", "android/")
+# Alle Pakete werden mit dem LINUX-Exporter gebaut (kein Android-SDK, kein Xcode, keine Signierung nötig): was sich je Zielplattform unterscheidet, ist nur das
+# Texturformat – ios/android: ETC2/ASTC, windows/linux: S3TC/BPTC, macos: beides. (Der Exporter wählt die Variante nach diesen Schaltern.)
+PLATTFORMEN = {
+    "ios": ("Linux", "texture_format/s3tc_bptc=false\ntexture_format/etc2_astc=true\nbinary_format/architecture=\"x86_64\"\n"),
+    "android": ("Linux", "texture_format/s3tc_bptc=false\ntexture_format/etc2_astc=true\nbinary_format/architecture=\"x86_64\"\n"),
+    "windows": ("Linux", "texture_format/s3tc_bptc=true\ntexture_format/etc2_astc=false\nbinary_format/architecture=\"x86_64\"\n"),
+    "macos": ("Linux", "texture_format/s3tc_bptc=true\ntexture_format/etc2_astc=true\nbinary_format/architecture=\"x86_64\"\n"),
+    "linux": ("Linux", "texture_format/s3tc_bptc=true\ntexture_format/etc2_astc=false\nbinary_format/architecture=\"x86_64\"\n"),
+}
+
+
+def glob_regex(muster):
+    r = ""
+    i = 0
+    while i < len(muster):
+        c = muster[i]
+        if muster[i:i + 3] == "**/":
+            r += "(?:.*/)?"; i += 3; continue
+        if muster[i:i + 2] == "**":
+            r += ".*"; i += 2; continue
+        if c == "[" and "]" in muster[i:]:
+            j = muster.index("]", i)
+            r += muster[i:j + 1]; i = j + 1; continue   # Zeichenklasse wie [a-e]
+        r += "[^/]*" if c == "*" else ("[^/]" if c == "?" else re.escape(c))
+        i += 1
+    return re.compile("^" + r + "$")
+
+
+def alle_dateien():
+    aus = []
+    for w, ordner, dateien in os.walk(GODOT_ORDNER):
+        rel = os.path.relpath(w, GODOT_ORDNER).replace(os.sep, "/")
+        rel = "" if rel == "." else rel + "/"
+        ordner[:] = [o for o in ordner if not any((rel + o + "/").startswith(a) for a in AUSSCHLUSS_ORDNER)]
+        for d in dateien:
+            p = rel + d
+            if d.endswith((".import", ".uid", ".md", ".py", ".sh", ".mjs", ".cfg", ".gd", ".tscn", ".gdshader", ".godot", ".pyc")) and not d.endswith(".bin") or d in ("project.godot", "export_presets.cfg", ".gitignore"):
+                continue
+            aus.append(p)
+    return sorted(aus)
+
+
+def aufteilen(cfg):
+    regeln = [(p, [glob_regex(m) for m in p["muster"]]) for p in cfg["pakete"]]
+    zu = {p["name"]: [] for p in cfg["pakete"]}
+    rest = []
+    for f in alle_dateien():
+        for p, rx in regeln:
+            if any(r.match(f) for r in rx):
+                zu[p["name"]].append(f)
+                break
+        else:
+            rest.append(f)
+    return zu, rest
+
+
+def preset_text(nr, name, plattform, dateien, roh):
+    pl, opt = PLATTFORMEN[plattform]
+    ress = ["res://" + f for f in dateien if f.rsplit(".", 1)[-1].lower() not in roh]
+    rohe = [f for f in dateien if f.rsplit(".", 1)[-1].lower() in roh]
+    return ("[preset.%d]\n\nname=\"%s\"\nplatform=\"%s\"\nrunnable=false\nadvanced_options=false\ndedicated_server=false\ncustom_features=\"\"\nexport_filter=\"resources\"\n"
+            "export_files=PackedStringArray(%s)\ninclude_filter=\"%s\"\nexclude_filter=\"\"\nexport_path=\"\"\npatches=PackedStringArray()\nencryption_include_filters=\"\"\nencryption_exclude_filters=\"\"\n"
+            "seed=0\nencrypt_pck=false\nencrypt_directory=false\nscript_export_mode=0\n\n[preset.%d.options]\n\n%s\n") % (
+        nr, name, pl, ", ".join('"%s"' % r for r in ress), ",".join(rohe), nr, opt)
+
+
+def sha256(p):
+    h = hashlib.sha256()
+    with open(p, "rb") as f:
+        for b in iter(lambda: f.read(1 << 20), b""):
+            h.update(b)
+    return h.hexdigest()
+
+
+def main():
+    a = argparse.ArgumentParser()
+    a.add_argument("--plattform", required=True, choices=sorted(PLATTFORMEN))
+    a.add_argument("--godot", default=os.environ.get("GODOT", "godot"))
+    a.add_argument("--aus", default=os.path.join(GODOT_ORDNER, "build", "pakete"))
+    a.add_argument("--version", default=datetime.datetime.now(datetime.timezone.utc).replace(tzinfo=None).strftime("%Y%m%d%H%M%S"))
+    a.add_argument("--trocken", action="store_true", help="nur aufteilen und Presets schreiben, Godot nicht aufrufen")
+    a.add_argument("--lokal", action="store_true", help="export_presets.cfg auch außerhalb der CI überschreiben (Sicherung als .vorher)")
+    a.add_argument("--nur", default="", help="nur diese Paketnamen (Komma)")
+    o = a.parse_args()
+    cfg = json.load(open(os.path.join(HIER, "pakete.json"), encoding="utf8"))
+    roh = set(cfg["roh"])
+    zu, rest = aufteilen(cfg)
+    print("Aufteilung:", {k: len(v) for k, v in zu.items()}, "| nicht in Paketen (bleiben im Basisstand):", len(rest))
+    wahl = [p["name"] for p in cfg["pakete"] if zu[p["name"]] and (not o.nur or p["name"] in o.nur.split(","))]
+    presets = "".join(preset_text(i, "pak_" + n, o.plattform, zu[n], roh) for i, n in enumerate(wahl))
+    ziel = os.path.join(GODOT_ORDNER, "export_presets.cfg")
+    if o.trocken:
+        open(os.path.join(os.path.dirname(o.aus) if os.path.dirname(o.aus) else ".", "presets_%s.cfg" % o.plattform), "w").write(presets) if os.path.isdir(os.path.dirname(o.aus) or ".") else None
+        print("trocken: Pakete", wahl)
+        return
+    if not os.environ.get("GITHUB_ACTIONS") and not o.lokal:
+        sys.exit("export_presets.cfg wird überschrieben – nur in der CI oder mit --lokal (Sicherung als export_presets.cfg.vorher)")
+    if o.lokal and os.path.exists(ziel):
+        shutil.copy(ziel, ziel + ".vorher")
+    open(ziel, "w", encoding="utf8").write(presets)
+    aus = os.path.join(o.aus, o.plattform, o.version)   # Ablage wie in R2: <plattform>/<version>/…, Zeiger <plattform>/aktuell.json
+    os.makedirs(aus, exist_ok=True)
+    pakete = []
+    for n in wahl:
+        roh_pck = os.path.join(aus, n + ".pck")
+        r = subprocess.run([o.godot, "--headless", "--path", GODOT_ORDNER, "--export-pack", "pak_" + n, roh_pck], capture_output=True, text=True)
+        if not os.path.exists(roh_pck) or os.path.getsize(roh_pck) < 64:
+            print(r.stdout[-1500:], r.stderr[-1500:])
+            sys.exit("Paket %s: Export fehlgeschlagen" % n)
+        # Godot packt Projekteinstellungen und die Autoload-Skripte zwangsläufig mit ein: sofort entfernen (nachgeladener Code ist verboten)
+        behalten, entfernt = pckwerk.saeubern(roh_pck, cfg["verboten"])
+        print("  gesäubert: %d Einträge behalten, entfernt: %s" % (behalten, ", ".join(entfernt[:8]) + (" …" if len(entfernt) > 8 else "")))
+        h = sha256(roh_pck)
+        datei = "%s.%s.pck" % (n, h[:8])
+        os.replace(roh_pck, os.path.join(aus, datei))
+        text = next(p["text"] for p in cfg["pakete"] if p["name"] == n)
+        pakete.append({"name": n, "datei": datei, "groesse": os.path.getsize(os.path.join(aus, datei)), "sha256": h, "text": text, "dateien": len(zu[n])})
+        print("  %-14s %7.1f MB  %s" % (n, pakete[-1]["groesse"] / 1048576, datei))
+    man = {"schema": 1, "godot": cfg["godot"], "plattform": o.plattform, "version": o.version, "erzeugt": datetime.datetime.now(datetime.timezone.utc).replace(tzinfo=None).isoformat() + "Z", "pakete": pakete}
+    mp = os.path.join(aus, "manifest.%s.%s.json" % (o.plattform, o.version))
+    json.dump(man, open(mp, "w", encoding="utf8"), ensure_ascii=False, indent=1)
+    print("Manifest:", mp, "– gesamt %.1f MB" % (sum(p["groesse"] for p in pakete) / 1048576))
+    r = subprocess.run([sys.executable, os.path.join(HIER, "pck_pruefen.py"), aus])
+    if r.returncode != 0:
+        sys.exit("Codeprüfung der Pakete fehlgeschlagen – Lauf abgebrochen")
+    # Zeiger auf die neue Version (klein, wird als Einziges überschrieben): erst NACH bestandener Prüfung
+    json.dump({"version": o.version, "manifest": "%s/manifest.%s.%s.json" % (o.version, o.plattform, o.version)}, open(os.path.join(o.aus, o.plattform, "aktuell.json"), "w"))
+
+
+if __name__ == "__main__":
+    main()

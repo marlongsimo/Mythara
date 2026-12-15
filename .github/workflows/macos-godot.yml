@@ -1,0 +1,112 @@
+# Riftmere (Godot) für den Mac: baut godot auf einem Mac-Runner, exportiert das Programm (Universal: Apple Silicon + Intel) → Riftmere-Mac.zip.
+# Nur von Hand (Actions → „macOS Godot“ → Run workflow) – kein Auslöser bei Push, kein Bau ohne Wort des Nutzers.
+# GEHEIMNISSE (freiwillig; es steht nichts davon in Dateien): APPLE_CERTIFICATE (Developer-ID-Application-Zertifikat .p12, base64),
+# APPLE_CERTIFICATE_PASSWORD, APPLE_TEAM_ID, und für die Notarisierung der App-Store-Connect-Schlüssel ASC_KEY_ID, ASC_ISSUER_ID, ASC_KEY_P8
+# (dieselben Namen wie ios-godot-probe.yml/desktop-build.yml). Ohne Zertifikat bleibt das Programm unsigniert (Gatekeeper warnt, Start nur per
+# Rechtsklick → Öffnen). WICHTIG: Für den Direktvertrieb außerhalb des Mac App Store braucht es ein „Developer ID Application“-Zertifikat –
+# das „Apple Development“-Zertifikat der iOS-Läufe reicht NICHT.
+# STAND: nicht ausgeführt/getestet. Das Signieren verwendet die Standard-Berechtigungen für Godot-Programme (siehe Schritt) und muss beim ersten
+# echten Lauf geprüft werden.
+name: macOS Godot
+on:
+  workflow_dispatch:
+    inputs:
+      quelle:
+        description: "Zweig mit godot"
+        default: "feature/realtime-engine"
+      godot:
+        description: "Godot-Version"
+        default: "4.6.2"
+permissions:
+  contents: read
+concurrency:
+  group: macos-godot-${{ inputs.quelle || github.ref_name }}
+  cancel-in-progress: false
+jobs:
+  bauen:
+    runs-on: macos-26
+    timeout-minutes: 90
+    env:
+      V: ${{ inputs.godot || '4.6.2' }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.quelle || 'feature/realtime-engine' }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Godot und Vorlagen holen
+        run: |
+          B="https://github.com/godotengine/godot-builds/releases/download/${V}-stable"
+          curl -fsSL -o "$RUNNER_TEMP/godot.zip" "$B/Godot_v${V}-stable_macos.universal.zip"
+          curl -fsSL -o "$RUNNER_TEMP/tpz.zip" "$B/Godot_v${V}-stable_export_templates.tpz"
+          unzip -q "$RUNNER_TEMP/godot.zip" -d "$RUNNER_TEMP/g"
+          T="$HOME/Library/Application Support/Godot/export_templates/${V}.stable"; mkdir -p "$T"
+          unzip -q "$RUNNER_TEMP/tpz.zip" -d "$RUNNER_TEMP/t"; cp -R "$RUNNER_TEMP"/t/templates/* "$T/"
+          echo "GODOT=$RUNNER_TEMP/g/Godot.app/Contents/MacOS/Godot" >> "$GITHUB_ENV"
+      - name: Daten und Modelle bauen
+        working-directory: godot
+        run: bash ci/daten_bauen.sh
+      - name: Adresse der Inhalte-Pakete eintragen (öffentlich)
+        working-directory: godot
+        env:
+          ASSET_BASIS: ${{ vars.ASSET_BASIS }}
+        run: bash ci/basis_schreiben.sh
+      - name: Mac exportieren
+        working-directory: godot
+        run: |
+          mkdir -p build
+          "$GODOT" --headless --path . --export-release "macOS" build/Riftmere-Mac.zip
+          ls -la build
+      - name: Signieren und notarisieren (nur mit Zertifikat)
+        working-directory: godot/build
+        env:
+          CERT: ${{ secrets.APPLE_CERTIFICATE }}
+          CERT_PW: ${{ secrets.APPLE_CERTIFICATE_PASSWORD }}
+          TEAM: ${{ secrets.APPLE_TEAM_ID }}
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+        run: |
+          if [ -z "$CERT" ]; then echo "KEIN Zertifikat (APPLE_CERTIFICATE) – Riftmere-Mac.zip bleibt unsigniert"; exit 0; fi
+          rm -rf app && mkdir app && unzip -q Riftmere-Mac.zip -d app
+          APP=$(ls -d app/*.app | head -1)
+          echo "$CERT" | base64 -d > "$RUNNER_TEMP/cert.p12"
+          security create-keychain -p tmp "$RUNNER_TEMP/k.keychain"; security default-keychain -s "$RUNNER_TEMP/k.keychain"
+          security unlock-keychain -p tmp "$RUNNER_TEMP/k.keychain"
+          security import "$RUNNER_TEMP/cert.p12" -k "$RUNNER_TEMP/k.keychain" -P "$CERT_PW" -T /usr/bin/codesign
+          security set-key-partition-list -S apple-tool:,apple: -s -k tmp "$RUNNER_TEMP/k.keychain" > /dev/null
+          ID=$(security find-identity -v -p codesigning "$RUNNER_TEMP/k.keychain" | grep "Developer ID Application" | head -1 | sed 's/.*"\(.*\)"/\1/')
+          [ -n "$ID" ] || { echo "Kein Zertifikat „Developer ID Application“ gefunden"; exit 1; }
+          cat > "$RUNNER_TEMP/ent.plist" <<'EP'
+          <?xml version="1.0" encoding="UTF-8"?>
+          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+          <plist version="1.0"><dict>
+          <key>com.apple.security.cs.allow-jit</key><true/>
+          <key>com.apple.security.cs.allow-unsigned-executable-memory</key><true/>
+          <key>com.apple.security.cs.disable-library-validation</key><true/>
+          </dict></plist>
+          EP
+          codesign --force --deep --timestamp --options runtime --entitlements "$RUNNER_TEMP/ent.plist" --sign "$ID" "$APP"
+          codesign --verify --deep --strict "$APP"
+          (cd app && ditto -c -k --keepParent "$(basename "$APP")" ../Riftmere-Mac.zip)
+          if [ -n "$ASC_KEY_P8" ]; then
+            echo "$ASC_KEY_P8" > "$RUNNER_TEMP/asc.p8"
+            xcrun notarytool submit Riftmere-Mac.zip --key "$RUNNER_TEMP/asc.p8" --key-id "$ASC_KEY_ID" --issuer "$ASC_ISSUER_ID" --wait
+            xcrun stapler staple "$APP" || true
+            (cd app && ditto -c -k --keepParent "$(basename "$APP")" ../Riftmere-Mac.zip)
+            rm -f "$RUNNER_TEMP/asc.p8"
+          else
+            echo "Kein App-Store-Connect-Schlüssel – signiert, aber NICHT notarisiert"
+          fi
+          rm -f "$RUNNER_TEMP/cert.p12"
+      - name: Größe prüfen
+        working-directory: godot/build
+        run: ls -la Riftmere-Mac.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: riftmere-mac
+          path: godot/build/Riftmere-Mac.zip

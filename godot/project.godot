@@ -1,0 +1,50 @@
+; Riftmere – Godot-Probe (Machbarkeit). Siehe LIESMICH.md
+config_version=5
+
+[application]
+
+config/name="Riftmere Probe"
+run/main_scene="res://start.tscn"
+config/features=PackedStringArray("4.6", "Mobile")
+config/icon="res://symbol.svg"
+boot_splash/bg_color=Color(0, 0, 0, 1)
+boot_splash/show_image=true
+boot_splash/image="res://hud/theme/riftmere-logo.png"
+boot_splash/fullsize=false
+boot_splash/use_filter=true
+
+[autoload]
+
+Inhalte="*res://autoload/Inhalte.gd"
+Spielzustand="*res://autoload/Spielzustand.gd"
+Einstellungen="*res://autoload/Einstellungen.gd"
+Netz="*res://autoload/Netz.gd"
+Konto="*res://autoload/Konto.gd"
+
+[display]
+
+window/size/viewport_width=1280
+window/size/viewport_height=720
+window/stretch/mode="canvas_items"
+window/stretch/aspect="expand"
+window/handheld/orientation=4
+
+[input_devices]
+
+pointing/emulate_mouse_from_touch=true
+
+[rendering]
+
+renderer/rendering_method="mobile"
+renderer/rendering_method.mobile="mobile"
+rendering_device/fallback_to_opengl3=true
+textures/vram_compression/import_etc2_astc=true
+lights_and_shadows/directional_shadow/size=2048
+anti_aliasing/quality/msaa_3d=1
+
+[importer_defaults]
+
+texture={
+"compress/lossy_quality": 0.75,
+"compress/mode": 1
+}

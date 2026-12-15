@@ -10,7 +10,7 @@ let f = 0; const check = (ok, t) => { console.log((ok ? "✓ " : "✗ ") + t); i
 const A = "00000000-0000-0000-0000-00000000a001";
 const NUTZER = { ["tok_anna_" + "x".repeat(30)]: A }, NAME = { [A]: "Anna" };
 const HELD = { [A]: { geschlecht: "mann", frisur: "scheitel", bart: "ohne", haarfarbe: "dunkelbraun", hautfarbe: "mittel", waffe: "schwert", quests: { die_gesperrte_strasse: { s: "fertig" } },
-  inventar: { angelegt: { waffe: "ritterschwert", nebenhand: "rundschild" }, rucksack: [{ g: "splitter", n: 100 }, "magiepanzer", { g: "heiltrank", n: 3 }, "kleiner_heiltrank", "kleiner_heiltrank"], v: 2 } } }, GESPEICHERT = [];
+  inventar: { angelegt: { waffe: "ritterschwert", nebenhand: "rundschild" }, rucksack: [{ g: "splitter", n: 100 }, "trainingshose", { g: "heiltrank", n: 3 }, "kleiner_heiltrank", "kleiner_heiltrank"], v: 2 } } }, GESPEICHERT = [];
 const wer = (u) => (/user_id=eq\.([^&]+)/.exec(u) || [])[1];
 const sb = createServer((req, res) => { let b = ""; req.on("data", (c) => (b += c)); req.on("end", () => { const send = (code, o) => { res.writeHead(code, { "content-type": "application/json" }); res.end(JSON.stringify(o)); };
   if (req.url === "/auth/v1/user") { const id = NUTZER[(req.headers.authorization || "").replace("Bearer ", "")]; return id ? send(200, { id, is_anonymous: false }) : send(401, {}); }
@@ -49,7 +49,7 @@ try {
   await tun(anna, { tat: "ein", g: "kleiner_heiltrank", menge: 0 }); check(bank(anna).kleiner_heiltrank === 2 && imRucksack(anna, "kleiner_heiltrank") === 0, "„Alle“ Kleinen Heiltränke (zwei Fächer) → in der Bank gestapelt: 2");
   await tun(anna, { tat: "ein", g: "ritterschwert", menge: 1 }); check(anna.chat.some((t) => /nicht im Rucksack/.test(t)), "Was nicht im Rucksack liegt, kann man nicht einzahlen");
   await tun(anna, { tat: "ab", g: "splitter", menge: 999 }); check(!bank(anna).splitter && imRucksack(anna, "splitter") === 100, "Mehr abheben als da ist: es kommt alles (30), die Bank-Zeile verschwindet");
-  await tun(anna, { tat: "alles", was: "rucksack" }); check(anna.inv.rucksack.length === 0 && bank(anna).splitter === 100 && bank(anna).heiltrank === 3 && bank(anna).magiepanzer === 1, `Rucksack einzahlen: Rucksack leer, Bank ${JSON.stringify(bank(anna))}`);
+  await tun(anna, { tat: "alles", was: "rucksack" }); check(anna.inv.rucksack.length === 0 && bank(anna).splitter === 100 && bank(anna).heiltrank === 3 && bank(anna).trainingshose === 1, `Rucksack einzahlen: Rucksack leer, Bank ${JSON.stringify(bank(anna))}`);
   await tun(anna, { tat: "alles", was: "ausruestung" }); check(!anna.inv.angelegt.waffe && !anna.inv.angelegt.nebenhand && bank(anna).ritterschwert === 1 && bank(anna).rundschild === 1, "Ausrüstung einzahlen: Schwert und Schild in der Bank");
   await tun(anna, { tat: "ab", g: "heiltrank", menge: 2 }); check(imRucksack(anna, "heiltrank") === 2 && bank(anna).heiltrank === 1, "2 Heiltränke abgehoben, 1 bleibt");
   await tun(anna, { tat: "ab", g: "nichtda", menge: 1 }); check(anna.chat.some((t) => /nicht in deiner Bank/.test(t)), "Unbekanntes kann man nicht abheben");
