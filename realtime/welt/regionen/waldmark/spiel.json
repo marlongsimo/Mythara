@@ -185,8 +185,8 @@
   {
    "id": "kraeuter_tuer",
    "art": "lesen",
-   "x": 54,
-   "y": 49.6,
+   "x": 61.5,
+   "y": 50.6,
    "radius": 1.5,
    "objekt": "kraeuterhaus",
    "abgleich": "keiner",

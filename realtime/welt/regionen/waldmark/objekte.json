@@ -29,7 +29,7 @@
  {"id":"markt_fass","objekt":"dorf_fass_01","x":36.5,"y":38.5},
  {"id":"kraeuterhaus","objekt":"dorf_kraeuterhaus_01","x":62,"y":50},
  {"id":"stand_3","objekt":"dorf_marktstand_03","x":56,"y":40},
- {"id":"markt_kiste_2","objekt":"dorf_kiste_01","x":58.5,"y":40.78},
+ {"id":"markt_kiste_2","objekt":"dorf_kiste_01","x":57,"y":40.78},
  {"id":"huette_sw","objekt":"dorf_huette_holz_01","x":18,"y":38,"dreh":270},
  {"id":"huette_sw_holz","objekt":"dorf_holzstapel_01","x":37,"y":49.4},
  {"id":"scheune","objekt":"dorf_scheune_holz_01","x":83,"y":49},
@@ -73,6 +73,7 @@
  {"id":"zaun_kraeutergarten_15","objekt":"k_hecke","x":62,"y":41.98,"dreh":180},
  {"id":"zaun_kraeutergarten_22","objekt":"k_hecke","x":72,"y":38,"dreh":90},
  {"id":"kraeutergarten_kessel","objekt":"hand_kessel_01","x":69.5,"y":39.5,"s":0.7},
+ {"id":"kraeutergarten_bankkiste","objekt":"steinhag_bankkiste","x":69.5,"y":36.5},
  {"id":"ort_taverne_herd","objekt":"hand_herd_01","x":33.2,"y":25},
  {"id":"ort_d_waldmark_2","objekt":"dorf_holzstapel_01","x":69.1,"y":15},
  {"id":"ort_d_waldmark_3","objekt":"k_faesser","x":43.9,"y":18.8},
@@ -258,6 +259,5 @@
  {"id":"ws_139","objekt":"palisade_2m","x":84,"y":8},
  {"id":"ws_140","objekt":"palisade_2m","x":86,"y":8},
  {"id":"ws_141","objekt":"palisade_2m","x":88,"y":8},
- {"id":"ws_142","objekt":"palisade_2m","x":90,"y":8},
- {"id":"ws_tor_sued","objekt":"palisade_tor_8m","x":48,"y":58}
+ {"id":"ws_142","objekt":"palisade_2m","x":90,"y":8}
 ]

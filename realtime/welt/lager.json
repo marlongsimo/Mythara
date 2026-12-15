@@ -2398,7 +2398,7 @@
 "quest": "pechtann_drei_wildschweine"
 },
 {
-"nr": 166,
+"nr": 181,
 "name": "Neues Lager",
 "reg": "Waldmark & Umland",
 "x": 6330,
@@ -2412,6 +2412,62 @@
 ],
 "radius": 2,
 "leine": 10
+},
+{
+"nr": 182,
+"name": "Trockenmoor Nord",
+"reg": "Waldmark & Umland",
+"x": 6208,
+"y": 6647,
+"g": {
+"moorleiche": 4
+},
+"st": [
+10,
+16
+]
+},
+{
+"nr": 183,
+"name": "Trockenmoor West",
+"reg": "Waldmark & Umland",
+"x": 6148,
+"y": 6668,
+"g": {
+"moorleiche": 4
+},
+"st": [
+10,
+16
+]
+},
+{
+"nr": 184,
+"name": "Trockenmoor Mitte",
+"reg": "Waldmark & Umland",
+"x": 6143,
+"y": 6713,
+"g": {
+"moorleiche": 4
+},
+"st": [
+10,
+16
+]
+},
+{
+"nr": 185,
+"name": "Trockenmoor Süd",
+"reg": "Waldmark & Umland",
+"x": 6157,
+"y": 6748,
+"g": {
+"moorleiche": 4
+},
+"st": [
+10,
+16
+]
 }
 ],
 "streutiere": [
