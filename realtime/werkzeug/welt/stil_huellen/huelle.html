@@ -27,7 +27,7 @@ const cam = new THREE.PerspectiveCamera(42, W / H, 0.5, 600);
 
 const MOD = '/pak/gebaeude/module_aussen/';
 const Q = new URLSearchParams(location.search); const QS = Number(Q.get('q') || 48); let WAND = Q.get('wand') || 'holz'; const BRETTER = Q.get('bretter') ? new RegExp(Q.get('bretter')) : null, LISTE = Q.get('liste') || 'huellen_plaene.json', WAND0 = WAND; const DECK = Q.get('deckung') || 'ziegel';
-let WN = WAND[0].toUpperCase() + WAND.slice(1); const DN = 'Dach' + DECK.split('_').map((w) => w[0].toUpperCase() + w.slice(1)).join('');
+let WN = WAND[0].toUpperCase() + WAND.slice(1); const DN = 'Dach' + DECK[0].toUpperCase() + DECK.slice(1);
 const gl = new GLTFLoader(), cache = new Map();
 const load = (ord, n) => { const k = ord + '/' + n; if (!cache.has(k)) cache.set(k, new Promise((ok, no) => gl.load(MOD + k + '_Aussen.glb', (g) => ok(g.scene), undefined, () => ok(null)))); return cache.get(k); };
 const W_ = (n) => load('wand_' + WAND, WN + '_' + n), D_ = (n) => load('dach_' + DECK, DN + '_' + n), G_ = (n) => load('gemeinsam', n);
