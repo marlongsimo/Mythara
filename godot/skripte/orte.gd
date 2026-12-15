@@ -152,12 +152,40 @@ func tipp(bild: Vector2, p: Vector3, kamera: Camera3D, held_pos: Vector3) -> boo
 		if Vector2(s["x"] - p.x, s["z"] - p.z).length() < 0.9:   # steuerung.md: direkter Treffer (0,6 Felder), Handy-Toleranz 0,9
 			_bank_oeffnen(Vector2(s["x"], s["z"]), held)
 			return true
+	# Nias Salon: Tipp auf die Tür = hinlaufen, dann das Salonfenster (wenn nah genug: Netz.am_salon)
+	if _salon_tuer(p) != Vector2.INF:
+		_salon_oeffnen(held)
+		return true
 	# Schilder, Wegweiser, Steine, Eingänge, Türen
 	var best = _interaktion_bei(p)
 	if best != null:
 		_interaktion_tun(best, held)
 		return true
 	return false
+
+## Tür von Nias Salon (netz/salon.json), wenn der Bodenpunkt p nah an ihr liegt; sonst Vector2.INF
+func _salon_tuer(p: Vector3) -> Vector2:
+	if not Netz.has_method("salon_daten"):
+		return Vector2.INF
+	var sd: Dictionary = Netz.salon_daten()
+	if sd.is_empty():
+		return Vector2.INF
+	var tuer := Vector2(float(sd["x"]), float(sd["y"]))
+	return tuer if Vector2(p.x, p.z).distance_to(tuer) <= 1.6 else Vector2.INF
+
+func _salon_oeffnen(held: Vector2) -> void:
+	if haupt.hud_node == null or Spielzustand.verbindung != "im_spiel":
+		_chat("Der Salon ist nur mit Anmeldung nutzbar. | The salon needs a login.")
+		return
+	var sd: Dictionary = Netz.salon_daten()
+	var tuer := Vector2(float(sd["x"]), float(sd["y"]))
+	var stand := _stand(tuer, held, 2.4)
+	var hn: Control = haupt.hud_node
+	Netz.hingehen(stand, func():
+		if Netz.am_salon(Spielzustand.held.get("pos", Vector2.INF)):
+			hn.fenster_oeffnen("salon", "salon")
+		else:
+			_chat("Geh näher an die Salontür. | Move closer to the salon door."))
 
 ## Interaktion (Schild, Stein, Eingang, Tür) am Bodenpunkt p; null = keine
 func _interaktion_bei(p: Vector3):
@@ -212,6 +240,8 @@ func ziele(bild: Vector2, p: Vector3, kamera: Camera3D, held_pos: Vector3) -> Ar
 			var ort2 := Vector2(sch["x"], sch["z"])
 			aus.append({"art": "bank", "name": "Bankschalter", "farbe": "objekt", "aktionen": [{"text": "Bank öffnen", "sym": "🏦", "haupt": true, "tat": func(): _bank_oeffnen(ort2, held)}]})
 			break
+	if _salon_tuer(p) != Vector2.INF:
+		aus.append({"art": "tuer", "name": "Nias Salon", "farbe": "objekt", "aktionen": [{"text": "Salon betreten", "sym": "💇", "haupt": true, "tat": func(): _salon_oeffnen(held)}]})
 	var ia = _interaktion_bei(p)
 	if ia != null and not str(ia[0]).contains("wegstein"):
 		var tuer: bool = ia.size() > 6 and ia[6] is Dictionary
