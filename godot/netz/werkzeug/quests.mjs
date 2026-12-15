@@ -9,6 +9,7 @@ const bed = (b) => b && Object.fromEntries(Object.entries(b).filter(([k]) => ["p
 const quests = lade("shared/quests.ts").QUESTS.map((q) => ({ id: q.id, titel: q.titel, geber: q.geber, abgabe: q.abgabe || q.geber, einfuehrung: Boolean(q.einfuehrung), einsteiger: Boolean(q.einsteiger),
   figuren: (q.figuren || []).map((f) => f.id),
   schritte: q.schritte.map((s) => ({ id: s.id, bei: liste(s.bei), nach: s.nach || [], ...(s.anzahl ? { anzahl: s.anzahl } : {}), ...(s.ereignis && s.ereignis.art === "objekt" ? { objekt: s.ereignis.id } : {}) })),
+  schalter: Object.fromEntries(Object.entries(q.schalter || {}).map(([k, B]) => [k, liste(B).map(bed)])), /* je Schalter: irgendeine Bedingung gilt → an (shared/quests.ts schalterAn) */
   objekte: (q.objekte || []).map((o) => ({ id: o.id, name: o.name, x: o.x - U, y: o.y - U, modell: o.modell, tat: o.tat, tatText: o.tatText || "", weit: o.weit || 0, heil: (o.heil || []).map(bed) })) }));
 fs.writeFileSync(path.join(hier, "../quests.json"), JSON.stringify(quests));
 const F = lade("shared/faehre.ts"), S = lade("shared/schiffe.ts");

@@ -8,6 +8,9 @@ var haupt: Node3D
 var gel
 var mod
 var radius_laden := 4
+var ordner := "res://daten/welt"   # Karte dieses Managers (Oberwelt: daten/welt, Untergrund: daten/untergrund)
+var nur_objekte := false           # Untergrund: nur Gelände und Objekte (keine Gebäude-/Kleinteil-/Gegnerlisten der Waldlande)
+var vorhanden := {}                # Untergrund: Chunks, für die es Daten gibt (sonst bleibt die Lücke leer)
 var radius_halten := 5
 var chunks := {}             # Vector2i -> Node3D
 var warteschlange: Array = []
@@ -33,7 +36,9 @@ var gegner_von := {}         # Vector2i -> Array von Gegner-Dictionaries (nur ge
 var wasser_mat: Material
 var moor_mat: Material
 
-func starten(h: Node3D, g, m, sz) -> void:
+func starten(h: Node3D, g, m, sz, wo := "res://daten/welt", nur_obj := false) -> void:
+	ordner = wo
+	nur_objekte = nur_obj
 	Spielzustand.verbindung_geaendert.connect(func(_n): alles_neu())
 	haupt = h
 	gel = g
@@ -45,12 +50,12 @@ func starten(h: Node3D, g, m, sz) -> void:
 			wasser_mat = sz.mats[i]
 		elif w == "moor":
 			moor_mat = sz.mats[i]
-	for p in haupt.gegner_plaetze:
+	for p in ([] if nur_objekte else haupt.gegner_plaetze):
 		var k := _chunk_von(float(p[0]), float(p[1]))
 		if not gegner_je_chunk.has(k):
 			gegner_je_chunk[k] = []
 		gegner_je_chunk[k].append(p)
-	var ob: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://daten/welt/objekte.json"))
+	var ob: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(ordner + "/objekte.json"))
 	obj_typen = ob["typen"]
 	obj_glb = ob["glb"]
 	obj_masst = ob["massstab"]
@@ -59,6 +64,10 @@ func starten(h: Node3D, g, m, sz) -> void:
 		if not obj_je_chunk.has(k):
 			obj_je_chunk[k] = []
 		obj_je_chunk[k].append(p)
+	if nur_objekte:
+		for c in JSON.parse_string(FileAccess.get_file_as_string(ordner + "/welt.json"))["chunks"]:
+			vorhanden[Vector2i(int(c[0]), int(c[1]))] = true
+		return
 	for pl in JSON.parse_string(FileAccess.get_file_as_string("res://haus/bauten/bauten.json")):
 		var k := _chunk_von(float(pl["x"]), float(pl["y"]))
 		if not gebaeude_je_chunk.has(k):
@@ -218,7 +227,7 @@ func aktualisieren(held: Vector3, sofort := false) -> void:
 					if maxi(absi(dx), absi(dz)) != r:
 						continue
 					var k := Vector2i(hk.x + dx, hk.y + dz)
-					if k.x < 0 or k.y < 0 or k.x >= int(gel.b / C) or k.y >= int(gel.h / C) or chunks.has(k):
+					if k.x < 0 or k.y < 0 or k.x >= int(gel.b / C) or k.y >= int(gel.h / C) or chunks.has(k) or (nur_objekte and not vorhanden.has(k)):
 						continue
 					warteschlange.append(k)
 		for k in chunks.keys():

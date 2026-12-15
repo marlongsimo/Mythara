@@ -30,6 +30,16 @@ signal tat_gezeigt(text: String, lv_text: String, lv_farbe: Color)
 signal dialog_neu(m: Dictionary)
 ## Quest-Stände oder Questpunkte haben sich geändert
 signal quests_geaendert()
+## Antwort auf Netz.zu_freund(name): ok = der Held springt zum Freund, sonst text = Grund
+signal zu_freund_ergebnis(name: String, ok: bool, text: String)
+## Ein anderer Spieler hat dir live eine Freundschaftsanfrage geschickt (angenommen = false) oder deine angenommen (true)
+signal freundanfrage_neu(von: String, angenommen: bool)
+## Antwort des Servers auf die Boss-Wahl (Netz.boss_wahl)
+signal boss_wahl_ergebnis(id: String, ok: bool, text: String)
+## Spielerliste der Welt-Verbindung (Nachricht spieler/spielerd) geändert; welt_spieler = [{id, name, held, level, gast, aussehen, pet, arbeit, pos}], online = Spieler auf dem Server
+signal welt_spieler_geaendert()
+## Folgen eines Mitspielers: folgt = Name ("" = niemandem); kommt mit folgen_geaendert
+signal folgen_geaendert(name: String)
 ## Herstell-Auswahl „Wie viele?“ (Mengenfenster): daten = {titel, ergebnisse: [{id, name, bild, zeile, hoechstens, zu}], los: Callable(id: String, n: int)} – das HUD öffnet hud.fenster_oeffnen("menge", daten)
 signal menge_fragen(daten: Dictionary)
 ## Handel zwischen Spielern: Spielzustand.handel geändert ({} = kein Handel; {anfrage_von} = jemand fragt; sonst offener Handel)
@@ -44,6 +54,8 @@ signal reise_ereignis(e: Dictionary)
 signal geschosse_geaendert()
 ## Wirkungen (Tränke, Essen) des eigenen Helden
 signal wirkungen_geaendert()
+## Update-Countdown (server/src/update.ts → Updateband im HUD); Netz füllt `update` mit der Servernachricht t:"update" und sendet das Signal
+signal update_geaendert()
 ## eigene Todeshaufen (Karte/Minikarte)
 signal todeshaufen_geaendert()
 ## Tipp auf eine Werkstatt (Feuer, Herd, Werkbank …): das HUD zeigt das Rezeptfenster; stand = Standplatz für Netz.herstellen
@@ -117,10 +129,15 @@ var reise: Dictionary = {}
 var geschosse: Dictionary = {}
 ## Wirkungen: [{id, name, symbol, text (z. B. „Defense +2“), bis (Time.get_ticks_msec)}]
 var wirkungen: Array = []
+var update: Dictionary = {}   # {stufe, um (Unix-ms), versatz (Serveruhr − Geräteuhr, ms), text, sperre, minuten} – leer = kein Update angekündigt
 ## Todeshaufen: id -> {pos: Vector2 (Godot-Felder), region, offen_ab (ms), bis (ms), n} – Zeiten in Time.get_ticks_msec
 var todeshaufen: Dictionary = {}
 ## Quest-Stände unverändert vom Server (auch „auftrag_N…“): id -> Stand
 var quests_roh: Dictionary = {}
+var boss_wahl: Dictionary = {}
+var welt_spieler: Array = []
+var online := 0
+var folgt := ""
 ## Quest-Details je begonnener Quest: {quest_id: {titel, phase (neu|laeuft|fertig …), schritte: [{id, erledigt, moeglich}]}} – ändert sich mit quests_geaendert
 var quest_details: Dictionary = {}
 ## letzte Systemmeldung: {text, art}

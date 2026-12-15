@@ -4,13 +4,13 @@ Stand 14.12.2026, Rolle Godot-Lead (Untersuchung: Quelltext und Dokus, nichts am
 
 | Bereich | Funktion (Web-Datei) | Stand in Godot | Zuständig | Aufwand | Bemerkung |
 |---|---|---|---|---|---|
-| Ton | Hintergrundmusik, Dauerschleife „Sanctuary of the Ancient“ (musik.ts) | fehlt | Lead | M | In godot gibt es weder Audio-Code (AudioStreamPlayer/AudioServer) noch Audiodatei, keinen Bus, keinen Autoload. LUECKENLISTE: „Musik, Sounds ✗“. |
+| Ton | Hintergrundmusik, Dauerschleife „Sanctuary of the Ancient“ (musik.ts) | fertig | Ton | – | autoload/Ton.gd, Paket „ton“ (ci/pakete.json), Lautstärke 0,35, nur im Spiel. Herkunft/Lizenz der Datei im Repo undokumentiert (Nutzer bestätigt). |
 | Ton | Start erst nach erster Berührung/Taste (Autoplay-Sperre) (musik.ts) | fehlt | Lead | S | Nur für Web-Export relevant; auf Handy/PC nicht nötig. |
-| Ton | Pause, wenn App im Hintergrund ist (musik.ts) | fehlt | Lead | S | Über NOTIFICATION_APPLICATION_PAUSED lösbar. |
-| Ton | Schalter „Musik“ in den Einstellungen | teilweise | HUD | S | Schalter setzt Einstellungen.lautstaerke, aber es hört keiner zu (kein Ton). |
-| Ton | Lautstärke-Wert | teilweise | Lead | S | Wird gespeichert (autoload/Einstellungen.gd), mit keinem Audio-Bus verbunden. |
-| Ton | Soundeffekte (Treffer, Schritte, Sammeln, Klicks, Level-Up) | fehlt | Lead | L | Keine Assets, keine Auslöser. Ob das Web Effekte hat (außer Musik), ist nicht geprüft. |
-| Ton | Umgebungsgeräusche, Wetter-Ton | fehlt | Lead | M | Wetter selbst ist noch offen. |
+| Ton | Pause, wenn App im Hintergrund ist (musik.ts) | fertig | Ton | – | Ton.gd: APPLICATION_PAUSED/FOCUS_OUT. |
+| Ton | Schalter „Musik“ in den Einstellungen | fertig | Ton | – | Wirkt auf den Bus „Musik“; dazu Schalter „Effekte“ und „Umgebung“ (rechte Spalte). |
+| Ton | Lautstärke-Wert | fertig | Ton | – | Einstellungen.lautstaerke → Bus „Musik“ (0,8 ≙ Web 0,35). |
+| Ton | Soundeffekte (Treffer, Schritte, Sammeln, Klicks, Level-Up) | teilweise | Ton | – | Wie im Web nur die fünf Kampfklänge (Würfel, Hieb, Zauber, Heilung, Schild; js/klang.js): Treffer/Kritisch → Hieb, Heilung → Heilklang. Schritte, Sammeln, Klicks, Level-Up, Beute, Boss-Ansagen gibt es im Web nicht (neuer Inhalt, Freigabe nötig). |
+| Ton | Umgebungsgeräusche, Wetter-Ton | teilweise | Ton | – | Bus und Schalter „Umgebung“ da; das Web hat keine Umgebungsgeräusche. |
 | Einstellungen | Sprache DE/EN im Spiel (domsprache.ts, shared/sprache/en.ts) | fertig | HUD | S | hud/sprache.gd (Tx), texte_en.json; fehlende Sätze fallen auf Deutsch zurück. |
 | Einstellungen | Sprachwahl auf Start/Willkommen (seitensprache.ts) | fertig | HUD | S | willkommen.gd; ob auch in anmeldung.gd, nicht geprüft. |
 | Einstellungen | Englische Texte vollständig | teilweise | HUD | M | Abdeckung nicht gezählt; Server-/Questtexte (netz/*.json) nur deutsch. |
