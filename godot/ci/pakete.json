@@ -354,6 +354,13 @@
    ]
   },
   {
+   "name": "stil_objekte",
+   "text": "Neue Objektmodelle des Design-Overhauls (Bäume, bald Zäune/Mauern/Props)",
+   "muster": [
+    "modelle/stil/**"
+   ]
+  },
+  {
    "name": "skilling",
    "text": "Sammelstellen, Werkstätten, Werkzeuge, Deko",
    "muster": [
