@@ -21,7 +21,7 @@ const STATIONEN := [
 	{"name": "Kochstelle", "datei": "realtime/shared/kochstellen.json", "aussen": "", "innen": "stellen", "artfeld": "station", "regionfeld": "ort", "farbe": Color(1.0, 0.55, 0.2), "symbol": true},
 	# stationen_orte.json (Systeme): Gruppen id → {x, y[, station]}; nur verschieben (die Stationen selbst stehen im Spielcode)
 	# Neu und Löschen (Format von Systeme 15.12.): neue Schlüssel ws_…; Code-Einträge (ohne ws_) werden mit null gelöscht, ws_-Einträge entfernt
-	{"name": "Station", "datei": "realtime/welt/stationen_orte.json", "gruppen": ["werkstaetten", "bankschalter", "bankgebaeude", "bankkisten", "salons", "salon"],
+	{"name": "Station", "datei": "realtime/welt/stationen_orte.json", "gruppen": ["werkstaetten", "bankschalter", "bankkisten", "salons", "salon"],
 		"artfeld": "station", "farbe": Color(0.95, 0.85, 0.3), "symbol": true, "zeilen": true},
 	{"name": "Kräuterkessel", "datei": "realtime/welt/kraeuter_standorte.json", "aussen": "", "innen": "kessel", "regionfeld": "region", "farbe": Color(0.75, 0.45, 0.95)},
 ]
@@ -130,7 +130,7 @@ func _art(e, gruppe: Dictionary, q := -1) -> String:
 	if e is Dictionary:
 		var f := String(QUELLEN[q].get("artfeld", "art")) if q >= 0 else "art"
 		var a := String(e.get(f, e.get("art", "")))
-		return a if a != "" else {"bankschalter": "Bankschalter", "bankgebaeude": "Bankgebäude", "bankkisten": "Bankkiste", "salon": "Friseur", "salons": "Friseur", "": String(QUELLEN[q]["name"]) if q >= 0 else ""}.get(String(gruppe.get("name", "")), String(gruppe.get("name", "")))
+		return a if a != "" else {"bankschalter": "Bankschalter", "bankkisten": "Bankkiste", "salon": "Friseur", "salons": "Friseur", "": String(QUELLEN[q]["name"]) if q >= 0 else ""}.get(String(gruppe.get("name", "")), String(gruppe.get("name", "")))
 	return String(gruppe.get("art", ""))
 
 func _zeichnen() -> void:
@@ -318,9 +318,6 @@ func loeschen() -> void:
 	if titel == "Stationen":
 		var id := _gewaehlt_id()
 		var g: Dictionary = gewaehlt.get("gruppe", {})
-		if String(g.get("name", "")) == "bankgebaeude":
-			w.ui.meldung("Bankgebäude sind Baupläne der Welt – das Gebäude im Reiter Objekte löschen.", true)
-			return
 		var vdatei = w.quelle.json("realtime/welt/stationen_verweise.json")
 		var verweise = vdatei.get("verweise", {}) if vdatei is Dictionary else {}
 		if verweise is Dictionary and verweise.has(id) and _loeschen_bestaetigt != id:
