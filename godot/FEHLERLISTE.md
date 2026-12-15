@@ -1,6 +1,32 @@
 # Fehlerliste Godot-App (Rolle Godot-Bugs)
 
-Format je Eintrag: Befund · Ursache · Zuständig · Stand · Build.
+## Übersicht (Übergabe an den Godot-Spiel-Chat, Stand 15.12.2026)
+
+| Nr. | Kurz | Ursache | Zuständig | Stand |
+|---|---|---|---|---|
+| F1 | Tipp auf Boden → „Sprechen: Anselm“ | WebView-Trefferpaket (Hybrid) – mit der Abschaffung des WebView hinfällig | – | erledigt durch Umbau (reiner Godot-HUD-Betrieb) |
+| F2–F5 | Lauf-Animation, Hieb-Timing, Baumstumpf, überlagerte Bodenbeschriftungen | Figuren/Welt (Details unten) | Godot-Lead | gemeldet; Stand beim Lead prüfen |
+| F6, F7 | Rüstung am Helden unsichtbar; erster Sammel-Takt ohne Hieb | belegt (unten) | Godot-Bugs | behoben, gemergt |
+| F8 | Kamera hakt beim Drehen | Kamera vor Heldenposition gesetzt | Godot-Bugs | behoben, gemergt |
+| F9, F10 | Schild/Waffe bleiben beim Sammeln; Werkzeug zu klein | Werkzeug als Waffenteil | Godot-Bugs | behoben, gemergt |
+| F11 | Heimteleport öffnet Wegstein-Menü | falsche Nachricht | Godot-Bugs | behoben, gemergt |
+| F12 | NPC „Sprechen“ → „Hier ist niemand.“ | Händler sind keine Questfiguren; Server kennt sie nicht | Godot-Client | behoben (**#482**, vorher #476 nur Eintrag); Jori serverseitig nicht reproduzierbar → offen, falls der Nutzer sie noch trifft |
+| F12b | Händler und Questfigur doppelt an einer Stelle | getrennte Einträge in npcs.json | Godot-Client | behoben (**#482**) |
+| F-A | Aussehen beim Start nicht angewendet | leere Namensliste überschrieb held.aussehen | Godot-Client | behoben (**#479**), am Gerät zu prüfen |
+| F-B | Riesiger XP-Drop | Berufe kamen später, Basis war leer | HUD | behoben (**#479**) |
+| F-C | Messanzeige ungefragt an | debug_hud Vorgabe true | Godot-Client | behoben (**#479**) |
+| B1 | Tipp ins Haus ohne Bewegung/Marker | Lesetexte fingen Tipps ab (12/12 Felder im Bankhaus) | Godot-Client | behoben (**#483**) |
+| B2 | Bankschalter nicht anklickbar | Treffer nur am Bodenpunkt, Modell 2,45 m hoch | Godot-Client | behoben (**#478**) |
+| B3 | Bank durch die Wand | Server nahAnBank nur Abstand; Client Standfeld ohne Sichtlinie | Client + **Systeme** | Client behoben (**#478**), Server behoben (**#480**, Wandprüfung `nahAnBank`, live) |
+| B4 | Minikarten-Symbole wandern | Symbole mit geglättetem Held, Bild = Schnappschuss | Godot-Client | behoben (**#478**) |
+| B5 | Klick auf Minikarte läuft nicht | mouse_filter IGNORE, keine Eingabe | Godot-Client | behoben (**#478**) |
+| B6 | Keine roten Gegnerpunkte | Punkte klein/unter anderen; Sichtbarkeit am Gerät nicht belegt | Godot-Client | behoben (**#483**), am Gerät prüfen |
+| B7 | Keine Sprechblase beim Chat | Funktion fehlte in Godot | Godot-Client | behoben (**#508**), Build 106 |
+| B8 | System-Texte zweisprachig „DE \| EN“ | Godot schreibt „DE \| EN“ in Chat/Meldungen, nichts wählte die Sprache | Godot-Client | behoben (dieser PR), Build 106 |
+| – | Händler-Regale/alte Tresen in Waldmark | veraltete Weltdaten | Godot-Lead (baut neu) | offen beim Lead |
+| – | Minikarte-Symbole „Minikarte fehlt“ (F10-Merkzettel) | siehe B4/B5 | – | erledigt |
+
+Format je Eintrag unten: Befund · Ursache · Zuständig · Stand · Build.
 
 ## F1 – „Sprechen: Anselm“ bei Tipp auf freien Boden (Waldmark-Markt)
 - **Befund:** Build 87. Tipp auf freien Boden links neben einem Marktstand → Aktion „Sprechen: Anselm“, der Held läuft in die andere Richtung. Anselm steht am anderen Ende des Dorfs.
@@ -127,3 +153,8 @@ Format je Eintrag: Befund · Ursache · Zuständig · Stand · Build.
 ## B7 – Keine Sprechblase über der Figur beim öffentlichen Chat (Meldung des Nutzers, Build 104/105)
 - **Ursache (belegt):** In Godot gab es Sprechblasen gar nicht (kein Code); das Web zeigt sie über `blase3d` (welt3d/mitspieler.ts). Nicht die Zuordnung war kaputt – es fehlte die Funktion.
 - **Behoben:** `figuren.gd _blase` (auf `Spielzustand.chat_neu`): nur öffentlicher Chat, Absender-Kennung `i` per `int()` (Float-sicher) auf Held bzw. `Spieler_<id>`, Label3D mit Billboard über dem Kopf, höchstens 60 Zeichen, 3,5 s + 60 ms je Zeichen (max. 9 s), neue Blase ersetzt die alte. Test `ci/blase_test` 4/4. **Build:** 106.
+
+## B8 – System-Texte im Chat zweisprachig („Deutsch | English“) (Meldung des Nutzers, Build 104/105)
+- **Ursache (belegt):** Godot-eigene Texte (`Netz.gd _system(...)`, `orte.gd _chat(...)`, `Spielzustand.melden`) stehen als „Deutsch | English“; das Web trennt das nach Sprache, Godot zeigte den rohen Text. Vom Server kommende Texte sind schon in der Sprache des Spielers (`inSprache`).
+- **Behoben:** `Tx.wahl()` (hud/sprache.gd) zeigt nur die Hälfte der gewählten Sprache; angewendet in `Tx.t` (alle Fenster/Meldungen/Titel), im Chat für Systemzeilen, in der Tatanzeige. Test `ci/zweisprachig_test` 6/6. **Build:** 106.
+- **Offen/Hinweis:** Texte, die „ | “ aus anderem Grund enthalten und eine gerade Teilezahl haben, würden halbiert – bisher nicht gefunden.

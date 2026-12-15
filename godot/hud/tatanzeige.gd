@@ -22,7 +22,7 @@ func _ready() -> void:
 		Spielzustand.connect("sammel_ziel_geaendert", func():
 			var z = Spielzustand.get("sammel_ziel")
 			if z is Dictionary and str(z.get("text", "")) != "":
-				zeigen(str(z["text"])))   # Umformung wie live: tatText → „Fällen: Eiche“
+				zeigen(Tx.wahl(str(z["text"]))))   # Umformung wie live: tatText → „Fällen: Eiche“
 
 func _process(_d: float) -> void:
 	# Moment-Fenster („Riss!“, „Tau!“ …): solange moment_bis läuft, einmal groß anzeigen
@@ -53,6 +53,7 @@ static func tat_text(t: String) -> String:
 	return t
 
 func zeigen(text: String, lv_text := "", lv_farbe := Color.WHITE, roh := false) -> void:
+	text = Tx.wahl(text)
 	if text == "":
 		return
 	if _pille == null:

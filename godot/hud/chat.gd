@@ -153,7 +153,7 @@ func neu_zeichnen() -> void:
 			var d := Time.get_datetime_dict_from_unix_time(int(float(z["zeit"]) / 1000.0))
 			zeit = "[%02d:%02d] " % [d.hour, d.minute]
 		var von := String(z.get("von", ""))
-		var text := _esc(String(z.get("text", "")))
+		var text := _esc(Tx.wahl(String(z.get("text", ""))) if String(z.get("kanal", "")) == "system" else String(z.get("text", "")))
 		if String(z.get("kanal", "")) == "system":
 			_liste.append_text("[i]%s%s[/i]\n" % [zeit, text])
 		elif von != "":
