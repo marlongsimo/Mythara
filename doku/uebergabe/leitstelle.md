@@ -1,31 +1,18 @@
-# Übergabe Leitstelle (Stand 04.12.2026)
+# Übergabe Leitstelle (Stand 15.12.2026)
 
 Die Leitstelle koordiniert die Rollen-Chats per `send_message` (claude-code-remote) und über GitHub (`gh api`, nur REST). Sie pflegt `doku/KANON.md` und `doku/STAND.md` und berichtet dem Nutzer kurz und **immer auf Deutsch**. Ihr Zweig ist `claude/relaxed-sagan-erl6lf`.
 
 ## Rollen-Chats (Sitzungs-IDs)
 | Rolle | ID | Modell-Empfehlung |
 |---|---|---|
-| Integration | session_01TxcDgAz29gavCjRTiXCBLB | Opus 5.5 |
-| Systeme | session_01TxcDgD1WWMr3RapebrCS9c | Opus 5.5 |
-| Bugs | session_01TxcDgCbmWBUtRdqteuxHgV | Sonnet 5.5 |
-| Oberfläche | session_01TxcDgCpD7gBFUkXmCEAGru | Sonnet 5.5 |
-| Figuren & 3D | session_01TxcDgESXwAZpcE35R7ePiE | Sonnet 5.5 (war mit Fable 5.2 angelegt, zu teuer) |
-| Welt | session_01TxcDgCGDXB5iarBWHVLHjr | Sonnet 5.5 |
-| Quests | session_01TxcDgAb5mgznXSTmeAUJQt | Sonnet 5.5 |
-| Konzept | session_01TxcDgE1pPWKZD7XQMv1y1A (archiviert 11.12.) | Opus 5.5 |
-| Englisch | session_01TxcDgBLu1hSgMbovN6VsnX | Sonnet 5.5 |
-| Big Update (Konzept) | session_01TxcDgBVtG42E3LYAXBupss | Sonnet 5.5 |
-| Godot-Lead (Welt & Builds, alle iOS-Builds) | session_01TxcDgCf2Cw16E6q64dNQoH | Sonnet 5.5 |
-| Godot-Darsteller (three-Darstellung herauslösen) | session_01TxcDgAgNGzCREwjXb1CiJ5 | Opus 5.5 |
-| Godot-Karte & Schilder | session_01TxcDgCTbcgt5oTFTzDnCyD | Sonnet 5.5 |
-| Godot-Brücke (WebView, Schnittstelle) | session_01TxcDgF3UPcNDLnmbK35Goe | Opus 5.5 |
-| Godot-Bugs | session_01TxcDgEQTRUnQdemifAp5kC | Sonnet 5.5 |
-| Werkstatt (Welt-Editor, Mac-App) | session_01TxcDgBKMW5CYh1AevYaPRM | Opus 5.5 |
-| Video | session_01TxcDgCwkYKcHDyZnrUAMiy | Sonnet 5.5 |
-| Test-Rechner | session_01TxcDgDbF2JLchxUfFVcLBq (archiviert 11.12.) | Sonnet 5.5 |
-| App & Desktop | session_01TxcDgApSCCY6qqcwc9mG3t (archiviert 11.12.) | Sonnet 5.5 |
+| **Godot-Spiel** (ab 15.12.: Godot-Lead, HUD, Netz, Bugs) | session_01TxcDgDy7R6uYQ9yFDdoUZD | Opus 5.5 |
+| **Server & Systeme** (ab 15.12.: Systeme, Quests, Big Update) | session_01TxcDgAm15Qic4uFQpTgAgL | Opus 5.5 |
+| **Welt & Werkstatt** (ab 15.12.: Welt, Werkstatt, Figuren) | session_01TxcDgDYHvz8uWyZE4NXN5Q | Opus 5.5 |
+| **Integration & Builds** (ab 15.12.) | session_01TxcDgFCQu5BYXh5y1zAJiH | Opus 5.5 |
 | Mac-Sitzung des Nutzers (bridge) | session_01TxcDgF5XusP9wnCgF8p3r8 | – (Nachrichten an sie brauchen einmal die Freigabe des Nutzers über confirm_repository_trust) |
-| alte Leitstelle | session_01TxcDgDBfCJUBmFcgn7wFuD | – |
+| Leitstelle | session_01TxcDgDBfCJUBmFcgn7wFuD | Opus 5.5 |
+
+Archiviert am 15.12. (Chat-Umbau, Übergaben in `doku/uebergabe/2026-12-15/`): Integration session_01TxcDgAz29gavCjRTiXCBLB, Systeme session_01TxcDgD1WWMr3RapebrCS9c, Oberfläche session_01TxcDgCpD7gBFUkXmCEAGru, Figuren session_01TxcDgESXwAZpcE35R7ePiE, Welt session_01TxcDgCGDXB5iarBWHVLHjr, Quests session_01TxcDgAb5mgznXSTmeAUJQt, Englisch session_01TxcDgBLu1hSgMbovN6VsnX, Big Update session_01TxcDgBVtG42E3LYAXBupss, Godot-Lead session_01TxcDgCf2Cw16E6q64dNQoH, Godot-Darsteller session_01TxcDgAgNGzCREwjXb1CiJ5, Godot-HUD session_01TxcDgCTbcgt5oTFTzDnCyD, Godot-Brücke session_01TxcDgF3UPcNDLnmbK35Goe, Godot-Bugs session_01TxcDgEQTRUnQdemifAp5kC, Werkstatt session_01TxcDgBKMW5CYh1AevYaPRM, Video session_01TxcDgCwkYKcHDyZnrUAMiy. Früher archiviert: Bugs, Konzept, Test-Rechner, App & Desktop.
 
 ## Zeitpläne (scheduled tasks)
 - Fehler-Sichtung alle 12 h (08:41 und 20:41 Berlin). Sie liest `public.rpg_feedback` mit art='bug' im Supabase-Projekt jxtxatmydlfemzjeupri **nur lesend**. Echte Fehler werden zu Issues mit den Labels `rolle:bugs` + `bug`, **ohne personenbezogene Daten**, denn das Repository ist öffentlich.
