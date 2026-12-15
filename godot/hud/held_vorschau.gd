@@ -53,11 +53,11 @@ func _ready() -> void:
 	var k := Camera3D.new()
 	k.fov = 30.0
 	if _modus == "kopf":
-		k.position = Vector3(0.0, 1.73, 1.05)
+		k.position = Vector3(0.0, 1.80, 1.55)
 		vp.add_child(k)
 		k.look_at(Vector3(0.0, 1.70, 0.0))
 	else:
-		k.position = Vector3(0.0, 1.0, 4.4)
+		k.position = Vector3(0.0, 1.0, 3.9)
 		vp.add_child(k)
 		k.look_at(Vector3(0.0, 0.98, 0.0))
 
