@@ -23,7 +23,7 @@ Eigene Mac-App zum Bauen der Welt per Drag and Drop. Gleicher Godot-Code und gle
 
 ## Regeln
 - Speichern nur in die vorhandenen Weltformate unter `realtime/welt`. Keine neuen Formate ohne Leitstelle.
-- Keine Geheimnisse in Dateien: die GitHub-Anmeldung liegt nur im macOS-Schlüsselbund. Die Client-ID der OAuth-App ist öffentlich (Variable `WERKSTATT_GITHUB_CLIENT_ID`).
+- Keine Geheimnisse in Dateien: die GitHub-Anmeldung liegt nur im macOS-Schlüsselbund. Standard ist ein Fine-grained Token nur für dieses Repo (Contents, Pull requests). Später eine **GitHub App** (keine OAuth App, die bräuchte `public_repo` = alle öffentlichen Repos) mit Device Flow, nur auf diesem Repo installiert; ihre Client-ID ist öffentlich (Variable `WERKSTATT_GITHUB_CLIENT_ID`).
 - Keine Castle-Grounds-Dateien. `werkstatt/` liegt in keinem Inhaltspaket (`ci/pakete_bauen.py`, AUSSCHLUSS_ORDNER).
 - Veröffentlichen legt `claude/werkstatt-<datum>-<zeit>` an und stellt einen PR gegen `feature/realtime-engine`; die Integration prüft, der Nutzer gibt frei.
 
