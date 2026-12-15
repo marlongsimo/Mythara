@@ -970,6 +970,27 @@ func _initialize() -> void:
 	ar_b.set_corner_radius_all(24)
 	t.set_type_variation("ArBild", "Panel")
 	t.set_stylebox("panel", "ArBild", ar_b)
+	# ── Wirkungsschilder (Original wirkanzeige.ts: Georgia 600 11 px #f3e6c4, Grund rgba(30,55,30,.85), Rand 1 px #8fbf6a, Radius 10, Zeit #cfe8b8) ──
+	t.set_type_variation("WirkSchild", "Panel")
+	var ws := StyleBoxFlat.new()
+	ws.bg_color = Color(30.0 / 255.0, 55.0 / 255.0, 30.0 / 255.0, 0.85)
+	ws.border_color = Color("8fbf6a")
+	ws.set_border_width_all(3)
+	ws.set_corner_radius_all(30)
+	ws.shadow_color = Color(0, 0, 0, 0.5)
+	ws.shadow_size = 6
+	ws.shadow_offset = Vector2(0, 3)
+	ws.content_margin_left = 6
+	ws.content_margin_right = 24
+	ws.content_margin_top = 3
+	ws.content_margin_bottom = 3
+	t.set_stylebox("panel", "WirkSchild", ws)
+	var wirk_font: Font = load("res://hud/schrift/cormorant-garamond-latin-600-normal.woff2")
+	for wv in [["WirkText", "f3e6c4"], ["WirkZeit", "cfe8b8"]]:
+		t.set_type_variation(wv[0], "Label")
+		t.set_font("font", wv[0], wirk_font)
+		t.set_font_size("font_size", wv[0], 36)
+		t.set_color("font_color", wv[0], Color(wv[1]))
 	# ── Eingabefeld ──
 	t.set_type_variation("Eingabe", "LineEdit")
 	var ef := box("eingabe_feld", 24, 24, 24, 24, false)
