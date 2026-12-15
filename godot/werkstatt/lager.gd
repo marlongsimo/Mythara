@@ -28,9 +28,100 @@ func _ready() -> void:
 	_mat_lager = _mat(Color(0.85, 0.2, 0.15, 0.55))
 	_mat_tier = _mat(Color(0.95, 0.75, 0.3, 0.8))
 	_mat_wahl = _mat(Color(1, 1, 0.5, 0.9))
+	_mat_streif = _mat(Color(1.0, 0.6, 0.2, 0.45))
+	_mat_leine = _mat(Color(0.9, 0.3, 0.9, 0.35))
 	_knoten = Node3D.new()
 	add_child(_knoten)
 	visible = false
+
+## Standardwerte und Grenzen (Format von Systeme 15.12.): nur geschrieben, wenn geändert
+const REGLER := {
+	"radius": ["Größe", 1.0, 8.0, "Abstand der Ringe, in denen die Gegner stehen"],
+	"wandern": ["Umherstreifen", 0.0, 10.0, "wie weit die Gegner um ihren Platz laufen"],
+	"leine": ["Verfolgungsweite", 6.0, 20.0, "wie weit sie dir folgen, bevor sie umkehren"],
+}
+var _mat_streif: StandardMaterial3D
+var _mat_leine: StandardMaterial3D
+var _aggro := {}         ## Gegnerart -> Aggro-Reichweite (shared/config.ts); -1 = friedlich
+var _aggro_std := 5.5
+
+func gegner_zahl(l: Dictionary) -> int:
+	var n := 0
+	for a in l.get("g", {}):
+		n += int(l["g"][a])
+	return n
+
+func wert(l: Dictionary, k: String) -> float:
+	if l.has(k):
+		return clampf(float(l[k]), REGLER[k][1], REGLER[k][2])
+	match k:
+		"radius": return 3.0 if gegner_zahl(l) > 8 else 2.0
+		"wandern": return 4.0
+		_: return 14.0
+
+## Halbmesser der Aufstellung: Gegner 1 in der Mitte, dann Ringe mit 6, 12, 18 Plätzen im Abstand radius, 2·radius, 3·radius
+func aufstellung(l: Dictionary) -> float:
+	var n := gegner_zahl(l)
+	var r := wert(l, "radius")
+	return 0.0 if n <= 1 else (r if n <= 7 else (2.0 * r if n <= 19 else 3.0 * r))
+
+func _kreis(mitte: Vector3, r: float, dicke: float, m: Material) -> MeshInstance3D:
+	var k := MeshInstance3D.new()
+	var tm := TorusMesh.new()
+	tm.inner_radius = maxf(0.05, r - dicke)
+	tm.outer_radius = r + dicke
+	tm.rings = 64
+	k.mesh = tm
+	k.material_override = m
+	k.position = mitte
+	_knoten.add_child(k)
+	return k
+
+func _aggro_lesen() -> void:
+	var t: String = w.quelle.text("realtime/shared/config.ts")
+	if t == "":
+		return
+	var rs := RegEx.create_from_string("AGGRO:\\s*([\\d.]+)")
+	var m := rs.search(t)
+	if m:
+		_aggro_std = float(m.get_string(1))
+	var ra := RegEx.create_from_string("(?m)^ {2}([a-z_0-9]+): \\{ name:")
+	var treffer := ra.search_all(t)
+	for zi in treffer.size():
+		var z: RegExMatch = treffer[zi]
+		var ende: int = treffer[zi + 1].get_start() if zi + 1 < treffer.size() else t.length()
+		var rest: String = t.substr(z.get_end(), ende - z.get_end())
+		if rest.contains("aggressiv: false"):
+			_aggro[z.get_string(1)] = -1.0
+			continue
+		var am := RegEx.create_from_string("aggroReich:\\s*([\\d.]+)").search(rest)
+		if am:
+			_aggro[z.get_string(1)] = float(am.get_string(1))
+
+## Wegsicherheit wie test/welt-wegsicher.test.mjs: Abstand zum nächsten Wegfeld > wandern + Aggro + 2 (je Gegner; hier vom Rand der Aufstellung)
+func weg_warnung(l: Dictionary) -> String:
+	var aggro := -1.0
+	for a in l.get("g", {}):
+		var ag: float = _aggro.get(a, _aggro_std)
+		aggro = maxf(aggro, ag)
+	if aggro < 0.0:
+		return ""
+	var noetig := wert(l, "wandern") + aggro + 2.0
+	var aufst := aufstellung(l)
+	var such := int(ceil(noetig + aufst)) + 1
+	var cx := int(floor(float(l["x"])))
+	var cy := int(floor(float(l["y"])))
+	var best := INF
+	for dy in range(-such, such + 1):
+		for dx in range(-such, such + 1):
+			var d := Vector2(dx, dy).length()
+			if d >= best or d > such:
+				continue
+			if String(w.boden.zeichen_bei(cx + dx, cy + dy)) in ["e", "k", "p"]:
+				best = d
+	if best - aufst < noetig:
+		return "Zu nah am Weg: %.0f Felder, nötig %.0f (Umherstreifen %.0f + Angriffsweite %.1f + 2). Weniger umherstreifen oder das Lager weiter weg setzen." % [maxf(0.0, best - aufst), noetig, wert(l, "wandern"), aggro]
+	return ""
 
 func _mat(c: Color) -> StandardMaterial3D:
 	var m := StandardMaterial3D.new()
@@ -56,6 +147,7 @@ func region_geladen() -> void:
 			for g in o.get("gebiete", []):
 				if String(g.get("art", "")) in ["Stadt", "Dorf", "Gehöft"] and g.has("schrift"):
 					_orte.append([g["name"], float(g["schrift"][0]), float(g["schrift"][1])])
+		_aggro_lesen()
 		var wl = w.quelle.json("realtime/welt/waelle.json")
 		var wl_liste: Array = wl if wl is Array else (wl.get("waelle", wl.get("eintraege", [])) if wl is Dictionary else [])
 		for e in wl_liste:
@@ -95,15 +187,13 @@ func _zeichnen() -> void:
 		var n := 0
 		for a in l.get("g", {}):
 			n += int(l["g"][a])
-		var ring := MeshInstance3D.new()
-		var tm := TorusMesh.new()
-		tm.inner_radius = 5.6
-		tm.outer_radius = 6.0
-		tm.rings = 48
-		ring.mesh = tm
-		ring.material_override = _mat_wahl if wahl else _mat_lager
-		ring.position = _g(float(l["x"]), float(l["y"])) + Vector3(0, 0.3, 0)
-		_knoten.add_child(ring)
+		# Kreise: Aufstellung (innen), Umherstreifen (Aufstellung + wandern), Verfolgen (leine)
+		var mitte := _g(float(l["x"]), float(l["y"])) + Vector3(0, 0.3, 0)
+		var aufst := aufstellung(l)
+		var ring := _kreis(mitte, maxf(aufst, 0.8), 0.25 if not wahl else 0.4, _mat_wahl if wahl else _mat_lager)
+		if wahl:
+			_kreis(mitte, aufst + wert(l, "wandern"), 0.15, _mat_streif)
+			_kreis(mitte, wert(l, "leine"), 0.12, _mat_leine)
 		var t := Label3D.new()
 		t.text = "%s (%d)\n%s" % [l.get("name", "Lager"), n, _arten_text(l)]
 		t.billboard = BaseMaterial3D.BILLBOARD_ENABLED
@@ -344,21 +434,53 @@ func _leiste_fuellen() -> void:
 			return
 		var neu := e.duplicate(true); neu["g"][a] = 4
 		_eintrag_setzen(liste, i, neu, "Art dazu"), "+ Gegnerart dazu"))
-	var st := HBoxContainer.new()
-	var sl := Label.new()
-	sl.text = "Stufe"
-	st.add_child(sl)
-	for j in 2:
-		var sp := SpinBox.new()
-		sp.min_value = 1
-		sp.max_value = 99
-		sp.value = int((e.get("st", [1, 1]) as Array)[j])
-		var jj := j
-		sp.value_changed.connect(func(v):
-			var neu := e.duplicate(true); neu["st"][jj] = int(v)
-			_eintrag_setzen(liste, i, neu, "Stufe"))
-		st.add_child(sp)
-	_leiste.add_child(st)
+	# Stufe: Feld ausgeblendet (Nutzer 15.12. „Stufe weg“), der Wert in lager.json bleibt unverändert
+	for k in ["radius", "wandern", "leine"]:
+		var zeile := VBoxContainer.new()
+		var kopf := Label.new()
+		kopf.text = "%s: %s Felder%s" % [REGLER[k][0], str(wert(e, k)), "" if e.has(k) else " (Standard)"]
+		kopf.tooltip_text = REGLER[k][3]
+		kopf.autowrap_mode = TextServer.AUTOWRAP_WORD
+		kopf.custom_minimum_size.x = 240
+		zeile.add_child(kopf)
+		var rg := HSlider.new()
+		rg.min_value = REGLER[k][1]
+		rg.max_value = REGLER[k][2]
+		rg.step = 0.5
+		rg.value = wert(e, k)
+		rg.custom_minimum_size.x = 240
+		rg.focus_mode = Control.FOCUS_NONE
+		rg.tooltip_text = REGLER[k][3]
+		var kk: String = k
+		rg.value_changed.connect(func(v): kopf.text = "%s: %s Felder" % [REGLER[kk][0], str(v)])
+		rg.drag_ended.connect(func(geaendert):
+			if not geaendert:
+				return
+			var neu := e.duplicate(true)
+			neu[kk] = rg.value if fmod(rg.value, 1.0) != 0.0 else int(rg.value)
+			_eintrag_setzen(liste, i, neu, REGLER[kk][0]))
+		zeile.add_child(rg)
+		_leiste.add_child(zeile)
+	if e.has("radius") or e.has("wandern") or e.has("leine"):
+		_leiste.add_child(_k("Regler auf Standard", func():
+			var neu := e.duplicate(true)
+			for k in ["radius", "wandern", "leine"]:
+				neu.erase(k)
+			_eintrag_setzen(liste, i, neu, "Regler zurück")))
+	var ww := weg_warnung(e)
+	if ww != "":
+		var wl := Label.new()
+		wl.text = "⚠ " + ww
+		wl.modulate = Color(1, 0.7, 0.4)
+		wl.autowrap_mode = TextServer.AUTOWRAP_WORD
+		wl.custom_minimum_size.x = 220
+		_leiste.add_child(wl)
+	var legende := Label.new()
+	legende.text = "Kreise: rot = Aufstellung, orange = Umherstreifen, lila = Verfolgen."
+	legende.modulate = Color(1, 1, 1, 0.6)
+	legende.autowrap_mode = TextServer.AUTOWRAP_WORD
+	legende.custom_minimum_size.x = 220
+	_leiste.add_child(legende)
 	var n := 0
 	for a in e.get("g", {}):
 		n += int(e["g"][a])

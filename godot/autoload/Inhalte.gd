@@ -12,8 +12,10 @@ const WARTEN_PAKET := 60.0
 const STILL_MAX := 20.0            ## so lange darf ein Download ohne neue Bytes stehen
 const GESAMT_MAX := 240.0          ## Höchstdauer eines Pakets
 const PARALLEL := 4                ## gleichzeitige Paket-Downloads
+const PHASE := "user://inhalte/phase.txt"   ## Absturz-Marker: letzte begonnene Phase + Speicher (der nächste Start meldet, wo der vorige endete)
 const BASIS_MANIFEST := "res://daten/inhalte_manifest_basis.json"   ## vom Build eingebettet: Name + SHA-256 je Paket des Build-Stands
 
+var vorher_phase := ""       ## Phase, in der der letzte Start endete ("" = sauber beendet oder erster Start)
 var basis := ""
 var plattform := ""
 var version := ""            ## Version des eingehängten Standes ("" = nur Basisstand)
@@ -24,6 +26,10 @@ var basis_version := ""
 
 func _init() -> void:
 	plattform = OS.get_name().to_lower()
+	var vp = FileAccess.get_file_as_string(PHASE) if FileAccess.file_exists(PHASE) else ""
+	if vp != "" and not vp.begins_with("ende"):
+		vorher_phase = vp.strip_edges()
+	phase("start")
 	_basis_lesen()
 	_basis_manifest_lesen()
 	_lokal_einhaengen()
@@ -42,6 +48,15 @@ func _basis_lesen() -> void:
 		var j = JSON.parse_string(f.get_as_text())
 		if j is Dictionary and String(j.get("basis", "")) != "":
 			basis = String(j["basis"]).rstrip("/")
+
+## Absturz-Marker: schreibt vor einem riskanten Schritt die Phase samt Speicherstand (sofort geschrieben, übersteht einen Absturz)
+func phase(t: String) -> void:
+	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(LOKAL))
+	var f := FileAccess.open(PHASE, FileAccess.WRITE)
+	if f:
+		f.store_string("%s · %.0f MB · t=%.1f s" % [t, OS.get_static_memory_usage() / 1048576.0, Time.get_ticks_msec() / 1000.0])
+		f.flush()
+		f.close()
 
 ## Eine Zeile für das Diag-Foto: Stand, Pakete, letzter Fehler, Messwerte.
 var diag_zeile := "Inhalte: nicht gestartet"
@@ -131,13 +146,15 @@ func aktualisieren() -> void:
 	diag_zeile = "Inhalte: startet"
 	await _aktualisieren()
 	var sek := (Time.get_ticks_msec() - t0) / 1000.0
-	diag_zeile = "Inhalte: %s · Stand %s · %d Pakete im Cache · Build-Stand %s · %.1f s%s" % [("Fehler" if letzter_fehler != "" else "ok"), (version if version != "" else "Build"), eingehaengt.size(), (basis_version if basis_version != "" else "?"), sek, ((" · " + letzter_fehler) if letzter_fehler != "" else "")]
+	phase("ende")
+	diag_zeile = ("VORIGER START ENDETE IN: %s\n" % vorher_phase if vorher_phase != "" else "") + "Inhalte: %s · Stand %s · %d Pakete im Cache · Build-Stand %s · %.1f s%s" % [("Fehler" if letzter_fehler != "" else "ok"), (version if version != "" else "Build"), eingehaengt.size(), (basis_version if basis_version != "" else "?"), sek, ((" · " + letzter_fehler) if letzter_fehler != "" else "")]
 
 func _aktualisieren() -> void:
 	if not aktiv():
 		diag_zeile = "Inhalte: aus"
 		return
 	var wurzel := basis + "/" + plattform + "/"
+	phase("zeiger holen")
 	var z := await _hole(wurzel + "aktuell.json", WARTEN_MANIFEST)
 	if not z["ok"]:
 		letzter_fehler = "Zeiger nicht erreichbar (%s)" % z["code"]
@@ -149,6 +166,7 @@ func _aktualisieren() -> void:
 	var ist := version if not version.is_empty() else basis_version
 	if String(zeiger.get("version", "")) == ist and not ist.is_empty():
 		return   # schon aktuell (Zwischenspeicher oder Build-Stand)
+	phase("manifest holen")
 	var m := await _hole(wurzel + String(zeiger["manifest"]), WARTEN_MANIFEST)
 	var man = JSON.parse_string(m["text"]) if m["ok"] else null
 	if not (man is Dictionary) or String(man.get("godot", "")) != _godot_version() or String(man.get("plattform", "")) != plattform:
@@ -188,9 +206,12 @@ func _aktualisieren() -> void:
 		if not FileAccess.file_exists(pfad):
 			continue   # steckt schon im Build-Stand
 		if not eingehaengt.has(String(p["datei"])):
+			phase("einhängen %s" % String(p["datei"]))
+			await get_tree().process_frame   # ein Paket je Bild: keine Lastspitze, der Marker steht sicher auf der Platte
 			ProjectSettings.load_resource_pack(pfad, true)
 			eingehaengt.append(String(p["datei"]))
 		behalten.append(String(p["datei"]))
+	phase("stand schreiben")
 	var f := FileAccess.open(STAND, FileAccess.WRITE)
 	f.store_string(JSON.stringify({"godot": _godot_version(), "version": man["version"], "pakete": man["pakete"]}))
 	f.close()
@@ -214,6 +235,7 @@ func _arbeiter(neue: Array, wurzel: String, ver: String, zustand: Dictionary, ge
 		var teil := func(a: float):
 			geladen[name] = int(a * float(p["groesse"]))
 			melde.call()
+		phase("lade %s" % name)
 		var d := await _hole(paket_url(wurzel, ver, String(p["datei"])), WARTEN_PAKET, tmp, teil)
 		if not d["ok"] or _groesse(tmp) != int(p["groesse"]) or FileAccess.get_sha256(tmp) != String(p["sha256"]):
 			DirAccess.remove_absolute(ProjectSettings.globalize_path(tmp))

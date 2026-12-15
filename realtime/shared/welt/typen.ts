@@ -117,6 +117,10 @@ export interface ObjektDef {
   /** Begehbare Fläche über Wasser (Hafenstege, Plattformen): [x0, y0, x1, y1, Höhe] in Feldern um den Fußpunkt (y nach Süden), Höhe der Lauffläche über dem Fuß in m.
    *  Das Gehraster gibt die Felder frei (vor den Objekt-Sperren), der Client stellt den Helden auf die Höhe (wie STEGE in natur.ts). */
   lauf?: [number, number, number, number, number];
+  /** Palettengruppe in der Werkstatt, z. B. „Mauern & Zäune“, „Brücken & Wasser“ (Baukästen) */
+  gruppe?: string;
+  /** Baukastenteile: Länge entlang x in ganzen Rasterschritten (m) und Modellgrenzen [x0, y0, x1, y1] in Feldern */
+  raster?: { laenge: number; grenzen: [number, number, number, number] };
   /** Herkunft und Lizenz */
   herkunft: string;
   /** Räumliches Gebäude (Standard, werkzeug/welt/gebaeude.py): die Ebenen; `bild` ist dann nur das Gesamtbild für Katalog und Vorschau */

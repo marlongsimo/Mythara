@@ -162,7 +162,9 @@ func _boden3d_starten() -> void:
 	if _boden_neu == null:
 		print("WERKSTATT ", b.fehler)
 		return
-	boden_umschalten(true)
+	# Nutzer 15.12.: Boden wie bisher; der neue Boden nur über den Schalter „Neuer Boden“
+	if ui != null and ui.boden_knopf != null:
+		ui.boden_knopf.set_pressed_no_signal(false)
 
 func boden_umschalten(an: bool) -> void:
 	if _boden_neu == null:
@@ -179,16 +181,45 @@ func _process(_dt: float) -> void:
 	# Chunks um den Blickpunkt laden: die Spielwelt lädt um den (unsichtbaren) Helden
 	var w: Node3D = haupt.held["wurzel"]
 	w.position = Vector3(kamera.mitte.x, w.position.y, kamera.mitte.z)
+	_grenze_pruefen()
 	for g in haupt.gegner:
 		if g.has("wurzel") and is_instance_valid(g["wurzel"]):
 			(g["wurzel"] as Node3D).visible = false
 	_auswahl_kasten_nachfuehren()
 
+## Durch die Welt fliegen (Nutzer 15.12.): liegt die Kameramitte eine Weile in einer anderen Region, wechselt die Werkstatt dorthin
+## (vorher speichern). Zwischenschritt bis zum nahtlosen Bearbeiten mehrerer Regionen.
+var _grenz_zeit := 0.0
+var _grenz_ziel := ""
+var auto_wechsel := true
+func _grenze_pruefen() -> void:
+	if not auto_wechsel or _platzieren != "" or _ziehen or region.is_empty():
+		_grenz_zeit = 0.0
+		return
+	var r: Dictionary = boden._region_von(int(floor(kamera.mitte.x + 6400.0)), int(floor(kamera.mitte.z + 6400.0)))
+	var rid := String(r.get("id", ""))
+	if rid == "" or rid == String(region.get("id", "")):
+		_grenz_zeit = 0.0
+		return
+	if rid != _grenz_ziel:
+		_grenz_ziel = rid
+		_grenz_zeit = 0.0
+	_grenz_zeit += get_process_delta_time()
+	if _grenz_zeit > 0.6:
+		_grenz_zeit = 0.0
+		var blick := kamera.mitte
+		var abstand := kamera.dist
+		if ungespeichert:
+			speichern()
+		region_laden(rid, false)
+		kamera.zu(blick, abstand)
+		ui.meldung("Gebiet: %s" % String(region.get("name", rid)))
+
 # ───────────────────────── Region laden und speichern ─────────────────────────
 func region_pfad(datei: String) -> String:
 	return "realtime/welt/regionen/%s/%s" % [String(region["id"]), datei]
 
-func region_laden(id: String) -> void:
+func region_laden(id: String, kamera_setzen := true) -> void:
 	if ungespeichert:
 		speichern()
 	var r = quelle.json("realtime/welt/regionen/%s/region.json" % id)
@@ -212,7 +243,8 @@ func region_laden(id: String) -> void:
 		_knoten_neu(e)
 	var b := float(region["chunks"][0]) * 32.0
 	var h := float(region["chunks"][1]) * 32.0
-	kamera.zu(Vector3(ox + b * 0.5, 0, oz + h * 0.5), clampf(maxf(b, h) * 0.9, 30.0, 400.0))
+	if kamera_setzen:
+		kamera.zu(Vector3(ox + b * 0.5, 0, oz + h * 0.5), clampf(maxf(b, h) * 0.9, 30.0, 400.0))
 	wege.region_geladen()
 	boden.region_geladen()
 	lager.region_geladen()
@@ -630,6 +662,22 @@ func _objekte_eingabe(ev: InputEvent) -> void:
 					platzieren_ende()
 				return
 			var id := objekt_treffer(mb.position)
+			if id == "" and not mb.shift_pressed:
+				# Klick in ein anderes Gebiet (z. B. die Häuser im Osthof, während die Waldmark geladen ist): dorthin wechseln,
+				# damit alle Häuser aller Orte bearbeitbar sind (Befund des Nutzers 15.12.)
+				var bp = boden_treffer(mb.position)
+				if bp != null:
+					var r: Dictionary = boden._region_von(int(floor(bp.x + 6400.0)), int(floor(bp.z + 6400.0)))
+					if not r.is_empty() and String(r.get("id", "")) != String(region.get("id", "")):
+						if ungespeichert:
+							speichern()
+						region_laden(String(r["id"]), false)
+						ui.meldung("Gebiet gewechselt: %s" % String(region.get("name", r["id"])))
+						id = objekt_treffer(mb.position)
+						if id != "":
+							auswahl = [id]
+							ui.eigenschaften_zeigen()
+							return
 			if id == "":
 				if not mb.shift_pressed:
 					auswahl.clear()
@@ -821,6 +869,7 @@ static func _kasten_mesh(bb: AABB) -> ImmediateMesh:
 
 # ───────────────────────── Selbsttest (Linux, ohne Fenster: Bilder für den Nutzer) ─────────────────────────
 func _selbsttest() -> void:
+	auto_wechsel = false   # die Schritte springen mit der Kamera; der Gebietswechsel wird unten eigens geprüft
 	var ordner := ""
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("bilder="):
@@ -834,6 +883,24 @@ func _selbsttest() -> void:
 		for i in il.item_count:
 			namen.append(il.get_item_text(i))
 		print("SELBSTTEST Palette Natur (%d): %s" % [namen.size(), ", ".join(namen)])
+	var vorher_r := String(region.get("id", ""))
+	var ziel_feld := Vector2(6544.0, 6432.0) if vorher_r != "osthof" else Vector2(6460.0, 6430.0)   # Osthof bzw. Waldmark
+	var bild_pos: Vector2 = kamera.cam.unproject_position(Vector3(ziel_feld.x - 6400.0, 0.0, ziel_feld.y - 6400.0))
+	kamera.zu(Vector3(ziel_feld.x - 6400.0, 0, ziel_feld.y - 6400.0), 40.0)
+	await _warten(5)
+	bild_pos = kamera.cam.unproject_position(Vector3(ziel_feld.x - 6400.0, haupt._h(ziel_feld.x - 6400.0, ziel_feld.y - 6400.0), ziel_feld.y - 6400.0))
+	_maus_klick(bild_pos)
+	await _warten(20)
+	print("SELBSTTEST Gebietswechsel per Klick: ", vorher_r, " -> ", region.get("id", ""))
+	region_laden(vorher_r)
+	await _warten(10)
+	auto_wechsel = true
+	kamera.zu(Vector3(6544.0 - 6400.0, 0, 6432.0 - 6400.0), 60.0)
+	await _warten(60)
+	print("SELBSTTEST Gebietswechsel beim Fliegen: ", vorher_r, " -> ", region.get("id", ""))
+	auto_wechsel = false
+	region_laden(vorher_r)
+	await _warten(20)
 	print("SELBSTTEST offen beim Start: ", quelle.geaendert.size(), ", Gegner in der Welt: ", haupt.gegner.size())
 	if "bodenvergleich" in OS.get_cmdline_user_args():
 		# Vorher/Nachher für den Nutzer: gleiche Ansichten mit altem und neuem Boden
@@ -937,6 +1004,15 @@ func _selbsttest() -> void:
 	lager._neu = "lager"
 	_maus_klick(vp * Vector2(0.62, 0.3))
 	print("SELBSTTEST Lager: ", lager.gewaehlt, " ", lager.daten["lager"][-1])
+	# Regler: Umherstreifen 8, Größe 3 (Leine bleibt Standard) und Wegwarnung
+	var li: int = int(lager.gewaehlt.get("i", -1))
+	if li >= 0:
+		var ln: Dictionary = lager.daten["lager"][li].duplicate(true)
+		ln["wandern"] = 8
+		ln["radius"] = 3
+		lager._eintrag_setzen("lager", li, ln, "Regler")
+		print("SELBSTTEST Lager-Regler: ", lager.daten["lager"][li], " Aufstellung ", lager.aufstellung(lager.daten["lager"][li]), " Warnung: ", lager.weg_warnung(lager.daten["lager"][li]), " Aggro bekannt: ", lager._aggro.size())
+		print("SELBSTTEST Lager-Wegwarnung (Bandit, wandern 10): ", lager.weg_warnung({"x": 6461, "y": 6427, "g": {"bandit_schlaeger": 7}, "wandern": 10}))
 	await _warten(10)
 	await _bild(ordner, "7_lager")
 	ui.modus_setzen("npcs")
@@ -1053,6 +1129,17 @@ func _selbsttest() -> void:
 			stationen.loeschen()
 		print("SELBSTTEST Station gelöscht: ", del_id)
 	await _warten(10)
+	var hw_n := 0
+	for e2 in Netz.handwerk().get("werkstaetten", []):
+		if String(e2.get("id", "")).begins_with("ws_"):
+			hw_n += 1
+	var bk_n := 0
+	for e3 in haupt.orte_obj.bank.get("kisten", []):
+		if String(e3.get("id", "")).begins_with("ws_"):
+			bk_n += 1
+	print("SELBSTTEST Stationen in der Spielwelt (ws_): Werkstätten ", hw_n, ", Bankkisten ", bk_n, ", Modelle gebaut ", haupt.skilling_obj.werk_da.size())
+	kamera.zu(Vector3(6460.0 - 6400.0, 0, 6430.0 - 6400.0), 18.0)
+	await _warten(30)
 	await _bild(ordner, "13_stationen_neu")
 	await _bild(ordner, "12_stationen")
 	ui.modus_setzen("objekte")

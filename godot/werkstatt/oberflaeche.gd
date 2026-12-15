@@ -19,6 +19,8 @@ var _titel: Label
 var _status_zeit := 0.0
 var _vorlagen_liste: ItemList
 var _reiter: HFlowContainer
+var _links_kopf: Label
+var _alt_knopf: CheckBox
 var alte_zeigen := false         ## Palette: auch alte Teile (ohne neues Modell) zeigen
 var _neu_ids := {}               ## ids der neuen Teile (stile.json, huellen.json, Hafen-/Brückenbaukasten)
 var _filter_aktiv := false       ## nur wenn die Listen der Welt da sind (sonst alles zeigen)
@@ -26,6 +28,26 @@ var _neu_name := {}              ## id -> Name nach dem neuen Modell (stile.json
 var _doppelt := {}               ## ids, deren neues Modell schon ein anderer Eintrag zeigt (nur einer je Modell in der Palette)
 var _neu_fuellen: Array = []     ## [fuellen, suche] je Liste
 var boden_knopf: CheckButton
+var _sogeht: Label               ## Zeile „So geht’s“ über der Welt
+var _offen_chip: Label           ## „n Änderungen noch nicht veröffentlicht“
+var _eigen_titel: Label
+var _modul_leiste: VBoxContainer ## rechts: Eigenschaften der anderen Reiter (Leiste des Moduls)
+
+## Reiter (Wunsch des Nutzers 15.12.: übersichtlich, mit Symbol und kurzer Erklärung, ohne Fachbegriffe)
+const REITER := [
+	["objekte", "🏠", "Objekte", "1", "Teil links aussuchen → in die Welt klicken. Gesetzte Teile anklicken, um sie zu ändern."],
+	["wege", "〰", "Wege", "2", "„Neuer Weg“ drücken, dann Punkte in die Welt klicken. Punkte ziehen zum Verschieben."],
+	["boden", "🎨", "Boden", "3", "Bodenart links wählen, dann mit der linken Maus in die Welt malen."],
+	["gelaende", "⛰", "Gelände", "6", "Werkzeug links wählen (heben, senken, glätten, Wasser), dann in die Welt malen."],
+	["lager", "⚔", "Lager", "4", "„Neues Lager“ drücken und in die Welt klicken. Ein Lager anklicken, um Gegner und Bereich einzustellen."],
+	["npcs", "🧑", "Figuren", "5", "Figur anklicken zum Verschieben oder Drehen. Neue Bewohner: Figur links wählen, dann in die Welt klicken."],
+	["skilling", "🌲", "Rohstoffe", "7", "Rohstoff unter „Neu setzen“ wählen → in die Welt klicken. Vorhandene anklicken zum Verschieben oder Löschen."],
+	["stationen", "🔨", "Stationen", "8", "Station unter „Neu setzen“ wählen → in die Welt klicken. Vorhandene anklicken zum Verschieben oder Löschen."],
+]
+const BREITE_REITER := 92
+const BREITE_LINKS := 280
+const BREITE_RECHTS := 300
+const HOEHE_OBEN := 56
 
 const KATEGORIEN := [
 	["Häuser", ["gebaeude"]],
@@ -41,20 +63,35 @@ func _init(werkstatt) -> void:
 
 func _ready() -> void:
 	var thema := Theme.new()
-	thema.default_font_size = 14
+	thema.default_font_size = 15
+	var kb := StyleBoxFlat.new()
+	kb.bg_color = Color(0.22, 0.25, 0.29)
+	kb.set_corner_radius_all(7)
+	kb.content_margin_left = 12; kb.content_margin_right = 12; kb.content_margin_top = 7; kb.content_margin_bottom = 7
+	var kh := kb.duplicate() as StyleBoxFlat
+	kh.bg_color = Color(0.29, 0.33, 0.38)
+	var kd := kb.duplicate() as StyleBoxFlat
+	kd.bg_color = Color(0.24, 0.42, 0.31)
+	thema.set_stylebox("normal", "Button", kb)
+	thema.set_stylebox("hover", "Button", kh)
+	thema.set_stylebox("pressed", "Button", kd)
+	thema.set_stylebox("hover_pressed", "Button", kd)
 	ebene = Control.new()
 	ebene.set_anchors_preset(Control.PRESET_FULL_RECT)
 	ebene.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	ebene.theme = thema
 	add_child(ebene)
 	_oben_bauen()
+	_reiter_bauen()
 	_links_bauen()
 	_rechts_bauen()
+	_sogeht_bauen()
+	_unten_bauen()
 	_status = Label.new()
-	_status.position = Vector2(270, 0)
+	_status.position = Vector2(BREITE_REITER + BREITE_LINKS + 16, 0)
 	_status.anchor_top = 1.0
 	_status.anchor_bottom = 1.0
-	_status.offset_top = -30
+	_status.offset_top = -62
 	_status.add_theme_color_override("font_color", Color(1, 1, 0.9))
 	_status.add_theme_color_override("font_outline_color", Color(0, 0, 0))
 	_status.add_theme_constant_override("outline_size", 5)
@@ -78,42 +115,42 @@ func _knopf(text: String, f: Callable, tipp := "") -> Button:
 	return b
 
 # ───────────────────────── Leiste oben ─────────────────────────
+func _farbknopf(text: String, f: Callable, farbe: Color, tipp := "") -> Button:
+	var b := _knopf(text, f, tipp)
+	for zustand in ["normal", "hover", "pressed"]:
+		var sb := StyleBoxFlat.new()
+		sb.bg_color = farbe.lightened(0.12 if zustand == "hover" else 0.0)
+		sb.set_corner_radius_all(7)
+		sb.content_margin_left = 14
+		sb.content_margin_right = 14
+		sb.content_margin_top = 8
+		sb.content_margin_bottom = 8
+		b.add_theme_stylebox_override(zustand, sb)
+	return b
+
 func _oben_bauen() -> void:
-	var p := _panel()
+	var p := _panel(Color(0.11, 0.13, 0.15, 1.0))
 	p.set_anchors_preset(Control.PRESET_TOP_WIDE)
+	p.custom_minimum_size.y = HOEHE_OBEN
 	ebene.add_child(p)
-	var zeilen := VBoxContainer.new()
 	var h := HBoxContainer.new()
-	var reihe2 := HBoxContainer.new()
-	reihe2.add_theme_constant_override("separation", 4)
-	h.add_theme_constant_override("separation", 8)
-	p.add_child(zeilen)
-	zeilen.add_child(h)
-	zeilen.add_child(reihe2)
+	h.add_theme_constant_override("separation", 10)
+	p.add_child(h)
 	_titel = Label.new()
 	_titel.text = "Riftmere Werkstatt"
-	_titel.add_theme_font_size_override("font_size", 16)
+	_titel.add_theme_font_size_override("font_size", 18)
 	h.add_child(_titel)
 	_region_wahl = OptionButton.new()
 	_region_wahl.focus_mode = Control.FOCUS_NONE
-	_region_wahl.custom_minimum_size.x = 190
+	_region_wahl.custom_minimum_size.x = 180
+	_region_wahl.fit_to_longest_item = false
+	_region_wahl.clip_text = true
 	_region_wahl.item_selected.connect(func(i): w.region_laden(String(_regionen[i]["id"])))
 	h.add_child(_region_wahl)
-	for m in [["objekte", "Objekte", "1"], ["wege", "Wege", "2"], ["boden", "Boden", "3"], ["lager", "Lager", "4"], ["npcs", "NPCs", "5"], ["gelaende", "Gelände", "6"], ["skilling", "Skilling", "7"], ["stationen", "Stationen", "8"]]:
-		var b := Button.new()
-		b.text = m[1]
-		b.tooltip_text = "Taste " + m[2]
-		b.toggle_mode = true
-		b.focus_mode = Control.FOCUS_NONE
-		b.pressed.connect(modus_setzen.bind(m[0]))
-		_modus_knoepfe[m[0]] = b
-		reihe2.add_child(b)
-	var rl := Label.new()
-	rl.text = "Raster"
-	h.add_child(rl)
 	_raster_wahl = OptionButton.new()
 	_raster_wahl.focus_mode = Control.FOCUS_NONE
-	for t in ["2 m", "1 m", "0,5 m", "frei"]:
+	_raster_wahl.tooltip_text = "Raster: worauf Teile einrasten (Taste G)"
+	for t in ["Raster 2 m", "Raster 1 m", "Raster 0,5 m", "frei"]:
 		_raster_wahl.add_item(t)
 	_raster_wahl.item_selected.connect(func(i): w.raster = [2.0, 1.0, 0.5, 0.0][i])
 	h.add_child(_raster_wahl)
@@ -127,7 +164,7 @@ func _oben_bauen() -> void:
 	var nb := CheckButton.new()
 	boden_knopf = nb
 	nb.text = "Neuer Boden"
-	nb.tooltip_text = "Bodenbaukasten (Texturen, weiche Übergänge) – nur in der Werkstatt, das Spiel zeigt noch den bisherigen Boden"
+	nb.tooltip_text = "Bodenbaukasten zur Ansicht (nur in der Werkstatt) – das Spiel zeigt den bisherigen Boden"
 	nb.button_pressed = w.neuer_boden
 	nb.focus_mode = Control.FOCUS_NONE
 	nb.toggled.connect(func(an): w.boden_umschalten(an))
@@ -135,11 +172,77 @@ func _oben_bauen() -> void:
 	var luecke := Control.new()
 	luecke.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	h.add_child(luecke)
-	h.add_child(_knopf("↶", w.rueckgaengig, "Rückgängig (⌘Z)"))
-	h.add_child(_knopf("↷", w.wiederholen, "Wiederholen (⌘⇧Z)"))
-	h.add_child(_knopf("Speichern", w.speichern, "Speichert in die Weltdateien (⌘S)"))
-	h.add_child(_knopf("Aktualisieren", _aktualisieren, "Holt den neuesten Stand der Welt aus dem Spiel-Repo"))
-	h.add_child(_knopf("Veröffentlichen", _veroeffentlichen, "Schickt deine Änderungen zur Prüfung (Pull Request)"))
+	h.add_child(_knopf("↶ Zurück", w.rueckgaengig, "Rückgängig (⌘Z)"))
+	h.add_child(_knopf("↷ Vor", w.wiederholen, "Wiederholen (⌘⇧Z)"))
+	_offen_chip = Label.new()
+	_offen_chip.add_theme_font_size_override("font_size", 14)
+	var cs := StyleBoxFlat.new()
+	cs.bg_color = Color(0.35, 0.29, 0.11)
+	cs.set_corner_radius_all(14)
+	cs.content_margin_left = 12
+	cs.content_margin_right = 12
+	cs.content_margin_top = 5
+	cs.content_margin_bottom = 5
+	_offen_chip.add_theme_stylebox_override("normal", cs)
+	_offen_chip.add_theme_color_override("font_color", Color(1, 0.91, 0.66))
+	_offen_chip.visible = false
+	h.add_child(_offen_chip)
+	h.add_child(_farbknopf("💾 Speichern", w.speichern, Color(0.18, 0.44, 0.31), "Speichert deine Änderungen auf diesem Mac (⌘S)"))
+	h.add_child(_knopf("⟳", _aktualisieren, "Aktualisieren: holt den neuesten Stand der Welt aus dem Spiel"))
+	h.add_child(_farbknopf("⬆ Veröffentlichen", _veroeffentlichen, Color(0.17, 0.36, 0.56), "Schickt deine Änderungen als Vorschlag ans Spiel"))
+
+## Reiter links als senkrechte Leiste: Symbol und Name
+func _reiter_bauen() -> void:
+	var p := _panel(Color(0.09, 0.1, 0.12, 1.0))
+	p.anchor_bottom = 1.0
+	p.offset_top = HOEHE_OBEN
+	p.offset_right = BREITE_REITER
+	ebene.add_child(p)
+	var v := VBoxContainer.new()
+	v.add_theme_constant_override("separation", 4)
+	p.add_child(v)
+	var gruppe := ButtonGroup.new()
+	for r in REITER:
+		var b := Button.new()
+		b.text = "%s\n%s" % [r[1], r[2]]
+		b.tooltip_text = "%s (Taste %s)\n%s" % [r[2], r[3], r[4]]
+		b.toggle_mode = true
+		b.button_group = gruppe
+		b.focus_mode = Control.FOCUS_NONE
+		b.custom_minimum_size = Vector2(BREITE_REITER - 16, 62)
+		b.add_theme_font_size_override("font_size", 14)
+		b.pressed.connect(modus_setzen.bind(r[0]))
+		_modus_knoepfe[r[0]] = b
+		v.add_child(b)
+
+## „So geht’s“-Zeile über der Welt (je Reiter ein Satz)
+func _sogeht_bauen() -> void:
+	var p := _panel(Color(0.16, 0.2, 0.25, 0.97))
+	p.anchor_right = 1.0
+	p.offset_left = BREITE_REITER + BREITE_LINKS
+	p.offset_right = -BREITE_RECHTS
+	p.offset_top = HOEHE_OBEN
+	ebene.add_child(p)
+	_sogeht = Label.new()
+	_sogeht.autowrap_mode = TextServer.AUTOWRAP_WORD
+	_sogeht.add_theme_color_override("font_color", Color(0.87, 0.91, 0.95))
+	p.add_child(_sogeht)
+
+## Tastenleiste unten
+func _unten_bauen() -> void:
+	var p := _panel(Color(0.09, 0.1, 0.12, 0.95))
+	p.anchor_top = 1.0
+	p.anchor_bottom = 1.0
+	p.anchor_right = 1.0
+	p.offset_left = BREITE_REITER + BREITE_LINKS
+	p.offset_right = -BREITE_RECHTS
+	p.offset_top = -30
+	ebene.add_child(p)
+	var l := Label.new()
+	l.text = "Klick wählen  ·  Ziehen verschieben  ·  R drehen  ·  Entf löschen  ·  ⌘Z zurück  ·  rechte Maus Blick drehen  ·  Rad Zoom  ·  F Gewähltes zeigen"
+	l.add_theme_font_size_override("font_size", 13)
+	l.modulate = Color(1, 1, 1, 0.75)
+	p.add_child(l)
 
 func region_geladen() -> void:
 	if _regionen.is_empty():
@@ -158,7 +261,10 @@ func region_geladen() -> void:
 
 func titel_aktualisieren() -> void:
 	var n = w.quelle.geaendert.size()
-	_titel.text = "Riftmere Werkstatt" + (" •" if w.ungespeichert else "") + ("  [%d offen]" % n if n > 0 else "")
+	_titel.text = "Riftmere Werkstatt" + (" •" if w.ungespeichert else "")
+	if _offen_chip != null:
+		_offen_chip.visible = n > 0 or w.ungespeichert
+		_offen_chip.text = "Nicht gespeichert" if n == 0 else ("%d %s noch nicht veröffentlicht" % [n, "Änderung" if n == 1 else "Änderungen"])
 
 func raster_umschalten() -> void:
 	var i := (_raster_wahl.selected + 1) % 4
@@ -179,6 +285,16 @@ func modus_setzen(m: String) -> void:
 	_werkzeuge.visible = m != "objekte"
 	for c in _werkzeuge.get_children():
 		c.queue_free()
+	for c in _modul_leiste.get_children():
+		_modul_leiste.remove_child(c)
+		c.queue_free()
+	for r in REITER:
+		if r[0] == m:
+			_sogeht.text = "So geht’s:  " + String(r[4])
+			_eigen_titel.text = "Eigenschaften" if m == "objekte" else "Ausgewählt"
+	_links_kopf.visible = m == "objekte"
+	if _alt_knopf != null:
+		_alt_knopf.visible = m == "objekte" and _filter_aktiv
 	if m == "wege":
 		w.wege.ui_bauen(_werkzeuge)
 	elif m == "boden":
@@ -193,6 +309,14 @@ func modus_setzen(m: String) -> void:
 		w.skilling.ui_bauen(_werkzeuge)
 	elif m == "stationen":
 		w.stationen.ui_bauen(_werkzeuge)
+	_eigenschaften.visible = m == "objekte"
+	_modul_leiste.visible = m != "objekte"
+	var modul = {"lager": w.lager, "npcs": w.npcs, "skilling": w.skilling, "stationen": w.stationen}.get(m)
+	if modul != null and modul.get("_leiste") is Control and is_instance_valid(modul._leiste):
+		var ml: Control = modul._leiste   # Eigenschaften des gewählten Dings: rechts statt verstreut
+		ml.get_parent().remove_child(ml)
+		_modul_leiste.add_child(ml)
+	_neu_knoepfe_gross(_werkzeuge)
 	w.wege.sichtbar(m == "wege")
 	w.boden.sichtbar(m == "boden")
 	w.lager.sichtbar(m == "lager")
@@ -200,6 +324,26 @@ func modus_setzen(m: String) -> void:
 	w.hoehe.sichtbar(m == "gelaende")
 	w.skilling.sichtbar(m == "skilling")
 	w.stationen.sichtbar(m == "stationen")
+
+## Einheitlich: Knöpfe zum Anlegen („Neu …“, „Gleiche dazu“) groß und grün, oben in der linken Leiste
+func _neu_knoepfe_gross(c: Node) -> void:
+	for k in c.find_children("*", "Button", true, false):
+		var b := k as Button
+		if b is OptionButton or b is CheckBox or b is CheckButton:
+			continue
+		var t := b.text.strip_edges()
+		if t.begins_with("Neu") or t.begins_with("Gleiche") or t.begins_with("+ Neu"):
+			b.text = "＋ " + t.trim_prefix("+ ")
+			b.custom_minimum_size.y = 44
+			b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			for zustand in ["normal", "hover", "pressed"]:
+				var sb := StyleBoxFlat.new()
+				sb.bg_color = Color(0.18, 0.44, 0.31).lightened(0.12 if zustand == "hover" else 0.0)
+				sb.set_corner_radius_all(9)
+				sb.content_margin_left = 12
+				sb.content_margin_right = 12
+				b.add_theme_stylebox_override(zustand, sb)
+			b.add_theme_font_size_override("font_size", 16)
 
 func meldung(text: String, fehler := false) -> void:
 	if _status == null:
@@ -218,17 +362,27 @@ func _process(dt: float) -> void:
 
 # ───────────────────────── Links: Palette ─────────────────────────
 func _links_bauen() -> void:
-	var p := _panel()
+	var p := _panel(Color(0.12, 0.14, 0.16, 1.0))
 	p.anchor_bottom = 1.0
-	p.offset_top = 92
-	p.offset_bottom = -36
-	p.offset_left = 6
-	p.custom_minimum_size.x = 250
+	p.offset_top = HOEHE_OBEN
+	p.offset_left = BREITE_REITER
+	p.offset_right = BREITE_REITER + BREITE_LINKS
 	ebene.add_child(p)
+	var sc := ScrollContainer.new()
+	sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	p.add_child(sc)
 	_links = VBoxContainer.new()
-	p.add_child(_links)
+	_links.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_links.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_links.add_theme_constant_override("separation", 8)
+	sc.add_child(_links)
+	_links_kopf = Label.new()
+	_links_kopf.text = "Was möchtest du setzen?"
+	_links_kopf.modulate = Color(1, 1, 1, 0.7)
+	_links.add_child(_links_kopf)
 	_palette = TabContainer.new()
 	_palette.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_palette.custom_minimum_size.y = 560
 	_palette.tabs_visible = false
 	var reiter := HFlowContainer.new()
 	_reiter = reiter
@@ -236,6 +390,7 @@ func _links_bauen() -> void:
 	_links.add_child(reiter)
 	_neu_bestimmen()
 	var alt := CheckBox.new()
+	_alt_knopf = alt
 	alt.text = "Alte Teile zeigen"
 	alt.tooltip_text = "Häuser ohne Stil-Hülle und alte Deko. In der Welt bleiben alte Objekte immer sichtbar und bearbeitbar."
 	alt.focus_mode = Control.FOCUS_NONE
@@ -283,6 +438,8 @@ func _liste_bauen(titel: String, eintraege: Array) -> Control:
 	v.add_child(suche)
 	var liste := ItemList.new()
 	liste.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	liste.add_theme_constant_override("v_separation", 10)
+	liste.add_theme_font_size_override("font_size", 15)
 	liste.focus_mode = Control.FOCUS_NONE
 	v.add_child(liste)
 	var fuellen := func(filter: String):
@@ -436,40 +593,43 @@ func _vorlagen_fuellen() -> void:
 
 # ───────────────────────── Rechts: Eigenschaften und Prüfungen ─────────────────────────
 func _rechts_bauen() -> void:
-	var p := _panel()
+	var p := _panel(Color(0.12, 0.14, 0.16, 1.0))
 	p.anchor_left = 1.0
 	p.anchor_right = 1.0
 	p.anchor_bottom = 1.0
-	p.offset_left = -270
-	p.offset_right = -6
-	p.offset_top = 92
-	p.offset_bottom = -36
+	p.offset_left = -BREITE_RECHTS
+	p.offset_top = HOEHE_OBEN
 	ebene.add_child(p)
+	var sc := ScrollContainer.new()
+	sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	p.add_child(sc)
 	_rechts = VBoxContainer.new()
-	p.add_child(_rechts)
-	var t := Label.new()
-	t.text = "Eigenschaften"
-	t.add_theme_font_size_override("font_size", 16)
-	_rechts.add_child(t)
+	_rechts.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_rechts.custom_minimum_size.x = BREITE_RECHTS - 30
+	_rechts.add_theme_constant_override("separation", 8)
+	sc.add_child(_rechts)
+	_eigen_titel = Label.new()
+	_eigen_titel.text = "Eigenschaften"
+	_eigen_titel.add_theme_font_size_override("font_size", 18)
+	_rechts.add_child(_eigen_titel)
 	_eigenschaften = VBoxContainer.new()
+	_eigenschaften.add_theme_constant_override("separation", 8)
 	_rechts.add_child(_eigenschaften)
+	_modul_leiste = VBoxContainer.new()
+	_modul_leiste.add_theme_constant_override("separation", 8)
+	_modul_leiste.visible = false
+	_rechts.add_child(_modul_leiste)
 	_rechts.add_child(HSeparator.new())
 	var t2 := Label.new()
-	t2.text = "Prüfungen"
+	t2.text = "Prüfen"
 	t2.add_theme_font_size_override("font_size", 16)
 	_rechts.add_child(t2)
-	_rechts.add_child(_knopf("Region prüfen", func(): _pruefen_zeigen(w.pruefungen.alle())))
+	_rechts.add_child(_knopf("Gebiet prüfen", func(): _pruefen_zeigen(w.pruefungen.alle()), "Prüft das Gebiet auf Fehler (überlappende Häuser, Abstände …)"))
 	_pruef_text = RichTextLabel.new()
 	_pruef_text.bbcode_enabled = true
-	_pruef_text.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	_pruef_text.fit_content = false
+	_pruef_text.fit_content = true
+	_pruef_text.custom_minimum_size.y = 40
 	_rechts.add_child(_pruef_text)
-	var hilfe := Label.new()
-	hilfe.text = "Maus: rechts ziehen = drehen, Mitte/Leertaste = schieben, Rad = Zoom.\nR drehen · Entf löschen · ⌘C/⌘V · ⌘Z · G Raster · F Auswahl zeigen · Alt+ziehen kopiert"
-	hilfe.autowrap_mode = TextServer.AUTOWRAP_WORD
-	hilfe.add_theme_font_size_override("font_size", 11)
-	hilfe.modulate = Color(1, 1, 1, 0.7)
-	_rechts.add_child(hilfe)
 
 func _pruefen_zeigen(ergebnis: Array) -> void:
 	var z: PackedStringArray = []
@@ -485,14 +645,16 @@ func eigenschaften_zeigen() -> void:
 		c.queue_free()
 	if w.auswahl.is_empty():
 		var l := Label.new()
-		l.text = "Nichts gewählt.\n%s: %d Objekte" % [w.region.get("name", ""), w.objekte.size()]
+		l.text = "Nichts ausgewählt.\nEin Teil in der Welt anklicken.\n\n%s: %d Teile" % [w.region.get("name", ""), w.objekte.size()]
+		l.autowrap_mode = TextServer.AUTOWRAP_WORD
+		l.modulate = Color(1, 1, 1, 0.75)
 		_eigenschaften.add_child(l)
 		return
 	if w.auswahl.size() > 1:
 		var l := Label.new()
 		l.text = "%d Objekte gewählt" % w.auswahl.size()
 		_eigenschaften.add_child(l)
-		_eigenschaften.add_child(_knopf("Alle löschen", func(): w.loeschen(w.auswahl.duplicate())))
+		_eigenschaften.add_child(_farbknopf("🗑 Alle löschen", func(): w.loeschen(w.auswahl.duplicate()), Color(0.42, 0.17, 0.17)))
 		return
 	var id: String = w.auswahl[0]
 	var e: Dictionary = w.eintrag(id)
@@ -503,14 +665,14 @@ func eigenschaften_zeigen() -> void:
 	name.add_theme_font_size_override("font_size", 15)
 	_eigenschaften.add_child(name)
 	var kl := Label.new()
-	kl.text = "%s · %s" % [e["objekt"], id]
-	kl.add_theme_font_size_override("font_size", 11)
-	kl.modulate = Color(1, 1, 1, 0.7)
+	kl.text = "ausgewählt · gelb umrandet"
+	kl.add_theme_font_size_override("font_size", 13)
+	kl.modulate = Color(1, 1, 1, 0.65)
 	_eigenschaften.add_child(kl)
 	var g := GridContainer.new()
 	g.columns = 2
 	_eigenschaften.add_child(g)
-	for feld in [["x", "X (Feld)", -10000.0, 10000.0, 0.05], ["y", "Y (Feld)", -10000.0, 10000.0, 0.05], ["dreh", "Drehung °", 0.0, 359.0, 1.0], ["s", "Größe", 0.2, 5.0, 0.01]]:
+	for feld in [["dreh", "Drehung °", 0.0, 359.0, 1.0], ["s", "Größe", 0.2, 5.0, 0.01], ["x", "Lage West–Ost", -10000.0, 10000.0, 0.05], ["y", "Lage Nord–Süd", -10000.0, 10000.0, 0.05]]:
 		var l := Label.new()
 		l.text = feld[1]
 		g.add_child(l)
@@ -539,9 +701,13 @@ func eigenschaften_zeigen() -> void:
 		else: neu.erase("spiegeln")
 		w.aendern([id], [neu], "Spiegeln"))
 	_eigenschaften.add_child(sp)
+	_eigenschaften.add_child(_knopf("⟲ 90° drehen", func(): w.drehen(90.0), "Taste R"))
+	_eigenschaften.add_child(_farbknopf("🗑 Löschen", func(): w.loeschen([id]), Color(0.42, 0.17, 0.17), "Taste Entf"))
 	var dr := Label.new()
-	dr.text = "%d Dreiecke" % w.modelle.dreiecke(w.knoten[id])
-	dr.modulate = Color(1, 1, 1, 0.7)
+	dr.text = "Details: %s · %s · %d Dreiecke" % [e["objekt"], id, w.modelle.dreiecke(w.knoten[id])]
+	dr.add_theme_font_size_override("font_size", 11)
+	dr.autowrap_mode = TextServer.AUTOWRAP_WORD
+	dr.modulate = Color(1, 1, 1, 0.5)
 	_eigenschaften.add_child(dr)
 
 # ───────────────────────── Aktualisieren und Veröffentlichen ─────────────────────────
