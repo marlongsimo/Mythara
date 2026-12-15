@@ -23,7 +23,8 @@ O.update({'ocker_akazie': 'snat:CommonTree_3', 'hand_kessel_01': 'fp:Cauldron'})
 for k in ('moor_nebel_01', 'stil_moorlicht_01', 'moor_menhir_01', 'moor_menhir_02', 'moor_schrein_01', 'wegrand_bildstock', 'wegrand_wegkreuz_holz', 'wegrand_wegkreuz_stein',
           'ocker_dornenhecke', 'sueden_vogelscheuche', 'wald_meiler_01', 'hand_herd_01', 'k_truemmer', 'k_ruine_saeule_ganz', 'hoehle_federn_01', 'hoehle_steinsaeule_01',
           'welt_spuren_01', 'wegrand_ruine_bogen', 'dorf_wehr_01', 'graufurt_faehre_01',
-          'dorf_festfeuer_01', 'moor_feuerkorb_01', 'hoehle_felswand_01', 'wegrand_lesesteinhaufen', 'wegrand_karren_heu'):
+          'dorf_festfeuer_01', 'moor_feuerkorb_01', 'hoehle_felswand_01', 'wegrand_lesesteinhaufen', 'wegrand_karren_heu',
+          'palisade_2m'):   # Mauerbaukasten (#499): eigenes Modell
     O.setdefault(k, 'eigen')  # bleiben eigene Modelle und werden Stück für Stück verbessert
 inv = {}
 for m in O.values():

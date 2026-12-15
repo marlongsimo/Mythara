@@ -71,11 +71,31 @@
   {
    "id": "werkbank_osthof",
    "station": "werkbank",
-   "x": 6530.5,
-   "y": 6426.5,
+   "x": 6522.5,
+   "y": 6425.5,
    "quelle": "welt/stationen_orte.json",
-   "innen": false,
-   "region": "osthof"
+   "innen": true,
+   "gebaeude": "fachwerk_1",
+   "bauplan": "weidenhain_haus_holz_03",
+   "region": "osthof",
+   "innenraum": [
+    6519,
+    6424,
+    6524,
+    6428
+   ],
+   "tuer": [
+    6520.5,
+    6428
+   ],
+   "stehplatz": [
+    6521.8,
+    6425.55
+   ],
+   "von_aussen_in_greifweite": [
+    6524.15,
+    6424.9
+   ]
   },
   {
    "id": "feuer_weidenhain",
@@ -682,59 +702,59 @@
   {
    "id": "kraeuterhaus_kessel",
    "station": "kessel",
-   "x": 6455.9,
-   "y": 6447.5,
+   "x": 6462.9,
+   "y": 6448.5,
    "quelle": "Bauplan dorf_kraeuterhaus_01 (waldmark)",
    "innen": true,
    "gebaeude": "kraeuterhaus",
    "bauplan": "dorf_kraeuterhaus_01",
    "region": "waldmark",
    "innenraum": [
-    6453,
-    6446,
-    6457,
-    6449
+    6460,
+    6447,
+    6464,
+    6450
    ],
    "tuer": [
-    6454.5,
-    6449
+    6461.5,
+    6450
    ],
    "stehplatz": [
-    6454.8,
-    6448.05
+    6461.8,
+    6449.05
    ],
    "von_aussen_in_greifweite": [
-    6455.05,
-    6449.9
+    6462.05,
+    6450.9
    ]
   },
   {
    "id": "baeckerei_ofen",
    "station": "backofen",
-   "x": 6441.8,
-   "y": 6446.4,
+   "x": 6415.9,
+   "y": 6442.7,
    "quelle": "Bauplan dorf_baeckerei_01 (waldmark)",
    "innen": true,
    "gebaeude": "baeckerei",
    "bauplan": "dorf_baeckerei_01",
    "region": "waldmark",
    "innenraum": [
-    6438,
-    6445,
-    6443,
-    6449
+    6414.5,
+    6441.5,
+    6418.5,
+    6446.5
    ],
    "tuer": [
-    6439.5,
-    6449
+    6418.5,
+    6445
    ],
    "stehplatz": [
-    6440.8,
-    6447.05
+    6415.8,
+    6441.8
    ],
    "von_aussen_in_greifweite": [
-    6443.2,
-    6448.55
+    6414.3,
+    6444.6
    ]
   },
   {

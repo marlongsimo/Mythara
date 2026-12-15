@@ -4,15 +4,15 @@
   {
    "id": "wegerich_1",
    "art": "wegerich",
-   "x": 6465.5,
-   "y": 6430.5,
+   "x": 6466.5,
+   "y": 6433.5,
    "region": "waldmark"
   },
   {
    "id": "wegerich_3",
    "art": "wegerich",
    "x": 6423.5,
-   "y": 6431.5,
+   "y": 6433.5,
    "region": "waldmark"
   },
   {
@@ -172,8 +172,8 @@
   {
    "id": "kraeutergarten_splitterlilie_1",
    "art": "splitterlilie",
-   "x": 6468.3,
-   "y": 6438.4,
+   "x": 6468.5,
+   "y": 6438.5,
    "region": "waldmark"
   },
   {

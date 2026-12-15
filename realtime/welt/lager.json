@@ -49,7 +49,7 @@
 "nr": 4,
 "name": "Räuberhütte",
 "reg": "Waldmark & Umland",
-"x": 6546,
+"x": 6550,
 "y": 6586,
 "g": {
 "bandit_dolch": 8
@@ -57,7 +57,10 @@
 "st": [
 1,
 1
-]
+],
+"radius": 2.5,
+"wandern": 4,
+"leine": 13.5
 },
 {
 "nr": 5,
@@ -2395,7 +2398,79 @@
 "quest": "pechtann_drei_wildschweine"
 },
 {
-"nr": 166,
+"nr": 181,
+"name": "Neues Lager",
+"reg": "Waldmark & Umland",
+"x": 6330,
+"y": 6369,
+"g": {
+"waldgolem": 6
+},
+"st": [
+15,
+15
+],
+"radius": 2,
+"leine": 10
+},
+{
+"nr": 182,
+"name": "Trockenmoor Nord",
+"reg": "Waldmark & Umland",
+"x": 6208,
+"y": 6647,
+"g": {
+"moorleiche": 4
+},
+"st": [
+10,
+16
+]
+},
+{
+"nr": 183,
+"name": "Trockenmoor West",
+"reg": "Waldmark & Umland",
+"x": 6148,
+"y": 6668,
+"g": {
+"moorleiche": 4
+},
+"st": [
+10,
+16
+]
+},
+{
+"nr": 184,
+"name": "Trockenmoor Mitte",
+"reg": "Waldmark & Umland",
+"x": 6143,
+"y": 6713,
+"g": {
+"moorleiche": 4
+},
+"st": [
+10,
+16
+]
+},
+{
+"nr": 185,
+"name": "Trockenmoor Süd",
+"reg": "Waldmark & Umland",
+"x": 6157,
+"y": 6748,
+"g": {
+"moorleiche": 4
+},
+"st": [
+10,
+16
+]
+},
+{
+"nr": 186,
 "name": "Moosrain",
 "reg": "Osthof",
 "x": 6576,
@@ -2452,7 +2527,7 @@
 "quest": "osthof_der_stille_rain"
 },
 {
-"nr": 167,
+"nr": 187,
 "name": "Kuhgehege",
 "reg": "Osthof",
 "x": 6522,
@@ -2508,7 +2583,7 @@
 ]
 },
 {
-"nr": 168,
+"nr": 188,
 "name": "Zielscheiben am Südturm",
 "reg": "Waldmark",
 "x": 6436,
@@ -2533,7 +2608,7 @@
 "quest": "waldmark_sehnen_fuer_den_wachturm"
 },
 {
-"nr": 169,
+"nr": 189,
 "name": "Plünderer in der Bucht",
 "reg": "Ankerholm",
 "x": 12206,
@@ -2567,7 +2642,7 @@
 "quest": "ankerholm_gestrandet"
 },
 {
-"nr": 170,
+"nr": 190,
 "name": "Übungspuppen am Leuchtfeuer",
 "reg": "Ankerholm",
 "x": 12238,
@@ -2598,7 +2673,7 @@
 "quest": "ankerholm_gestrandet"
 },
 {
-"nr": 171,
+"nr": 191,
 "name": "Feldhasen am Heckenhof",
 "reg": "Süden",
 "x": 6480,
@@ -2622,7 +2697,7 @@
 ]
 },
 {
-"nr": 172,
+"nr": 192,
 "name": "Krähen über dem Acker",
 "reg": "Süden",
 "x": 6480,
@@ -2648,7 +2723,7 @@
 "quest": "heckenhof_saat_und_kraehen"
 },
 {
-"nr": 173,
+"nr": 193,
 "name": "Schafe am Heckenhof",
 "reg": "Süden",
 "x": 6504,
@@ -2676,7 +2751,7 @@
 ]
 },
 {
-"nr": 174,
+"nr": 194,
 "name": "Schilfkröten am Schilfsee",
 "reg": "Süden",
 "x": 6458,
@@ -2705,7 +2780,7 @@
 ]
 },
 {
-"nr": 175,
+"nr": 195,
 "name": "Wegelager Nord",
 "reg": "Süden",
 "x": 6432,
@@ -2735,7 +2810,7 @@
 "quest": "kueste_die_suedstrasse"
 },
 {
-"nr": 176,
+"nr": 196,
 "name": "Wegelager Süd",
 "reg": "Süden",
 "x": 6496,
@@ -2764,7 +2839,7 @@
 ]
 },
 {
-"nr": 177,
+"nr": 197,
 "name": "Wildbienen",
 "reg": "Süden",
 "x": 6414,
@@ -2788,7 +2863,7 @@
 ]
 },
 {
-"nr": 178,
+"nr": 198,
 "name": "Füchse und Wildschweine",
 "reg": "Süden",
 "x": 6366,
@@ -2821,7 +2896,7 @@
 ]
 },
 {
-"nr": 179,
+"nr": 199,
 "name": "Senke des Graupelzes",
 "reg": "Süden",
 "x": 6342,
@@ -2851,7 +2926,7 @@
 "quest": "erlengrund_der_graupelz"
 },
 {
-"nr": 180,
+"nr": 200,
 "name": "Steinschlucker",
 "reg": "Süden",
 "x": 6506,
@@ -4384,6 +4459,11 @@
 "x": 7344,
 "y": 7529,
 "art": "kuh"
+},
+{
+"x": 6546,
+"y": 6186,
+"art": "feldhase"
 }
 ]
 }

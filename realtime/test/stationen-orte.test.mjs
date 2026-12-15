@@ -51,7 +51,8 @@ check([["esse", "esse"], ["werkbank", "werkbank_osthof"], ["bindestein", "bindes
   const ART = { amboss: "amboss", esse: "ofen", werkbank: "werkbank" }, nahB = (q, l) => l.some((a) => a.s === q.s && Math.hypot(a.x - q.x, a.y - q.y) < 6) /* dicht stehende teilen ein Symbol in ihrer Mitte (STATION_BUENDEL) */, ohne = S.WERKSTAETTEN.filter((X) => ART[X.station] && !nahB({ s: ART[X.station], x: X.x, y: X.y }, S.SPIEL_SYMBOLE));
   check(!ohne.length && nahB({ s: "friseur", x: S.SALON.x, y: S.SALON.y }, S.SPIEL_SYMBOLE), "jeder Amboss, Ofen, jede Werkbank und der Friseur hat ein Kartensymbol" + (ohne.length ? " – fehlt: " + ohne.map((X) => X.id).join(", ") : ""));
   const zwei = S.spielSymboleOhne(gebacken).filter((q) => nah(q, gebacken));
-  check(!zwei.length && S.spielSymboleOhne(gebacken).length < S.SPIEL_SYMBOLE.length, "Minikarte/Weltkarte: kein Symbol doppelt neben einem gebackenen (bis die Welt neu backt)"); }
+  check(!zwei.length && (S.spielSymboleOhne(gebacken).length < S.SPIEL_SYMBOLE.length || !gebacken.some((q) => nah(q, S.SPIEL_SYMBOLE))),   /* nach dem Neubacken gibt es nichts mehr auszublenden */
+    "Minikarte/Weltkarte: kein Symbol doppelt neben einem gebackenen (bis die Welt neu backt)"); }
 /* ungültige Einträge bleiben unbeachtet */
 { const z = { x: 1, y: 2 }; S.stelleSetzen(z, { x: "a", y: 3 }); S.stelleSetzen(z, undefined); check(z.x === 1 && z.y === 2, "ungültige Einträge bleiben unbeachtet"); }
 console.log(f ? `\nStationen-Orte: ${f} FEHLER` : "\nStationen-Orte: alles in Ordnung"); process.exit(f ? 1 : 0);

@@ -4,6 +4,7 @@
  * Lauf 2 mit HANDWERK_GLUT=1: Glut angetippt → eine Zutat gespart, 50 % mehr XP. Pflücken ohne Werkzeug (PFLANZE_FALL=0), kein Splitter.
  * Aufruf: node test/handwerk-welt.test.mjs   (nach node build.mjs)
  */
+import { stationLage } from "./stationen_lage.mjs";
 import { createServer } from "node:http"; import { spawn } from "node:child_process"; import { createRequire } from "node:module"; import { readFileSync } from "node:fs";
 const require = createRequire(import.meta.url), WebSocket = require("ws");
 import { xpFuer, levelAus } from "./sim.gebaut.mjs";
@@ -33,7 +34,7 @@ const warte = (s, fn, ms = 4000) => new Promise((r) => { const t = setTimeout(()
 const sende = (s, m) => s.ws.send(JSON.stringify(m)), schlaf = (ms) => new Promise((r) => setTimeout(r, ms));
 const anzahl = (s, g) => (s.inv.rucksack || []).reduce((n, x) => n + ((typeof x === "string" ? x : x.g) === g ? (typeof x === "string" ? 1 : x.n) : 0), 0);
 const faecher = (s, g) => (s.inv.rucksack || []).filter((x) => (typeof x === "string" ? x : x.g) === g).length;
-const WERKBANK = { x: 6530.5, y: 6426.5 }, SCHNEIDERTISCH = { x: 6533.5, y: 6426.5 }, AMBOSS = { x: 6477.4, y: 6426.6 }, ESSE = { x: 6474.4, y: 6426.8 }, FLACHS = { id: "flachs_1", x: 6506.5, y: 6412.5 };
+const WERKBANK = { x: stationLage("werkbank_osthof")[0], y: stationLage("werkbank_osthof")[1] }, SCHNEIDERTISCH = { x: stationLage("schneidertisch_osthof")[0], y: stationLage("schneidertisch_osthof")[1] }, AMBOSS = { x: 6477.4, y: 6426.6 }, ESSE = { x: 6474.4, y: 6426.8 }, FLACHS = { id: "flachs_1", x: 6506.5, y: 6412.5 };
 const TA = "tok_anna_" + "x".repeat(30), TB = "tok_ben__" + "x".repeat(30);
 const bei = async (s, b, d = 1.2) => { sende(s, { t: "pos", x: 0, y: 0, wx: b.x + d, wy: b.y }); await schlaf(150); };
 const mach = async (s, rezept, menge = 1) => { s.handwerk = []; sende(s, { t: "handwerk", tat: "start", rezept, menge }); return (await warte(s, (m) => m.t === "handwerk" && (m.tat === "nein" || m.tat === "start"))) || {}; };
@@ -68,7 +69,7 @@ try {
   const xp1 = (anna.inv.berufe.holzkunst || 0) + (anna.inv.berufe.schneiderei || 0); check(xp1 > 16 && anna.inv.berufe.holzkunst > 0 && anna.inv.berufe.schneiderei > 0, `XP von Werkbank und Schneidertisch im Inventar (berufe.holzkunst + schneiderei): ${xp1}`);
   { const fe = anna.handwerk.find((m) => m.tat === "fertig"), sch = anna.inv.berufe.schmieden; check(fe && fe.beruf === "schmieden" && sch === fe.xp, `Esse gibt Schmieden-XP, nicht Handwerk (${sch})`); }
   /* Weggehen bricht ab */
-  await bei(anna, WERKBANK); const s5 = await mach(anna, "stoff_hanf", 2); await bei(anna, WERKBANK, 8); const w = await ende(anna, 3000); check(w && w.grund === "weg", `Weggegangen: das Herstellen hört auf (${s5.text || s5.tat}, ${w && w.grund})`);
+  await bei(anna, SCHNEIDERTISCH); const s5 = await mach(anna, "stoff_hanf", 2); await bei(anna, SCHNEIDERTISCH, 8); const w = await ende(anna, 3000); check(w && w.grund === "weg", `Weggegangen: das Herstellen hört auf (${s5.text || s5.tat}, ${w && w.grund})`);
   /* Pflücken */
   await bei(anna, FLACHS); anna.pflanze = []; sende(anna, { t: "pflanze", tat: "start", id: FLACHS.id }); const p0 = await warte(anna, (m) => m.t === "pflanze" && (m.tat === "start" || m.tat === "nein"));
   check(p0 && p0.tat === "start" && !p0.werkzeug, `Flachs pflücken ohne Werkzeug (${p0 && (p0.text || p0.tat)})`);
@@ -87,7 +88,7 @@ try {
   HELD[B].inventar.rucksack = ["barren_eisen", "stamm_tanne"]; HELD[B].inventar.berufe = { holzkunst: 5000, schmieden: 5000 };
   await starten({ HANDWERK_GLUT: "1" });
   const a2 = await spieler(TA, "waldmark"); await warte(a2, (m) => m.t === "inventar"); await schlaf(300); const garn0 = anzahl(a2, "garn");
-  await bei(a2, WERKBANK); await mach(a2, "stoff_hanf", 2); const g = await warte(a2, (m) => m.t === "handwerk" && m.tat === "glut", 6000);
+  await bei(a2, SCHNEIDERTISCH); await mach(a2, "stoff_hanf", 2); const g = await warte(a2, (m) => m.t === "handwerk" && m.tat === "glut", 6000);
   check(g && g.ms === 1500, "Glut: die Werkstatt glüht auf (1,5 s)"); sende(a2, { t: "handwerk", tat: "glut" });
   const e5 = await ende(a2); await schlaf(200); const f5 = a2.handwerk.filter((m) => m.tat === "fertig");
   check(e5 && f5.length === 2 && !f5[0].glut && f5[1].glut && f5[1].gespart && f5[1].xp === Math.round(f5[0].xp * 1.5), `Glut angetippt: zweites Hanftuch mit Glut, 50 % mehr XP (${f5.map((m) => m.xp)})`);

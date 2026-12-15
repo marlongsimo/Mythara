@@ -19,7 +19,8 @@ import { etappeIrgendwo } from "./etappen";
 import { SPEZ_LADEN_AB } from "./spezial";
 import KOCHSTELLEN from "./kochstellen.json";
 import { STATIONEN_ORTE, stelleSetzen, stellenAbgleichen } from "./stationen_orte";
-import { weltRegionBei } from "./karten";
+import { weltRegionBei, weltFelderSperren } from "./karten";
+import { stationsFelder } from "./stationen_kollision";
 import { WELTKAMPF } from "./weltzonen";
 
 /** Flachs und Hanf (Fasern für Garn und Stoff): die XP zählen zur Schneiderei (Handwerk ist seit 09.12.2026 in Holzkunst und Schneiderei geteilt, shared/berufe.ts) */
@@ -424,3 +425,6 @@ export function zutatText(g: string[], name: (g: string) => string): string {
 export const NEU_STATIONEN: WeltStation[] = ["amboss", "esse", "werkbank", "schneidertisch", "bindestein"];
 stellenAbgleichen(WERKSTAETTEN, STATIONEN_ORTE.werkstaetten, (id, o) => NEU_STATIONEN.includes(o.station as WeltStation) ? { id, station: o.station as WeltStation, x: o.x, y: o.y, ort: weltRegionBei(o.x, o.y) || "waldmark" } : null);
 for (const [st, id] of [["esse", "esse"], ["amboss", "amboss"], ["werkbank", "werkbank_osthof"], ["schneidertisch", "schneidertisch_osthof"], ["bindestein", "bindestein_linde"]] as [WeltStation, string][]) stelleSetzen(STATIONEN[st], STATIONEN_ORTE.werkstaetten[id]);
+/* Kollision an Stationen (Nutzer, nach Build 104): die Felder unter allen Werkstätten und Kochstellen sind im Gehraster der Welt gesperrt – dieselbe Liste, die die App
+   bekommt (godot/netz/werkzeug/handwerk.mjs: WERKSTAETTEN dieser Datei), dieselben Maße (shared/stationen_kollision.ts). Test: test/stationen-kollision.test.mjs */
+weltFelderSperren(WERKSTAETTEN.flatMap((w) => stationsFelder(w.station, w.x, w.y)));

@@ -19,14 +19,20 @@ export const WELTZONEN: Record<string, { karte: string; x0: number; y0: number; 
 export function weltRegionBei(wx: number, wy: number): string { let best = "", fl = Infinity; for (const z of WELTKAMPF) if (wx >= z.x0 && wy >= z.y0 && wx < z.x0 + z.b && wy < z.y0 + z.h && z.b * z.h < fl) { fl = z.b * z.h; best = z.region; } return best || "waldmark"; }
 /** Das Gehraster der ganzen Welt: frei, wo irgendeine Region frei ist (erst beim ersten Gebrauch gebaut, etwa 30 Mio. Felder).
  *  Ladezeit (Leitstelle 02.12., Befund Bugs): direkt als Feld aus den Lauflängen (1 = versperrt, wie karte.ts FELS) – ohne den Umweg über Text-Zeilen,
- *  die setzeKarte wieder zerlegt (vorher etwa 2,2 s am Rechner, 7–9 s am Handy). Wird nie beschrieben, darum teilen sich alle Simulationen dasselbe Feld. */
+ *  die setzeKarte wieder zerlegt (vorher etwa 2,2 s am Rechner, 7–9 s am Handy). Wird nie beschrieben (außer den Stationsfeldern beim Bau), darum teilen sich alle Simulationen dasselbe Feld. */
 let weltRasterFertig: KartenRaster | null = null;
+/** Kollision an Stationen (Nutzer, nach Build 104): Felder, die zusätzlich gesperrt sind – Werkstätten, Kochstellen, Bankschalter und Bankkisten
+ *  (handwerk.ts und bank.ts melden ihre Stellen an, shared/stationen_kollision.ts rechnet die Felder wie die App). Kommt eine Meldung erst nach dem Bau des Rasters, gilt sie sofort. */
+const WELT_SPERREN: [number, number][][] = [];
+const sperrenIn = (R: KartenRaster, felder: [number, number][]): void => { for (const [x, y] of felder) { const i = x - WELT_X0, j = y - WELT_Y0; if (i >= 0 && j >= 0 && i < R.b && j < R.h) R.fels[j * R.b + i] = 1; } };
+export function weltFelderSperren(felder: [number, number][]): void { WELT_SPERREN.push(felder); if (weltRasterFertig) sperrenIn(weltRasterFertig, felder); }
 export function weltRaster(): KartenRaster { if (weltRasterFertig) return weltRasterFertig;
   const fels = new Uint8Array(WELT_B * WELT_H).fill(1);
   for (const z of WELTKAMPF) { const dx = z.x0 - WELT_X0, dy = z.y0 - WELT_Y0; (((z as { lauf?: string[] }).lauf) || z.zeilen).forEach((l, j) => { /* (alte weltzonen.ts ohne Lauflängen: dieselbe Schleife, nur längere Läufe) */
     const o = (dy + j) * WELT_B; let i = dx, n = 0;
     for (let k = 0; k < l.length; k++) { const c = l.charCodeAt(k); if (c >= 48 && c <= 57) { n = n * 10 + c - 48; continue; } const m = n || 1; n = 0; if (c === 46) fels.fill(0, o + i, o + i + m); i += m; } }); }
-  return (weltRasterFertig = { b: WELT_B, h: WELT_H, fels }); }
+  weltRasterFertig = { b: WELT_B, h: WELT_H, fels }; for (const f of WELT_SPERREN) sperrenIn(weltRasterFertig, f);
+  return weltRasterFertig; }
 /** Nur für Alt-Leser: das Raster als Text-Zeilen („.“ frei, „T“ versperrt) – langsam, setzeKarte nimmt das Raster direkt */
 let weltZeilenFertig: string[] | null = null;
 function weltZeilen(): string[] { if (weltZeilenFertig) return weltZeilenFertig; const R = weltRaster(), z: string[] = [];

@@ -200,7 +200,8 @@
   "moor_feuerkorb_01": "eigen",
   "hoehle_felswand_01": "eigen",
   "wegrand_lesesteinhaufen": "eigen",
-  "wegrand_karren_heu": "eigen"
+  "wegrand_karren_heu": "eigen",
+  "palisade_2m": "eigen"
  },
  "inventar": {
   "nat": [

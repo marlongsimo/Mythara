@@ -347,7 +347,7 @@ func _ready() -> void:
 	var gj: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://daten/welt/gegner.json"))
 	for t in gj["typen"]:
 		if not FIG.has(t):
-			FIG[t] = {"pfad": gj["typen"][t]["pfad"], "h": gj["typen"][t]["h"], "tempo": gj["typen"][t]["tempo"], "ruhe": "ruhe", "lauf": "gehen", "angriff": gj["typen"][t].get("angriff", "angriff")}
+			FIG[t] = {"pfad": gj["typen"][t]["pfad"], "h": gj["typen"][t]["h"], "basis": gj["typen"][t].get("basis", 1.8), "tempo": gj["typen"][t]["tempo"], "ruhe": "ruhe", "lauf": "gehen", "angriff": gj["typen"][t].get("angriff", "angriff")}
 			if gj["typen"][t].has("sicht"):
 				FIG[t]["aus"] = ["waffe.", "schild."]
 				FIG[t]["sicht"] = gj["typen"][t]["sicht"]
@@ -785,7 +785,7 @@ func _figur_bauen(art: String) -> Dictionary:
 		inst.add_child(kap)
 	var wurzel := Node3D.new()
 	wurzel.add_child(inst)
-	inst.scale = Vector3.ONE * float(f["h"]) / 1.8
+	inst.scale = Vector3.ONE * float(f["h"]) / float(f.get("basis", 1.8))   # basis = Modellhöhe wie im Web (held3d.ts modellHoehe bzw. json.hoehe), sonst 1,8
 	# Teile ein-/ausblenden (Godot schreibt Punkte in Knotennamen als „_“)
 	var aus: Array = f.get("aus", [])
 	var sicht: Array = f.get("sicht", [])

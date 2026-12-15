@@ -99,8 +99,19 @@ func stationsdaten(art: String) -> Dictionary:
 	return _smod.get(("lagerfeuer" if art == "feuer" else art), {})
 
 ## Felder unter einer Station sperren: Kollisionskästen aus der JSON (nur die bodennahen), sonst 1 Feld
+## Der Stehplatz (Punkt nutzer bzw. kunde) bleibt frei wie im Server (#527): bei krummer Lage fiel er sonst mit in die Sperre (7 Stationen).
 func station_sperren(art: String, x: float, z: float) -> void:
 	var sd := stationsdaten(art)
+	var pk: Dictionary = sd.get("punkte", {}) if sd.get("punkte") is Dictionary else {}
+	var steh = pk.get("nutzer", pk.get("kunde", null))
+	var fi := -1
+	var alt := [0, 0]
+	if steh is Array and gel.b > 0:
+		var fx := int(floor(x + float(steh[0]) - gel.x0))
+		var fz := int(floor(z + float(steh[2]) - gel.z0))
+		if fx >= 0 and fz >= 0 and fx < gel.b and fz < gel.h:
+			fi = fz * gel.b + fx
+			alt = [gel.geh_b[fi], gel.geh_server_b[fi]]
 	var n := 0
 	for k in sd.get("kollision", []):
 		if float(k[1]) > 0.6:
@@ -109,6 +120,9 @@ func station_sperren(art: String, x: float, z: float) -> void:
 		n += 1
 	if n == 0:
 		gel.sperren(x, z, 0.9, 0.9)
+	if fi >= 0:
+		gel.geh_b[fi] = alt[0]
+		gel.geh_server_b[fi] = alt[1]
 
 ## Felder unter allen Stationen sperren (einmal)
 func _stationen_sperren(liste: Array) -> void:

@@ -19,6 +19,9 @@ on:
       hochladen:
         description: "ja = nach R2 (godot/…) hochladen, nein = nur Artefakt"
         default: "nein"
+      pflicht:
+        description: "ja = Pflicht-Update (die App bietet nur „Jetzt laden“ an), nein = normal"
+        default: "nein"
       godot:
         description: "Godot-Version (muss zur App passen)"
         default: "4.6.2"
@@ -75,6 +78,21 @@ jobs:
       - name: Pakete bauen, säubern, prüfen
         working-directory: godot
         run: python3 ci/pakete_bauen.py --plattform "${{ matrix.plattform }}" --godot "$GODOT" --aus build/pakete --version "${{ needs.version.outputs.v }}"
+      - name: Pflicht-Merker in Manifest und Zeiger setzen
+        working-directory: godot/build/pakete/${{ matrix.plattform }}
+        env:
+          PFLICHT: ${{ inputs.pflicht == 'ja' && 'true' || 'false' }}
+          VER: ${{ needs.version.outputs.v }}
+          PL: ${{ matrix.plattform }}
+        run: |
+          python3 - <<'PY'
+          import json, os
+          pf = os.environ["PFLICHT"] == "true"
+          for f in ("aktuell.json", "%s/manifest.%s.%s.json" % (os.environ["VER"], os.environ["PL"], os.environ["VER"])):
+              d = json.load(open(f, encoding="utf8")); d["pflicht"] = pf
+              json.dump(d, open(f, "w", encoding="utf8"), ensure_ascii=False, indent=1)
+              print(f, "pflicht =", pf)
+          PY
       - uses: actions/upload-artifact@v4
         with:
           name: inhalte-${{ matrix.plattform }}
