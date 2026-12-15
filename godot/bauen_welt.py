@@ -135,7 +135,7 @@ for (cx, cy), d in chunks.items():
                 lx, ly = int(t[1]) - cx * C, int(t[2]) - cy * C
                 if 0 <= lx < C and 0 <= ly < C: geh[gz + ly, gx + lx] = 0      # nur im Probe-Raster (geh.bild) frei, geh_server.bild bleibt unverändert
         klein_neu = ty["id"] in BAU and stilobj.schluessel(ty["id"], t[1], t[2], nur_baeume=False) is not None   # Waldmark-Kleinteile (Palisaden, Hecken, Fässer …) mit neuem Modell aus huellen.json: wie die übrigen Objekte
-        if not klein_neu and (ty["id"] in PLAENE and ty["kategorie"] == "gebaeude" or ty["id"] in BAU or (ty.get("glb") and ty["kategorie"] != "bewuchs" and 0 <= x < 96 and 0 <= y < 64)):
+        if not klein_neu and not ty.get("fluegel") and (ty["id"] in PLAENE and ty["kategorie"] == "gebaeude" or ty["id"] in BAU or (ty.get("glb") and ty["kategorie"] != "bewuchs" and 0 <= x < 96 and 0 <= y < 64)):   # Tore mit Flügeln: Objektweg (welt.gd dreht die Flügel)
             dinge.append([ty["id"], round(t[1] - 6400, 3), round(t[2] - 6400, 3), t[3], dr, ty["kategorie"], ty.get("glb") or "", ty.get("massstab", 1)])
         elif ty["id"] not in PLAENE and "nebel" not in ty["id"] and not (("brunnen" in ty["id"] or "marktstand" in ty["id"]) and 0 <= x < 96 and 0 <= y < 64):   # Brunnen/Stände der Waldmark: eigene Modelle (props_klar)
             neu = stilobj.schluessel(ty["id"], t[1], t[2], nur_baeume=False)   # Bäume, Reihen (Zäune, Mauern) und Props mit neuem Modell aus huellen.json (wie im Web)
