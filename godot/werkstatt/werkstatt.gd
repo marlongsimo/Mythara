@@ -937,6 +937,15 @@ func _selbsttest() -> void:
 	lager._neu = "lager"
 	_maus_klick(vp * Vector2(0.62, 0.3))
 	print("SELBSTTEST Lager: ", lager.gewaehlt, " ", lager.daten["lager"][-1])
+	# Regler: Umherstreifen 8, Größe 3 (Leine bleibt Standard) und Wegwarnung
+	var li: int = int(lager.gewaehlt.get("i", -1))
+	if li >= 0:
+		var ln: Dictionary = lager.daten["lager"][li].duplicate(true)
+		ln["wandern"] = 8
+		ln["radius"] = 3
+		lager._eintrag_setzen("lager", li, ln, "Regler")
+		print("SELBSTTEST Lager-Regler: ", lager.daten["lager"][li], " Aufstellung ", lager.aufstellung(lager.daten["lager"][li]), " Warnung: ", lager.weg_warnung(lager.daten["lager"][li]), " Aggro bekannt: ", lager._aggro.size())
+		print("SELBSTTEST Lager-Wegwarnung (Bandit, wandern 10): ", lager.weg_warnung({"x": 6461, "y": 6427, "g": {"bandit_schlaeger": 7}, "wandern": 10}))
 	await _warten(10)
 	await _bild(ordner, "7_lager")
 	ui.modus_setzen("npcs")
