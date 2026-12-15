@@ -130,3 +130,9 @@ Die offene Welt, Türme, Untergrund und die Boss-Räume sind EINE Kampfwelt „w
 - Antwort: Signal `Spielzustand.salon_ergebnis(ok, text, preis)`; bei Erfolg sind `Spielzustand.held.aussehen` und die Heldenliste neu. Der Server prüft Aussehen, Nähe und Splitter (500) und bucht erst dann ab.
 - Serverschalter „Leder-Look“: `Spielzustand.leder_look` + Signal `leder_look_geaendert`.
 - Test: `netz/test/salon_test.tscn` (live, frisches Konto; ein gültig anderes Aussehen ist ohne Splitter und vor Ort nicht prüfbar).
+
+## Pets (Paket 6)
+- `Netz.pets()` (aus `netz/pets.json`, erzeugt von `werkzeug/pets.mjs`): `{id: {name, beruf, tat, gruender, nur_beute, text, gegenstand, bild}}`; `pet_aus_gegenstand(g)`, `pets_im_rucksack()`.
+- `Netz.pet_rufen(id)` / `pet_weg()`: der Server prüft den Rucksack (sonst Systemtext „Diesen Begleiter hast du noch nicht gefunden.“). `Netz.pet_aktiv()` liest das eigene Pet aus `Spielzustand.welt_spieler`; fremde Pets stehen dort als `pet`.
+- Signal `Spielzustand.pet_fund(id, wo)`: Fund beim Sammeln oder Gründer-Pet beim Anmelden (`wo` ≠ „“).
+- Test: `netz/test/pet_test.tscn` (live, frisches Konto; ein echter Fund ist nicht prüfbar).
