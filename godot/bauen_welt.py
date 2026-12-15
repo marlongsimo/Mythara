@@ -64,6 +64,7 @@ dinge = []                                           # Gebäude, Kleinteile und 
 from kleinteile_klar import BAU
 STEGE = {**{k: [-3.2, -2.7, 3.2, 0.1, 0.85] for k in ('dorf_bruecke_01', 'moor_bruecke_alt_01', 'moor_bruecke_alt_02', 'moor_bruecke_alt_03', 'moor_bruecke_morsch_01')}, 'dorf_bruecke_02': [-1.4, -5.2, 1.4, 0.1, 0.85], 'dorf_wehr_01': [-3.5, -1.6, 3.5, -0.1, 1.0]}   # wie natur.ts
 stege = []
+LAUF = []                                            # Teile mit Lauffläche „lauf“ [x0, y0, x1, y1, Höhe] außer den alten STEGE (Höhe nach der Regel der Werkstatt, unten)
 def drehe(dx, dy, dr):
     d = ((int(dr) % 360) + 360) % 360
     return (-dy, dx) if d == 90 else (-dx, -dy) if d == 180 else (dy, -dx) if d == 270 else (dx, dy)
@@ -147,6 +148,8 @@ for (cx, cy), d in chunks.items():
                 a_, b_ = drehe(st[0], st[1], dr), drehe(st[2], st[3], dr)
                 ep[6] = round(gy0, 3)
                 stege.append([round(x + min(a_[0], b_[0]), 2), round(y + min(a_[1], b_[1]), 2), round(x + max(a_[0], b_[0]), 2), round(y + max(a_[1], b_[1]), 2), round(gy0 + st[4], 3)])
+            elif isinstance(ty.get("lauf"), list) and len(ty["lauf"]) >= 5:   # neue Baukasten-Brücken, Stege, Trittsteine, Floß: Höhe erst nach dem Wasser (unten)
+                LAUF.append((ep, ty["id"], x, y, dr, float(t[3] or 1), ty["lauf"]))
             objekte.append(ep)
 tnr_rev = {v: k for k, v in tnr.items()}
 # Reihen (Zäune, Mauern, Palisaden) mit neuem Modell: Drehung aus den Nachbarn derselben Art wie im Web (reihe.ts reiheDrehung) in die Platzierung schreiben –
@@ -238,6 +241,53 @@ for _ in range(3): m2 = box(m2, 2)
 spiegel = np.where(v > 0, m2 - 0.55, 0).astype(np.float32)                  # Wasserspiegel nur an Punkten mit Wasserfeldern
 sc = np.round((spiegel + 16.0) * 100.0).astype(np.int64); sc[v <= 0] = 0
 Image.fromarray(np.stack([sc >> 8, sc & 255, np.zeros_like(sc)], -1).astype(np.uint8), "RGB").save(os.path.join(AUS, "wasser.bild"), format="PNG", optimize=True)
+# Brücken, Stege, Trittsteine, Floß mit Lauffläche (Regel wie godot/werkstatt/modelle.gd lauf_hoehe, Welt 15.12.): Lauffläche gedreht und skaliert wie
+# shared/welt/bau.ts drehe(); sich berührende Teile (≤ 0,6 m) bilden eine Brücke; liegt eine Fläche auf Wasserfeldern, kommt die ganze Brücke auf Uferhöhe
+# (höchster trockener Boden im Umkreis von 1,5 m, sonst Wasserspiegel + 0,3 m). Trittstein und Floß: auf dem Wasserspiegel, wenn nass. Dazu ein begehbarer Steg.
+def _lauf_rechteck(e):
+    ep, tid, x, y, dr, sk, l = e
+    a_, b_ = drehe(l[0] * sk, l[1] * sk, dr), drehe(l[2] * sk, l[3] * sk, dr)
+    return [x + min(a_[0], b_[0]), y + min(a_[1], b_[1]), x + max(a_[0], b_[0]), y + max(a_[1], b_[1])]
+def _lauf_felder(r, rand):
+    for fz in range(int(np.floor(r[1] - rand - Z0)), int(np.floor(r[3] + rand - Z0)) + 1):
+        for fx in range(int(np.floor(r[0] - rand - X0)), int(np.floor(r[2] + rand - X0)) + 1):
+            if 0 <= fx < B and 0 <= fz < H: yield fx, fz
+def _spiegel_bei(fx, fz):
+    return float(spiegel[fz, fx]) if v[fz, fx] > 0 else float(hoehe[fz, fx])
+_schwimmt = lambda tid: "trittstein" in tid or "floss" in tid
+_brueck = [e for e in LAUF if not _schwimmt(e[1])]
+_rect = {id(e): _lauf_rechteck(e) for e in LAUF}
+_offen_teile = list(_brueck); _gruppen = []
+while _offen_teile:
+    g = [_offen_teile.pop()]; stapel = [g[0]]
+    while stapel:
+        ra = _rect[id(stapel.pop())]
+        for o in list(_offen_teile):
+            rb = _rect[id(o)]
+            if ra[0] < rb[2] + 0.6 and rb[0] < ra[2] + 0.6 and ra[1] < rb[3] + 0.6 and rb[1] < ra[3] + 0.6:
+                _offen_teile.remove(o); g.append(o); stapel.append(o)
+    _gruppen.append(g)
+_gruppen += [[e] for e in LAUF if _schwimmt(e[1])]
+_lauf_nass = 0
+for g in _gruppen:
+    nass_da = False; ufer = -1e9; sp = -1e9
+    for e in g:
+        r = _rect[id(e)]
+        for fx, fz in _lauf_felder(r, 0.0):
+            if nass[fz, fx] > 0: nass_da = True; sp = max(sp, _spiegel_bei(fx, fz))
+        if not _schwimmt(e[1]):
+            for fx, fz in _lauf_felder(r, 1.5):
+                if nass[fz, fx] <= 0: ufer = max(ufer, boden_hoehe(X0 + fx + 0.5, Z0 + fz + 0.5, 0, 0, 0, 0))
+    for e in g:
+        ep, tid, x, y, dr, sk, l = e
+        if not nass_da: hy = boden_hoehe(x, y, 0, 0, 0, 0)
+        elif _schwimmt(tid): hy = sp
+        else: hy = ufer if ufer > -1e8 else sp + 0.3
+        ep[6] = round(hy, 3)
+        r = _rect[id(e)]
+        stege.append([round(r[0], 2), round(r[1], 2), round(r[2], 2), round(r[3], 2), round(hy + float(l[4]), 3)])
+    _lauf_nass += nass_da
+print(len(LAUF), "Teile mit Lauffläche in", len(_gruppen), "Gruppen,", _lauf_nass, "über Wasser")
 print("Gewässerbetten gesenkt; tiefster Punkt", round(float(hoehe.min()), 2), "m")
 # Ränder zwischen Chunks: gleiche Höhe der Nachbarn (die Chunk-Daten enthalten sie bereits)
 Image.fromarray(splat, "L").save(os.path.join(AUS, "splat.bild"), format="PNG", optimize=True)

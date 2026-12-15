@@ -78,14 +78,40 @@ const ALIAS := {"karawanenraeuber": "bandit_dolch", "strandraeuber": "bandit_dol
 
 ## Gehen oder Laufen: Held und Mitspieler (Held-v5-Körper) haben „gehen“ UND „laufen“. Bisher spielte jede Bewegung „laufen“ (Gehen nur langsamer abgespielt).
 ## Geschwindigkeit in Feldern/s: Gehen 2 (1 Feld je Tick à 0,5 s), Sprint 4 (shared/sprint.ts) – darüber mit Schwelle 3 entscheiden, geglättet gegen Ruckler.
-const RENN_SCHWELLE := 3.0
+## Gegen Zucken (Build 106): Schwelle mit Abstand (Hysterese) – erst ab 3,2 Feldern/s „laufen“, zurück zu „gehen“ erst unter 2,4. Vorher kippte der Clip beim Sprint
+## hin und her, sobald ein Netzpaket später kam und die geglättete Geschwindigkeit kurz unter 3 fiel.
+const RENN_AN := 3.2
+const RENN_AUS := 2.4
 func _bewegungsclip(fg: Dictionary, v: float, standard: String) -> String:
-	if standard != "laufen" or v > RENN_SCHWELLE:
+	if standard != "laufen":
+		return standard
+	var rennt: bool = bool(fg.get("rennt", false))
+	rennt = v > RENN_AUS if rennt else v > RENN_AN
+	fg["rennt"] = rennt
+	if rennt:
 		return standard
 	var ap = fg.get("ap")
 	if ap != null and (ap as AnimationPlayer).has_animation("gehen"):
 		return "gehen"
 	return standard
+
+## Gegen Zucken (Build 106): Ein verspätetes Netzpaket (Lücke > 0,8 s) ließ eine laufende Figur kurz „stehen“ und sofort wieder „gehen“ (Ruhehaltung blitzt auf).
+## Stehen gilt erst, wenn die Figur STEH_NACH ms am Stück nicht mehr läuft; Losgehen gilt sofort.
+const STEH_NACH := 250
+func _geht(fg: Dictionary, laeuft: bool) -> bool:
+	var jetzt := Time.get_ticks_msec()
+	if laeuft:
+		fg["steht_seit"] = -1
+		fg["ging"] = true
+		return true
+	if not bool(fg.get("ging", false)):
+		return false
+	if int(fg.get("steht_seit", -1)) < 0:
+		fg["steht_seit"] = jetzt
+	if jetzt - int(fg["steht_seit"]) < STEH_NACH:
+		return true
+	fg["ging"] = false
+	return false
 
 ## Kurze Kampfbewegung (kampf.gd) hat Vorrang vor Stehen/Gehen
 func _ueber(fg: Dictionary, standard: String) -> String:
@@ -153,7 +179,7 @@ func _setzen(k: Dictionary, e: Dictionary) -> void:
 	if bool(e.get("tot", false)) and (fg["ap"] as AnimationPlayer).has_animation("tod") if fg.get("ap") != null else false:
 		haupt._anim(fg, "tod")
 	else:
-		haupt._anim(fg, _ueber(fg, _bewegungsclip(fg, float(k["v"]), fg["lauf"]) if geht else fg["ruhe"]))
+		haupt._anim(fg, _ueber(fg, _bewegungsclip(fg, float(k["v"]), fg["lauf"]) if _geht(fg, geht) else fg["ruhe"]))
 	k["alt"] = p
 
 ## Eigener Held: ändert sich die angelegte Ausrüstung (Inventar), wird die Figur neu aufgebaut
@@ -192,7 +218,7 @@ func _process(dt: float) -> void:
 		elif int(fg.get("blick_bis", 0)) > Time.get_ticks_msec():
 			w.rotation.y = lerp_angle(w.rotation.y, float(fg.get("blick_ziel", w.rotation.y)), 0.25)   # im Kampf zum Ziel drehen (kampf.gd)
 		_held_v = lerpf(_held_v, d.length() / maxf(dt, 0.001), 0.15)   # Felder/s, geglättet
-		haupt._anim(fg, _ueber(fg, _bewegungsclip(fg, _held_v, fg["lauf"]) if Netz.laeuft(h) else _arbeit_anim(fg["ruhe"])))
+		haupt._anim(fg, _ueber(fg, _bewegungsclip(fg, _held_v, fg["lauf"]) if _geht(fg, Netz.laeuft(h)) else _arbeit_anim(fg["ruhe"])))
 		_werkzeug_pruefen(fg)
 		held_alt = p
 		if haupt.vorspann_obj == null or not haupt.vorspann_obj.aktiv:

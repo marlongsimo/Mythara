@@ -1,9 +1,11 @@
+# VERALTET (15.12.2026, Leitstelle): nicht mehr benutzen. Die echte App baut jetzt „iOS Godot-Probe“ (ios-godot-probe.yml) mit
+# bundle_id=de.riftmere.app, app_name=Riftmere, version=2.0 (pruefbuild automatisch an). Diese Datei fehlen Inhalte-Manifest und Stilmodelle.
 # Godot-Fassung als neue VERSION der echten App „Riftmere“ (Bundle-ID und Team wie ios-app.yml): baut godot auf einem Mac von GitHub,
 # exportiert das Xcode-Projekt mit Godot (Export-Merkmal „pruefbuild“: Debug-HUD aus), signiert über den App-Store-Connect-API-Schlüssel und
 # lädt zu TestFlight hoch. NICHT von selbst ausführen: nur auf Wort des Nutzers (Leitstelle startet). Von Hand: Actions → „iOS Godot Riftmere“ → Run workflow.
 # Secrets wie bei ios-app.yml: APPLE_TEAM_ID, ASC_KEY_ID, ASC_ISSUER_ID, ASC_KEY_P8. In App Store Connect muss ein App-Eintrag
 # „Riftmere“ (die echte App, Bundle-ID unten) existieren; hier entsteht nur eine neue Version dieser App.
-name: iOS Godot Riftmere
+name: iOS Godot Riftmere (veraltet, nicht benutzen)
 on:
   workflow_dispatch:
     inputs:
