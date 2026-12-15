@@ -764,11 +764,12 @@ func _pfeil_setzen(o: Dictionary) -> void:
 ## Leer-Zustand wie im Web: Baum → Stumpf, Erz → leeres Gestein (Meta „normal“/„leer“ der Skilling-Stelle); ohne Leer-Modell (Licht, Fang) ausblenden
 ## Werkstätten (handwerk.ts WeltStation + Kochstellen): Modelle wie im Web, sonst einfache Körper. Jede Art hat ein Modell oder einen Körper – pruefe_modelle.gd prüft es.
 const WERKSTATT_MODELLE := {
-	"werkbank": ["res://modelle/handwerk/werkbank.glb", 1.7], "schneidertisch": ["res://modelle/handwerk/schneidertisch.glb", 1.8],
-	"herd": ["res://modelle/handwerk/herd.glb", 1.3], "kessel": ["res://modelle/handwerk/kessel.glb", 1.0],
-	"raeucherhuette": ["res://modelle/handwerk/zelt.glb", 3.2], "backofen": ["res://modelle/handwerk/backofen.glb", 1.8], "brunnen": ["res://haus/brunnen_01_klar.glb", 3.0],
+	"werkbank": ["res://modelle/handwerk/werkbank.glb", 1.9], "schneidertisch": ["res://modelle/handwerk/schneidertisch.glb", 1.85],
+	"herd": ["res://modelle/handwerk/herd.glb", 1.0], "kessel": ["res://modelle/handwerk/kessel.glb", 0.88],
+	"raeucherhuette": ["res://modelle/handwerk/raeucherhuette.glb", 2.0], "backofen": ["res://modelle/handwerk/backofen.glb", 1.9], "brunnen": ["res://haus/brunnen_01_klar.glb", 3.0],
+	"feuer": ["res://modelle/handwerk/lagerfeuer.glb", 0.93], "bindestein": ["res://modelle/handwerk/bindestein.glb", 1.0],
 }
-const WERKSTATT_KOERPER := ["esse", "amboss", "feuer", "bindestein"]   # einfache Körper (esse/amboss wie skilling.gd _werk_bauen)
+const WERKSTATT_KOERPER := ["esse", "amboss", "feuer", "bindestein"]   # einfache Körper (esse/amboss wie skilling.gd _werk_bauen); feuer/bindestein nur, falls das Modell fehlt
 
 func _werkstatt_bauen(station: String, x: float, z: float) -> Node3D:
 	var y: float = haupt.gelaende_obj.steh_hoehe(x, z)
