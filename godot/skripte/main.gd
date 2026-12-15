@@ -398,6 +398,8 @@ func _ready() -> void:
 	welt_mgr.starten(self, gelaende_obj, modern_obj, szene_obj)
 	gelaende_welt = gelaende_obj
 	_untergrund_bauen()
+	if "dkarte" in OS.get_cmdline_user_args():
+		_karten_test()
 	# echte glb-Objekte (Kessel, Herd …) wieder setzen: Unterkante auf den Boden wie welt3d/weltglb.ts
 	for q in JSON.parse_string(FileAccess.get_file_as_string("res://haus/kleinteile/glbteile.json")):
 		var pfad := "res://modelle/" + String(q["glb"])
@@ -1549,3 +1551,14 @@ func _karte_setzen(unten: bool) -> void:
 		licht.shadow_enabled = schatten_an
 	if fackel != null:
 		fackel.visible = unten
+
+## Test (Argument `dkarte`): Oberwelt -> Untergrund -> Oberwelt; gibt KARTE-Zeilen aus (aktive Karte, Held-Höhe, Chunks beider Manager)
+func _karten_test() -> void:
+	while not bereit:
+		await get_tree().process_frame
+	await get_tree().create_timer(1.0).timeout
+	for ziel in [Vector3(5261.5, 0, 3224.5), Vector3(48.0, 0, 39.0), Vector3(5261.5, 0, 3224.5)]:
+		held["wurzel"].position = ziel
+		await get_tree().create_timer(1.5).timeout
+		print("KARTE ", "Untergrund" if unter_aktiv else "Oberwelt", " y=", snappedf(held["wurzel"].position.y, 0.01), " Chunks welt=", welt_mgr.chunks.size(), " unter=", unter_mgr.chunks.size() if unter_mgr != null else -1)
+	get_tree().quit()
