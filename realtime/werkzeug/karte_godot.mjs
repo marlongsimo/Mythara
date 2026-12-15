@@ -16,14 +16,14 @@ const W = JSON.parse(readFileSync(join(REALTIME, "../echtzeit/welt/welt.json"), 
 const nahR = (q, l) => l.some((v) => v.s === q.s && Math.hypot(v.x - q.x, v.y - q.y) < (q.s === "bank" ? 10 : 4));
 const handNah = (q) => HAND_PUNKTE.some((v) => v.s === q.s && Math.hypot(v.x - q.x, v.y - q.y) < 1);
 const HAND_PUNKTE = Object.values(HAND.punkte || {}).flat();
-const LEBEND = [...S.SPIEL_SYMBOLE, ...[...S.BANKGEBAEUDE, ...S.BANKSCHALTER].map((b) => ({ s: "bank", x: b.x, y: b.y }))];
+const LEBEND = [...S.SPIEL_SYMBOLE, ...S.BANKSCHALTER.map((b) => ({ s: "bank", x: b.x, y: b.y }))];
 /* gebackene Symbole von Stationen, die das Spiel selbst setzt (Amboss, Ofen, Werkbank, Friseur, Bank): nur, wenn die Station noch steht (gelöscht = weg, schon vor dem Neubacken) */
 const SELBST = new Set(["amboss", "ofen", "werkbank", "friseur", "bank", "kochstelle"]);
 const welt = Object.values(W.regionen).flatMap((r) => (r.symbole || []).map((q) => ({ s: q.s, x: q.x, y: q.y }))).filter((q) => !SELBST.has(q.s) || handNah(q) || nahR(q, LEBEND));
 const nah = (q, l, r) => l.some((v) => v.s === q.s && Math.hypot(v.x - q.x, v.y - q.y) < r);
 const spiel = S.spielSymboleOhne(welt).map((q) => ({ s: q.s, x: q.x, y: q.y, ...(q.n ? { n: q.n } : {}) }));
 const laeden = S.LADEN_LISTE.filter((L) => !L.nurReden && Number.isFinite(L.x) && Number.isFinite(L.y)).map((L) => ({ s: S.ladenArt(L), x: L.x, y: L.y, n: L.name })).filter((q) => !nah(q, [...welt, ...spiel], 4));
-const banken = []; for (const b of [...S.BANKGEBAEUDE.map((b) => ({ s: "bank", x: b.x, y: b.y, n: `Bank ${b.stadt}` })), ...S.BANKSCHALTER.map((b) => ({ s: "bank", x: b.x, y: b.y, n: b.bank || "Bank" }))])
+const banken = []; for (const b of S.BANKSCHALTER.map((b) => ({ s: "bank", x: b.x, y: b.y, n: b.bank || "Bank" }))) /* 15.12.: die Bank ist der Schalter – das Symbol steht am Schalter (gelöscht = kein Symbol) */
   if (!nah(b, banken, 8) && !nah(b, welt, 10)) banken.push(b); /* zwei Schalter einer Bank: ein Symbol */
 const symbole = [...welt, ...spiel, ...laeden, ...banken].map((q) => ({ ...q, x: Math.round(q.x * 10) / 10, y: Math.round(q.y * 10) / 10 }));
 const K = JSON.parse(readFileSync(ZIEL, "utf8"));

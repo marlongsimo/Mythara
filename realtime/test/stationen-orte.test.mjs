@@ -1,12 +1,12 @@
 /*
  * Riftmere – Positionen der Stationen aus realtime/welt/stationen_orte.json (Leitstelle 15.12., Werkstatt).
- * Jede Werkstatt, jeder Bankschalter, jedes Bankgebäude, jede Bankkiste und der Friseur hat eine gültige Stelle; die Werte kommen im Spiel an;
+ * Jede Werkstatt, jeder Bankschalter (auch die der Bankhäuser), jede Bankkiste und der Friseur hat eine gültige Stelle; die Werte kommen im Spiel an;
  * keine Leichen in der Datei; welt/bedienstellen.json erzeugt die Pipeline nach dem Merge neu (welt-live.sh; von Hand: node werkzeug/welt/bedienstellen.mjs).
  * Aufruf (im Ordner realtime): node test/stationen-orte.test.mjs
  */
 import { build } from "esbuild"; import { tmpdir } from "node:os"; import { join } from "node:path"; import { unlinkSync, readFileSync } from "node:fs";
 const datei = join(tmpdir(), `riftmere-stationen-orte-${process.pid}.mjs`);
-await build({ stdin: { contents: 'export { WERKSTAETTEN, STATIONEN } from "./shared/handwerk"; import "./shared/zunft"; export { KESSEL } from "./shared/kraeuter"; export { BANKSCHALTER, BANKGEBAEUDE, BANKKISTEN } from "./shared/bank"; export { SPIEL_SYMBOLE, spielSymboleOhne, ladenArt } from "./shared/kartensymbole"; export { LADEN_LISTE } from "./shared/laeden"; export { SALON } from "./shared/salon"; import K from "./shared/kochstellen.json"; export const KOCH = K; export * from "./shared/stationen_orte";',
+await build({ stdin: { contents: 'export { WERKSTAETTEN, STATIONEN } from "./shared/handwerk"; import "./shared/zunft"; export { KESSEL } from "./shared/kraeuter"; export { BANKSCHALTER, BANKGEBAEUDE, BANKKISTEN, nahAnBank } from "./shared/bank"; export { SPIEL_SYMBOLE, spielSymboleOhne, ladenArt } from "./shared/kartensymbole"; export { LADEN_LISTE } from "./shared/laeden"; export { SALON } from "./shared/salon"; import K from "./shared/kochstellen.json"; export const KOCH = K; export * from "./shared/stationen_orte";',
   resolveDir: new URL("..", import.meta.url).pathname, loader: "ts" }, bundle: true, platform: "node", format: "esm", outfile: datei, logLevel: "error" });
 const S = await import(datei); unlinkSync(datei);
 let f = 0; const check = (ok, t) => { console.log((ok ? "✓ " : "✗ ") + t); if (!ok) f++; };
@@ -21,10 +21,9 @@ const teil = (name, liste, tabelle) => {
 
 const anderswo = new Set([...S.KOCH.stellen.map((k) => k.id), ...S.KESSEL.map((k) => k.id)]); /* Kochstellen und Kräuterkessel haben ihre eigene Datei */
 teil("Werkstätten", S.WERKSTAETTEN.filter((W) => !anderswo.has(W.id)), J.werkstaetten);
-const abgeleitet = new Set(S.BANKGEBAEUDE.map((g) => g.id + "_bankschalter"));
-teil("Bankschalter", S.BANKSCHALTER.filter((b) => !abgeleitet.has(b.id)), J.bankschalter);
-teil("Bankgebäude", S.BANKGEBAEUDE, J.bankgebaeude);
-{ const g = S.BANKGEBAEUDE[0], b = S.BANKSCHALTER.find((x) => x.id === g.id + "_bankschalter"); check(b && Math.abs(b.x - (g.x - 1.4)) < 1e-9 && Math.abs(b.y - (g.y - 1.9)) < 1e-9, "die Schalter der Bankgebäude folgen dem Gebäude"); }
+teil("Bankschalter", S.BANKSCHALTER, J.bankschalter); /* 15.12.: auch die Schalter der Bankhäuser stehen als Schalter in der Datei – die Bank ist der Schalter */
+check(!("bankgebaeude" in J) && S.BANKGEBAEUDE.every((g) => !S.BANKSCHALTER.some((b) => b.id === g.id + "_bankschalter") || J.bankschalter[g.id + "_bankschalter"] !== undefined), "kein Bankgebäude mehr in der Datei – jedes Bankhaus hat seinen Schalter dort");
+{ const J2 = Object.entries(J.bankschalter).filter(([id, o]) => o && id.endsWith("_bankschalter") && S.BANKGEBAEUDE.some((g) => g.id + "_bankschalter" === id)); check(J2.length === S.BANKGEBAEUDE.length && J2.every(([id, o]) => S.nahAnBank("waldmark", o.x, o.y)), "an jedem Schalter der Bankhäuser öffnet die Bank (dazu weiter beim Bankier)"); }
 teil("Bankkisten", S.BANKKISTEN, J.bankkisten);
 check(!J.salons.nia || inWelt(J.salons.nia) && gleich(S.SALON, J.salons.nia), "Friseur (Nias Salon): gültige Stelle, kommt im Spiel an");
 check([["esse", "esse"], ["werkbank", "werkbank_osthof"], ["bindestein", "bindestein_linde"]].every(([st, id]) => !J.werkstaetten[id] || gleich(S.STATIONEN[st], J.werkstaetten[id])), "STATIONEN (Texte) folgen dem ersten Standort");
@@ -44,7 +43,7 @@ check([["esse", "esse"], ["werkbank", "werkbank_osthof"], ["bindestein", "bindes
   const gebacken = Object.entries(W.regionen).flatMap(([n, r]) => (r.symbole || []).filter((q) => !SELBST.has(q.s)).map((q) => ({ ...q, n })));
   const vonHand = (q) => Object.values(H.orte[q.n] || {}).includes(q.s) || (H.punkte[q.n] || []).some((p) => p.s === q.s && Math.hypot(p.x - q.x, p.y - q.y) < 1);
   const GRUPPE = { amboss: "werkstaetten", ofen: "werkstaetten", werkbank: "werkstaetten", friseur: "salons", bank: "bankschalter" }; /* gelöscht (null) in dieser Gruppe: das gebackene Symbol darf bis zum Neubacken fehlen */
-  const geloescht = (s) => GRUPPE[s] && Object.values(J[GRUPPE[s]] || {}).some((v) => v === null) || s === "bank" && Object.values(J.bankgebaeude || {}).some((v) => v === null);
+  const geloescht = (s) => GRUPPE[s] && Object.values(J[GRUPPE[s]] || {}).some((v) => v === null);
   const verloren = gebacken.filter((q) => !vonHand(q) && !nah(q, auto) && !geloescht(q.s));
   check(!verloren.length, `die Karte verliert kein Symbol der Handliste (${gebacken.length} gebacken)` + (verloren.length ? ": " + verloren.map((q) => q.n + "/" + q.s).join(", ") : ""));
   const doppelt = gebacken.filter((q) => vonHand(q) && nah(q, auto));
