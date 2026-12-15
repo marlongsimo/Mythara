@@ -210,6 +210,18 @@ func _bau_karte() -> void:
 	_zahl_ebene.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_zahl_ebene.draw.connect(_zahl_zeichnen)
 	_kc.add_child(_zahl_ebene)
+	# Wirkungsschilder rechtsbündig unter dem Kartenring (wirkanzeige.ts: top = Kartenrahmen unten + 6, right = Kartenrahmen rechts)
+	var wirk := Wirkanzeige.new()
+	wirk.name = "Wirkungen"
+	wirk.scale = Vector2(1.0 / 3.0, 1.0 / 3.0)     # Wirkanzeige rechnet in Bildpunkten (3 je CSS-Punkt)
+	wirk.position = Vector2(cx + ringd * 0.5 - Wirkanzeige.MAX_BREITE / 3.0, cy + ringd * 0.5 + 6.0)
+	_kc.add_child(wirk)
+	# Update-Band oben mittig (updateband.ts: top 8 px)
+	var ub := Updateband.new()
+	ub.name = "Updateband"
+	ub.scale = Vector2(Riftmere.PX, Riftmere.PX)
+	ub.position.y = sicher.position.y + 8.0 * 923.0 / 393.0
+	add_child(ub)
 
 ## Eine Werte-Röhre (body.leder .ez-werte .bal): rinne = Innenrechteck, Ringe 2 dunkel / 3 Gold / 2 dunkel, Füllung mit Lichtverlauf, Medaille oben, Raute unten
 func _roehre2(c: Control, rinne: Rect2, anteil: float, oben: Color, unten: Color, symbol: String, zahl: String, med: float, stein: float) -> void:
