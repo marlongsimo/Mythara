@@ -6,7 +6,7 @@ extends Control
 ## Tippen auf ein Bankfach = abheben, langes Drücken/Rechtsklick = Menü (Abheben 1/5/10/X/Alle, Reiter, Untersuchen).
 ##
 ## `daten` (Dictionary, alles optional; ohne `daten` liest das Fenster Spielzustand.inventar["roh"]):
-##   ort: String · kiste: bool (Bankkiste: nur Einzahlen/Abheben, keine Reiter/Suche/Platzhalter; ohne „bank“ liest sie live vom Server) · bank: [[id, anzahl], …] (0 = Platzhalter) · tabs: {id: 1…9} · platzhalter: bool · plaetze: int (200)
+##   ort: String · kiste: bool (ohne Wirkung – die Bankkiste öffnet die normale Bank, Nutzer 15.12.; ohne „bank“ liest das Fenster live vom Server) · bank: [[id, anzahl], …] (0 = Platzhalter) · tabs: {id: 1…9} · platzhalter: bool · plaetze: int (200)
 ##   rucksack: 24 Einträge, je null oder [id, anzahl] (sonst aus Spielzustand)
 ## Aktionen (Netz.bank_bitten(m)): {tat:"ein"|"ab", g, menge (0 = alle), tab?} · {tat:"alles", was:"rucksack"|"ausruestung"} · {tat:"platzhalter", platzhalter}
 ##   · {tat:"tab", g, tab} · {tat:"tauschen", a, b}. Besitzer: HUD.
@@ -49,13 +49,9 @@ func _exit_tree() -> void:
 		_ruck.queue_free()
 
 # ── Daten ──
-## true nur bei Testdaten mit eigener Bank; {"kiste": true} allein sind nur Optionen, die Bank kommt dann live vom Server
+## true nur bei Testdaten mit eigener Bank; Optionen wie {"kiste": true} allein lassen die Bank live vom Server lesen
 func _eigene_daten() -> bool:
 	return daten is Dictionary and daten.has("bank")
-
-## Bankkiste: nur Einzahlen/Abheben (keine Reiter, Suche, Platzhalter)
-func _ist_kiste() -> bool:
-	return daten is Dictionary and bool(daten.get("kiste", false))
 
 func _bank() -> Array:
 	if _eigene_daten():
@@ -99,9 +95,6 @@ func _neu() -> void:
 	for v in tabs.values():
 		anzahl_reiter = maxi(anzahl_reiter, int(v))
 	if _reiter > anzahl_reiter:
-		_reiter = 0
-	var kiste: bool = _ist_kiste()
-	if kiste:
 		_reiter = 0
 	_breite = _breite_ermitteln()
 	var R := _breite - 18.0                  # rechter Inhaltsrand der Tafel
@@ -168,7 +161,7 @@ func _neu() -> void:
 	# Kopfzeile: Reiter oder Suchfeld, Zähler, Lupe
 	if _suche_an:
 		_suchfeld(o)
-	elif not kiste:
+	else:
 		_reiter_bauen(bank, tabs, anzahl_reiter, o)
 	var pl := Label.new()
 	pl.theme_type_variation = "BankZahl"
@@ -180,7 +173,6 @@ func _neu() -> void:
 	if not _suche_an:
 		_wurzel.add_child(pl)
 	var sk := _knopf("BankSuche", Rect2(R - 24.1, 22.1, 24.1, 24.1), "", o)
-	sk.visible = not kiste
 	sk.toggle_mode = false
 	if _suche_an:
 		sk.modulate = Color(1.6, 1.4, 0.8)
@@ -416,7 +408,6 @@ func _leiste_bauen(o: Vector2) -> void:
 				sy.draw_line(Vector2(r.end.x - 1.0, yy), Vector2(r.end.x - 1.0, minf(yy + d, r.end.y)), k, 3.0)
 				yy += d * 2.0)
 	pz.add_child(sy)
-	pz.visible = not _ist_kiste()
 	pz.pressed.connect(func(): _senden({"tat": "platzhalter", "platzhalter": not pa}))
 
 # ── Menüs (Aktionsmenü des HUD) ──
@@ -443,8 +434,6 @@ func _fach_menue(e: Dictionary) -> void:
 	var akt: Array = []
 	var farbe: Color = Bhl.name_farbe(Bhl.seltenheit(g))
 	if n == 0:
-		if _ist_kiste():
-			return
 		akt.append({"text": Tx.t("Platzhalter entfernen"), "sym": "✖", "tat": func(): _senden({"tat": "platzhalter_entfernen", "fach": int(e.i)})})
 		akt.append({"text": Tx.t("Alle Platzhalter entfernen"), "sym": "🧹", "tat": func(): _senden({"tat": "platzhalter_entfernen", "alle": true})})
 		_menue_zeigen(Bhl.name_von(g) + " · " + Tx.t("Platzhalter"), Color("9c8a66"), akt)
@@ -452,9 +441,6 @@ func _fach_menue(e: Dictionary) -> void:
 	for m in MENGEN:
 		var mm: String = m
 		akt.append({"text": "%s: %s" % [Tx.t("Abheben"), _menge_name(mm)], "sym": "⬇", "tat": func(): _mit_menge("ab", g, mm), "haupt": mm == "1"})
-	if _ist_kiste():
-		_menue_zeigen(Bhl.name_von(g), farbe, akt)
-		return
 	var tabs := _tabs()
 	var nr := 0
 	for v in tabs.values():
