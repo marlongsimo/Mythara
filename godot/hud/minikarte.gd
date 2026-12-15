@@ -170,12 +170,17 @@ func _draw() -> void:
 		var t := _symbol(String(q.s))
 		if t != null:
 			draw_texture_rect(t, Rect2(p - Vector2(8, 8), Vector2(16, 16)), false)
-	for gruppe in [[Spielzustand.gegner, Stil.LEBEN], [Spielzustand.npcs, Stil.GRUEN], [Spielzustand.spieler, Stil.EP]]:
+	# Gegner zuletzt und größer (rot wie im Web: 7 px mit schwarzem Ring und Leuchten), damit sie nicht unter NPC/Spieler/Symbolen verschwinden (B6)
+	for gruppe in [[Spielzustand.npcs, Stil.GRUEN, 2.5], [Spielzustand.spieler, Stil.EP, 2.5], [Spielzustand.gegner, Color("e04a3a"), 3.6]]:
 		for e in gruppe[0].values():
+			if bool(e.get("tot", false)):
+				continue
 			var q: Vector2 = m + (((e.get("pos", Vector2.ZERO) as Vector2) + Vector2(5952, 4960) - mitte) * k).rotated(rz)
 			if q.distance_to(m) < rad - 4.0:
-				draw_circle(q, 3.5, Color(0, 0, 0, 0.6))
-				draw_circle(q, 2.5, gruppe[1])
+				var rr: float = gruppe[2]
+				draw_circle(q, rr + 3.0, Color(gruppe[1].r, gruppe[1].g, gruppe[1].b, 0.25))
+				draw_circle(q, rr + 1.4, Color(0, 0, 0, 0.8))
+				draw_circle(q, rr, gruppe[1])
 	# Held: goldener Punkt mit blauem Ring
 	draw_circle(m, 8.0, Color(1, 1, 1, 0.22))   # Leuchten (box-shadow 0 0 8px #fff)
 	draw_arc(m, 7.3, 0, TAU, 28, Color("1a6cff"), 2.2)

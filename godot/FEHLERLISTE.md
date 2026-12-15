@@ -88,3 +88,12 @@ Format je Eintrag: Befund · Ursache · Zuständig · Stand · Build.
 - **Stand:** Fix liegt vor, nicht am Gerät/Server geprüft (kein Godot/Server im Container). Gerätetest: außerhalb der Waldmark Knopf drücken → Reise zum Heimort; sofort nochmal → „sammelt noch Kraft“; in der Waldmark → Hinweis. Taste T im Godot-HUD nicht geprüft.
 
 **F12 Nachtrag (Jori, Lene):** Lene (`laden_zunft_wache_kraeutergarten`) ist ein Händler → derselbe Fehler, mit dem lokalen Händlergespräch behoben. Jori (`jori`, Quest `die_gesperrte_strasse`): die echte Server-Logik (`questbau.ts dialog`/`figurDa` mit den Ständen neu/angeboten/auftrag_1/fertig/abholbereit) liefert für Jori in **jedem** Stand einen Dialog (fertig: „Die Wagen fahren wieder! …“). „Hier ist niemand.“ ist bei Jori daher aus dem Code nicht erklärbar – nicht reproduziert. Nötig: genaue Meldung/Zeit, ob wirklich Jori (nicht eine überlagerte Figur) angetippt wurde. 22 Figuren stehen doppelt (Händler + Questfigur am selben Platz); im Web fasst `anStelle` sie zusammen, in Godot liegen sie übereinander (offen, kein Fehlerbild „niemand“).
+
+## B1 – Tipp ins Haus bewegt den Helden nicht, kein Zielmarker (Meldung des Nutzers 15.12., Build 104)
+- **Ursache (belegt, gerechnet):** `orte.gd _interaktion_bei` fing jeden Tipp ab, der ≤ Radius+0,4 an einem Lesetext (Schild, Haustür, Bankschalter-Text) lag, zeigte nur den Text im Chat und kehrte mit „verarbeitet“ zurück – `_laufen_nach` (und damit der Marker) kam nie. Im Waldmark-Bankhaus lagen alle 12 Innenfelder im Radius der Interaktionen (Schalter links/rechts, bank_tuer): 12 von 12 → kein Tipp ging durch. Das Raster (Tür offen, Innenraum frei) und der Strahl (reine Bodenebene) waren nicht die Ursache.
+- **Behoben:** Bankschalter-Texte entfallen (Station hat eigenen Treffer); Lesetexte fangen nur noch ≤ 1,0 Feld ab und lassen den Tipp danach weiterlaufen (Text im Chat + Held läuft hin); Türen/Eingänge mit Ziel behalten ihren Radius. Nach der Änderung: 0 von 12 Innenfeldern abgefangen.
+- **Zuständig:** Godot-Client (orte.gd). **Build:** ab 105.
+
+## B6 – Minikarte ohne rote Gegnerpunkte (Meldung des Nutzers 15.12.)
+- **Befund/Ursache:** Das Zeichnen der Gegnerpunkte war da (`minikarte.gd`), aber klein (5 px), vor NPC/Spielern gezeichnet, ohne Leuchten; im Web sind sie 7 px mit schwarzem Ring und Leuchten (`#ez-karte u.feind`). Dass sie am Gerät gar nicht sichtbar waren, ist nicht belegt.
+- **Behoben:** Gegner zuletzt gezeichnet, Radius 3,6 + Ring + Leuchten, Tote ausgelassen. **Stand:** am Gerät prüfen.
