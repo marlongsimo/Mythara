@@ -729,6 +729,35 @@
    ]
   },
   {
+   "id": "baeckerei_ofen",
+   "station": "backofen",
+   "x": 6415.9,
+   "y": 6442.7,
+   "quelle": "Bauplan dorf_baeckerei_01 (waldmark)",
+   "innen": true,
+   "gebaeude": "baeckerei",
+   "bauplan": "dorf_baeckerei_01",
+   "region": "waldmark",
+   "innenraum": [
+    6414.5,
+    6441.5,
+    6418.5,
+    6446.5
+   ],
+   "tuer": [
+    6418.5,
+    6445
+   ],
+   "stehplatz": [
+    6415.8,
+    6441.8
+   ],
+   "von_aussen_in_greifweite": [
+    6414.3,
+    6444.6
+   ]
+  },
+  {
    "id": "kraeutergarten_kessel",
    "station": "kessel",
    "x": 6469.5,
