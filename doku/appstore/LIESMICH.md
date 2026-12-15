@@ -1,10 +1,10 @@
 # App-Store-Bilder Riftmere (Godot-Fassung 2.0)
 
-Alle Bilder sind **Querformat, PNG ohne Transparenz** und kommen aus der **echten Godot-Fassung** (Godot 4.6.2, Stand `feature/realtime-engine`, Welt „Waldmark“, echtes HUD, echte Figuren). Gerendert ohne Grafikkarte, daher etwas weichere Darstellung als auf dem Gerät. Beispiel-Zustand (Held „Aldric“, Rüstung, Rucksack, Trefferzahlen) wurde dem Spiel direkt eingegeben, ohne Server und ohne Konto. Werbezeile (Cinzel, Gold wie im HUD) und leicht kräftigere Farben wurden danach in Python/Pillow ergänzt.
+Alle Bilder sind **Querformat, PNG ohne Transparenz** und kommen aus der **echten Godot-Fassung** (Godot 4.6.2, Stand `feature/realtime-engine`, Welt „Waldmark“, echtes HUD, echte Figuren). Gerendert ohne Grafikkarte, daher etwas weichere Darstellung als auf dem Gerät. Beispiel-Zustand (Held „Aldric“, Rüstung, Rucksack, Trefferzahlen) wurde dem Spiel direkt eingegeben, ohne Server und ohne Konto. Rahmen mit Zierecken, Werbezeile (Cinzel, Gold wie im HUD) und leicht kräftigere Farben wurden danach in Python/Pillow ergänzt (Stil nach Vorlage des Nutzers, ohne erfundene Effekte). Hintergrund und Handy-Bild des Titelbilds stammen ebenfalls aus dem Spiel; das Logo ist `godot/hud/theme/riftmere-logo.png`.
 
 | Nr. | Datei | Werbezeile | Zeile darunter |
 |---|---|---|---|
-| 1 | `*_1_wald.png` | Entdecke eine riesige Fantasy-Welt | Quests erleben · Städte erkunden · Bosse besiegen |
+| 1 | `*_1_wald.png` | Titelbild: Logo, „Deine Welt. Dein Abenteuer.“, Handy mit Spielbild und vier Merkmalen (Riesige Welt, Epische Kämpfe, Vielseitige Berufe, Spannende Quests) | Texte nach Vorlage des Nutzers |
 | 2 | `*_2_kampf.png` | Kämpfe mit Schwert, Bogen und Magie | Wähle deinen Kampfstil: Nahkampf, Fernkampf oder Magie |
 | 3 | `*_3_skill.png` | Meistere 9 Berufe | Holzfällerei, Bergbau, Schmieden, Fischen, Kochen und mehr |
 | 4 | `*_4_inventar.png` | Finde seltene Beute | Von gewöhnlich bis mythisch – rüste deinen Helden aus |
