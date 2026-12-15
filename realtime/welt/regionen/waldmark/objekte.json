@@ -125,8 +125,6 @@
  {"id":"naht_915","objekt":"stil_eiche_01","x":0.5,"y":58.5,"s":1.17,"spiegeln":true},
  {"id":"naht_916","objekt":"stil_eiche_01","x":0.5,"y":61.5,"s":1.08,"spiegeln":true},
  {"id":"waldmark_kraemer","objekt":"dorf_marktstand_02","x":34.5,"y":39},
- {"id":"ws_1","objekt":"wald_baum2","x":72,"y":86},
- {"id":"ws_2","objekt":"wald_baum2","x":76,"y":90},
  {"id":"ws_3","objekt":"palisade_tor_8m","x":48,"y":58},
  {"id":"ws_4","objekt":"palisade_2m","x":52,"y":58},
  {"id":"ws_5","objekt":"palisade_2m","x":54,"y":58},
@@ -260,5 +258,6 @@
  {"id":"ws_139","objekt":"palisade_2m","x":84,"y":8},
  {"id":"ws_140","objekt":"palisade_2m","x":86,"y":8},
  {"id":"ws_141","objekt":"palisade_2m","x":88,"y":8},
- {"id":"ws_142","objekt":"palisade_2m","x":90,"y":8}
+ {"id":"ws_142","objekt":"palisade_2m","x":90,"y":8},
+ {"id":"ws_tor_sued","objekt":"palisade_tor_8m","x":48,"y":58}
 ]
