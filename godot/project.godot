@@ -20,6 +20,7 @@ Spielzustand="*res://autoload/Spielzustand.gd"
 Einstellungen="*res://autoload/Einstellungen.gd"
 Netz="*res://autoload/Netz.gd"
 Konto="*res://autoload/Konto.gd"
+Ton="*res://autoload/Ton.gd"
 
 [display]
 
