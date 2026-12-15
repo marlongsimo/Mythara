@@ -63,6 +63,8 @@ signal geschosse_geaendert()
 signal wirkungen_geaendert()
 ## Update-Countdown (server/src/update.ts → Updateband im HUD); Netz füllt `update` mit der Servernachricht t:"update" und sendet das Signal
 signal update_geaendert()
+## Sammelbuch geladen (Netz.sammelbuch_laden): Spielzustand.sammelbuch = {drops, pets, bosse, quests}
+signal sammelbuch_geaendert()
 ## Admin-Welt: Antwort des Servers auf Netz.admin_befehl (admin_stand = {ok, text, stand})
 signal admin_stand_geaendert()
 ## Admin-Welt: Teleportziele da (admin_ziele = [{id, name, kategorie "stadt"|"region"|"splitterstein"|"boss", region, stufe?}])
@@ -142,6 +144,7 @@ var reise: Dictionary = {}
 var geschosse: Dictionary = {}
 ## Wirkungen: [{id, name, symbol, text (z. B. „Defense +2“), bis (Time.get_ticks_msec)}]
 var wirkungen: Array = []
+var sammelbuch: Dictionary = {}   # eigenes Buch: {drops: [{g, am, anzahl}], pets: [{id, am}], bosse: [{boss, siege, bestzeit, am}], quests: [{quest, am}]}
 var update: Dictionary = {}   # {stufe, um (Unix-ms), versatz (Serveruhr − Geräteuhr, ms), text, sperre, minuten} – leer = kein Update angekündigt
 var admin_stand: Dictionary = {}   # Admin-Welt: letzte Antwort {ok, text, stand}
 var admin_ziele: Array = []   # Admin-Welt: Teleportziele (Server-Liste)

@@ -149,3 +149,9 @@ Die offene Welt, Türme, Untergrund und die Boss-Räume sind EINE Kampfwelt „w
 - Heldenstufe (`t:"stufe"`): setzt `Spielzustand.held.level`.
 - Filmmodus (`t:"film"`, nur Admins): `Spielzustand.film = {erlaubt, studio}`, Signal `film_geaendert`; `Netz.film_befehl("spezial"|"unverwundbar"|"angriff"|"statisten"|"statisten_weg", daten)` schickt `film_*` auf dem Kampfkanal (nur wenn erlaubt; der Server prüft Admin).
 - Test live: `netz/test/status_test.tscn` (frisches Konto, am Ende gelöscht; Update und Stufe als Servernachricht nachgestellt).
+
+## Sammelbuch (Paket 9)
+- `Netz.sammelbuch_seiten()` (aus `netz/sammelbuch.json`, erzeugt von `werkzeug/sammelbuch.mjs`): `{seiten: [{id, name, stufe, boss, plaetze: [Gegenstand-Ids]}], pets: [Pet-Ids]}`; Bosse und Gegner nach `boss` trennen, Namen/Bilder über `Netz.gegenstand(id)`/`Netz.pets()`.
+- `Netz.sammelbuch_laden()` holt das eigene Buch (RPC `rpg_sammelbuch`) → `Spielzustand.sammelbuch {drops [{g, am, anzahl}], pets [{id, am}], bosse [{boss, siege, bestzeit, am}], quests [{quest, am}], geladen}` + Signal `sammelbuch_geaendert`. Beim Öffnen des Fensters frisch laden (der Server bucht alle 30 s).
+- `Netz.sammelbuch_fortschritt()` → `{gesamt [hat, von], seiten {id: [hat, von]}, pets [hat, von]}`.
+- Test: `netz/test/sammelbuch_test.tscn` (live, frisches Konto: leeres Buch, 0 von 92).

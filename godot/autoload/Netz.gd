@@ -1644,6 +1644,49 @@ func _salon_antwort(m: Dictionary) -> void:
 		_system(text if text != "" else "Das geht gerade nicht. | Not possible right now.")
 	Spielzustand.salon_ergebnis.emit(ok, text, int(m.get("preis", 0)))
 
+# ───── Sammelbuch (shared/sammelbuch.ts, Migration 058): eine Sammlung aller besonderen Funde; nur das eigene Buch ─────
+var _sammelbuch := {}
+## Die Seiten des Buchs (netz/sammelbuch.json): {seiten: [{id, name, stufe, boss, plaetze: [Gegenstand-Ids]}] (nach Stufe), pets: [Pet-Ids]}
+func sammelbuch_seiten() -> Dictionary:
+	if _sammelbuch.is_empty():
+		var f := FileAccess.open("res://netz/sammelbuch.json", FileAccess.READ)
+		if f:
+			var d = JSON.parse_string(f.get_as_text())
+			if d is Dictionary: _sammelbuch = d
+	return _sammelbuch
+
+## Eigenen Stand frisch vom Konto laden (rpg_sammelbuch). Danach Spielzustand.sammelbuch = {drops: [{g, am, anzahl}], pets: [{id, am}], bosse: [{boss, siege, bestzeit, am}], quests: [{quest, am}]}
+## + Signal sammelbuch_geaendert; ohne Konto/Migration bleibt der Stand leer (das Buch zeigt dann nur die leeren Plätze).
+func sammelbuch_laden() -> void:
+	var d = await Konto.db_aufruf("rpg_sammelbuch", {})
+	var neu := {"drops": [], "pets": [], "bosse": [], "quests": [], "geladen": false}   # geladen = der Server hat geantwortet (sonst nur leere Plätze zeigen)
+	if d is Dictionary and not d.has("message"):
+		neu["geladen"] = true
+		for k in ["drops", "pets", "bosse", "quests"]: if d.get(k) is Array: neu[k] = d[k]
+	Spielzustand.sammelbuch = neu
+	Spielzustand.sammelbuch_geaendert.emit()
+
+## Fortschritt: {gesamt: [hat, von], seiten: {id: [hat, von]}, pets: [hat, von]} (Drops zählen einmal, auch wenn sie auf mehreren Seiten stehen)
+func sammelbuch_fortschritt() -> Dictionary:
+	var b := sammelbuch_seiten()
+	var hat := {}
+	for x in Spielzustand.sammelbuch.get("drops", []): hat[String(x.get("g", ""))] = true
+	var hat_pet := {}
+	for x in Spielzustand.sammelbuch.get("pets", []): hat_pet[String(x.get("id", ""))] = true
+	var seiten := {}
+	var alle := {}
+	for s in b.get("seiten", []):
+		var n := 0
+		for g in s.plaetze:
+			alle[g] = true
+			if hat.has(g): n += 1
+		seiten[String(s.id)] = [n, s.plaetze.size()]
+	var drops_hat := 0
+	for g in alle: if hat.has(g): drops_hat += 1
+	var pets_hat := 0
+	for p in b.get("pets", []): if hat_pet.has(p): pets_hat += 1
+	return {"gesamt": [drops_hat + pets_hat, alle.size() + b.get("pets", []).size()], "seiten": seiten, "pets": [pets_hat, b.get("pets", []).size()]}
+
 func _kanal_auf() -> void:
 	var t := await Konto.token()
 	var q := "kampf=%s&ort=%s&held=%s&mit=&zd=1" % [_zone.karte, _zone.karte, String(_ich.get("held", _wunsch_held))]
