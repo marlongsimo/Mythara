@@ -150,6 +150,8 @@ TESTS=(
   herkunft-godot
   trainingshose
   npc-orte
+  stationen-orte
+  stationen-neu
   reihe-drehung
   schmuck
   lagerschein

@@ -18,6 +18,8 @@ import { WAFFE_LADEN, AN_WAFFE } from "./splitterbinden";
 import { etappeIrgendwo } from "./etappen";
 import { SPEZ_LADEN_AB } from "./spezial";
 import KOCHSTELLEN from "./kochstellen.json";
+import { STATIONEN_ORTE, stelleSetzen, stellenAbgleichen } from "./stationen_orte";
+import { weltRegionBei } from "./karten";
 import { WELTKAMPF } from "./weltzonen";
 
 /** Flachs und Hanf (Fasern für Garn und Stoff): die XP zählen zur Schneiderei (Handwerk ist seit 09.12.2026 in Holzkunst und Schneiderei geteilt, shared/berufe.ts) */
@@ -417,3 +419,8 @@ export function zutatText(g: string[], name: (g: string) => string): string {
   const i = HOELZER.indexOf(g[0]);
   if (i >= 0 && g.length === HOELZER.length - i && g.every((x, k) => x === HOELZER[i + k])) return i === 0 ? "Irgendein Holz" : `${name(g[0])} oder besser`;
   return g.map(name).join(" / "); }
+/* Positionen aus realtime/welt/stationen_orte.json (Leitstelle 15.12., Werkstatt); die Texte in STATIONEN folgen dem ersten Standort jeder Station */
+/** Stationen, die die Werkstatt neu setzen darf (ws_…, „station“ in der Datei) */
+export const NEU_STATIONEN: WeltStation[] = ["amboss", "esse", "werkbank", "schneidertisch", "bindestein"];
+stellenAbgleichen(WERKSTAETTEN, STATIONEN_ORTE.werkstaetten, (id, o) => NEU_STATIONEN.includes(o.station as WeltStation) ? { id, station: o.station as WeltStation, x: o.x, y: o.y, ort: weltRegionBei(o.x, o.y) || "waldmark" } : null);
+for (const [st, id] of [["esse", "esse"], ["amboss", "amboss"], ["werkbank", "werkbank_osthof"], ["schneidertisch", "schneidertisch_osthof"], ["bindestein", "bindestein_linde"]] as [WeltStation, string][]) stelleSetzen(STATIONEN[st], STATIONEN_ORTE.werkstaetten[id]);

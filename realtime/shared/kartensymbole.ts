@@ -5,16 +5,40 @@
 import { FANGGRUENDE } from "./fischen";
 import { WERKSTAETTEN } from "./handwerk";
 import KOCHSTELLEN from "./kochstellen.json";
+import { SALONS } from "./salon";
+import "./zunft"; /* die Stationen der Zünfte stehen erst danach in WERKSTAETTEN */
+import { GEGENSTAENDE } from "./gegenstaende";
 
 export interface KartenSymbol { s: string; x: number; y: number; region: string }
 const mitte = (f: [number, number][]) => [f.reduce((s, p) => s + p[0], 0) / f.length, f.reduce((s, p) => s + p[1], 0) / f.length];
+/** Station → Kartensymbol (img/karte/symbole/<s>.webp); Schneidertisch hat noch kein Bild */
+export const STATION_SYMBOL: Partial<Record<string, string>> = { amboss: "amboss", esse: "ofen", werkbank: "werkbank", feuer: "kochstelle", herd: "kochstelle", backofen: "kochstelle", kessel: "kochstelle", raeucherhuette: "kochstelle" };
+const KOCH_LISTE = (KOCHSTELLEN as unknown as { stellen: { id: string; station: string; x: number; y: number; ort: string }[] }).stellen, KOCH_IDS = new Set(KOCH_LISTE.map((k) => k.id));
+const KOCH_SYMBOLE: KartenSymbol[] = KOCH_LISTE.filter((k) => k.station !== "brunnen").map((k) => ({ s: "kochstelle", x: k.x, y: k.y, region: k.ort }));
 export const SPIEL_SYMBOLE: KartenSymbol[] = [
   ...FANGGRUENDE.map((g) => { const [x, y] = mitte(g.felder); return { s: "fanggrund", x, y, region: g.region }; }),
   ...WERKSTAETTEN.filter((W) => W.station === "bindestein").map((W) => ({ s: "bindestein", x: W.x, y: W.y, region: W.ort })),
   /* Kochstellen (Wunsch des Nutzers, 28.11.): Feuer, Herde, Kessel und Räucherhütte aus kochstellen.json – Brunnen sind keine Kochstellen */
-  ...(KOCHSTELLEN as unknown as { stellen: { station: string; x: number; y: number; ort: string }[] }).stellen
-    .filter((k) => k.station !== "brunnen").map((k) => ({ s: "kochstelle", x: k.x, y: k.y, region: k.ort })),
+  ...KOCH_SYMBOLE,
   /* Taverne der Waldmark: an der Tür (Hilde Krug steht davor; Quest „Die Taverne öffnet“) */
   { s: "taverne", x: 6435, y: 6429.8, region: "waldmark" },
+  /* Stationen aus ihren Positionen (Leitstelle 15.12., Wort des Nutzers): Amboss, Ofen (Esse, Schmelz- und Brennofen), Werkbank, Kochstellen der Werkstätten
+     und der Friseur – je Art und Umkreis von 4 Feldern nur ein Symbol (eine Küche mit Herd und Kessel: ein Symbol) */
+  ...einmal(WERKSTAETTEN.filter((W) => STATION_SYMBOL[W.station] && !KOCH_IDS.has(W.id)).map((W) => ({ s: STATION_SYMBOL[W.station]!, x: W.x, y: W.y, region: W.ort })), KOCH_SYMBOLE),
+  ...SALONS.map((S) => ({ s: "friseur", x: S.x, y: S.y, region: S.region })),
 ];
-export const SPIEL_SYMBOL_NAMEN: Record<string, string> = { fanggrund: "Fanggrund", bindestein: "Bindestein", taverne: "Taverne", kochstelle: "Kochstelle" };
+/** je Symbolart nur eins im Umkreis von 4 Feldern */
+function einmal(l: KartenSymbol[], schon: KartenSymbol[] = []): KartenSymbol[] { const aus: KartenSymbol[] = []; for (const q of l) if (![...schon, ...aus].some((a) => a.s === q.s && Math.hypot(a.x - q.x, a.y - q.y) < 4)) aus.push(q); return aus; }
+export const SPIEL_SYMBOL_NAMEN: Record<string, string> = { fanggrund: "Fanggrund", bindestein: "Bindestein", taverne: "Taverne", kochstelle: "Kochstelle", amboss: "Schmiede", ofen: "Schmiedeofen", werkbank: "Werkbank", friseur: "Friseur / Makeover" };
+/** Spielsymbole ohne die, für die die Welt schon ein gleiches Symbol in der Nähe hat (gebackene Handliste welt/bibliothek/kartensymbole.json – bis Welt neu backt, keine Doppelten) */
+export function spielSymboleOhne(welt: { s: string; x: number; y: number }[], liste: KartenSymbol[] = SPIEL_SYMBOLE): KartenSymbol[] {
+  return liste.filter((q) => !welt.some((w) => w.s === q.s && Math.hypot(w.x - q.x, w.y - q.y) < 4)); }
+
+const RUESTUNG = new Set(["kopf", "brust", "beine", "nebenhand", "haende", "fuesse", "umhang"]);
+/** Art eines Ladens nach der Mehrzahl seiner Waren */
+export function ladenArt(L: { id: string; troedler?: unknown; waren?: { g: string }[] }): string {
+  if (L.troedler) return "troedler";
+  if (/taverne|herberge|wirtshaus|schenke/.test(L.id)) return "taverne";
+  const z: Record<string, number> = {};
+  for (const w of L.waren || []) { const G = GEGENSTAENDE[w.g]; if (!G) continue; const k = G.platz === "waffe" ? "waffenhaendler" : G.platz && RUESTUNG.has(G.platz) ? "ausruestungshaendler" : G.art === "Trank" ? "traenkehaendler" : G.art === "Essen" ? "essenhaendler" : "handwerkshaendler"; z[k] = (z[k] || 0) + 1; }
+  return Object.entries(z).sort((a, b) => b[1] - a[1])[0]?.[0] || "handwerkshaendler"; }
