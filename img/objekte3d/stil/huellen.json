@@ -813,5 +813,1598 @@
   "steg_holz_anfang_o": {},
   "steg_holz_mitte": {},
   "steg_holz_ende_o": {}
- }
+ },
+ "tueren": {
+  "blume_baeckerei_01@blumeninsel": [
+   [
+    -0.98,
+    0.3,
+    -0.15,
+    0
+   ]
+  ],
+  "blume_bank_01@blumeninsel": [
+   [
+    -0.48,
+    0.3,
+    -0.15,
+    0
+   ]
+  ],
+  "blume_fischer_01@blumeninsel": [
+   [
+    0.52,
+    0.3,
+    -0.15,
+    0
+   ]
+  ],
+  "blume_haus_05@blumeninsel": [
+   [
+    -0.98,
+    0.3,
+    -0.15,
+    0
+   ]
+  ],
+  "blume_haus_06@blumeninsel": [
+   [
+    1.02,
+    0.3,
+    -0.15,
+    0
+   ]
+  ],
+  "blume_huette_01@blumeninsel": [
+   [
+    0.52,
+    0.3,
+    -0.15,
+    0
+   ]
+  ],
+  "blume_kapelle_01@blumeninsel": [
+   [
+    -0.48,
+    0.3,
+    -0.15,
+    0
+   ]
+  ],
+  "blume_kate_01@blumeninsel": [
+   [
+    0.52,
+    0.3,
+    -0.15,
+    0
+   ]
+  ],
+  "blume_kate_02@blumeninsel": [
+   [
+    -0.48,
+    0.3,
+    -0.15,
+    0
+   ]
+  ],
+  "blume_kraeuterhaus_01@blumeninsel": [
+   [
+    -0.48,
+    0.3,
+    -0.15,
+    0
+   ]
+  ],
+  "blume_landsitz_01@blumeninsel": [
+   [
+    0.52,
+    0.3,
+    -0.15,
+    0
+   ]
+  ],
+  "blume_langhaus_01@blumeninsel": [
+   [
+    0.02,
+    0.3,
+    -0.15,
+    0
+   ]
+  ],
+  "blume_scheune_01@blumeninsel": [
+   [
+    -0.48,
+    0.3,
+    -0.15,
+    0
+   ]
+  ],
+  "blume_schmiede_01@blumeninsel": [
+   [
+    1.52,
+    0.3,
+    -0.15,
+    0
+   ]
+  ],
+  "blume_schuppen_01@blumeninsel": [],
+  "blume_taverne_01@blumeninsel": [
+   [
+    0.02,
+    0.3,
+    -0.15,
+    0
+   ]
+  ],
+  "blume_villa_02@blumeninsel": [
+   [
+    -0.48,
+    0.3,
+    -0.15,
+    0
+   ]
+  ],
+  "blume_villa_03@blumeninsel": [
+   [
+    -1.98,
+    0.3,
+    -0.15,
+    0
+   ]
+  ],
+  "dorf_baeckerei_01@grenzland": [
+   [
+    -0.98,
+    0.3,
+    -0.15,
+    0
+   ]
+  ],
+  "dorf_haus_holz_01@grenzland": [
+   [
+    -0.98,
+    0.3,
+    -0.15,
+    0
+   ]
+  ],
+  "dorf_haus_holz_02@grenzland": [
+   [
+    0.02,
+    0.3,
+    -0.15,
+    0
+   ]
+  ],
+  "dorf_haus_holz_03@grenzland": [
+   [
+    1.02,
+    0.3,
+    -0.15,
+    0
+   ]
+  ],
+  "dorf_heldenhalle_01@blumeninsel": [
+   [
+    0.02,
+    0.3,
+    -0.15,
+    0
+   ]
+  ],
+  "dorf_heldenhalle_01@grenzland": [
+   [
+    0.02,
+    0.3,
+    -0.15,
+    0
+   ]
+  ],
+  "dorf_huette_holz_01@grenzland": [
+   [
+    0.52,
+    0.3,
+    -0.15,
+    0
+   ]
+  ],
+  "dorf_huette_holz_01@ockerlande": [
+   [
+    0.52,
+    0.3,
+    -0.15,
+    0
+   ]
+  ],
+  "dorf_huette_holz_02@grenzland": [
+   [
+    -0.48,
+    0.3,
+    -0.15,
+    0
+   ]
+  ],
+  "dorf_huette_holz_02@ockerlande": [
+   [
+    -0.48,
+    0.3,
+    -0.15,
+    0
+   ]
+  ],
+  "dorf_kapelle_01@grenzland": [
+   [
+    -0.48,
+    0.3,
+    -0.15,
+    0
+   ]
+  ],
+  "dorf_kapelle_holz_01@grenzland": [
+   [
+    -0.48,
+    0.3,
+    -0.15,
+    0
+   ]
+  ],
+  "dorf_kraeuterhaus_01@grenzland": [
+   [
+    -0.48,
+    0.3,
+    -0.15,
+    0
+   ]
+  ],
+  "dorf_scheune_holz_01@grenzland": [
+   [
+    -0.48,
+    0.3,
+    -0.15,
+    0
+   ]
+  ],
+  "dorf_schmiede_01@grenzland": [
+   [
+    1.52,
+    0.3,
+    -0.15,
+    0
+   ]
+  ],
+  "dorf_schmiede_01@ockerlande": [
+   [
+    1.52,
+    0.3,
+    -0.15,
+    0
+   ]
+  ],
+  "dorf_schuppen_holz_01@grenzland": [],
+  "dorf_schuppen_holz_01@ockerlande": [],
+  "dorf_taverne_01@grenzland": [
+   [
+    0.02,
+    0.3,
+    -0.15,
+    0
+   ]
+  ],
+  "dorf_wachturm_01@blumeninsel": [],
+  "dorf_wachturm_01@fahle_weiten": [],
+  "dorf_wachturm_01@glutsande": [],
+  "dorf_wachturm_01@grenzland": [],
+  "dorf_wachturm_01@kahle_berge": [],
+  "dorf_wachturm_01@kueste": [],
+  "dorf_wachturm_01@ockerlande": [],
+  "dorf_windmuehle_01@fahle_weiten": [
+   [
+    -0.48,
+    0.3,
+    -0.15,
+    0
+   ]
+  ],
+  "dorf_windmuehle_01@grenzland": [
+   [
+    -0.48,
+    0.3,
+    -0.15,
+    0
+   ]
+  ],
+  "dorf_windmuehle_01@kueste": [
+   [
+    -0.48,
+    0.3,
+    -0.15,
+    0
+   ]
+  ],
+  "graufurt_bergfried_01@blumeninsel": [
+   [
+    -0.48,
+    0.3,
+    -0.15,
+    0
+   ]
+  ],
+  "graufurt_bergfried_01@fahle_weiten": [
+   [
+    -0.48,
+    0.3,
+    -0.15,
+    0
+   ]
+  ],
+  "graufurt_bergfried_01@grenzland": [
+   [
+    -0.48,
+    0.3,
+    -0.15,
+    0
+   ]
+  ],
+  "graufurt_faehrhaus_01@grenzland": [
+   [
+    -0.98,
+    0.3,
+    -0.15,
+    0
+   ]
+  ],
+  "graufurt_steinhaus_01@grenzland": [
+   [
+    -0.98,
+    0.3,
+    -0.15,
+    0
+   ]
+  ],
+  "graufurt_steinhaus_01@kueste": [
+   [
+    -0.98,
+    0.3,
+    -0.15,
+    0
+   ]
+  ],
+  "graufurt_steinhaus_02@blumeninsel": [
+   [
+    -0.98,
+    0.3,
+    -0.15,
+    0
+   ]
+  ],
+  "graufurt_steinhaus_02@glutsande": [
+   [
+    -0.98,
+    0.3,
+    -0.15,
+    0
+   ]
+  ],
+  "graufurt_steinhaus_02@grenzland": [
+   [
+    -0.98,
+    0.3,
+    -0.15,
+    0
+   ]
+  ],
+  "graufurt_steinhaus_02@kueste": [
+   [
+    -0.98,
+    0.3,
+    -0.15,
+    0
+   ]
+  ],
+  "graufurt_turm_ost_01@fahle_weiten": [],
+  "graufurt_turm_ost_01@grenzland": [],
+  "graufurt_turm_ost_01@kueste": [],
+  "grauwacht_buergerhaus_01@fahle_weiten": [
+   [
+    -0.98,
+    0.3,
+    -0.15,
+    0
+   ]
+  ],
+  "grauwacht_buergerhaus_02@fahle_weiten": [
+   [
+    -2.48,
+    0.3,
+    -0.15,
+    0
+   ]
+  ],
+  "grauwacht_gerberei_01@fahle_weiten": [
+   [
+    -1.48,
+    0.3,
+    -0.15,
+    0
+   ]
+  ],
+  "grauwacht_kaserne_01@fahle_weiten": [
+   [
+    -0.48,
+    0.3,
+    -0.15,
+    0
+   ]
+  ],
+  "grauwacht_tischlerei_01@fahle_weiten": [
+   [
+    1.02,
+    0.3,
+    -0.15,
+    0
+   ]
+  ],
+  "grauwacht_weberei_01@fahle_weiten": [
+   [
+    -1.48,
+    0.3,
+    -0.15,
+    0
+   ]
+  ],
+  "hoch_bank_01@fahle_weiten": [
+   [
+    -0.48,
+    0.3,
+    -0.15,
+    0
+   ]
+  ],
+  "hoch_fischer_01@fahle_weiten": [
+   [
+    0.52,
+    0.3,
+    -0.15,
+    0
+   ]
+  ],
+  "hoch_haus_02@fahle_weiten": [
+   [
+    -0.48,
+    0.3,
+    -0.15,
+    0
+   ]
+  ],
+  "hoch_haus_03@fahle_weiten": [
+   [
+    -1.98,
+    0.3,
+    -0.15,
+    0
+   ]
+  ],
+  "hoch_haus_05@fahle_weiten": [
+   [
+    -0.98,
+    0.3,
+    -0.15,
+    0
+   ]
+  ],
+  "hoch_haus_06@fahle_weiten": [
+   [
+    1.02,
+    0.3,
+    -0.15,
+    0
+   ]
+  ],
+  "hoch_huette_01@fahle_weiten": [
+   [
+    0.52,
+    0.3,
+    -0.15,
+    0
+   ]
+  ],
+  "hoch_kapelle_01@fahle_weiten": [
+   [
+    -0.48,
+    0.3,
+    -0.15,
+    0
+   ]
+  ],
+  "hoch_kate_01@fahle_weiten": [
+   [
+    0.52,
+    0.3,
+    -0.15,
+    0
+   ]
+  ],
+  "hoch_kate_02@fahle_weiten": [
+   [
+    -0.48,
+    0.3,
+    -0.15,
+    0
+   ]
+  ],
+  "hoch_langhaus_01@fahle_weiten": [
+   [
+    0.02,
+    0.3,
+    -0.15,
+    0
+   ]
+  ],
+  "hoch_scheune_01@fahle_weiten": [
+   [
+    -0.48,
+    0.3,
+    -0.15,
+    0
+   ]
+  ],
+  "hoch_schmiede_01@fahle_weiten": [
+   [
+    1.52,
+    0.3,
+    -0.15,
+    0
+   ]
+  ],
+  "hoch_schuppen_01@fahle_weiten": [],
+  "hoch_taverne_01@fahle_weiten": [
+   [
+    0.02,
+    0.3,
+    -0.15,
+    0
+   ]
+  ],
+  "hoch_zunfthaus_01@fahle_weiten": [
+   [
+    0.52,
+    0.3,
+    -0.15,
+    0
+   ]
+  ],
+  "hochland_ladenhaus_01@kueste": [
+   [
+    -2.48,
+    0.3,
+    -0.15,
+    0
+   ]
+  ],
+  "hochland_ladenhaus_02@kueste": [
+   [
+    1.02,
+    0.3,
+    -0.15,
+    0
+   ]
+  ],
+  "hochland_stadthaus_01@kueste": [
+   [
+    -1.98,
+    0.3,
+    -0.15,
+    0
+   ]
+  ],
+  "hochland_stadthaus_03@kueste": [
+   [
+    0.52,
+    0.3,
+    -0.15,
+    0
+   ]
+  ],
+  "hochland_stadthaus_04@blumeninsel": [
+   [
+    -1.48,
+    0.3,
+    -0.15,
+    0
+   ]
+  ],
+  "hochland_zunfthaus_01@blumeninsel": [
+   [
+    -0.48,
+    0.3,
+    -0.15,
+    0
+   ]
+  ],
+  "kahl_baeckerei_01@kahle_berge": [
+   [
+    -0.98,
+    0.3,
+    -0.15,
+    0
+   ]
+  ],
+  "kahl_fischer_01@fahle_weiten": [
+   [
+    0.52,
+    0.3,
+    -0.15,
+    0
+   ]
+  ],
+  "kahl_haus_02@fahle_weiten": [
+   [
+    -0.48,
+    0.3,
+    -0.15,
+    0
+   ]
+  ],
+  "kahl_haus_02@kahle_berge": [
+   [
+    -0.48,
+    0.3,
+    -0.15,
+    0
+   ]
+  ],
+  "kahl_haus_03@kahle_berge": [
+   [
+    -1.98,
+    0.3,
+    -0.15,
+    0
+   ]
+  ],
+  "kahl_haus_05@fahle_weiten": [
+   [
+    -0.98,
+    0.3,
+    -0.15,
+    0
+   ]
+  ],
+  "kahl_haus_05@kahle_berge": [
+   [
+    -0.98,
+    0.3,
+    -0.15,
+    0
+   ]
+  ],
+  "kahl_haus_06@fahle_weiten": [
+   [
+    1.02,
+    0.3,
+    -0.15,
+    0
+   ]
+  ],
+  "kahl_haus_06@kahle_berge": [
+   [
+    1.02,
+    0.3,
+    -0.15,
+    0
+   ]
+  ],
+  "kahl_huette_01@fahle_weiten": [
+   [
+    0.52,
+    0.3,
+    -0.15,
+    0
+   ]
+  ],
+  "kahl_huette_01@kahle_berge": [
+   [
+    0.52,
+    0.3,
+    -0.15,
+    0
+   ]
+  ],
+  "kahl_kapelle_01@kahle_berge": [
+   [
+    -0.48,
+    0.3,
+    -0.15,
+    0
+   ]
+  ],
+  "kahl_kate_01@fahle_weiten": [
+   [
+    0.52,
+    0.3,
+    -0.15,
+    0
+   ]
+  ],
+  "kahl_kate_01@kahle_berge": [
+   [
+    0.52,
+    0.3,
+    -0.15,
+    0
+   ]
+  ],
+  "kahl_kate_02@fahle_weiten": [
+   [
+    -0.48,
+    0.3,
+    -0.15,
+    0
+   ]
+  ],
+  "kahl_kate_02@kahle_berge": [
+   [
+    -0.48,
+    0.3,
+    -0.15,
+    0
+   ]
+  ],
+  "kahl_kraeuterhaus_01@kahle_berge": [
+   [
+    -0.48,
+    0.3,
+    -0.15,
+    0
+   ]
+  ],
+  "kahl_langhaus_01@blumeninsel": [
+   [
+    0.02,
+    0.3,
+    -0.15,
+    0
+   ]
+  ],
+  "kahl_langhaus_01@kahle_berge": [
+   [
+    0.02,
+    0.3,
+    -0.15,
+    0
+   ]
+  ],
+  "kahl_scheune_01@fahle_weiten": [
+   [
+    -0.48,
+    0.3,
+    -0.15,
+    0
+   ]
+  ],
+  "kahl_scheune_01@kahle_berge": [
+   [
+    -0.48,
+    0.3,
+    -0.15,
+    0
+   ]
+  ],
+  "kahl_schmiede_01@fahle_weiten": [
+   [
+    1.52,
+    0.3,
+    -0.15,
+    0
+   ]
+  ],
+  "kahl_schuppen_01@kahle_berge": [],
+  "kahl_taverne_01@fahle_weiten": [
+   [
+    0.02,
+    0.3,
+    -0.15,
+    0
+   ]
+  ],
+  "kielmund_fischerhaus_01@grenzland": [
+   [
+    -1.48,
+    0.3,
+    -0.15,
+    0
+   ]
+  ],
+  "kielmund_fischerhaus_01@kueste": [
+   [
+    -1.48,
+    0.3,
+    -0.15,
+    0
+   ]
+  ],
+  "kielmund_fischerhaus_02@kueste": [
+   [
+    -2.48,
+    0.3,
+    -0.15,
+    0
+   ]
+  ],
+  "kielmund_fischerhaus_03@glutsande": [
+   [
+    -1.48,
+    0.3,
+    -0.15,
+    0
+   ]
+  ],
+  "kielmund_fischerhaus_03@kueste": [
+   [
+    -1.48,
+    0.3,
+    -0.15,
+    0
+   ]
+  ],
+  "kielmund_fischerhaus_03@ockerlande": [
+   [
+    -1.48,
+    0.3,
+    -0.15,
+    0
+   ]
+  ],
+  "kielmund_hafenmeisterei_01@kueste": [
+   [
+    -1.48,
+    0.3,
+    -0.15,
+    0
+   ]
+  ],
+  "kielmund_hafenmeisterei_01@ockerlande": [
+   [
+    -1.48,
+    0.3,
+    -0.15,
+    0
+   ]
+  ],
+  "kielmund_kontor_01@kueste": [
+   [
+    -0.48,
+    0.3,
+    -0.15,
+    0
+   ]
+  ],
+  "kielmund_lagerhaus_01@kueste": [
+   [
+    -1.48,
+    0.3,
+    -0.15,
+    0
+   ]
+  ],
+  "kielmund_tempel_01@kueste": [
+   [
+    -0.48,
+    0.3,
+    -0.15,
+    0
+   ]
+  ],
+  "kueste_baeckerei_01@kueste": [
+   [
+    -0.98,
+    0.3,
+    -0.15,
+    0
+   ]
+  ],
+  "kueste_bank_01@kueste": [
+   [
+    -0.48,
+    0.3,
+    -0.15,
+    0
+   ]
+  ],
+  "kueste_fischer_01@glutsande": [
+   [
+    0.52,
+    0.3,
+    -0.15,
+    0
+   ]
+  ],
+  "kueste_fischer_01@kueste": [
+   [
+    0.52,
+    0.3,
+    -0.15,
+    0
+   ]
+  ],
+  "kueste_haus_02@glutsande": [
+   [
+    -0.48,
+    0.3,
+    -0.15,
+    0
+   ]
+  ],
+  "kueste_haus_02@kueste": [
+   [
+    -0.48,
+    0.3,
+    -0.15,
+    0
+   ]
+  ],
+  "kueste_haus_03@glutsande": [
+   [
+    -1.98,
+    0.3,
+    -0.15,
+    0
+   ]
+  ],
+  "kueste_haus_03@kueste": [
+   [
+    -1.98,
+    0.3,
+    -0.15,
+    0
+   ]
+  ],
+  "kueste_haus_04@kueste": [
+   [
+    1.02,
+    0.3,
+    -0.15,
+    0
+   ]
+  ],
+  "kueste_haus_holz_01@kueste": [
+   [
+    -0.98,
+    0.3,
+    -0.15,
+    0
+   ]
+  ],
+  "kueste_kapelle_01@kueste": [
+   [
+    -0.48,
+    0.3,
+    -0.15,
+    0
+   ]
+  ],
+  "kueste_kapitaenshaus_01@glutsande": [
+   [
+    0.52,
+    0.3,
+    -0.15,
+    0
+   ]
+  ],
+  "kueste_kapitaenshaus_01@kueste": [
+   [
+    0.52,
+    0.3,
+    -0.15,
+    0
+   ]
+  ],
+  "kueste_kate_01@glutsande": [
+   [
+    0.52,
+    0.3,
+    -0.15,
+    0
+   ]
+  ],
+  "kueste_kate_01@kueste": [
+   [
+    0.52,
+    0.3,
+    -0.15,
+    0
+   ]
+  ],
+  "kueste_kraeuterhaus_01@kueste": [
+   [
+    -0.48,
+    0.3,
+    -0.15,
+    0
+   ]
+  ],
+  "kueste_langhaus_01@kueste": [
+   [
+    0.02,
+    0.3,
+    -0.15,
+    0
+   ]
+  ],
+  "kueste_raeucherhuette_01@kueste": [
+   [
+    0.52,
+    0.3,
+    -0.15,
+    0
+   ]
+  ],
+  "kueste_rathaus_01@kueste": [
+   [
+    0.02,
+    0.3,
+    -0.15,
+    0
+   ]
+  ],
+  "kueste_scheune_01@glutsande": [
+   [
+    -0.48,
+    0.3,
+    -0.15,
+    0
+   ]
+  ],
+  "kueste_scheune_01@kueste": [
+   [
+    -0.48,
+    0.3,
+    -0.15,
+    0
+   ]
+  ],
+  "kueste_schmiede_01@glutsande": [
+   [
+    1.52,
+    0.3,
+    -0.15,
+    0
+   ]
+  ],
+  "kueste_schmiede_01@kueste": [
+   [
+    1.52,
+    0.3,
+    -0.15,
+    0
+   ]
+  ],
+  "kueste_schuppen_01@glutsande": [],
+  "kueste_schuppen_01@kueste": [],
+  "kueste_taverne_01@kueste": [
+   [
+    0.02,
+    0.3,
+    -0.15,
+    0
+   ]
+  ],
+  "lehm_bank_01@glutsande": [
+   [
+    -0.48,
+    0.3,
+    -0.15,
+    0
+   ]
+  ],
+  "lehm_bank_01@ockerlande": [
+   [
+    -0.48,
+    0.3,
+    -0.15,
+    0
+   ]
+  ],
+  "lehm_fischer_01@glutsande": [
+   [
+    0.52,
+    0.3,
+    -0.15,
+    0
+   ]
+  ],
+  "lehm_fischer_01@ockerlande": [
+   [
+    0.52,
+    0.3,
+    -0.15,
+    0
+   ]
+  ],
+  "lehm_haus_02@ockerlande": [
+   [
+    -0.48,
+    0.3,
+    -0.15,
+    0
+   ]
+  ],
+  "lehm_haus_05@glutsande": [
+   [
+    -0.98,
+    0.3,
+    -0.15,
+    0
+   ]
+  ],
+  "lehm_haus_05@ockerlande": [
+   [
+    -0.98,
+    0.3,
+    -0.15,
+    0
+   ]
+  ],
+  "lehm_haus_06@ockerlande": [
+   [
+    1.02,
+    0.3,
+    -0.15,
+    0
+   ]
+  ],
+  "lehm_huette_01@ockerlande": [
+   [
+    0.52,
+    0.3,
+    -0.15,
+    0
+   ]
+  ],
+  "lehm_kate_01@ockerlande": [
+   [
+    0.52,
+    0.3,
+    -0.15,
+    0
+   ]
+  ],
+  "lehm_kate_02@ockerlande": [
+   [
+    -0.48,
+    0.3,
+    -0.15,
+    0
+   ]
+  ],
+  "lehm_scheune_01@glutsande": [
+   [
+    -0.48,
+    0.3,
+    -0.15,
+    0
+   ]
+  ],
+  "lehm_scheune_01@ockerlande": [
+   [
+    -0.48,
+    0.3,
+    -0.15,
+    0
+   ]
+  ],
+  "lehm_schmiede_01@glutsande": [
+   [
+    1.52,
+    0.3,
+    -0.15,
+    0
+   ]
+  ],
+  "lehm_schmiede_01@ockerlande": [
+   [
+    1.52,
+    0.3,
+    -0.15,
+    0
+   ]
+  ],
+  "lehm_schuppen_01@glutsande": [],
+  "lehm_schuppen_01@ockerlande": [],
+  "lehm_taverne_01@glutsande": [
+   [
+    0.02,
+    0.3,
+    -0.15,
+    0
+   ]
+  ],
+  "lehm_taverne_01@ockerlande": [
+   [
+    0.02,
+    0.3,
+    -0.15,
+    0
+   ]
+  ],
+  "moor_fischer_01@grenzland": [
+   [
+    0.52,
+    0.3,
+    -0.15,
+    0
+   ]
+  ],
+  "moor_huette_loch_01@grenzland": [
+   [
+    -0.98,
+    0.3,
+    -0.15,
+    0
+   ]
+  ],
+  "moor_kate_01@grenzland": [
+   [
+    0.52,
+    0.3,
+    -0.15,
+    0
+   ]
+  ],
+  "moor_kate_02@grenzland": [
+   [
+    -0.48,
+    0.3,
+    -0.15,
+    0
+   ]
+  ],
+  "moor_langhaus_01@fahle_weiten": [
+   [
+    0.02,
+    0.3,
+    -0.15,
+    0
+   ]
+  ],
+  "moor_langhaus_01@grenzland": [
+   [
+    0.02,
+    0.3,
+    -0.15,
+    0
+   ]
+  ],
+  "ocker_karawanenhof_01@glutsande": [
+   [
+    -0.48,
+    0.3,
+    -0.15,
+    0
+   ]
+  ],
+  "ocker_lehmfeste_01@glutsande": [
+   [
+    0.02,
+    0.3,
+    -0.15,
+    0
+   ]
+  ],
+  "ocker_lehmhaus_01@glutsande": [
+   [
+    -0.98,
+    0.3,
+    -0.15,
+    0
+   ]
+  ],
+  "ocker_lehmhaus_01@ockerlande": [
+   [
+    -0.98,
+    0.3,
+    -0.15,
+    0
+   ]
+  ],
+  "ocker_lehmhaus_02@glutsande": [
+   [
+    0.02,
+    0.3,
+    -0.15,
+    0
+   ]
+  ],
+  "ocker_lehmhaus_02@ockerlande": [
+   [
+    0.02,
+    0.3,
+    -0.15,
+    0
+   ]
+  ],
+  "ocker_lehmhaus_03@glutsande": [
+   [
+    -1.632,
+    0.3,
+    -0.15,
+    0
+   ]
+  ],
+  "ocker_lehmhaus_03@ockerlande": [
+   [
+    -1.632,
+    0.3,
+    -0.15,
+    0
+   ]
+  ],
+  "ocker_lehmhaus_04@glutsande": [
+   [
+    0.52,
+    0.3,
+    -0.15,
+    0
+   ]
+  ],
+  "ocker_lehmhaus_04@ockerlande": [
+   [
+    0.52,
+    0.3,
+    -0.15,
+    0
+   ]
+  ],
+  "waldmark_bank_01@grenzland": [
+   [
+    -0.48,
+    0.3,
+    -0.15,
+    0
+   ]
+  ],
+  "waldmark_bank_01@ockerlande": [
+   [
+    -0.48,
+    0.3,
+    -0.15,
+    0
+   ]
+  ],
+  "waldmark_bank_holz_01@grenzland": [
+   [
+    -0.48,
+    0.3,
+    -0.15,
+    0
+   ]
+  ],
+  "waldmark_rathaus_holz_01@grenzland": [
+   [
+    0.02,
+    0.3,
+    -0.15,
+    0
+   ]
+  ],
+  "waldmark_salon_holz_01@grenzland": [
+   [
+    -0.98,
+    0.3,
+    -0.15,
+    0
+   ]
+  ],
+  "weidenhain_bankschalter_01@grenzland": [],
+  "weidenhain_bauernhaus_01@grenzland": [
+   [
+    0.52,
+    0.3,
+    -0.15,
+    0
+   ]
+  ],
+  "weidenhain_bauernhaus_holz_01@grenzland": [
+   [
+    0.52,
+    0.3,
+    -0.15,
+    0
+   ]
+  ],
+  "weidenhain_haus_holz_02@grenzland": [
+   [
+    -0.48,
+    0.3,
+    -0.15,
+    0
+   ]
+  ],
+  "weidenhain_haus_holz_03@grenzland": [
+   [
+    -1.98,
+    0.3,
+    -0.15,
+    0
+   ]
+  ],
+  "weidenhain_kate_01@fahle_weiten": [
+   [
+    0.52,
+    0.3,
+    -0.15,
+    0
+   ]
+  ],
+  "weidenhain_kate_holz_01@grenzland": [
+   [
+    0.52,
+    0.3,
+    -0.15,
+    0
+   ]
+  ],
+  "weidenhain_kornspeicher_01@grenzland": [
+   [
+    0.52,
+    0.3,
+    -0.15,
+    0
+   ]
+  ],
+  "weidenhain_kornspeicher_01@kueste": [
+   [
+    0.52,
+    0.3,
+    -0.15,
+    0
+   ]
+  ],
+  "weidenhain_muehle_01@blumeninsel": [
+   [
+    -1.98,
+    0.3,
+    -0.15,
+    0
+   ]
+  ],
+  "weidenhain_muehle_01@fahle_weiten": [
+   [
+    -1.98,
+    0.3,
+    -0.15,
+    0
+   ]
+  ],
+  "weidenhain_muehle_01@glutsande": [
+   [
+    -1.98,
+    0.3,
+    -0.15,
+    0
+   ]
+  ],
+  "weidenhain_muehle_01@grenzland": [
+   [
+    -1.98,
+    0.3,
+    -0.15,
+    0
+   ]
+  ],
+  "weidenhain_muehle_01@kueste": [
+   [
+    -1.98,
+    0.3,
+    -0.15,
+    0
+   ]
+  ],
+  "wueste_bank_01@glutsande": [
+   [
+    -0.48,
+    0.3,
+    -0.15,
+    0
+   ]
+  ],
+  "wueste_haendlerhaus_01@glutsande": [
+   [
+    0.52,
+    0.3,
+    -0.15,
+    0
+   ]
+  ],
+  "wueste_haus_02@glutsande": [
+   [
+    -0.48,
+    0.3,
+    -0.15,
+    0
+   ]
+  ],
+  "wueste_haus_05@glutsande": [
+   [
+    -0.98,
+    0.3,
+    -0.15,
+    0
+   ]
+  ],
+  "wueste_haus_06@glutsande": [
+   [
+    1.02,
+    0.3,
+    -0.15,
+    0
+   ]
+  ],
+  "wueste_huette_01@glutsande": [
+   [
+    0.52,
+    0.3,
+    -0.15,
+    0
+   ]
+  ],
+  "wueste_kapelle_01@glutsande": [
+   [
+    -0.48,
+    0.3,
+    -0.15,
+    0
+   ]
+  ],
+  "wueste_kate_01@glutsande": [
+   [
+    0.52,
+    0.3,
+    -0.15,
+    0
+   ]
+  ],
+  "wueste_kate_02@glutsande": [
+   [
+    -0.48,
+    0.3,
+    -0.15,
+    0
+   ]
+  ],
+  "wueste_langhaus_01@glutsande": [
+   [
+    0.02,
+    0.3,
+    -0.15,
+    0
+   ]
+  ],
+  "wueste_scheune_01@glutsande": [
+   [
+    -0.48,
+    0.3,
+    -0.15,
+    0
+   ]
+  ],
+  "wueste_schmiede_01@glutsande": [
+   [
+    1.52,
+    0.3,
+    -0.15,
+    0
+   ]
+  ],
+  "wueste_schuppen_01@glutsande": []
+ },
+ "tuerblatt": {
+  "blumeninsel": "tuer/stein.glb",
+  "fahle_weiten": "tuer/fachwerk.glb",
+  "glutsande": "tuer/putz.glb",
+  "grenzland": "tuer/holz.glb",
+  "kahle_berge": "tuer/stein.glb",
+  "kueste": "tuer/putz.glb",
+  "ockerlande": "tuer/backstein.glb"
+ },
+ "hinweis_tueren": "Türen öffnen sich (Nutzer 15.12.): die Hüllen haben kein Türblatt mehr. tueren: je Hülle die Angeln [x, y, z, Drehung um y in Grad] in Hauskoordinaten (Ursprung wie die Hülle); dort sitzt das Türblatt aus tuerblatt[<stil>] (Ursprung im Scharnier, Blatt entlang +x, 0,97 × 2,07 m) und schwingt mit positiver Drehung um y bis 100° auf. Erzeugt von realtime/werkzeug/welt/stil_huellen (huelle.html, export.cjs)."
 }
