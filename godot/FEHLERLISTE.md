@@ -12,7 +12,7 @@
 | F11 | Heimteleport öffnet Wegstein-Menü | falsche Nachricht | Godot-Bugs | behoben, gemergt |
 | F12 | NPC „Sprechen“ → „Hier ist niemand.“ | Händler sind keine Questfiguren; Server kennt sie nicht | Godot-Client | behoben (**#482**, vorher #476 nur Eintrag); Jori serverseitig nicht reproduzierbar → offen, falls der Nutzer sie noch trifft |
 | F12b | Händler und Questfigur doppelt an einer Stelle | getrennte Einträge in npcs.json | Godot-Client | behoben (**#482**) |
-| F-A | Aussehen beim Start nicht angewendet | leere Namensliste überschrieb held.aussehen | Godot-Client | behoben (**#479**), am Gerät zu prüfen |
+| F-A | Aussehen beim Start nicht angewendet (Build 106 noch da: Standard-Held bis zum An-/Ablegen) | (1) leere Namensliste überschrieb held.aussehen; (2) Namensliste kam vor dem ersten Zustand, eigene Id noch unbekannt → übersprungen | Godot-Spiel | (1) #479; (2) behoben (PR „Held beim Start“), braucht Build, Test `ci/held_start_test` |
 | F-B | Riesiger XP-Drop | Berufe kamen später, Basis war leer | HUD | behoben (**#479**) |
 | F-C | Messanzeige ungefragt an | debug_hud Vorgabe true | Godot-Client | behoben (**#479**) |
 | B1 | Tipp ins Haus ohne Bewegung/Marker | Lesetexte fingen Tipps ab (12/12 Felder im Bankhaus) | Godot-Client | behoben (**#483**) |
@@ -129,6 +129,9 @@ Format je Eintrag unten: Befund · Ursache · Zuständig · Stand · Build.
 - **Ursache (wahrscheinlich, nicht am Gerät belegt):** `Netz.gd` (Namensliste) setzte `held.aussehen` bei jeder Liste neu aus `_aussehen(id)`; fehlt dort der Eintrag, ist das `{}` und überschrieb das gewählte Aussehen → `Aussehen.art_fuer` lieferte die Standardfigur. Erst die nächste Liste (nach Ausrüstungswechsel) enthielt es.
 - **Behoben:** eine leere Meldung überschreibt ein vorhandenes Aussehen nicht mehr.
 - **Zuständig:** Godot-Client (Netz). **Build:** ab 105. **Stand:** am Gerät zu prüfen (Start mit Nicht-Standard-Frisur).
+- **Build 106 (Nutzer über Leitstelle):** Beim Start weiter der Standard-Held; Aussehen und Ausrüstung erst nach An-/Ablegen.
+- **Zweite Ursache (belegt):** Die eigene Id (`Netz._held_id`) setzt erst der erste Zustand. Kommt die Namensliste vorher (Regelfall beim Betreten), wird sie für den Helden übersprungen; die nächste kommt erst, wenn sich die Ausrüstung ändert.
+- **Fix:** Beim Anlegen des Helden im Zustand Aussehen, Waffe und Ausrüstungsnamen aus der schon vorhandenen Namensliste nachtragen. Test `ci/held_start_test.tscn` (ohne Fix rot, mit Fix grün). Am Gerät nicht geprüft.
 
 ## F-B – Riesiger XP-Drop bei der ersten Aktion (Meldung des Nutzers 15.12.)
 - **Befund:** erste Aktion nach dem Start → riesiger XP-Drop.

@@ -1903,6 +1903,14 @@ func _zustand(z: Dictionary) -> void:
 				neu["spezial"] = {"energie": 0.0, "markiert": false, "kann": false}
 			neu.merge({"id": id, "name": String(_ich.get("name", "")), "held": String(_ich.get("held", "")), "level": int(ich.get("stufe", alt.get("level", 1))),
 				"ep": ich.get("ep", alt.get("ep", 0)), "aussehen": alt.get("aussehen", {})}, true)
+			# Namensliste kam vor dem ersten Zustand (Held noch leer, dort übersprungen): Aussehen, Waffe und Ausrüstung jetzt nachtragen.
+			# Sonst blieb der Standard-Held stehen, bis die nächste Namensliste kam (erst beim An-/Ablegen). Build 106, Fehlerliste B10.
+			if _namen.has(id) and not (neu.get("aussehen") is Dictionary and not (neu["aussehen"] as Dictionary).is_empty()):
+				var ausn := _aussehen(id)
+				if not ausn.is_empty():
+					neu["aussehen"] = ausn
+					neu["waffe"] = _waffe(id)
+					neu["ausruestung_namen"] = _ausruestung(id)
 			Spielzustand.held_setzen(neu)
 		elif int(e[1]) == 1:
 			da_spieler[id] = true
