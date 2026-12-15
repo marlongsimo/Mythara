@@ -970,6 +970,65 @@ func _initialize() -> void:
 	ar_b.set_corner_radius_all(24)
 	t.set_type_variation("ArBild", "Panel")
 	t.set_stylebox("panel", "ArBild", ar_b)
+	# ── Quest-Abschlussfenster (#77, abschluss.ts; Bilder gebacken aus .ez-abschluss: Kasten, Lohnfeld, Questpunkte, Wahlfeld aus/an, Okay; Ecken abgeschrägt) ──
+	t.set_type_variation("AbKasten", "Panel")
+	t.set_stylebox("panel", "AbKasten", box("ab_kasten", 45, 45, 45, 45, false))
+	t.set_type_variation("AbLohn", "Panel")
+	t.set_stylebox("panel", "AbLohn", box("ab_lohn", 24, 24, 24, 24, false))
+	t.set_type_variation("AbPunkte", "Panel")
+	t.set_stylebox("panel", "AbPunkte", box("ab_punkte", 27, 27, 27, 27, false))
+	t.set_type_variation("AbWopt", "Panel")
+	t.set_stylebox("panel", "AbWopt", box("ab_wopt", 27, 27, 27, 27, false))
+	t.set_type_variation("AbWoptAn", "Panel")
+	t.set_stylebox("panel", "AbWoptAn", box("ab_wopt_an", 27, 27, 27, 27, false))
+	knopf(t, "AbOkay", box("ab_okay", 27, 27, 27, 27, false), Vector4(0, 0, 0, 0))
+	for av in [["AbH2", cinzel, 51, "ffd36a"], ["AbTitel", cinzel, 42, "f3e3b5"], ["AbGlueck", load("res://hud/schrift/cormorant-garamond-latin-400-italic.woff2"), 38, "e9dcb8"],
+			["AbLohnB", inter_f2, 40, "ffe7b0"], ["AbLohnS", inter, 34, "a8946a"], ["AbPunkteB", cinzel, 84, "ffd36a"], ["AbPunkteS", cinzel, 34, "e9cf8e"], ["AbPunkteEm", inter, 34, "cdb98a"],
+			["AbWahlH3", cinzel, 38, "ffd36a"], ["AbWahlK", inter, 33, "a8946a"], ["AbWoptB", inter_f2, 36, "ffe7b0"], ["AbWoptS", inter, 33, "a8946a"], ["AbDanach", inter, 38, "cdb98a"],
+			["AbBoden", inter, 38, "ffb48a"], ["AbOkayText", cinzel, 45, "ffe9a8"], ["AbStern", inter, 66, "ffd36a"]]:
+		t.set_type_variation(av[0], "Label")
+		t.set_font("font", av[0], av[1])
+		t.set_font_size("font_size", av[0], av[2])
+		t.set_color("font_color", av[0], Color(av[3]))
+	# ── Wirkungsschilder (Original wirkanzeige.ts: Georgia 600 11 px #f3e6c4, Grund rgba(30,55,30,.85), Rand 1 px #8fbf6a, Radius 10, Zeit #cfe8b8) ──
+	t.set_type_variation("WirkSchild", "Panel")
+	var ws := StyleBoxFlat.new()
+	ws.bg_color = Color(30.0 / 255.0, 55.0 / 255.0, 30.0 / 255.0, 0.85)
+	ws.border_color = Color("8fbf6a")
+	ws.set_border_width_all(3)
+	ws.set_corner_radius_all(30)
+	ws.shadow_color = Color(0, 0, 0, 0.5)
+	ws.shadow_size = 6
+	ws.shadow_offset = Vector2(0, 3)
+	ws.content_margin_left = 6
+	ws.content_margin_right = 24
+	ws.content_margin_top = 3
+	ws.content_margin_bottom = 3
+	t.set_stylebox("panel", "WirkSchild", ws)
+	var wirk_font: Font = load("res://hud/schrift/cormorant-garamond-latin-600-normal.woff2")
+	for wv in [["WirkText", "f3e6c4"], ["WirkZeit", "cfe8b8"]]:
+		t.set_type_variation(wv[0], "Label")
+		t.set_font("font", wv[0], wirk_font)
+		t.set_font_size("font_size", wv[0], 36)
+		t.set_color("font_color", wv[0], Color(wv[1]))
+	# ── Update-Band (updateband.ts: Grund #2a2012, Rand 1,5 px #c99a3c, Cinzel 700 13 px #ffe7b0, Zeit Inter 700 15 px #ffd36a; rot in der letzten Minute) ──
+	for ub in [["UbBand", Color("c99a3c")], ["UbBandRot", Color("d0483a")]]:
+		t.set_type_variation(ub[0], "Panel")
+		var ubs := StyleBoxFlat.new()
+		ubs.bg_color = Color(42.0 / 255.0, 32.0 / 255.0, 18.0 / 255.0, 0.97)
+		ubs.border_color = ub[1]
+		ubs.set_border_width_all(5)
+		ubs.set_corner_radius_all(18)
+		ubs.content_margin_left = 36
+		ubs.content_margin_right = 36
+		ubs.content_margin_top = 18
+		ubs.content_margin_bottom = 21
+		t.set_stylebox("panel", ub[0], ubs)
+	for uv in [["UbTitel", cinzel, 39, "ffe7b0"], ["UbZeit", inter_f2, 45, "ffd36a"], ["UbZeitRot", inter_f2, 45, "ff8a76"], ["UbNeu", inter_f2, 36, "d8c69c"], ["UbSperre", inter_f2, 34, "ffb48a"]]:
+		t.set_type_variation(uv[0], "Label")
+		t.set_font("font", uv[0], uv[1])
+		t.set_font_size("font_size", uv[0], uv[2])
+		t.set_color("font_color", uv[0], Color(uv[3]))
 	# ── Eingabefeld ──
 	t.set_type_variation("Eingabe", "LineEdit")
 	var ef := box("eingabe_feld", 24, 24, 24, 24, false)

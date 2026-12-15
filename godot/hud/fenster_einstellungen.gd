@@ -227,6 +227,23 @@ func _bauen() -> void:
 	ab.add_child(_label("SetAbmText", (Tx.t("Abmelden") if konto != "" else Tx.t("Anmelden")).to_upper(), Vector2(3.0 + 8.5, 3.0 + 9.0)))
 	if konto != "":
 		ab.add_child(_label("SetName", konto, Vector2(3.0, 3.0 + 9.8), 196.3, HORIZONTAL_ALIGNMENT_RIGHT))
+	# Ton getrennt einstellbar (autoload/Ton.gd): „Musik“ links, „Effekte“ und „Umgebung“ als Schalter in der rechten Spalte unter Abmelden
+	var ton: Array = [["effekte_an", "Effekte", Einstellungen.effekte_an], ["umgebung_an", "Umgebung", Einstellungen.umgebung_an]]
+	for i in ton.size():
+		var te: Array = ton[i]
+		var tan: bool = te[2]
+		var tz := _zeile("SetZeile", Rect2(224.4, 39.3 + (4 + i) * ZP, SPALTE, 28.4))
+		var tkey: String = te[0]
+		tz.pressed.connect(func():
+			Einstellungen.set(tkey, not bool(Einstellungen.get(tkey)))
+			_neu())
+		inh.add_child(tz)
+		tz.add_child(_label("SetText", Tx.t(te[1]), Vector2(3.0 + 8.6, 3.0 + 9.2)))
+		var trg := TextureRect.new()
+		trg.texture = load("res://hud/theme/es_regler_%s.png" % ("an" if tan else "aus"))
+		trg.position = Vector2(3.0 + 168.0 - 3.0, 3.0 + 6.4 - 3.0) * P
+		trg.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		tz.add_child(trg)
 	_fusszeile(inh)
 
 ## Fußzeile: Riftmere · Datenschutz · Impressum (zentriert, Links hell unterstrichen)
