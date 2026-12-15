@@ -22,3 +22,8 @@ Danach: Figuren-Werkstatt, Rüstungs-Werkstatt, Lore v2 umsetzen (`doku/konzepte
 
 ## Nach der Chat-Umstellung (Nutzer 15.12.)
 - **Code-Lager in die Lager-Datei umziehen** (Server & Systeme): Feste Lager aus `realtime/werkzeug/weltzonen.py` nach `realtime/welt/lager.json` oder in eine eigene Datendatei im selben Format, Quest-Lager mit `"quest": true`. Betroffen: Osthof (10 Mooshocker am Moosrain für „Der stille Rain“, 10 Kühe im Kuhgehege), Waldmark (Zielscheiben), Ankerholm (Plünderer, Schwarzer Ole, Puppen), SUEDEN (fl_201_211 …). Danach zeigt die Werkstatt sie ohne eigene Änderung, mit Reglern. Befund der Werkstatt.
+
+## Vom Nutzer vorgemerkt (15.12., abends) – für die neuen Chats
+- **Bug Nachladen (Godot-Spiel):** Sind die neuen Inhalte geladen, bleibt die App beim Bildschirm „Neue Inhalte“ stehen. Erst nach Schließen und erneutem Öffnen geht es weiter. Nach dem Laden muss es direkt ins Spiel gehen.
+- **Ladebildschirm schöner (Godot-Spiel):** Den Bildschirm „Neue Inhalte laden“ ansprechender und mehr im Riftmere-Stil gestalten (Hintergrund, Logo, Fortschrittsbalken im Spielstil). Entwurf mit Bild an den Nutzer.
+- **Veröffentlichung unter „Riftmere“ (Integration & Builds + Leitstelle):** Sobald keine gravierenden Bugs mehr da sind, nicht mehr als „Riftmere Probe“ (de.riftmere.godotprobe) hochladen, sondern den Godot-Build unter der echten App „Riftmere“. Dafür braucht der Nutzer neue App-Store-Bilder aus der Godot-Fassung in iPhone- und iPad-Größe (Mockups bzw. Screenshots). Vorher mit dem Nutzer klären, wann es so weit ist.
