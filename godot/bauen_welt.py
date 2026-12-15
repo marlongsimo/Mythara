@@ -148,6 +148,29 @@ for (cx, cy), d in chunks.items():
                 stege.append([round(x + min(a_[0], b_[0]), 2), round(y + min(a_[1], b_[1]), 2), round(x + max(a_[0], b_[0]), 2), round(y + max(a_[1], b_[1]), 2), round(gy0 + st[4], 3)])
             objekte.append(ep)
 tnr_rev = {v: k for k, v in tnr.items()}
+# Reihen (Zäune, Mauern, Palisaden) mit neuem Modell: Drehung aus den Nachbarn derselben Art wie im Web (reihe.ts reiheDrehung) in die Platzierung schreiben –
+# welt.gd kennt die Nachbarregel nur für Namen „dorf_zaun…“, die neuen Namen beginnen mit „n:“. Senkrechte Reihe -> Drehung 90 Grad (welt.gd: ry -= deg_to_rad(dr))
+from collections import defaultdict
+_reihen = defaultdict(list)
+for e in objekte:
+    _n = tnr_rev[e[0]]
+    if _n in NEU and stilobj.OBJ[NEU[_n][0]].get("reihe"): _reihen[e[0]].append(e)
+_gedreht = 0
+for _lst in _reihen.values():
+    _gitter = defaultdict(list)
+    for e in _lst: _gitter[(int(e[1] // 3), int(e[2] // 3))].append(e)
+    for e in _lst:
+        if e[4]: continue                                            # Drehung aus den Weltdaten hat Vorrang (wie im Web)
+        waag = senk = 99.0
+        for gx in (-1, 0, 1):
+            for gy in (-1, 0, 1):
+                for q in _gitter.get((int(e[1] // 3) + gx, int(e[2] // 3) + gy), []):
+                    ax, ay = abs(q[1] - e[1]), abs(q[2] - e[2])
+                    if ax + ay < 0.1: continue
+                    if ay < 0.3 and ax < 2.6: waag = min(waag, ax)
+                    if ax < 0.3 and ay < 2.6: senk = min(senk, ay)
+        if senk < waag: e[4] = -90; _gedreht += 1
+print(_gedreht, "Reihenstücke senkrecht gedreht")
 # Kollision der gezeigten Objekte: Felder unter dem Kollisionskörper der Art (Kreis oder Rechteck, mit Maßstab) sperren – man soll durch Bäume, Felsen,
 # Bauteile und Kleinteile nicht hindurchlaufen (zusätzlich zum gebackenen Gehraster)
 def sperre(wx, wz, kol, sk):
