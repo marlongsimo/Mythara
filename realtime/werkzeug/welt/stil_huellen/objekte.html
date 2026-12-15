@@ -13,18 +13,22 @@ const WEG = /-convcolonly|_LOD1$|_LOD2$|_Oben$|_Stumpf$|_Stumpf_Leer$|_kol\d/;
 window.__aus = {}; window.__info = {};
 for (const [typ, e] of Object.entries(ERS)) {
   let sc;
-  if (e.bruecke) { sc = new THREE.Group(); const br = e.bruecke, [art, bb0] = br.art.split('_'), B = +bb0.slice(1), pre = (art === 'holz' ? 'BrueckeHolz_' : 'BrueckeMoor_') + bb0 + '_';
+  if (e.bruecke) { sc = new THREE.Group(); const br = e.bruecke, [art, bb0] = br.art.split('_'), B = +bb0.slice(1), pre = { holz: 'BrueckeHolz_', moor: 'BrueckeMoor_', steg: 'Steg_' }[art] + bb0 + '_';
     const kit = {}; const lade = async (k) => kit[k] || (kit[k] = (await gl.loadAsync(QUELLE.bm(art + '_' + bb0 + '/' + pre + k))).scene);
     const L = br.laenge, achse = new THREE.Group(); const put = async (k, x, y, rot) => { const o = (await lade(k)).clone(true); o.position.set(x - L / 2, 0, -y); o.rotation.y = rot * Math.PI / 180; achse.add(o); };
-    await put('Kopf', 0.5, 0, 0); await put('Kopf', L - 0.5, 0, 180);
+    const li = br.links || 'kopf', re = br.rechts || 'kopf';   /* kopf: Brückenkopf am Ufer, offen: Stoß zum nächsten Glied, ende: Stegende mit Dalben */
+    const endstueck = async (wo, x, rot) => { if (wo === 'kopf') await put('Kopf', x, 0, rot); else if (wo === 'ende') await put('Ende', x, 0, rot + 180); else await put('Mitte_1m', x, 0, 0); };
+    await endstueck(li, 0.5, 0); await endstueck(re, L - 0.5, 180);
     const st = []; let p = 1; while (p < L - 1) { const l = L - 1 - p >= 2 ? 2 : 1; st.push([p, l]); p += l; }
     for (const [p0, l] of st) { let k = 'Mitte_' + l + 'm'; if (l === 2 && (br.morsch || []).includes(p0)) k = 'Mitte_2m_morsch'; await put(k, p0 + l / 2, 0, 0); }
-    const kand = [...new Set(st.flatMap(([p0, l]) => [p0, p0 + l]))].filter((c) => c > 1 && c < L - 1).sort((a, b) => a - b); let letzte = 1;
-    for (let i = 0; i < kand.length; i++) { const n = i + 1 < kand.length ? kand[i + 1] : L - 1; if (n - letzte > 2) { await put('Joch', kand[i], 0, 0); letzte = kand[i]; } }
-    const gel = br.gelaender || ['links', 'rechts'], tl = []; p = 0; while (p < L) { const l = L - p >= 2 ? 2 : 1; tl.push([p, l]); p += l; }
+    const joche = new Set(); for (const [p0] of st) if (p0 > 0) joche.add(p0); joche.add(L - 1); if (li === 'offen') joche.add(0.05); if (re === 'offen') joche.add(L - 0.05);
+    if (art !== 'steg') { joche.clear(); const kand = [...new Set(st.flatMap(([p0, l]) => [p0, p0 + l]))].filter((c) => c > 1 && c < L - 1).sort((a, b) => a - b); let letzte = 1;
+      for (let i = 0; i < kand.length; i++) { const n = i + 1 < kand.length ? kand[i + 1] : L - 1; if (n - letzte > 2) { joche.add(kand[i]); letzte = kand[i]; } } if (li === 'offen') joche.add(0.05); if (re === 'offen') joche.add(L - 0.05); }
+    for (const j of joche) await put('Joch', j, 0, 0);
+    const gel = br.gelaender === undefined ? (art === 'steg' ? [] : ['links', 'rechts']) : br.gelaender, tl = []; p = 0; while (p < L) { const l = L - p >= 2 ? 2 : 1; tl.push([p, l]); p += l; }
     for (const seite of gel) { const sg = seite === 'links' ? -1 : 1, y = sg * (B / 2 + 0.005);
       for (const [p0, l] of tl) { let k = 'Gelaender_' + l + 'm'; if (l === 2 && (br.gebrochen || []).some(([s2, q2]) => s2 === seite && q2 === p0)) k = 'Gelaender_2m_gebrochen'; await put(k, p0 + l / 2, y, sg < 0 ? 0 : 180); }
-      await put('Gelaender_Ende', sg < 0 ? L : 0, y, sg < 0 ? 0 : 180); }
+      if (sg < 0 ? re === 'kopf' : li === 'kopf') await put('Gelaender_Ende', sg < 0 ? L : 0, y, sg < 0 ? 0 : 180); }
     achse.scale.x = br.skala_x || 1; const dreh = new THREE.Group(); dreh.add(achse); if (br.quer) dreh.rotation.y = Math.PI / 2; dreh.position.set(br.mitte[0], br.hoehe || 0, br.mitte[1]); sc.add(dreh);
   } else { const [q, name] = e.modell.split(':'); sc = (await gl.loadAsync(QUELLE[q](name))).scene; }
   if (e.oeffnen) { sc.traverse((o) => { if (/fluegel_l$/.test(o.name)) o.rotation.y += e.oeffnen * Math.PI / 180; if (/fluegel_r$/.test(o.name)) o.rotation.y -= e.oeffnen * Math.PI / 180; }); sc.updateMatrixWorld(true); }

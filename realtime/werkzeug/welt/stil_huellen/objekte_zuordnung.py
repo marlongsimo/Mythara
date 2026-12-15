@@ -63,5 +63,11 @@ for t, sk in {'burg_eckturm': 0.75, 'burg_turm_01': 0.65, 'k_ruine_mauer': 0.75,
     E[t]['skala'] = sk
 for e in E.values():
     if e['modell'].startswith('nat:'): e['tex'] = 256
+# Glieder für Ketten und Stege (werkzeug/welt/bruecken_ketten.py): links = Westende, rechts = Ostende
+G = dict(laenge=6, mitte=[0, -1.3], hoehe=0.85, skala_x=6.4 / 6)
+for t, art, li, re in (('bruecke_holz_anfang_w', 'holz_B2', 'kopf', 'offen'), ('bruecke_holz_anfang_o', 'holz_B2', 'offen', 'kopf'), ('bruecke_holz_mitte', 'holz_B2', 'offen', 'offen'),
+                       ('steg_holz_kurz_w', 'steg_B2', 'kopf', 'ende'), ('steg_holz_kurz_o', 'steg_B2', 'ende', 'kopf'), ('steg_holz_anfang_w', 'steg_B2', 'kopf', 'offen'),
+                       ('steg_holz_anfang_o', 'steg_B2', 'offen', 'kopf'), ('steg_holz_mitte', 'steg_B2', 'offen', 'offen'), ('steg_holz_ende_w', 'steg_B2', 'offen', 'ende'), ('steg_holz_ende_o', 'steg_B2', 'ende', 'offen')):
+    ding(t, 'bruecke', bruecke=dict(G, art=art, links=li, rechts=re))
 json.dump(E, open('/tmp/claude-0/srv/vorschau/objekt_alle.json', 'w'), ensure_ascii=False, indent=0)
 print(len(E))

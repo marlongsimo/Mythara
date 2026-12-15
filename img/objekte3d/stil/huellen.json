@@ -804,6 +804,14 @@
   "moor_bruecke_alt_01": {},
   "moor_bruecke_alt_02": {},
   "moor_bruecke_alt_03": {},
-  "moor_bruecke_morsch_01": {}
+  "moor_bruecke_morsch_01": {},
+  "bruecke_holz_anfang_w": {},
+  "bruecke_holz_anfang_o": {},
+  "bruecke_holz_mitte": {},
+  "steg_holz_kurz_w": {},
+  "steg_holz_kurz_o": {},
+  "steg_holz_anfang_o": {},
+  "steg_holz_mitte": {},
+  "steg_holz_ende_o": {}
  }
 }
