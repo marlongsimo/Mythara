@@ -48,6 +48,13 @@
    ]
   },
   {
+   "name": "untergrund",
+   "text": "Untergrund: Höhlen, Stollen, Gruften, Türme, Innenräume (Gelände, Objekte, Türen)",
+   "muster": [
+    "daten/untergrund/**"
+   ]
+  },
+  {
    "name": "welt_gelaende",
    "text": "Gelände, Gewässer, Wege (Höhen-, Splat-, Gehraster)",
    "muster": [
