@@ -8,6 +8,8 @@ const Aussehen := preload("res://figuren/aussehen.gd")
 var _modus := "ganz"
 var _a := {}
 var _richtung := 2
+var _ap: AnimationPlayer
+var _ruhe := ""
 var _wurzel: Node3D
 
 ## Erzeugt die Vorschau in rect (Bildpunkte des Eltern-Controls); a = Aussehen {g, frisur, bart, haar, haut}
@@ -49,6 +51,7 @@ func _ready() -> void:
 	vp.add_child(fuell)
 	_wurzel = _figur_bauen()
 	vp.add_child(_wurzel)
+	_ruhe_starten()
 	_wurzel.rotation_degrees.y = (float(_richtung) - 2.0) * 45.0
 	var k := Camera3D.new()
 	k.fov = 30.0
@@ -103,9 +106,13 @@ func _figur_bauen() -> Node3D:
 									mi.set_surface_override_material(si, m2)
 	if f.has("haut") and ResourceLoader.exists(String(f["haut"])):
 		_haut_tauschen(inst, load(String(f["haut"])))
+	if f.has("oberteil_grund") and ResourceLoader.exists(String(f["oberteil_grund"])):
+		_material_tauschen(inst, "grundkleidung", load(String(f["oberteil_grund"])))   # Oberteilfarbe: Hemd (wie main.gd _figur_bauen)
+	if f.has("haar") and f.has("haar_gebaut"):
+		_brauen_toenen(inst, f["haar"], f["haar_gebaut"])   # eine Haarfarbe für Haare, Bart und Augenbrauen
 	var ap := _ap_finden(inst)
 	if ap != null:
-		var ruhe := "ruhe"
+		var ruhe := String(f.get("ruhe", "ruhe"))
 		if not ap.has_animation(ruhe):
 			for n2 in ap.get_animation_list():
 				if String(n2).contains("ruhe") or String(n2).contains("idle"):
@@ -113,8 +120,52 @@ func _figur_bauen() -> Node3D:
 					break
 		if ap.has_animation(ruhe):
 			ap.get_animation(ruhe).loop_mode = Animation.LOOP_LINEAR
-			ap.play(ruhe)
+			_ap = ap
+			_ruhe = ruhe
 	return wurzel
+
+## Ruhe-Animation starten, sobald die Figur im Baum hängt, und die Pose sofort anwenden – sonst zeigt der erste Frame nach jedem Neuaufbau die T-Pose
+func _ruhe_starten() -> void:
+	if _ap == null or not is_instance_valid(_ap) or not _ap.is_inside_tree():
+		return
+	_ap.play(_ruhe)
+	_ap.advance(0.0)
+
+## Material mit dem Namen mname auf allen Netzen gegen eine Textur tauschen (wie main.gd)
+func _material_tauschen(w: Node, mname: String, tex: Texture2D) -> void:
+	if tex == null:
+		return
+	var stapel: Array = [w]
+	while stapel.size() > 0:
+		var n: Node = stapel.pop_back()
+		for c in n.get_children():
+			stapel.append(c)
+		if n is MeshInstance3D and (n as MeshInstance3D).mesh != null:
+			var mi := n as MeshInstance3D
+			for si in mi.mesh.get_surface_count():
+				var m := mi.get_active_material(si)
+				if m is StandardMaterial3D and String((m as StandardMaterial3D).resource_name) == mname:
+					var m2 := (m as StandardMaterial3D).duplicate() as StandardMaterial3D
+					m2.albedo_texture = tex
+					mi.set_surface_override_material(si, m2)
+
+## Augenbrauen (Netz koerper.brauen) wie Haar und Bart tönen (wie main.gd)
+func _brauen_toenen(w: Node, hc: Color, gb: Color) -> void:
+	var stapel: Array = [w]
+	while stapel.size() > 0:
+		var n: Node = stapel.pop_back()
+		for c in n.get_children():
+			stapel.append(c)
+		if n is MeshInstance3D and String(n.name).begins_with("koerper_brauen") and (n as MeshInstance3D).mesh != null:
+			var mi := n as MeshInstance3D
+			for si in mi.mesh.get_surface_count():
+				var m := mi.get_active_material(si)
+				if m is StandardMaterial3D:
+					var m2 := (m as StandardMaterial3D).duplicate() as StandardMaterial3D
+					var hl := hc.srgb_to_linear()
+					var gl := gb.srgb_to_linear()
+					m2.albedo_color = Color(hl.r / maxf(gl.r, 0.01), hl.g / maxf(gl.g, 0.01), hl.b / maxf(gl.b, 0.01))
+					mi.set_surface_override_material(si, m2)
 
 func _ap_finden(n: Node) -> AnimationPlayer:
 	if n is AnimationPlayer:
