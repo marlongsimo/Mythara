@@ -25,5 +25,12 @@
 "Sprechen": "Talk",
 "Handeln": "Trade",
 "Angreifen": "Attack",
-"Mit %s sprechen": "Talk to %s"
+"Mit %s sprechen": "Talk to %s",
+"Kopf": "Head",
+"Waffe": "Weapon",
+"Brust": "Chest",
+"Nebenhand": "Off hand",
+"Beine": "Legs",
+"Folgen": "Follow",
+"Du folgst %s": "You are following %s"
 }
