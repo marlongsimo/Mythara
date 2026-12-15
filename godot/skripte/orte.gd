@@ -143,8 +143,9 @@ func _bank_im_bild(bild: Vector2, kamera: Camera3D) -> Dictionary:
 	var bd := 70.0
 	for art in ["schalter", "kisten"]:
 		for s in bank.get(art, []):
-			var y: float = gel.steh_hoehe(float(s["x"]), float(s["z"])) + 0.9
-			var v := Vector3(float(s["x"]), y, float(s["z"]))
+			var mz: float = float(s["z"]) - (SCHALTER_VOR if art == "schalter" else 0.0)   # Treffer am Modell, Ziel bleibt der Stehplatz
+			var y: float = gel.steh_hoehe(float(s["x"]), mz) + 0.9
+			var v := Vector3(float(s["x"]), y, mz)
 			if kamera.is_position_behind(v):
 				continue
 			var d := kamera.unproject_position(v).distance_to(bild)
@@ -189,7 +190,7 @@ func tipp(bild: Vector2, p: Vector3, kamera: Camera3D, held_pos: Vector3) -> boo
 		return true
 	# Bankschalter am Boden
 	for s in bank["schalter"]:
-		if Vector2(s["x"] - p.x, s["z"] - p.z).length() < 0.9:   # steuerung.md: direkter Treffer (0,6 Felder), Handy-Toleranz 0,9
+		if Vector2(s["x"] - p.x, s["z"] - p.z).length() < 0.9 or Vector2(s["x"] - p.x, s["z"] - SCHALTER_VOR - p.z).length() < 0.9:   # Stehplatz oder Modell; steuerung.md: direkter Treffer (0,6 Felder), Handy-Toleranz 0,9
 			_bank_oeffnen(Vector2(s["x"], s["z"]), held)
 			return true
 	# Bankkisten (Werkstatt): nur Ablegen und Abheben
@@ -292,13 +293,16 @@ func ziele(bild: Vector2, p: Vector3, kamera: Camera3D, held_pos: Vector3) -> Ar
 ## Bankschalter und Bankkisten als Modelle (Stationen wie alle anderen, Wunsch des Nutzers 15.12.): bankschalter.glb / bankkiste.glb (bauen_skilling.py -> modelle/bank),
 ## Felder darunter gesperrt, Klick läuft über die Bankliste (tipp/ziele). Nur in der Nähe des Helden gebaut.
 const BANK_RADIUS := 60.0
+## bank.ts: x/y eines Schalters ist der Stehplatz des Kunden; das Modell steht 1 Feld dahinter (Punkt kunde = 0,0,+1 in stationen_modelle.json),
+## zwischen Kunde und Bankier (Server & Systeme, #527). Vorher stand der Schalter auf dem Stehplatz.
+const SCHALTER_VOR := 1.0
 func _bankmodelle(pos: Vector3) -> void:
 	if haupt.skilling_obj == null:
 		return
 	if not _bank_gesperrt:
 		_bank_gesperrt = true
 		for sch in bank.get("schalter", []):
-			haupt.skilling_obj.station_sperren("bankschalter", float(sch["x"]), float(sch["z"]))
+			haupt.skilling_obj.station_sperren("bankschalter", float(sch["x"]), float(sch["z"]) - SCHALTER_VOR)
 		for k in bank.get("kisten", []):
 			haupt.skilling_obj.station_sperren("bankkiste", float(k["x"]), float(k["z"]))
 	var quellen := [["s", bank.get("schalter", []), "res://modelle/bank/bankschalter.glb", 0.0], ["k", bank.get("kisten", []), "res://modelle/bank/bankkiste.glb", 0.0]]
@@ -308,7 +312,7 @@ func _bankmodelle(pos: Vector3) -> void:
 			var key := "%s%d" % [q[0], i]
 			var d := Vector2(float(liste[i]["x"]) - pos.x, float(liste[i]["z"]) - pos.z).length()
 			if d < BANK_RADIUS and not bankmodell_da.has(key):
-				var m: Node3D = haupt.skilling_obj.modell_an(String(q[2]), float(q[3]), float(liste[i]["x"]), float(liste[i]["z"]))
+				var m: Node3D = haupt.skilling_obj.modell_an(String(q[2]), float(q[3]), float(liste[i]["x"]), float(liste[i]["z"]) - (SCHALTER_VOR if q[0] == "s" else 0.0))
 				bankmodell_da[key] = m if m != null else Node3D.new()
 			elif d > BANK_RADIUS + 20.0 and bankmodell_da.has(key):
 				(bankmodell_da[key] as Node).queue_free()
