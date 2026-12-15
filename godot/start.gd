@@ -93,39 +93,49 @@ func _startbild_ueberblenden() -> void:
 	tw.tween_property(bg, "modulate:a", 0.0, 1.6)
 	tw.tween_callback(cl.queue_free)
 
-## Ladebalken „Neue Inhalte werden geladen …“: erscheint erst, wenn wirklich etwas geladen wird (Signal Inhalte.fortschritt), sonst ist nichts zu sehen
+## Ladebalken „Neue Inhalte werden geladen …“: erscheint erst, wenn wirklich etwas geladen wird (Signal Inhalte.fortschritt), sonst ist nichts zu sehen.
+## Die Anzeige steht in Feldern des Skripts, nicht in lokalen Variablen: Lambdas kopieren lokale Variablen, eine Zuweisung darin kam nie nach außen.
+## Folge war (Build 106): jede Fortschrittsmeldung legte eine neue Anzeige an, keine wurde weggeräumt, die App blieb bei „Neue Inhalte“ stehen.
+var _lade_cl: CanvasLayer
+var _lade_balken: ProgressBar
+var _lade_text: Label
+
 func _inhalte_laden() -> void:
 	if not Inhalte.aktiv():
 		return
-	var cl: CanvasLayer = null
-	var balken: ProgressBar = null
-	var text: Label = null
-	var hoeren := func(anteil: float, t: String):
-		if cl == null:
-			cl = CanvasLayer.new()
-			cl.layer = 95
-			var bg := ColorRect.new()
-			bg.color = Color(0, 0, 0, 0.85)
-			bg.set_anchors_preset(Control.PRESET_FULL_RECT)
-			var box := VBoxContainer.new()
-			box.set_anchors_preset(Control.PRESET_CENTER)
-			box.custom_minimum_size = Vector2(520, 0)
-			box.position = Vector2(-260, -30)
-			box.add_theme_constant_override("separation", 12)
-			text = Label.new()
-			text.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-			balken = ProgressBar.new()
-			balken.custom_minimum_size = Vector2(520, 14)
-			balken.show_percentage = false
-			box.add_child(text)
-			box.add_child(balken)
-			bg.add_child(box)
-			cl.add_child(bg)
-			add_child(cl)
-		text.text = t
-		balken.value = anteil * 100.0
-	Inhalte.fortschritt.connect(hoeren)
+	Inhalte.fortschritt.connect(_lade_fortschritt)
 	await Inhalte.aktualisieren()
-	Inhalte.fortschritt.disconnect(hoeren)
-	if cl != null:
-		cl.queue_free()
+	Inhalte.fortschritt.disconnect(_lade_fortschritt)
+	_lade_weg()
+
+func _lade_weg() -> void:
+	if _lade_cl != null:
+		_lade_cl.queue_free()
+	_lade_cl = null
+	_lade_balken = null
+	_lade_text = null
+
+func _lade_fortschritt(anteil: float, t: String) -> void:
+	if _lade_cl == null:
+		_lade_cl = CanvasLayer.new()
+		_lade_cl.layer = 95
+		var bg := ColorRect.new()
+		bg.color = Color(0, 0, 0, 0.85)
+		bg.set_anchors_preset(Control.PRESET_FULL_RECT)
+		var box := VBoxContainer.new()
+		box.set_anchors_preset(Control.PRESET_CENTER)
+		box.custom_minimum_size = Vector2(520, 0)
+		box.position = Vector2(-260, -30)
+		box.add_theme_constant_override("separation", 12)
+		_lade_text = Label.new()
+		_lade_text.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		_lade_balken = ProgressBar.new()
+		_lade_balken.custom_minimum_size = Vector2(520, 14)
+		_lade_balken.show_percentage = false
+		box.add_child(_lade_text)
+		box.add_child(_lade_balken)
+		bg.add_child(box)
+		_lade_cl.add_child(bg)
+		add_child(_lade_cl)
+	_lade_text.text = t
+	_lade_balken.value = anteil * 100.0
