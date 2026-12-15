@@ -30,6 +30,10 @@ signal tat_gezeigt(text: String, lv_text: String, lv_farbe: Color)
 signal dialog_neu(m: Dictionary)
 ## Quest-Stände oder Questpunkte haben sich geändert
 signal quests_geaendert()
+## Nias Salon: Antwort auf Netz.salon_bitten (ok, Text von Nia bzw. der Grund, Preis in Splittern)
+signal salon_ergebnis(ok: bool, text: String, preis: int)
+## Serverweite Vorgabe „Leder-Look“ für die Rüstungen (Nachricht aussehen)
+signal leder_look_geaendert()
 ## Antwort auf Netz.zu_freund(name): ok = der Held springt zum Freund, sonst text = Grund
 signal zu_freund_ergebnis(name: String, ok: bool, text: String)
 ## Ein anderer Spieler hat dir live eine Freundschaftsanfrage geschickt (angenommen = false) oder deine angenommen (true)
@@ -136,6 +140,7 @@ var update: Dictionary = {}   # {stufe, um (Unix-ms), versatz (Serveruhr − Ger
 var todeshaufen: Dictionary = {}
 ## Quest-Stände unverändert vom Server (auch „auftrag_N…“): id -> Stand
 var quests_roh: Dictionary = {}
+var leder_look := true
 var boss_wahl: Dictionary = {}
 var welt_spieler: Array = []
 var online := 0
