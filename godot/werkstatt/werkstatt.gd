@@ -232,11 +232,35 @@ func _knoten_neu(e: Dictionary) -> Node3D:
 	ebene.add_child(n)
 	modelle.platzieren(n, e, ox, oz)
 	n.set_meta("eintrag", e)
+	_lauf_zeigen(n, String(e["objekt"]))
 	var d := n.get_node_or_null("dach")
 	if d != null:
 		(d as Node3D).visible = daecher_an
 	knoten[String(e["id"])] = n
 	return n
+
+## Begehbare Fläche von Brücken, Stegen und Hafenteilen (Bibliotheksfeld lauf [x0, y0, x1, y1, Höhe], Welt 15.12.):
+## als grüne Fläche am Modell – dreht und skaliert mit wie im Gehraster (shared/welt/bau.ts, drehe()).
+var _lauf_mat: StandardMaterial3D
+func _lauf_zeigen(n: Node3D, typ: String) -> void:
+	var l = bib.get(typ, {}).get("lauf", null)
+	if not (l is Array) or (l as Array).size() < 4:
+		return
+	if _lauf_mat == null:
+		_lauf_mat = StandardMaterial3D.new()
+		_lauf_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		_lauf_mat.albedo_color = Color(0.3, 1.0, 0.4, 0.35)
+		_lauf_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		_lauf_mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+	var pm := PlaneMesh.new()
+	pm.size = Vector2(absf(float(l[2]) - float(l[0])), absf(float(l[3]) - float(l[1])))
+	var mi := MeshInstance3D.new()
+	mi.name = "lauf"
+	mi.mesh = pm
+	mi.material_override = _lauf_mat
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	mi.position = Vector3((float(l[0]) + float(l[2])) * 0.5, 0.08, (float(l[1]) + float(l[3])) * 0.5)
+	n.add_child(mi)
 
 func eintrag(id: String) -> Dictionary:
 	var n: Node3D = knoten.get(id)
@@ -766,7 +790,7 @@ func _selbsttest() -> void:
 	await _warten(40)
 	if "hafen" in OS.get_cmdline_user_args():
 		# Hafenbaukasten am Teich der Waldmark: Plattform, Steg mit Kopf, Mitte, Joch, Ende, Poller, Kran
-		var teile := [["hafen_platte_4x4", 34.0, 46.0], ["hafen_steg_b4_kopf", 24.5, 46.0], ["hafen_steg_b4_mitte_2m", 26.0, 46.0], ["hafen_steg_b4_mitte_2m", 28.0, 46.0],
+		var teile := [["dorf_bruecke_01", 40.0, 40.0], ["hafen_platte_4x4", 34.0, 46.0], ["hafen_steg_b4_kopf", 24.5, 46.0], ["hafen_steg_b4_mitte_2m", 26.0, 46.0], ["hafen_steg_b4_mitte_2m", 28.0, 46.0],
 			["hafen_steg_b4_joch", 29.0, 46.0], ["hafen_steg_b4_mitte_2m", 30.0, 46.0], ["hafen_steg_b4_poller", 27.0, 47.6], ["hafen_ladekran", 35.0, 45.0]]
 		var neu: Array = []
 		for t in teile:
