@@ -19,6 +19,9 @@ const SKILLING := [
 ## kommen dazu, sobald Systeme ihre Lagen in Datendateien ausgelagert hat.
 const STATIONEN := [
 	{"name": "Kochstelle", "datei": "realtime/shared/kochstellen.json", "aussen": "", "innen": "stellen", "artfeld": "station", "regionfeld": "ort", "farbe": Color(1.0, 0.55, 0.2), "symbol": true},
+	# stationen_orte.json (Systeme): Gruppen id → {x, y[, station]}; nur verschieben (die Stationen selbst stehen im Spielcode)
+	{"name": "Station", "datei": "realtime/welt/stationen_orte.json", "gruppen": ["werkstaetten", "bankschalter", "bankgebaeude", "bankkisten", "salon"],
+		"artfeld": "station", "farbe": Color(0.95, 0.85, 0.3), "symbol": true, "fest": true, "zeilen": true},
 ]
 var QUELLEN: Array = SKILLING
 var titel := "Skilling-Stellen"
@@ -76,6 +79,15 @@ func sichtbar(an: bool) -> void:
 func _listen(q: int) -> Array:
 	var d: Dictionary = daten.get(q, {})
 	var Q: Dictionary = QUELLEN[q]
+	if Q.has("gruppen"):
+		var aus: Array = []
+		for g in Q["gruppen"]:
+			var v = d.get(g, null)
+			if v is Dictionary and v.has("x"):
+				aus.append([[v], {"name": g, "ids": [g]}])
+			elif v is Dictionary:
+				aus.append([v.values(), {"name": g, "ids": v.keys()}])
+		return aus
 	if Q["aussen"] == "":
 		return [[d.get(Q["innen"], []), {}]]
 	var aus: Array = []
@@ -97,7 +109,8 @@ func _nah(p: Vector2) -> bool:
 func _art(e, gruppe: Dictionary, q := -1) -> String:
 	if e is Dictionary:
 		var f := String(QUELLEN[q].get("artfeld", "art")) if q >= 0 else "art"
-		return String(e.get(f, e.get("art", "")))
+		var a := String(e.get(f, e.get("art", "")))
+		return a if a != "" else {"bankschalter": "Bankschalter", "bankgebaeude": "Bankgebäude", "bankkisten": "Bankkiste", "salon": "Friseur"}.get(String(gruppe.get("name", "")), String(gruppe.get("name", "")))
 	return String(gruppe.get("art", ""))
 
 func _zeichnen() -> void:
@@ -128,6 +141,8 @@ func _zeichnen() -> void:
 				t.text = _art(liste[i], lg[1], q)
 				if liste[i] is Dictionary and liste[i].has("name"):
 					t.text += "\n" + String(liste[i]["name"])
+				elif lg[1].has("ids") and i < (lg[1]["ids"] as Array).size():
+					t.text += "\n" + String(lg[1]["ids"][i])
 				t.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 				t.no_depth_test = true
 				t.font_size = 32
@@ -229,6 +244,9 @@ func loeschen() -> void:
 		return
 	var q: int = gewaehlt["q"]
 	var liste: Array = gewaehlt["liste"]
+	if QUELLEN[q].get("fest", false):
+		w.ui.meldung("Diese Station steht im Spielcode – sie lässt sich verschieben, aber nicht löschen.", true)
+		return
 	if liste.size() <= 1:
 		w.ui.meldung("Die letzte Stelle einer Gruppe bleibt (sonst fehlt die Gruppe).", true)
 		return
@@ -261,7 +279,11 @@ func _daten_setzen(q: int, d: Dictionary) -> void:
 
 func speichern() -> void:
 	for q in _schmutzig:
-		w.quelle.json_schreiben(QUELLEN[q]["datei"], daten[q], "Skilling: " + String(QUELLEN[q]["name"]))
+		if QUELLEN[q].get("zeilen", false):
+			var Qd = preload("res://werkstatt/quelle.gd")
+			w.quelle.schreiben(QUELLEN[q]["datei"], Qd.objekt_zeilen(daten[q], w.quelle.text(QUELLEN[q]["datei"])), "Stationen")
+		else:
+			w.quelle.json_schreiben(QUELLEN[q]["datei"], daten[q], "Skilling: " + String(QUELLEN[q]["name"]))
 	_schmutzig.clear()
 
 # ───────────────────────── Werkzeug-Leiste ─────────────────────────
@@ -271,7 +293,7 @@ func ui_bauen(c: VBoxContainer) -> void:
 	t.add_theme_font_size_override("font_size", 16)
 	c.add_child(t)
 	var h := Label.new()
-	h.text = ("Grün Holz · braun Erz · hellblau Seelenlicht · blau Fisch · rosa Kräuter." if titel != "Stationen" else "Orange = Kochstellen. „◆ Kartensymbol“ zeigt, wo das Symbol auf der Karte landet (setzt Systeme automatisch). Amboss, Esse, Werkbank, Schneidertisch, Bank und Bindestein folgen.") + "\nAnklicken = wählen, ziehen = verschieben, Entf = löschen.\nNeue Stelle: eine wählen, „Gleiche dazu“, dann klicken."
+	h.text = ("Grün Holz · braun Erz · hellblau Seelenlicht · blau Fisch · rosa Kräuter." if titel != "Stationen" else "Orange = Kochstellen, gelb = Werkstätten, Bank, Bankkisten, Friseur (nur verschieben). „◆ Kartensymbol“ zeigt, wo das Symbol landet (setzt das Spiel selbst).") + "\nAnklicken = wählen, ziehen = verschieben, Entf = löschen.\nNeue Stelle: eine wählen, „Gleiche dazu“, dann klicken."
 	h.autowrap_mode = TextServer.AUTOWRAP_WORD
 	h.custom_minimum_size.x = 220
 	c.add_child(h)
@@ -281,6 +303,8 @@ func ui_bauen(c: VBoxContainer) -> void:
 	b.pressed.connect(func():
 		if gewaehlt.is_empty():
 			w.ui.meldung("Erst eine Stelle wählen.", true)
+		elif QUELLEN[int(gewaehlt["q"])].get("fest", false):
+			w.ui.meldung("Neue Werkstätten und Banken legt Systeme im Spielcode an – hier nur verschieben.", true)
 		else:
 			_neu = true
 			w.ui.meldung("In die Welt klicken, wo die neue Stelle hin soll."))
@@ -288,7 +312,7 @@ func ui_bauen(c: VBoxContainer) -> void:
 	_leiste = VBoxContainer.new()
 	c.add_child(_leiste)
 	var hw := Label.new()
-	hw.text = "Diese Lagen liest der Server: nach dem Merge braucht es „Welt live“."
+	hw.text = "Diese Lagen liest der Server: nach dem Merge braucht es „Welt live“." + ("\nNach Verschieben von Esse, Amboss, Werkbank oder Bindestein erzeugt die Prüfung bedienstellen.json neu (steht im PR)." if titel == "Stationen" else "")
 	hw.autowrap_mode = TextServer.AUTOWRAP_WORD
 	hw.custom_minimum_size.x = 220
 	hw.modulate = Color(1, 1, 1, 0.7)
