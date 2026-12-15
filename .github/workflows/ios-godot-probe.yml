@@ -152,8 +152,22 @@ jobs:
           if [ "$BUNDLE" = "de.riftmere.app" ]; then
             SET=build/ios/RiftmereProbe/Images.xcassets/AppIcon.appiconset
             if [ ! -d "$SET" ]; then echo "::error::Symbol-Ordner $SET fehlt"; exit 1; fi
-            rm -f "$SET"/*.png "$SET"/Contents.json; cp ../app/ios/App/App/Assets.xcassets/AppIcon.appiconset/AppIcon-512@2x.png "$SET/AppIcon-1024.png"
-            printf '%s' '{"images":[{"filename":"AppIcon-1024.png","idiom":"universal","platform":"ios","size":"1024x1024"}],"info":{"author":"xcode","version":1}}' > "$SET/Contents.json"
+            rm -f "$SET"/*.png "$SET"/Contents.json; Q=../app/ios/App/App/Assets.xcassets/AppIcon.appiconset/AppIcon-512@2x.png
+            # alle festen Größen für iPhone und iPad (152, 167 …) zusätzlich zum 1024er, falls App Store Connect sie einzeln verlangt
+            python3 - "$SET" "$Q" <<'PY'
+          import json, subprocess, sys
+          ziel, quelle = sys.argv[1], sys.argv[2]
+          liste = [("iphone","20x20",2),("iphone","20x20",3),("iphone","29x29",2),("iphone","29x29",3),("iphone","40x40",2),("iphone","40x40",3),("iphone","60x60",2),("iphone","60x60",3),
+                   ("ipad","20x20",1),("ipad","20x20",2),("ipad","29x29",1),("ipad","29x29",2),("ipad","40x40",1),("ipad","40x40",2),("ipad","76x76",1),("ipad","76x76",2),("ipad","83.5x83.5",2),
+                   ("ios-marketing","1024x1024",1)]
+          bilder = []
+          for idiom, groesse, skala in liste:
+              px = int(round(float(groesse.split("x")[0]) * skala)); name = "AppIcon-%d.png" % px
+              subprocess.run(["sips", "-z", str(px), str(px), quelle, "--out", ziel + "/" + name], check=True, capture_output=True)
+              bilder.append({"filename": name, "idiom": idiom, "size": groesse, "scale": "%dx" % skala})
+          json.dump({"images": bilder, "info": {"author": "xcode", "version": 1}}, open(ziel + "/Contents.json", "w"))
+          print("Symbole:", sorted({b["filename"] for b in bilder}))
+          PY
             echo "App-Symbol der echten App eingesetzt"
           fi
       - name: Größenprüfung (Spielpaket, 20 größte Dateien; bricht über Grenze ab)
