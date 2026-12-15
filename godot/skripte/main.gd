@@ -398,6 +398,8 @@ func _ready() -> void:
 	welt_mgr.starten(self, gelaende_obj, modern_obj, szene_obj)
 	gelaende_welt = gelaende_obj
 	_untergrund_bauen()
+	if "dziele" in OS.get_cmdline_user_args():
+		_ziele_test()
 	# echte glb-Objekte (Kessel, Herd …) wieder setzen: Unterkante auf den Boden wie welt3d/weltglb.ts
 	for q in JSON.parse_string(FileAccess.get_file_as_string("res://haus/kleinteile/glbteile.json")):
 		var pfad := "res://modelle/" + String(q["glb"])
@@ -1590,3 +1592,35 @@ func _karte_setzen(unten: bool) -> void:
 		licht.shadow_enabled = schatten_an
 	if fackel != null:
 		fackel.visible = unten
+
+## Test (Argument `dziele`): Langdruck-Ziele und „Hierhin laufen“ an bekannten Stellen (Bankschalter, Schild/Tür, leerer Boden)
+func _ziele_test() -> void:
+	while not bereit or orte_obj == null:
+		await get_tree().process_frame
+	await get_tree().create_timer(2.0).timeout
+	var pkt := {}
+	if not orte_obj.bank["schalter"].is_empty():
+		var b: Dictionary = orte_obj.bank["schalter"][0]
+		pkt["Bankschalter"] = Vector3(b["x"], 0, b["z"])
+	for ia in orte_obj.interaktionen:
+		if float(ia[2]) > 0.0 and float(ia[2]) < 90.0 and float(ia[3]) > 0.0 and float(ia[3]) < 60.0:
+			pkt["Schild " + str(ia[0])] = Vector3(ia[2], 0, ia[3])
+			break
+	pkt["leerer Boden"] = held["wurzel"].position + Vector3(3, 0, 3)
+	for k in pkt:
+		var w: Vector3 = pkt[k]
+		w.y = _h(w.x, w.z)
+		held["wurzel"].position = Vector3(w.x - 2.5, _h(w.x - 2.5, w.z), w.z)
+		await get_tree().create_timer(1.0).timeout
+		var bild := kamera.unproject_position(w)
+		var z := ziele_bei(bild)
+		var namen: Array = []
+		for e in z:
+			var akt: Array = []
+			for a in e["aktionen"]:
+				akt.append(a["text"])
+			namen.append("%s[%s]" % [e["name"], ",".join(akt)])
+		held["hat_ziel"] = false
+		hierhin(bild)
+		print("ZIELE ", k, " -> ", namen, " | hierhin: ", held.get("hat_ziel", false))
+	get_tree().quit()
