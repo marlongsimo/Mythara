@@ -398,6 +398,8 @@ func _ready() -> void:
 	welt_mgr.starten(self, gelaende_obj, modern_obj, szene_obj)
 	gelaende_welt = gelaende_obj
 	_untergrund_bauen()
+	if "dfisch" in OS.get_cmdline_user_args():
+		_fisch_test()
 	if "dziele" in OS.get_cmdline_user_args():
 		_ziele_test()
 	# echte glb-Objekte (Kessel, Herd …) wieder setzen: Unterkante auf den Boden wie welt3d/weltglb.ts
@@ -1624,3 +1626,26 @@ func _ziele_test() -> void:
 		hierhin(bild)
 		print("ZIELE ", k, " -> ", namen, " | hierhin: ", held.get("hat_ziel", false))
 	get_tree().quit()
+
+## Test (Argument `dfisch`): Wellenkreise, dann Schnur/Pose, Strömung (Schaum) und Platsch an der ersten Fangstelle (Bilder aus dem Film)
+func _fisch_test() -> void:
+	while not bereit or skilling_obj == null:
+		await get_tree().process_frame
+	var stelle: Array = []
+	for o in skilling_obj.objekte:
+		if o[0] == "fang":
+			stelle = o
+			break
+	if stelle.is_empty():
+		print("FISCH keine Fangstelle")
+		return
+	var sp := Vector2(stelle[2], stelle[3])
+	held["wurzel"].position = Vector3(sp.x - 2.8, _h(sp.x - 2.8, sp.y), sp.y)
+	held["wurzel"].rotation.y = PI / 2.0
+	await get_tree().create_timer(3.0).timeout
+	Spielzustand.sammel_ziel = {"text": "Test", "id": String(stelle[7]), "beruf": "fisch", "name": "", "pos": sp}
+	Spielzustand.sammeln = {"aktiv": true, "beruf": "fisch", "id": String(stelle[7]), "moment_bis": 0.0}
+	await get_tree().create_timer(3.0).timeout
+	Spielzustand.sammeln["moment_bis"] = float(Time.get_ticks_msec()) + 3000.0
+	await get_tree().create_timer(3.0).timeout
+	Spielzustand.sammel_ereignis.emit({"beruf": "fisch", "tat": "fang"})

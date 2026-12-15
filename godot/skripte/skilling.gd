@@ -15,6 +15,30 @@ var da := {}                   # Index -> Knoten
 var _zeit := 0.0
 const BERUF := {"holz": "holz", "erz": "berg", "kraut": "kraut", "pflanze": "pflanze", "licht": "licht", "fang": "fisch", "wurm": "wurm"}
 var _ring_mat: StandardMaterial3D
+var _wellen_mat: ShaderMaterial        # Wellenkreise der Fangstellen (Vorlage; je Stelle ein Duplikat, damit „schaum“ einzeln gesetzt werden kann)
+const WELLEN_SHADER := """
+shader_type spatial;
+render_mode unshaded, blend_mix, depth_draw_never, cull_disabled;
+uniform vec4 farbe : source_color = vec4(0.85, 0.95, 1.0, 1.0);
+uniform float schaum = 0.0;      // 1 = Strömung: schneller, weißer, unruhiger (Moment „Strömung lesen!“)
+void fragment() {
+	vec2 q = UV * 2.0 - 1.0;
+	float r = length(q);
+	float ph = fract(sin(dot(NODE_POSITION_WORLD.xz, vec2(12.9898, 78.233))) * 43758.5453);   // Phase je Stelle: nicht im Gleichtakt
+	float t = TIME * (0.38 + 0.9 * schaum) + ph * 3.0;
+	float a = 0.0;
+	for (int i = 0; i < 3; i++) {
+		float k = fract(t + float(i) / 3.0);               // Alter des Rings 0..1
+		float rr = 0.12 + k * 0.85;
+		float breite = 0.035 + 0.02 * k;
+		a += smoothstep(breite, 0.0, abs(r - rr)) * (1.0 - k) * (1.0 - k);
+	}
+	a *= 0.9 * step(r, 1.0);
+	float flimmer = schaum * (0.5 + 0.5 * sin(TIME * 22.0 + r * 40.0 + ph * 6.0)) * smoothstep(1.0, 0.2, r);
+	ALBEDO = mix(farbe.rgb, vec3(1.0), schaum);
+	ALPHA = clamp(a + flimmer * 0.45, 0.0, 1.0);
+}
+"""
 var _erde_mat: StandardMaterial3D
 
 func starten(h: Node) -> void:
@@ -32,6 +56,11 @@ func starten(h: Node) -> void:
 	_ring_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	_ring_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	_ring_mat.albedo_color = Color(0.85, 0.95, 1.0, 0.55)
+	var wsh := Shader.new()
+	wsh.code = WELLEN_SHADER
+	_wellen_mat = ShaderMaterial.new()
+	_wellen_mat.shader = wsh
+	Spielzustand.sammel_ereignis.connect(_fisch_ereignis)
 	_erde_mat = StandardMaterial3D.new()
 	_erde_mat.albedo_color = Color(0.35, 0.24, 0.15)
 	_erde_mat.roughness = 1.0
@@ -161,6 +190,7 @@ func aktualisieren(pos: Vector3, dt: float) -> void:
 	if nur_vorlagen:
 		_werkstatt_nur_amboss(pos, dt)   # Werkstätten, die nicht im Hausbau stecken (Amboss), bleiben statische Welt
 		return
+	_angeln_sync(dt)
 	_zeit += dt
 	if _zeit < 0.5 or objekte.is_empty():
 		return
@@ -204,16 +234,16 @@ func _bauen(o: Array) -> Node3D:
 	if art == "fang":
 		var wy: float = gel.wasser_punkt(int(floor(x - gel.x0)), int(floor(z - gel.z0)))
 		w.position = Vector3(x, wy + 0.04, z)
-		for r in 2:
-			var t := TorusMesh.new()
-			t.inner_radius = 0.34 + 0.22 * r
-			t.outer_radius = 0.42 + 0.22 * r
-			var mi := MeshInstance3D.new()
-			mi.mesh = t
-			mi.material_override = _ring_mat
-			mi.scale = Vector3(1, 0.05, 1)
-			mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-			w.add_child(mi)
+		var q := QuadMesh.new()
+		q.size = Vector2(2.8, 2.8)
+		var wm := MeshInstance3D.new()
+		wm.mesh = q
+		wm.rotation.x = -PI / 2.0
+		var mat: ShaderMaterial = _wellen_mat.duplicate() as ShaderMaterial
+		wm.material_override = mat
+		wm.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		w.add_child(wm)
+		w.set_meta("wellen", mat)
 		_zustand_setzen(w, o)
 		return w
 	if art == "wurm":
@@ -318,6 +348,120 @@ func _zustand_setzen(w: Node3D, o: Array) -> void:
 		(w.get_meta("leer") as Node3D).visible = leer
 	else:
 		w.visible = not leer   # Licht, Fangstelle, Wurmacker: leer = unsichtbar
+
+# ───── Angeln: Schnur, Pose, Strömung (Schaum), Platsch beim Fang ─────
+var _pose: MeshInstance3D
+var _schnur: MeshInstance3D
+var _schaum_id := ""      # Stelle, an der gerade geschäumt wird
+var _angel_zeit := 0.0
+
+func _angel_knoten() -> void:
+	if _pose != null:
+		return
+	var sm := SphereMesh.new()
+	sm.radius = 0.07
+	sm.height = 0.14
+	_pose = MeshInstance3D.new()
+	_pose.mesh = sm
+	var pm := StandardMaterial3D.new()
+	pm.albedo_color = Color(0.95, 0.25, 0.2)
+	pm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	_pose.material_override = pm
+	_pose.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_pose.visible = false
+	add_child(_pose)
+	var cm := CylinderMesh.new()
+	cm.top_radius = 0.006
+	cm.bottom_radius = 0.006
+	cm.height = 1.0
+	_schnur = MeshInstance3D.new()
+	_schnur.mesh = cm
+	var lm := StandardMaterial3D.new()
+	lm.albedo_color = Color(0.9, 0.9, 0.85, 0.8)
+	lm.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	lm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	_schnur.material_override = lm
+	_schnur.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_schnur.visible = false
+	add_child(_schnur)
+
+## Jedes Bild: Schnur und Pose, solange der Held angelt; Schaum an der Stelle im Strömungsmoment
+func _angeln_sync(dt: float) -> void:
+	var s: Dictionary = Spielzustand.sammeln
+	var angelt: bool = bool(s.get("aktiv", false)) and String(s.get("beruf", "")) == "fisch"
+	var z: Dictionary = Spielzustand.sammel_ziel
+	var ziel_pos = z.get("pos", null)
+	var jetzt := float(Time.get_ticks_msec())
+	# Schaum: Moment läuft an der angelten Stelle
+	var schaum_id := ""
+	if angelt and float(s.get("moment_bis", 0)) > jetzt:
+		schaum_id = String(s.get("id", ""))
+	if schaum_id != _schaum_id:
+		for i in da:
+			var o: Array = objekte[i]
+			if o[0] == "fang" and (String(o[7]) == _schaum_id or String(o[7]) == schaum_id):
+				var m = (da[i] as Node3D).get_meta("wellen", null)
+				if m != null:
+					(m as ShaderMaterial).set_shader_parameter("schaum", 1.0 if String(o[7]) == schaum_id and schaum_id != "" else 0.0)
+		_schaum_id = schaum_id
+	if not angelt or not (ziel_pos is Vector2) or haupt.held.is_empty():
+		if _pose != null and _pose.visible:
+			_pose.visible = false
+			_schnur.visible = false
+		return
+	_angel_knoten()
+	_angel_zeit += dt
+	var zp: Vector2 = ziel_pos
+	var wy: float = gel.wasser_punkt(int(floor(zp.x - gel.x0)), int(floor(zp.y - gel.z0)))
+	var ende := Vector3(zp.x, wy + 0.03 + 0.025 * sin(_angel_zeit * 3.0), zp.y)
+	var hw: Node3D = haupt.held["wurzel"]
+	var vorn := hw.global_transform.basis.z.normalized()
+	var start := hw.position + Vector3(0, 1.35, 0) + vorn * 0.7           # etwa die Spitze der Rute
+	_pose.position = ende
+	_pose.visible = true
+	var d := ende - start
+	var l := maxf(d.length(), 0.01)
+	var mitte := (start + ende) * 0.5 - Vector3(0, minf(0.35, l * 0.04), 0)   # leichter Durchhang
+	_schnur.visible = true
+	var ba := Basis(Quaternion(Vector3.UP, d / l))
+	_schnur.global_transform = Transform3D(ba.scaled_local(Vector3(1, l, 1)), mitte)
+
+## Platsch: Wasserspritzer und ein Ring an der Stelle (Fang)
+func _platsch(zp: Vector2) -> void:
+	var wy: float = gel.wasser_punkt(int(floor(zp.x - gel.x0)), int(floor(zp.y - gel.z0)))
+	var c := CPUParticles3D.new()
+	c.one_shot = true
+	c.emitting = true
+	c.amount = 14 if OS.has_feature("mobile") else 28
+	c.lifetime = 0.7
+	c.explosiveness = 0.95
+	c.direction = Vector3.UP
+	c.spread = 35.0
+	c.initial_velocity_min = 1.6
+	c.initial_velocity_max = 3.2
+	c.gravity = Vector3(0, -9.0, 0)
+	var q := SphereMesh.new()
+	q.radius = 0.035
+	q.height = 0.07
+	var m := StandardMaterial3D.new()
+	m.albedo_color = Color(0.85, 0.95, 1.0, 0.85)
+	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	q.material = m
+	c.mesh = q
+	add_child(c)
+	c.global_position = Vector3(zp.x, wy + 0.05, zp.y)
+	get_tree().create_timer(1.2).timeout.connect(func():
+		if is_instance_valid(c):
+			c.queue_free())
+
+func _fisch_ereignis(e: Dictionary) -> void:
+	if String(e.get("beruf", "")) != "fisch":
+		return
+	var z: Dictionary = Spielzustand.sammel_ziel
+	var zp = z.get("pos", null)
+	if zp is Vector2 and String(e.get("tat", "")) == "fang":
+		_platsch(zp)
 
 func _zustaende() -> void:
 	for i in da:
