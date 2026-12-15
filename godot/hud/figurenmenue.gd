@@ -6,6 +6,7 @@ class_name FigurenMenue
 ## Schnittstelle zu main.gd (Lead, optional): `ziele_bei(pos) -> Array` von Blöcken {kopf, farbe (Color|String), aktionen: [{text, sym, tat: Callable, haupt}]} und `hierhin(pos)` (Laufen zum Bodenpunkt unter pos).
 
 const RADIUS := 70.0
+const FARBEN := {"figur": Color("ffd86a"), "spieler": Color("ffffff"), "objekt": Color("7fd4ff"), "gegner": Color("ff8a6a"), "ding": Color("ff9a2e")}
 
 ## Alle Figuren unter dem Finger (höchstens 3, nächste zuerst): [{art, id, d}]
 static func finden_alle(haupt: Node, pos: Vector2) -> Array:
@@ -77,7 +78,13 @@ static func oeffnen(haupt: Node, hud: Node, pos: Vector2) -> bool:
 	if haupt.has_method("ziele_bei"):
 		for g in haupt.ziele_bei(pos):
 			if g is Dictionary and not (g.get("aktionen", []) as Array).is_empty():
-				gruppen.append(g)
+				var gg: Dictionary = (g as Dictionary).duplicate()
+				if not gg.has("kopf") and gg.has("name"):
+					gg["kopf"] = gg["name"]          # Format der Lead: name statt kopf
+				var fa = gg.get("farbe")
+				if fa is String and FARBEN.has(fa):
+					gg["farbe"] = FARBEN[fa]          # Kurzname („objekt“, „ding“ …) → Farbe
+				gruppen.append(gg)
 	# immer zuletzt: Hierhin laufen (spielwelt.ts: { kopf: "", aktionen: [gehen] })
 	gruppen.append({"kopf": "", "aktionen": [{"text": Tx.t("Hierhin laufen"), "sym": "👣", "tat": func(): _hierhin(haupt, pos)}]})
 	var lokal: Vector2 = (hud as Control).get_global_transform().affine_inverse() * pos if hud is Control else pos
