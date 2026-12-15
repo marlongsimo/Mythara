@@ -123,3 +123,7 @@ Format je Eintrag: Befund · Ursache · Zuständig · Stand · Build.
 ## B6 – Minikarte ohne rote Gegnerpunkte (Meldung des Nutzers 15.12.)
 - **Befund/Ursache:** Das Zeichnen der Gegnerpunkte war da (`minikarte.gd`), aber klein (5 px), vor NPC/Spielern gezeichnet, ohne Leuchten; im Web sind sie 7 px mit schwarzem Ring und Leuchten (`#ez-karte u.feind`). Dass sie am Gerät gar nicht sichtbar waren, ist nicht belegt.
 - **Behoben:** Gegner zuletzt gezeichnet, Radius 3,6 + Ring + Leuchten, Tote ausgelassen. **Stand:** am Gerät prüfen.
+
+## B7 – Keine Sprechblase über der Figur beim öffentlichen Chat (Meldung des Nutzers, Build 104/105)
+- **Ursache (belegt):** In Godot gab es Sprechblasen gar nicht (kein Code); das Web zeigt sie über `blase3d` (welt3d/mitspieler.ts). Nicht die Zuordnung war kaputt – es fehlte die Funktion.
+- **Behoben:** `figuren.gd _blase` (auf `Spielzustand.chat_neu`): nur öffentlicher Chat, Absender-Kennung `i` per `int()` (Float-sicher) auf Held bzw. `Spieler_<id>`, Label3D mit Billboard über dem Kopf, höchstens 60 Zeichen, 3,5 s + 60 ms je Zeichen (max. 9 s), neue Blase ersetzt die alte. Test `ci/blase_test` 4/4. **Build:** 106.
