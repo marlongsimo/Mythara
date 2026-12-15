@@ -3681,16 +3681,6 @@
     "boden": "stein",
     "moebel": [
      {
-      "art": "schalter",
-      "x": -1.4,
-      "d": 3.0
-     },
-     {
-      "art": "schalter",
-      "x": 1.4,
-      "d": 3.0
-     },
-     {
       "art": "tresor",
       "x": 0,
       "d": 4.3
@@ -7633,16 +7623,6 @@
     "boden": "stein",
     "moebel": [
      {
-      "art": "schalter",
-      "x": -1.4,
-      "d": 3.0
-     },
-     {
-      "art": "schalter",
-      "x": 1.4,
-      "d": 3.0
-     },
-     {
       "art": "tresor",
       "x": 0,
       "d": 4.3
@@ -8917,16 +8897,6 @@
    "innen": {
     "boden": "stein",
     "moebel": [
-     {
-      "art": "schalter",
-      "x": -1.4,
-      "d": 3.0
-     },
-     {
-      "art": "schalter",
-      "x": 1.4,
-      "d": 3.0
-     },
      {
       "art": "tresor",
       "x": 0,
@@ -10216,16 +10186,6 @@
    "innen": {
     "boden": "stein",
     "moebel": [
-     {
-      "art": "schalter",
-      "x": -1.4,
-      "d": 3.0
-     },
-     {
-      "art": "schalter",
-      "x": 1.4,
-      "d": 3.0
-     },
      {
       "art": "tresor",
       "x": 0,
@@ -11521,16 +11481,6 @@
    "innen": {
     "boden": "stein",
     "moebel": [
-     {
-      "art": "schalter",
-      "x": -1.4,
-      "d": 3.0
-     },
-     {
-      "art": "schalter",
-      "x": 1.4,
-      "d": 3.0
-     },
      {
       "art": "tresor",
       "x": 0,
@@ -12852,16 +12802,6 @@
    "innen": {
     "boden": "stein",
     "moebel": [
-     {
-      "art": "schalter",
-      "x": -1.4,
-      "d": 3.0
-     },
-     {
-      "art": "schalter",
-      "x": 1.4,
-      "d": 3.0
-     },
      {
       "art": "tresor",
       "x": 0,
@@ -14249,16 +14189,6 @@
     "boden": "stein",
     "moebel": [
      {
-      "art": "schalter",
-      "x": -1.4,
-      "d": 3.0
-     },
-     {
-      "art": "schalter",
-      "x": 1.4,
-      "d": 3.0
-     },
-     {
       "art": "tresor",
       "x": 0,
       "d": 4.3
@@ -15625,16 +15555,6 @@
    "innen": {
     "boden": "stein",
     "moebel": [
-     {
-      "art": "schalter",
-      "x": -1.4,
-      "d": 3.0
-     },
-     {
-      "art": "schalter",
-      "x": 1.4,
-      "d": 3.0
-     },
      {
       "art": "tresor",
       "x": 0,
