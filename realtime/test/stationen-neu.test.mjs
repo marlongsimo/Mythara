@@ -13,7 +13,7 @@ const lies = (p) => JSON.parse(readFileSync(join(WURZEL, p), "utf8"));
 const EINSTIEG = 'export { WERKSTAETTEN } from "./shared/handwerk"; import "./shared/zunft"; export { KESSEL } from "./shared/kraeuter"; export { BANKSCHALTER, BANKKISTEN, istBankkiste, nahAnBankkiste, nahAnBank } from "./shared/bank"; export { SALONS, SALON, amSalon } from "./shared/salon"; export { SPIEL_SYMBOLE } from "./shared/kartensymbole"; export { LICHTUNGEN } from "./shared/holz"; export { SENKEN } from "./shared/bergbau"; export { SEELENLICHTER } from "./shared/splitterbinden"; export { KRAUTSTELLEN } from "./shared/kraeuter"; export { FANGGRUENDE } from "./shared/fischen";';
 let lauf = 0; /* je Bündel eine eigene Datei – import() merkt sich Module nach dem Pfad */
 async function laden(ersatz = {}) { const datei = join(tmpdir(), `riftmere-stationen-neu-${process.pid}-${++lauf}.mjs`);
-  const plugin = { name: "ersatz", setup(b) { b.onLoad({ filter: /(stationen_orte|kochstellen|kraeuter_standorte|holz_standorte|bergbau_standorte)\.json$/ }, (a) => { const k = Object.keys(ersatz).find((n) => a.path.endsWith(n)); return k ? { contents: JSON.stringify(ersatz[k]), loader: "json" } : undefined; }); } };
+  const plugin = { name: "ersatz", setup(b) { b.onLoad({ filter: /(stationen_orte|kochstellen|kraeuter_standorte|holz_standorte|bergbau_standorte|seelenlicht_standorte|fanggruende)\.json$/ }, (a) => { const k = Object.keys(ersatz).find((n) => a.path.endsWith(n)); return k ? { contents: JSON.stringify(ersatz[k]), loader: "json" } : undefined; }); } };
   await build({ stdin: { contents: EINSTIEG, resolveDir: WURZEL, loader: "ts" }, bundle: true, platform: "node", format: "esm", outfile: datei, logLevel: "error", plugins: [plugin] });
   const M = await import(datei); unlinkSync(datei); return M; }
 
@@ -60,13 +60,20 @@ console.log("Skilling: Bäume, Erzadern, Kräuter (Kartensymbole gebündelt)");
   const weg = ho.lichtungen.shift(), wegMitte = weg.baeume.reduce((s, b) => [s[0] + b.x / weg.baeume.length, s[1] + b.y / weg.baeume.length], [0, 0]);
   be.senken.push({ name: "Probe", x: X + 40, y: Y, r: 6, adern: [{ id: "ws_kupfer_0", art: "kupfer", x: X + 40, y: Y, region: "waldmark" }] });
   kr2.stellen.push({ id: "ws_wegerich_0", art: "wegerich", x: X + 80, y: Y, region: "waldmark" });
-  const C = await laden({ "holz_standorte.json": ho, "bergbau_standorte.json": be, "kraeuter_standorte.json": kr2 });
+  const SL = lies("shared/seelenlicht_standorte.json"), sl = structuredClone(SL); sl.lichter.push({ id: "ws_matt_0", art: SL.lichter[0].art, x: X + 120, y: Y, region: "waldmark" });
+  const FG = lies("shared/fanggruende.json"), fg = structuredClone(FG); fg.gruende.push({ ...structuredClone(FG.gruende[0]), id: "ws_fang_0", name: "Fanggrund (Werkstatt)", felder: [[X + 160, Y]] });
+  const fgWeg = fg.gruende.findIndex((g) => !/^(muehlgraben|muehlgraben_unten|wehrkolk|nordklippen|glutstrom|faehrhafen|kielmund_kai|ankerholm_steg|moewenbucht_steg|rabenmoor_steg)$/.test(g.id)), fgWegG = fg.gruende.splice(fgWeg, 1)[0];
+  const C = await laden({ "holz_standorte.json": ho, "bergbau_standorte.json": be, "kraeuter_standorte.json": kr2, "seelenlicht_standorte.json": sl, "fanggruende.json": fg });
   const nahS = (M, s, x, y, r = 10) => M.SPIEL_SYMBOLE.filter((q) => q.s === s && Math.hypot(q.x - x, q.y - y) < r);
   check(C.LICHTUNGEN.flatMap((l) => l.baeume).some((b) => b.id === "ws_eiche_4") && C.SENKEN.some((k) => k.adern.some((a) => a.id === "ws_kupfer_0")) && C.KRAUTSTELLEN.some((k) => k.id === "ws_wegerich_0"), "neue Bäume, Adern und Kräuter kommen ohne Code an");
   check(nahS(C, "holzfaellerei", X + 3, Y).length === 1, "fünf Eichen nebeneinander = ein Holzsymbol in ihrer Mitte");
   check(nahS(C, "mine", X + 40, Y, 1).length === 1 && nahS(C, "kraeuter", X + 80, Y, 1).length === 1, "neue Ader und neues Kraut: je ein Symbol an der Stelle");
   check(nahS(A, "holzfaellerei", wegMitte[0], wegMitte[1]).length >= 1 && nahS(C, "holzfaellerei", wegMitte[0], wegMitte[1]).length < nahS(A, "holzfaellerei", wegMitte[0], wegMitte[1]).length, `letzte Bäume einer Lichtung weg (${weg.name}): ihr Symbol ist weg`);
-  check(!C.LICHTUNGEN.flatMap((l) => l.baeume).some((b) => weg.baeume.some((w) => w.id === b.id)), "gelöschte Bäume sind aus der Liste"); }
+  check(!C.LICHTUNGEN.flatMap((l) => l.baeume).some((b) => weg.baeume.some((w) => w.id === b.id)), "gelöschte Bäume sind aus der Liste");
+  check(C.SEELENLICHTER.some((l) => l.id === "ws_matt_0") && nahS(C, "seelenlicht", X + 120, Y, 1).length === 1, "neues Seelenlicht: kommt an, mit Symbol");
+  check(C.FANGGRUENDE.some((g) => g.id === "ws_fang_0") && nahS(C, "fanggrund", X + 160, Y, 1).length === 1, "neuer Fanggrund: kommt an, mit Symbol");
+  { const [mx, my] = [fgWegG.felder.reduce((a, f) => a + f[0], 0) / fgWegG.felder.length, fgWegG.felder.reduce((a, f) => a + f[1], 0) / fgWegG.felder.length];
+    check(!C.FANGGRUENDE.some((g) => g.id === fgWegG.id) && nahS(C, "fanggrund", mx, my, 0.5).length === 0, `Fanggrund gelöscht (${fgWegG.id}): weg samt Symbol`); } }
 console.log("Verweise (welt/stationen_verweise.json)");
 let aktuell = true; try { execFileSync("node", [join(WURZEL, "werkzeug/welt/stationen_verweise.mjs"), "--pruefen"], { stdio: "pipe" }); } catch { aktuell = false; }
 check(aktuell, "die Liste ist aktuell (sonst: node werkzeug/welt/stationen_verweise.mjs)");
