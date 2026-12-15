@@ -84,6 +84,8 @@ jobs:
           fi
       - name: Daten und Modelle bauen
         working-directory: godot
+        env:
+          HELD_HALB: "1"   # Handy: halbe Held-Modelle
         run: bash ci/daten_bauen.sh
       - name: Adresse der Inhalte-Pakete eintragen (öffentlich)
         working-directory: godot
