@@ -1,0 +1,326 @@
+extends Node3D
+## Skilling-Stellen verschieben, setzen, löschen – direkt in den Quellen, die der SERVER liest (Entscheidung des Nutzers 15.12.):
+##   realtime/shared/holz_standorte.json      lichtungen[].baeume[]  {id, art, x, y, region}
+##   realtime/shared/bergbau_standorte.json   senken[].adern[]       {id, art, x, y, region}
+##   realtime/shared/seelenlicht_standorte.json  lichter[]           {id, art, x, y, region}
+##   realtime/shared/fanggruende.json         gruende[].felder[]     [x, y]  (Art und Region gelten für den ganzen Fanggrund)
+##   realtime/welt/kraeuter_standorte.json    stellen[]              {id, art, x, y, region}
+## Alle Lagen in Weltfeldern. Nach dem Merge braucht es „Welt live“ (Server) und die Godot-Pakete.
+
+const SKILLING := [
+	{"name": "Holz", "datei": "realtime/shared/holz_standorte.json", "aussen": "lichtungen", "innen": "baeume", "farbe": Color(0.45, 0.85, 0.35)},
+	{"name": "Erz", "datei": "realtime/shared/bergbau_standorte.json", "aussen": "senken", "innen": "adern", "farbe": Color(0.75, 0.6, 0.45)},
+	{"name": "Seelenlicht", "datei": "realtime/shared/seelenlicht_standorte.json", "aussen": "", "innen": "lichter", "farbe": Color(0.6, 0.8, 1.0)},
+	{"name": "Fisch", "datei": "realtime/shared/fanggruende.json", "aussen": "gruende", "innen": "felder", "farbe": Color(0.3, 0.6, 1.0)},
+	{"name": "Kräuter", "datei": "realtime/welt/kraeuter_standorte.json", "aussen": "", "innen": "stellen", "farbe": Color(0.9, 0.5, 0.9)},
+]
+## Reiter „Stationen“ (Wunsch des Nutzers): dieselbe Bedienung, andere Quellen. Kartensymbole setzt Systeme automatisch aus den Lagen;
+## die Werkstatt zeigt nur, wo das Symbol landen wird. Weitere Stationen (Amboss, Esse, Werkbank, Schneidertisch, Bank, Bindestein)
+## kommen dazu, sobald Systeme ihre Lagen in Datendateien ausgelagert hat.
+const STATIONEN := [
+	{"name": "Kochstelle", "datei": "realtime/shared/kochstellen.json", "aussen": "", "innen": "stellen", "artfeld": "station", "regionfeld": "ort", "farbe": Color(1.0, 0.55, 0.2), "symbol": true},
+]
+var QUELLEN: Array = SKILLING
+var titel := "Skilling-Stellen"
+var w
+var daten := {}                ## Quellen-Index -> Dictionary
+var _schmutzig := {}
+var gewaehlt := {}             ## {q, liste: Array, i}
+var _neu := false
+var _ziehen := false
+var _vorher = null
+var _an := false
+var _knoten: Node3D
+var _leiste: VBoxContainer
+var _punkte: Array = []        ## [{q, liste, i, pos: Vector3}]
+var _mats := {}
+
+func _init(werkstatt, stationen := false) -> void:
+	w = werkstatt
+	if stationen:
+		QUELLEN = STATIONEN
+		titel = "Stationen"
+
+func _ready() -> void:
+	_knoten = Node3D.new()
+	add_child(_knoten)
+	visible = false
+	for q in QUELLEN.size():
+		var m := StandardMaterial3D.new()
+		m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		m.albedo_color = QUELLEN[q]["farbe"]
+		m.no_depth_test = true
+		_mats[q] = m
+	var mw := StandardMaterial3D.new()
+	mw.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	mw.albedo_color = Color(1, 1, 0.4)
+	mw.no_depth_test = true
+	_mats["wahl"] = mw
+
+func region_geladen() -> void:
+	if daten.is_empty():
+		for q in QUELLEN.size():
+			var d = w.quelle.json(QUELLEN[q]["datei"])
+			if d is Dictionary:
+				daten[q] = d
+	gewaehlt = {}
+	_zeichnen()
+
+func sichtbar(an: bool) -> void:
+	_an = an
+	visible = an
+	if an:
+		_zeichnen()
+
+## alle Listen einer Quelle, in denen Stellen stehen: [[Liste, Gruppe (Dictionary oder {})], …]
+func _listen(q: int) -> Array:
+	var d: Dictionary = daten.get(q, {})
+	var Q: Dictionary = QUELLEN[q]
+	if Q["aussen"] == "":
+		return [[d.get(Q["innen"], []), {}]]
+	var aus: Array = []
+	for g in d.get(Q["aussen"], []):
+		aus.append([g.get(Q["innen"], []), g])
+	return aus
+
+static func _xy(e) -> Vector2:
+	if e is Array:
+		return Vector2(float(e[0]), float(e[1]))
+	return Vector2(float(e["x"]), float(e["y"]))
+
+func _nah(p: Vector2) -> bool:
+	var r: Dictionary = w.region
+	var x0 := float(r["ursprung"][0]) * 32.0 - 32.0
+	var y0 := float(r["ursprung"][1]) * 32.0 - 32.0
+	return p.x >= x0 and p.y >= y0 and p.x <= x0 + float(r["chunks"][0]) * 32.0 + 64.0 and p.y <= y0 + float(r["chunks"][1]) * 32.0 + 64.0
+
+func _art(e, gruppe: Dictionary, q := -1) -> String:
+	if e is Dictionary:
+		var f := String(QUELLEN[q].get("artfeld", "art")) if q >= 0 else "art"
+		return String(e.get(f, e.get("art", "")))
+	return String(gruppe.get("art", ""))
+
+func _zeichnen() -> void:
+	if not _an:
+		return
+	for c in _knoten.get_children():
+		c.queue_free()
+	_punkte.clear()
+	for q in daten:
+		for lg in _listen(q):
+			var liste: Array = lg[0]
+			for i in liste.size():
+				var p := _xy(liste[i])
+				if not _nah(p):
+					continue
+				var pos := Vector3(p.x - 6400.0, w.haupt._h(p.x - 6400.0, p.y - 6400.0), p.y - 6400.0)
+				var wahl: bool = not gewaehlt.is_empty() and gewaehlt["liste"] == liste and int(gewaehlt["i"]) == i
+				var m := MeshInstance3D.new()
+				var cm := CylinderMesh.new()
+				cm.top_radius = 0.35
+				cm.bottom_radius = 0.35
+				cm.height = 1.6
+				m.mesh = cm
+				m.material_override = _mats["wahl"] if wahl else _mats[q]
+				m.position = pos + Vector3(0, 0.8, 0)
+				_knoten.add_child(m)
+				var t := Label3D.new()
+				t.text = _art(liste[i], lg[1], q)
+				if liste[i] is Dictionary and liste[i].has("name"):
+					t.text += "\n" + String(liste[i]["name"])
+				t.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+				t.no_depth_test = true
+				t.font_size = 32
+				t.pixel_size = 0.012 if titel != "Stationen" else 0.02
+				t.outline_size = 8
+				t.position = pos + Vector3(0, 2.0, 0)
+				_knoten.add_child(t)
+				if QUELLEN[q].get("symbol", false):
+					var s := Label3D.new()
+					s.text = "◆ Kartensymbol"
+					s.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+					s.no_depth_test = true
+					s.font_size = 28
+					s.pixel_size = 0.016
+					s.outline_size = 6
+					s.modulate = Color(1, 0.9, 0.5)
+					s.position = pos + Vector3(0, 3.0, 0)
+					_knoten.add_child(s)
+				_punkte.append({"q": q, "liste": liste, "i": i, "pos": pos, "gruppe": lg[1]})
+	_leiste_fuellen()
+
+# ───────────────────────── Eingabe ─────────────────────────
+func _treffer(px: Vector2) -> Dictionary:
+	var cam: Camera3D = w.kamera.cam
+	var best := {}
+	var bd := 24.0
+	for p in _punkte:
+		var a: Vector3 = p["pos"] + Vector3(0, 0.8, 0)
+		if cam.is_position_behind(a):
+			continue
+		var d := cam.unproject_position(a).distance_to(px)
+		if d < bd:
+			bd = d
+			best = p
+	return best
+
+func _setze_xy(e, x: float, y: float, q := -1) -> void:
+	if e is Array:
+		e[0] = x
+		e[1] = y
+	else:
+		e["x"] = x
+		e["y"] = y
+		var rf := String(QUELLEN[q].get("regionfeld", "region")) if q >= 0 else "region"
+		if e.has(rf):
+			var r: Dictionary = w.boden._region_von(int(floor(x)), int(floor(y)))
+			if not r.is_empty():
+				e[rf] = r["id"]
+
+func eingabe(ev: InputEvent) -> bool:
+	if ev is InputEventMouseMotion and _ziehen:
+		var p = w.boden_treffer((ev as InputEventMouseMotion).position)
+		if p != null:
+			_setze_xy(gewaehlt["liste"][gewaehlt["i"]], floor(p.x + 6400.0) + 0.5, floor(p.z + 6400.0) + 0.5, int(gewaehlt["q"]))
+			_zeichnen()
+		return true
+	if not (ev is InputEventMouseButton and (ev as InputEventMouseButton).button_index == MOUSE_BUTTON_LEFT):
+		return false
+	var mb := ev as InputEventMouseButton
+	if not mb.pressed:
+		if _ziehen:
+			_ziehen = false
+			_aenderung_fertig(int(gewaehlt["q"]), _vorher, "Skilling verschieben")
+		return true
+	var p = w.boden_treffer(mb.position)
+	if _neu and p != null and not gewaehlt.is_empty():
+		_neu = false
+		var q: int = gewaehlt["q"]
+		var vorher = daten[q].duplicate(true)
+		var liste: Array = gewaehlt["liste"]
+		var vorlage = liste[gewaehlt["i"]]
+		var e = vorlage.duplicate(true)
+		_setze_xy(e, floor(p.x + 6400.0) + 0.5, floor(p.z + 6400.0) + 0.5, q)
+		if e is Dictionary:
+			e["id"] = _neue_id(q, _art(e, {}, q) if not e.has("id") or not String(e["id"]).contains("_") else String(e["id"]).rsplit("_", true, 1)[0])
+		liste.append(e)
+		gewaehlt = {"q": q, "liste": liste, "i": liste.size() - 1}
+		_aenderung_fertig(q, vorher, "Skilling setzen")
+		return true
+	gewaehlt = _treffer(mb.position)
+	if not gewaehlt.is_empty():
+		_ziehen = true
+		_vorher = daten[int(gewaehlt["q"])].duplicate(true)
+	_zeichnen()
+	return true
+
+func _neue_id(q: int, art: String) -> String:
+	var n := 0
+	for lg in _listen(q):
+		for e in lg[0]:
+			if e is Dictionary:
+				var id := String(e.get("id", ""))
+				if id.begins_with(art + "_") and id.substr(art.length() + 1).is_valid_int():
+					n = maxi(n, int(id.substr(art.length() + 1)))
+	return "%s_%d" % [art, n + 1]
+
+func loeschen() -> void:
+	if gewaehlt.is_empty():
+		return
+	var q: int = gewaehlt["q"]
+	var liste: Array = gewaehlt["liste"]
+	if liste.size() <= 1:
+		w.ui.meldung("Die letzte Stelle einer Gruppe bleibt (sonst fehlt die Gruppe).", true)
+		return
+	var vorher = daten[q].duplicate(true)
+	liste.remove_at(int(gewaehlt["i"]))
+	gewaehlt = {}
+	_aenderung_fertig(q, vorher, "Skilling löschen")
+
+func abbrechen() -> void:
+	_neu = false
+	_ziehen = false
+
+## Undo über Schnappschuss der ganzen Datei (die Dateien sind klein)
+func _aenderung_fertig(q: int, vorher: Dictionary, name: String) -> void:
+	var nachher: Dictionary = daten[q].duplicate(true)
+	if nachher == vorher:
+		_zeichnen()
+		return
+	w.undo.create_action(name)
+	w.undo.add_do_method(_daten_setzen.bind(q, nachher))
+	w.undo.add_undo_method(_daten_setzen.bind(q, vorher))
+	w.undo.commit_action()
+
+func _daten_setzen(q: int, d: Dictionary) -> void:
+	daten[q] = d.duplicate(true)
+	gewaehlt = {}
+	_schmutzig[q] = true
+	w.geaendert_markieren()
+	_zeichnen()
+
+func speichern() -> void:
+	for q in _schmutzig:
+		w.quelle.json_schreiben(QUELLEN[q]["datei"], daten[q], "Skilling: " + String(QUELLEN[q]["name"]))
+	_schmutzig.clear()
+
+# ───────────────────────── Werkzeug-Leiste ─────────────────────────
+func ui_bauen(c: VBoxContainer) -> void:
+	var t := Label.new()
+	t.text = titel
+	t.add_theme_font_size_override("font_size", 16)
+	c.add_child(t)
+	var h := Label.new()
+	h.text = ("Grün Holz · braun Erz · hellblau Seelenlicht · blau Fisch · rosa Kräuter." if titel != "Stationen" else "Orange = Kochstellen. „◆ Kartensymbol“ zeigt, wo das Symbol auf der Karte landet (setzt Systeme automatisch). Amboss, Esse, Werkbank, Schneidertisch, Bank und Bindestein folgen.") + "\nAnklicken = wählen, ziehen = verschieben, Entf = löschen.\nNeue Stelle: eine wählen, „Gleiche dazu“, dann klicken."
+	h.autowrap_mode = TextServer.AUTOWRAP_WORD
+	h.custom_minimum_size.x = 220
+	c.add_child(h)
+	var b := Button.new()
+	b.text = "Gleiche dazu"
+	b.focus_mode = Control.FOCUS_NONE
+	b.pressed.connect(func():
+		if gewaehlt.is_empty():
+			w.ui.meldung("Erst eine Stelle wählen.", true)
+		else:
+			_neu = true
+			w.ui.meldung("In die Welt klicken, wo die neue Stelle hin soll."))
+	c.add_child(b)
+	_leiste = VBoxContainer.new()
+	c.add_child(_leiste)
+	var hw := Label.new()
+	hw.text = "Diese Lagen liest der Server: nach dem Merge braucht es „Welt live“."
+	hw.autowrap_mode = TextServer.AUTOWRAP_WORD
+	hw.custom_minimum_size.x = 220
+	hw.modulate = Color(1, 1, 1, 0.7)
+	c.add_child(hw)
+	_leiste_fuellen()
+
+func _leiste_fuellen() -> void:
+	if _leiste == null or not is_instance_valid(_leiste):
+		return
+	for k in _leiste.get_children():
+		k.queue_free()
+	if gewaehlt.is_empty():
+		return
+	var q: int = gewaehlt["q"]
+	var e = gewaehlt["liste"][gewaehlt["i"]]
+	var l := Label.new()
+	l.text = "%s: %s" % [QUELLEN[q]["name"], (e.get("id", "") if e is Dictionary else String(gewaehlt.get("gruppe", {}).get("name", "Fanggrund")))]
+	_leiste.add_child(l)
+	if e is Dictionary:
+		var arten := {}
+		for lg in _listen(q):
+			for x in lg[0]:
+				if x is Dictionary:
+					arten[_art(x, {}, q)] = true
+		var o := OptionButton.new()
+		o.focus_mode = Control.FOCUS_NONE
+		for a in arten:
+			o.add_item(a)
+			if a == _art(e, {}, q):
+				o.select(o.item_count - 1)
+		o.item_selected.connect(func(k):
+			var vorher = daten[q].duplicate(true)
+			e[String(QUELLEN[q].get("artfeld", "art"))] = o.get_item_text(k)
+			_aenderung_fertig(q, vorher, "Skilling-Art"))
+		_leiste.add_child(o)
