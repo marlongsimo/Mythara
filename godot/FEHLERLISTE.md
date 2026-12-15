@@ -23,6 +23,7 @@
 | B6 | Keine roten Gegnerpunkte | Punkte klein/unter anderen; Sichtbarkeit am Gerät nicht belegt | Godot-Client | behoben (**#483**), am Gerät prüfen |
 | B7 | Keine Sprechblase beim Chat | Funktion fehlte in Godot | Godot-Client | behoben (**#508**), Build 106 |
 | B8 | System-Texte zweisprachig „DE \| EN“ | Godot schreibt „DE \| EN“ in Chat/Meldungen, nichts wählte die Sprache | Godot-Client | behoben (dieser PR), Build 106 |
+| B9 | Nach „Neue Inhalte“ bleibt die App stehen, erst Neustart hilft | Ladeanzeige in `start.gd`: Lambda kopierte die lokale Variable, jede Fortschrittsmeldung legte eine neue Anzeige an, keine wurde weggeräumt | Godot-Spiel | behoben (dieser PR), braucht Build; im Container nachgestellt und geprüft |
 | – | Händler-Regale/alte Tresen in Waldmark | veraltete Weltdaten | Godot-Lead (baut neu) | offen beim Lead |
 | – | Minikarte-Symbole „Minikarte fehlt“ (F10-Merkzettel) | siehe B4/B5 | – | erledigt |
 
@@ -158,3 +159,11 @@ Format je Eintrag unten: Befund · Ursache · Zuständig · Stand · Build.
 - **Ursache (belegt):** Godot-eigene Texte (`Netz.gd _system(...)`, `orte.gd _chat(...)`, `Spielzustand.melden`) stehen als „Deutsch | English“; das Web trennt das nach Sprache, Godot zeigte den rohen Text. Vom Server kommende Texte sind schon in der Sprache des Spielers (`inSprache`).
 - **Behoben:** `Tx.wahl()` (hud/sprache.gd) zeigt nur die Hälfte der gewählten Sprache; angewendet in `Tx.t` (alle Fenster/Meldungen/Titel), im Chat für Systemzeilen, in der Tatanzeige. Test `ci/zweisprachig_test` 6/6. **Build:** 106.
 - **Offen/Hinweis:** Texte, die „ | “ aus anderem Grund enthalten und eine gerade Teilezahl haben, würden halbiert – bisher nicht gefunden.
+
+## B9 – App bleibt nach „Neue Inhalte“ stehen (Build 106)
+- **Befund (Nutzer):** Sind die neuen Inhalte geladen, bleibt die App beim Bildschirm „Neue Inhalte“ stehen. Erst nach Schließen und erneutem Öffnen geht es weiter.
+- **Ursache (belegt):** `start.gd _inhalte_laden` legte die Anzeige in einem Lambda an und merkte sie in lokalen Variablen (`cl`, `balken`, `text`). GDScript-Lambdas kopieren lokale Variablen; die Zuweisung im Lambda kam nie nach außen. So entstand bei JEDER Fortschrittsmeldung (alle 0,1 s je Download) eine neue, fast schwarze Vollbild-Anzeige, und am Ende wurde keine weggeräumt (`cl` außen blieb `null`). Das Spiel lief dahinter weiter, war aber verdeckt. Beim Neustart gibt es nichts zu laden, also keine Anzeige.
+- **Nachgestellt:** Pakete lokal gebaut (`ci/pakete_bauen.py --lokal`), lokaler Server, leerer Zwischenspeicher, App mit `-- inhalte`: nach 40 s noch „Inhalte aktuell“ über alten Texten. Mit Fix: Anmeldung erscheint direkt nach dem Laden.
+- **Fix:** Anzeige in Feldern des Skripts (`_lade_cl`, `_lade_balken`, `_lade_text`), eine Anzeige, wird nach dem Laden entfernt. Test `ci/ladeanzeige_test.tscn`.
+- **Verdacht Erststart-Absturz (#496):** Beim ersten Start mit großem Download stapelten sich hunderte durchsichtige Vollbild-Ebenen übereinander; das kann auf dem iPhone den Speicher bzw. die Grafik überlasten. Nicht belegt – nach dem nächsten Build beobachten.
+- **Stand:** behoben, braucht neuen Build (GDScript, kein Nachladen).
