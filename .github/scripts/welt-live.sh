@@ -240,6 +240,7 @@ if [ "${#NEU[@]}" -gt 0 ] || [ "$BAUEN" = 1 ]; then
     npx tsc --noEmit -p .
     node build.mjs
     node werkzeug/welt/bedienstellen.mjs > /dev/null   # Stationen-Stellen (welt/stationen_orte.json, Werkstatt ohne Node) → welt/bedienstellen.json
+    node werkzeug/welt/stationen_verweise.mjs > /dev/null   # welt/stationen_verweise.json: objekte und geloescht nach Löschungen der Werkstatt
     node wiki/bauen.mjs ..   # #225: das Wiki aus den Spieldaten (alle Seiten, Suche, wiki/sitemap.xml) – bei jedem Lauf neu
     for t in kreuzwald einzelkampf welt-raster welt-daten; do node "test/$t.test.mjs" > "/tmp/test-$t.log" 2>&1 || { cat "/tmp/test-$t.log"; echo "::error::Test $t fehlgeschlagen – nichts gepusht"; exit 1; }; tail -1 "/tmp/test-$t.log"; done )
   r2_daten HEAD; r2_pakete WORKTREE   # R2 vor feature (Render) und vor main
