@@ -24,6 +24,9 @@ on:
       version:
         description: "Versionsnummer (echte App: höher als die im App Store, z. B. 2.0)"
         default: "0.1"
+      pruefbuild:
+        description: "Debug-HUD aus (Export-Merkmal pruefbuild): ja / nein / auto (auto = ja bei de.riftmere.app, sonst nein)"
+        default: "auto"
       ansicht:
         description: "(veraltet, ohne Wirkung) die WebView ist abgeschafft – es gibt nur noch das Godot-HUD"
         default: "spiel"
@@ -137,21 +140,35 @@ jobs:
           BUNDLE: ${{ inputs.bundle_id || 'de.riftmere.godotprobe' }}
           APPNAME: ${{ inputs.app_name || 'Riftmere Probe' }}
           VERSION: ${{ inputs.version || '0.1' }}
+          PRUEF: ${{ inputs.pruefbuild || 'auto' }}
         run: |
           if [ -z "$TEAM" ]; then echo "::error::Secret APPLE_TEAM_ID fehlt"; exit 1; fi
           sed -i '' "s/application\/app_store_team_id=\"\"/application\/app_store_team_id=\"$TEAM\"/; s/application\/bundle_identifier=\"de.riftmere.godotprobe\"/application\/bundle_identifier=\"$BUNDLE\"/; s/application\/short_version=\"0.1\"/application\/short_version=\"$VERSION\"/" export_presets.cfg
+          # Prüf-Build: Export-Merkmal „pruefbuild“ schaltet das Debug-HUD aus (autoload/Einstellungen.gd)
+          if [ "$PRUEF" = "ja" ] || { [ "$PRUEF" = "auto" ] && [ "$BUNDLE" = "de.riftmere.app" ]; }; then
+            python3 - <<'PY'
+          s = open("export_presets.cfg").read()
+          i = s.index("[preset.4]")
+          j = s.index('custom_features=""', i)
+          s = s[:j] + 'custom_features="pruefbuild"' + s[j + len('custom_features=""'):]
+          open("export_presets.cfg", "w").write(s)
+          PY
+            echo "Prüf-Build: Debug-HUD aus"
+          fi
           mkdir -p build/ios
           "$GODOT" --headless --path . --export-release iOS build/ios/RiftmereProbe.ipa || true
           ls build/ios
           # Anzeigename: config/name bleibt „Riftmere Probe“ (bestimmt den Namen des Xcode-Projekts), nur CFBundleDisplayName wird gesetzt
-          PL=$(ls build/ios/RiftmereProbe/*-Info.plist | head -1); echo "Info.plist: $PL"
+          PL=build/ios/RiftmereProbe/RiftmereProbe-Info.plist
+          if [ ! -f "$PL" ]; then echo "::error::$PL fehlt"; ls build/ios/RiftmereProbe; exit 1; fi
           /usr/libexec/PlistBuddy -c "Set :CFBundleDisplayName \"$APPNAME\"" "$PL" || /usr/libexec/PlistBuddy -c "Add :CFBundleDisplayName string \"$APPNAME\"" "$PL"
           /usr/libexec/PlistBuddy -c "Set :CFBundleShortVersionString $VERSION" "$PL" || true
           /usr/libexec/PlistBuddy -c "Print :CFBundleDisplayName" -c "Print :CFBundleShortVersionString" "$PL"
           # Echte App: bisheriges App-Symbol (1024er, ohne Alpha) statt des Godot-Platzhalters
           if [ "$BUNDLE" = "de.riftmere.app" ]; then
-            SET=$(ls -d build/ios/RiftmereProbe/Images.xcassets/AppIcon.appiconset | head -1); test -d "$SET"
-            rm -f "$SET"/*; cp ../app/ios/App/App/Assets.xcassets/AppIcon.appiconset/AppIcon-512@2x.png "$SET/AppIcon-1024.png"
+            SET=build/ios/RiftmereProbe/Images.xcassets/AppIcon.appiconset
+            if [ ! -d "$SET" ]; then echo "::error::Symbol-Ordner $SET fehlt"; exit 1; fi
+            rm -f "$SET"/*.png "$SET"/Contents.json; cp ../app/ios/App/App/Assets.xcassets/AppIcon.appiconset/AppIcon-512@2x.png "$SET/AppIcon-1024.png"
             printf '%s' '{"images":[{"filename":"AppIcon-1024.png","idiom":"universal","platform":"ios","size":"1024x1024"}],"info":{"author":"xcode","version":1}}' > "$SET/Contents.json"
             echo "App-Symbol der echten App eingesetzt"
           fi
