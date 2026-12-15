@@ -60,6 +60,10 @@ signal geschosse_geaendert()
 signal wirkungen_geaendert()
 ## Update-Countdown (server/src/update.ts → Updateband im HUD); Netz füllt `update` mit der Servernachricht t:"update" und sendet das Signal
 signal update_geaendert()
+## Admin-Welt: Antwort des Servers auf Netz.admin_befehl (admin_stand = {ok, text, stand})
+signal admin_stand_geaendert()
+## Admin-Welt: Teleportziele da (admin_ziele = [{id, name, kategorie "stadt"|"region"|"splitterstein"|"boss", region, stufe?}])
+signal admin_ziele_geaendert()
 ## Pet gefunden (beim Sammeln) oder als Gründer-Pet beim Anmelden: id, wo („“ oder Fundort-Text)
 signal pet_fund(id: String, wo: String)
 ## eigene Todeshaufen (Karte/Minikarte)
@@ -136,6 +140,8 @@ var geschosse: Dictionary = {}
 ## Wirkungen: [{id, name, symbol, text (z. B. „Defense +2“), bis (Time.get_ticks_msec)}]
 var wirkungen: Array = []
 var update: Dictionary = {}   # {stufe, um (Unix-ms), versatz (Serveruhr − Geräteuhr, ms), text, sperre, minuten} – leer = kein Update angekündigt
+var admin_stand: Dictionary = {}   # Admin-Welt: letzte Antwort {ok, text, stand}
+var admin_ziele: Array = []   # Admin-Welt: Teleportziele (Server-Liste)
 ## Todeshaufen: id -> {pos: Vector2 (Godot-Felder), region, offen_ab (ms), bis (ms), n} – Zeiten in Time.get_ticks_msec
 var todeshaufen: Dictionary = {}
 ## Quest-Stände unverändert vom Server (auch „auftrag_N…“): id -> Stand

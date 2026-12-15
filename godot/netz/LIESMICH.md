@@ -136,3 +136,9 @@ Die offene Welt, Türme, Untergrund und die Boss-Räume sind EINE Kampfwelt „w
 - `Netz.pet_rufen(id)` / `pet_weg()`: der Server prüft den Rucksack (sonst Systemtext „Diesen Begleiter hast du noch nicht gefunden.“). `Netz.pet_aktiv()` liest das eigene Pet aus `Spielzustand.welt_spieler`; fremde Pets stehen dort als `pet`.
 - Signal `Spielzustand.pet_fund(id, wo)`: Fund beim Sammeln oder Gründer-Pet beim Anmelden (`wo` ≠ „“).
 - Test: `netz/test/pet_test.tscn` (live, frisches Konto; ein echter Fund ist nicht prüfbar).
+
+## Admin-Welt (Paket 7; nur Admins in „Riftmere Admin“, der Server prüft jedes Mal)
+- `Netz.admin_befehl(m)`: `{tat: lesen | voreinstellung(name) | skill(skill, level) | splitter(anzahl) | gegenstand(id, anzahl) | quest(id, stand) | alleQuests(stand) | merker | bossfassung(name)}`. Antwort: `Spielzustand.admin_stand {ok, text, stand}` + Signal `admin_stand_geaendert`. Bei „neuLaden“ verbindet sich Netz nach 0,7 s neu (`verlassen()` + `beitreten()`), damit Inventar und Quests frisch kommen.
+- `Netz.admin_ziele_laden()` → `Spielzustand.admin_ziele [{id, name, kategorie stadt|region|splitterstein|boss, region, stufe?}]` + Signal `admin_ziele_geaendert`; `Netz.admin_ziele()` gibt die Liste.
+- `Netz.admin_teleport(id)`: meldet die Stelle, der Server setzt sie, Netz versetzt den Helden (Teleportklang, Kampfkanal neu). Fehler als `Spielzustand.melden`.
+- Test: `netz/test/admin_test.tscn` (ohne Admin-Recht: prüft nur die Ablehnung; ein echter Admin-Lauf ist so nicht möglich).
