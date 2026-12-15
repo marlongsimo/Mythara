@@ -1116,8 +1116,8 @@ func _ziel_setzen(pos: Vector2) -> void:
 		return
 	if not Spielzustand.sammel_ziel.is_empty():
 		Spielzustand.sammel_ziel = {}   # woandershin getippt
-	p.x = clampf(p.x, float(umgebung["x0"]) + 1.0, float(umgebung["x0"]) + float(umgebung["b"]) - 1.0)
-	p.z = clampf(p.z, float(umgebung["z0"]) + 1.0, float(umgebung["z0"]) + float(umgebung["h"]) - 1.0)
+	p.x = clampf(p.x, float(gelaende_obj.x0) + 1.0, float(gelaende_obj.x0) + float(gelaende_obj.b) - 1.0)   # Grenzen der aktiven Karte (Oberwelt oder Untergrund)
+	p.z = clampf(p.z, float(gelaende_obj.z0) + 1.0, float(gelaende_obj.z0) + float(gelaende_obj.h) - 1.0)
 	if online:
 		Netz.gehe_zu(Vector2(p.x, p.z))   # Absicht an den Server; er entscheidet Weg und Schritte
 		marker.position = Vector3(p.x, _h(p.x, p.z) + 0.05, p.z)
