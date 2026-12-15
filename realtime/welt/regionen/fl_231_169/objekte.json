@@ -1398,7 +1398,7 @@
  {"id":"bluetenhafen_42","objekt":"blume_langhaus_01","x":337.5,"y":193},
  {"id":"bluetenhafen_43","objekt":"blume_kraeuterhaus_01","x":346,"y":193},
  {"id":"bluetenhafen_44","objekt":"blume_fischer_01","x":355,"y":193},
-{"id": "bluetenhafen_steg", "objekt": "dorf_bruecke_01", "x": 378, "y": 177},
+{"id": "bluetenhafen_steg", "objekt": "steg_holz_kurz_w", "x": 378, "y": 177},
  {"id":"bluetenhafen_boot","objekt":"kueste_ruderboot","x":384,"y":181},
  {"id":"lindenhof_1","objekt":"blume_haus_06","x":103.5,"y":333},
  {"id":"lindenhof_2","objekt":"blume_scheune_01","x":111,"y":333},

@@ -56,12 +56,19 @@ jobs:
         run: |
           python3 werkstatt/modelle_roh.py
           "$GODOT" --headless --path . --import > /dev/null 2>&1 || true
+      - name: Bodenbaukasten mitliefern (nur Werkstatt)
+        run: |
+          mkdir -p godot/werkstatt/boden3d
+          cp img/echtzeit/boden3d/boden_farbe_512.webp img/echtzeit/boden3d/boden_hoehe_512.webp godot/werkstatt/boden3d/ 2>/dev/null || echo "Bodenbaukasten fehlt – Werkstatt zeigt den bisherigen Boden"
+          (cd godot && "$GODOT" --headless --path . --import > /dev/null 2>&1 || true)
       - name: Weltquellen mitliefern (Schnappschuss realtime/welt, nur .json/.txt) und Client-ID eintragen
         run: |
           set -euo pipefail
           Z=godot/werkstatt/welt_basis
           rm -rf "$Z"; mkdir -p "$Z"
           git ls-files realtime/welt | grep -E '\.(json|txt)$' > "$RUNNER_TEMP/welt.txt"
+          git ls-files img/objekte3d/stil/huellen.json >> "$RUNNER_TEMP/welt.txt"   # Liste der neuen Teile (Palette)
+          git ls-files realtime/werkzeug/welt/bodenbaukasten/boden_schichten.json >> "$RUNNER_TEMP/welt.txt"
           rsync -a --files-from="$RUNNER_TEMP/welt.txt" ./ "$Z/"
           # Stand (Blob-sha je Datei): „Aktualisieren“ lädt danach nur Geändertes
           python3 - "$Z/stand.json" <<'PY'

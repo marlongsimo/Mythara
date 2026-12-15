@@ -54,6 +54,7 @@ TESTS=(
   welt-troedler
   welt-beleben
   welt-sammelstellen
+  welt-stile
   welt-streifgebiete
   welt-hochlande
   welt-zunft
@@ -124,6 +125,7 @@ TESTS=(
   wachtsiegel-welt
   fuer-die-wacht-welt
   salon-welt
+  aussehen-v5
   seo-kopf
   statistik
   statistik-welt

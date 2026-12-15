@@ -15,6 +15,7 @@ const Hoehe := preload("res://werkstatt/hoehe.gd")
 const Skilling := preload("res://werkstatt/skilling.gd")
 const Pruefungen := preload("res://werkstatt/pruefungen.gd")
 const GitHub := preload("res://werkstatt/github.gd")
+const Boden3D := preload("res://werkstatt/boden3d.gd")
 
 var quelle: Quelle
 var modelle: Modelle
@@ -83,6 +84,7 @@ func _ready() -> void:
 	ebene.name = "Werkstatt_Objekte"
 	haupt.add_child(ebene)
 	modelle = Modelle.new(haupt, haupt.welt_mgr, bib)
+	_boden3d_starten()
 	wege = Wege.new(self)
 	add_child(wege)
 	boden = Boden.new(self)
@@ -141,6 +143,29 @@ func _spielwelt_anpassen() -> void:
 	haupt.welt_mgr.radius_halten = 7
 	if haupt.licht != null:
 		haupt.licht.directional_shadow_max_distance = 220.0
+
+# ───────────────────────── Bodenbaukasten (nur Werkstatt) ─────────────────────────
+var _boden_alt: Material
+var _boden_neu: Material
+var neuer_boden := false
+func _boden3d_starten() -> void:
+	var gel = haupt.gelaende_obj
+	_boden_alt = gel.mat
+	var b := Boden3D.new()
+	_boden_neu = b.bauen(gel, quelle)
+	if _boden_neu == null:
+		print("WERKSTATT ", b.fehler)
+		return
+	boden_umschalten(true)
+
+func boden_umschalten(an: bool) -> void:
+	if _boden_neu == null:
+		return
+	neuer_boden = an
+	if ui != null and ui.boden_knopf != null:
+		ui.boden_knopf.set_pressed_no_signal(an)
+	haupt.gelaende_obj.mat = _boden_neu if an else _boden_alt
+	haupt.welt_mgr.alles_neu()
 
 func _process(_dt: float) -> void:
 	if not bereit:
@@ -232,11 +257,35 @@ func _knoten_neu(e: Dictionary) -> Node3D:
 	ebene.add_child(n)
 	modelle.platzieren(n, e, ox, oz)
 	n.set_meta("eintrag", e)
+	_lauf_zeigen(n, String(e["objekt"]))
 	var d := n.get_node_or_null("dach")
 	if d != null:
 		(d as Node3D).visible = daecher_an
 	knoten[String(e["id"])] = n
 	return n
+
+## Begehbare Fläche von Brücken, Stegen und Hafenteilen (Bibliotheksfeld lauf [x0, y0, x1, y1, Höhe], Welt 15.12.):
+## als grüne Fläche am Modell – dreht und skaliert mit wie im Gehraster (shared/welt/bau.ts, drehe()).
+var _lauf_mat: StandardMaterial3D
+func _lauf_zeigen(n: Node3D, typ: String) -> void:
+	var l = bib.get(typ, {}).get("lauf", null)
+	if not (l is Array) or (l as Array).size() < 4:
+		return
+	if _lauf_mat == null:
+		_lauf_mat = StandardMaterial3D.new()
+		_lauf_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		_lauf_mat.albedo_color = Color(0.3, 1.0, 0.4, 0.35)
+		_lauf_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		_lauf_mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+	var pm := PlaneMesh.new()
+	pm.size = Vector2(absf(float(l[2]) - float(l[0])), absf(float(l[3]) - float(l[1])))
+	var mi := MeshInstance3D.new()
+	mi.name = "lauf"
+	mi.mesh = pm
+	mi.material_override = _lauf_mat
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	mi.position = Vector3((float(l[0]) + float(l[2])) * 0.5, 0.08, (float(l[1]) + float(l[3])) * 0.5)
+	n.add_child(mi)
 
 func eintrag(id: String) -> Dictionary:
 	var n: Node3D = knoten.get(id)
@@ -764,9 +813,23 @@ func _selbsttest() -> void:
 		if a.begins_with("bilder="):
 			ordner = a.substr(7)
 	await _warten(40)
+	if "bodenvergleich" in OS.get_cmdline_user_args():
+		# Vorher/Nachher für den Nutzer: gleiche Ansichten mit altem und neuem Boden
+		var ansichten := [[Vector3(ox + 48.0, 0, oz + 34.0), 34.0, 55.0, 0.6], [Vector3(ox + 64.0, 0, oz + 50.0), 14.0, 50.0, 0.9], [Vector3(ox + 30.0, 0, oz + 30.0), 70.0, 60.0, 0.3]]
+		for i in ansichten.size():
+			var a: Array = ansichten[i]
+			kamera.yaw = a[3]
+			kamera.pitch = a[2]
+			kamera.zu(a[0], a[1])
+			for an in [false, true]:
+				boden_umschalten(an)
+				await _warten(25)
+				await _bild(ordner, "boden_%d_%s" % [i + 1, "nachher" if an else "vorher"])
+		get_tree().quit()
+		return
 	if "hafen" in OS.get_cmdline_user_args():
 		# Hafenbaukasten am Teich der Waldmark: Plattform, Steg mit Kopf, Mitte, Joch, Ende, Poller, Kran
-		var teile := [["hafen_platte_4x4", 34.0, 46.0], ["hafen_steg_b4_kopf", 24.5, 46.0], ["hafen_steg_b4_mitte_2m", 26.0, 46.0], ["hafen_steg_b4_mitte_2m", 28.0, 46.0],
+		var teile := [["dorf_bruecke_01", 40.0, 40.0], ["hafen_platte_4x4", 34.0, 46.0], ["hafen_steg_b4_kopf", 24.5, 46.0], ["hafen_steg_b4_mitte_2m", 26.0, 46.0], ["hafen_steg_b4_mitte_2m", 28.0, 46.0],
 			["hafen_steg_b4_joch", 29.0, 46.0], ["hafen_steg_b4_mitte_2m", 30.0, 46.0], ["hafen_steg_b4_poller", 27.0, 47.6], ["hafen_ladekran", 35.0, 45.0]]
 		var neu: Array = []
 		for t in teile:
@@ -860,6 +923,18 @@ func _selbsttest() -> void:
 	print("SELBSTTEST NPC: ", npcs._liste()[-1])
 	await _warten(15)
 	await _bild(ordner, "8_npcs")
+	# Händler bzw. Quest-Figur verschieben und drehen (npc_orte.json)
+	if not npcs._feste_knoten.is_empty():
+		var k: String = npcs._feste_knoten.keys()[0]
+		for kk in npcs._feste_knoten:
+			if kamera.cam.unproject_position(npcs._feste_knoten[kk].position).distance_to(vp * 0.5) < kamera.cam.unproject_position(npcs._feste_knoten[k].position).distance_to(vp * 0.5):
+				k = kk
+		var fp := kamera.cam.unproject_position((npcs._feste_knoten[k] as Node3D).position + Vector3(0, 1.0, 0))
+		_maus_druck(fp, true)
+		_maus_bewegen(fp + Vector2(40, 0))
+		_maus_druck(fp + Vector2(40, 0), false)
+		npcs.fest_drehen()
+		print("SELBSTTEST Händler/Quest verschoben: ", k, " ", npcs.orte[k.get_slice("/", 0)][k.get_slice("/", 1)])
 	# 8. Gelände: Hügel heben, Teich (Wasser) malen
 	ui.modus_setzen("gelaende")
 	kamera.zu(Vector3(ox + 20.0, 0, oz + 44.0), 30.0)
@@ -898,6 +973,18 @@ func _selbsttest() -> void:
 	kamera.zu(Vector3(ox + 52.0, 0, oz + 32.0), 40.0)
 	await _warten(10)
 	print("SELBSTTEST Stationen sichtbar: ", stationen._punkte.size())
+	var st_kand: Array = stationen._punkte.filter(func(sp): return stationen.QUELLEN[sp["q"]]["datei"].ends_with("stationen_orte.json"))
+	st_kand.sort_custom(func(a, b): return kamera.cam.unproject_position(a["pos"]).distance_to(vp * 0.5) < kamera.cam.unproject_position(b["pos"]).distance_to(vp * 0.5))
+	for sp in st_kand:
+		if true:
+			kamera.zu(sp["pos"], 25.0)
+			await _warten(3)
+			var px := kamera.cam.unproject_position(sp["pos"] + Vector3(0, 0.8, 0))
+			_maus_druck(px, true)
+			_maus_bewegen(px + Vector2(25, 0))
+			_maus_druck(px + Vector2(25, 0), false)
+			print("SELBSTTEST Station verschoben: ", sp["gruppe"].get("name", ""), " ", stationen._schmutzig.keys())
+			break
 	await _bild(ordner, "12_stationen")
 	ui.modus_setzen("objekte")
 	ui._pruefen_zeigen(pruefungen.alle())

@@ -398,6 +398,8 @@ func _ready() -> void:
 	welt_mgr.starten(self, gelaende_obj, modern_obj, szene_obj)
 	gelaende_welt = gelaende_obj
 	_untergrund_bauen()
+	if "dfisch" in OS.get_cmdline_user_args():
+		_fisch_test()
 	if "dziele" in OS.get_cmdline_user_args():
 		_ziele_test()
 	# echte glb-Objekte (Kessel, Herd …) wieder setzen: Unterkante auf den Boden wie welt3d/weltglb.ts
@@ -708,7 +710,7 @@ func _skelett_finden(n: Node) -> Skeleton3D:
 			return r
 	return null
 
-func _teil_anhaengen(skel: Skeleton3D, pfad: String) -> void:
+func _teil_anhaengen(skel: Skeleton3D, pfad: String, tausch: Texture2D = null) -> void:
 	# Teil (Waffe, Schild, Rüstung) aus held5mann_teile (Waffen aus held4): an Knochen gehängte Teile kommen als BoneAttachment3D,
 	# gehäutete Teile als MeshInstance3D mit eigener Haut -> an das Skelett des Helden binden (wie welt3d/teilanhaengen.ts)
 	var ps: PackedScene = load(pfad)
@@ -742,6 +744,8 @@ func _teil_anhaengen(skel: Skeleton3D, pfad: String) -> void:
 			skel.add_child(mi)
 			mi.skeleton = NodePath("..")
 			mi.transform = Transform3D.IDENTITY
+			if tausch != null:
+				_material_tauschen(mi, "ruestung", tausch)   # Oberteilfarbe des Trainingsumhangs
 			continue
 		for c in n.get_children():
 			stapel.append(c)
@@ -809,6 +813,10 @@ func _figur_bauen(art: String) -> Dictionary:
 											mi.set_surface_override_material(si, m2)
 	if f.has("haut") and ResourceLoader.exists(String(f["haut"])):
 		_haut_tauschen(inst, load(String(f["haut"])))
+	if f.has("oberteil_grund") and ResourceLoader.exists(String(f["oberteil_grund"])):
+		_material_tauschen(inst, "grundkleidung", load(String(f["oberteil_grund"])))   # Oberteilfarbe: Hemd (Hose und Schuhe liegen auf derselben Textur und bleiben)
+	if f.has("haar") and f.has("haar_gebaut"):
+		_brauen_toenen(inst, f["haar"], f["haar_gebaut"])   # eine Haarfarbe für Haare, Bart und Augenbrauen
 	for v in f.get("verdeckt", []):   # unter Rüstung/Helm: Körperteile aus (sonst sticht der Körper durch)
 		var st2: Array = [inst]
 		while st2.size() > 0:
@@ -820,7 +828,10 @@ func _figur_bauen(art: String) -> Dictionary:
 	var skel := _skelett_finden(inst)
 	if skel != null:
 		for t in f.get("teile", []):
-			_teil_anhaengen(skel, "res://modelle/figuren/%s/%s.glb" % [f.get("teile_ordner", "held5mann_teile"), t])
+			var tex: Texture2D = null
+			if String(t) == "ruestung.brust.training" and f.has("oberteil_training") and ResourceLoader.exists(String(f["oberteil_training"])):
+				tex = load(String(f["oberteil_training"]))
+			_teil_anhaengen(skel, "res://modelle/figuren/%s/%s.glb" % [f.get("teile_ordner", "held5mann_teile"), t], tex)
 	var ap := _ap_finden(inst)
 	var ruhe_n: String = f["ruhe"]
 	var lauf_n: String = f["lauf"]
@@ -841,6 +852,40 @@ func _figur_bauen(art: String) -> Dictionary:
 				ap.get_animation(n).loop_mode = Animation.LOOP_LINEAR
 	return {"wurzel": wurzel, "ap": ap, "anim": "", "tempo": f["tempo"], "ziel": Vector3.ZERO, "pause": 0.0, "art": art,
 		"ruhe": ruhe_n, "lauf": lauf_n, "bb": Vector3.ONE * float(f["h"])}
+
+## Grundfarbtextur aller Flächen mit dem Material <name> unter w tauschen (Oberteilfarbe: „grundkleidung“, „ruestung“)
+func _material_tauschen(w: Node, mname: String, tex: Texture2D) -> void:
+	if tex == null:
+		return
+	var stapel: Array = [w]
+	while stapel.size() > 0:
+		var n: Node = stapel.pop_back()
+		for c in n.get_children():
+			stapel.append(c)
+		if n is MeshInstance3D and (n as MeshInstance3D).mesh != null:
+			var mi := n as MeshInstance3D
+			for si in mi.mesh.get_surface_count():
+				var m := mi.get_active_material(si)
+				if m is StandardMaterial3D and String((m as StandardMaterial3D).resource_name) == mname:
+					var m2 := (m as StandardMaterial3D).duplicate() as StandardMaterial3D
+					m2.albedo_texture = tex
+					mi.set_surface_override_material(si, m2)
+
+## Augenbrauen (Netz koerper.brauen) wie Haar und Bart tönen: Farbe geteilt durch die Baufarbe (grau), siehe held5<g>.json „haarfarbe“
+func _brauen_toenen(w: Node, hc: Color, gb: Color) -> void:
+	var stapel: Array = [w]
+	while stapel.size() > 0:
+		var n: Node = stapel.pop_back()
+		for c in n.get_children():
+			stapel.append(c)
+		if n is MeshInstance3D and String(n.name).begins_with("koerper_brauen") and (n as MeshInstance3D).mesh != null:
+			var mi := n as MeshInstance3D
+			for si in mi.mesh.get_surface_count():
+				var m := mi.get_active_material(si)
+				if m is StandardMaterial3D:
+					var m2 := (m as StandardMaterial3D).duplicate() as StandardMaterial3D
+					m2.albedo_color = Color(hc.srgb_to_linear().r / maxf(gb.srgb_to_linear().r, 0.01), hc.srgb_to_linear().g / maxf(gb.srgb_to_linear().g, 0.01), hc.srgb_to_linear().b / maxf(gb.srgb_to_linear().b, 0.01))
+					mi.set_surface_override_material(si, m2)
 
 ## Körpertextur des Helden gegen die Textur der gewählten Hautfarbe tauschen (Material „Body“)
 func _haut_tauschen(wurzel: Node, tex: Texture2D) -> void:
@@ -1624,3 +1669,30 @@ func _ziele_test() -> void:
 		hierhin(bild)
 		print("ZIELE ", k, " -> ", namen, " | hierhin: ", held.get("hat_ziel", false))
 	get_tree().quit()
+
+## Test (Argument `dfisch`): Wellenkreise, dann Schnur/Pose, Strömung (Schaum) und Platsch an der ersten Fangstelle (Bilder aus dem Film)
+func _fisch_test() -> void:
+	while not bereit or skilling_obj == null:
+		await get_tree().process_frame
+	var stelle: Array = []
+	var prefix := "spiegelsee"
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("fang="):
+			prefix = a.substr(5)
+	for o in skilling_obj.objekte:
+		if o[0] == "fang" and String(o[7]).begins_with(prefix):
+			stelle = o
+			break
+	if stelle.is_empty():
+		print("FISCH keine Fangstelle")
+		return
+	var sp := Vector2(stelle[2], stelle[3])
+	held["wurzel"].position = Vector3(sp.x - 2.8, _h(sp.x - 2.8, sp.y), sp.y)
+	held["wurzel"].rotation.y = PI / 2.0
+	await get_tree().create_timer(3.0).timeout
+	Spielzustand.sammel_ziel = {"text": "Test", "id": String(stelle[7]), "beruf": "fisch", "name": "", "pos": sp}
+	Spielzustand.sammeln = {"aktiv": true, "beruf": "fisch", "id": String(stelle[7]), "moment_bis": 0.0}
+	await get_tree().create_timer(3.0).timeout
+	Spielzustand.sammeln["moment_bis"] = float(Time.get_ticks_msec()) + 3000.0
+	await get_tree().create_timer(3.0).timeout
+	Spielzustand.sammel_ereignis.emit({"beruf": "fisch", "tat": "fang"})

@@ -9540,6 +9540,206 @@
    "herkunft": "erzeugt von werkzeug/welt/haus.py ohne Bildvorlage – frei verwendbar"
   },
   {
+   "id": "bruecke_holz_anfang_w",
+   "name": "Holzbrücke, Anfang (Ufer West)",
+   "kategorie": "wasserbau",
+   "bild": "img/welt/gebaeude/dorf_bruecke_01.webp",
+   "groesse": [
+    367,
+    217
+   ],
+   "anker": [
+    0.4414,
+    0.9263
+   ],
+   "massstab": 1,
+   "kollision": null,
+   "tiefe": "boden",
+   "interaktion": null,
+   "spiegelbar": true,
+   "herkunft": "Brückenbaukasten der eigenen Gebäudepipeline (werkzeug/welt/bruecken_ketten.py); Bild vorläufig von dorf_bruecke_01"
+  },
+  {
+   "id": "bruecke_holz_anfang_o",
+   "name": "Holzbrücke, Anfang (Ufer Ost)",
+   "kategorie": "wasserbau",
+   "bild": "img/welt/gebaeude/dorf_bruecke_01.webp",
+   "groesse": [
+    367,
+    217
+   ],
+   "anker": [
+    0.4414,
+    0.9263
+   ],
+   "massstab": 1,
+   "kollision": null,
+   "tiefe": "boden",
+   "interaktion": null,
+   "spiegelbar": true,
+   "herkunft": "Brückenbaukasten der eigenen Gebäudepipeline (werkzeug/welt/bruecken_ketten.py); Bild vorläufig von dorf_bruecke_01"
+  },
+  {
+   "id": "bruecke_holz_mitte",
+   "name": "Holzbrücke, Mittelstück",
+   "kategorie": "wasserbau",
+   "bild": "img/welt/gebaeude/dorf_bruecke_01.webp",
+   "groesse": [
+    367,
+    217
+   ],
+   "anker": [
+    0.4414,
+    0.9263
+   ],
+   "massstab": 1,
+   "kollision": null,
+   "tiefe": "boden",
+   "interaktion": null,
+   "spiegelbar": true,
+   "herkunft": "Brückenbaukasten der eigenen Gebäudepipeline (werkzeug/welt/bruecken_ketten.py); Bild vorläufig von dorf_bruecke_01"
+  },
+  {
+   "id": "steg_holz_kurz_w",
+   "name": "Steg (Ufer West)",
+   "kategorie": "wasserbau",
+   "bild": "img/welt/gebaeude/dorf_bruecke_01.webp",
+   "groesse": [
+    367,
+    217
+   ],
+   "anker": [
+    0.4414,
+    0.9263
+   ],
+   "massstab": 1,
+   "kollision": null,
+   "tiefe": "boden",
+   "interaktion": null,
+   "spiegelbar": true,
+   "herkunft": "Brückenbaukasten der eigenen Gebäudepipeline (werkzeug/welt/bruecken_ketten.py); Bild vorläufig von dorf_bruecke_01"
+  },
+  {
+   "id": "steg_holz_kurz_o",
+   "name": "Steg (Ufer Ost)",
+   "kategorie": "wasserbau",
+   "bild": "img/welt/gebaeude/dorf_bruecke_01.webp",
+   "groesse": [
+    367,
+    217
+   ],
+   "anker": [
+    0.4414,
+    0.9263
+   ],
+   "massstab": 1,
+   "kollision": null,
+   "tiefe": "boden",
+   "interaktion": null,
+   "spiegelbar": true,
+   "herkunft": "Brückenbaukasten der eigenen Gebäudepipeline (werkzeug/welt/bruecken_ketten.py); Bild vorläufig von dorf_bruecke_01"
+  },
+  {
+   "id": "steg_holz_anfang_w",
+   "name": "Steg, Anfang (Ufer West)",
+   "kategorie": "wasserbau",
+   "bild": "img/welt/gebaeude/dorf_bruecke_01.webp",
+   "groesse": [
+    367,
+    217
+   ],
+   "anker": [
+    0.4414,
+    0.9263
+   ],
+   "massstab": 1,
+   "kollision": null,
+   "tiefe": "boden",
+   "interaktion": null,
+   "spiegelbar": true,
+   "herkunft": "Brückenbaukasten der eigenen Gebäudepipeline (werkzeug/welt/bruecken_ketten.py); Bild vorläufig von dorf_bruecke_01"
+  },
+  {
+   "id": "steg_holz_anfang_o",
+   "name": "Steg, Anfang (Ufer Ost)",
+   "kategorie": "wasserbau",
+   "bild": "img/welt/gebaeude/dorf_bruecke_01.webp",
+   "groesse": [
+    367,
+    217
+   ],
+   "anker": [
+    0.4414,
+    0.9263
+   ],
+   "massstab": 1,
+   "kollision": null,
+   "tiefe": "boden",
+   "interaktion": null,
+   "spiegelbar": true,
+   "herkunft": "Brückenbaukasten der eigenen Gebäudepipeline (werkzeug/welt/bruecken_ketten.py); Bild vorläufig von dorf_bruecke_01"
+  },
+  {
+   "id": "steg_holz_mitte",
+   "name": "Steg, Mittelstück",
+   "kategorie": "wasserbau",
+   "bild": "img/welt/gebaeude/dorf_bruecke_01.webp",
+   "groesse": [
+    367,
+    217
+   ],
+   "anker": [
+    0.4414,
+    0.9263
+   ],
+   "massstab": 1,
+   "kollision": null,
+   "tiefe": "boden",
+   "interaktion": null,
+   "spiegelbar": true,
+   "herkunft": "Brückenbaukasten der eigenen Gebäudepipeline (werkzeug/welt/bruecken_ketten.py); Bild vorläufig von dorf_bruecke_01"
+  },
+  {
+   "id": "steg_holz_ende_w",
+   "name": "Steg, Ende (Ufer West)",
+   "kategorie": "wasserbau",
+   "bild": "img/welt/gebaeude/dorf_bruecke_01.webp",
+   "groesse": [
+    367,
+    217
+   ],
+   "anker": [
+    0.4414,
+    0.9263
+   ],
+   "massstab": 1,
+   "kollision": null,
+   "tiefe": "boden",
+   "interaktion": null,
+   "spiegelbar": true,
+   "herkunft": "Brückenbaukasten der eigenen Gebäudepipeline (werkzeug/welt/bruecken_ketten.py); Bild vorläufig von dorf_bruecke_01"
+  },
+  {
+   "id": "steg_holz_ende_o",
+   "name": "Steg, Ende (Ufer Ost)",
+   "kategorie": "wasserbau",
+   "bild": "img/welt/gebaeude/dorf_bruecke_01.webp",
+   "groesse": [
+    367,
+    217
+   ],
+   "anker": [
+    0.4414,
+    0.9263
+   ],
+   "massstab": 1,
+   "kollision": null,
+   "tiefe": "boden",
+   "interaktion": null,
+   "spiegelbar": true,
+   "herkunft": "Brückenbaukasten der eigenen Gebäudepipeline (werkzeug/welt/bruecken_ketten.py); Bild vorläufig von dorf_bruecke_01"
+  },
+  {
    "id": "wz_splitter_obelisk",
    "name": "Splitter-Obelisk",
    "kategorie": "sonderort",
@@ -44765,6 +44965,1689 @@
     "radius": 1.4
    },
    "herkunft": "erzeugt von werkzeug/welt/gebaeude.py (Bauplan welt/bibliothek/bauplaene.json) im Malstil, Texturen selbst gerechnet (gebaeude.py) – frei verwendbar · Regionsvariante (Figuren 10.12.): Bauplan kahl_kraeuterhaus_01; Kollision, Raum und Türen 1:1 wie dorf_kraeuterhaus_01, 2D-Bilder vorerst die des Originals"
+  },
+  {
+   "id": "hafen_kai_bruchstein_1m",
+   "name": "Kaimauer Bruchstein – 1m",
+   "kategorie": "wasserbau",
+   "bild": "img/welt/gebaeude/dorf_bruecke_01.webp",
+   "groesse": [
+    367,
+    217
+   ],
+   "anker": [
+    0.4414,
+    0.9263
+   ],
+   "massstab": 1,
+   "kollision": null,
+   "tiefe": "boden",
+   "interaktion": null,
+   "herkunft": "Hafenbaukasten der eigenen Gebäudepipeline (img/objekte3d/hafen/LIESMICH_Hafen.md) – nur für die Werkstatt, in der Welt noch nicht gesetzt; Bild vorläufig von dorf_bruecke_01",
+   "modell3d": {
+    "url": "img/objekte3d/hafen/hafen_kai_bruchstein_1m.glb",
+    "wind": 0,
+    "fest": true
+   }
+  },
+  {
+   "id": "hafen_kai_bruchstein_2m",
+   "name": "Kaimauer Bruchstein – 2m",
+   "kategorie": "wasserbau",
+   "bild": "img/welt/gebaeude/dorf_bruecke_01.webp",
+   "groesse": [
+    367,
+    217
+   ],
+   "anker": [
+    0.4414,
+    0.9263
+   ],
+   "massstab": 1,
+   "kollision": null,
+   "tiefe": "boden",
+   "interaktion": null,
+   "herkunft": "Hafenbaukasten der eigenen Gebäudepipeline (img/objekte3d/hafen/LIESMICH_Hafen.md) – nur für die Werkstatt, in der Welt noch nicht gesetzt; Bild vorläufig von dorf_bruecke_01",
+   "modell3d": {
+    "url": "img/objekte3d/hafen/hafen_kai_bruchstein_2m.glb",
+    "wind": 0,
+    "fest": true
+   }
+  },
+  {
+   "id": "hafen_kai_bruchstein_abschluss",
+   "name": "Kaimauer Bruchstein – Abschluss",
+   "kategorie": "wasserbau",
+   "bild": "img/welt/gebaeude/dorf_bruecke_01.webp",
+   "groesse": [
+    367,
+    217
+   ],
+   "anker": [
+    0.4414,
+    0.9263
+   ],
+   "massstab": 1,
+   "kollision": null,
+   "tiefe": "boden",
+   "interaktion": null,
+   "herkunft": "Hafenbaukasten der eigenen Gebäudepipeline (img/objekte3d/hafen/LIESMICH_Hafen.md) – nur für die Werkstatt, in der Welt noch nicht gesetzt; Bild vorläufig von dorf_bruecke_01",
+   "modell3d": {
+    "url": "img/objekte3d/hafen/hafen_kai_bruchstein_abschluss.glb",
+    "wind": 0,
+    "fest": true
+   }
+  },
+  {
+   "id": "hafen_kai_bruchstein_ecke_aussen",
+   "name": "Kaimauer Bruchstein – Ecke aussen",
+   "kategorie": "wasserbau",
+   "bild": "img/welt/gebaeude/dorf_bruecke_01.webp",
+   "groesse": [
+    367,
+    217
+   ],
+   "anker": [
+    0.4414,
+    0.9263
+   ],
+   "massstab": 1,
+   "kollision": null,
+   "tiefe": "boden",
+   "interaktion": null,
+   "herkunft": "Hafenbaukasten der eigenen Gebäudepipeline (img/objekte3d/hafen/LIESMICH_Hafen.md) – nur für die Werkstatt, in der Welt noch nicht gesetzt; Bild vorläufig von dorf_bruecke_01",
+   "modell3d": {
+    "url": "img/objekte3d/hafen/hafen_kai_bruchstein_ecke_aussen.glb",
+    "wind": 0,
+    "fest": true
+   }
+  },
+  {
+   "id": "hafen_kai_bruchstein_ecke_innen",
+   "name": "Kaimauer Bruchstein – Ecke innen",
+   "kategorie": "wasserbau",
+   "bild": "img/welt/gebaeude/dorf_bruecke_01.webp",
+   "groesse": [
+    367,
+    217
+   ],
+   "anker": [
+    0.4414,
+    0.9263
+   ],
+   "massstab": 1,
+   "kollision": null,
+   "tiefe": "boden",
+   "interaktion": null,
+   "herkunft": "Hafenbaukasten der eigenen Gebäudepipeline (img/objekte3d/hafen/LIESMICH_Hafen.md) – nur für die Werkstatt, in der Welt noch nicht gesetzt; Bild vorläufig von dorf_bruecke_01",
+   "modell3d": {
+    "url": "img/objekte3d/hafen/hafen_kai_bruchstein_ecke_innen.glb",
+    "wind": 0,
+    "fest": true
+   }
+  },
+  {
+   "id": "hafen_kai_bruchstein_leiter",
+   "name": "Kaimauer Bruchstein – Leiter",
+   "kategorie": "wasserbau",
+   "bild": "img/welt/gebaeude/dorf_bruecke_01.webp",
+   "groesse": [
+    367,
+    217
+   ],
+   "anker": [
+    0.4414,
+    0.9263
+   ],
+   "massstab": 1,
+   "kollision": null,
+   "tiefe": "boden",
+   "interaktion": null,
+   "herkunft": "Hafenbaukasten der eigenen Gebäudepipeline (img/objekte3d/hafen/LIESMICH_Hafen.md) – nur für die Werkstatt, in der Welt noch nicht gesetzt; Bild vorläufig von dorf_bruecke_01",
+   "modell3d": {
+    "url": "img/objekte3d/hafen/hafen_kai_bruchstein_leiter.glb",
+    "wind": 0,
+    "fest": true
+   }
+  },
+  {
+   "id": "hafen_kai_bruchstein_poller",
+   "name": "Kaimauer Bruchstein – Poller",
+   "kategorie": "wasserbau",
+   "bild": "img/welt/gebaeude/dorf_bruecke_01.webp",
+   "groesse": [
+    367,
+    217
+   ],
+   "anker": [
+    0.4414,
+    0.9263
+   ],
+   "massstab": 1,
+   "kollision": {
+    "art": "kreis",
+    "r": 0.25
+   },
+   "tiefe": "fuss",
+   "interaktion": null,
+   "herkunft": "Hafenbaukasten der eigenen Gebäudepipeline (img/objekte3d/hafen/LIESMICH_Hafen.md) – nur für die Werkstatt, in der Welt noch nicht gesetzt; Bild vorläufig von dorf_bruecke_01",
+   "modell3d": {
+    "url": "img/objekte3d/hafen/hafen_kai_bruchstein_poller.glb",
+    "wind": 0,
+    "fest": true
+   }
+  },
+  {
+   "id": "hafen_kai_bruchstein_ring",
+   "name": "Kaimauer Bruchstein – Ring",
+   "kategorie": "wasserbau",
+   "bild": "img/welt/gebaeude/dorf_bruecke_01.webp",
+   "groesse": [
+    367,
+    217
+   ],
+   "anker": [
+    0.4414,
+    0.9263
+   ],
+   "massstab": 1,
+   "kollision": null,
+   "tiefe": "boden",
+   "interaktion": null,
+   "herkunft": "Hafenbaukasten der eigenen Gebäudepipeline (img/objekte3d/hafen/LIESMICH_Hafen.md) – nur für die Werkstatt, in der Welt noch nicht gesetzt; Bild vorläufig von dorf_bruecke_01",
+   "modell3d": {
+    "url": "img/objekte3d/hafen/hafen_kai_bruchstein_ring.glb",
+    "wind": 0,
+    "fest": true
+   }
+  },
+  {
+   "id": "hafen_kai_bruchstein_treppe_4m",
+   "name": "Kaimauer Bruchstein – Treppe 4m",
+   "kategorie": "wasserbau",
+   "bild": "img/welt/gebaeude/dorf_bruecke_01.webp",
+   "groesse": [
+    367,
+    217
+   ],
+   "anker": [
+    0.4414,
+    0.9263
+   ],
+   "massstab": 1,
+   "kollision": null,
+   "tiefe": "boden",
+   "interaktion": null,
+   "herkunft": "Hafenbaukasten der eigenen Gebäudepipeline (img/objekte3d/hafen/LIESMICH_Hafen.md) – nur für die Werkstatt, in der Welt noch nicht gesetzt; Bild vorläufig von dorf_bruecke_01",
+   "modell3d": {
+    "url": "img/objekte3d/hafen/hafen_kai_bruchstein_treppe_4m.glb",
+    "wind": 0,
+    "fest": true
+   }
+  },
+  {
+   "id": "hafen_kai_quader_1m",
+   "name": "Kaimauer Quader – 1m",
+   "kategorie": "wasserbau",
+   "bild": "img/welt/gebaeude/dorf_bruecke_01.webp",
+   "groesse": [
+    367,
+    217
+   ],
+   "anker": [
+    0.4414,
+    0.9263
+   ],
+   "massstab": 1,
+   "kollision": null,
+   "tiefe": "boden",
+   "interaktion": null,
+   "herkunft": "Hafenbaukasten der eigenen Gebäudepipeline (img/objekte3d/hafen/LIESMICH_Hafen.md) – nur für die Werkstatt, in der Welt noch nicht gesetzt; Bild vorläufig von dorf_bruecke_01",
+   "modell3d": {
+    "url": "img/objekte3d/hafen/hafen_kai_quader_1m.glb",
+    "wind": 0,
+    "fest": true
+   }
+  },
+  {
+   "id": "hafen_kai_quader_2m",
+   "name": "Kaimauer Quader – 2m",
+   "kategorie": "wasserbau",
+   "bild": "img/welt/gebaeude/dorf_bruecke_01.webp",
+   "groesse": [
+    367,
+    217
+   ],
+   "anker": [
+    0.4414,
+    0.9263
+   ],
+   "massstab": 1,
+   "kollision": null,
+   "tiefe": "boden",
+   "interaktion": null,
+   "herkunft": "Hafenbaukasten der eigenen Gebäudepipeline (img/objekte3d/hafen/LIESMICH_Hafen.md) – nur für die Werkstatt, in der Welt noch nicht gesetzt; Bild vorläufig von dorf_bruecke_01",
+   "modell3d": {
+    "url": "img/objekte3d/hafen/hafen_kai_quader_2m.glb",
+    "wind": 0,
+    "fest": true
+   }
+  },
+  {
+   "id": "hafen_kai_quader_abschluss",
+   "name": "Kaimauer Quader – Abschluss",
+   "kategorie": "wasserbau",
+   "bild": "img/welt/gebaeude/dorf_bruecke_01.webp",
+   "groesse": [
+    367,
+    217
+   ],
+   "anker": [
+    0.4414,
+    0.9263
+   ],
+   "massstab": 1,
+   "kollision": null,
+   "tiefe": "boden",
+   "interaktion": null,
+   "herkunft": "Hafenbaukasten der eigenen Gebäudepipeline (img/objekte3d/hafen/LIESMICH_Hafen.md) – nur für die Werkstatt, in der Welt noch nicht gesetzt; Bild vorläufig von dorf_bruecke_01",
+   "modell3d": {
+    "url": "img/objekte3d/hafen/hafen_kai_quader_abschluss.glb",
+    "wind": 0,
+    "fest": true
+   }
+  },
+  {
+   "id": "hafen_kai_quader_ecke_aussen",
+   "name": "Kaimauer Quader – Ecke aussen",
+   "kategorie": "wasserbau",
+   "bild": "img/welt/gebaeude/dorf_bruecke_01.webp",
+   "groesse": [
+    367,
+    217
+   ],
+   "anker": [
+    0.4414,
+    0.9263
+   ],
+   "massstab": 1,
+   "kollision": null,
+   "tiefe": "boden",
+   "interaktion": null,
+   "herkunft": "Hafenbaukasten der eigenen Gebäudepipeline (img/objekte3d/hafen/LIESMICH_Hafen.md) – nur für die Werkstatt, in der Welt noch nicht gesetzt; Bild vorläufig von dorf_bruecke_01",
+   "modell3d": {
+    "url": "img/objekte3d/hafen/hafen_kai_quader_ecke_aussen.glb",
+    "wind": 0,
+    "fest": true
+   }
+  },
+  {
+   "id": "hafen_kai_quader_ecke_innen",
+   "name": "Kaimauer Quader – Ecke innen",
+   "kategorie": "wasserbau",
+   "bild": "img/welt/gebaeude/dorf_bruecke_01.webp",
+   "groesse": [
+    367,
+    217
+   ],
+   "anker": [
+    0.4414,
+    0.9263
+   ],
+   "massstab": 1,
+   "kollision": null,
+   "tiefe": "boden",
+   "interaktion": null,
+   "herkunft": "Hafenbaukasten der eigenen Gebäudepipeline (img/objekte3d/hafen/LIESMICH_Hafen.md) – nur für die Werkstatt, in der Welt noch nicht gesetzt; Bild vorläufig von dorf_bruecke_01",
+   "modell3d": {
+    "url": "img/objekte3d/hafen/hafen_kai_quader_ecke_innen.glb",
+    "wind": 0,
+    "fest": true
+   }
+  },
+  {
+   "id": "hafen_kai_quader_leiter",
+   "name": "Kaimauer Quader – Leiter",
+   "kategorie": "wasserbau",
+   "bild": "img/welt/gebaeude/dorf_bruecke_01.webp",
+   "groesse": [
+    367,
+    217
+   ],
+   "anker": [
+    0.4414,
+    0.9263
+   ],
+   "massstab": 1,
+   "kollision": null,
+   "tiefe": "boden",
+   "interaktion": null,
+   "herkunft": "Hafenbaukasten der eigenen Gebäudepipeline (img/objekte3d/hafen/LIESMICH_Hafen.md) – nur für die Werkstatt, in der Welt noch nicht gesetzt; Bild vorläufig von dorf_bruecke_01",
+   "modell3d": {
+    "url": "img/objekte3d/hafen/hafen_kai_quader_leiter.glb",
+    "wind": 0,
+    "fest": true
+   }
+  },
+  {
+   "id": "hafen_kai_quader_poller",
+   "name": "Kaimauer Quader – Poller",
+   "kategorie": "wasserbau",
+   "bild": "img/welt/gebaeude/dorf_bruecke_01.webp",
+   "groesse": [
+    367,
+    217
+   ],
+   "anker": [
+    0.4414,
+    0.9263
+   ],
+   "massstab": 1,
+   "kollision": {
+    "art": "kreis",
+    "r": 0.25
+   },
+   "tiefe": "fuss",
+   "interaktion": null,
+   "herkunft": "Hafenbaukasten der eigenen Gebäudepipeline (img/objekte3d/hafen/LIESMICH_Hafen.md) – nur für die Werkstatt, in der Welt noch nicht gesetzt; Bild vorläufig von dorf_bruecke_01",
+   "modell3d": {
+    "url": "img/objekte3d/hafen/hafen_kai_quader_poller.glb",
+    "wind": 0,
+    "fest": true
+   }
+  },
+  {
+   "id": "hafen_kai_quader_ring",
+   "name": "Kaimauer Quader – Ring",
+   "kategorie": "wasserbau",
+   "bild": "img/welt/gebaeude/dorf_bruecke_01.webp",
+   "groesse": [
+    367,
+    217
+   ],
+   "anker": [
+    0.4414,
+    0.9263
+   ],
+   "massstab": 1,
+   "kollision": null,
+   "tiefe": "boden",
+   "interaktion": null,
+   "herkunft": "Hafenbaukasten der eigenen Gebäudepipeline (img/objekte3d/hafen/LIESMICH_Hafen.md) – nur für die Werkstatt, in der Welt noch nicht gesetzt; Bild vorläufig von dorf_bruecke_01",
+   "modell3d": {
+    "url": "img/objekte3d/hafen/hafen_kai_quader_ring.glb",
+    "wind": 0,
+    "fest": true
+   }
+  },
+  {
+   "id": "hafen_kai_quader_treppe_4m",
+   "name": "Kaimauer Quader – Treppe 4m",
+   "kategorie": "wasserbau",
+   "bild": "img/welt/gebaeude/dorf_bruecke_01.webp",
+   "groesse": [
+    367,
+    217
+   ],
+   "anker": [
+    0.4414,
+    0.9263
+   ],
+   "massstab": 1,
+   "kollision": null,
+   "tiefe": "boden",
+   "interaktion": null,
+   "herkunft": "Hafenbaukasten der eigenen Gebäudepipeline (img/objekte3d/hafen/LIESMICH_Hafen.md) – nur für die Werkstatt, in der Welt noch nicht gesetzt; Bild vorläufig von dorf_bruecke_01",
+   "modell3d": {
+    "url": "img/objekte3d/hafen/hafen_kai_quader_treppe_4m.glb",
+    "wind": 0,
+    "fest": true
+   }
+  },
+  {
+   "id": "hafen_fender",
+   "name": "Hafen – Fender",
+   "kategorie": "wasserbau",
+   "bild": "img/welt/gebaeude/dorf_bruecke_01.webp",
+   "groesse": [
+    367,
+    217
+   ],
+   "anker": [
+    0.4414,
+    0.9263
+   ],
+   "massstab": 1,
+   "kollision": null,
+   "tiefe": "boden",
+   "interaktion": null,
+   "herkunft": "Hafenbaukasten der eigenen Gebäudepipeline (img/objekte3d/hafen/LIESMICH_Hafen.md) – nur für die Werkstatt, in der Welt noch nicht gesetzt; Bild vorläufig von dorf_bruecke_01",
+   "modell3d": {
+    "url": "img/objekte3d/hafen/hafen_fender.glb",
+    "wind": 0,
+    "fest": true
+   }
+  },
+  {
+   "id": "hafen_fischreuse",
+   "name": "Hafen – Fischreuse",
+   "kategorie": "wasserbau",
+   "bild": "img/welt/gebaeude/dorf_bruecke_01.webp",
+   "groesse": [
+    367,
+    217
+   ],
+   "anker": [
+    0.4414,
+    0.9263
+   ],
+   "massstab": 1,
+   "kollision": null,
+   "tiefe": "boden",
+   "interaktion": null,
+   "herkunft": "Hafenbaukasten der eigenen Gebäudepipeline (img/objekte3d/hafen/LIESMICH_Hafen.md) – nur für die Werkstatt, in der Welt noch nicht gesetzt; Bild vorläufig von dorf_bruecke_01",
+   "modell3d": {
+    "url": "img/objekte3d/hafen/hafen_fischreuse.glb",
+    "wind": 0,
+    "fest": true
+   }
+  },
+  {
+   "id": "hafen_ladekran",
+   "name": "Hafen – Ladekran",
+   "kategorie": "wasserbau",
+   "bild": "img/welt/gebaeude/dorf_bruecke_01.webp",
+   "groesse": [
+    367,
+    217
+   ],
+   "anker": [
+    0.4414,
+    0.9263
+   ],
+   "massstab": 1,
+   "kollision": {
+    "art": "kreis",
+    "r": 1.0
+   },
+   "tiefe": "fuss",
+   "interaktion": null,
+   "herkunft": "Hafenbaukasten der eigenen Gebäudepipeline (img/objekte3d/hafen/LIESMICH_Hafen.md) – nur für die Werkstatt, in der Welt noch nicht gesetzt; Bild vorläufig von dorf_bruecke_01",
+   "modell3d": {
+    "url": "img/objekte3d/hafen/hafen_ladekran.glb",
+    "wind": 0,
+    "fest": true
+   }
+  },
+  {
+   "id": "hafen_netzgestell",
+   "name": "Hafen – Netzgestell",
+   "kategorie": "wasserbau",
+   "bild": "img/welt/gebaeude/dorf_bruecke_01.webp",
+   "groesse": [
+    367,
+    217
+   ],
+   "anker": [
+    0.4414,
+    0.9263
+   ],
+   "massstab": 1,
+   "kollision": {
+    "art": "kreis",
+    "r": 0.8
+   },
+   "tiefe": "fuss",
+   "interaktion": null,
+   "herkunft": "Hafenbaukasten der eigenen Gebäudepipeline (img/objekte3d/hafen/LIESMICH_Hafen.md) – nur für die Werkstatt, in der Welt noch nicht gesetzt; Bild vorläufig von dorf_bruecke_01",
+   "modell3d": {
+    "url": "img/objekte3d/hafen/hafen_netzgestell.glb",
+    "wind": 0,
+    "fest": true
+   }
+  },
+  {
+   "id": "hafen_taurolle",
+   "name": "Hafen – Taurolle",
+   "kategorie": "wasserbau",
+   "bild": "img/welt/gebaeude/dorf_bruecke_01.webp",
+   "groesse": [
+    367,
+    217
+   ],
+   "anker": [
+    0.4414,
+    0.9263
+   ],
+   "massstab": 1,
+   "kollision": null,
+   "tiefe": "boden",
+   "interaktion": null,
+   "herkunft": "Hafenbaukasten der eigenen Gebäudepipeline (img/objekte3d/hafen/LIESMICH_Hafen.md) – nur für die Werkstatt, in der Welt noch nicht gesetzt; Bild vorläufig von dorf_bruecke_01",
+   "modell3d": {
+    "url": "img/objekte3d/hafen/hafen_taurolle.glb",
+    "wind": 0,
+    "fest": true
+   }
+  },
+  {
+   "id": "hafen_platte_2x2",
+   "name": "Hafenplattform – Platte 2x2",
+   "kategorie": "wasserbau",
+   "bild": "img/welt/gebaeude/dorf_bruecke_01.webp",
+   "groesse": [
+    367,
+    217
+   ],
+   "anker": [
+    0.4414,
+    0.9263
+   ],
+   "massstab": 1,
+   "kollision": null,
+   "tiefe": "boden",
+   "interaktion": null,
+   "herkunft": "Hafenbaukasten der eigenen Gebäudepipeline (img/objekte3d/hafen/LIESMICH_Hafen.md) – nur für die Werkstatt, in der Welt noch nicht gesetzt; Bild vorläufig von dorf_bruecke_01",
+   "modell3d": {
+    "url": "img/objekte3d/hafen/hafen_platte_2x2.glb",
+    "wind": 0,
+    "fest": true
+   }
+  },
+  {
+   "id": "hafen_platte_3x3",
+   "name": "Hafenplattform – Platte 3x3",
+   "kategorie": "wasserbau",
+   "bild": "img/welt/gebaeude/dorf_bruecke_01.webp",
+   "groesse": [
+    367,
+    217
+   ],
+   "anker": [
+    0.4414,
+    0.9263
+   ],
+   "massstab": 1,
+   "kollision": null,
+   "tiefe": "boden",
+   "interaktion": null,
+   "herkunft": "Hafenbaukasten der eigenen Gebäudepipeline (img/objekte3d/hafen/LIESMICH_Hafen.md) – nur für die Werkstatt, in der Welt noch nicht gesetzt; Bild vorläufig von dorf_bruecke_01",
+   "modell3d": {
+    "url": "img/objekte3d/hafen/hafen_platte_3x3.glb",
+    "wind": 0,
+    "fest": true
+   }
+  },
+  {
+   "id": "hafen_platte_4x12",
+   "name": "Hafenplattform – Platte 4x12",
+   "kategorie": "wasserbau",
+   "bild": "img/welt/gebaeude/dorf_bruecke_01.webp",
+   "groesse": [
+    367,
+    217
+   ],
+   "anker": [
+    0.4414,
+    0.9263
+   ],
+   "massstab": 1,
+   "kollision": null,
+   "tiefe": "boden",
+   "interaktion": null,
+   "herkunft": "Hafenbaukasten der eigenen Gebäudepipeline (img/objekte3d/hafen/LIESMICH_Hafen.md) – nur für die Werkstatt, in der Welt noch nicht gesetzt; Bild vorläufig von dorf_bruecke_01",
+   "modell3d": {
+    "url": "img/objekte3d/hafen/hafen_platte_4x12.glb",
+    "wind": 0,
+    "fest": true
+   }
+  },
+  {
+   "id": "hafen_platte_4x4",
+   "name": "Hafenplattform – Platte 4x4",
+   "kategorie": "wasserbau",
+   "bild": "img/welt/gebaeude/dorf_bruecke_01.webp",
+   "groesse": [
+    367,
+    217
+   ],
+   "anker": [
+    0.4414,
+    0.9263
+   ],
+   "massstab": 1,
+   "kollision": null,
+   "tiefe": "boden",
+   "interaktion": null,
+   "herkunft": "Hafenbaukasten der eigenen Gebäudepipeline (img/objekte3d/hafen/LIESMICH_Hafen.md) – nur für die Werkstatt, in der Welt noch nicht gesetzt; Bild vorläufig von dorf_bruecke_01",
+   "modell3d": {
+    "url": "img/objekte3d/hafen/hafen_platte_4x4.glb",
+    "wind": 0,
+    "fest": true
+   }
+  },
+  {
+   "id": "hafen_platte_4x6",
+   "name": "Hafenplattform – Platte 4x6",
+   "kategorie": "wasserbau",
+   "bild": "img/welt/gebaeude/dorf_bruecke_01.webp",
+   "groesse": [
+    367,
+    217
+   ],
+   "anker": [
+    0.4414,
+    0.9263
+   ],
+   "massstab": 1,
+   "kollision": null,
+   "tiefe": "boden",
+   "interaktion": null,
+   "herkunft": "Hafenbaukasten der eigenen Gebäudepipeline (img/objekte3d/hafen/LIESMICH_Hafen.md) – nur für die Werkstatt, in der Welt noch nicht gesetzt; Bild vorläufig von dorf_bruecke_01",
+   "modell3d": {
+    "url": "img/objekte3d/hafen/hafen_platte_4x6.glb",
+    "wind": 0,
+    "fest": true
+   }
+  },
+  {
+   "id": "hafen_platte_4x8",
+   "name": "Hafenplattform – Platte 4x8",
+   "kategorie": "wasserbau",
+   "bild": "img/welt/gebaeude/dorf_bruecke_01.webp",
+   "groesse": [
+    367,
+    217
+   ],
+   "anker": [
+    0.4414,
+    0.9263
+   ],
+   "massstab": 1,
+   "kollision": null,
+   "tiefe": "boden",
+   "interaktion": null,
+   "herkunft": "Hafenbaukasten der eigenen Gebäudepipeline (img/objekte3d/hafen/LIESMICH_Hafen.md) – nur für die Werkstatt, in der Welt noch nicht gesetzt; Bild vorläufig von dorf_bruecke_01",
+   "modell3d": {
+    "url": "img/objekte3d/hafen/hafen_platte_4x8.glb",
+    "wind": 0,
+    "fest": true
+   }
+  },
+  {
+   "id": "hafen_platte_5x5",
+   "name": "Hafenplattform – Platte 5x5",
+   "kategorie": "wasserbau",
+   "bild": "img/welt/gebaeude/dorf_bruecke_01.webp",
+   "groesse": [
+    367,
+    217
+   ],
+   "anker": [
+    0.4414,
+    0.9263
+   ],
+   "massstab": 1,
+   "kollision": null,
+   "tiefe": "boden",
+   "interaktion": null,
+   "herkunft": "Hafenbaukasten der eigenen Gebäudepipeline (img/objekte3d/hafen/LIESMICH_Hafen.md) – nur für die Werkstatt, in der Welt noch nicht gesetzt; Bild vorläufig von dorf_bruecke_01",
+   "modell3d": {
+    "url": "img/objekte3d/hafen/hafen_platte_5x5.glb",
+    "wind": 0,
+    "fest": true
+   }
+  },
+  {
+   "id": "hafen_platte_6x10",
+   "name": "Hafenplattform – Platte 6x10",
+   "kategorie": "wasserbau",
+   "bild": "img/welt/gebaeude/dorf_bruecke_01.webp",
+   "groesse": [
+    367,
+    217
+   ],
+   "anker": [
+    0.4414,
+    0.9263
+   ],
+   "massstab": 1,
+   "kollision": null,
+   "tiefe": "boden",
+   "interaktion": null,
+   "herkunft": "Hafenbaukasten der eigenen Gebäudepipeline (img/objekte3d/hafen/LIESMICH_Hafen.md) – nur für die Werkstatt, in der Welt noch nicht gesetzt; Bild vorläufig von dorf_bruecke_01",
+   "modell3d": {
+    "url": "img/objekte3d/hafen/hafen_platte_6x10.glb",
+    "wind": 0,
+    "fest": true
+   }
+  },
+  {
+   "id": "hafen_platte_6x6",
+   "name": "Hafenplattform – Platte 6x6",
+   "kategorie": "wasserbau",
+   "bild": "img/welt/gebaeude/dorf_bruecke_01.webp",
+   "groesse": [
+    367,
+    217
+   ],
+   "anker": [
+    0.4414,
+    0.9263
+   ],
+   "massstab": 1,
+   "kollision": null,
+   "tiefe": "boden",
+   "interaktion": null,
+   "herkunft": "Hafenbaukasten der eigenen Gebäudepipeline (img/objekte3d/hafen/LIESMICH_Hafen.md) – nur für die Werkstatt, in der Welt noch nicht gesetzt; Bild vorläufig von dorf_bruecke_01",
+   "modell3d": {
+    "url": "img/objekte3d/hafen/hafen_platte_6x6.glb",
+    "wind": 0,
+    "fest": true
+   }
+  },
+  {
+   "id": "hafen_platte_6x8",
+   "name": "Hafenplattform – Platte 6x8",
+   "kategorie": "wasserbau",
+   "bild": "img/welt/gebaeude/dorf_bruecke_01.webp",
+   "groesse": [
+    367,
+    217
+   ],
+   "anker": [
+    0.4414,
+    0.9263
+   ],
+   "massstab": 1,
+   "kollision": null,
+   "tiefe": "boden",
+   "interaktion": null,
+   "herkunft": "Hafenbaukasten der eigenen Gebäudepipeline (img/objekte3d/hafen/LIESMICH_Hafen.md) – nur für die Werkstatt, in der Welt noch nicht gesetzt; Bild vorläufig von dorf_bruecke_01",
+   "modell3d": {
+    "url": "img/objekte3d/hafen/hafen_platte_6x8.glb",
+    "wind": 0,
+    "fest": true
+   }
+  },
+  {
+   "id": "hafen_platte_8x8",
+   "name": "Hafenplattform – Platte 8x8",
+   "kategorie": "wasserbau",
+   "bild": "img/welt/gebaeude/dorf_bruecke_01.webp",
+   "groesse": [
+    367,
+    217
+   ],
+   "anker": [
+    0.4414,
+    0.9263
+   ],
+   "massstab": 1,
+   "kollision": null,
+   "tiefe": "boden",
+   "interaktion": null,
+   "herkunft": "Hafenbaukasten der eigenen Gebäudepipeline (img/objekte3d/hafen/LIESMICH_Hafen.md) – nur für die Werkstatt, in der Welt noch nicht gesetzt; Bild vorläufig von dorf_bruecke_01",
+   "modell3d": {
+    "url": "img/objekte3d/hafen/hafen_platte_8x8.glb",
+    "wind": 0,
+    "fest": true
+   }
+  },
+  {
+   "id": "hafen_steg_b2_ende",
+   "name": "Steg B2 – Ende",
+   "kategorie": "wasserbau",
+   "bild": "img/welt/gebaeude/dorf_bruecke_01.webp",
+   "groesse": [
+    367,
+    217
+   ],
+   "anker": [
+    0.4414,
+    0.9263
+   ],
+   "massstab": 1,
+   "kollision": null,
+   "tiefe": "boden",
+   "interaktion": null,
+   "herkunft": "Hafenbaukasten der eigenen Gebäudepipeline (img/objekte3d/hafen/LIESMICH_Hafen.md) – nur für die Werkstatt, in der Welt noch nicht gesetzt; Bild vorläufig von dorf_bruecke_01",
+   "modell3d": {
+    "url": "img/objekte3d/hafen/hafen_steg_b2_ende.glb",
+    "wind": 0,
+    "fest": true
+   }
+  },
+  {
+   "id": "hafen_steg_b2_joch",
+   "name": "Steg B2 – Joch",
+   "kategorie": "wasserbau",
+   "bild": "img/welt/gebaeude/dorf_bruecke_01.webp",
+   "groesse": [
+    367,
+    217
+   ],
+   "anker": [
+    0.4414,
+    0.9263
+   ],
+   "massstab": 1,
+   "kollision": null,
+   "tiefe": "boden",
+   "interaktion": null,
+   "herkunft": "Hafenbaukasten der eigenen Gebäudepipeline (img/objekte3d/hafen/LIESMICH_Hafen.md) – nur für die Werkstatt, in der Welt noch nicht gesetzt; Bild vorläufig von dorf_bruecke_01",
+   "modell3d": {
+    "url": "img/objekte3d/hafen/hafen_steg_b2_joch.glb",
+    "wind": 0,
+    "fest": true
+   }
+  },
+  {
+   "id": "hafen_steg_b2_kopf",
+   "name": "Steg B2 – Kopf",
+   "kategorie": "wasserbau",
+   "bild": "img/welt/gebaeude/dorf_bruecke_01.webp",
+   "groesse": [
+    367,
+    217
+   ],
+   "anker": [
+    0.4414,
+    0.9263
+   ],
+   "massstab": 1,
+   "kollision": null,
+   "tiefe": "boden",
+   "interaktion": null,
+   "herkunft": "Hafenbaukasten der eigenen Gebäudepipeline (img/objekte3d/hafen/LIESMICH_Hafen.md) – nur für die Werkstatt, in der Welt noch nicht gesetzt; Bild vorläufig von dorf_bruecke_01",
+   "modell3d": {
+    "url": "img/objekte3d/hafen/hafen_steg_b2_kopf.glb",
+    "wind": 0,
+    "fest": true
+   }
+  },
+  {
+   "id": "hafen_steg_b2_leiter",
+   "name": "Steg B2 – Leiter",
+   "kategorie": "wasserbau",
+   "bild": "img/welt/gebaeude/dorf_bruecke_01.webp",
+   "groesse": [
+    367,
+    217
+   ],
+   "anker": [
+    0.4414,
+    0.9263
+   ],
+   "massstab": 1,
+   "kollision": null,
+   "tiefe": "boden",
+   "interaktion": null,
+   "herkunft": "Hafenbaukasten der eigenen Gebäudepipeline (img/objekte3d/hafen/LIESMICH_Hafen.md) – nur für die Werkstatt, in der Welt noch nicht gesetzt; Bild vorläufig von dorf_bruecke_01",
+   "modell3d": {
+    "url": "img/objekte3d/hafen/hafen_steg_b2_leiter.glb",
+    "wind": 0,
+    "fest": true
+   }
+  },
+  {
+   "id": "hafen_steg_b2_mitte_1m",
+   "name": "Steg B2 – Mitte 1m",
+   "kategorie": "wasserbau",
+   "bild": "img/welt/gebaeude/dorf_bruecke_01.webp",
+   "groesse": [
+    367,
+    217
+   ],
+   "anker": [
+    0.4414,
+    0.9263
+   ],
+   "massstab": 1,
+   "kollision": null,
+   "tiefe": "boden",
+   "interaktion": null,
+   "herkunft": "Hafenbaukasten der eigenen Gebäudepipeline (img/objekte3d/hafen/LIESMICH_Hafen.md) – nur für die Werkstatt, in der Welt noch nicht gesetzt; Bild vorläufig von dorf_bruecke_01",
+   "modell3d": {
+    "url": "img/objekte3d/hafen/hafen_steg_b2_mitte_1m.glb",
+    "wind": 0,
+    "fest": true
+   }
+  },
+  {
+   "id": "hafen_steg_b2_mitte_2m",
+   "name": "Steg B2 – Mitte 2m",
+   "kategorie": "wasserbau",
+   "bild": "img/welt/gebaeude/dorf_bruecke_01.webp",
+   "groesse": [
+    367,
+    217
+   ],
+   "anker": [
+    0.4414,
+    0.9263
+   ],
+   "massstab": 1,
+   "kollision": null,
+   "tiefe": "boden",
+   "interaktion": null,
+   "herkunft": "Hafenbaukasten der eigenen Gebäudepipeline (img/objekte3d/hafen/LIESMICH_Hafen.md) – nur für die Werkstatt, in der Welt noch nicht gesetzt; Bild vorläufig von dorf_bruecke_01",
+   "modell3d": {
+    "url": "img/objekte3d/hafen/hafen_steg_b2_mitte_2m.glb",
+    "wind": 0,
+    "fest": true
+   }
+  },
+  {
+   "id": "hafen_steg_b2_poller",
+   "name": "Steg B2 – Poller",
+   "kategorie": "wasserbau",
+   "bild": "img/welt/gebaeude/dorf_bruecke_01.webp",
+   "groesse": [
+    367,
+    217
+   ],
+   "anker": [
+    0.4414,
+    0.9263
+   ],
+   "massstab": 1,
+   "kollision": {
+    "art": "kreis",
+    "r": 0.25
+   },
+   "tiefe": "fuss",
+   "interaktion": null,
+   "herkunft": "Hafenbaukasten der eigenen Gebäudepipeline (img/objekte3d/hafen/LIESMICH_Hafen.md) – nur für die Werkstatt, in der Welt noch nicht gesetzt; Bild vorläufig von dorf_bruecke_01",
+   "modell3d": {
+    "url": "img/objekte3d/hafen/hafen_steg_b2_poller.glb",
+    "wind": 0,
+    "fest": true
+   }
+  },
+  {
+   "id": "hafen_steg_b3_ende",
+   "name": "Steg B3 – Ende",
+   "kategorie": "wasserbau",
+   "bild": "img/welt/gebaeude/dorf_bruecke_01.webp",
+   "groesse": [
+    367,
+    217
+   ],
+   "anker": [
+    0.4414,
+    0.9263
+   ],
+   "massstab": 1,
+   "kollision": null,
+   "tiefe": "boden",
+   "interaktion": null,
+   "herkunft": "Hafenbaukasten der eigenen Gebäudepipeline (img/objekte3d/hafen/LIESMICH_Hafen.md) – nur für die Werkstatt, in der Welt noch nicht gesetzt; Bild vorläufig von dorf_bruecke_01",
+   "modell3d": {
+    "url": "img/objekte3d/hafen/hafen_steg_b3_ende.glb",
+    "wind": 0,
+    "fest": true
+   }
+  },
+  {
+   "id": "hafen_steg_b3_joch",
+   "name": "Steg B3 – Joch",
+   "kategorie": "wasserbau",
+   "bild": "img/welt/gebaeude/dorf_bruecke_01.webp",
+   "groesse": [
+    367,
+    217
+   ],
+   "anker": [
+    0.4414,
+    0.9263
+   ],
+   "massstab": 1,
+   "kollision": null,
+   "tiefe": "boden",
+   "interaktion": null,
+   "herkunft": "Hafenbaukasten der eigenen Gebäudepipeline (img/objekte3d/hafen/LIESMICH_Hafen.md) – nur für die Werkstatt, in der Welt noch nicht gesetzt; Bild vorläufig von dorf_bruecke_01",
+   "modell3d": {
+    "url": "img/objekte3d/hafen/hafen_steg_b3_joch.glb",
+    "wind": 0,
+    "fest": true
+   }
+  },
+  {
+   "id": "hafen_steg_b3_kopf",
+   "name": "Steg B3 – Kopf",
+   "kategorie": "wasserbau",
+   "bild": "img/welt/gebaeude/dorf_bruecke_01.webp",
+   "groesse": [
+    367,
+    217
+   ],
+   "anker": [
+    0.4414,
+    0.9263
+   ],
+   "massstab": 1,
+   "kollision": null,
+   "tiefe": "boden",
+   "interaktion": null,
+   "herkunft": "Hafenbaukasten der eigenen Gebäudepipeline (img/objekte3d/hafen/LIESMICH_Hafen.md) – nur für die Werkstatt, in der Welt noch nicht gesetzt; Bild vorläufig von dorf_bruecke_01",
+   "modell3d": {
+    "url": "img/objekte3d/hafen/hafen_steg_b3_kopf.glb",
+    "wind": 0,
+    "fest": true
+   }
+  },
+  {
+   "id": "hafen_steg_b3_leiter",
+   "name": "Steg B3 – Leiter",
+   "kategorie": "wasserbau",
+   "bild": "img/welt/gebaeude/dorf_bruecke_01.webp",
+   "groesse": [
+    367,
+    217
+   ],
+   "anker": [
+    0.4414,
+    0.9263
+   ],
+   "massstab": 1,
+   "kollision": null,
+   "tiefe": "boden",
+   "interaktion": null,
+   "herkunft": "Hafenbaukasten der eigenen Gebäudepipeline (img/objekte3d/hafen/LIESMICH_Hafen.md) – nur für die Werkstatt, in der Welt noch nicht gesetzt; Bild vorläufig von dorf_bruecke_01",
+   "modell3d": {
+    "url": "img/objekte3d/hafen/hafen_steg_b3_leiter.glb",
+    "wind": 0,
+    "fest": true
+   }
+  },
+  {
+   "id": "hafen_steg_b3_mitte_1m",
+   "name": "Steg B3 – Mitte 1m",
+   "kategorie": "wasserbau",
+   "bild": "img/welt/gebaeude/dorf_bruecke_01.webp",
+   "groesse": [
+    367,
+    217
+   ],
+   "anker": [
+    0.4414,
+    0.9263
+   ],
+   "massstab": 1,
+   "kollision": null,
+   "tiefe": "boden",
+   "interaktion": null,
+   "herkunft": "Hafenbaukasten der eigenen Gebäudepipeline (img/objekte3d/hafen/LIESMICH_Hafen.md) – nur für die Werkstatt, in der Welt noch nicht gesetzt; Bild vorläufig von dorf_bruecke_01",
+   "modell3d": {
+    "url": "img/objekte3d/hafen/hafen_steg_b3_mitte_1m.glb",
+    "wind": 0,
+    "fest": true
+   }
+  },
+  {
+   "id": "hafen_steg_b3_mitte_2m",
+   "name": "Steg B3 – Mitte 2m",
+   "kategorie": "wasserbau",
+   "bild": "img/welt/gebaeude/dorf_bruecke_01.webp",
+   "groesse": [
+    367,
+    217
+   ],
+   "anker": [
+    0.4414,
+    0.9263
+   ],
+   "massstab": 1,
+   "kollision": null,
+   "tiefe": "boden",
+   "interaktion": null,
+   "herkunft": "Hafenbaukasten der eigenen Gebäudepipeline (img/objekte3d/hafen/LIESMICH_Hafen.md) – nur für die Werkstatt, in der Welt noch nicht gesetzt; Bild vorläufig von dorf_bruecke_01",
+   "modell3d": {
+    "url": "img/objekte3d/hafen/hafen_steg_b3_mitte_2m.glb",
+    "wind": 0,
+    "fest": true
+   }
+  },
+  {
+   "id": "hafen_steg_b3_poller",
+   "name": "Steg B3 – Poller",
+   "kategorie": "wasserbau",
+   "bild": "img/welt/gebaeude/dorf_bruecke_01.webp",
+   "groesse": [
+    367,
+    217
+   ],
+   "anker": [
+    0.4414,
+    0.9263
+   ],
+   "massstab": 1,
+   "kollision": {
+    "art": "kreis",
+    "r": 0.25
+   },
+   "tiefe": "fuss",
+   "interaktion": null,
+   "herkunft": "Hafenbaukasten der eigenen Gebäudepipeline (img/objekte3d/hafen/LIESMICH_Hafen.md) – nur für die Werkstatt, in der Welt noch nicht gesetzt; Bild vorläufig von dorf_bruecke_01",
+   "modell3d": {
+    "url": "img/objekte3d/hafen/hafen_steg_b3_poller.glb",
+    "wind": 0,
+    "fest": true
+   }
+  },
+  {
+   "id": "hafen_steg_b4_ende",
+   "name": "Steg B4 – Ende",
+   "kategorie": "wasserbau",
+   "bild": "img/welt/gebaeude/dorf_bruecke_01.webp",
+   "groesse": [
+    367,
+    217
+   ],
+   "anker": [
+    0.4414,
+    0.9263
+   ],
+   "massstab": 1,
+   "kollision": null,
+   "tiefe": "boden",
+   "interaktion": null,
+   "herkunft": "Hafenbaukasten der eigenen Gebäudepipeline (img/objekte3d/hafen/LIESMICH_Hafen.md) – nur für die Werkstatt, in der Welt noch nicht gesetzt; Bild vorläufig von dorf_bruecke_01",
+   "modell3d": {
+    "url": "img/objekte3d/hafen/hafen_steg_b4_ende.glb",
+    "wind": 0,
+    "fest": true
+   }
+  },
+  {
+   "id": "hafen_steg_b4_joch",
+   "name": "Steg B4 – Joch",
+   "kategorie": "wasserbau",
+   "bild": "img/welt/gebaeude/dorf_bruecke_01.webp",
+   "groesse": [
+    367,
+    217
+   ],
+   "anker": [
+    0.4414,
+    0.9263
+   ],
+   "massstab": 1,
+   "kollision": null,
+   "tiefe": "boden",
+   "interaktion": null,
+   "herkunft": "Hafenbaukasten der eigenen Gebäudepipeline (img/objekte3d/hafen/LIESMICH_Hafen.md) – nur für die Werkstatt, in der Welt noch nicht gesetzt; Bild vorläufig von dorf_bruecke_01",
+   "modell3d": {
+    "url": "img/objekte3d/hafen/hafen_steg_b4_joch.glb",
+    "wind": 0,
+    "fest": true
+   }
+  },
+  {
+   "id": "hafen_steg_b4_kopf",
+   "name": "Steg B4 – Kopf",
+   "kategorie": "wasserbau",
+   "bild": "img/welt/gebaeude/dorf_bruecke_01.webp",
+   "groesse": [
+    367,
+    217
+   ],
+   "anker": [
+    0.4414,
+    0.9263
+   ],
+   "massstab": 1,
+   "kollision": null,
+   "tiefe": "boden",
+   "interaktion": null,
+   "herkunft": "Hafenbaukasten der eigenen Gebäudepipeline (img/objekte3d/hafen/LIESMICH_Hafen.md) – nur für die Werkstatt, in der Welt noch nicht gesetzt; Bild vorläufig von dorf_bruecke_01",
+   "modell3d": {
+    "url": "img/objekte3d/hafen/hafen_steg_b4_kopf.glb",
+    "wind": 0,
+    "fest": true
+   }
+  },
+  {
+   "id": "hafen_steg_b4_leiter",
+   "name": "Steg B4 – Leiter",
+   "kategorie": "wasserbau",
+   "bild": "img/welt/gebaeude/dorf_bruecke_01.webp",
+   "groesse": [
+    367,
+    217
+   ],
+   "anker": [
+    0.4414,
+    0.9263
+   ],
+   "massstab": 1,
+   "kollision": null,
+   "tiefe": "boden",
+   "interaktion": null,
+   "herkunft": "Hafenbaukasten der eigenen Gebäudepipeline (img/objekte3d/hafen/LIESMICH_Hafen.md) – nur für die Werkstatt, in der Welt noch nicht gesetzt; Bild vorläufig von dorf_bruecke_01",
+   "modell3d": {
+    "url": "img/objekte3d/hafen/hafen_steg_b4_leiter.glb",
+    "wind": 0,
+    "fest": true
+   }
+  },
+  {
+   "id": "hafen_steg_b4_mitte_1m",
+   "name": "Steg B4 – Mitte 1m",
+   "kategorie": "wasserbau",
+   "bild": "img/welt/gebaeude/dorf_bruecke_01.webp",
+   "groesse": [
+    367,
+    217
+   ],
+   "anker": [
+    0.4414,
+    0.9263
+   ],
+   "massstab": 1,
+   "kollision": null,
+   "tiefe": "boden",
+   "interaktion": null,
+   "herkunft": "Hafenbaukasten der eigenen Gebäudepipeline (img/objekte3d/hafen/LIESMICH_Hafen.md) – nur für die Werkstatt, in der Welt noch nicht gesetzt; Bild vorläufig von dorf_bruecke_01",
+   "modell3d": {
+    "url": "img/objekte3d/hafen/hafen_steg_b4_mitte_1m.glb",
+    "wind": 0,
+    "fest": true
+   }
+  },
+  {
+   "id": "hafen_steg_b4_mitte_2m",
+   "name": "Steg B4 – Mitte 2m",
+   "kategorie": "wasserbau",
+   "bild": "img/welt/gebaeude/dorf_bruecke_01.webp",
+   "groesse": [
+    367,
+    217
+   ],
+   "anker": [
+    0.4414,
+    0.9263
+   ],
+   "massstab": 1,
+   "kollision": null,
+   "tiefe": "boden",
+   "interaktion": null,
+   "herkunft": "Hafenbaukasten der eigenen Gebäudepipeline (img/objekte3d/hafen/LIESMICH_Hafen.md) – nur für die Werkstatt, in der Welt noch nicht gesetzt; Bild vorläufig von dorf_bruecke_01",
+   "modell3d": {
+    "url": "img/objekte3d/hafen/hafen_steg_b4_mitte_2m.glb",
+    "wind": 0,
+    "fest": true
+   }
+  },
+  {
+   "id": "hafen_steg_b4_poller",
+   "name": "Steg B4 – Poller",
+   "kategorie": "wasserbau",
+   "bild": "img/welt/gebaeude/dorf_bruecke_01.webp",
+   "groesse": [
+    367,
+    217
+   ],
+   "anker": [
+    0.4414,
+    0.9263
+   ],
+   "massstab": 1,
+   "kollision": {
+    "art": "kreis",
+    "r": 0.25
+   },
+   "tiefe": "fuss",
+   "interaktion": null,
+   "herkunft": "Hafenbaukasten der eigenen Gebäudepipeline (img/objekte3d/hafen/LIESMICH_Hafen.md) – nur für die Werkstatt, in der Welt noch nicht gesetzt; Bild vorläufig von dorf_bruecke_01",
+   "modell3d": {
+    "url": "img/objekte3d/hafen/hafen_steg_b4_poller.glb",
+    "wind": 0,
+    "fest": true
+   }
+  },
+  {
+   "id": "hafen_steg_b5_ende",
+   "name": "Steg B5 – Ende",
+   "kategorie": "wasserbau",
+   "bild": "img/welt/gebaeude/dorf_bruecke_01.webp",
+   "groesse": [
+    367,
+    217
+   ],
+   "anker": [
+    0.4414,
+    0.9263
+   ],
+   "massstab": 1,
+   "kollision": null,
+   "tiefe": "boden",
+   "interaktion": null,
+   "herkunft": "Hafenbaukasten der eigenen Gebäudepipeline (img/objekte3d/hafen/LIESMICH_Hafen.md) – nur für die Werkstatt, in der Welt noch nicht gesetzt; Bild vorläufig von dorf_bruecke_01",
+   "modell3d": {
+    "url": "img/objekte3d/hafen/hafen_steg_b5_ende.glb",
+    "wind": 0,
+    "fest": true
+   }
+  },
+  {
+   "id": "hafen_steg_b5_joch",
+   "name": "Steg B5 – Joch",
+   "kategorie": "wasserbau",
+   "bild": "img/welt/gebaeude/dorf_bruecke_01.webp",
+   "groesse": [
+    367,
+    217
+   ],
+   "anker": [
+    0.4414,
+    0.9263
+   ],
+   "massstab": 1,
+   "kollision": null,
+   "tiefe": "boden",
+   "interaktion": null,
+   "herkunft": "Hafenbaukasten der eigenen Gebäudepipeline (img/objekte3d/hafen/LIESMICH_Hafen.md) – nur für die Werkstatt, in der Welt noch nicht gesetzt; Bild vorläufig von dorf_bruecke_01",
+   "modell3d": {
+    "url": "img/objekte3d/hafen/hafen_steg_b5_joch.glb",
+    "wind": 0,
+    "fest": true
+   }
+  },
+  {
+   "id": "hafen_steg_b5_kopf",
+   "name": "Steg B5 – Kopf",
+   "kategorie": "wasserbau",
+   "bild": "img/welt/gebaeude/dorf_bruecke_01.webp",
+   "groesse": [
+    367,
+    217
+   ],
+   "anker": [
+    0.4414,
+    0.9263
+   ],
+   "massstab": 1,
+   "kollision": null,
+   "tiefe": "boden",
+   "interaktion": null,
+   "herkunft": "Hafenbaukasten der eigenen Gebäudepipeline (img/objekte3d/hafen/LIESMICH_Hafen.md) – nur für die Werkstatt, in der Welt noch nicht gesetzt; Bild vorläufig von dorf_bruecke_01",
+   "modell3d": {
+    "url": "img/objekte3d/hafen/hafen_steg_b5_kopf.glb",
+    "wind": 0,
+    "fest": true
+   }
+  },
+  {
+   "id": "hafen_steg_b5_leiter",
+   "name": "Steg B5 – Leiter",
+   "kategorie": "wasserbau",
+   "bild": "img/welt/gebaeude/dorf_bruecke_01.webp",
+   "groesse": [
+    367,
+    217
+   ],
+   "anker": [
+    0.4414,
+    0.9263
+   ],
+   "massstab": 1,
+   "kollision": null,
+   "tiefe": "boden",
+   "interaktion": null,
+   "herkunft": "Hafenbaukasten der eigenen Gebäudepipeline (img/objekte3d/hafen/LIESMICH_Hafen.md) – nur für die Werkstatt, in der Welt noch nicht gesetzt; Bild vorläufig von dorf_bruecke_01",
+   "modell3d": {
+    "url": "img/objekte3d/hafen/hafen_steg_b5_leiter.glb",
+    "wind": 0,
+    "fest": true
+   }
+  },
+  {
+   "id": "hafen_steg_b5_mitte_1m",
+   "name": "Steg B5 – Mitte 1m",
+   "kategorie": "wasserbau",
+   "bild": "img/welt/gebaeude/dorf_bruecke_01.webp",
+   "groesse": [
+    367,
+    217
+   ],
+   "anker": [
+    0.4414,
+    0.9263
+   ],
+   "massstab": 1,
+   "kollision": null,
+   "tiefe": "boden",
+   "interaktion": null,
+   "herkunft": "Hafenbaukasten der eigenen Gebäudepipeline (img/objekte3d/hafen/LIESMICH_Hafen.md) – nur für die Werkstatt, in der Welt noch nicht gesetzt; Bild vorläufig von dorf_bruecke_01",
+   "modell3d": {
+    "url": "img/objekte3d/hafen/hafen_steg_b5_mitte_1m.glb",
+    "wind": 0,
+    "fest": true
+   }
+  },
+  {
+   "id": "hafen_steg_b5_mitte_2m",
+   "name": "Steg B5 – Mitte 2m",
+   "kategorie": "wasserbau",
+   "bild": "img/welt/gebaeude/dorf_bruecke_01.webp",
+   "groesse": [
+    367,
+    217
+   ],
+   "anker": [
+    0.4414,
+    0.9263
+   ],
+   "massstab": 1,
+   "kollision": null,
+   "tiefe": "boden",
+   "interaktion": null,
+   "herkunft": "Hafenbaukasten der eigenen Gebäudepipeline (img/objekte3d/hafen/LIESMICH_Hafen.md) – nur für die Werkstatt, in der Welt noch nicht gesetzt; Bild vorläufig von dorf_bruecke_01",
+   "modell3d": {
+    "url": "img/objekte3d/hafen/hafen_steg_b5_mitte_2m.glb",
+    "wind": 0,
+    "fest": true
+   }
+  },
+  {
+   "id": "hafen_steg_b5_poller",
+   "name": "Steg B5 – Poller",
+   "kategorie": "wasserbau",
+   "bild": "img/welt/gebaeude/dorf_bruecke_01.webp",
+   "groesse": [
+    367,
+    217
+   ],
+   "anker": [
+    0.4414,
+    0.9263
+   ],
+   "massstab": 1,
+   "kollision": {
+    "art": "kreis",
+    "r": 0.25
+   },
+   "tiefe": "fuss",
+   "interaktion": null,
+   "herkunft": "Hafenbaukasten der eigenen Gebäudepipeline (img/objekte3d/hafen/LIESMICH_Hafen.md) – nur für die Werkstatt, in der Welt noch nicht gesetzt; Bild vorläufig von dorf_bruecke_01",
+   "modell3d": {
+    "url": "img/objekte3d/hafen/hafen_steg_b5_poller.glb",
+    "wind": 0,
+    "fest": true
+   }
+  },
+  {
+   "id": "hafen_steg_b6_ende",
+   "name": "Steg B6 – Ende",
+   "kategorie": "wasserbau",
+   "bild": "img/welt/gebaeude/dorf_bruecke_01.webp",
+   "groesse": [
+    367,
+    217
+   ],
+   "anker": [
+    0.4414,
+    0.9263
+   ],
+   "massstab": 1,
+   "kollision": null,
+   "tiefe": "boden",
+   "interaktion": null,
+   "herkunft": "Hafenbaukasten der eigenen Gebäudepipeline (img/objekte3d/hafen/LIESMICH_Hafen.md) – nur für die Werkstatt, in der Welt noch nicht gesetzt; Bild vorläufig von dorf_bruecke_01",
+   "modell3d": {
+    "url": "img/objekte3d/hafen/hafen_steg_b6_ende.glb",
+    "wind": 0,
+    "fest": true
+   }
+  },
+  {
+   "id": "hafen_steg_b6_joch",
+   "name": "Steg B6 – Joch",
+   "kategorie": "wasserbau",
+   "bild": "img/welt/gebaeude/dorf_bruecke_01.webp",
+   "groesse": [
+    367,
+    217
+   ],
+   "anker": [
+    0.4414,
+    0.9263
+   ],
+   "massstab": 1,
+   "kollision": null,
+   "tiefe": "boden",
+   "interaktion": null,
+   "herkunft": "Hafenbaukasten der eigenen Gebäudepipeline (img/objekte3d/hafen/LIESMICH_Hafen.md) – nur für die Werkstatt, in der Welt noch nicht gesetzt; Bild vorläufig von dorf_bruecke_01",
+   "modell3d": {
+    "url": "img/objekte3d/hafen/hafen_steg_b6_joch.glb",
+    "wind": 0,
+    "fest": true
+   }
+  },
+  {
+   "id": "hafen_steg_b6_kopf",
+   "name": "Steg B6 – Kopf",
+   "kategorie": "wasserbau",
+   "bild": "img/welt/gebaeude/dorf_bruecke_01.webp",
+   "groesse": [
+    367,
+    217
+   ],
+   "anker": [
+    0.4414,
+    0.9263
+   ],
+   "massstab": 1,
+   "kollision": null,
+   "tiefe": "boden",
+   "interaktion": null,
+   "herkunft": "Hafenbaukasten der eigenen Gebäudepipeline (img/objekte3d/hafen/LIESMICH_Hafen.md) – nur für die Werkstatt, in der Welt noch nicht gesetzt; Bild vorläufig von dorf_bruecke_01",
+   "modell3d": {
+    "url": "img/objekte3d/hafen/hafen_steg_b6_kopf.glb",
+    "wind": 0,
+    "fest": true
+   }
+  },
+  {
+   "id": "hafen_steg_b6_leiter",
+   "name": "Steg B6 – Leiter",
+   "kategorie": "wasserbau",
+   "bild": "img/welt/gebaeude/dorf_bruecke_01.webp",
+   "groesse": [
+    367,
+    217
+   ],
+   "anker": [
+    0.4414,
+    0.9263
+   ],
+   "massstab": 1,
+   "kollision": null,
+   "tiefe": "boden",
+   "interaktion": null,
+   "herkunft": "Hafenbaukasten der eigenen Gebäudepipeline (img/objekte3d/hafen/LIESMICH_Hafen.md) – nur für die Werkstatt, in der Welt noch nicht gesetzt; Bild vorläufig von dorf_bruecke_01",
+   "modell3d": {
+    "url": "img/objekte3d/hafen/hafen_steg_b6_leiter.glb",
+    "wind": 0,
+    "fest": true
+   }
+  },
+  {
+   "id": "hafen_steg_b6_mitte_1m",
+   "name": "Steg B6 – Mitte 1m",
+   "kategorie": "wasserbau",
+   "bild": "img/welt/gebaeude/dorf_bruecke_01.webp",
+   "groesse": [
+    367,
+    217
+   ],
+   "anker": [
+    0.4414,
+    0.9263
+   ],
+   "massstab": 1,
+   "kollision": null,
+   "tiefe": "boden",
+   "interaktion": null,
+   "herkunft": "Hafenbaukasten der eigenen Gebäudepipeline (img/objekte3d/hafen/LIESMICH_Hafen.md) – nur für die Werkstatt, in der Welt noch nicht gesetzt; Bild vorläufig von dorf_bruecke_01",
+   "modell3d": {
+    "url": "img/objekte3d/hafen/hafen_steg_b6_mitte_1m.glb",
+    "wind": 0,
+    "fest": true
+   }
+  },
+  {
+   "id": "hafen_steg_b6_mitte_2m",
+   "name": "Steg B6 – Mitte 2m",
+   "kategorie": "wasserbau",
+   "bild": "img/welt/gebaeude/dorf_bruecke_01.webp",
+   "groesse": [
+    367,
+    217
+   ],
+   "anker": [
+    0.4414,
+    0.9263
+   ],
+   "massstab": 1,
+   "kollision": null,
+   "tiefe": "boden",
+   "interaktion": null,
+   "herkunft": "Hafenbaukasten der eigenen Gebäudepipeline (img/objekte3d/hafen/LIESMICH_Hafen.md) – nur für die Werkstatt, in der Welt noch nicht gesetzt; Bild vorläufig von dorf_bruecke_01",
+   "modell3d": {
+    "url": "img/objekte3d/hafen/hafen_steg_b6_mitte_2m.glb",
+    "wind": 0,
+    "fest": true
+   }
+  },
+  {
+   "id": "hafen_steg_b6_poller",
+   "name": "Steg B6 – Poller",
+   "kategorie": "wasserbau",
+   "bild": "img/welt/gebaeude/dorf_bruecke_01.webp",
+   "groesse": [
+    367,
+    217
+   ],
+   "anker": [
+    0.4414,
+    0.9263
+   ],
+   "massstab": 1,
+   "kollision": {
+    "art": "kreis",
+    "r": 0.25
+   },
+   "tiefe": "fuss",
+   "interaktion": null,
+   "herkunft": "Hafenbaukasten der eigenen Gebäudepipeline (img/objekte3d/hafen/LIESMICH_Hafen.md) – nur für die Werkstatt, in der Welt noch nicht gesetzt; Bild vorläufig von dorf_bruecke_01",
+   "modell3d": {
+    "url": "img/objekte3d/hafen/hafen_steg_b6_poller.glb",
+    "wind": 0,
+    "fest": true
+   }
   }
  ]
 }

@@ -35,7 +35,10 @@ try {
   { sende(ida, { t: "ort", ort: "hauptmann_gruft" }); await stelle(ida, 11216, 9614); const z = await kampf("ida", 11216, 9614); await schlaf(2500);
     const hm = () => z && z.w.find((w) => w[2] === "grauer_hauptmann");
     check(Boolean(hm()), "Der Graue Hauptmann steht in Idas Kopie der Gruft");
-    const s = z ? await kaempfen(z, ["grauer_hauptmann", "wiedergaenger"], () => erl(ida, E4, "hauptmann"), 330000) : 0; /* unter 400 s je Test; der Hauptmann ist zu stark (#156) */
+    /* Engpass (CI 15.12.: 330 s ohne Sieg unter Last, „2 Siege“ an Wiedergängern): Ida bleibt am Hauptmann – seine gerufene Wacht nur, wenn sie Ida bindet
+       (kaempfen → binderBekaempfen) –, und hat mehr Zeit (Grenze je Test 600 s, davor und danach zusammen unter 90 s). KDIAG: je Ziel eine Zeile, damit ein Rot sagt, woran es lag. */
+    process.env.KDIAG = process.env.KDIAG || "1";
+    const s = z ? await kaempfen(z, ["grauer_hauptmann"], () => erl(ida, E4, "hauptmann"), 450000) : 0; /* der Hauptmann ist zu stark (#156) */
     check(erl(ida, E4, "hauptmann"), `Der Graue Hauptmann besiegt (${s} Siege)`); if (z) { z.ws.close(); await schlaf(2500); } }
   await objekt(ida, E4, "e4_klinge"); check(erl(ida, E4, "klinge") && anzahl(ida, "klinge_hauptmann") === 1, "Die Klinge des Hauptmanns aufgehoben (Questobjekt)");
   check(await sprich(ida, E4, "wigand", "klinge_geben") && fertig(ida, E4), "E4 fertig, Lohn abgeholt");

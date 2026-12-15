@@ -20,6 +20,11 @@ var _titel: Label
 var _status_zeit := 0.0
 var _vorlagen_liste: ItemList
 var _reiter: HFlowContainer
+var alte_zeigen := false         ## Palette: auch alte Teile (ohne neues Modell) zeigen
+var _neu_ids := {}               ## ids der neuen Teile (stile.json, huellen.json, Hafen-/Brückenbaukasten)
+var _filter_aktiv := false       ## nur wenn die Listen der Welt da sind (sonst alles zeigen)
+var _neu_fuellen: Array = []     ## [fuellen, suche] je Liste
+var boden_knopf: CheckButton
 
 const KATEGORIEN := [
 	["Häuser", ["gebaeude"]],
@@ -118,6 +123,14 @@ func _oben_bauen() -> void:
 	_dach_knopf.focus_mode = Control.FOCUS_NONE
 	_dach_knopf.toggled.connect(func(an): w.daecher(an))
 	h.add_child(_dach_knopf)
+	var nb := CheckButton.new()
+	boden_knopf = nb
+	nb.text = "Neuer Boden"
+	nb.tooltip_text = "Bodenbaukasten (Texturen, weiche Übergänge) – nur in der Werkstatt, das Spiel zeigt noch den bisherigen Boden"
+	nb.button_pressed = w.neuer_boden
+	nb.focus_mode = Control.FOCUS_NONE
+	nb.toggled.connect(func(an): w.boden_umschalten(an))
+	h.add_child(nb)
 	var gk := CheckButton.new()
 	gk.text = "Gegner"
 	gk.tooltip_text = "Gegner der Spielwelt zeigen"
@@ -226,6 +239,17 @@ func _links_bauen() -> void:
 	_reiter = reiter
 	var gruppe := ButtonGroup.new()
 	_links.add_child(reiter)
+	_neu_bestimmen()
+	var alt := CheckBox.new()
+	alt.text = "Alte Teile zeigen"
+	alt.tooltip_text = "Häuser ohne Stil-Hülle und alte Deko. In der Welt bleiben alte Objekte immer sichtbar und bearbeitbar."
+	alt.focus_mode = Control.FOCUS_NONE
+	alt.visible = _filter_aktiv
+	alt.toggled.connect(func(an):
+		alte_zeigen = an
+		for f in _neu_fuellen:
+			f[0].call(f[1].text))
+	_links.add_child(alt)
 	_links.add_child(_palette)
 	for kat in KATEGORIEN:
 		var eintraege: Array = []
@@ -270,6 +294,8 @@ func _liste_bauen(titel: String, eintraege: Array) -> Control:
 		liste.clear()
 		for e in eintraege:
 			var name := String(e.get("name", e["id"]))
+			if _filter_aktiv and not alte_zeigen and not _neu_ids.has(String(e["id"])):
+				continue
 			if filter != "" and not (name.to_lower().contains(filter.to_lower()) or String(e["id"]).contains(filter.to_lower())):
 				continue
 			var i := liste.add_item(name)
@@ -277,8 +303,36 @@ func _liste_bauen(titel: String, eintraege: Array) -> Control:
 			liste.set_item_tooltip(i, String(e["id"]) + ("  (Platzhalter: kein 3D-Modell)" if w.modelle != null and w.modelle.art(String(e["id"])) == "platzhalter" else ""))
 	fuellen.call("")
 	suche.text_changed.connect(fuellen)
+	_neu_fuellen.append([fuellen, suche])
 	liste.item_selected.connect(func(i): w.platzieren_beginnen(String(liste.get_item_metadata(i))); liste.deselect_all())
 	return v
+
+## Neue Teile (Wunsch des Nutzers, Variante A): Häuser mit Stil-Hülle (img/objekte3d/stil/huellen.json → plaene „Bauplan@Stil“),
+## Objekte mit Modell aus den eigenen Pipelines (huellen.json → objekte, bibliothek/stile.json → objekte außer „eigen“),
+## Hafen-, Brücken- und Stegbaukasten und das Modul-Set (modul_…). Fehlen die Listen (vor #433), zeigt die Palette alles.
+func _neu_bestimmen() -> void:
+	var h = w.quelle.json("img/objekte3d/stil/huellen.json")
+	var st = w.quelle.json("realtime/welt/bibliothek/stile.json")
+	if not (h is Dictionary) and not (st is Dictionary):
+		return
+	_filter_aktiv = true
+	var eigen := {}
+	if st is Dictionary:
+		for id in st.get("objekte", {}):
+			if String(st["objekte"][id]).begins_with("eigen"):
+				eigen[id] = true
+			else:
+				_neu_ids[id] = true
+	if h is Dictionary:
+		for p in h.get("plaene", []):
+			_neu_ids[String(p).get_slice("@", 0)] = true
+		for id in h.get("objekte", {}):
+			if not eigen.has(id):
+				_neu_ids[id] = true
+	for id in w.bib:
+		for pre in ["hafen_", "bruecke_holz", "steg_holz", "modul_"]:
+			if String(id).begins_with(pre):
+				_neu_ids[id] = true
 
 # Haus-Vorlagen: mehrere gewählte Objekte zusammen sichern und wieder setzen (user://werkstatt/vorlagen.json)
 const VORLAGEN := "user://werkstatt/vorlagen.json"
