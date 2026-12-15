@@ -152,6 +152,7 @@ func region_laden(id: String) -> void:
 	auswahl.clear()
 	undo.clear_history()
 	region = r
+	_id_zaehler = 0
 	ox = float(region["ursprung"][0]) * 32.0 - 6400.0
 	oz = float(region["ursprung"][1]) * 32.0 - 6400.0
 	var o = quelle.json(region_pfad("objekte.json"))
@@ -217,11 +218,16 @@ func eintrag(id: String) -> Dictionary:
 	var n: Node3D = knoten.get(id)
 	return n.get_meta("eintrag") if n != null else {}
 
-func neue_id(typ: String) -> String:
-	var basis := "ws_%s_%s" % [typ.get_slice("_", 0).substr(0, 6), str(int(Time.get_unix_time_from_system()) % 1000000)]
+## Neue ids: Präfix ws_ (kein Welt-Skript löscht es, Absprache mit Welt 15.12.) + laufende Nummer je Region
+func neue_id(_typ: String) -> String:
+	if _id_zaehler == 0:
+		for e in objekte:
+			var id := String(e.get("id", ""))
+			if id.begins_with("ws_") and id.substr(3).is_valid_int():
+				_id_zaehler = maxi(_id_zaehler, int(id.substr(3)))
 	while true:
 		_id_zaehler += 1
-		var id := "%s_%d" % [basis, _id_zaehler]
+		var id := "ws_%d" % _id_zaehler
 		if not knoten.has(id):
 			return id
 	return ""

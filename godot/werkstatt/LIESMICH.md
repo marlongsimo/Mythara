@@ -15,7 +15,7 @@ Eigene Mac-App zum Bauen der Welt per Drag and Drop. Gleicher Godot-Code und gle
 | `modelle.gd` | Modell je Objektart wie im Spiel (Gebäude mit Dach getrennt, Kleinteile, Bibliothek, glb, sonst Platzhalter) |
 | `kamera.gd` | Flugkamera (Maus, Trackpad, Tasten) |
 | `oberflaeche.gd` | Leiste, Palette, Vorlagen, Eigenschaften, Prüfungen, Aktualisieren/Veröffentlichen |
-| `wege.gd` | Wege als Linien in `realtime/welt/orte_wegenetz.json`, zugleich in den Boden gemalt |
+| `wege.gd` | Wege als Linien (Hilfslinien nur in `user://werkstatt/wege.json`), ins Spiel kommt der Weg als Bodenzeichen in `gelaende.txt` |
 | `boden.gd` | Boden malen in `realtime/welt/regionen/<r>/gelaende.txt` |
 | `pruefungen.gd` | Schnellprüfungen (Wasser, Haus, Türen, Wege, Dreiecke je Chunk) |
 | `quelle.gd` | Weltquellen lesen/schreiben im Stil der vorhandenen Dateien |

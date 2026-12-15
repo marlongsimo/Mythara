@@ -1,10 +1,12 @@
 extends Node3D
-## Wege als Linien (realtime/welt/orte_wegenetz.json → "wege": name, breite, zeichen, punkte in Weltfeldern).
+## Wege als Linien (Format wie orte_wegenetz.json: name, breite, zeichen, punkte in Weltfeldern). Die Linien sind nur ein Hilfsmittel der Werkstatt
+## und liegen in user://werkstatt/wege.json – ins Spiel kommt der Weg als Bodenzeichen in regionen/<r>/gelaende.txt (Absprache mit Welt 15.12.:
+## orte_wegenetz.json und wegenetz.json erzeugt wegenetz.mjs, dort wird nichts eingetragen).
 ## Punkte ziehen, einfügen (Alt+Klick auf die Linie), löschen (Entf), verlängern (Shift+Klick bei gewähltem Endpunkt), abzweigen (Shift+Klick bei
 ## gewähltem Mittelpunkt), neuer Weg (Knopf, dann Punkte klicken, Esc/Enter beendet). Der Weg wird zugleich in den Boden gemalt (gelaende.txt),
-## wie es die Welt-Skripte tun – so sieht man ihn im Spiel. Die Wege aus wegenetz.json (Übersicht der Fernwege) werden grau mitgezeigt.
+## wie es die Welt-Skripte tun. Die Wege aus wegenetz.json und orte_wegenetz.json (von Skripten erzeugt) werden grau mitgezeigt.
 
-const DATEI := "realtime/welt/orte_wegenetz.json"
+const DATEI := "user://werkstatt/wege.json"
 var w
 var daten: Dictionary = {}
 var wege: Array = []          ## Einträge von orte_wegenetz.json["wege"] (bearbeitbar)
@@ -52,11 +54,13 @@ func _ready() -> void:
 
 func region_geladen() -> void:
 	if daten.is_empty():
-		var d = w.quelle.json(DATEI)
+		var d = JSON.parse_string(FileAccess.get_file_as_string(DATEI)) if FileAccess.file_exists(DATEI) else null
 		daten = d if d is Dictionary else {"wege": []}
 		wege = daten.get("wege", [])
-		var f = w.quelle.json("realtime/welt/wegenetz.json")
-		fern = f.get("wege", []) if f is Dictionary else []
+		for datei in ["realtime/welt/wegenetz.json", "realtime/welt/orte_wegenetz.json"]:
+			var f = w.quelle.json(datei)
+			if f is Dictionary:
+				fern.append_array(f.get("wege", []))
 	gewaehlt = -1
 	punkt = -1
 	_zeichnen()
@@ -331,7 +335,10 @@ func speichern() -> void:
 	if not _schmutzig:
 		return
 	daten["wege"] = wege
-	w.quelle.json_schreiben(DATEI, daten, "Wege")
+	DirAccess.make_dir_recursive_absolute(DATEI.get_base_dir())
+	var f := FileAccess.open(DATEI, FileAccess.WRITE)
+	f.store_string(JSON.stringify(daten, " "))
+	f.close()
 	_schmutzig = false
 
 # ───────────────────────── Werkzeug-Leiste ─────────────────────────
@@ -341,7 +348,7 @@ func ui_bauen(c: VBoxContainer) -> void:
 	t.add_theme_font_size_override("font_size", 16)
 	c.add_child(t)
 	var h := Label.new()
-	h.text = "Punkt ziehen = verschieben\nAlt+Klick auf Linie = Punkt einfügen\nShift+Klick = verlängern bzw. abzweigen\nEntf = Punkt (oder Weg) löschen\nGrau = Fernwege (nur Anzeige)"
+	h.text = "Punkt ziehen = verschieben\nAlt+Klick auf Linie = Punkt einfügen\nShift+Klick = verlängern bzw. abzweigen\nEntf = Punkt (oder Weg) löschen\nGrau = Wege der Welt-Skripte (nur Anzeige)\nDein Weg wird in den Boden gemalt."
 	h.autowrap_mode = TextServer.AUTOWRAP_WORD
 	h.custom_minimum_size.x = 220
 	c.add_child(h)
