@@ -178,28 +178,56 @@
    "name": "held",
    "text": "Held (Körper, Haut, Haare, Bärte)",
    "muster": [
-    "modelle/figuren/held*.glb",
+    "modelle/figuren/held*.glb"
+   ]
+  },
+  {
+   "name": "held_haut",
+   "text": "Hauttexturen des Helden",
+   "muster": [
     "modelle/figuren/held*.webp"
    ]
   },
   {
-   "name": "ausruestung_mann_brust",
-   "text": "Rüstung Brust (Mann)",
+   "name": "ausruestung_mann_brust_a",
+   "text": "Rüstung Brust (Mann) (Sets a–e)",
    "muster": [
-    "modelle/figuren/held5mann_teile/ruestung.brust*"
+    "modelle/figuren/held5mann_teile/ruestung.brust.[a-e]*"
    ]
   },
   {
-   "name": "ausruestung_mann_beine",
-   "text": "Rüstung Beine (Mann)",
+   "name": "ausruestung_mann_brust_b",
+   "text": "Rüstung Brust (Mann) (Sets f–z)",
    "muster": [
-    "modelle/figuren/held5mann_teile/ruestung.beine*"
+    "modelle/figuren/held5mann_teile/ruestung.brust.[f-z]*"
    ]
   },
   {
-   "name": "ausruestung_mann_kopf",
-   "text": "Helme und Köpfe (Mann)",
+   "name": "ausruestung_mann_beine_a",
+   "text": "Rüstung Beine (Mann) (Sets a–e)",
    "muster": [
+    "modelle/figuren/held5mann_teile/ruestung.beine.[a-e]*"
+   ]
+  },
+  {
+   "name": "ausruestung_mann_beine_b",
+   "text": "Rüstung Beine (Mann) (Sets f–z)",
+   "muster": [
+    "modelle/figuren/held5mann_teile/ruestung.beine.[f-z]*"
+   ]
+  },
+  {
+   "name": "ausruestung_mann_kopf_a",
+   "text": "Helme und Köpfe (Mann) (Sets a–e)",
+   "muster": [
+    "modelle/figuren/held5mann_teile/kopf.helm.[a-e]*"
+   ]
+  },
+  {
+   "name": "ausruestung_mann_kopf_b",
+   "text": "Helme und Köpfe (Mann) (Sets f–z)",
+   "muster": [
+    "modelle/figuren/held5mann_teile/kopf.helm.[f-z]*",
     "modelle/figuren/held5mann_teile/kopf.*"
    ]
   },
@@ -211,23 +239,45 @@
    ]
   },
   {
-   "name": "ausruestung_frau_brust",
-   "text": "Rüstung Brust (Frau)",
+   "name": "ausruestung_frau_brust_a",
+   "text": "Rüstung Brust (Frau) (Sets a–e)",
    "muster": [
-    "modelle/figuren/held5frau_teile/ruestung.brust*"
+    "modelle/figuren/held5frau_teile/ruestung.brust.[a-e]*"
    ]
   },
   {
-   "name": "ausruestung_frau_beine",
-   "text": "Rüstung Beine (Frau)",
+   "name": "ausruestung_frau_brust_b",
+   "text": "Rüstung Brust (Frau) (Sets f–z)",
    "muster": [
-    "modelle/figuren/held5frau_teile/ruestung.beine*"
+    "modelle/figuren/held5frau_teile/ruestung.brust.[f-z]*"
    ]
   },
   {
-   "name": "ausruestung_frau_kopf",
-   "text": "Helme und Köpfe (Frau)",
+   "name": "ausruestung_frau_beine_a",
+   "text": "Rüstung Beine (Frau) (Sets a–e)",
    "muster": [
+    "modelle/figuren/held5frau_teile/ruestung.beine.[a-e]*"
+   ]
+  },
+  {
+   "name": "ausruestung_frau_beine_b",
+   "text": "Rüstung Beine (Frau) (Sets f–z)",
+   "muster": [
+    "modelle/figuren/held5frau_teile/ruestung.beine.[f-z]*"
+   ]
+  },
+  {
+   "name": "ausruestung_frau_kopf_a",
+   "text": "Helme und Köpfe (Frau) (Sets a–e)",
+   "muster": [
+    "modelle/figuren/held5frau_teile/kopf.helm.[a-e]*"
+   ]
+  },
+  {
+   "name": "ausruestung_frau_kopf_b",
+   "text": "Helme und Köpfe (Frau) (Sets f–z)",
+   "muster": [
+    "modelle/figuren/held5frau_teile/kopf.helm.[f-z]*",
     "modelle/figuren/held5frau_teile/kopf.*"
    ]
   },
