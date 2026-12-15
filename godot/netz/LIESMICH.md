@@ -124,3 +124,28 @@ Die offene Welt, Türme, Untergrund und die Boss-Räume sind EINE Kampfwelt „w
 - `Netz.zu_freund(name)` – zum Freund teleportieren (Servertyp `zufreund`: nur online, nicht im Kampf, Gebiet frei; auf der Startinsel Ankerholm abgelehnt). Antwort: `Spielzustand.zu_freund_ergebnis(name, ok, text)`; bei Erfolg springt der Held (wie Wegstein), sonst Systemzeile mit dem Grund.
 - Test live mit zwei frischen Konten (beide danach gelöscht): `netz/test/soziales_test.tscn` (`--rolle=a|b`, je eigener `XDG_DATA_HOME`, gemeinsame `--datei=…`).
 - Der Servertyp `untersucht` (Gegner untersuchen) kam schon mit Paket 1 (`Netz.gegner_untersuchen`).
+
+## Nias Salon (Paket 6)
+- `Netz.salon_daten()` (aus `netz/salon.json`, erzeugt von `werkzeug/salon.mjs`), `Netz.am_salon(pos)`, `Netz.salon_bitten(aussehen)` (meldet die Stelle, sendet `salon`).
+- Antwort: Signal `Spielzustand.salon_ergebnis(ok, text, preis)`; bei Erfolg sind `Spielzustand.held.aussehen` und die Heldenliste neu. Der Server prüft Aussehen, Nähe und Splitter (500) und bucht erst dann ab.
+- Serverschalter „Leder-Look“: `Spielzustand.leder_look` + Signal `leder_look_geaendert`.
+- Test: `netz/test/salon_test.tscn` (live, frisches Konto; ein gültig anderes Aussehen ist ohne Splitter und vor Ort nicht prüfbar).
+
+## Pets (Paket 6)
+- `Netz.pets()` (aus `netz/pets.json`, erzeugt von `werkzeug/pets.mjs`): `{id: {name, beruf, tat, gruender, nur_beute, text, gegenstand, bild}}`; `pet_aus_gegenstand(g)`, `pets_im_rucksack()`.
+- `Netz.pet_rufen(id)` / `pet_weg()`: der Server prüft den Rucksack (sonst Systemtext „Diesen Begleiter hast du noch nicht gefunden.“). `Netz.pet_aktiv()` liest das eigene Pet aus `Spielzustand.welt_spieler`; fremde Pets stehen dort als `pet`.
+- Signal `Spielzustand.pet_fund(id, wo)`: Fund beim Sammeln oder Gründer-Pet beim Anmelden (`wo` ≠ „“).
+- Test: `netz/test/pet_test.tscn` (live, frisches Konto; ein echter Fund ist nicht prüfbar).
+
+## Admin-Welt (Paket 7; nur Admins in „Riftmere Admin“, der Server prüft jedes Mal)
+- `Netz.admin_befehl(m)`: `{tat: lesen | voreinstellung(name) | skill(skill, level) | splitter(anzahl) | gegenstand(id, anzahl) | quest(id, stand) | alleQuests(stand) | merker | bossfassung(name)}`. Antwort: `Spielzustand.admin_stand {ok, text, stand}` + Signal `admin_stand_geaendert`. Bei „neuLaden“ verbindet sich Netz nach 0,7 s neu (`verlassen()` + `beitreten()`), damit Inventar und Quests frisch kommen.
+- `Netz.admin_ziele_laden()` → `Spielzustand.admin_ziele [{id, name, kategorie stadt|region|splitterstein|boss, region, stufe?}]` + Signal `admin_ziele_geaendert`; `Netz.admin_ziele()` gibt die Liste.
+- `Netz.admin_teleport(id)`: meldet die Stelle, der Server setzt sie, Netz versetzt den Helden (Teleportklang, Kampfkanal neu). Fehler als `Spielzustand.melden`.
+- Test: `netz/test/admin_test.tscn` (ohne Admin-Recht: prüft nur die Ablehnung; ein echter Admin-Lauf ist so nicht möglich).
+
+## Status vom Server (Paket 6a, 15.12.)
+- Update-Countdown (`t:"update"`): füllt `Spielzustand.update = {stufe: countdown|live|laeuft, um, versatz, text, sperre, minuten}` und sendet `update_geaendert` – das HUD-Band `hud/updateband.gd` liest genau das. `Netz.update_rest_ms()` = Millisekunden bis zum Live-Gang (Serveruhr), `-1` ohne Countdown. (Vorher stand der Text irrtümlich als Fehlermeldung im Chat.) `gast_aus` bleibt eine Fehlermeldung.
+- Etappen (`t:"etappen"`, kommt beim Anmelden): `Spielzustand.etappen` (Nummern), `etappen_empfangen`, Signal `etappen_geaendert`, `Netz.etappe_an(n)`.
+- Heldenstufe (`t:"stufe"`): setzt `Spielzustand.held.level`.
+- Filmmodus (`t:"film"`, nur Admins): `Spielzustand.film = {erlaubt, studio}`, Signal `film_geaendert`; `Netz.film_befehl("spezial"|"unverwundbar"|"angriff"|"statisten"|"statisten_weg", daten)` schickt `film_*` auf dem Kampfkanal (nur wenn erlaubt; der Server prüft Admin).
+- Test live: `netz/test/status_test.tscn` (frisches Konto, am Ende gelöscht; Update und Stufe als Servernachricht nachgestellt).

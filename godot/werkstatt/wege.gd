@@ -325,8 +325,8 @@ func _neu_malen(i: int) -> void:
 				var m := Vector2(x + 0.5, y + 0.5)
 				if Geometry2D.get_closest_point_to_segment(m, a, b).distance_to(m) <= r:
 					var alt: String = w.boden.zeichen_bei(x, y)
-					if alt == "" or alt in ["~", "w", "o", "M"]:
-						continue   # nicht ins Wasser malen
+					if alt == "" or (alt in ["~", "w", "o", "M"] and not (zeichen in ["~", "w", "o"])):
+						continue   # Wege nicht ins Wasser malen (Flüsse schon)
 					gemalt[f] = alt
 					w.boden.setze(x, y, zeichen)
 	_gemalt[i] = gemalt
@@ -348,7 +348,7 @@ func ui_bauen(c: VBoxContainer) -> void:
 	t.add_theme_font_size_override("font_size", 16)
 	c.add_child(t)
 	var h := Label.new()
-	h.text = "Punkt ziehen = verschieben\nAlt+Klick auf Linie = Punkt einfügen\nShift+Klick = verlängern bzw. abzweigen\nEntf = Punkt (oder Weg) löschen\nGrau = Wege der Welt-Skripte (nur Anzeige)\nDein Weg wird in den Boden gemalt."
+	h.text = "Fluss: Weg mit Boden „Wasser“ ziehen.\nPunkt ziehen = verschieben\nAlt+Klick auf Linie = Punkt einfügen\nShift+Klick = verlängern bzw. abzweigen\nEntf = Punkt (oder Weg) löschen\nGrau = Wege der Welt-Skripte (nur Anzeige)\nDein Weg wird in den Boden gemalt."
 	h.autowrap_mode = TextServer.AUTOWRAP_WORD
 	h.custom_minimum_size.x = 220
 	c.add_child(h)
@@ -378,8 +378,8 @@ func ui_bauen(c: VBoxContainer) -> void:
 	_art_wahl = OptionButton.new()
 	_art_wahl.focus_mode = Control.FOCUS_NONE
 	for a in w.boden.arten:
-		if String(a.get("kategorie", "")) == "wasser":
-			continue
+		if String(a["zeichen"]) == "M":
+			continue   # Meer nicht als Weg/Fluss
 		_art_wahl.add_item("%s „%s“" % [a.get("name", a["id"]), a["zeichen"]])
 		_art_wahl.set_item_metadata(_art_wahl.item_count - 1, String(a["zeichen"]))
 	_art_wahl.item_selected.connect(func(i): if gewaehlt >= 0: _eigenschaft(gewaehlt, "zeichen", String(_art_wahl.get_item_metadata(i))))

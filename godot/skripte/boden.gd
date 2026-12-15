@@ -97,11 +97,19 @@ func aktualisieren(dt: float) -> void:
 
 ## Antippen: nächster Gegenstand im Bild (höchstens 60 Bildpunkte): alle Stücke auf dem Feld aufheben
 func antippen(bild: Vector2, kamera: Camera3D) -> bool:
-	if not Netz.has_method("aufheben"):
+	var t := _treffer(bild, kamera)
+	if t.is_empty():
 		return false
+	_aufheben(t)
+	return true
+
+## Gegenstand am Boden unter dem Bildpunkt: {ids (alle auf dem Feld), p (Position), name}; {} = keiner
+func _treffer(bild: Vector2, kamera: Camera3D) -> Dictionary:
+	if not Netz.has_method("aufheben"):
+		return {}
 	var liste = Spielzustand.get("boden")
 	if not (liste is Dictionary):
-		return false
+		return {}
 	var best = null
 	var bd := 60.0
 	for id in da:
@@ -112,7 +120,7 @@ func antippen(bild: Vector2, kamera: Camera3D) -> bool:
 			bd = sp.distance_to(bild)
 			best = id
 	if best == null or not (liste as Dictionary).has(best):
-		return false
+		return {}
 	var p: Vector2 = (liste as Dictionary)[best].get("pos", Vector2.ZERO)
 	var ids: Array = []
 	for id in liste:
@@ -120,6 +128,18 @@ func antippen(bild: Vector2, kamera: Camera3D) -> bool:
 		if floor(q.x) == floor(p.x) and floor(q.y) == floor(p.y):
 			ids.append(id)
 	var gn: String = String(Netz.gegenstand(String((liste as Dictionary)[best].get("g", ""))).get("name", ""))
+	return {"ids": ids, "p": p, "name": gn}
+
+func _aufheben(t: Dictionary) -> void:
+	var gn: String = t["name"]
+	var p: Vector2 = t["p"]
 	Spielzustand.tat_zeigen("%s aufheben" % gn if gn != "" else "Aufheben")
-	Netz.aufheben(ids, Vector2(floor(p.x) + 0.5, floor(p.y) + 0.5))
-	return true
+	Netz.aufheben(t["ids"], Vector2(floor(p.x) + 0.5, floor(p.y) + 0.5))
+
+## Langdruck-Menü: Gegenstand am Boden (Aufheben; bei mehreren auf dem Feld „Alles aufheben“ in einem Eintrag)
+func ziel_bei(bild: Vector2, kamera: Camera3D) -> Dictionary:
+	var t := _treffer(bild, kamera)
+	if t.is_empty():
+		return {}
+	var gn: String = t["name"] if String(t["name"]) != "" else "Gegenstand"
+	return {"art": "boden", "name": gn, "farbe": "ding", "aktionen": [{"text": "%s aufheben" % gn if (t["ids"] as Array).size() == 1 else "Alles aufheben", "sym": "✋", "haupt": true, "tat": func(): _aufheben(t)}]}
