@@ -829,3 +829,4 @@ Ersetzt die bisherige Beute-Regel für die Skilling-Bosse. Axt und Spitzhacke al
 - **Migration 064 eingespielt** (15.12., Leitstelle): Spalte rpg_held.oberteil (Standard leinen), neue Frisuren halbglatze/kurzhaar (Mann) und kurzhaar/dreads (Frau).
 - **Nach dem Test von Build 104** (Nutzer 15.12.): Die Web-Entwicklung wird komplett aufgelöst. Objekte und Figuren erstellt der Nutzer selbst extern und gibt sie weiter. Danach höchstens 5 Chats.
 - **5-Chat-Aufteilung bestätigt** (Nutzer 15.12.): 1 Leitstelle, 2 Godot-Spiel (Lead, HUD, Netz, Bugs), 3 Server & Systeme (inkl. Quests), 4 Welt & Werkstatt, 5 Integration & Builds (inkl. Englisch). Entfallen: Oberfläche/Web, Figuren, Quests, Video, Big Update. Umsetzung erst, wenn Build 104 und die neueste Werkstatt online sind; dabei werden neue Chats mit frischem Stand und Übergabe eröffnet.
+- **Frisurname** (Nutzer 15.12.): Die Mann-Frisur „offen“ heißt in der Anzeige „Dreads“ (die Kennung bleibt „offen“).
