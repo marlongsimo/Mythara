@@ -63,6 +63,8 @@ signal geschosse_geaendert()
 signal wirkungen_geaendert()
 ## Update-Countdown (server/src/update.ts → Updateband im HUD); Netz füllt `update` mit der Servernachricht t:"update" und sendet das Signal
 signal update_geaendert()
+## Gebet hat geheilt: Heilung (Leben), Leben jetzt, Höchstleben
+signal gebet(heilung: int, lp: int, max: int)
 ## Admin-Welt: Antwort des Servers auf Netz.admin_befehl (admin_stand = {ok, text, stand})
 signal admin_stand_geaendert()
 ## Admin-Welt: Teleportziele da (admin_ziele = [{id, name, kategorie "stadt"|"region"|"splitterstein"|"boss", region, stufe?}])

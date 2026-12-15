@@ -1,0 +1,353 @@
+{
+ "bestanden": true,
+ "pruefungen": {
+  "nahtlos_generator": {
+   "ok": true,
+   "schichten": 16,
+   "grenze": 1.3,
+   "schlechteste": 1.19,
+   "ueber_grenze": {}
+  },
+  "gegenprobe_naht_erkannt": {
+   "ok": true,
+   "kaputte_kacheln": 16,
+   "erkannt": 16,
+   "kleinster_wert": 3.49
+  },
+  "nahtlos_ausgabe_webp": {
+   "ok": true,
+   "kacheln": 64,
+   "grenze_farbstufen": {
+    "farbe": 2.0,
+    "hoehe": 8.0
+   },
+   "groesster_ueberschuss_farbe": 2.51,
+   "groesster_ueberschuss_hoehe": 5.54,
+   "ueber_grenze": {}
+  },
+  "typpruefung_boden3d_ts": {
+   "ok": true,
+   "ausgabe": ""
+  },
+  "shader_uebersetzt_512": {
+   "ok": true,
+   "meldungen": []
+  },
+  "helligkeit_wie_vorher": {
+   "ok": true,
+   "verhaeltnis_neu_zu_alt": {
+    "platz": 1.003,
+    "west": 1.018,
+    "sued": 0.99,
+    "berg": 0.897
+   },
+   "erlaubt": "0,9 bis 1,1 (ohne Berg)"
+  },
+  "nachbarwahl_im_shader": {
+   "ok": true,
+   "proben": 172032,
+   "falsch": 0
+  },
+  "gegenprobe_vertauschte_reihen_erkannt": {
+   "ok": true,
+   "proben": 172032,
+   "falsch": 15153
+  },
+  "shader_uebersetzt_256": {
+   "ok": true,
+   "meldungen": []
+  },
+  "groessen": {
+   "ok": true,
+   "dateien_kb": {
+    "boden_farbe_256.webp": 409,
+    "boden_farbe_512.webp": 755,
+    "boden_hoehe_256.webp": 437,
+    "boden_hoehe_512.webp": 810,
+    "boden_schichten.json": 2
+   },
+   "grafikspeicher_mb_mit_mipmaps": {
+    "256": 5.3,
+    "512": 21.3
+   },
+   "download_handy_kb": 846,
+   "download_rechner_kb": 1565
+  }
+ },
+ "naht_generator_je_schicht": {
+  "gras": 1.04,
+  "gras_trocken": 1.02,
+  "gras_blumen": 1.05,
+  "waldboden": 1.02,
+  "erde": 1.19,
+  "lehm_rissig": 0.97,
+  "schlamm": 1.06,
+  "sand": 1.18,
+  "kies": 1.08,
+  "kopfstein": 1.03,
+  "steinplatten": 0.98,
+  "fels": 0.92,
+  "schnee": 0.91,
+  "eis": 1.01,
+  "dielen": 0.69,
+  "acker": 1.0
+ },
+ "kantensprung_ausgabe_farbstufen": {
+  "gras_farbe_512": [
+   1.1,
+   1.28
+  ],
+  "gras_hoehe_512": [
+   0.46,
+   2.47
+  ],
+  "gras_trocken_farbe_512": [
+   0.8,
+   1.34
+  ],
+  "gras_trocken_hoehe_512": [
+   0.88,
+   1.97
+  ],
+  "gras_blumen_farbe_512": [
+   1.01,
+   2.15
+  ],
+  "gras_blumen_hoehe_512": [
+   0.61,
+   2.91
+  ],
+  "waldboden_farbe_512": [
+   0.81,
+   1.21
+  ],
+  "waldboden_hoehe_512": [
+   0.6,
+   2.12
+  ],
+  "erde_farbe_512": [
+   0.76,
+   0.96
+  ],
+  "erde_hoehe_512": [
+   0.22,
+   1.23
+  ],
+  "lehm_rissig_farbe_512": [
+   0.54,
+   1.78
+  ],
+  "lehm_rissig_hoehe_512": [
+   0.35,
+   1.78
+  ],
+  "schlamm_farbe_512": [
+   0.56,
+   0.56
+  ],
+  "schlamm_hoehe_512": [
+   0.71,
+   0.53
+  ],
+  "sand_farbe_512": [
+   0.61,
+   0.58
+  ],
+  "sand_hoehe_512": [
+   0.81,
+   1.25
+  ],
+  "kies_farbe_512": [
+   1.57,
+   2.69
+  ],
+  "kies_hoehe_512": [
+   2.05,
+   3.86
+  ],
+  "kopfstein_farbe_512": [
+   0.9,
+   1.16
+  ],
+  "kopfstein_hoehe_512": [
+   0.4,
+   1.56
+  ],
+  "steinplatten_farbe_512": [
+   0.59,
+   1.25
+  ],
+  "steinplatten_hoehe_512": [
+   1.21,
+   3.37
+  ],
+  "fels_farbe_512": [
+   0.59,
+   2.1
+  ],
+  "fels_hoehe_512": [
+   0.22,
+   5.4
+  ],
+  "schnee_farbe_512": [
+   0.67,
+   0.77
+  ],
+  "schnee_hoehe_512": [
+   -0.06,
+   0.43
+  ],
+  "eis_farbe_512": [
+   0.77,
+   2.21
+  ],
+  "eis_hoehe_512": [
+   0.27,
+   6.16
+  ],
+  "dielen_farbe_512": [
+   -0.28,
+   7.85
+  ],
+  "dielen_hoehe_512": [
+   -2.66,
+   42.09
+  ],
+  "acker_farbe_512": [
+   0.78,
+   0.87
+  ],
+  "acker_hoehe_512": [
+   0.12,
+   1.72
+  ],
+  "gras_farbe_256": [
+   1.3,
+   2.81
+  ],
+  "gras_hoehe_256": [
+   3.23,
+   6.9
+  ],
+  "gras_trocken_farbe_256": [
+   -0.1,
+   2.23
+  ],
+  "gras_trocken_hoehe_256": [
+   1.07,
+   4.71
+  ],
+  "gras_blumen_farbe_256": [
+   1.43,
+   4.66
+  ],
+  "gras_blumen_hoehe_256": [
+   1.94,
+   7.43
+  ],
+  "waldboden_farbe_256": [
+   0.91,
+   1.61
+  ],
+  "waldboden_hoehe_256": [
+   -0.85,
+   6.78
+  ],
+  "erde_farbe_256": [
+   1.52,
+   1.9
+  ],
+  "erde_hoehe_256": [
+   0.81,
+   3.82
+  ],
+  "lehm_rissig_farbe_256": [
+   -0.34,
+   3.5
+  ],
+  "lehm_rissig_hoehe_256": [
+   -1.01,
+   5.68
+  ],
+  "schlamm_farbe_256": [
+   0.73,
+   0.8
+  ],
+  "schlamm_hoehe_256": [
+   2.64,
+   1.51
+  ],
+  "sand_farbe_256": [
+   1.49,
+   1.6
+  ],
+  "sand_hoehe_256": [
+   1.05,
+   2.05
+  ],
+  "kies_farbe_256": [
+   2.51,
+   5.06
+  ],
+  "kies_hoehe_256": [
+   5.54,
+   10.69
+  ],
+  "kopfstein_farbe_256": [
+   0.99,
+   1.99
+  ],
+  "kopfstein_hoehe_256": [
+   0.28,
+   7.01
+  ],
+  "steinplatten_farbe_256": [
+   0.67,
+   4.27
+  ],
+  "steinplatten_hoehe_256": [
+   2.42,
+   9.37
+  ],
+  "fels_farbe_256": [
+   0.54,
+   2.25
+  ],
+  "fels_hoehe_256": [
+   -0.03,
+   10.93
+  ],
+  "schnee_farbe_256": [
+   0.77,
+   0.9
+  ],
+  "schnee_hoehe_256": [
+   0.8,
+   0.8
+  ],
+  "eis_farbe_256": [
+   0.22,
+   2.72
+  ],
+  "eis_hoehe_256": [
+   -0.36,
+   13.09
+  ],
+  "dielen_farbe_256": [
+   -1.16,
+   18.11
+  ],
+  "dielen_hoehe_256": [
+   -7.03,
+   118.91
+  ],
+  "acker_farbe_256": [
+   0.55,
+   1.19
+  ],
+  "acker_hoehe_256": [
+   0.52,
+   1.08
+  ]
+ }
+}

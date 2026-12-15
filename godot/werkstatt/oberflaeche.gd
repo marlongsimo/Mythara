@@ -24,6 +24,7 @@ var alte_zeigen := false         ## Palette: auch alte Teile (ohne neues Modell)
 var _neu_ids := {}               ## ids der neuen Teile (stile.json, huellen.json, Hafen-/Brückenbaukasten)
 var _filter_aktiv := false       ## nur wenn die Listen der Welt da sind (sonst alles zeigen)
 var _neu_fuellen: Array = []     ## [fuellen, suche] je Liste
+var boden_knopf: CheckButton
 
 const KATEGORIEN := [
 	["Häuser", ["gebaeude"]],
@@ -122,6 +123,14 @@ func _oben_bauen() -> void:
 	_dach_knopf.focus_mode = Control.FOCUS_NONE
 	_dach_knopf.toggled.connect(func(an): w.daecher(an))
 	h.add_child(_dach_knopf)
+	var nb := CheckButton.new()
+	boden_knopf = nb
+	nb.text = "Neuer Boden"
+	nb.tooltip_text = "Bodenbaukasten (Texturen, weiche Übergänge) – nur in der Werkstatt, das Spiel zeigt noch den bisherigen Boden"
+	nb.button_pressed = w.neuer_boden
+	nb.focus_mode = Control.FOCUS_NONE
+	nb.toggled.connect(func(an): w.boden_umschalten(an))
+	h.add_child(nb)
 	var gk := CheckButton.new()
 	gk.text = "Gegner"
 	gk.tooltip_text = "Gegner der Spielwelt zeigen"

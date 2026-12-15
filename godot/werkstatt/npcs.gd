@@ -1,8 +1,9 @@
 extends Node3D
 ## NPCs in der Werkstatt.
 ## Bearbeitbar: die Bewohner und Wachen der Region (regionen/<r>/spiel.json → "figuren": id, rolle, figur, x, y, links) – setzen, verschieben, löschen.
-## Nur Anzeige (grau beschriftet): Händler (realtime/shared/laeden.ts) und Quest-Figuren (realtime/shared/quests.ts) aus netz/npcs.json –
-## die stehen im Code der Rollen Systeme bzw. Quests; Verschieben dort nur nach Absprache.
+## Händler und Quest-Figuren (Entscheidung des Nutzers 15.12.): verschiebbar und drehbar über realtime/welt/npc_orte.json (Systeme, #439):
+##   laeden: {laden-id: {x, y, blick: [bx, by], vor: [x, y]}}, figuren: {figur-id: {x, y, blick}} in Weltfeldern; vor wandert mit.
+##   Die Liste, wer wo steht, kommt aus netz/npcs.json (Händler „laden_<id>“, Quest-Figuren mit ihrer id). Prüfung: test/npc-orte.test.mjs.
 
 var w
 var spiel: Dictionary = {}       ## spiel.json der Region
@@ -17,6 +18,12 @@ var _an := false
 var _knoten: Node3D
 var _leiste: VBoxContainer
 var _modelle := {}               ## Index -> Node3D
+const ORTE := "realtime/welt/npc_orte.json"
+var orte: Dictionary = {}        ## npc_orte.json
+var _orte_schmutzig := false
+var fest_wahl := {}              ## {"art": "laeden"|"figuren", "id": String}
+var _feste_knoten := {}          ## "art/id" -> Node3D
+var _orte_vorher := {}
 
 func _init(werkstatt) -> void:
 	w = werkstatt
@@ -41,6 +48,10 @@ func region_geladen() -> void:
 					s[String(fg.get("figur", ""))] = true
 		figuren_arten = s.keys()
 		figuren_arten.sort()
+	if orte.is_empty():
+		var o = w.quelle.json(ORTE)
+		orte = o if o is Dictionary else {}
+	fest_wahl = {}
 	var d = w.quelle.json(w.region_pfad("spiel.json"))
 	spiel = d if d is Dictionary else {}
 	_schmutzig = false
@@ -97,13 +108,24 @@ func _zeichnen() -> void:
 	_modelle.clear()
 	var r: Dictionary = w.region
 	var rect := Rect2(w.ox, w.oz, float(r["chunks"][0]) * 32.0, float(r["chunks"][1]) * 32.0).grow(16.0)
+	_feste_knoten.clear()
 	for id in feste:
 		var e: Dictionary = feste[id]
 		var p := Vector2(float(e["x"]), float(e["y"]))
+		var blick := float(e.get("blick", 0.0))
+		var ort := _ort_von(id)
+		var farbe := Color(0.8, 0.8, 0.8)
+		if not ort.is_empty():
+			var o: Dictionary = orte[ort["art"]][ort["id"]]
+			p = Vector2(float(o["x"]) - 6400.0, float(o["y"]) - 6400.0)
+			blick = atan2(float(o["blick"][0]), float(o["blick"][1]))
+			farbe = Color(1, 1, 0.5) if fest_wahl == ort else Color(1, 0.75, 0.45)
 		if not rect.has_point(p):
 			continue
-		var wo := "Händler (laeden.ts)" if e.has("laden") else "Quest (quests.ts)"
-		_figur(_art(String(e.get("art", "npc")).replace("npc.", "")), Vector3(p.x, w.haupt._h(p.x, p.y), p.y), float(e.get("blick", 0.0)), "%s\n%s" % [e.get("name", id), wo], Color(0.8, 0.8, 0.8))
+		var wo := "Händler" if e.has("laden") else "Quest-Figur"
+		var n := _figur(_art(String(e.get("art", "npc")).replace("npc.", "")), Vector3(p.x, w.haupt._h(p.x, p.y), p.y), blick, "%s\n%s" % [e.get("name", id), wo], farbe)
+		if not ort.is_empty():
+			_feste_knoten[ort["art"] + "/" + ort["id"]] = n
 	var liste := _liste()
 	for i in liste.size():
 		var e: Dictionary = liste[i]
@@ -129,7 +151,83 @@ func _treffer(px: Vector2) -> int:
 			best = i
 	return best
 
+## Eintrag in npc_orte.json zu einer id aus netz/npcs.json
+func _ort_von(id: String) -> Dictionary:
+	if id.begins_with("laden_") and orte.get("laeden", {}).has(id.substr(6)):
+		return {"art": "laeden", "id": id.substr(6)}
+	if orte.get("figuren", {}).has(id):
+		return {"art": "figuren", "id": id}
+	return {}
+
+func _fest_treffer(px: Vector2) -> Dictionary:
+	var cam: Camera3D = w.kamera.cam
+	var best := {}
+	var bd := 30.0
+	for k in _feste_knoten:
+		var p: Vector3 = (_feste_knoten[k] as Node3D).position + Vector3(0, 1.0, 0)
+		if cam.is_position_behind(p):
+			continue
+		var d := cam.unproject_position(p).distance_to(px)
+		if d < bd:
+			bd = d
+			best = {"art": String(k).get_slice("/", 0), "id": String(k).get_slice("/", 1)}
+	return best
+
+func _fest_eingabe(ev: InputEvent) -> bool:
+	if ev is InputEventMouseMotion and _ziehen and not fest_wahl.is_empty():
+		var p = w.boden_treffer((ev as InputEventMouseMotion).position)
+		if p != null:
+			var o: Dictionary = orte[fest_wahl["art"]][fest_wahl["id"]]
+			var nx := snappedf(p.x + 6400.0, 0.1)
+			var ny := snappedf(p.z + 6400.0, 0.1)
+			if o.has("vor"):
+				o["vor"] = [snappedf(float(o["vor"][0]) + nx - float(o["x"]), 0.1), snappedf(float(o["vor"][1]) + ny - float(o["y"]), 0.1)]
+			o["x"] = nx
+			o["y"] = ny
+			var n: Node3D = _feste_knoten.get(fest_wahl["art"] + "/" + fest_wahl["id"])
+			if n != null:
+				n.position = Vector3(p.x, w.haupt._h(p.x, p.z), p.z)
+		return true
+	if ev is InputEventMouseButton and not (ev as InputEventMouseButton).pressed and _ziehen and not fest_wahl.is_empty():
+		_ziehen = false
+		_orte_aenderung(_orte_vorher, "NPC verschieben")
+		return true
+	return false
+
+## Undo über Schnappschuss von npc_orte.json
+func _orte_aenderung(vorher: Dictionary, name: String) -> void:
+	var nachher := orte.duplicate(true)
+	if nachher == vorher:
+		_zeichnen()
+		return
+	w.undo.create_action(name)
+	w.undo.add_do_method(_orte_setzen.bind(nachher))
+	w.undo.add_undo_method(_orte_setzen.bind(vorher))
+	w.undo.commit_action()
+
+func _orte_setzen(d: Dictionary) -> void:
+	orte = d.duplicate(true)
+	_orte_schmutzig = true
+	w.geaendert_markieren()
+	_zeichnen()
+
+## Blick um 90° drehen (Kundenstelle dreht mit)
+func fest_drehen() -> void:
+	if fest_wahl.is_empty():
+		return
+	var vorher := orte.duplicate(true)
+	var o: Dictionary = orte[fest_wahl["art"]][fest_wahl["id"]]
+	var b: Array = o["blick"]
+	o["blick"] = [-float(b[1]), float(b[0])]
+	if o.has("vor"):
+		var dx := float(o["vor"][0]) - float(o["x"])
+		var dy := float(o["vor"][1]) - float(o["y"])
+		o["vor"] = [snappedf(float(o["x"]) - dy, 0.1), snappedf(float(o["y"]) + dx, 0.1)]
+	_orte_aenderung(vorher, "NPC drehen")
+
 func eingabe(ev: InputEvent) -> bool:
+	if _fest_eingabe(ev):
+		return true
 	if ev is InputEventMouseMotion and _ziehen:
 		var p = w.boden_treffer((ev as InputEventMouseMotion).position)
 		if p != null:
@@ -160,9 +258,15 @@ func eingabe(ev: InputEvent) -> bool:
 		_neu = ""
 		return true
 	gewaehlt = _treffer(mb.position)
+	fest_wahl = {}
 	if gewaehlt >= 0:
 		_ziehen = true
 		_ziehen_vorher = (_liste()[gewaehlt] as Dictionary).duplicate(true)
+	else:
+		fest_wahl = _fest_treffer(mb.position)
+		if not fest_wahl.is_empty():
+			_ziehen = true
+			_orte_vorher = orte.duplicate(true)
 	_zeichnen()
 	return true
 
@@ -216,7 +320,34 @@ func _geaendert() -> void:
 	w.geaendert_markieren()
 	_zeichnen()
 
+func _orte_speichern() -> void:
+	if not _orte_schmutzig or orte.is_empty():
+		return
+	var Q = preload("res://werkstatt/quelle.gd")
+	var alt: String = w.quelle.text(ORTE)
+	var bekannt := {}
+	for z in alt.split("\n"):
+		var t := z.strip_edges().trim_suffix(",")
+		var i := t.find("\": {")
+		if t.begins_with("\"") and i > 0 and t.ends_with("}"):
+			var e = JSON.parse_string(t.substr(i + 3))
+			if e is Dictionary:
+				bekannt[t.substr(0, i + 1) + Q._kompakt(e)] = t
+	var teile: PackedStringArray = []
+	for k in orte:
+		if k == "laeden" or k == "figuren":
+			var zeilen: PackedStringArray = []
+			for id in orte[k]:
+				var neu := JSON.stringify(String(id)) + ": " + Q._kompakt(orte[k][id])
+				zeilen.append("  " + String(bekannt.get(JSON.stringify(String(id)) + Q._kompakt(orte[k][id]), neu)))
+			teile.append(" %s: {\n%s\n }" % [JSON.stringify(k), ",\n".join(zeilen)])
+		else:
+			teile.append(" %s: %s" % [JSON.stringify(k), Q.python_json(orte[k], 1, 1)])
+	w.quelle.schreiben(ORTE, "{\n" + ",\n".join(teile) + "\n}\n", "Händler und Quest-Figuren")
+	_orte_schmutzig = false
+
 func speichern() -> void:
+	_orte_speichern()
 	if not _schmutzig or spiel.is_empty():
 		return
 	w.quelle.json_schreiben(w.region_pfad("spiel.json"), spiel, "NPCs in %s" % w.region.get("name", ""))
@@ -229,7 +360,7 @@ func ui_bauen(c: VBoxContainer) -> void:
 	t.add_theme_font_size_override("font_size", 16)
 	c.add_child(t)
 	var h := Label.new()
-	h.text = "Grün = Bewohner und Wachen dieser Region (bearbeitbar).\nGrau = Händler und Quest-Figuren (nur Anzeige, stehen im Spielcode).\nFigur unten wählen und in die Welt klicken."
+	h.text = "Grün = Bewohner und Wachen dieser Region.\nOrange = Händler und Quest-Figuren (verschieben, drehen).\nGrau = ohne Eintrag in npc_orte.json (nur Anzeige).\nNeue Bewohner: Figur unten wählen und in die Welt klicken."
 	h.autowrap_mode = TextServer.AUTOWRAP_WORD
 	h.custom_minimum_size.x = 220
 	c.add_child(h)
@@ -253,6 +384,23 @@ func _leiste_fuellen() -> void:
 		return
 	for k in _leiste.get_children():
 		k.queue_free()
+	if not fest_wahl.is_empty():
+		var o: Dictionary = orte[fest_wahl["art"]][fest_wahl["id"]]
+		var l0 := Label.new()
+		l0.text = "%s „%s“\nWeltfeld %s | %s" % ["Händler" if fest_wahl["art"] == "laeden" else "Quest-Figur", fest_wahl["id"], str(o["x"]), str(o["y"])]
+		_leiste.add_child(l0)
+		var b := Button.new()
+		b.text = "Drehen ↻ (90°)"
+		b.focus_mode = Control.FOCUS_NONE
+		b.pressed.connect(fest_drehen)
+		_leiste.add_child(b)
+		var h := Label.new()
+		h.text = "Liest der Server: nach dem Merge braucht es „Welt live“." + ("\nDie Kundenstelle wandert mit." if o.has("vor") else "")
+		h.autowrap_mode = TextServer.AUTOWRAP_WORD
+		h.custom_minimum_size.x = 220
+		h.modulate = Color(1, 1, 1, 0.7)
+		_leiste.add_child(h)
+		return
 	if gewaehlt < 0 or gewaehlt >= _liste().size():
 		return
 	var i := gewaehlt
