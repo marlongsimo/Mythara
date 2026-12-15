@@ -3,7 +3,7 @@
 Grundlage: `doku/konzepte/lore-riftmere-v2.md` (freigegeben 15.12.).
 Länge: ca. 4:40. Format: MP4, 1920×1080, 30 fps. Keine Stimme: Texttafeln (Cinzel, Creme/Gold wie im HUD) und Musik.
 
-- **Z** = gezeichnete Szene (Scherenschnitt in Schichten, Nachtfarben, Goldkanten, Splitterlicht grün; siehe `zeichnung/szenen.html`)
+- **Z** = erzählte Szene, auf Wunsch des Nutzers (15.12.) als **3D-Animation** in Godot (eigenes kleines Projekt `3d/`, realistischer Stil, Splitterlicht grün). Die Texttafeln kommen aus `zeichnung/szenen.html`.
 - **S** = Szene aus dem Spiel (Godot-Aufnahme, ruhige Kamerafahrt, ohne HUD)
 - Musik: „Sanctuary of the Ancient“ (`echtzeit/musik/heiligtum.mp3`, eigenes Werk des Nutzers, 3:55). Für die fehlenden ~45 s wird der ruhige Anfang am Schluss weich wiederholt.
 
@@ -52,6 +52,6 @@ Länge: ca. 4:40. Format: MP4, 1920×1080, 30 fps. Keine Stimme: Texttafeln (Cin
 | 24 | 4:28–4:40 | Z – Titel: Riftmere-Logo, ein grüner Splitter glimmt. | RIFTMERE |
 
 ## Hinweise
-- Der Held bleibt in den Zeichnungen eine Gestalt im Umhang ohne Gesicht, damit sich jeder darin wiederfindet.
+- Der Held bleibt in den 3D-Szenen eine Gestalt im Umhang ohne Gesicht, damit sich jeder darin wiederfindet.
 - Violett kommt nicht vor (Rabenorden spielt im Film keine Rolle).
 - Spielszenen werden ohne Oberfläche aufgenommen; wo eine Aufnahme im Container nicht gelingt, ersetze ich sie durch eine Zeichnung und sage es.

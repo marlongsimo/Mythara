@@ -228,5 +228,10 @@ window.bild = function(name, t, d, zeilen, art){
   const ein = klemm(t / 0.8) * klemm((d - t) / 0.8);
   if (ein < 1){ g.fillStyle = `rgba(0,0,0,${1 - weich(ein)})`; g.fillRect(0, 0, W, H); }
 };
+// Nur die Texttafel auf durchsichtigem Grund (zum Überblenden über 3D-Bilder)
+window.nurTafel = function(zeilen, a, art){
+  g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, W, H);
+  tafel(zeilen, a, art);
+};
 window.bereit = document.fonts.load('50px Cinzel').then(() => document.fonts.load('italic 40px Cormorant'));
 </script></body></html>
