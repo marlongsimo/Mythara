@@ -2,7 +2,7 @@
 # Nur von Hand (Actions → „Werkstatt macOS“ → Run workflow) – kein Auslöser bei Push, kein Bau ohne Wort der Leitstelle bzw. des Nutzers.
 # Ergebnis: Riftmere-Werkstatt-Mac.zip als Artefakt und (auf Wunsch) als Download im Release „werkstatt“ (feste Adresse für den Nutzer).
 # Unsigniert, solange es kein „Developer ID Application“-Zertifikat gibt: Start beim ersten Mal per Rechtsklick → Öffnen.
-# Öffentlich (kein Geheimnis): vars.WERKSTATT_GITHUB_CLIENT_ID = Client-ID der GitHub App (nicht OAuth App) für die Anmeldung per Device Flow, vars.ASSET_BASIS = Inhaltspakete.
+# Öffentlich (kein Geheimnis): Client-ID der GitHub App „Riftmere Werkstatt“ (Device Flow, nur auf diesem Repo installiert) in godot/werkstatt/github_client.json, optional überschrieben von vars.WERKSTATT_GITHUB_CLIENT_ID, vars.ASSET_BASIS = Inhaltspakete.
 # Die Spiel-App bleibt unberührt: die Werkstatt startet nur über das Feature „werkstatt“ des Presets „Werkstatt macOS“ (project.godot: run/main_scene.werkstatt).
 name: Werkstatt macOS
 on:
@@ -69,8 +69,9 @@ jobs:
           json.dump({"commit": commit, "dateien": d}, open(sys.argv[1], "w"))
           print(len(d), "Weltdateien, Stand", commit[:8])
           PY
-          echo "{\"client_id\": \"${CID}\"}" > godot/werkstatt/github_client.json
-          [ -n "${CID}" ] || echo "Keine WERKSTATT_GITHUB_CLIENT_ID – Anmeldung nur mit eingegebenem Token"
+          # Client-ID der GitHub App steht öffentlich in godot/werkstatt/github_client.json; die Variable überschreibt sie nur, wenn gesetzt
+          if [ -n "${CID}" ]; then echo "{\"client_id\": \"${CID}\"}" > godot/werkstatt/github_client.json; fi
+          cat godot/werkstatt/github_client.json
         env:
           CID: ${{ vars.WERKSTATT_GITHUB_CLIENT_ID }}
       - name: Adresse der Inhalte-Pakete eintragen (öffentlich)
