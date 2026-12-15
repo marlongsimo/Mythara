@@ -30,6 +30,10 @@ signal tat_gezeigt(text: String, lv_text: String, lv_farbe: Color)
 signal dialog_neu(m: Dictionary)
 ## Quest-Stände oder Questpunkte haben sich geändert
 signal quests_geaendert()
+## Antwort auf Netz.zu_freund(name): ok = der Held springt zum Freund, sonst text = Grund
+signal zu_freund_ergebnis(name: String, ok: bool, text: String)
+## Ein anderer Spieler hat dir live eine Freundschaftsanfrage geschickt (angenommen = false) oder deine angenommen (true)
+signal freundanfrage_neu(von: String, angenommen: bool)
 ## Antwort des Servers auf die Boss-Wahl (Netz.boss_wahl)
 signal boss_wahl_ergebnis(id: String, ok: bool, text: String)
 ## Spielerliste der Welt-Verbindung (Nachricht spieler/spielerd) geändert; welt_spieler = [{id, name, held, level, gast, aussehen, pet, arbeit, pos}], online = Spieler auf dem Server

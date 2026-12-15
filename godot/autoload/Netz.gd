@@ -751,6 +751,7 @@ func freund_anfragen(name: String) -> void:
 		_system(String(r.message))
 	else:
 		_system("Anfrage an %s gesendet. | Request sent to %s." % [name, name])
+		freund_melden(name.strip_edges())   # der andere erfährt es sofort, wenn er online ist
 	freunde_laden()
 
 func freund_antworten(name: String, ja: bool) -> void:
@@ -759,7 +760,18 @@ func freund_antworten(name: String, ja: bool) -> void:
 		_system(String(r.message))
 	elif ja:
 		_system("Du und %s seid jetzt Freunde. | You and %s are now friends." % [name, name])
+		freund_melden(name, true)
 	freunde_laden()
+
+## Dem anderen live Bescheid sagen (Server leitet an den Spieler weiter, wenn er online ist): neue Anfrage oder „angenommen“. Wird von freund_anfragen/freund_antworten schon gerufen.
+func freund_melden(name: String, angenommen := false) -> void:
+	_senden({"t": "freundanfrage", "n": name, "angenommen": angenommen})
+
+## Zum Freund teleportieren (nur Freunde, die online sind, nicht im Kampf, im freigeschalteten Gebiet; der Server prüft und setzt den Helden). Antwort: bei Erfolg springt der Held (Signal verbindung/held),
+## sonst eine Systemzeile mit dem Grund; beides auch als Signal Spielzustand.zu_freund_ergebnis(name, ok, text).
+func zu_freund(name: String) -> void:
+	_aktiv_zuletzt = Time.get_ticks_msec()
+	_senden({"t": "zufreund", "n": name})
 
 ## Namen wie im Freunde-Fenster
 func freund_anfrage(name: String) -> void:
@@ -1372,6 +1384,24 @@ func _nachricht(roh: String) -> void:
 				_welt_spieler(sl, int(m.get("o", 0)))
 		"spieler":   # ganze Liste (alter Weg ohne sd=1)
 			_welt_spieler(m.get("liste", []) if m.get("liste") is Array else [], int(m.get("online", 0)))
+		"zufreund":   # Antwort auf zu_freund: {ok, n, ort, x, y} oder {ok: false, n, text}
+			var fn := String(m.get("n", ""))
+			if m.get("ok", false) and m.has("x") and m.has("y"):
+				folgen_ende("", false)
+				Spielzustand.zu_freund_ergebnis.emit(fn, true, "")
+				_versetzen(float(m.x), float(m.y))   # der Server hat den Helden schon zum Freund gesetzt (wie Wegstein)
+			else:
+				var tx := String(m.get("text", "Teleport nicht möglich. | Teleport not possible."))
+				_system(tx)
+				Spielzustand.zu_freund_ergebnis.emit(fn, false, tx)
+		"freundanfrage":   # ein anderer Spieler hat dir eine Freundschaftsanfrage geschickt oder deine angenommen
+			var von := String(m.get("von", ""))
+			if m.get("angenommen", false):
+				_system("%s hat deine Freundschaftsanfrage angenommen. | %s accepted your friend request." % [von, von])
+			else:
+				_system("%s möchte dein Freund sein – sieh unter Freunde nach. | %s wants to be your friend – see Friends." % [von, von])
+			Spielzustand.freundanfrage_neu.emit(von, bool(m.get("angenommen", false)))
+			freunde_laden()
 		"weltid":   # in welcher Welt der Server uns wirklich hat (wie der Web-Client: rift_welt zurücksetzen, wenn das Recht fehlt)
 			set_meta("welt_id", String(m.get("id", "beta")))
 		"inventar":
