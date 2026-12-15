@@ -25,7 +25,7 @@ const Ra = M.weltRaster(), gesperrt = (x, y) => Ra.fels[(y - M.WELT_Y0) * Ra.b +
 const imRaster = (x, y) => x >= M.WELT_X0 && y >= M.WELT_Y0 && x < M.WELT_X0 + Ra.b && y < M.WELT_Y0 + Ra.h;
 const offen = [];
 for (const w of M.WERKSTAETTEN) for (const [x, y] of M.stationsFelder(w.station, w.x, w.y)) if (imRaster(x, y) && !gesperrt(x, y)) offen.push(`${w.id}: ${x}|${y}`);
-for (const b of M.BANKSCHALTER) for (const [x, y] of M.stationsFelder("bankschalter", b.x, b.y)) if (imRaster(x, y) && !gesperrt(x, y)) offen.push(`${b.id}: ${x}|${y}`);
+for (const b of M.BANKSCHALTER) for (const [x, y] of M.stationsFelder("bankschalter", b.x, b.y + M.SCHALTER_VERSATZ)) if (imRaster(x, y) && !gesperrt(x, y)) offen.push(`${b.id}: ${x}|${y}`);
 for (const k of M.BANKKISTEN) for (const [x, y] of M.stationsFelder("bankkiste", k.x, k.y)) if (imRaster(x, y) && !gesperrt(x, y)) offen.push(`${k.id}: ${x}|${y}`);
 check(offen.length === 0, `${M.WERKSTAETTEN.length} Werkstätten, ${M.BANKSCHALTER.length} Schalter, ${M.BANKKISTEN.length} Bankkisten: alle Felder darunter gesperrt`, offen);
 
@@ -33,11 +33,14 @@ check(offen.length === 0, `${M.WERKSTAETTEN.length} Werkstätten, ${M.BANKSCHALT
 const MOD = JSON.parse(readFileSync(join(R, "../img/objekte3d/stationen_modelle.json"), "utf8")).modelle;
 const nutzer = (st) => { for (const [n, m] of Object.entries(MOD)) if (n === (st === "feuer" ? "lagerfeuer" : st) || (m.stationen || []).includes(st)) return m.punkte && (m.punkte.nutzer || m.punkte.kunde); return null; };
 const zu = [];
-const alle = [...M.WERKSTAETTEN, ...M.BANKSCHALTER.map((b) => ({ ...b, station: "bankschalter" })), ...M.BANKKISTEN.map((k) => ({ ...k, station: "bankkiste" }))];
+const alle = [...M.WERKSTAETTEN, ...M.BANKSCHALTER.map((b) => ({ ...b, y: b.y + M.SCHALTER_VERSATZ, station: "bankschalter" })), ...M.BANKKISTEN.map((k) => ({ ...k, station: "bankkiste" }))];
 for (const w of alle) { const p = nutzer(w.station); if (!p) continue; const sx = Math.floor(w.x + p[0]), sy = Math.floor(w.y + p[2]);
   if (M.stationsFelder(w.station, w.x, w.y).some(([x, y]) => x === sx && y === sy)) zu.push(`${w.id}: Stehplatz ${sx}|${sy}`); }
 check(zu.length === 0, `${alle.length} Stationen: der Stehplatz (Punkt nutzer/kunde) liegt nicht unter der eigenen Station`, zu);
 
+/* Bankschalter: das Modell steht ein Feld nördlich des Stehplatzes (App #530), der Stehplatz x/y selbst ist von keinem Schalter gesperrt */
+{ const belegt = new Set(M.BANKSCHALTER.flatMap((b) => M.stationsFelder("bankschalter", b.x, b.y + M.SCHALTER_VERSATZ)).map(([x, y]) => x + "|" + y)), zu = M.BANKSCHALTER.filter((b) => belegt.has(Math.floor(b.x) + "|" + Math.floor(b.y)));
+  check(M.SCHALTER_VERSATZ === -1 && zu.length === 0, "Bankschalter: Modell bei y − 1, der Stehplatz x/y bleibt frei", zu.map((b) => b.id)); }
 /* späte Meldung gilt sofort */
 const fx = M.WELT_X0 + 5, fy = M.WELT_Y0 + 5, vorher = Ra.fels[5 * Ra.b + 5]; Ra.fels[5 * Ra.b + 5] = 0;
 M.weltFelderSperren([[fx, fy]]); check(gesperrt(fx, fy), "Meldung nach dem Bau des Rasters: Feld sofort gesperrt"); Ra.fels[5 * Ra.b + 5] = vorher;

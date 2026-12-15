@@ -4,8 +4,8 @@
  *  · Maße aus img/objekte3d/stationen_modelle.json (PR #473): nur die bodennahen Kollisionskästen (Unterkante ≤ 0,6 m), Mitte = Stelle der Station, nicht gedreht
  *  · gesperrt ist jedes Weltfeld von floor(x − b/2) bis floor(x + b/2) (beide Enden mit), ebenso in y
  *  · Stationen ohne Modell oder ohne bodennahen Kasten (Esse, Amboss, Brunnen …): ein Kasten 0,9 × 0,9
- *  · der Stehplatz (Punkt „nutzer“ bzw. „kunde“ des Modells, +z = Süden = +y) bleibt frei (Nutzer). Die App sperrt ihn bei Stellen mit krummen
- *    Koordinaten mit; der Server sperrt also höchstens, was die App auch sperrt – nie mehr (sonst würde ein Held, der in der App dort steht, zurückgesetzt).
+ *  · der Stehplatz (Punkt „nutzer“ bzw. „kunde“ des Modells, +z = Süden = +y) bleibt frei (Nutzer; die App gibt ihn seit #530 ebenso frei).
+ *    Der Server darf nie mehr sperren als die App – sonst würde ein Held, der in der App dort steht, zurückgesetzt.
  * Reine Rechnung ohne weitere Abhängigkeiten (karten.ts, handwerk.ts und bank.ts melden die Stellen an).
  */
 import MODELLE from "../../img/objekte3d/stationen_modelle.json";

@@ -112,5 +112,7 @@ export function nahAnBank(ort: string, x: number, y: number): boolean {
     || BANKIERS.some((b) => { if (b.ort !== ort || Math.hypot(b.x - x, b.y - y) > BANK_WEIT) return false; const S = BANKSCHALTER.find((s) => s.id === b.schalter); return erreichbar(x, y, S || b); }); /* Bankier hinter dem Tresen: man muss an seinen Schalter kommen */
 }
 /* Kollision an Stationen (Nutzer, nach Build 104): unter Bankschaltern und Bankkisten sind die Felder gesperrt – dieselben Stellen wie in der App
-   (godot/export/bank_dump.mjs: BANKSCHALTER und BANKKISTEN dieser Datei; die App stellt das Modell genau auf die Stelle), dieselben Maße (shared/stationen_kollision.ts) */
-weltFelderSperren([...BANKSCHALTER.flatMap((b) => stationsFelder("bankschalter", b.x, b.y)), ...BANKKISTEN.flatMap((k) => stationsFelder("bankkiste", k.x, k.y))]);
+   (godot/export/bank_dump.mjs: BANKSCHALTER und BANKKISTEN dieser Datei), dieselben Maße (shared/stationen_kollision.ts). Schalter: x/y ist der Stehplatz des Kunden,
+   das Modell steht ein Feld nördlich (y − 1, Punkt „kunde“ des Modells; App seit #530). Bankkiste: x/y ist das Feld der Kiste, der Stehplatz liegt südlich davor. */
+export const SCHALTER_VERSATZ = -1;
+weltFelderSperren([...BANKSCHALTER.flatMap((b) => stationsFelder("bankschalter", b.x, b.y + SCHALTER_VERSATZ)), ...BANKKISTEN.flatMap((k) => stationsFelder("bankkiste", k.x, k.y))]);
