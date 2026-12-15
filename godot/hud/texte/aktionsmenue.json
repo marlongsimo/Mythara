@@ -33,5 +33,13 @@
 "Beine": "Legs",
 "Folgen": "Follow",
 "Du folgst %s": "You are following %s",
-"Hierhin laufen": "Walk here"
+"Hierhin laufen": "Walk here",
+"Nicht mehr blockieren": "Unblock",
+"Blockieren": "Block",
+"Melden": "Report",
+"nicht hier in der Nähe": "not nearby",
+"Gast": "Guest",
+"Gäste können keine Nachrichten empfangen.": "Guests cannot receive messages.",
+"Zum Flüstern brauchst du ein Konto.": "You need an account to whisper.",
+"%s melden – warum?": "Report %s – why?"
 }

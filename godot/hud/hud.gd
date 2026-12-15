@@ -168,6 +168,7 @@ func _bau_chat() -> void:
 		_chatbox = ChatBox.new()
 		_chatbox.add_to_group("dauer")
 		_chatbox.handel_annehmen.connect(func(von): _chat_meta("handel:" + von))
+		_chatbox.name_angetippt.connect(func(n): fenster_oeffnen("untersuchen", "untersuchen", {"name": String(n)}))   # Name im Chat antippen = Spielerkarte
 		add_child(_chatbox)
 	var css := 923.0 / 393.0
 	_chatbox.position = nutzbar().position      # der Kasten sitzt im Rahmenbild bei (7,1 / 7,1) CSS-Punkten, wie im Original
