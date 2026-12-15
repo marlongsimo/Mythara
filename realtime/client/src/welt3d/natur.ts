@@ -139,7 +139,7 @@ function schilf(breit: number) { const t = new Teile("glatt");
   return t.geometrie(); }
 /** Begehbare Flächen (Brücken, Wehr) relativ zum Fuß: x0, z0, x1, z1 (z nach Süden) und die Höhe der Lauffläche über dem Fuß */
 export const STEGE: Record<string, [number, number, number, number, number]> = {
-  dorf_bruecke_01: [-3.2, -2.7, 3.2, 0.1, 0.85], moor_bruecke_alt_01: [-3.2, -2.7, 3.2, 0.1, 0.85], moor_bruecke_alt_02: [-3.2, -2.7, 3.2, 0.1, 0.85], moor_bruecke_alt_03: [-3.2, -2.7, 3.2, 0.1, 0.85], moor_bruecke_morsch_01: [-3.2, -2.7, 3.2, 0.1, 0.85], dorf_bruecke_02: [-1.4, -5.2, 1.4, 0.1, 0.85], dorf_wehr_01: [-3.5, -1.6, 3.5, -0.1, 1.0] };
+  dorf_bruecke_01: [-3.2, -2.7, 3.2, 0.1, 0.85], bruecke_holz_anfang_w: [-3.2, -2.7, 3.2, 0.1, 0.85], bruecke_holz_anfang_o: [-3.2, -2.7, 3.2, 0.1, 0.85], bruecke_holz_mitte: [-3.2, -2.7, 3.2, 0.1, 0.85], steg_holz_kurz_w: [-3.2, -2.7, 3.2, 0.1, 0.85], steg_holz_kurz_o: [-3.2, -2.7, 3.2, 0.1, 0.85], steg_holz_anfang_w: [-3.2, -2.7, 3.2, 0.1, 0.85], steg_holz_anfang_o: [-3.2, -2.7, 3.2, 0.1, 0.85], steg_holz_mitte: [-3.2, -2.7, 3.2, 0.1, 0.85], steg_holz_ende_w: [-3.2, -2.7, 3.2, 0.1, 0.85], steg_holz_ende_o: [-3.2, -2.7, 3.2, 0.1, 0.85], moor_bruecke_alt_01: [-3.2, -2.7, 3.2, 0.1, 0.85], moor_bruecke_alt_02: [-3.2, -2.7, 3.2, 0.1, 0.85], moor_bruecke_alt_03: [-3.2, -2.7, 3.2, 0.1, 0.85], moor_bruecke_morsch_01: [-3.2, -2.7, 3.2, 0.1, 0.85], dorf_bruecke_02: [-1.4, -5.2, 1.4, 0.1, 0.85], dorf_wehr_01: [-3.5, -1.6, 3.5, -0.1, 1.0] };
 
 const SPEICHER = new Map<string, THREE.BufferGeometry | null>();
 /** Geometrie für eine Objektart (Maßstab 1, Fuß im Ursprung) oder null = als Bild zeigen */
@@ -171,7 +171,7 @@ export function modell(t: Typ): THREE.BufferGeometry | null {
   else if (id === "dorf_tor_01") g = tor();
   else if (/meiler/.test(id)) g = meiler();
   else if (/baumstamm_02/.test(id)) g = stamm();
-  else if (id === "dorf_bruecke_01") g = bruecke(6.4, 2.7, false);
+  else if (id === "dorf_bruecke_01" || /^(steg|bruecke)_holz_/.test(id)) g = bruecke(6.4, 2.7, false); /* Glieder aus werkzeug/welt/bruecken_ketten.py; das Modell kommt aus stilhaus.ts */
   else if (ALTE_BRUECKE[id]) g = bruecke(6.4, 2.7, false, id);
   else if (id === "dorf_bruecke_02") g = bruecke(5.3, 2.7, true);
   else if (id === "dorf_wehr_01") g = wehr();
