@@ -74,7 +74,7 @@ def boden_hoehe(wx, wz, gz, gx, cxx, cyy):
     return float(h00 + (h10 - h00) * ax + (h01 - h00) * az) if ax + az < 1 else float(h11 + (h01 - h11) * (1 - ax) + (h10 - h11) * (1 - az))
 # Gelöschte Stationen (Werkstatt, stationen_orte.json: Wert null): das eigenständige Weltmodell der Station verschwindet. Welche Objekte das sind, steht in
 # realtime/welt/stationen_verweise.json „objekte“ {stationsId: {region, id, objekt}}; die Lage kommt aus regionen/<region>/objekte.json (+ ursprung·32).
-# Gelöscht ist eine Station, wenn sie in stationen_orte.json (Gruppen werkstaetten, bankkisten, …) den Wert null hat oder in stationen_verweise.json unter „geloescht“ steht
+# (Früher nur gelöschte; seit 15.12. ALLE, weil die neuen Stationsmodelle aus den Listen gezeichnet werden.) Gelöscht ist eine Station, wenn sie in stationen_orte.json (Gruppen werkstaetten, bankkisten, …) den Wert null hat oder in stationen_verweise.json unter „geloescht“ steht
 # (Kochstellen und Kessel werden dort durch Weglassen gelöscht; die Liste „geloescht“ bildet Systeme daraus).
 def _gelöschte_objekte():
     wurzel = os.path.join(HIER, "..", "realtime")
@@ -89,7 +89,7 @@ def _gelöschte_objekte():
                 weg_ids |= {k for k, v in d.items() if v is None}
     weg = []
     for sid, v in verw.get("objekte", {}).items():
-        if sid not in weg_ids: continue
+        # ALLE Stationen mit eigenem Weltmodell: das neue Stationsmodell (skilling.gd/orte.gd) ersetzt überall das alte gebackene Objekt (Wunsch des Nutzers 15.12.)
         try:
             rg = json.load(open(os.path.join(wurzel, "welt", "regionen", v["region"], "region.json")))["ursprung"]
             for q in json.load(open(os.path.join(wurzel, "welt", "regionen", v["region"], "objekte.json"))):

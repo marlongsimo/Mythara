@@ -70,18 +70,44 @@ var werk_da := {}   # Index in Netz.handwerk()["werkstaetten"] -> Knoten
 
 func _werk_sync(pos: Vector3) -> void:
 	var liste: Array = Netz.handwerk().get("werkstaetten", [])
+	if not _stationen_gesperrt:
+		_stationen_sperren(liste)
 	for i in liste.size():
 		var w: Dictionary = liste[i]
 		var st := String(w["station"])
-		var neu := String(w.get("id", "")).begins_with("ws_")   # von der Werkstatt neu gesetzt: auch Werkbank, Schneidertisch, Bindestein selbst zeichnen
-		if st != "esse" and st != "amboss" and not (neu and st in ["werkbank", "schneidertisch", "bindestein", "herd", "kessel", "backofen", "raeucherhuette", "feuer"]):
-			continue
+		if not (st in ["esse", "amboss", "werkbank", "schneidertisch", "bindestein", "herd", "kessel", "backofen", "raeucherhuette", "feuer"]):
+			continue   # an JEDER Station (Wunsch des Nutzers 15.12.) das neue Modell; die alten gebackenen Weltobjekte sind ausgeblendet (bauen_welt.py)
 		var d := Vector2(float(w["x"]) - pos.x, float(w["y"]) - pos.z).length()
 		if d < RADIUS and not werk_da.has(i):
 			werk_da[i] = _werk_bauen(st, float(w["x"]), float(w["y"])) if st in ["esse", "amboss"] else _werk_neu(st, float(w["x"]), float(w["y"]))
 		elif d > HALTEN and werk_da.has(i):
 			(werk_da[i] as Node).queue_free()
 			werk_da.erase(i)
+
+var _stationen_gesperrt := false
+## Felder unter allen Stationen sperren (einmal): Fußabdruck wie die Modellgröße in darsteller.gd WERKSTATT_MODELLE, Esse/Amboss 1 Feld
+func _stationen_sperren(liste: Array) -> void:
+	_stationen_gesperrt = true
+	var mm: Dictionary = (load("res://skripte/darsteller.gd") as GDScript).get_script_constant_map()["WERKSTATT_MODELLE"]
+	for w in liste:
+		var st := String(w["station"])
+		var gr := float(mm[st][1]) if mm.has(st) else 1.0
+		gel.sperren(float(w["x"]), float(w["y"]), minf(gr, 2.4) * 0.85, minf(gr, 2.4) * 0.85)
+
+## Modell (glb) an Ort und Stelle stellen: auf die größte waagerechte Ausdehnung `ziel` Meter skaliert, Unterkante auf dem Boden; null, wenn es sich nicht laden lässt
+func modell_an(pfad: String, ziel: float, x: float, z: float) -> Node3D:
+	var ps = load(pfad)
+	if not (ps is PackedScene):
+		return null
+	var w := Node3D.new()
+	add_child(w)
+	w.position = Vector3(x, gel.steh_hoehe(x, z), z)
+	var m: Node3D = (ps as PackedScene).instantiate()
+	w.add_child(m)
+	var kasten := _aabb(m)
+	m.scale = Vector3.ONE * (ziel / maxf(maxf(kasten.size.x, kasten.size.z), 0.001))
+	m.position.y = -_aabb(m).position.y
+	return w
 
 ## Neu gesetzte Stationen (ws_…): Werkbank, Schneidertisch, Herd, Kessel, Backofen, Räucherhütte als Modell (Größe wie darsteller.gd WERKSTATT_MODELLE), Lagerfeuer und Bindestein als einfache Körper
 func _werk_neu(art: String, x: float, z: float) -> Node3D:

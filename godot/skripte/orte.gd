@@ -10,6 +10,8 @@ var gel
 var bank := {"bankiers": [], "schalter": [], "kisten": []}
 var interaktionen: Array = []
 var bankier_da := {}   # Index -> Figur
+var bankmodell_da := {}   # "s<i>" (Schalter) / "k<i>" (Kiste) -> Modell (bankschalter.glb, bankkiste.glb)
+var _bank_gesperrt := false
 var schiffe := {"haefen": [], "faehren": []}
 var kapitaen_da := {}  # Index -> Figur
 var schiff_da := {}    # Index -> Node3D
@@ -39,6 +41,7 @@ func aktualisieren(pos: Vector3, dt: float) -> void:
 	if _zeit < 0.5:
 		return
 	_zeit = 0.0
+	_bankmodelle(pos)
 	_haefen_sync(pos)
 	var liste: Array = bank["bankiers"]
 	for i in liste.size():
@@ -263,3 +266,28 @@ func ziele(bild: Vector2, p: Vector3, kamera: Camera3D, held_pos: Vector3) -> Ar
 		aus.append({"art": "tuer" if tuer else "schild", "name": str(ia[0]).capitalize().replace("_", " "), "farbe": "objekt",
 			"aktionen": [{"text": knopf if knopf != "" else ("Eintreten" if tuer else "Lesen"), "sym": "🚪" if tuer else "📜", "haupt": true, "tat": func(): _interaktion_tun(iaa, held)}]})
 	return aus
+
+## Bankschalter und Bankkisten als Modelle (Stationen wie alle anderen, Wunsch des Nutzers 15.12.): bankschalter.glb / bankkiste.glb (bauen_skilling.py -> modelle/bank),
+## Felder darunter gesperrt, Klick läuft über die Bankliste (tipp/ziele). Nur in der Nähe des Helden gebaut.
+const BANK_RADIUS := 60.0
+func _bankmodelle(pos: Vector3) -> void:
+	if haupt.skilling_obj == null:
+		return
+	if not _bank_gesperrt:
+		_bank_gesperrt = true
+		for sch in bank.get("schalter", []):
+			haupt.gelaende_welt.sperren(float(sch["x"]), float(sch["z"]), 1.5, 1.0)
+		for k in bank.get("kisten", []):
+			haupt.gelaende_welt.sperren(float(k["x"]), float(k["z"]), 1.0, 1.0)
+	var quellen := [["s", bank.get("schalter", []), "res://modelle/bank/bankschalter.glb", 1.6], ["k", bank.get("kisten", []), "res://modelle/bank/bankkiste.glb", 1.1]]
+	for q in quellen:
+		var liste: Array = q[1]
+		for i in liste.size():
+			var key := "%s%d" % [q[0], i]
+			var d := Vector2(float(liste[i]["x"]) - pos.x, float(liste[i]["z"]) - pos.z).length()
+			if d < BANK_RADIUS and not bankmodell_da.has(key):
+				var m: Node3D = haupt.skilling_obj.modell_an(String(q[2]), float(q[3]), float(liste[i]["x"]), float(liste[i]["z"]))
+				bankmodell_da[key] = m if m != null else Node3D.new()
+			elif d > BANK_RADIUS + 20.0 and bankmodell_da.has(key):
+				(bankmodell_da[key] as Node).queue_free()
+				bankmodell_da.erase(key)
