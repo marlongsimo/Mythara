@@ -171,6 +171,8 @@ func _bauen(k: Vector2i) -> void:
 			wurzel.add_child(dn)
 			alle_daecher.append(dn)
 			(wurzel.get_meta("daecher") as Array).append(dn)
+			if not (pl.get("tueren", []) as Array).is_empty():
+				tueren().anlegen(wurzel, xf, pl["tueren"])   # Türflügel, die bei Annäherung aufschwingen (skripte/tueren.gd)
 			for r in pl["raeume"]:
 				raeume.append({"dach": dn, "rect": Rect2(float(pl["x"]) + float(r[0]) * sc, float(pl["y"]) + float(r[2]) * sc, (float(r[1]) - float(r[0])) * sc, (float(r[3]) - float(r[2])) * sc)})
 		else:
@@ -197,6 +199,16 @@ func _bauen(k: Vector2i) -> void:
 	chunks[k] = wurzel
 	bau_ms_gesamt += float(Time.get_ticks_usec() - t0) / 1000.0
 	bau_anzahl += 1
+
+var _tueren: Node
+func tueren() -> Node:
+	if _tueren == null or not is_instance_valid(_tueren):
+		_tueren = Node.new()
+		_tueren.name = "Tueren"
+		_tueren.set_script(load("res://skripte/tueren.gd"))
+		_tueren.set("haupt", haupt)
+		haupt.add_child(_tueren)
+	return _tueren
 
 func _mit_lage(xfs: Array, lokal: Transform3D) -> Array:
 	var r: Array = []

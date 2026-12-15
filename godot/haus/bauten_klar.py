@@ -492,6 +492,26 @@ def tuer(N, L, k, t, hull=False):
     if not hull: W.fase(a - 0.3, b + 0.3, 0.0, 0.18, 0.0, 0.5, "#8a847a", 0.04, 0.03)      # Stufe
     N.art = 0.1
 
+def tueren_daten(plan, hull=False):
+    """Türflügel begehbarer Häuser für die App (skripte/tueren.gd): die Öffnung bleibt im Modell frei, der Flügel wird in Godot gebaut und
+    schwingt bei Annäherung auf (Auftrag des Nutzers 15.12.). Hauskoordinaten wie tuer(): Südwand z = -d, Flügel 0,10 m hinter der Wandfläche.
+    angel = Drehpunkt [x, 0, z], richtung = +1 (Flügel reicht nach +x) / -1, auf = Öffnungswinkel in Grad (positiv = nach innen, -z)"""
+    K = plan["koerper"]; aus = []
+    for t in plan.get("tueren", []):
+        ki = 0 if "koerper" not in t else next((i for i, k in enumerate(K) if k.get("id") == t["koerper"]), 0)
+        k = K[ki]
+        if not k.get("betretbar"): continue
+        a, b = t["x"] - t["b"] / 2, t["x"] + t["b"] / 2
+        hh = min(t["h"], 2.26) if hull else t["h"]
+        z = -k["d"] - 0.10
+        if t.get("art", "einfach") == "einfach":
+            aus.append({"angel": [round(a + 0.03, 3), 0.0, round(z, 3)], "breite": round(b - a - 0.06, 3), "hoehe": round(hh - 0.05, 3), "richtung": 1, "auf": 95})
+        else:
+            w = round((b - a) / 2 - 0.04, 3)
+            aus.append({"angel": [round(a + 0.03, 3), 0.0, round(z, 3)], "breite": w, "hoehe": round(hh - 0.05, 3), "richtung": 1, "auf": 95})
+            aus.append({"angel": [round(b - 0.03, 3), 0.0, round(z, 3)], "breite": w, "hoehe": round(hh - 0.05, 3), "richtung": -1, "auf": -95})
+    return aus
+
 GLAS = {"glut": "#e7a640", "gruen": "#24332a", "violett": "#33283f"}
 
 def fenster(N, L, plan, K, f):
@@ -678,7 +698,7 @@ if __name__ == "__main__":
     os.makedirs(ziel, exist_ok=True)
     idx = json.load(open(os.path.join(W3D, "index.json")))
     T, B = idx["typen"], idx["bauplaene"]
-    plaetze, fertig = [], set(); RAEUME = {}
+    plaetze, fertig = [], set(); RAEUME = {}; TUEREN = {}
     P = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "daten", "welt", "plaetze.json")))
     for (tid, x, y, sk, dr, kat, _glb, _ms) in P:
         if kat != "gebaeude" or tid not in B: continue
@@ -691,9 +711,11 @@ if __name__ == "__main__":
             try:
                 if key != tid:
                     hull = huelle_lesen.lesen(os.path.join(stilobj.STIL, tid + "@" + st + ".glb"))
-                knoten, raeume = bauen(B[tid], hull); glb2(os.path.join(ziel, key + ".glb"), knoten, kompakt=bool(hull)); fertig.add(key); RAEUME[key] = raeume
+                knoten, raeume = bauen(B[tid], hull); glb2(os.path.join(ziel, key + ".glb"), knoten, kompakt=bool(hull)); fertig.add(key); RAEUME[key] = raeume; TUEREN[key] = tueren_daten(B[tid], bool(hull))
             except Exception as e:
                 print("Bauplan fehlgeschlagen:", key, repr(e)[:160]); plaetze.pop()
-    for pl in plaetze: pl["raeume"] = RAEUME.get(pl["id"], [])
+    for pl in plaetze:
+        pl["raeume"] = RAEUME.get(pl["id"], [])
+        if TUEREN.get(pl["id"]): pl["tueren"] = TUEREN[pl["id"]]
     json.dump(plaetze, open(os.path.join(ziel, "bauten.json"), "w"), indent=1)
     print(len(plaetze), "Gebäude,", len(fertig), "Baupläne")
