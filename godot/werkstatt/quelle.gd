@@ -206,8 +206,9 @@ static func objekt_zeilen(daten: Dictionary, alt: String) -> String:
 				var sid := JSON.stringify(String(id))
 				zeilen.append("  " + String(bekannt.get(sid + _kompakt(v[id]), sid + ": " + _kompakt(v[id]))))
 			teile.append(" %s: {\n%s\n }" % [schluessel, ",\n".join(zeilen)])
-		elif v is Dictionary and bekannt.has(schluessel + _kompakt(v)):
-			teile.append(" " + String(bekannt[schluessel + _kompakt(v)]))
+		elif v is Dictionary:
+			# einzelnes Objekt (z. B. "salon"): eine Zeile wie bei Systeme
+			teile.append(" " + String(bekannt.get(schluessel + _kompakt(v), schluessel + ": " + _kompakt(v))))
 		else:
 			teile.append(" %s: %s" % [schluessel, python_json(v, 1, 1)])
 	return "{\n" + ",\n".join(teile) + "\n}" + ("\n" if alt == "" or alt.ends_with("\n") else "")
