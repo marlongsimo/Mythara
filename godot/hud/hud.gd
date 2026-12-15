@@ -51,10 +51,35 @@ func _ready() -> void:
 	if Spielzustand.has_signal("menge_fragen"):       # „Benutzen auf“ / Herstellen mit Auswahl → Mengenfenster (daten: titel, ergebnisse, los)
 		Spielzustand.connect("menge_fragen", func(d: Dictionary): fenster_oeffnen("menge", "menge", d))
 	Spielzustand.quests_geaendert.connect(func(): _fenster_neu("quests"))
+	Spielzustand.quests_geaendert.connect(_abschluss_pruefen)
 	resized.connect(func(): if size != _letzte: _neu())
 	_neu()
 
 var _kc_ref: Control
+
+## Quest-Abschlussfenster (abschluss.ts): sobald eine Quest „abholbereit“ ist und kein Gespräch offen ist, einmal öffnen; Okay holt den Lohn ab
+var _abschluss_gezeigt := {}
+var _abschluss_warten := false
+func _abschluss_pruefen() -> void:
+	var roh = Spielzustand.get("quests_roh")
+	if not (roh is Dictionary):
+		return
+	for id in _abschluss_gezeigt.keys():
+		if String(roh.get(id, "")) != "abholbereit":
+			_abschluss_gezeigt.erase(id)
+	for id in roh:
+		if String(roh[id]) == "abholbereit" and not _abschluss_gezeigt.has(id):
+			if _offen == "dialog":
+				# nach dem Gespräch (ez-quest-abholen im Web kommt am Ende des Dialogs): kurz später erneut prüfen
+				if not _abschluss_warten:
+					_abschluss_warten = true
+					get_tree().create_timer(0.8).timeout.connect(func():
+						_abschluss_warten = false
+						_abschluss_pruefen())
+				return
+			_abschluss_gezeigt[id] = true
+			fenster_oeffnen("abschluss", "abschluss", {"id": String(id)})
+			return
 
 ## Selbstprüfung der Minikarte (Gerätefehler „Minikarte fehlt“): nach dem Aufbau Lage und Sichtbarkeit prüfen, in den Log schreiben
 ## („MINIKARTE …“, auch in user://hud_log.txt) und eine Lage außerhalb des Bildes zurück ins Bild schieben.
