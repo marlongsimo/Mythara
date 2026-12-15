@@ -73,14 +73,55 @@ func _werk_sync(pos: Vector3) -> void:
 	for i in liste.size():
 		var w: Dictionary = liste[i]
 		var st := String(w["station"])
-		if st != "esse" and st != "amboss":
+		var neu := String(w.get("id", "")).begins_with("ws_")   # von der Werkstatt neu gesetzt: auch Werkbank, Schneidertisch, Bindestein selbst zeichnen
+		if st != "esse" and st != "amboss" and not (neu and st in ["werkbank", "schneidertisch", "bindestein"]):
 			continue
 		var d := Vector2(float(w["x"]) - pos.x, float(w["y"]) - pos.z).length()
 		if d < RADIUS and not werk_da.has(i):
-			werk_da[i] = _werk_bauen(st, float(w["x"]), float(w["y"]))
+			werk_da[i] = _werk_bauen(st, float(w["x"]), float(w["y"])) if st in ["esse", "amboss"] else _werk_neu(st, float(w["x"]), float(w["y"]))
 		elif d > HALTEN and werk_da.has(i):
 			(werk_da[i] as Node).queue_free()
 			werk_da.erase(i)
+
+## Neu gesetzte Stationen (ws_…): Werkbank und Schneidertisch als Modell (Größe wie darsteller.gd WERKSTATT_MODELLE), Bindestein als Steinblock mit Rune
+func _werk_neu(art: String, x: float, z: float) -> Node3D:
+	var w := Node3D.new()
+	add_child(w)
+	w.position = Vector3(x, gel.steh_hoehe(x, z), z)
+	var modelle_: Dictionary = (load("res://skripte/darsteller.gd") as GDScript).get_script_constant_map()["WERKSTATT_MODELLE"]
+	if modelle_.has(art):
+		var ps = load(String(modelle_[art][0]))
+		if ps is PackedScene:
+			var m: Node3D = (ps as PackedScene).instantiate()
+			w.add_child(m)
+			var kasten := _aabb(m)
+			var gross := maxf(maxf(kasten.size.x, kasten.size.z), 0.001)
+			m.scale = Vector3.ONE * (float(modelle_[art][1]) / gross)
+			m.position.y = -_aabb(m).position.y   # Boden unter das Modell
+			return w
+	var stein := StandardMaterial3D.new()
+	stein.albedo_color = Color(0.30, 0.29, 0.30)
+	stein.roughness = 1.0
+	var st := MeshInstance3D.new()
+	var b := BoxMesh.new()
+	b.size = Vector3(0.9, 2.2, 0.5)
+	st.mesh = b
+	st.material_override = stein
+	st.position.y = 1.1
+	w.add_child(st)
+	var rune := MeshInstance3D.new()
+	var rb := BoxMesh.new()
+	rb.size = Vector3(0.35, 0.7, 0.06)
+	rune.mesh = rb
+	var rm := StandardMaterial3D.new()
+	rm.albedo_color = Color(0.4, 0.75, 1.0)
+	rm.emission_enabled = true
+	rm.emission = Color(0.3, 0.6, 1.0)
+	rm.emission_energy_multiplier = 2.0
+	rune.material_override = rm
+	rune.position = Vector3(0, 1.3, 0.28)
+	w.add_child(rune)
+	return w
 
 ## Esse (Steinblock mit Glut) und Amboss (Eisenblock mit Horn) als einfache Körper – im Web entstehen sie in werkstatt.ts im Gebäude
 func _werk_bauen(art: String, x: float, z: float) -> Node3D:
