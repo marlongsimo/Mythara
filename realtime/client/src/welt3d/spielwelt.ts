@@ -63,7 +63,7 @@ import { PflanzenWelt } from "./pflanzen3d";
 import { KraeuterWelt } from "./kraeuter3d";
 import { LichterWelt } from "./lichter3d";
 import { FischWelt, WurmWelt } from "./fischen3d";
-import { spielSymboleOhne } from "../../../shared/kartensymbole";
+import { spielSymboleOhne, weltSymboleOhneSpiel } from "../../../shared/kartensymbole";
 import { splitternetzAn } from "../../../shared/splitternetz";
 import { steinAntippen, steinSymbole } from "../splitternetz";
 import { wegsteinMenue } from "../rahmen";
@@ -157,6 +157,7 @@ export class Spielwelt3D implements WeltKern {
     try { const h = localStorage.getItem("ez_held") || ""; if (HELDEN[h]) this.held = h; } catch { /* privat */ }
     const w = (await (await datenFetch(WELT.daten + "welt.json?t=" + Math.floor(Date.now() / 60000))).json()) as WeltIndex; WELT.stand = w.stand || "";
     for (const g of WELT.gesperrteRegionen) delete w.regionen[g]; this.index = w;
+    for (const r of Object.values(w.regionen) as { symbole?: { s: string }[] }[]) if (r.symbole) r.symbole = weltSymboleOhneSpiel(r.symbole); /* Holz, Erz, Kräuter, Fanggründe setzt das Spiel selbst (shared/kartensymbole.ts) */
     for (const r of Object.values(w.regionen)) for (let j = 0; j < r.region.chunks[1]; j++) for (let i = 0; i < r.region.chunks[0]; i++) this.gueltig.add(chunkName(r.region.ursprung[0] + i, r.region.ursprung[1] + j));
     const s = this.startPunkt(); this.ort = { ...s };
     { const r = this.regionBei(s.x, s.y); if (r) weltBetreten(r.region.id, {}); } /* Ladezeit 01.12.: die Weltverbindung gleich öffnen, parallel zu Kacheln und Modellen (Anmeldung, Inventar und Queststand kommen so früher) – die Hand reicht regionBetreten nach */
