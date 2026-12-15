@@ -49,5 +49,11 @@ for g in ('mann', 'frau'):
       'hautfarben': ['hell', 'mittel', 'oliv', 'braun', 'dunkel'], 'haut_textur': f'held5{g}.haut.<farbe>.webp',
       'ersetzt': ERSETZT, 'frisur_ersetzt': v4.get('frisur_ersetzt', {}), 'bart_ersetzt': v4.get('bart_ersetzt', {}),
     }
+    th = {}
+    import glob as _g
+    for f in sorted(_g.glob(S + f'h5s/halb/teile/{g}/*.glb')):
+        jj = j(f); th[os.path.basename(f)[:-4]] = sum(jj['accessors'][p['indices']]['count'] // 3 for mm in jj['meshes'] for p in mm['primitives'])
+    m['halb'] = {'hinweis': 'Handy-Fassung (iPhone): etwa halbe Dreiecke (Gesicht/Hände 70 %, Magier und Bosssets 60 %, Bergwächter-Brust 80 %), Texturen 512, gleiche Knochen, Bewegungen und Teilenamen. Dateiname = volle Datei mit .halb vor der Endung.',
+                 'koerper': f'held5{g}.halb.glb', 'teile': f'held5{g}.teile/<teil>[.<stufe>].halb.glb', 'haut_textur': f'held5{g}.haut.<farbe>.halb.webp', 'dreiecke_teile': th}
     json.dump(m, open(S + f'h5s/k/held5{g}.json', 'w'), ensure_ascii=False, indent=1)
     print(g, len(teile), 'Teile', len(aktionen), 'Aktionen', 'ohne Kennung', m['frisuren_v5_ohne_spielkennung'])
