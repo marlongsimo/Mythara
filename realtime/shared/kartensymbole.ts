@@ -15,20 +15,26 @@ const mitte = (f: [number, number][]) => [f.reduce((s, p) => s + p[0], 0) / f.le
 export const STATION_SYMBOL: Partial<Record<string, string>> = { amboss: "amboss", esse: "ofen", werkbank: "werkbank", feuer: "kochstelle", herd: "kochstelle", backofen: "kochstelle", kessel: "kochstelle", raeucherhuette: "kochstelle" };
 const KOCH_LISTE = (KOCHSTELLEN as unknown as { stellen: { id: string; station: string; x: number; y: number; ort: string }[] }).stellen, KOCH_IDS = new Set(KOCH_LISTE.map((k) => k.id));
 const KOCH_SYMBOLE: KartenSymbol[] = KOCH_LISTE.filter((k) => k.station !== "brunnen").map((k) => ({ s: "kochstelle", x: k.x, y: k.y, region: k.ort }));
+/** Umkreis (Felder), in dem gleiche Stationen ein Symbol teilen; Banken (Schalter eines Hauses) 12 */
+export const STATION_BUENDEL = 6, BANK_BUENDEL = 12;
 export const SPIEL_SYMBOLE: KartenSymbol[] = [
   ...FANGGRUENDE.map((g) => { const [x, y] = mitte(g.felder); return { s: "fanggrund", x, y, region: g.region }; }),
   ...WERKSTAETTEN.filter((W) => W.station === "bindestein").map((W) => ({ s: "bindestein", x: W.x, y: W.y, region: W.ort })),
   /* Kochstellen (Wunsch des Nutzers, 28.11.): Feuer, Herde, Kessel und Räucherhütte aus kochstellen.json – Brunnen sind keine Kochstellen */
-  ...KOCH_SYMBOLE,
   /* Taverne der Waldmark: an der Tür (Hilde Krug steht davor; Quest „Die Taverne öffnet“) */
   { s: "taverne", x: 6435, y: 6429.8, region: "waldmark" },
   /* Stationen aus ihren Positionen (Leitstelle 15.12., Wort des Nutzers): Amboss, Ofen (Esse, Schmelz- und Brennofen), Werkbank, Kochstellen der Werkstätten
      und der Friseur – je Art und Umkreis von 4 Feldern nur ein Symbol (eine Küche mit Herd und Kessel: ein Symbol) */
-  ...einmal(WERKSTAETTEN.filter((W) => STATION_SYMBOL[W.station] && !KOCH_IDS.has(W.id)).map((W) => ({ s: STATION_SYMBOL[W.station]!, x: W.x, y: W.y, region: W.ort })), KOCH_SYMBOLE),
-  ...SALONS.map((S) => ({ s: "friseur", x: S.x, y: S.y, region: S.region })),
+  /* Korrektur des Nutzers 15.12.: gleiche Stationen dicht beieinander (zwei Ambosse, Herd und Kessel einer Küche) = EIN Symbol in ihrer Mitte */
+  ...buendeln([...KOCH_SYMBOLE, ...WERKSTAETTEN.filter((W) => STATION_SYMBOL[W.station] && !KOCH_IDS.has(W.id)).map((W) => ({ s: STATION_SYMBOL[W.station]!, x: W.x, y: W.y, region: W.ort })),
+    ...SALONS.map((S) => ({ s: "friseur", x: S.x, y: S.y, region: S.region }))], STATION_BUENDEL),
 ];
 /** je Symbolart nur eins im Umkreis von 4 Feldern */
-function einmal(l: KartenSymbol[], schon: KartenSymbol[] = []): KartenSymbol[] { const aus: KartenSymbol[] = []; for (const q of l) if (![...schon, ...aus].some((a) => a.s === q.s && Math.hypot(a.x - q.x, a.y - q.y) < 4)) aus.push(q); return aus; }
+/** Gleiche Symbole dicht beieinander zu einem zusammenfassen, das Symbol in ihrer Mitte (Korrektur des Nutzers 15.12.) */
+export function buendeln<T extends { s: string; x: number; y: number }>(l: T[], r: number): T[] {
+  const gruppen: { q: T; xs: number; ys: number; n: number }[] = [];
+  for (const q of l) { const g = gruppen.find((g) => g.q.s === q.s && Math.hypot(g.xs / g.n - q.x, g.ys / g.n - q.y) < r); if (g) { g.xs += q.x; g.ys += q.y; g.n++; } else gruppen.push({ q, xs: q.x, ys: q.y, n: 1 }); }
+  return gruppen.map((g) => ({ ...g.q, x: Math.round((g.xs / g.n) * 10) / 10, y: Math.round((g.ys / g.n) * 10) / 10 })); }
 export const SPIEL_SYMBOL_NAMEN: Record<string, string> = { fanggrund: "Fanggrund", bindestein: "Bindestein", taverne: "Taverne", kochstelle: "Kochstelle", amboss: "Schmiede", ofen: "Schmiedeofen", werkbank: "Werkbank", friseur: "Friseur / Makeover" };
 /** Spielsymbole ohne die, für die die Welt schon ein gleiches Symbol in der Nähe hat (gebackene Handliste welt/bibliothek/kartensymbole.json – bis Welt neu backt, keine Doppelten) */
 export function spielSymboleOhne(welt: { s: string; x: number; y: number }[], liste: KartenSymbol[] = SPIEL_SYMBOLE): KartenSymbol[] {

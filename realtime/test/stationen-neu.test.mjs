@@ -38,8 +38,9 @@ check(B.nahAnBank("waldmark", 6482, 6452.5), "neuer Bankschalter: Bank nutzbar")
 check(B.SALONS.some((s) => s.id === "ws_salon_probe") && B.amSalon("waldmark", 6490, 6461) && B.amSalon("waldmark", B.SALON.x, B.SALON.y), "zweiter Salon: dort und bei Nia nutzbar");
 check(W(B, "ws_herd_probe")?.station === "herd", "neue Kochstelle (kochstellen.json)");
 check(B.KESSEL.some((k) => k.id === "ws_kessel_probe"), "neuer Kräuterkessel (kraeuter_standorte.json)");
-const sym = (M, s, x, y) => M.SPIEL_SYMBOLE.some((q) => q.s === s && Math.hypot(q.x - x, q.y - y) < 0.01);
+const sym = (M, s, x, y) => M.SPIEL_SYMBOLE.some((q) => q.s === s && Math.hypot(q.x - x, q.y - y) < 6); /* dicht stehende gleiche Stationen: ein Symbol in ihrer Mitte */
 check(sym(B, "amboss", 6470, 6440) && sym(B, "friseur", 6490, 6460) && sym(B, "kochstelle", 6476, 6444), "Kartensymbole für die neuen Stationen");
+{ const z = (M) => M.SPIEL_SYMBOLE.filter((q) => q.s === "amboss" && Math.hypot(q.x - 6470, q.y - 6440) < 6).length; check(z(B) === 1 && B.SPIEL_SYMBOLE.some((q) => q.s === "amboss" && Math.abs(q.x - 6470) < 0.05 && Math.abs(q.y - 6440) < 0.05), "ein einzelner neuer Amboss: genau ein Symbol an seiner Stelle"); }
 console.log("Gelöscht (null bzw. aus der Liste genommen)");
 check(W(A, "amboss") && !W(B, "amboss") && !sym(B, "amboss", W(A, "amboss").x, W(A, "amboss").y), "Amboss der Waldmark weg, samt Kartensymbol");
 check(W(A, "schmelzofen_zunft") && !W(B, "schmelzofen_zunft"), "Station der Zunft gelöscht");

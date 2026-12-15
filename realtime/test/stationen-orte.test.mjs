@@ -48,8 +48,8 @@ check([["esse", "esse"], ["werkbank", "werkbank_osthof"], ["bindestein", "bindes
   check(!verloren.length, `die Karte verliert kein Symbol der Handliste (${gebacken.length} gebacken)` + (verloren.length ? ": " + verloren.map((q) => q.n + "/" + q.s).join(", ") : ""));
   const doppelt = gebacken.filter((q) => vonHand(q) && nah(q, auto));
   check(!doppelt.length, "die Handliste hat keine Symbole mehr, die das Spiel selbst setzt" + (doppelt.length ? ": " + doppelt.map((q) => q.n + "/" + q.s).join(", ") : ""));
-  const ART = { amboss: "amboss", esse: "ofen", werkbank: "werkbank" }, ohne = S.WERKSTAETTEN.filter((X) => ART[X.station] && !nah({ s: ART[X.station], x: X.x, y: X.y }, S.SPIEL_SYMBOLE));
-  check(!ohne.length && nah({ s: "friseur", x: S.SALON.x, y: S.SALON.y }, S.SPIEL_SYMBOLE), "jeder Amboss, Ofen, jede Werkbank und der Friseur hat ein Kartensymbol" + (ohne.length ? " – fehlt: " + ohne.map((X) => X.id).join(", ") : ""));
+  const ART = { amboss: "amboss", esse: "ofen", werkbank: "werkbank" }, nahB = (q, l) => l.some((a) => a.s === q.s && Math.hypot(a.x - q.x, a.y - q.y) < 6) /* dicht stehende teilen ein Symbol in ihrer Mitte (STATION_BUENDEL) */, ohne = S.WERKSTAETTEN.filter((X) => ART[X.station] && !nahB({ s: ART[X.station], x: X.x, y: X.y }, S.SPIEL_SYMBOLE));
+  check(!ohne.length && nahB({ s: "friseur", x: S.SALON.x, y: S.SALON.y }, S.SPIEL_SYMBOLE), "jeder Amboss, Ofen, jede Werkbank und der Friseur hat ein Kartensymbol" + (ohne.length ? " – fehlt: " + ohne.map((X) => X.id).join(", ") : ""));
   const zwei = S.spielSymboleOhne(gebacken).filter((q) => nah(q, gebacken));
   check(!zwei.length && S.spielSymboleOhne(gebacken).length < S.SPIEL_SYMBOLE.length, "Minikarte/Weltkarte: kein Symbol doppelt neben einem gebackenen (bis die Welt neu backt)"); }
 /* ungültige Einträge bleiben unbeachtet */
