@@ -1670,7 +1670,21 @@ func salon_daten() -> Dictionary:
 ## Ist der Held (Godot-Felder) nah genug an Nias Salon, um das Aussehen zu ändern? (wie amSalon: Umkreis `weit` um die Tür)
 func am_salon(pos: Vector2) -> bool:
 	var s := salon_daten()
-	return not s.is_empty() and Vector2(float(s.x), float(s.y)).distance_to(pos) <= float(s.weit)
+	if s.is_empty():
+		return false
+	for q in salons():
+		if Vector2(float(q.x), float(q.y)).distance_to(pos) <= float(s.weit):
+			return true
+	return false
+
+## Alle Salons (Nia zuerst, dazu die von der Werkstatt gesetzten ws_…): [{id, x, y, region}] in Godot-Feldern; ohne Liste in der Datei nur Nias Salon
+func salons() -> Array:
+	var s := salon_daten()
+	if s.is_empty():
+		return []
+	if s.get("salons") is Array and not (s["salons"] as Array).is_empty():
+		return s["salons"]
+	return [{"id": "nia", "x": s.x, "y": s.y, "region": s.get("region", "")}]
 
 ## Neues Aussehen bestellen: {g, frisur, bart, haar, haut} wie im Heldeneditor (die Startwaffe bleibt). Der Server prüft Nähe, Splitter und Aussehen und zieht den Preis erst jetzt ab.
 ## Antwort: Signal Spielzustand.salon_ergebnis(ok, text, preis); bei Erfolg ist Spielzustand.held.aussehen (und die Heldenliste) schon neu.

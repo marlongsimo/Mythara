@@ -70,17 +70,127 @@ var werk_da := {}   # Index in Netz.handwerk()["werkstaetten"] -> Knoten
 
 func _werk_sync(pos: Vector3) -> void:
 	var liste: Array = Netz.handwerk().get("werkstaetten", [])
+	if not _stationen_gesperrt:
+		_stationen_sperren(liste)
 	for i in liste.size():
 		var w: Dictionary = liste[i]
 		var st := String(w["station"])
-		if st != "esse" and st != "amboss":
-			continue
+		if not (st in ["esse", "amboss", "werkbank", "schneidertisch", "bindestein", "herd", "kessel", "backofen", "raeucherhuette", "feuer"]):
+			continue   # an JEDER Station (Wunsch des Nutzers 15.12.) das neue Modell; die alten gebackenen Weltobjekte sind ausgeblendet (bauen_welt.py)
 		var d := Vector2(float(w["x"]) - pos.x, float(w["y"]) - pos.z).length()
 		if d < RADIUS and not werk_da.has(i):
-			werk_da[i] = _werk_bauen(st, float(w["x"]), float(w["y"]))
+			werk_da[i] = _werk_bauen(st, float(w["x"]), float(w["y"])) if st in ["esse", "amboss"] else _werk_neu(st, float(w["x"]), float(w["y"]))
 		elif d > HALTEN and werk_da.has(i):
 			(werk_da[i] as Node).queue_free()
 			werk_da.erase(i)
+
+var _stationen_gesperrt := false
+## Stationsmodelle (Werkstatt, PR #473): Kollisionskästen/Stehplätze je Art, Maßstab = Meter, Ursprung am Boden (Fundament 0,1 m darunter)
+var _smod: Dictionary = {}
+func stationsdaten(art: String) -> Dictionary:
+	if _smod.is_empty():
+		var f := FileAccess.open("res://daten/welt/stationen_modelle.json", FileAccess.READ)
+		if f != null:
+			var j = JSON.parse_string(f.get_as_text())
+			if j is Dictionary:
+				_smod = j.get("modelle", {})
+		if _smod.is_empty():
+			_smod = {"-": {}}
+	return _smod.get(("lagerfeuer" if art == "feuer" else art), {})
+
+## Felder unter einer Station sperren: Kollisionskästen aus der JSON (nur die bodennahen), sonst 1 Feld
+func station_sperren(art: String, x: float, z: float) -> void:
+	var sd := stationsdaten(art)
+	var n := 0
+	for k in sd.get("kollision", []):
+		if float(k[1]) > 0.6:
+			continue
+		gel.sperren(x + (float(k[0]) + float(k[3])) * 0.5, z + (float(k[2]) + float(k[5])) * 0.5, float(k[3]) - float(k[0]), float(k[5]) - float(k[2]))
+		n += 1
+	if n == 0:
+		gel.sperren(x, z, 0.9, 0.9)
+
+## Felder unter allen Stationen sperren (einmal)
+func _stationen_sperren(liste: Array) -> void:
+	_stationen_gesperrt = true
+	for w in liste:
+		station_sperren(String(w["station"]), float(w["x"]), float(w["y"]))
+
+## Modell (glb) an Ort und Stelle stellen. ziel > 0: auf diese größte waagerechte Ausdehnung skaliert, Unterkante am Boden;
+## ziel <= 0: Originalmaßstab (Meter), Ursprung am Boden (Stationsmodelle). null, wenn es sich nicht laden lässt
+func modell_an(pfad: String, ziel: float, x: float, z: float) -> Node3D:
+	var ps = load(pfad)
+	if not (ps is PackedScene):
+		return null
+	var w := Node3D.new()
+	add_child(w)
+	w.position = Vector3(x, gel.steh_hoehe(x, z), z)
+	var m: Node3D = (ps as PackedScene).instantiate()
+	w.add_child(m)
+	if ziel > 0.0:
+		var kasten := _aabb(m)
+		m.scale = Vector3.ONE * (ziel / maxf(maxf(kasten.size.x, kasten.size.z), 0.001))
+		m.position.y = -_aabb(m).position.y
+	return w
+
+## Neu gesetzte Stationen (ws_…): Werkbank, Schneidertisch, Herd, Kessel, Backofen, Räucherhütte als Modell (Größe wie darsteller.gd WERKSTATT_MODELLE), Lagerfeuer und Bindestein als einfache Körper
+func _werk_neu(art: String, x: float, z: float) -> Node3D:
+	var w := Node3D.new()
+	add_child(w)
+	w.position = Vector3(x, gel.steh_hoehe(x, z), z)
+	var modelle_: Dictionary = (load("res://skripte/darsteller.gd") as GDScript).get_script_constant_map()["WERKSTATT_MODELLE"]
+	if modelle_.has(art):
+		var ps = load(String(modelle_[art][0]))
+		if ps is PackedScene:
+			var m: Node3D = (ps as PackedScene).instantiate()
+			w.add_child(m)   # Originalmaßstab, Ursprung am Boden (Werkstatt)
+			return w
+	var stein := StandardMaterial3D.new()
+	stein.albedo_color = Color(0.30, 0.29, 0.30)
+	stein.roughness = 1.0
+	if art == "feuer":   # Lagerfeuer: Steinring und Glut (ohne Flammen)
+		for i in 7:
+			var rs := MeshInstance3D.new()
+			var sb := BoxMesh.new()
+			sb.size = Vector3(0.28, 0.2, 0.22)
+			rs.mesh = sb
+			rs.material_override = stein
+			var wi := TAU * float(i) / 7.0
+			rs.position = Vector3(cos(wi) * 0.5, 0.1, sin(wi) * 0.5)
+			rs.rotation.y = -wi
+			w.add_child(rs)
+		var gl := MeshInstance3D.new()
+		var gb := BoxMesh.new()
+		gb.size = Vector3(0.5, 0.1, 0.5)
+		gl.mesh = gb
+		var gm := StandardMaterial3D.new()
+		gm.albedo_color = Color(0.9, 0.3, 0.06)
+		gm.emission_enabled = true
+		gm.emission = Color(1.0, 0.32, 0.04)
+		gl.material_override = gm
+		gl.position.y = 0.12
+		w.add_child(gl)
+		return w
+	var st := MeshInstance3D.new()
+	var b := BoxMesh.new()
+	b.size = Vector3(0.9, 2.2, 0.5)
+	st.mesh = b
+	st.material_override = stein
+	st.position.y = 1.1
+	w.add_child(st)
+	var rune := MeshInstance3D.new()
+	var rb := BoxMesh.new()
+	rb.size = Vector3(0.35, 0.7, 0.06)
+	rune.mesh = rb
+	var rm := StandardMaterial3D.new()
+	rm.albedo_color = Color(0.4, 0.75, 1.0)
+	rm.emission_enabled = true
+	rm.emission = Color(0.3, 0.6, 1.0)
+	rm.emission_energy_multiplier = 2.0
+	rune.material_override = rm
+	rune.position = Vector3(0, 1.3, 0.28)
+	w.add_child(rune)
+	return w
 
 ## Esse (Steinblock mit Glut) und Amboss (Eisenblock mit Horn) als einfache Körper – im Web entstehen sie in werkstatt.ts im Gebäude
 func _werk_bauen(art: String, x: float, z: float) -> Node3D:
