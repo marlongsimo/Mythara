@@ -52,6 +52,8 @@ jobs:
           echo "GODOT=$RUNNER_TEMP/g/Godot.app/Contents/MacOS/Godot" >> "$GITHUB_ENV"
       - name: Daten und Modelle bauen
         working-directory: godot
+        env:
+          HELD_HALB: "1"   # Handy: halbe Held-Modelle
         run: |
           python -m pip install --quiet pillow numpy
           python bauen_daten.py
