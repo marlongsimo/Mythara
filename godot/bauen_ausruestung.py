@@ -12,6 +12,7 @@ FIG5 = os.path.join(WURZEL, "img", "figuren-echt3d", "held5")
 FIG4 = os.path.join(WURZEL, "img", "figuren-echt3d")
 GT = os.environ.get("GLTF_TRANSFORM", "npx --yes @gltf-transform/cli@4").split()
 nur_zaehlen = "--zaehlen" in sys.argv
+HALB = os.environ.get("HELD_HALB", "") not in ("", "0")   # Handy-Fassung des v5-Helden (…halb.glb); fehlt eine, gilt die volle
 
 def teil_v4(eid, V, selt):
     s = eid.split("."); letzte = s[-1]
@@ -27,7 +28,7 @@ def teil_v4(eid, V, selt):
 
 def ordner(version, g): return os.path.join(FIG5, f"held5{g}.teile") if version == 5 else os.path.join(FIG4, f"held4{g}.teile")
 def teil_datei(version, g, t):
-    for sfx in (".mobil.glb", ".glb"):
+    for sfx in ((".halb.glb",) if (HALB and version == 5) else ()) + (".mobil.glb", ".glb"):
         f = os.path.join(ordner(version, g), t + sfx)
         if os.path.exists(f): return f
     return None
@@ -64,7 +65,9 @@ if nur_zaehlen:
     print("Größe (gepackt) MB:", round(sum(os.path.getsize(q) for g in dateien for q in dateien[g].values()) / 1e6, 1)); sys.exit()
 os.makedirs("daten", exist_ok=True); json.dump(aus, open("daten/ausruestung.json", "w"), separators=(",", ":"))
 for g, ts in dateien.items():
-    ordner_z = f"modelle/figuren/held5{g}_teile"; os.makedirs(ordner_z, exist_ok=True)
+    ordner_z = f"modelle/figuren/held5{g}_teile"
+    shutil.rmtree(ordner_z, ignore_errors=True)   # Fassung (voll/halb) kann wechseln: nie Reste der anderen behalten
+    os.makedirs(ordner_z, exist_ok=True)
     for t, q in sorted(ts.items()):
         ziel = os.path.join(ordner_z, t + ".glb")
         if os.path.exists(ziel): continue

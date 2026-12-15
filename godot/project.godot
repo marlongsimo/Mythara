@@ -4,7 +4,9 @@ config_version=5
 [application]
 
 config/name="Riftmere Probe"
+config/name.werkstatt="Riftmere Werkstatt"
 run/main_scene="res://start.tscn"
+run/main_scene.werkstatt="res://werkstatt/werkstatt.tscn"
 config/features=PackedStringArray("4.6", "Mobile")
 config/icon="res://symbol.svg"
 boot_splash/bg_color=Color(0, 0, 0, 1)
@@ -20,6 +22,7 @@ Spielzustand="*res://autoload/Spielzustand.gd"
 Einstellungen="*res://autoload/Einstellungen.gd"
 Netz="*res://autoload/Netz.gd"
 Konto="*res://autoload/Konto.gd"
+Ton="*res://autoload/Ton.gd"
 
 [display]
 

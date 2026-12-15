@@ -22,6 +22,13 @@
  ],
  "pakete": [
   {
+   "name": "ton",
+   "text": "Musik und Klänge (Hintergrundmusik, Kampfklänge) – eigenes Paket, damit neue Töne ohne Build kommen",
+   "muster": [
+    "ton/**"
+   ]
+  },
+  {
    "name": "client_daten",
    "text": "Daten des Clients (Gegenstände, Quests, Handwerk, NPCs, Zonen, Texte)",
    "muster": [

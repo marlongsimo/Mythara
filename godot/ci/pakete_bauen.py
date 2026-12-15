@@ -12,7 +12,7 @@ import pckwerk
 
 HIER = os.path.dirname(os.path.abspath(__file__))
 GODOT_ORDNER = os.path.dirname(HIER)
-AUSSCHLUSS_ORDNER = (".godot/", ".git/", "build/", "ci/", "export/", "webansicht/", "hud/test/", "netz/test/", "netz/werkzeug/", "haus/vorschau", "__pycache__/", "android/")
+AUSSCHLUSS_ORDNER = (".godot/", ".git/", "build/", "ci/", "export/", "webansicht/", "hud/test/", "netz/test/", "netz/werkzeug/", "haus/vorschau", "__pycache__/", "android/", "werkstatt/")
 # Alle Pakete werden mit dem LINUX-Exporter gebaut (kein Android-SDK, kein Xcode, keine Signierung nötig): was sich je Zielplattform unterscheidet, ist nur das
 # Texturformat – ios/android: ETC2/ASTC, windows/linux: S3TC/BPTC, macos: beides. (Der Exporter wählt die Variante nach diesen Schaltern.)
 PLATTFORMEN = {

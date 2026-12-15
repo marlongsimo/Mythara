@@ -344,6 +344,7 @@ func _ready() -> void:
 		gegner_plaetze = []   # Darsteller-Betrieb: KEINE eigenen Gegner aus den gebackenen Plätzen (Ursache der Osthof-Banditen in Build 85), nur Figuren der Seite
 	umgebung = JSON.parse_string(FileAccess.get_file_as_string("res://daten/welt/welt.json"))
 	gelaende_obj = load("res://skripte/gelaende.gd").new()
+	Ton.haupt = self   # Schritte und Umgebung lesen den Boden unter dem Helden
 	gelaende_obj.daten(umgebung)
 	gelaende_obj.material_bauen(umgebung)
 	await _fortschritt(0.15)

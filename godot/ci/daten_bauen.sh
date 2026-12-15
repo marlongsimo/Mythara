@@ -13,6 +13,7 @@ python3 bauen_daten.py
 python3 bauen_gegner.py
 python3 bauen_skilling.py
 python3 bauen_ausruestung.py
+python3 bauen_ton.py
 python3 bauen_modern.py
 python3 bauen_texturen.py
 python3 bauen_klar_texturen.py
