@@ -10,6 +10,7 @@ const Oberflaeche := preload("res://werkstatt/oberflaeche.gd")
 const Wege := preload("res://werkstatt/wege.gd")
 const Boden := preload("res://werkstatt/boden.gd")
 const Lager := preload("res://werkstatt/lager.gd")
+const Haus := preload("res://werkstatt/haus.gd")
 const Npcs := preload("res://werkstatt/npcs.gd")
 const Hoehe := preload("res://werkstatt/hoehe.gd")
 const Skilling := preload("res://werkstatt/skilling.gd")
@@ -24,6 +25,7 @@ var ui: Oberflaeche
 var wege: Wege
 var boden: Boden
 var lager: Lager
+var hausgen   ## Reiter „Haus bauen“ (haus.gd)
 var npcs: Npcs
 var hoehe: Hoehe
 var skilling: Skilling
@@ -84,6 +86,12 @@ func _ready() -> void:
 	ebene.name = "Werkstatt_Objekte"
 	haupt.add_child(ebene)
 	modelle = Modelle.new(haupt, haupt.welt_mgr, bib)
+	modelle.werk = self
+	var bpl = quelle.json("realtime/welt/bibliothek/bauplaene.json")   # Häuser aus dem Haus-Generator: aus den Bauteilen gebaut
+	if bpl is Dictionary:
+		for pl in bpl["bauplaene"]:
+			if String(pl["id"]).begins_with("ws_haus_"):
+				modelle.plaene[String(pl["id"])] = pl
 	modelle.stile_lesen(quelle.json("img/objekte3d/stil/huellen.json"))
 	_boden3d_starten()
 	wege = Wege.new(self)
@@ -92,6 +100,8 @@ func _ready() -> void:
 	add_child(boden)
 	lager = Lager.new(self)
 	add_child(lager)
+	hausgen = Haus.new(self)
+	add_child(hausgen)
 	npcs = Npcs.new(self)
 	add_child(npcs)
 	hoehe = Hoehe.new(self)
@@ -1077,6 +1087,36 @@ func _selbsttest() -> void:
 				if String(o.get("objekt", "")) == "wald_baum2" and is_equal_approx(float(o["x"]), float(region["ursprung"][0]) * 32.0 + 40.0 - float(r["x0"])):
 					da = true
 		print("SELBSTTEST Grenze: hier %d -> %d Objekte, in %s angekommen: %s" % [vorher, objekte.size(), r.get("id", "?"), str(da)])
+		get_tree().quit()
+		return
+	if "haus" in OS.get_cmdline_user_args():
+		# Haus-Generator: Reiter öffnen, Haus einstellen (8 × 5, 2 Geschosse, Walmdach, Anbau rechts), speichern, setzen, Bild
+		kamera.zu(Vector3(ox + 30.0, 0, oz + 44.0), 26.0)
+		await _warten(20)
+		ui.modus_setzen("haus")
+		hausgen.p.merge({"breite": 8, "tiefe": 5, "geschosse": 2, "dach": "walm", "anbau": "rechts", "anbau_b": 3, "anbau_t": 3, "name": "Probehaus"}, true)
+		hausgen._regler_setzen()
+		hausgen._neu_bauen = true
+		await _warten(20)
+		print("SELBSTTEST Haus Vorschau: fehlende Bauteile ", hausgen.hb.fehlend, ", Teile ", hausgen._vorschau.get_child_count() if hausgen._vorschau else -1)
+		var ordner_h := ""
+		for a in OS.get_cmdline_user_args():
+			if String(a).begins_with("bilder="):
+				ordner_h = String(a).trim_prefix("bilder=")
+		if ordner_h != "":
+			await _bild(ordner_h, "haus_vorschau")
+		hausgen.speichern_und_setzen()
+		var neu_id := _platzieren
+		_geist_bewegen(get_viewport().get_visible_rect().size / 2)
+		_geist_absetzen()
+		platzieren_ende()
+		speichern()
+		var bp = quelle.json("realtime/welt/bibliothek/bauplaene.json")
+		var in_bp: bool = bp is Dictionary and (bp["bauplaene"] as Array).any(func(x): return String(x["id"]) == neu_id)
+		print("SELBSTTEST Haus gespeichert: ", neu_id, " Bauplan ", in_bp, ", Bibliothek ", bib.has(neu_id), ", gesetzt ", objekte.any(func(e): return String(e["objekt"]) == neu_id), ", Art ", modelle.art(neu_id))
+		await _warten(20)
+		if ordner_h != "":
+			await _bild(ordner_h, "haus_gesetzt")
 		get_tree().quit()
 		return
 	if "hafen" in OS.get_cmdline_user_args():
