@@ -28,9 +28,9 @@ for g in ('mann', 'frau'):
             'verdeckt': [V[x] for x in vd if x in V], 'haar': 'frisur' not in vd, 'bart': 'bart' not in vd,
             'stufen': stufen or None, 'fassungen': e['stufen'], 'dreiecke': e['dreiecke'], 'set': e['set'],
             'datei': f'held5{g}.teile/{name}' + ('.<stufe>' if stufen else '') + '.glb'}
-    glb = j(S + f'h5s/aus/held5{g}_g.glb')
+    glb = j(S + f'h5s/aus/held5{g}_a.glb')
     dauer = {a['name']: round(max(glb['accessors'][s['input']]['max'][0] for s in a['samplers']), 3) for a in glb['animations']}
-    aktionen = {k: {'dauer': v, 'schleife': v4['aktionen'].get(k, {}).get('schleife', False)} for k, v in sorted(dauer.items())}
+    aktionen = {k.replace('-loop', ''): {'dauer': v, 'schleife': k.endswith('-loop'), 'datei_name': k} for k, v in sorted(dauer.items())}
     meshes = [m['name'] for m in glb['meshes']]
     hc = [143, 144, 141]
     m = {

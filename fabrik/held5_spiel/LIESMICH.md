@@ -16,3 +16,8 @@ Mit `HALB=1` bauen `koerper.py` und `teile.py` die halbe Fassung aus denselben Q
 ## Haarfarbe und Oberteilfarbe (15.12.)
 - `brauen.py`: Die Augenbrauen (`koerper.brauen`) bleiben grau wie Haar und Bart (gebaut [143,144,141]). Das Spiel färbt alle drei mit der Haarfarbe.
 - Oberteilfarben: 10 Fassungen (`leinen` Standard, himmelblau, marine, schwarz, senf, steingrau, terrakotta, violett, waldgruen, weinrot) als Texturen zum Tauschen. Grundkleidung: `held5<g>.oberteil.grund.<farbe>.webp`, das sind die fertig gemalten Albedos aus `grundkleidung/<g>/farben`. Training: `held5<g>.oberteil.training.<farbe>.webp`. Dort ist nur der Umhang gefärbt: Flächen per `oberteil/umhang_flaechen.py` (Inseln über der Schulterhöhe nahe der Mitte, Cremeton), Farbe = Palettenton × Helligkeit der Vorlage. Handy-Fassungen haben `.halb` vor `.webp` (512 Pixel).
+
+## Bewegungen (Animationspipeline, 15.12.)
+Die 50 Bewegungen sind verbessert (Sohle auf dem Boden, Fußkontakt fest, Schleifen geschlossen, Ausreißer geglättet), dazu kommen 15 neue: Gehen und Laufen rückwärts und seitwärts, Springen, Treffer, Winken, Aufheben, Jubeln, Sitzen, Ruhe, Gehen und Laufen neu. Quelle ist die Animationspipeline des Nutzers (`bewegungen/riftmere_anim`, Beschreibung `bewegungen/Animationspipeline.md`).
+`anim_tausch.mjs` setzt die Bewegungen nach Knotennamen in die vorhandenen Körperdateien (voll und `.halb`), damit Netze, Materialien und Griffknochen unverändert bleiben. Die neuen Griffknochen `griff_r`/`griff_l` der Pipeline sind (noch) nicht im Spielkörper.
+Schleifen heißen in der Datei `<name>-loop`: Godot setzt beim Import den Loop und entfernt die Endung. In `held5<g>.json` stehen die Namen ohne Endung (`aktionen.<name>.datei_name` = Name in der Datei).
