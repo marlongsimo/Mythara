@@ -10,6 +10,8 @@
 /** So viele verschiedene Gegenstände fasst ein Bankkonto */
 import { STATIONEN_ORTE, stellenAbgleichen } from "./stationen_orte";
 import { werkstattErreichbar } from "./handwerk";
+import { weltFelderSperren } from "./karten";
+import { stationsFelder } from "./stationen_kollision";
 export const BANK_PLAETZE = 200;
 /** Reiter der Bank: höchstens so viele; ein leerer Reiter verschwindet, die folgenden rücken auf */
 export const BANK_REITER = 9;
@@ -109,3 +111,6 @@ export function nahAnBank(ort: string, x: number, y: number): boolean {
   return BANKSCHALTER.some((b) => b.ort === ort && Math.hypot(b.x - x, b.y - y) <= BANK_WEIT && erreichbar(x, y, b))
     || BANKIERS.some((b) => { if (b.ort !== ort || Math.hypot(b.x - x, b.y - y) > BANK_WEIT) return false; const S = BANKSCHALTER.find((s) => s.id === b.schalter); return erreichbar(x, y, S || b); }); /* Bankier hinter dem Tresen: man muss an seinen Schalter kommen */
 }
+/* Kollision an Stationen (Nutzer, nach Build 104): unter Bankschaltern und Bankkisten sind die Felder gesperrt – dieselben Stellen wie in der App
+   (godot/export/bank_dump.mjs: BANKSCHALTER und BANKKISTEN dieser Datei; die App stellt das Modell genau auf die Stelle), dieselben Maße (shared/stationen_kollision.ts) */
+weltFelderSperren([...BANKSCHALTER.flatMap((b) => stationsFelder("bankschalter", b.x, b.y)), ...BANKKISTEN.flatMap((k) => stationsFelder("bankkiste", k.x, k.y))]);
