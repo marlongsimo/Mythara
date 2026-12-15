@@ -17,6 +17,23 @@ func _init() -> void:
 		var j = JSON.parse_string(t)
 		if j is Dictionary:
 			geaendert = j
+	_aufraeumen()
+
+## Stand ohne eigene Änderung: mitgelieferter Schnappschuss, sonst das Repo
+func _basis_text(pfad: String) -> String:
+	var t := _lesen_roh_aus(BASIS + pfad)
+	return t if t != "" else _lesen_roh_aus(repo_pfad(pfad))
+
+## Einträge ohne echte Änderung entfernen (Datei gleicht dem mitgelieferten Stand, z. B. nach „Speichern“ ohne Änderung)
+func _aufraeumen() -> void:
+	var weg := false
+	for pfad in geaendert.keys():
+		var c := _lesen_roh_aus(CACHE + pfad)
+		if c == "" or c == _basis_text(pfad):
+			geaendert.erase(pfad)
+			weg = true
+	if weg:
+		_aenderungen_sichern()
 
 ## Pfad im Repo (godot/..) – nur in der Entwicklung vorhanden
 static func repo_pfad(pfad: String) -> String:
@@ -59,6 +76,8 @@ func vorhanden(pfad: String) -> bool:
 
 ## Schreibt in den Zwischenspeicher und merkt die Änderung für „Veröffentlichen“
 func schreiben(pfad: String, inhalt: String, grund: String) -> void:
+	if inhalt == text(pfad):
+		return   # nichts geändert: nicht als „offen“ zählen
 	var ziel := CACHE + pfad
 	DirAccess.make_dir_recursive_absolute(ziel.get_base_dir())
 	var f := FileAccess.open(ziel, FileAccess.WRITE)

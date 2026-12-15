@@ -133,6 +133,12 @@ func _inhalte_laden() -> void:
 func _spielwelt_anpassen() -> void:
 	haupt.set_process_unhandled_input(false)
 	haupt.held["wurzel"].visible = false
+	# Keine Offline-Gegner: die Spielwelt würde sie ohne Server aus dem Godot-Schnappschuss (daten/welt, gegner_plaetze)
+	# setzen – die stehen nicht in lager.json, sind im Spiel nicht zu sehen und lassen sich nicht bearbeiten.
+	# Gegner bearbeitet man im Reiter Lager (Markierungen aus lager.json).
+	haupt.gegner_je_platz = 0
+	if haupt.welt_mgr != null:
+		haupt.welt_mgr.gegner_neu()
 	for c in haupt.get_children():
 		if c is CanvasLayer:
 			(c as CanvasLayer).visible = false
@@ -175,7 +181,7 @@ func _process(_dt: float) -> void:
 	w.position = Vector3(kamera.mitte.x, w.position.y, kamera.mitte.z)
 	for g in haupt.gegner:
 		if g.has("wurzel") and is_instance_valid(g["wurzel"]):
-			(g["wurzel"] as Node3D).visible = ui != null and ui.gegner_zeigen
+			(g["wurzel"] as Node3D).visible = false
 	_auswahl_kasten_nachfuehren()
 
 # ───────────────────────── Region laden und speichern ─────────────────────────
@@ -820,6 +826,15 @@ func _selbsttest() -> void:
 		if a.begins_with("bilder="):
 			ordner = a.substr(7)
 	await _warten(40)
+	# Palette „Natur“ bei „Alte Teile zeigen“ = aus: nur neue Modelle, keine doppelten Namen
+	var natur := ui.find_child("Natur", true, false)
+	if natur != null:
+		var il: ItemList = natur.find_children("*", "ItemList", true, false)[0]
+		var namen: PackedStringArray = []
+		for i in il.item_count:
+			namen.append(il.get_item_text(i))
+		print("SELBSTTEST Palette Natur (%d): %s" % [namen.size(), ", ".join(namen)])
+	print("SELBSTTEST offen beim Start: ", quelle.geaendert.size(), ", Gegner in der Welt: ", haupt.gegner.size())
 	if "bodenvergleich" in OS.get_cmdline_user_args():
 		# Vorher/Nachher für den Nutzer: gleiche Ansichten mit altem und neuem Boden
 		var ansichten := [[Vector3(ox + 48.0, 0, oz + 34.0), 34.0, 55.0, 0.6], [Vector3(ox + 64.0, 0, oz + 50.0), 14.0, 50.0, 0.9], [Vector3(ox + 30.0, 0, oz + 30.0), 70.0, 60.0, 0.3]]
