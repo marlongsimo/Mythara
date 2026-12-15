@@ -17,7 +17,6 @@
  {"id":"fwf_truemmer_80","objekt":"k_truemmer","x":249.5,"y":272.5},
  {"id":"fwf_faesser_81","objekt":"k_faesser","x":244,"y":272},
  {"id":"jaegerlager_zelt","objekt":"welt_zelt_01","x":446,"y":313},
- {"id":"jaegerlager_feuer","objekt":"dorf_festfeuer_01","x":451.5,"y":313.25},
  {"id":"fwf_spuren_82","objekt":"welt_spuren_01","x":456,"y":319},
  {"id":"fwf_spuren_83","objekt":"welt_spuren_01","x":459,"y":321},
  {"id":"fwf_spuren_84","objekt":"welt_spuren_01","x":462,"y":324},

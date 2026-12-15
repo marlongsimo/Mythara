@@ -49,7 +49,7 @@
 "nr": 4,
 "name": "Räuberhütte",
 "reg": "Waldmark & Umland",
-"x": 6546,
+"x": 6550,
 "y": 6586,
 "g": {
 "bandit_dolch": 8
@@ -57,7 +57,10 @@
 "st": [
 1,
 1
-]
+],
+"radius": 2.5,
+"wandern": 4,
+"leine": 13.5
 },
 {
 "nr": 5,
@@ -2393,6 +2396,22 @@
 1
 ],
 "quest": "pechtann_drei_wildschweine"
+},
+{
+"nr": 166,
+"name": "Neues Lager",
+"reg": "Waldmark & Umland",
+"x": 6330,
+"y": 6369,
+"g": {
+"waldgolem": 6
+},
+"st": [
+15,
+15
+],
+"radius": 2,
+"leine": 10
 }
 ],
 "streutiere": [
@@ -3900,6 +3919,11 @@
 "x": 7344,
 "y": 7529,
 "art": "kuh"
+},
+{
+"x": 6546,
+"y": 6186,
+"art": "feldhase"
 }
 ]
 }
