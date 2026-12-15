@@ -6,7 +6,7 @@ const Quelle := preload("res://werkstatt/quelle.gd")
 
 func _init() -> void:
 	var q := Quelle.new()
-	var dateien: Array = ["realtime/welt/orte_wegenetz.json", "realtime/welt/wegenetz.json", "realtime/welt/lager.json", "realtime/welt/gegnerplaetze.json"]
+	var dateien: Array = ["realtime/shared/holz_standorte.json", "realtime/shared/bergbau_standorte.json", "realtime/shared/seelenlicht_standorte.json", "realtime/shared/fanggruende.json", "realtime/welt/kraeuter_standorte.json", "realtime/welt/orte_wegenetz.json", "realtime/welt/wegenetz.json", "realtime/welt/lager.json", "realtime/welt/gegnerplaetze.json"]
 	for r in q.regionen():
 		dateien.append("realtime/welt/regionen/%s/objekte.json" % r["id"])
 		dateien.append("realtime/welt/regionen/%s/spiel.json" % r["id"])
