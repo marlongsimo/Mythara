@@ -34,7 +34,7 @@
 "Dir fehlen %d Splitter.": "You are missing %d shards.",
 "Werte, Klasse, Fortschritt und Startwaffe bleiben, wie sie sind.": "Stats, class, progress and starting weapon stay as they are.",
 "Die angelegte Rüstung passt sich an.": "The equipped armour adapts.",
-"Zurück": "Back",
+"Zurück": "Reset",
 "Nias Salon": "Nia's Salon",
 "Zum Spiegel": "To the mirror",
 "Kopf": "Head",
@@ -71,7 +71,6 @@
 "Alle zurück": "Reset all",
 "Quest suchen …": "Search quest …",
 "Fertig": "Done",
-"Zurück": "Reset",
 "Ort oder Boss suchen …": "Search place or boss …",
 "Keine Ziele.": "No targets.",
 "Nichts gefunden.": "Nothing found.",
@@ -85,5 +84,12 @@
 "Regionen": "Regions",
 "Bosse": "Bosses",
 "Orte": "Places",
-"Spielstand der Admin-Welt auf „%s“ setzen? Der bisherige Stand dort geht verloren.": "Set the admin world state to “%s”? The current state there will be lost."
+"Spielstand der Admin-Welt auf „%s“ setzen? Der bisherige Stand dort geht verloren.": "Set the admin world state to “%s”? The current state there will be lost.",
+"Du warst 5 Minuten untätig und wurdest aus dem Spiel abgemeldet. Mit „Ins Spiel“ geht es weiter.": "You were idle for 5 minutes and were logged out of the game. “Play” takes you back in.",
+"Du hast dich auf einem anderen Gerät angemeldet – dort geht es weiter.": "You logged in on another device – the game continues there.",
+"Melde dich dort ab (Einstellungen → Abmelden) oder warte, bis es wegen Inaktivität abgemeldet wird – dann geht es hier weiter.": "Log out there (Settings → Log out) or wait until it is logged out for inactivity – then you can continue here.",
+"%d Minuten": "%d minutes",
+"%d Sekunden": "%d seconds",
+"Die Verbindung dort ist abgebrochen – in etwa %s ist dein Konto wieder frei.": "The connection there was lost – your account will be free again in about %s.",
+"Es ist aktuell schon ein Gerät in Riftmere. ": "A device is already in Riftmere. "
 }
