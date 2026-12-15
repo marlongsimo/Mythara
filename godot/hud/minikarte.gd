@@ -41,6 +41,31 @@ func _ready() -> void:
 	_wk.nur_textur = true
 	add_child(_wk)
 
+## Klick/Tipp auf die Karte: Weltpunkt unter dem Finger (Drehung und Zoom zurückgerechnet) → dorthin laufen (wie im Web: karteKlick)
+func _gui_input(ev: InputEvent) -> void:
+	var p := Vector2.INF
+	if ev is InputEventMouseButton and ev.pressed and ev.button_index == MOUSE_BUTTON_LEFT:
+		p = ev.position
+	if p == Vector2.INF:
+		return
+	var w := karte_zu_welt(p)
+	if w != Vector2.INF:
+		accept_event()
+		Netz.gehe_zu(w)
+
+## Bildpunkt in der Karte (lokal) → Godot-Welt (Felder, wie Spielzustand.held.pos); INF = außerhalb des Kreises
+func karte_zu_welt(p: Vector2) -> Vector2:
+	var m := size * 0.5
+	if p.distance_to(m) > size.x * 0.5:
+		return Vector2.INF
+	var mitte := _angezeigt if _hat else _held_welt()
+	var r := rot
+	if _wk != null and _wk.hat_bild():
+		mitte = _wk.bild_held + Vector2(5952, 4960)
+		r = -PI * 0.5 - atan2(_wk.bild_vor.y, _wk.bild_vor.x)
+	var welt := mitte + (p - m).rotated(-r) / float(ZOOM[_z])
+	return welt - Vector2(5952, 4960)
+
 func _knopf(p: Control, t: String, pos: Vector2, d: int) -> void:
 	var b := Button.new()
 	b.text = t
@@ -114,17 +139,21 @@ func _draw() -> void:
 	var z: float = ZOOM[_z]
 	var mitte := _angezeigt if _hat else _held_welt()
 	var k := z / 1.0
+	var rz := rot
 	if _wk != null and _wk.hat_bild():
+		# Das Kartenbild ist ein Schnappschuss (Lage und Blickrichtung des Augenblicks): Symbole mit genau dieser Lage zeichnen, sonst wandern sie gegen das Bild
+		mitte = _wk.bild_held + Vector2(5952, 4960)
+		rz = -PI * 0.5 - atan2(_wk.bild_vor.y, _wk.bild_vor.x)
 		draw_texture_rect(_wk.tex(), Rect2(Vector2.ZERO, size), false)   # schon mit der Kamera gedreht (oben = Blickrichtung)
 	else:
-		draw_set_transform(m, rot, Vector2.ONE)
+		draw_set_transform(m, rz, Vector2.ONE)
 		draw_texture_rect(_tex, Rect2((Vector2(X0, Y0) - mitte) * k, Vector2(1500, 1000) * k), false)
 		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 	# Symbole: nur im Ausschnitt, Doppelte dicht beieinander zusammenfassen
 	var gesehen: Array = []
 	var d := 21.0
 	for q in _daten.symbole:
-		var p: Vector2 = m + ((Vector2(q.x, q.y) - mitte) * k).rotated(rot)
+		var p: Vector2 = m + ((Vector2(q.x, q.y) - mitte) * k).rotated(rz)
 		if p.distance_to(m) > rad + d:
 			continue
 		var doppelt := false
@@ -143,7 +172,7 @@ func _draw() -> void:
 			draw_texture_rect(t, Rect2(p - Vector2(8, 8), Vector2(16, 16)), false)
 	for gruppe in [[Spielzustand.gegner, Stil.LEBEN], [Spielzustand.npcs, Stil.GRUEN], [Spielzustand.spieler, Stil.EP]]:
 		for e in gruppe[0].values():
-			var q: Vector2 = m + (((e.get("pos", Vector2.ZERO) as Vector2) + Vector2(5952, 4960) - mitte) * k).rotated(rot)
+			var q: Vector2 = m + (((e.get("pos", Vector2.ZERO) as Vector2) + Vector2(5952, 4960) - mitte) * k).rotated(rz)
 			if q.distance_to(m) < rad - 4.0:
 				draw_circle(q, 3.5, Color(0, 0, 0, 0.6))
 				draw_circle(q, 2.5, gruppe[1])

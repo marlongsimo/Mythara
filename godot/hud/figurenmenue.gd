@@ -113,7 +113,10 @@ static func _gruppe(haupt: Node, hud: Node, art: String, id: String) -> Dictiona
 			var laden := String(e.get("laden", ""))
 			akt.append({"text": Tx.t("Sprechen"), "sym": "💬", "haupt": true, "tat": func():
 				Spielzustand.tat_zeigen(Tx.t("Mit %s sprechen") % name)
-				Netz.npc_ansprechen(id, stand)})
+				if laden != "" and String(e.get("quest", "")) == "":
+					Haendlerrede.sprechen(hud, laden, stand)   # Händler/Bewohner: lokale Rede wie im Web (der Server kennt nur Questfiguren); Questfiguren mit Laden: Menü „Sprechen“ = Quest-Gespräch
+				else:
+					Netz.npc_ansprechen(id, stand)})
 			if laden != "":
 				akt.append({"text": Tx.t("Handeln"), "sym": "🛒", "tat": func():
 					Netz.hingehen(stand, func(): hud.fenster_oeffnen("laden", "laden", {"id": laden}))})
