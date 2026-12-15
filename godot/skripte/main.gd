@@ -238,8 +238,12 @@ func _naechste_freie(c: Vector2i) -> Vector2i:
 	return c
 
 func _weg_suchen(von: Vector3, nach: Vector3) -> Array:
-	var a := _naechste_freie(_zelle(von.x, von.z))
-	var z := _naechste_freie(_zelle(nach.x, nach.z))
+	var ca := _zelle(von.x, von.z)
+	var cz := _zelle(nach.x, nach.z)
+	if ca.x < 0 or ca.y < 0 or ca.x >= gelaende_obj.b or ca.y >= gelaende_obj.h or cz.x < 0 or cz.y < 0 or cz.x >= gelaende_obj.b or cz.y >= gelaende_obj.h:
+		return []   # Start oder Ziel liegt auf der anderen Karte (Oberwelt/Untergrund)
+	var a := _naechste_freie(ca)
+	var z := _naechste_freie(cz)
 	var fenster := Rect2i(a, Vector2i.ZERO).expand(z).grow(60).intersection(Rect2i(0, 0, gelaende_obj.b, gelaende_obj.h))
 	if fenster.size.x > 600 or fenster.size.y > 600:
 		return []
