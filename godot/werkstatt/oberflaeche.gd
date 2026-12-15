@@ -25,6 +25,7 @@ const KATEGORIEN := [
 	["Häuser", ["gebaeude"]],
 	["Bauteile", ["bauteil"]],
 	["Deko", ["kleinteil", "sonderort", "wasserbau"]],
+	["Hafen", ["hafen"]],
 	["Natur", ["bewuchs", "fels"]],
 ]
 
@@ -88,9 +89,10 @@ func _oben_bauen() -> void:
 	_region_wahl.item_selected.connect(func(i): w.region_laden(String(_regionen[i]["id"])))
 	h.add_child(_region_wahl)
 	h.add_child(VSeparator.new())
-	for m in [["objekte", "Objekte (1)"], ["wege", "Wege (2)"], ["boden", "Boden (3)"]]:
+	for m in [["objekte", "Objekte", "1"], ["wege", "Wege", "2"], ["boden", "Boden", "3"], ["lager", "Lager", "4"], ["npcs", "NPCs", "5"], ["gelaende", "Gelände", "6"]]:
 		var b := Button.new()
 		b.text = m[1]
+		b.tooltip_text = "Taste " + m[2]
 		b.toggle_mode = true
 		b.focus_mode = Control.FOCUS_NONE
 		b.pressed.connect(modus_setzen.bind(m[0]))
@@ -107,13 +109,15 @@ func _oben_bauen() -> void:
 	_raster_wahl.item_selected.connect(func(i): w.raster = [2.0, 1.0, 0.5, 0.0][i])
 	h.add_child(_raster_wahl)
 	_dach_knopf = CheckButton.new()
-	_dach_knopf.text = "Dächer (H)"
+	_dach_knopf.text = "Dächer"
+	_dach_knopf.tooltip_text = "Dächer zeigen (Taste H)"
 	_dach_knopf.button_pressed = true
 	_dach_knopf.focus_mode = Control.FOCUS_NONE
 	_dach_knopf.toggled.connect(func(an): w.daecher(an))
 	h.add_child(_dach_knopf)
 	var gk := CheckButton.new()
 	gk.text = "Gegner"
+	gk.tooltip_text = "Gegner der Spielwelt zeigen"
 	gk.focus_mode = Control.FOCUS_NONE
 	gk.toggled.connect(func(an): gegner_zeigen = an)
 	h.add_child(gk)
@@ -168,8 +172,17 @@ func modus_setzen(m: String) -> void:
 		w.wege.ui_bauen(_werkzeuge)
 	elif m == "boden":
 		w.boden.ui_bauen(_werkzeuge)
+	elif m == "lager":
+		w.lager.ui_bauen(_werkzeuge)
+	elif m == "npcs":
+		w.npcs.ui_bauen(_werkzeuge)
+	elif m == "gelaende":
+		w.hoehe.ui_bauen(_werkzeuge)
 	w.wege.sichtbar(m == "wege")
 	w.boden.sichtbar(m == "boden")
+	w.lager.sichtbar(m == "lager")
+	w.npcs.sichtbar(m == "npcs")
+	w.hoehe.sichtbar(m == "gelaende")
 
 func meldung(text: String, fehler := false) -> void:
 	if _status == null:
@@ -208,12 +221,13 @@ func _links_bauen() -> void:
 	for kat in KATEGORIEN:
 		var eintraege: Array = []
 		for id in w.bib:
-			if String(w.bib[id].get("kategorie", "")) in kat[1]:
+			var hafen := String(id).begins_with("hafen_")
+			if (hafen and kat[0] == "Hafen") or (not hafen and String(w.bib[id].get("kategorie", "")) in kat[1]):
 				eintraege.append(w.bib[id])
 		eintraege.sort_custom(func(a, b): return String(a.get("name", a["id"])).naturalnocasecmp_to(String(b.get("name", b["id"]))) < 0)
 		_palette.add_child(_liste_bauen(kat[0], eintraege))
 	_palette.add_child(_vorlagen_bauen())
-	for t in [["NPCs", "NPCs aus dem Baukasten folgen nach Absprache mit Figuren."], ["Lager", "Gegnerlager folgen nach Absprache mit Welt (lager.json)."], ["Skilling", "Skilling-Stellen folgen nach Absprache mit Welt (sammelstellen)."]]:
+	for t in [["Skilling", "Skilling-Stellen folgen nach Absprache mit Welt (sammelstellen)."]]:
 		var l := Label.new()
 		l.name = t[0]
 		l.text = t[1]

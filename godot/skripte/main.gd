@@ -72,7 +72,15 @@ const VERSION := "v32"   # Probe-Version (nicht die Build-Nummer von TestFlight)
 var stil_modern := true
 # Licht je Stil (Verhältnis Sonne : Umgebung wie live 2,9 : 1,1, damit Wände Licht- und Schattenseiten haben)
 var L := {"live": {"sonne": 4.6, "umg": 1.75, "sat": 0.82}, "modern": {"sonne": 1.9, "umg": 0.7, "sat": 1.0}}
-var gelaende_obj
+var gelaende_obj             # AKTIVE Karte (Oberwelt oder Untergrund): alle Aufrufe gehen hierhin
+var gelaende_welt            # Oberwelt (Waldlande)
+var gelaende_unter           # Untergrund: Höhlen, Stollen, Gruften, Türme, Innenräume (daten/untergrund)
+var unter_mgr: Node3D        # Chunk-Manager des Untergrunds (welt.gd, nur Gelände und Objekte)
+var unter_aktiv := false
+var env_unter: Environment
+var env_vor: Environment
+var licht_vor := 2.7
+var fackel: OmniLight3D
 var ladezeit_ms := 0
 var szene_mb := 0.0
 var daecher_aus := false      # Einstellung „Dächer“ (user://einstellungen.cfg)
@@ -230,8 +238,12 @@ func _naechste_freie(c: Vector2i) -> Vector2i:
 	return c
 
 func _weg_suchen(von: Vector3, nach: Vector3) -> Array:
-	var a := _naechste_freie(_zelle(von.x, von.z))
-	var z := _naechste_freie(_zelle(nach.x, nach.z))
+	var ca := _zelle(von.x, von.z)
+	var cz := _zelle(nach.x, nach.z)
+	if ca.x < 0 or ca.y < 0 or ca.x >= gelaende_obj.b or ca.y >= gelaende_obj.h or cz.x < 0 or cz.y < 0 or cz.x >= gelaende_obj.b or cz.y >= gelaende_obj.h:
+		return []   # Start oder Ziel liegt auf der anderen Karte (Oberwelt/Untergrund)
+	var a := _naechste_freie(ca)
+	var z := _naechste_freie(cz)
 	var fenster := Rect2i(a, Vector2i.ZERO).expand(z).grow(60).intersection(Rect2i(0, 0, gelaende_obj.b, gelaende_obj.h))
 	if fenster.size.x > 600 or fenster.size.y > 600:
 		return []
@@ -384,6 +396,8 @@ func _ready() -> void:
 	add_child(geschosse_obj)
 	geschosse_obj.starten(self)
 	welt_mgr.starten(self, gelaende_obj, modern_obj, szene_obj)
+	gelaende_welt = gelaende_obj
+	_untergrund_bauen()
 	# echte glb-Objekte (Kessel, Herd …) wieder setzen: Unterkante auf den Boden wie welt3d/weltglb.ts
 	for q in JSON.parse_string(FileAccess.get_file_as_string("res://haus/kleinteile/glbteile.json")):
 		var pfad := "res://modelle/" + String(q["glb"])
@@ -1385,6 +1399,8 @@ func _process(dt: float) -> void:
 		# Messung F8: Abstand Kamerapunkt (rig) zum Helden VOR der Kamera-Nachführ dieses Bildes (= Nachhängen um ein Bild) und Bildzeiten, alle 2 s
 		var lag := (rig.position - ((held["wurzel"] as Node3D).position + Vector3(0, 1.0, 0))).length()
 		_kl_lag = maxf(_kl_lag, lag)
+		if _kl_n == 0:
+			print("KAMLOG Held ", (held["wurzel"] as Node3D).position, " Boden ", gelaende_obj.steh_hoehe((held["wurzel"] as Node3D).position.x, (held["wurzel"] as Node3D).position.z), " Karte ", "Untergrund" if unter_aktiv else "Oberwelt", " dist ", dist, " Kamera ", kamera.global_position if kamera != null else "?")
 		_kl_dt_max = maxf(_kl_dt_max, dt)
 		_kl_n += 1
 		_kl_t += dt
@@ -1401,7 +1417,10 @@ func _process(dt: float) -> void:
 		print("MESSUNG dc=", RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME), " tri=", RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME))
 	if not online and darsteller_obj == null:
 		_held_bewegen(dt)
+	_karte_pruefen()
 	welt_mgr.aktualisieren(held["wurzel"].position)
+	if unter_mgr != null:
+		unter_mgr.aktualisieren(held["wurzel"].position)
 	skilling_obj.aktualisieren(held["wurzel"].position, dt)
 	if flammen_obj != null:
 		flammen_obj.aktualisieren(held["wurzel"].position, dt)
@@ -1466,3 +1485,67 @@ func _wegstein_test() -> void:
 	gemeldet[0] = ""
 	var daneben: bool = skilling_obj.wegstein_antippen(kamera.unproject_position(fuss + kamera.global_transform.basis.x * 4.0), kamera, held["wurzel"].position)
 	print("WEGSTEIN Tipp 4 Felder daneben → ", daneben, " (muss false sein)")
+
+# ───────────────────────── Untergrund: zweite Karte (Höhlen, Stollen, Gruften, Türme, Innenräume) ─────────────────────────
+## Daten: daten/untergrund/* (bauen_welt.py <Weltdaten> untergrund), liegen im Streifen ab Weltfeld y 9600. Gelände und Objekte laden wie die Oberwelt (welt.gd);
+## gelaende_obj zeigt immer auf die Karte, in der der Held steht (Wechsel in _karte_pruefen), damit Höhe, Kollision und Wegfindung überall gelten.
+func _untergrund_bauen() -> void:
+	if not FileAccess.file_exists("res://daten/untergrund/welt.json"):
+		return
+	var u2: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://daten/untergrund/welt.json"))
+	gelaende_unter = load("res://skripte/gelaende.gd").new()
+	gelaende_unter.daten(u2, "res://daten/untergrund")
+	gelaende_unter.hoehe_max = 1.5   # Felswände niedrig halten: die Kamera schaut von schräg oben, hohe Wände verdeckten den Helden
+	gelaende_unter.material_bauen(u2)
+	unter_mgr = load("res://skripte/welt.gd").new()
+	unter_mgr.name = "WeltUntergrund"
+	add_child(unter_mgr)
+	unter_mgr.starten(self, gelaende_unter, modern_obj, szene_obj, "res://daten/untergrund", true)
+	env_unter = Environment.new()
+	env_unter.background_mode = Environment.BG_COLOR
+	env_unter.background_color = Color("0b0a0e")
+	env_unter.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+	env_unter.ambient_light_color = Color("8a93b0")
+	env_unter.ambient_light_energy = 0.9
+	env_unter.tonemap_mode = Environment.TONE_MAPPER_FILMIC
+	env_unter.fog_enabled = true
+	env_unter.fog_light_color = Color("0b0a0e")
+	env_unter.fog_density = 0.012
+	fackel = OmniLight3D.new()
+	fackel.light_color = Color("ffb870")
+	fackel.light_energy = 2.2
+	fackel.omni_range = 11.0
+	fackel.visible = false
+	add_child(fackel)
+
+func _in_unter(p: Vector3) -> bool:
+	return gelaende_unter != null and p.x >= gelaende_unter.x0 and p.x < gelaende_unter.x0 + float(gelaende_unter.b) and p.z >= gelaende_unter.z0 and p.z < gelaende_unter.z0 + float(gelaende_unter.h)
+
+func _karte_pruefen() -> void:
+	if gelaende_unter == null or held.is_empty():
+		return
+	var p: Vector3 = held["wurzel"].position
+	var unten := _in_unter(p)
+	if unten != unter_aktiv:
+		_karte_setzen(unten)
+	if unter_aktiv and fackel != null:
+		fackel.global_position = p + Vector3(0, 2.2, 0)
+
+func _karte_setzen(unten: bool) -> void:
+	unter_aktiv = unten
+	gelaende_obj = gelaende_unter if unten else gelaende_welt
+	var hp: Vector3 = held["wurzel"].position
+	held["wurzel"].position = Vector3(hp.x, gelaende_obj.steh_hoehe(hp.x, hp.z), hp.z)   # Höhe der neuen Karte übernehmen
+	if unten:
+		env_vor = we.environment
+		licht_vor = licht.light_energy
+		we.environment = env_unter
+		licht.light_energy = 0.15
+		licht.shadow_enabled = false
+	else:
+		if env_vor != null:
+			we.environment = env_vor
+		licht.light_energy = licht_vor
+		licht.shadow_enabled = schatten_an
+	if fackel != null:
+		fackel.visible = unten

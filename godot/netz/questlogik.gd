@@ -85,6 +85,16 @@ static func gilt(q: Dictionary, s: String, b) -> bool:
 	if b.has("alle") and b.alle != (l.bits == (1 << q.schritte.size()) - 1): return false
 	return true
 
+## Schalter dieser Quest für diesen Stand (shared/questbau.ts schalter): true, wenn irgendeine seiner Bedingungen gilt; false, wenn die Quest ihn nicht kennt
+static func schalter(q: Dictionary, s: String, id: String) -> bool:
+	var B = q.get("schalter", {}).get(id)
+	if not (B is Array):
+		return false
+	for b in B:
+		if gilt(q, s, b):
+			return true
+	return false
+
 ## Zustand eines Questobjekts: {weg (aufgehoben), heil (repariert), leuchtet (jetzt dran)}
 static func objekt_lage(q: Dictionary, s: String, O: Dictionary) -> Dictionary:
 	var S = null

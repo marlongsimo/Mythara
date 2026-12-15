@@ -9,6 +9,7 @@ func _init() -> void:
 	var dateien: Array = ["realtime/welt/orte_wegenetz.json", "realtime/welt/wegenetz.json", "realtime/welt/lager.json", "realtime/welt/gegnerplaetze.json"]
 	for r in q.regionen():
 		dateien.append("realtime/welt/regionen/%s/objekte.json" % r["id"])
+		dateien.append("realtime/welt/regionen/%s/spiel.json" % r["id"])
 	var gut := 0
 	var schlecht: Array = []
 	for p in dateien:
@@ -24,6 +25,19 @@ func _init() -> void:
 			while i < mini(alt.length(), neu.length()) and alt[i] == neu[i]:
 				i += 1
 			schlecht.append("%s ab Zeichen %d: alt «%s» neu «%s»" % [p, i, alt.substr(maxi(0, i - 30), 60).c_escape(), neu.substr(maxi(0, i - 30), 60).c_escape()])
+	# Höhenfelder (hoehen.json) wie hoehe.gd sie schreibt
+	const Hoehe := preload("res://werkstatt/hoehe.gd")
+	for r in q.regionen():
+		var p := "realtime/welt/regionen/%s/hoehen.json" % r["id"]
+		var alt := q.text(p)
+		if alt == "":
+			continue
+		var j: Dictionary = JSON.parse_string(alt)
+		var neu := Hoehe.text(alt, String(j["hinweis"]), j["werte"])
+		if neu == alt:
+			gut += 1
+		else:
+			schlecht.append("%s: alt %d Zeichen, neu %d" % [p, alt.length(), neu.length()])
 	print("FORMAT gleich: %d, verschieden: %d" % [gut, schlecht.size()])
 	for s in schlecht.slice(0, 12):
 		print("FORMAT ", s)
