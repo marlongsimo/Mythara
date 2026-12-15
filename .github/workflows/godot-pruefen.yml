@@ -1,0 +1,62 @@
+# Godot prüfen: schnelle Sperre gegen kaputten Godot-Code (Parse-Fehler wie nach einer Hand-Zusammenführung von Netz.gd, 15.12.).
+# Läuft bei jedem PR und Push, der godot/ berührt: Import, Parse-Prüfung ALLER Skripte (ci/skripte_laden.gd) und Start ohne Server (offline n=0).
+# Bricht ab bei „Parse Error“, „Compile Error“, „Failed to load script“ bzw. SKRIPTFEHLER. Laufzeitfehler wegen fehlender, erzeugter Daten
+# (Modelle, Szene) zählen nicht: der Datenbau läuft hier bewusst NICHT (dauert ca. 15 Minuten, siehe godot-inhalte.yml / ios-godot-probe.yml).
+# Godot 4.6.2 Linux, ohne Anzeige (--headless).
+name: Godot prüfen
+on:
+  pull_request:
+    paths:
+      - "godot/**"
+      - ".github/workflows/godot-pruefen.yml"
+  push:
+    branches: [feature/realtime-engine]
+    paths:
+      - "godot/**"
+      - ".github/workflows/godot-pruefen.yml"
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: godot-pruefen-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  pruefen:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      V: "4.6.2"
+    steps:
+      - uses: actions/checkout@v4
+      - name: Godot holen
+        run: |
+          B="https://github.com/godotengine/godot-builds/releases/download/${V}-stable"
+          curl -fsSL -o "$RUNNER_TEMP/godot.zip" "$B/Godot_v${V}-stable_linux.x86_64.zip"
+          unzip -q "$RUNNER_TEMP/godot.zip" -d "$RUNNER_TEMP/g"
+          chmod +x "$RUNNER_TEMP/g/Godot_v${V}-stable_linux.x86_64"
+          echo "GODOT=$RUNNER_TEMP/g/Godot_v${V}-stable_linux.x86_64" >> "$GITHUB_ENV"
+      - name: Importieren
+        working-directory: godot
+        run: timeout 600 "$GODOT" --headless --path . --import > "$RUNNER_TEMP/import.log" 2>&1 || true
+      - name: Alle Skripte laden (Parse-Prüfung)
+        working-directory: godot
+        run: |
+          set +e
+          timeout 300 "$GODOT" --headless --path . -s ci/skripte_laden.gd 2>&1 | tee "$RUNNER_TEMP/skripte.log"
+          code=${PIPESTATUS[0]}
+          if [ "$code" != "0" ] || grep -qE "SKRIPTFEHLER|Parse Error|Compile Error" "$RUNNER_TEMP/skripte.log"; then
+            echo "::error::Godot-Skripte lassen sich nicht laden – Zeilen mit SKRIPTFEHLER bzw. Parse Error im Log"
+            grep -E "SKRIPTFEHLER|Parse Error|Compile Error|at: GDScript::reload" "$RUNNER_TEMP/skripte.log" | head -30
+            exit 1
+          fi
+      - name: Start ohne Server (offline)
+        working-directory: godot
+        run: |
+          set +e
+          timeout 180 "$GODOT" --headless --path . --quit-after 200 -- offline n=0 > "$RUNNER_TEMP/start.log" 2>&1
+          if grep -qE "Parse Error|Compile Error|Failed to load script" "$RUNNER_TEMP/start.log"; then
+            echo "::error::Der Start meldet einen Skript-Übersetzungsfehler"
+            grep -E "Parse Error|Compile Error|Failed to load script|at: GDScript::reload" "$RUNNER_TEMP/start.log" | head -30
+            exit 1
+          fi
+          echo "Start ohne Übersetzungsfehler"
