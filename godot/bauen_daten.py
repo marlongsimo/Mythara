@@ -126,6 +126,15 @@ for g in ("mann", "frau"):
     _d = json.load(open(P(f"img/figuren-echt3d/held5/held5{g}.json")))
     _ha[g] = {"frisuren": {e["id"]: [e["teil"], e["gebaut"]] for e in _d["frisuren"]}, "baerte": {e["id"]: [e["teil"], e["gebaut"]] for e in _d["baerte"]},
               "frisur_alt": _d.get("frisur_ersetzt", {}), "bart_alt": _d.get("bart_ersetzt", {})}
+for g in ("mann", "frau"):   # Oberteilfarbe (Held v5, Nutzer 15.12.): fertige Texturen für Hemd (grund) und Trainingsumhang (training), Handy = .halb
+    _o = json.load(open(P(f"img/figuren-echt3d/held5/held5{g}.json"))).get("oberteil", {})
+    _farben = list(_o.get("farben", {}).keys())
+    _ha[g]["oberteil"] = {"standard": _o.get("standard", "leinen"), "farben": _farben}
+    for teil in ("grund", "training"):
+        for fa in _farben:
+            q = _held5_pfad(f"held5{g}.oberteil.{teil}.{fa}", "webp")
+            if os.path.exists(q):
+                shutil.copy(q, f"modelle/figuren/held5{g}.oberteil.{teil}.{fa}.webp")
 json.dump(_ha, open("daten/held_aussehen.json", "w"))
 for g in ("mann", "frau"):   # Hautfarben: fertig gefärbte Körpertexturen (gleiche UV wie die Körpertextur im Modell)
     for f in ("hell", "mittel", "oliv", "braun", "dunkel"):
