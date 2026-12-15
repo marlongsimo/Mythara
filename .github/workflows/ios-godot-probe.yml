@@ -125,6 +125,8 @@ jobs:
         run: |
           if [ -z "$TEAM" ]; then echo "::error::Secret APPLE_TEAM_ID fehlt"; exit 1; fi
           sed -i '' "s/application\/app_store_team_id=\"\"/application\/app_store_team_id=\"$TEAM\"/; s/application\/bundle_identifier=\"de.riftmere.godotprobe\"/application\/bundle_identifier=\"$BUNDLE\"/; s/application\/short_version=\"0.1\"/application\/short_version=\"$VERSION\"/" export_presets.cfg
+          # Echte App: iPhone UND iPad wie die bisherige Riftmere-App (TARGETED_DEVICE_FAMILY 1,2), sonst lehnt App Store Connect den Upload ab
+          if [ "$BUNDLE" = "de.riftmere.app" ]; then sed -i '' 's/application\/targeted_device_family=0/application\/targeted_device_family=2/' export_presets.cfg; grep targeted_device_family export_presets.cfg; fi
           # Prüf-Build: Export-Merkmal „pruefbuild“ schaltet das Debug-HUD aus (autoload/Einstellungen.gd)
           if [ "$PRUEF" = "ja" ] || { [ "$PRUEF" = "auto" ] && [ "$BUNDLE" = "de.riftmere.app" ]; }; then
             python3 - <<'PY'
@@ -144,6 +146,7 @@ jobs:
           if [ ! -f "$PL" ]; then echo "::error::$PL fehlt"; ls build/ios/RiftmereProbe; exit 1; fi
           /usr/libexec/PlistBuddy -c "Set :CFBundleDisplayName \"$APPNAME\"" "$PL" || /usr/libexec/PlistBuddy -c "Add :CFBundleDisplayName string \"$APPNAME\"" "$PL"
           /usr/libexec/PlistBuddy -c "Set :CFBundleShortVersionString $VERSION" "$PL" || true
+          if [ "$BUNDLE" = "de.riftmere.app" ]; then /usr/libexec/PlistBuddy -c "Set :UIRequiresFullScreen true" "$PL" || /usr/libexec/PlistBuddy -c "Add :UIRequiresFullScreen bool true" "$PL"; fi   # iPad: Vollbild wie die bisherige App
           /usr/libexec/PlistBuddy -c "Print :CFBundleDisplayName" -c "Print :CFBundleShortVersionString" "$PL"
           # Echte App: bisheriges App-Symbol (1024er, ohne Alpha) statt des Godot-Platzhalters
           if [ "$BUNDLE" = "de.riftmere.app" ]; then
@@ -176,7 +179,8 @@ jobs:
           xcodebuild -project RiftmereProbe.xcodeproj -scheme RiftmereProbe -configuration Release -destination 'generic/platform=iOS' \
             -archivePath "$RUNNER_TEMP/Probe.xcarchive" archive \
             CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" PROVISIONING_PROFILE_SPECIFIER="" DEVELOPMENT_TEAM="$TEAM" \
-            MARKETING_VERSION="${{ inputs.version || '0.1' }}" CURRENT_PROJECT_VERSION="${{ github.run_number }}" | tail -40
+            MARKETING_VERSION="${{ inputs.version || '0.1' }}" CURRENT_PROJECT_VERSION="${{ github.run_number }}" \
+            ${{ inputs.bundle_id == 'de.riftmere.app' && 'TARGETED_DEVICE_FAMILY="1,2"' || '' }} | tail -40
           test -d "$RUNNER_TEMP/Probe.xcarchive"
       - name: Zu TestFlight hochladen
         env:
