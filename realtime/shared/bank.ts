@@ -9,6 +9,7 @@
 
 /** So viele verschiedene Gegenstände fasst ein Bankkonto */
 import { STATIONEN_ORTE, stellenAbgleichen } from "./stationen_orte";
+import { werkstattErreichbar } from "./handwerk";
 export const BANK_PLAETZE = 200;
 /** Reiter der Bank: höchstens so viele; ein leerer Reiter verschwindet, die folgenden rücken auf */
 export const BANK_REITER = 9;
@@ -96,11 +97,15 @@ export const BANKKISTEN: Bankkiste[] = [
 stellenAbgleichen(BANKKISTEN, STATIONEN_ORTE.bankkisten, (id, o) => ({ id, name: "Bankkiste", x: o.x, y: o.y, ort: "waldmark" })); /* neu (ws_): Kennung = Interaktion des Kistenmodells, das die Werkstatt setzt */ /* Positionen aus welt/stationen_orte.json (Zunft-Kisten: shared/zunft.ts) */
 export const istBankkiste = (id: string): boolean => BANKKISTEN.some((k) => k.id === id);
 /** Steht man an einer Bankkiste (und nicht an einer richtigen Bank)? */
-export const nahAnBankkiste = (ort: string, x: number, y: number): boolean => BANKKISTEN.some((k) => k.ort === ort && Math.hypot(k.x - x, k.y - y) <= BANK_WEIT);
+/** Bugfix des Nutzers 15.12.: die Bank ging durch die Wand auf (nur der Abstand zählte). Jetzt zusätzlich wie bei den Werkstätten (#57):
+    vom Feld des Spielers in wenigen Schritten über freie Felder bis neben die Stelle – durch eine Mauer geht das nicht */
+const erreichbar = (x: number, y: number, z: { x: number; y: number }): boolean => werkstattErreichbar(x, y, z);
+export const nahAnBankkiste = (ort: string, x: number, y: number): boolean => BANKKISTEN.some((k) => k.ort === ort && Math.hypot(k.x - x, k.y - y) <= BANK_WEIT && erreichbar(x, y, k));
 /** Was an einer Bankkiste geht: ablegen (auch alles) und abheben */
 export const KISTE_TATEN = new Set(["ein", "ab", "alles"]);
 
 /** Steht man nah genug an einer Bank? Am Schalter oder beim Bankier (Wort des Nutzers 15.12.: der Schalter ist anklickbar, der Bankier öffnet die Bank über seinen Dialog wie bisher) */
 export function nahAnBank(ort: string, x: number, y: number): boolean {
-  return BANKSCHALTER.some((b) => b.ort === ort && Math.hypot(b.x - x, b.y - y) <= BANK_WEIT) || BANKIERS.some((b) => b.ort === ort && Math.hypot(b.x - x, b.y - y) <= BANK_WEIT);
+  return BANKSCHALTER.some((b) => b.ort === ort && Math.hypot(b.x - x, b.y - y) <= BANK_WEIT && erreichbar(x, y, b))
+    || BANKIERS.some((b) => { if (b.ort !== ort || Math.hypot(b.x - x, b.y - y) > BANK_WEIT) return false; const S = BANKSCHALTER.find((s) => s.id === b.schalter); return erreichbar(x, y, S || b); }); /* Bankier hinter dem Tresen: man muss an seinen Schalter kommen */
 }
