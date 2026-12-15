@@ -74,7 +74,7 @@ func _werk_sync(pos: Vector3) -> void:
 		var w: Dictionary = liste[i]
 		var st := String(w["station"])
 		var neu := String(w.get("id", "")).begins_with("ws_")   # von der Werkstatt neu gesetzt: auch Werkbank, Schneidertisch, Bindestein selbst zeichnen
-		if st != "esse" and st != "amboss" and not (neu and st in ["werkbank", "schneidertisch", "bindestein"]):
+		if st != "esse" and st != "amboss" and not (neu and st in ["werkbank", "schneidertisch", "bindestein", "herd", "kessel", "backofen", "raeucherhuette", "feuer"]):
 			continue
 		var d := Vector2(float(w["x"]) - pos.x, float(w["y"]) - pos.z).length()
 		if d < RADIUS and not werk_da.has(i):
@@ -83,7 +83,7 @@ func _werk_sync(pos: Vector3) -> void:
 			(werk_da[i] as Node).queue_free()
 			werk_da.erase(i)
 
-## Neu gesetzte Stationen (ws_…): Werkbank und Schneidertisch als Modell (Größe wie darsteller.gd WERKSTATT_MODELLE), Bindestein als Steinblock mit Rune
+## Neu gesetzte Stationen (ws_…): Werkbank, Schneidertisch, Herd, Kessel, Backofen, Räucherhütte als Modell (Größe wie darsteller.gd WERKSTATT_MODELLE), Lagerfeuer und Bindestein als einfache Körper
 func _werk_neu(art: String, x: float, z: float) -> Node3D:
 	var w := Node3D.new()
 	add_child(w)
@@ -102,6 +102,29 @@ func _werk_neu(art: String, x: float, z: float) -> Node3D:
 	var stein := StandardMaterial3D.new()
 	stein.albedo_color = Color(0.30, 0.29, 0.30)
 	stein.roughness = 1.0
+	if art == "feuer":   # Lagerfeuer: Steinring und Glut (ohne Flammen)
+		for i in 7:
+			var rs := MeshInstance3D.new()
+			var sb := BoxMesh.new()
+			sb.size = Vector3(0.28, 0.2, 0.22)
+			rs.mesh = sb
+			rs.material_override = stein
+			var wi := TAU * float(i) / 7.0
+			rs.position = Vector3(cos(wi) * 0.5, 0.1, sin(wi) * 0.5)
+			rs.rotation.y = -wi
+			w.add_child(rs)
+		var gl := MeshInstance3D.new()
+		var gb := BoxMesh.new()
+		gb.size = Vector3(0.5, 0.1, 0.5)
+		gl.mesh = gb
+		var gm := StandardMaterial3D.new()
+		gm.albedo_color = Color(0.9, 0.3, 0.06)
+		gm.emission_enabled = true
+		gm.emission = Color(1.0, 0.32, 0.04)
+		gl.material_override = gm
+		gl.position.y = 0.12
+		w.add_child(gl)
+		return w
 	var st := MeshInstance3D.new()
 	var b := BoxMesh.new()
 	b.size = Vector3(0.9, 2.2, 0.5)

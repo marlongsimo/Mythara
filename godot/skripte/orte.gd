@@ -7,7 +7,7 @@ const HALTEN := 100.0
 
 var haupt: Node
 var gel
-var bank := {"bankiers": [], "schalter": []}
+var bank := {"bankiers": [], "schalter": [], "kisten": []}
 var interaktionen: Array = []
 var bankier_da := {}   # Index -> Figur
 var schiffe := {"haefen": [], "faehren": []}
@@ -106,11 +106,11 @@ func _stand(ort: Vector2, held: Vector2, r: float) -> Vector2:
 				best = c
 	return best
 
-func _bank_oeffnen(ort: Vector2, held: Vector2) -> void:
+func _bank_oeffnen(ort: Vector2, held: Vector2, kiste := false) -> void:
 	var stand := _stand(ort, held, 2.4)
 	if haupt.hud_node != null and Spielzustand.verbindung == "im_spiel":
 		var hn: Control = haupt.hud_node
-		Netz.hingehen(stand, func(): hn.fenster_oeffnen("bank", "bank"))
+		Netz.hingehen(stand, func(): hn.fenster_oeffnen("bank", "bank", {"kiste": true} if kiste else {}))
 	else:
 		_chat("Die Bank ist nur mit Anmeldung nutzbar. | The bank needs a login.")
 
@@ -151,6 +151,11 @@ func tipp(bild: Vector2, p: Vector3, kamera: Camera3D, held_pos: Vector3) -> boo
 	for s in bank["schalter"]:
 		if Vector2(s["x"] - p.x, s["z"] - p.z).length() < 0.9:   # steuerung.md: direkter Treffer (0,6 Felder), Handy-Toleranz 0,9
 			_bank_oeffnen(Vector2(s["x"], s["z"]), held)
+			return true
+	# Bankkisten (Werkstatt): nur Ablegen und Abheben
+	for k in bank.get("kisten", []):
+		if Vector2(k["x"] - p.x, k["z"] - p.z).length() < 1.2:
+			_bank_oeffnen(Vector2(k["x"], k["z"]), held, true)
 			return true
 	# Nias Salon: Tipp auf die Tür = hinlaufen, dann das Salonfenster (wenn nah genug: Netz.am_salon)
 	var st_ := _salon_tuer(p)
@@ -241,6 +246,11 @@ func ziele(bild: Vector2, p: Vector3, kamera: Camera3D, held_pos: Vector3) -> Ar
 		if Vector2(sch["x"] - p.x, sch["z"] - p.z).length() < 0.9:
 			var ort2 := Vector2(sch["x"], sch["z"])
 			aus.append({"art": "bank", "name": "Bankschalter", "farbe": "objekt", "aktionen": [{"text": "Bank öffnen", "sym": "🏦", "haupt": true, "tat": func(): _bank_oeffnen(ort2, held)}]})
+			break
+	for k2 in bank.get("kisten", []):
+		if Vector2(k2["x"] - p.x, k2["z"] - p.z).length() < 1.2:
+			var ko := Vector2(k2["x"], k2["z"])
+			aus.append({"art": "bank", "name": "Bankkiste", "farbe": "objekt", "aktionen": [{"text": "Ablegen/Abheben", "sym": "📦", "haupt": true, "tat": func(): _bank_oeffnen(ko, held, true)}]})
 			break
 	var st2 := _salon_tuer(p)
 	if st2 != Vector2.INF:
