@@ -125,13 +125,14 @@ class Netz:
 
 def glb(ziel, teile, emissiv=(1.0, 0.72, 0.32)):
     bin_ = b""; acc = []; views = []; prims = []
-    def add(arr, typ, comp, ziel_=None, mm=False):
+    def add(arr, typ, comp, ziel_=None, mm=False, norm=False):
         nonlocal bin_
         while len(bin_) % 4: bin_ += b"\0"
         off = len(bin_); bin_ += arr.tobytes()
         views.append({"buffer": 0, "byteOffset": off, "byteLength": arr.nbytes, **({"target": ziel_} if ziel_ else {})})
         a = {"bufferView": len(views) - 1, "componentType": comp, "count": int(arr.shape[0]), "type": typ}
         if mm: a["min"] = arr.min(0).tolist(); a["max"] = arr.max(0).tolist()
+        if norm: a["normalized"] = True
         acc.append(a); return len(acc) - 1
     mats = [{"name": "flaechen", "pbrMetallicRoughness": {"baseColorFactor": [1, 1, 1, 1], "metallicFactor": 0, "roughnessFactor": 1}},
             {"name": "licht", "pbrMetallicRoughness": {"baseColorFactor": [1, 1, 1, 1], "metallicFactor": 0, "roughnessFactor": 1}, "emissiveFactor": list(emissiv)}]
@@ -152,16 +153,17 @@ def glb(ziel, teile, emissiv=(1.0, 0.72, 0.32)):
     print(ziel, "Dreiecke:", sum(len(n.p) // 3 for n in teile), "Größe:", len(out) // 1024, "KB")
 
 
-def glb2(ziel, knoten, emissiv=(1.0, 0.72, 0.32)):
+def glb2(ziel, knoten, emissiv=(1.0, 0.72, 0.32), kompakt=False):
     """glb mit mehreren benannten Knoten: knoten = [(name, [Netz, Netz, ...]), ...] – Netz 0 Flächen, Netz 1 Licht (leuchtet)"""
     bin_ = b""; acc = []; views = []; meshes = []; nodes = []
-    def add(arr, typ, comp, ziel_=None, mm=False):
+    def add(arr, typ, comp, ziel_=None, mm=False, norm=False):
         nonlocal bin_
         while len(bin_) % 4: bin_ += b"\0"
         off = len(bin_); bin_ += arr.tobytes()
         views.append({"buffer": 0, "byteOffset": off, "byteLength": arr.nbytes, **({"target": ziel_} if ziel_ else {})})
         a = {"bufferView": len(views) - 1, "componentType": comp, "count": int(arr.shape[0]), "type": typ}
         if mm: a["min"] = arr.min(0).tolist(); a["max"] = arr.max(0).tolist()
+        if norm: a["normalized"] = True
         acc.append(a); return len(acc) - 1
     mats = [{"name": "flaechen", "pbrMetallicRoughness": {"baseColorFactor": [1, 1, 1, 1], "metallicFactor": 0, "roughnessFactor": 1}},
             {"name": "licht", "pbrMetallicRoughness": {"baseColorFactor": [1, 1, 1, 1], "metallicFactor": 0, "roughnessFactor": 1}, "emissiveFactor": list(emissiv)}]
@@ -170,11 +172,15 @@ def glb2(ziel, knoten, emissiv=(1.0, 0.72, 0.32)):
         prims = []
         for mi, n in enumerate(netze):
             if not n.p: continue
-            P = np.array(n.p, np.float32); N = np.array(n.n, np.float32)
+            P = np.array(n.p, np.float32)
             C = np.clip(np.array(n.c, np.float32), 0, 1)
-            I = np.arange(len(P), dtype=np.uint32)
-            prims.append({"attributes": {"POSITION": add(P, "VEC3", 5126, 34962, True), "NORMAL": add(N, "VEC3", 5126, 34962), "COLOR_0": add(C, "VEC4", 5126, 34962)},
-                          "indices": add(I, "SCALAR", 5125, 34963), "material": min(mi, 1)})
+            if kompakt:   # flach schattierte Häuser: keine Normalen (Godot erzeugt sie beim Import flach), Farbe als normierte Bytes, kein Indexpuffer -> etwa ein Drittel der Größe
+                prims.append({"attributes": {"POSITION": add(P, "VEC3", 5126, 34962, True), "COLOR_0": add(np.round(C * 255).astype(np.uint8), "VEC4", 5121, 34962, False, True)},
+                              "material": min(mi, 1)})
+            else:
+                N = np.array(n.n, np.float32); I = np.arange(len(P), dtype=np.uint32)
+                prims.append({"attributes": {"POSITION": add(P, "VEC3", 5126, 34962, True), "NORMAL": add(N, "VEC3", 5126, 34962), "COLOR_0": add(C, "VEC4", 5126, 34962)},
+                              "indices": add(I, "SCALAR", 5125, 34963), "material": min(mi, 1)})
             total += len(P) // 3
         if not prims: continue
         meshes.append({"primitives": prims}); nodes.append({"mesh": len(meshes) - 1, "name": name})

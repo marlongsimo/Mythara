@@ -236,7 +236,7 @@ def moebel_bauen(N, L, plan):
         else:
             N.fasenbox(x - b_ / 2, x + b_ / 2, 0.05, h_, z - t_ / 2, z + t_ / 2, c_, 0.05, 0.02)
 
-def koerper_bauen(N, L, DN, plan, k, ki=0):
+def koerper_bauen(N, L, DN, plan, k, ki=0, hull=False):
     art = k.get("wand", "bretter")
     loch = oeffnungen(plan, plan["koerper"], ki)
     x0, x1, zs, zn, h = k["x"], k["x"] + k["b"], -k["d"], -k["d"] - k["t"], k["h"]
@@ -247,6 +247,9 @@ def koerper_bauen(N, L, DN, plan, k, ki=0):
     N.art = CODE.get(art, 0.0)
     if k.get("betretbar"):
         innenraum(N, plan, k, loch, art, h)
+        if hull: return   # Außenwände und Dach kommen aus der Hülle (huelle_einsetzen), Innenraum (Wände innen, Boden) bleibt
+    elif hull:
+        return
     else:
         N.box(x0 + 0.16, x1 - 0.16, 0.0, h, zn + 0.16, zs - 0.16, kern, 0.0)   # Kern zurückgesetzt: Laibungen haben Tiefe
     N.art = 0.3
@@ -466,12 +469,12 @@ def laibung(W, a, b, v0, v1, tief=0.14, farbe="#6a4a2c"):
     W.fase(b, b + 0.1, v0, v1 + 0.1, -0.02, 0.06, BALKEN, 0.03, 0.018)
     W.fase(a - 0.14, b + 0.14, v1, v1 + 0.14, -0.02, 0.08, BALKEN, 0.03, 0.02)
 
-def tuer(N, L, k, t):
+def tuer(N, L, k, t, hull=False):
     N.art = 0.1
     W = Wand(N, k, "s")
-    a, b, hh = t["x"] - t["b"] / 2, t["x"] + t["b"] / 2, t["h"]
+    a, b, hh = t["x"] - t["b"] / 2, t["x"] + t["b"] / 2, (min(t["h"], 2.26) if hull else t["h"])
     art = t.get("art", "einfach")
-    laibung(W, a, b, 0.0, hh)
+    if not hull: laibung(W, a, b, 0.0, hh)
     fl = [(a + 0.03, b - 0.03)] if art == "einfach" else [(a + 0.03, (a + b) / 2 - 0.01), ((a + b) / 2 + 0.01, b - 0.03)]
     if k.get("betretbar"): fl = []      # begehbare Häuser: Tür steht offen (Durchgang frei)
     for (fa, fb) in fl:
@@ -486,7 +489,7 @@ def tuer(N, L, k, t):
     gx = b - 0.2 if art == "einfach" else (a + b) / 2 - 0.12
     if not k.get("betretbar"): W.box(gx, gx + 0.06, hh * 0.47, hh * 0.53, -0.08, -0.03, "#3a3632", 0.0)
     N.art = 0.3
-    W.fase(a - 0.3, b + 0.3, 0.0, 0.18, 0.0, 0.5, "#8a847a", 0.04, 0.03)      # Stufe
+    if not hull: W.fase(a - 0.3, b + 0.3, 0.0, 0.18, 0.0, 0.5, "#8a847a", 0.04, 0.03)      # Stufe
     N.art = 0.1
 
 GLAS = {"glut": "#e7a640", "gruen": "#24332a", "violett": "#33283f"}
@@ -637,23 +640,40 @@ def zubehoer(N, L, plan, K, z):
         x0, x1 = z.get("x0", -1), z.get("x1", 1)
         Wand(L, k, "s").box((x0 + x1) / 2 - 0.4, (x0 + x1) / 2 + 0.4, 0.5, 0.9, -0.6, -0.3, "#ff8a30", 0.0)
 
-def bauen(plan):
+MUSTER_ART = {"glatt": 0.5, "holz": 0.1, "stein": 0.3, "ziegel": 0.7}
+HULL_OHNE_ZUBEHOER = ("kamin", "banner", "laterne", "schild", "vordach")   # wie im Web (bauten.ts): die Hülle bringt sie selbst
+
+
+def huelle_einsetzen(N, DN, hull):
+    """Dreiecke der Hülle (huelle_lesen.lesen) in die Netze: Wände -> N (Gruppe „huelle“), Dach -> DN (Gruppe „dach“, blendet sich beim Betreten aus)"""
+    for gruppe, netz in (("huelle", N), ("dach", DN)):
+        for (a, b, c, f, m) in hull.get(gruppe, []):
+            netz.art = MUSTER_ART.get(m, 0.0) if not (gruppe == "dach" and m == "glatt") else 0.0
+            netz.tri(a, b, c, f)
+
+
+def bauen(plan, hull=None):
     N, L, DN = Netz(), Netz(1.0), Netz()
     K = plan["koerper"]
     for ki, k in enumerate(K):
-        koerper_bauen(N, L, DN, plan, k, ki)
+        koerper_bauen(N, L, DN, plan, k, ki, hull=bool(hull))
+    if hull: huelle_einsetzen(N, DN, hull)
     for t in plan.get("tueren", []):
         ki = 0 if "koerper" not in t else next((i for i, k in enumerate(K) if k.get("id") == t["koerper"]), 0)
-        tuer(N, L, K[ki], t)
-    for f in plan.get("fenster", []):
+        tuer(N, L, K[ki], t, hull=bool(hull))
+    for f in ([] if hull else plan.get("fenster", [])):
         fenster(N, L, plan, K, f)
     for z in plan.get("zubehoer", []):
+        if hull and z.get("art") in HULL_OHNE_ZUBEHOER: continue
         zubehoer(N, L, plan, K, z)
     moebel_bauen(N, L, plan)
     raeume = [[k["x"], k["x"] + k["b"], -k["d"] - k["t"], -k["d"]] for k in K if k.get("betretbar")]
     return [("huelle", [N, L]), ("dach", [DN])], raeume
 
 if __name__ == "__main__":
+    sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
+    import stilobj, huelle_lesen
+    HUELLEN = set(json.load(open(os.path.join(stilobj.STIL, "huellen.json")))["plaene"])
     ziel = sys.argv[1] if len(sys.argv) > 1 else "bauten"
     os.makedirs(ziel, exist_ok=True)
     idx = json.load(open(os.path.join(W3D, "index.json")))
@@ -662,12 +682,18 @@ if __name__ == "__main__":
     P = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "daten", "welt", "plaetze.json")))
     for (tid, x, y, sk, dr, kat, _glb, _ms) in P:
         if kat != "gebaeude" or tid not in B: continue
-        plaetze.append({"id": tid, "x": round(x, 3), "y": round(y, 3), "s": sk, "dreh": dr})
-        if tid not in fertig:
+        key, hull = tid, None
+        st = stilobj.stil_von(x + 6400, y + 6400)                       # Hülle des Regionsstils (huellen.json „gebiete“/„plaene“), wie im Web
+        if st and (tid + "@" + st) in HUELLEN and not os.environ.get("OHNE_HUELLEN"):
+            key = tid + "__" + st                                       # "@" im Dateinamen vermeiden
+        plaetze.append({"id": key, "x": round(x, 3), "y": round(y, 3), "s": sk, "dreh": dr})
+        if key not in fertig:
             try:
-                knoten, raeume = bauen(B[tid]); glb2(os.path.join(ziel, tid + ".glb"), knoten); fertig.add(tid); RAEUME[tid] = raeume
+                if key != tid:
+                    hull = huelle_lesen.lesen(os.path.join(stilobj.STIL, tid + "@" + st + ".glb"))
+                knoten, raeume = bauen(B[tid], hull); glb2(os.path.join(ziel, key + ".glb"), knoten, kompakt=bool(hull)); fertig.add(key); RAEUME[key] = raeume
             except Exception as e:
-                print("Bauplan fehlgeschlagen:", tid, repr(e)[:120]); plaetze.pop()
+                print("Bauplan fehlgeschlagen:", key, repr(e)[:160]); plaetze.pop()
     for pl in plaetze: pl["raeume"] = RAEUME.get(pl["id"], [])
     json.dump(plaetze, open(os.path.join(ziel, "bauten.json"), "w"), indent=1)
     print(len(plaetze), "Gebäude,", len(fertig), "Baupläne")
