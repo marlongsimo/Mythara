@@ -3,8 +3,15 @@ extends Control
 ## ("Gegner_<id>", "Spieler_<id>", "Held") werden nur gelesen (Position). Erwartetes Ereignis: {ziel_id, art: "schaden"|"heilung"|"verfehlt"|"kritisch", wert}.
 ## Besitzer: HUD.
 
-const HOEHE := 2.3          ## Meter über dem Fußpunkt
-const MAX_ENTFERNUNG := 40.0
+const HOEHE := 2.3          ## Rückfall (Meter über dem Fußpunkt), wenn die Modellhöhe nicht messbar ist
+const UEBER_KOPF := 0.25    ## Leiste so viele Meter über dem höchsten Punkt des Modells (Kopf), wie live
+const MAX_ENTFERNUNG := 60.0
+## Größe wächst mit dem Zoom (Nutzer 15.12., Build 106: „klein und starr, beim Hineinzoomen aus dem Bild“): Maßstab = HUD-Punkte je Meter an der Figur / BEZUG,
+## begrenzt auf [GROESSE_MIN, GROESSE_MAX]. Beim Startabstand 16 ergibt das etwa 1,25 (vorher fest 1,0).
+const BEZUG := 60.0
+const GROESSE_MIN := 1.1
+const GROESSE_MAX := 2.6
+const RAND := 8.0           ## Abstand zum Bildrand: Leiste und Zahl bleiben immer im Bild
 ## Gegnername/Stufe stehen NICHT über der Figur (wie live): Stufe in Gefahrenfarbe kommt in die Tat-Pille oben (hud.gegner_aktion) bzw. ins Untersuchen.
 var _markiert := ""
 var _markiert_bis := 0
@@ -55,11 +62,38 @@ func _figur(id) -> Node3D:
 			return h
 	return null
 
-func _punkt(figur: Node3D, kam: Camera3D) -> Variant:
-	var p := figur.global_position + Vector3(0, HOEHE, 0)
-	if kam.is_position_behind(p) or kam.global_position.distance_to(p) > MAX_ENTFERNUNG:
+## Höhe des Modells über dem Fußpunkt (höchster Punkt aller Netze = Kopf), je Figurknoten einmal gemessen; neu gebaute Figuren sind neue Knoten
+func _kopf_hoehe(figur: Node3D) -> float:
+	if figur.has_meta("kopf_h"):
+		return float(figur.get_meta("kopf_h"))
+	var oben := -INF
+	for n in figur.find_children("*", "VisualInstance3D", true, false):
+		var vi := n as VisualInstance3D
+		if not vi.visible:
+			continue
+		var bx: AABB = vi.global_transform * vi.get_aabb()
+		oben = maxf(oben, bx.end.y)
+	var h := oben - figur.global_position.y if oben > -INF else HOEHE
+	if h < 0.3 or h > 12.0:
+		h = HOEHE
+	figur.set_meta("kopf_h", h)
+	return h
+
+## Anker über dem Kopf: {"p": HUD-Punkt (im Bild gehalten), "k": Maßstab} oder null (hinter der Kamera/zu weit)
+func _punkt(figur: Node3D, kam: Camera3D, extra := Vector3.ZERO) -> Variant:
+	var w := figur.global_position + Vector3(0, _kopf_hoehe(figur) + UEBER_KOPF, 0) + extra
+	if kam.is_position_behind(w) or kam.global_position.distance_to(w) > MAX_ENTFERNUNG:
 		return null
-	return get_global_transform().affine_inverse() * kam.unproject_position(p)   # Viewport-Punkt → Koordinaten des (skalierten) HUD
+	var inv := get_global_transform().affine_inverse()
+	var p: Vector2 = inv * kam.unproject_position(w)
+	var p2: Vector2 = inv * kam.unproject_position(w + kam.global_transform.basis.x)
+	var k := clampf(p.distance_to(p2) / BEZUG, GROESSE_MIN, GROESSE_MAX)
+	return {"p": p, "k": k}
+
+## Im Bild halten: oben Platz für Leiste und Zahl, seitlich halbe Breite
+func _im_bild(p: Vector2, k: float, oben: float) -> Vector2:
+	var sz := size if size.x > 1.0 else get_viewport_rect().size
+	return Vector2(clampf(p.x, RAND + 40.0 * k, sz.x - RAND - 40.0 * k), clampf(p.y, RAND + oben * k, sz.y - RAND))
 
 func _process(dt: float) -> void:
 	for z in _zahlen:
@@ -80,12 +114,20 @@ func _draw() -> void:
 		var f := _figur(id)
 		if f == null:
 			continue
-		var p = _punkt(f, kam)
-		if p == null:
+		var a = _punkt(f, kam)
+		if a == null:
 			continue
 		var gezeigt: bool = str(id) == feind_ziel or (str(id) == _markiert and Time.get_ticks_msec() < _markiert_bis)
 		if mx > 0.0 and (lp < mx or gezeigt):   # Leiste nur bei Schaden oder beim Ziel
-			_balken(p, lp / mx, Stil.LEBEN, 54.0)
+			_balken(_im_bild(a["p"], a["k"], 14.0), lp / mx, Stil.LEBEN, 54.0, a["k"])
+	# Eigener Held: Leiste bei Schaden (Wunsch des Nutzers: auch über dem Helden)
+	var h: Dictionary = Spielzustand.held
+	var hmx := float(h.get("lp_max", 0)); var hlp := float(h.get("lp", 0))
+	if hmx > 0.0 and hlp > 0.0 and hlp < hmx and not h.get("tot", false):
+		var hf := _figur(h.get("id", "#"))
+		var ha = _punkt(hf, kam) if hf != null else null
+		if ha != null:
+			_balken(_im_bild(ha["p"], ha["k"], 14.0), hlp / hmx, Stil.LEBEN, 54.0, ha["k"])
 	# Keine Namensschilder über Figuren (Entscheidung des Nutzers: weder NPCs noch Mitspieler)
 	for z in _zahlen:
 		var f := _figur(z["ziel"])
@@ -94,30 +136,32 @@ func _draw() -> void:
 		var sl: int = z["slot"]
 		var dx: float = [0.0, -0.35, 0.35][sl]
 		var dy: float = [0.0, 0.3, 0.3][sl]
-		var w := f.global_position + Vector3(dx, HOEHE + 0.75 + dy, 0)   # Wunsch des Nutzers: über der Lebensleiste (live: 0,62 der Figurhöhe)
-		if kam.is_position_behind(w) or kam.global_position.distance_to(w) > MAX_ENTFERNUNG:
+		var za = _punkt(f, kam, Vector3(dx, dy, 0))
+		if za == null:
 			continue
-		var p: Vector2 = get_global_transform().affine_inverse() * kam.unproject_position(w)
+		var k: float = za["k"]
+		var p: Vector2 = _im_bild(za["p"], k, 14.0) + Vector2(0, -34.0 * k)   # Wunsch des Nutzers: über der Lebensleiste, mit ihr verankert
 		var a: float = float(z["alter"]) / SPLAT_DAUER
 		var alpha := 1.0 if a < 0.75 else 1.0 - (a - 0.75) / 0.25
 		var n: int = z["n"]
 		var fuell := Color("b0121a") if n > 0 else Color("2f5fc4")
 		var pts := PackedVector2Array()
 		for q in SPLAT_PUNKTE:
-			pts.append(p + (Vector2(q[0], q[1]) - Vector2(32, 32)) * (34.0 / 64.0))
+			pts.append(p + (Vector2(q[0], q[1]) - Vector2(32, 32)) * (34.0 * k / 64.0))
 		fuell.a = alpha
 		draw_colored_polygon(pts, fuell)
 		var rand := pts.duplicate()
 		rand.append(pts[0])
-		draw_polyline(rand, Color(0, 0, 0, alpha), 1.6, true)
+		draw_polyline(rand, Color(0, 0, 0, alpha), 1.6 * k, true)
 		var fn := Stil.schrift_fett()
 		var txt := str(n)
-		var ts := fn.get_string_size(txt, HORIZONTAL_ALIGNMENT_LEFT, -1, 15)
-		var tp := p + Vector2(-ts.x * 0.5, 5.0 + 1.0)
-		draw_string_outline(fn, tp, txt, HORIZONTAL_ALIGNMENT_LEFT, -1, 15, 3, Color(0, 0, 0, alpha))
-		draw_string(fn, tp, txt, HORIZONTAL_ALIGNMENT_LEFT, -1, 15, Color(1, 1, 1, alpha))
+		var gr := int(round(15.0 * k))
+		var ts := fn.get_string_size(txt, HORIZONTAL_ALIGNMENT_LEFT, -1, gr)
+		var tp := p + Vector2(-ts.x * 0.5, 6.0 * k)
+		draw_string_outline(fn, tp, txt, HORIZONTAL_ALIGNMENT_LEFT, -1, gr, int(round(3.0 * k)), Color(0, 0, 0, alpha))
+		draw_string(fn, tp, txt, HORIZONTAL_ALIGNMENT_LEFT, -1, gr, Color(1, 1, 1, alpha))
 
-func _balken(p: Vector2, anteil: float, farbe: Color, breite: float) -> void:
-	var r := Rect2(p - Vector2(breite * 0.5, 12), Vector2(breite, 7))
-	draw_rect(r.grow(1.5), Color("120c08"))
+func _balken(p: Vector2, anteil: float, farbe: Color, breite: float, k := 1.0) -> void:
+	var r := Rect2(p - Vector2(breite * k * 0.5, 12.0 * k), Vector2(breite * k, 7.0 * k))
+	draw_rect(r.grow(1.5 * k), Color("120c08"))
 	draw_rect(Rect2(r.position, Vector2(r.size.x * clampf(anteil, 0, 1), r.size.y)), farbe)
