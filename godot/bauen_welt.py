@@ -304,7 +304,10 @@ glb = {ty["id"]: ty["glb"] for ty in T if ty.get("glb")}
 ur = lambda k: NEU[k][1] if k in NEU else k                       # ursprüngliche Objektart (Maßstab, Kategorie)
 for k, (mk, _o) in NEU.items(): glb[k] = stilobj.glb_pfad(mk)      # Modelle der neuen Arten sind schon auf Zielhöhe: Maßstab 1
 json.dump({"typen": list(tnr), "glb": {k: glb.get(k, "") for k in tnr}, "massstab": {k: (1 if k in NEU else next(ty.get("massstab", 1) for ty in T if ty["id"] == k)) for k in tnr},
-           "kat": {k: next(ty["kategorie"] for ty in T if ty["id"] == ur(k)) for k in tnr}, "plaetze": objekte}, open(os.path.join(AUS, "objekte.json"), "w"), separators=(",", ":"))
+           "kat": {k: next(ty["kategorie"] for ty in T if ty["id"] == ur(k)) for k in tnr},
+           # Tore mit Flügeln (Bibliothek „fluegel“/„oeffnen“, Welt #533): skripte/welt.gd dreht die Flügelknoten bei Annäherung auf
+           "fluegel": {k: {"fluegel": ty["fluegel"], "weit": float((ty.get("oeffnen") or {}).get("weit", 3.5))} for k in tnr for ty in T if ty["id"] == ur(k) and ty.get("fluegel")},
+           "plaetze": objekte}, open(os.path.join(AUS, "objekte.json"), "w"), separators=(",", ":"))
 # Modelle der neuen Arten nach modelle/stil/obj (meshopt/Quantisierung entpacken, Godot liest sie sonst nicht)
 if not UNTER and NEU:
     GT = os.environ.get("GLTF_TRANSFORM", "npx --yes @gltf-transform/cli@4").split()

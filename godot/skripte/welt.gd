@@ -29,6 +29,8 @@ var obj_je_chunk := {}       # Vector2i -> Array von Plätzen (Bäume, Felsen, B
 var obj_typen: Array = []
 var obj_glb := {}
 var obj_masst := {}
+var obj_fluegel := {}         # Objektart -> {"fluegel": [{knoten, angel, auf}], "weit"} (Tore, Welt #533)
+var _fluegel_pfad := {}       # glb-Pfad -> Flügel-Liste (die Knoten fehlen dann im MultiMesh und drehen sich einzeln)
 var glb_teile := {}          # glb-Pfad -> {"teile": [[Mesh, Transform3D]], "unten": float}
 var szene                    # szene.gd (Bibliothek)
 var gegner_je_chunk := {}    # Vector2i -> Array von Gegnerplätzen
@@ -59,6 +61,10 @@ func starten(h: Node3D, g, m, sz, wo := "res://daten/welt", nur_obj := false) ->
 	obj_typen = ob["typen"]
 	obj_glb = ob["glb"]
 	obj_masst = ob["massstab"]
+	obj_fluegel = ob.get("fluegel", {})
+	for typ in obj_fluegel:
+		if String(obj_glb.get(typ, "")) != "":
+			_fluegel_pfad[String(obj_glb[typ]).replace("img/objekte3d/", "")] = obj_fluegel[typ]["fluegel"]
 	for p in ob["plaetze"]:
 		var k := _chunk_von(float(p[1]), float(p[2]))
 		if not obj_je_chunk.has(k):
@@ -265,12 +271,59 @@ func _glb_vorlage(pfad: String) -> Dictionary:
 			if o == null:
 				return r
 			var tl: Array = []
-			haupt._meshes_sammeln(o, Transform3D.IDENTITY, tl)
+			var fl: Array = _fluegel_pfad.get(pfad, [])
+			if fl.is_empty():
+				haupt._meshes_sammeln(o, Transform3D.IDENTITY, tl)
+			else:
+				var ft: Array = []
+				for i in fl.size():
+					ft.append([])
+				_sammeln_ohne(o, Transform3D.IDENTITY, tl, fl, ft, -1)
+				r["fluegel"] = ft   # je Flügel [[Mesh, Lage im Modell]]
 			r["teile"] = tl
 			r["unten"] = haupt._aabb_von(tl).position.y
 			o.free()
 		glb_teile[pfad] = r
 	return glb_teile[pfad]
+
+## Wie main._meshes_sammeln, aber Teile unter einem Flügelknoten (Name wie im glb, Godot ersetzt „.“ u. a. durch „_“) kommen in ft[i] statt in tl
+static func _knotenname(n: String) -> String:
+	return n.validate_node_name().replace(".", "_").to_lower()
+
+func _sammeln_ohne(wurzel: Node, t: Transform3D, tl: Array, fl: Array, ft: Array, im: int) -> void:
+	for c in wurzel.get_children():
+		var ct := t
+		if c is Node3D:
+			ct = t * (c as Node3D).transform
+		var i := im
+		if i < 0:
+			for j in fl.size():
+				var kn := _knotenname(String(fl[j].get("knoten", "")))
+				var cn := String(c.name).to_lower()
+				if cn == kn or cn == String(fl[j].get("knoten", "")).to_lower():
+					i = j
+					break
+		if c is MeshInstance3D and (c as MeshInstance3D).mesh != null:
+			(ft[i] if i >= 0 else tl).append([(c as MeshInstance3D).mesh, ct])
+		_sammeln_ohne(c, ct, tl, fl, ft, i)
+
+## Tor-Flügel einer Platzierung: Drehpunkt an „angel“ (Modellkoordinaten), die Flügel-Teile darunter; tueren.gd dreht ihn bei Annäherung
+func _fluegel_anlegen(wurzel: Node3D, typ: String, v: Dictionary, xf: Transform3D) -> void:
+	var d: Dictionary = obj_fluegel.get(typ, {})
+	var fl: Array = d.get("fluegel", [])
+	var ft: Array = v.get("fluegel", [])
+	for i in mini(fl.size(), ft.size()):
+		var a: Array = fl[i].get("angel", [0, 0, 0])
+		var angel := Vector3(float(a[0]), float(a[1]), float(a[2]))
+		var p := Node3D.new()
+		p.transform = xf * Transform3D(Basis.IDENTITY, angel)
+		for t in ft[i]:
+			var mi := MeshInstance3D.new()
+			mi.mesh = t[0]
+			mi.transform = Transform3D(Basis.IDENTITY, -angel) * (t[1] as Transform3D)
+			p.add_child(mi)
+		wurzel.add_child(p)
+		tueren().dazu(p, float(fl[i].get("auf", 100.0)), float(d.get("weit", 3.5)), xf.origin)
 
 ## Bäume, Felsen, Bauteile, Kleinteile, Sonderorte eines Chunks: je Objektart ein MultiMesh (Bibliothek) bzw. je glb-Teil eines
 func _objekte_bauen(k: Vector2i, wurzel: Node3D) -> void:
@@ -326,7 +379,10 @@ func _objekte_bauen(k: Vector2i, wurzel: Node3D) -> void:
 			var gk := "glb:" + pfad
 			if not gruppen.has(gk):
 				gruppen[gk] = []
-			gruppen[gk].append(Transform3D(Basis(Vector3.UP, ry).scaled(Vector3.ONE * s2), Vector3(x, (float(p[6]) if p[6] != null else haupt._h(x, z)) - float(v["unten"]) * s2, z)))
+			var gxf := Transform3D(Basis(Vector3.UP, ry).scaled(Vector3.ONE * s2), Vector3(x, (float(p[6]) if p[6] != null else haupt._h(x, z)) - float(v["unten"]) * s2, z))
+			gruppen[gk].append(gxf)
+			if v.has("fluegel"):
+				_fluegel_anlegen(wurzel, typ, v, gxf)
 	for gk in gruppen:
 		if String(gk).begins_with("glb:"):
 			for t in _glb_vorlage(String(gk).substr(4))["teile"]:

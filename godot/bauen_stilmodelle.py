@@ -36,6 +36,16 @@ def main():
             continue
         subprocess.run(gt + ["dequantize", q, os.path.join(ZIEL, n)], check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     print(len(namen) - len(fehlt), "Stil-Modelle nach modelle/stil/obj")
+    # Türblätter der Hüllen (huellen.json „tuerblatt“, Welt #535) nach modelle/stil/tuer – skripte/tueren.gd hängt sie an die Türangeln
+    hj = json.load(open(os.path.join(REPO, "img/objekte3d/stil/huellen.json")))
+    tz = os.path.join(HIER, "modelle", "stil", "tuer")
+    shutil.rmtree(tz, ignore_errors=True)
+    for b in sorted(set(hj.get("tuerblatt", {}).values())):
+        q = os.path.join(REPO, "img/objekte3d/stil", b)
+        if not os.path.exists(q):
+            fehlt.append(b); continue
+        os.makedirs(os.path.dirname(os.path.join(HIER, "modelle", "stil", b)), exist_ok=True)
+        subprocess.run(gt + ["dequantize", q, os.path.join(HIER, "modelle", "stil", b)], check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     if fehlt:
         print("FEHLT (Quelle nicht im Repo):", ", ".join(fehlt))
         sys.exit(1)

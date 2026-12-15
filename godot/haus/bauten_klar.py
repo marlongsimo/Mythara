@@ -512,6 +512,12 @@ def tueren_daten(plan, hull=False):
             aus.append({"angel": [round(b - 0.03, 3), 0.0, round(z, 3)], "breite": w, "hoehe": round(hh - 0.05, 3), "richtung": -1, "auf": -95})
     return aus
 
+def huellen_tueren(plan, angeln, blatt):
+    """Hüllen mit eigenem Türblatt (Welt #535): die Hülle hat keine Tür mehr, das Blatt (img/objekte3d/stil/<blatt>, Ursprung im Scharnier, entlang +x,
+    öffnet mit positiver Drehung um y nach innen) kommt in der App an jede Angel. Nur begehbare Häuser öffnen sich (zu = true: bleibt geschlossen)."""
+    offen = any(k.get("betretbar") for k in plan["koerper"])
+    return [{"angel": [round(a[0], 3), round(a[1], 3), round(a[2], 3)], "dreh": round(a[3] if len(a) > 3 else 0, 1), "modell": "stil/" + blatt, "auf": 100, "zu": not offen} for a in angeln]
+
 GLAS = {"glut": "#e7a640", "gruen": "#24332a", "violett": "#33283f"}
 
 def fenster(N, L, plan, K, f):
@@ -693,7 +699,9 @@ def bauen(plan, hull=None):
 if __name__ == "__main__":
     sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
     import stilobj, huelle_lesen
-    HUELLEN = set(json.load(open(os.path.join(stilobj.STIL, "huellen.json")))["plaene"])
+    _HJ = json.load(open(os.path.join(stilobj.STIL, "huellen.json")))
+    HUELLEN = set(_HJ["plaene"])
+    H_TUEREN, H_BLATT = _HJ.get("tueren", {}), _HJ.get("tuerblatt", {})   # Welt (#535): Türangeln der Hüllen [x, y, z, dreh] und Türblatt je Stil
     ziel = sys.argv[1] if len(sys.argv) > 1 else "bauten"
     os.makedirs(ziel, exist_ok=True)
     idx = json.load(open(os.path.join(W3D, "index.json")))
@@ -711,7 +719,7 @@ if __name__ == "__main__":
             try:
                 if key != tid:
                     hull = huelle_lesen.lesen(os.path.join(stilobj.STIL, tid + "@" + st + ".glb"))
-                knoten, raeume = bauen(B[tid], hull); glb2(os.path.join(ziel, key + ".glb"), knoten, kompakt=bool(hull)); fertig.add(key); RAEUME[key] = raeume; TUEREN[key] = tueren_daten(B[tid], bool(hull))
+                knoten, raeume = bauen(B[tid], hull); glb2(os.path.join(ziel, key + ".glb"), knoten, kompakt=bool(hull)); fertig.add(key); RAEUME[key] = raeume; TUEREN[key] = (huellen_tueren(B[tid], H_TUEREN.get(tid + "@" + st), H_BLATT.get(st)) if key != tid and H_TUEREN.get(tid + "@" + st) and H_BLATT.get(st) else tueren_daten(B[tid], bool(hull)))
             except Exception as e:
                 print("Bauplan fehlgeschlagen:", key, repr(e)[:160]); plaetze.pop()
     for pl in plaetze:

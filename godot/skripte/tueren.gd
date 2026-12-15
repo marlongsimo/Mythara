@@ -26,29 +26,44 @@ func _ready() -> void:
 	_mat_leiste.albedo_color = LEISTE
 	_mat_leiste.roughness = 0.9
 
-## Flügel eines Hauses anlegen: xf = Lage des Hauses (wie die Hülle), daten = pl["tueren"]
+## Flügel eines Hauses anlegen: xf = Lage des Hauses (wie die Hülle), daten = pl["tueren"].
+## Zwei Formen: aus dem Hausplan (breite, hoehe, richtung: Flügel wird hier gebaut) oder Hülle mit Türblatt (modell, dreh, zu; Welt #535).
 func anlegen(wurzel: Node3D, xf: Transform3D, daten: Array) -> void:
 	for t in daten:
 		var a: Array = t.get("angel", [0, 0, 0])
-		var br := float(t.get("breite", 1.0))
-		var ho := float(t.get("hoehe", 2.0))
-		var ri := float(t.get("richtung", 1))
 		var p := Node3D.new()
-		p.transform = xf * Transform3D(Basis.IDENTITY, Vector3(float(a[0]), float(a[1]), float(a[2])))
-		var fl := MeshInstance3D.new()
-		fl.mesh = _mesh(br, ho, 0.05)
-		fl.material_override = _mat_holz
-		fl.position = Vector3(ri * br * 0.5, ho * 0.5, 0.0)
-		p.add_child(fl)
-		for yy in [0.22, 0.72]:   # zwei Querleisten wie die Türen in bauten_klar.py
-			var l := MeshInstance3D.new()
-			l.mesh = _mesh(br - 0.08, 0.09, 0.03)
-			l.material_override = _mat_leiste
-			l.position = Vector3(ri * br * 0.5, ho * yy, 0.035)
-			p.add_child(l)
+		p.transform = xf * Transform3D(Basis(Vector3.UP, deg_to_rad(float(t.get("dreh", 0.0)))), Vector3(float(a[0]), float(a[1]), float(a[2])))
+		var mitte_lokal := Vector3.ZERO
+		if t.has("modell"):
+			var blatt: Node3D = haupt.inst_sicher("res://modelle/" + String(t["modell"])) if haupt != null and haupt.has_method("inst_sicher") else null
+			if blatt == null:
+				continue
+			p.add_child(blatt)
+			mitte_lokal = Vector3(0.48, 0.0, 0.0)   # Blatt 0,97 m entlang +x
+		else:
+			var br := float(t.get("breite", 1.0))
+			var ho := float(t.get("hoehe", 2.0))
+			var ri := float(t.get("richtung", 1))
+			var fl := MeshInstance3D.new()
+			fl.mesh = _mesh(br, ho, 0.05)
+			fl.material_override = _mat_holz
+			fl.position = Vector3(ri * br * 0.5, ho * 0.5, 0.0)
+			p.add_child(fl)
+			for yy in [0.22, 0.72]:   # zwei Querleisten wie die Türen in bauten_klar.py
+				var l := MeshInstance3D.new()
+				l.mesh = _mesh(br - 0.08, 0.09, 0.03)
+				l.material_override = _mat_leiste
+				l.position = Vector3(ri * br * 0.5, ho * yy, 0.035)
+				p.add_child(l)
+			mitte_lokal = Vector3(ri * br * 0.5, 0.0, 0.0)
 		wurzel.add_child(p)
-		var mitte: Vector3 = p.transform * Vector3(ri * br * 0.5, 0.0, 0.0)
-		liste.append({"p": p, "auf": float(t.get("auf", 95.0)), "a": 0.0, "ziel": 0.0, "pos": mitte})
+		if bool(t.get("zu", false)):
+			continue   # Haus nicht begehbar: Tür bleibt geschlossen
+		dazu(p, float(t.get("auf", 95.0)), NAH, p.transform * mitte_lokal)
+
+## Einen drehbaren Flügel anmelden (Haustür oder Tor): p = Drehpunkt (dreht um seine senkrechte Achse), auf = Grad, nah = Abstand (m), mitte = Bezugspunkt (Welt)
+func dazu(p: Node3D, auf: float, nah: float, mitte: Vector3) -> void:
+	liste.append({"p": p, "auf": auf, "a": 0.0, "ziel": 0.0, "pos": mitte, "nah": nah})
 
 func _mesh(b: float, h: float, d: float) -> BoxMesh:
 	var k := "%.2f_%.2f_%.2f" % [b, h, d]
@@ -92,7 +107,7 @@ func _process(dt: float) -> void:
 				continue
 			var nah := false
 			for f in figs:
-				if Vector2(tp.x - (f as Vector3).x, tp.z - (f as Vector3).z).length() <= NAH:
+				if Vector2(tp.x - (f as Vector3).x, tp.z - (f as Vector3).z).length() <= float(t["nah"]):
 					nah = true
 					break
 			t["ziel"] = 1.0 if nah else 0.0
