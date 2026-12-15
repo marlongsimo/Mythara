@@ -32,6 +32,8 @@ signal dialog_neu(m: Dictionary)
 signal quests_geaendert()
 ## Antwort des Servers auf die Boss-Wahl (Netz.boss_wahl)
 signal boss_wahl_ergebnis(id: String, ok: bool, text: String)
+## Spielerliste der Welt-Verbindung (Nachricht spieler/spielerd) geändert; welt_spieler = [{id, name, held, level, gast, aussehen, pet, arbeit, pos}], online = Spieler auf dem Server
+signal welt_spieler_geaendert()
 ## Folgen eines Mitspielers: folgt = Name ("" = niemandem); kommt mit folgen_geaendert
 signal folgen_geaendert(name: String)
 ## Herstell-Auswahl „Wie viele?“ (Mengenfenster): daten = {titel, ergebnisse: [{id, name, bild, zeile, hoechstens, zu}], los: Callable(id: String, n: int)} – das HUD öffnet hud.fenster_oeffnen("menge", daten)
@@ -129,6 +131,8 @@ var todeshaufen: Dictionary = {}
 ## Quest-Stände unverändert vom Server (auch „auftrag_N…“): id -> Stand
 var quests_roh: Dictionary = {}
 var boss_wahl: Dictionary = {}
+var welt_spieler: Array = []
+var online := 0
 var folgt := ""
 ## Quest-Details je begonnener Quest: {quest_id: {titel, phase (neu|laeuft|fertig …), schritte: [{id, erledigt, moeglich}]}} – ändert sich mit quests_geaendert
 var quest_details: Dictionary = {}
