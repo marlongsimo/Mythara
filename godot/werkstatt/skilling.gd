@@ -7,13 +7,21 @@ extends Node3D
 ##   realtime/welt/kraeuter_standorte.json    stellen[]              {id, art, x, y, region}
 ## Alle Lagen in Weltfeldern. Nach dem Merge braucht es „Welt live“ (Server) und die Godot-Pakete.
 
-const QUELLEN := [
+const SKILLING := [
 	{"name": "Holz", "datei": "realtime/shared/holz_standorte.json", "aussen": "lichtungen", "innen": "baeume", "farbe": Color(0.45, 0.85, 0.35)},
 	{"name": "Erz", "datei": "realtime/shared/bergbau_standorte.json", "aussen": "senken", "innen": "adern", "farbe": Color(0.75, 0.6, 0.45)},
 	{"name": "Seelenlicht", "datei": "realtime/shared/seelenlicht_standorte.json", "aussen": "", "innen": "lichter", "farbe": Color(0.6, 0.8, 1.0)},
 	{"name": "Fisch", "datei": "realtime/shared/fanggruende.json", "aussen": "gruende", "innen": "felder", "farbe": Color(0.3, 0.6, 1.0)},
 	{"name": "Kräuter", "datei": "realtime/welt/kraeuter_standorte.json", "aussen": "", "innen": "stellen", "farbe": Color(0.9, 0.5, 0.9)},
 ]
+## Reiter „Stationen“ (Wunsch des Nutzers): dieselbe Bedienung, andere Quellen. Kartensymbole setzt Systeme automatisch aus den Lagen;
+## die Werkstatt zeigt nur, wo das Symbol landen wird. Weitere Stationen (Amboss, Esse, Werkbank, Schneidertisch, Bank, Bindestein)
+## kommen dazu, sobald Systeme ihre Lagen in Datendateien ausgelagert hat.
+const STATIONEN := [
+	{"name": "Kochstelle", "datei": "realtime/shared/kochstellen.json", "aussen": "", "innen": "stellen", "artfeld": "station", "regionfeld": "ort", "farbe": Color(1.0, 0.55, 0.2), "symbol": true},
+]
+var QUELLEN: Array = SKILLING
+var titel := "Skilling-Stellen"
 var w
 var daten := {}                ## Quellen-Index -> Dictionary
 var _schmutzig := {}
@@ -27,8 +35,11 @@ var _leiste: VBoxContainer
 var _punkte: Array = []        ## [{q, liste, i, pos: Vector3}]
 var _mats := {}
 
-func _init(werkstatt) -> void:
+func _init(werkstatt, stationen := false) -> void:
 	w = werkstatt
+	if stationen:
+		QUELLEN = STATIONEN
+		titel = "Stationen"
 
 func _ready() -> void:
 	_knoten = Node3D.new()
@@ -83,9 +94,10 @@ func _nah(p: Vector2) -> bool:
 	var y0 := float(r["ursprung"][1]) * 32.0 - 32.0
 	return p.x >= x0 and p.y >= y0 and p.x <= x0 + float(r["chunks"][0]) * 32.0 + 64.0 and p.y <= y0 + float(r["chunks"][1]) * 32.0 + 64.0
 
-func _art(e, gruppe: Dictionary) -> String:
+func _art(e, gruppe: Dictionary, q := -1) -> String:
 	if e is Dictionary:
-		return String(e.get("art", ""))
+		var f := String(QUELLEN[q].get("artfeld", "art")) if q >= 0 else "art"
+		return String(e.get(f, e.get("art", "")))
 	return String(gruppe.get("art", ""))
 
 func _zeichnen() -> void:
@@ -113,14 +125,27 @@ func _zeichnen() -> void:
 				m.position = pos + Vector3(0, 0.8, 0)
 				_knoten.add_child(m)
 				var t := Label3D.new()
-				t.text = _art(liste[i], lg[1])
+				t.text = _art(liste[i], lg[1], q)
+				if liste[i] is Dictionary and liste[i].has("name"):
+					t.text += "\n" + String(liste[i]["name"])
 				t.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 				t.no_depth_test = true
 				t.font_size = 32
-				t.pixel_size = 0.012
+				t.pixel_size = 0.012 if titel != "Stationen" else 0.02
 				t.outline_size = 8
 				t.position = pos + Vector3(0, 2.0, 0)
 				_knoten.add_child(t)
+				if QUELLEN[q].get("symbol", false):
+					var s := Label3D.new()
+					s.text = "◆ Kartensymbol"
+					s.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+					s.no_depth_test = true
+					s.font_size = 28
+					s.pixel_size = 0.016
+					s.outline_size = 6
+					s.modulate = Color(1, 0.9, 0.5)
+					s.position = pos + Vector3(0, 3.0, 0)
+					_knoten.add_child(s)
 				_punkte.append({"q": q, "liste": liste, "i": i, "pos": pos, "gruppe": lg[1]})
 	_leiste_fuellen()
 
@@ -139,23 +164,24 @@ func _treffer(px: Vector2) -> Dictionary:
 			best = p
 	return best
 
-func _setze_xy(e, x: float, y: float) -> void:
+func _setze_xy(e, x: float, y: float, q := -1) -> void:
 	if e is Array:
 		e[0] = x
 		e[1] = y
 	else:
 		e["x"] = x
 		e["y"] = y
-		if e.has("region"):
+		var rf := String(QUELLEN[q].get("regionfeld", "region")) if q >= 0 else "region"
+		if e.has(rf):
 			var r: Dictionary = w.boden._region_von(int(floor(x)), int(floor(y)))
 			if not r.is_empty():
-				e["region"] = r["id"]
+				e[rf] = r["id"]
 
 func eingabe(ev: InputEvent) -> bool:
 	if ev is InputEventMouseMotion and _ziehen:
 		var p = w.boden_treffer((ev as InputEventMouseMotion).position)
 		if p != null:
-			_setze_xy(gewaehlt["liste"][gewaehlt["i"]], floor(p.x + 6400.0) + 0.5, floor(p.z + 6400.0) + 0.5)
+			_setze_xy(gewaehlt["liste"][gewaehlt["i"]], floor(p.x + 6400.0) + 0.5, floor(p.z + 6400.0) + 0.5, int(gewaehlt["q"]))
 			_zeichnen()
 		return true
 	if not (ev is InputEventMouseButton and (ev as InputEventMouseButton).button_index == MOUSE_BUTTON_LEFT):
@@ -174,9 +200,9 @@ func eingabe(ev: InputEvent) -> bool:
 		var liste: Array = gewaehlt["liste"]
 		var vorlage = liste[gewaehlt["i"]]
 		var e = vorlage.duplicate(true)
-		_setze_xy(e, floor(p.x + 6400.0) + 0.5, floor(p.z + 6400.0) + 0.5)
+		_setze_xy(e, floor(p.x + 6400.0) + 0.5, floor(p.z + 6400.0) + 0.5, q)
 		if e is Dictionary:
-			e["id"] = _neue_id(q, String(e.get("art", "stelle")))
+			e["id"] = _neue_id(q, _art(e, {}, q) if not e.has("id") or not String(e["id"]).contains("_") else String(e["id"]).rsplit("_", true, 1)[0])
 		liste.append(e)
 		gewaehlt = {"q": q, "liste": liste, "i": liste.size() - 1}
 		_aenderung_fertig(q, vorher, "Skilling setzen")
@@ -241,11 +267,11 @@ func speichern() -> void:
 # ───────────────────────── Werkzeug-Leiste ─────────────────────────
 func ui_bauen(c: VBoxContainer) -> void:
 	var t := Label.new()
-	t.text = "Skilling-Stellen"
+	t.text = titel
 	t.add_theme_font_size_override("font_size", 16)
 	c.add_child(t)
 	var h := Label.new()
-	h.text = "Grün Holz · braun Erz · hellblau Seelenlicht · blau Fisch · rosa Kräuter.\nAnklicken = wählen, ziehen = verschieben, Entf = löschen.\nNeue Stelle: eine wählen, „Gleiche dazu“, dann klicken."
+	h.text = ("Grün Holz · braun Erz · hellblau Seelenlicht · blau Fisch · rosa Kräuter." if titel != "Stationen" else "Orange = Kochstellen. „◆ Kartensymbol“ zeigt, wo das Symbol auf der Karte landet (setzt Systeme automatisch). Amboss, Esse, Werkbank, Schneidertisch, Bank und Bindestein folgen.") + "\nAnklicken = wählen, ziehen = verschieben, Entf = löschen.\nNeue Stelle: eine wählen, „Gleiche dazu“, dann klicken."
 	h.autowrap_mode = TextServer.AUTOWRAP_WORD
 	h.custom_minimum_size.x = 220
 	c.add_child(h)
@@ -286,15 +312,15 @@ func _leiste_fuellen() -> void:
 		for lg in _listen(q):
 			for x in lg[0]:
 				if x is Dictionary:
-					arten[String(x.get("art", ""))] = true
+					arten[_art(x, {}, q)] = true
 		var o := OptionButton.new()
 		o.focus_mode = Control.FOCUS_NONE
 		for a in arten:
 			o.add_item(a)
-			if a == String(e.get("art", "")):
+			if a == _art(e, {}, q):
 				o.select(o.item_count - 1)
 		o.item_selected.connect(func(k):
 			var vorher = daten[q].duplicate(true)
-			e["art"] = o.get_item_text(k)
+			e[String(QUELLEN[q].get("artfeld", "art"))] = o.get_item_text(k)
 			_aenderung_fertig(q, vorher, "Skilling-Art"))
 		_leiste.add_child(o)

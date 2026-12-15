@@ -76,9 +76,14 @@ func _oben_bauen() -> void:
 	var p := _panel()
 	p.set_anchors_preset(Control.PRESET_TOP_WIDE)
 	ebene.add_child(p)
+	var zeilen := VBoxContainer.new()
 	var h := HBoxContainer.new()
+	var reihe2 := HBoxContainer.new()
+	reihe2.add_theme_constant_override("separation", 4)
 	h.add_theme_constant_override("separation", 8)
-	p.add_child(h)
+	p.add_child(zeilen)
+	zeilen.add_child(h)
+	zeilen.add_child(reihe2)
 	_titel = Label.new()
 	_titel.text = "Riftmere Werkstatt"
 	_titel.add_theme_font_size_override("font_size", 16)
@@ -88,8 +93,7 @@ func _oben_bauen() -> void:
 	_region_wahl.custom_minimum_size.x = 190
 	_region_wahl.item_selected.connect(func(i): w.region_laden(String(_regionen[i]["id"])))
 	h.add_child(_region_wahl)
-	h.add_child(VSeparator.new())
-	for m in [["objekte", "Objekte", "1"], ["wege", "Wege", "2"], ["boden", "Boden", "3"], ["lager", "Lager", "4"], ["npcs", "NPCs", "5"], ["gelaende", "Gelände", "6"], ["skilling", "Skilling", "7"]]:
+	for m in [["objekte", "Objekte", "1"], ["wege", "Wege", "2"], ["boden", "Boden", "3"], ["lager", "Lager", "4"], ["npcs", "NPCs", "5"], ["gelaende", "Gelände", "6"], ["skilling", "Skilling", "7"], ["stationen", "Stationen", "8"]]:
 		var b := Button.new()
 		b.text = m[1]
 		b.tooltip_text = "Taste " + m[2]
@@ -97,8 +101,7 @@ func _oben_bauen() -> void:
 		b.focus_mode = Control.FOCUS_NONE
 		b.pressed.connect(modus_setzen.bind(m[0]))
 		_modus_knoepfe[m[0]] = b
-		h.add_child(b)
-	h.add_child(VSeparator.new())
+		reihe2.add_child(b)
 	var rl := Label.new()
 	rl.text = "Raster"
 	h.add_child(rl)
@@ -180,12 +183,15 @@ func modus_setzen(m: String) -> void:
 		w.hoehe.ui_bauen(_werkzeuge)
 	elif m == "skilling":
 		w.skilling.ui_bauen(_werkzeuge)
+	elif m == "stationen":
+		w.stationen.ui_bauen(_werkzeuge)
 	w.wege.sichtbar(m == "wege")
 	w.boden.sichtbar(m == "boden")
 	w.lager.sichtbar(m == "lager")
 	w.npcs.sichtbar(m == "npcs")
 	w.hoehe.sichtbar(m == "gelaende")
 	w.skilling.sichtbar(m == "skilling")
+	w.stationen.sichtbar(m == "stationen")
 
 func meldung(text: String, fehler := false) -> void:
 	if _status == null:
@@ -206,7 +212,7 @@ func _process(dt: float) -> void:
 func _links_bauen() -> void:
 	var p := _panel()
 	p.anchor_bottom = 1.0
-	p.offset_top = 52
+	p.offset_top = 92
 	p.offset_bottom = -36
 	p.offset_left = 6
 	p.custom_minimum_size.x = 250
@@ -347,7 +353,7 @@ func _rechts_bauen() -> void:
 	p.anchor_bottom = 1.0
 	p.offset_left = -270
 	p.offset_right = -6
-	p.offset_top = 52
+	p.offset_top = 92
 	p.offset_bottom = -36
 	ebene.add_child(p)
 	_rechts = VBoxContainer.new()
