@@ -133,10 +133,11 @@ for (cx, cy), d in chunks.items():
                 nur_online = 1                                      # offline nicht gezeigt (30 %), mit Server schon: der Server sperrt alle Baumfelder
                 lx, ly = int(t[1]) - cx * C, int(t[2]) - cy * C
                 if 0 <= lx < C and 0 <= ly < C: geh[gz + ly, gx + lx] = 0      # nur im Probe-Raster (geh.bild) frei, geh_server.bild bleibt unverändert
-        if ty["id"] in PLAENE and ty["kategorie"] == "gebaeude" or ty["id"] in BAU or (ty.get("glb") and ty["kategorie"] != "bewuchs" and 0 <= x < 96 and 0 <= y < 64):
+        klein_neu = ty["id"] in BAU and stilobj.schluessel(ty["id"], t[1], t[2], nur_baeume=False) is not None   # Waldmark-Kleinteile (Palisaden, Hecken, Fässer …) mit neuem Modell aus huellen.json: wie die übrigen Objekte
+        if not klein_neu and (ty["id"] in PLAENE and ty["kategorie"] == "gebaeude" or ty["id"] in BAU or (ty.get("glb") and ty["kategorie"] != "bewuchs" and 0 <= x < 96 and 0 <= y < 64)):
             dinge.append([ty["id"], round(t[1] - 6400, 3), round(t[2] - 6400, 3), t[3], dr, ty["kategorie"], ty.get("glb") or "", ty.get("massstab", 1)])
         elif ty["id"] not in PLAENE and "nebel" not in ty["id"] and not (("brunnen" in ty["id"] or "marktstand" in ty["id"]) and 0 <= x < 96 and 0 <= y < 64):   # Brunnen/Stände der Waldmark: eigene Modelle (props_klar)
-            neu = stilobj.schluessel(ty["id"], t[1], t[2]) if t[0] in baum else None   # Deko-Baum mit neuem Modell aus huellen.json (wie im Web)
+            neu = stilobj.schluessel(ty["id"], t[1], t[2], nur_baeume=False)   # Bäume, Reihen (Zäune, Mauern) und Props mit neuem Modell aus huellen.json (wie im Web)
             nm = "n:" + neu if neu else ty["id"]
             if neu: NEU[nm] = (neu, ty["id"])
             tid = tnr.setdefault(nm, len(tnr))
@@ -148,16 +149,42 @@ for (cx, cy), d in chunks.items():
                 stege.append([round(x + min(a_[0], b_[0]), 2), round(y + min(a_[1], b_[1]), 2), round(x + max(a_[0], b_[0]), 2), round(y + max(a_[1], b_[1]), 2), round(gy0 + st[4], 3)])
             objekte.append(ep)
 tnr_rev = {v: k for k, v in tnr.items()}
+# Reihen (Zäune, Mauern, Palisaden) mit neuem Modell: Drehung aus den Nachbarn derselben Art wie im Web (reihe.ts reiheDrehung) in die Platzierung schreiben –
+# welt.gd kennt die Nachbarregel nur für Namen „dorf_zaun…“, die neuen Namen beginnen mit „n:“. Senkrechte Reihe -> Drehung 90 Grad (welt.gd: ry -= deg_to_rad(dr))
+from collections import defaultdict
+_reihen = defaultdict(list)
+for e in objekte:
+    _n = tnr_rev[e[0]]
+    if _n in NEU and stilobj.OBJ[NEU[_n][0]].get("reihe"): _reihen[e[0]].append(e)
+_gedreht = 0
+for _lst in _reihen.values():
+    _gitter = defaultdict(list)
+    for e in _lst: _gitter[(int(e[1] // 3), int(e[2] // 3))].append(e)
+    for e in _lst:
+        if e[4]: continue                                            # Drehung aus den Weltdaten hat Vorrang (wie im Web)
+        waag = senk = 99.0
+        for gx in (-1, 0, 1):
+            for gy in (-1, 0, 1):
+                for q in _gitter.get((int(e[1] // 3) + gx, int(e[2] // 3) + gy), []):
+                    ax, ay = abs(q[1] - e[1]), abs(q[2] - e[2])
+                    if ax + ay < 0.1: continue
+                    if ay < 0.3 and ax < 2.6: waag = min(waag, ax)
+                    if ax < 0.3 and ay < 2.6: senk = min(senk, ay)
+        if senk < waag: e[4] = -90; _gedreht += 1
+print(_gedreht, "Reihenstücke senkrecht gedreht")
 # Kollision der gezeigten Objekte: Felder unter dem Kollisionskörper der Art (Kreis oder Rechteck, mit Maßstab) sperren – man soll durch Bäume, Felsen,
 # Bauteile und Kleinteile nicht hindurchlaufen (zusätzlich zum gebackenen Gehraster)
-def sperre(wx, wz, kol, sk):
+def sperre(wx, wz, kol, sk, dr=0):
     art = kol.get("art")
     if art == "kreis":
         r = kol.get("r", 0.4) * sk
         r0 = (wx + kol.get("x", 0) * sk - r, wz + kol.get("y", 0) * sk - r, wx + kol.get("x", 0) * sk + r, wz + kol.get("y", 0) * sk + r)
         zx, zz = wx + kol.get("x", 0) * sk, wz + kol.get("y", 0) * sk
     elif art == "rechteck":
-        r0 = (wx + kol["x"] * sk, wz + kol["y"] * sk, wx + (kol["x"] + kol["b"]) * sk, wz + (kol["y"] + kol["h"]) * sk)
+        ry = -np.radians(dr or 0)                                     # Drehung der Platzierung (Reihen!): Rechteck mitdrehen, Hüllquader nehmen
+        ecken = [(kol["x"] + a * kol["b"], kol["y"] + b * kol["h"]) for a in (0, 1) for b in (0, 1)]
+        rx = [(ex * np.cos(ry) + ez * np.sin(ry)) * sk for ex, ez in ecken]; rz = [(-ex * np.sin(ry) + ez * np.cos(ry)) * sk for ex, ez in ecken]
+        r0 = (wx + min(rx), wz + min(rz), wx + max(rx), wz + max(rz))
         zx = zz = None
     else:
         return 0
@@ -177,7 +204,7 @@ Tid = {t["id"]: t for t in T}
 for p_ in objekte:
     if p_[7]: continue                                                      # nur mit Server gezeigte Bäume: kein Zusatz im Probe-Raster
     kol = Tid[NEU.get(tnr_rev[p_[0]], (None, tnr_rev[p_[0]]))[1]].get("kollision")
-    if kol: gesperrt_n += sperre(p_[1], p_[2], kol, p_[3])
+    if kol: gesperrt_n += sperre(p_[1], p_[2], kol, p_[3], p_[4])
 print("zusätzlich gesperrte Felder:", gesperrt_n)
 json.dump(interaktionen, open(os.path.join(AUS, "interaktionen.json"), "w"), ensure_ascii=False, separators=(",", ":")); print("Interaktionen:", len(interaktionen))
 # Gewässer: Betten abschüssig in das Gelände senken (Ufer laufen über ein paar Felder nach unten) und den Wasserspiegel leicht unter die Uferhöhe legen
@@ -231,11 +258,12 @@ json.dump({"typen": list(tnr), "glb": {k: glb.get(k, "") for k in tnr}, "masssta
 # Modelle der neuen Arten nach modelle/stil/obj (meshopt/Quantisierung entpacken, Godot liest sie sonst nicht)
 if not UNTER and NEU:
     GT = os.environ.get("GLTF_TRANSFORM", "npx --yes @gltf-transform/cli@4").split()
+    shutil.rmtree(os.path.join(HIER, "modelle", "stil", "obj"), ignore_errors=True)   # alte Modelle früherer Läufe nicht mitpacken
     os.makedirs(os.path.join(HIER, "modelle", "stil", "obj"), exist_ok=True)
     for mk in sorted({v[0] for v in NEU.values()}):
         z = os.path.join(HIER, "modelle", "stil", "obj", mk + ".glb")
         subprocess.run(GT + ["dequantize", os.path.join(stilobj.STIL, "obj", mk + ".glb"), z], check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-    print(len({v[0] for v in NEU.values()}), "neue Baummodelle,", sum(1 for e in objekte if tnr_rev[e[0]] in NEU), "Bäume damit")
+    print(len({v[0] for v in NEU.values()}), "neue Objektmodelle (Bäume, Reihen, Props),", sum(1 for e in objekte if tnr_rev[e[0]] in NEU), "Objekte damit")
 json.dump(stege, open(os.path.join(AUS, "stege.json"), "w"), separators=(",", ":"))
 print(len(stege), "Stege;", len(objekte), "Objekt-Plätze,", len(tnr), "Typen")
 for f in ("splat.bild", "geh.bild", "hoehe.bild", "welt.json", "plaetze.json", "objekte.json"):
