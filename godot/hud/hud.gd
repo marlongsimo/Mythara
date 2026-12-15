@@ -48,6 +48,9 @@ func _ready() -> void:
 	Spielzustand.meldung_neu.connect(_meldung_zeigen)
 	Spielzustand.handel_geaendert.connect(_handel_geaendert)
 	Spielzustand.freunde_geaendert.connect(func(): _fenster_neu("spieler"))
+	# Tür/Treppe zu einem Boss-Raum (Lead: orte.gd): Spielzustand.boss_fenster_gewuenscht(instanz, ziel) → Boss-Wahl
+	if Spielzustand.has_signal("boss_fenster_gewuenscht"):
+		Spielzustand.connect("boss_fenster_gewuenscht", func(instanz: Dictionary, ziel: Vector2): fenster_oeffnen("bosswahl", "bosswahl", {"instanz": instanz, "ziel": ziel}))
 	if Spielzustand.has_signal("menge_fragen"):       # „Benutzen auf“ / Herstellen mit Auswahl → Mengenfenster (daten: titel, ergebnisse, los)
 		Spielzustand.connect("menge_fragen", func(d: Dictionary): fenster_oeffnen("menge", "menge", d))
 	Spielzustand.quests_geaendert.connect(func(): _fenster_neu("quests"))
@@ -56,6 +59,7 @@ func _ready() -> void:
 	_neu()
 
 var _kc_ref: Control
+var _admin_taste: Button
 
 ## Quest-Abschlussfenster (abschluss.ts): sobald eine Quest „abholbereit“ ist und kein Gespräch offen ist, einmal öffnen; Okay holt den Lohn ab
 var _abschluss_gezeigt := {}
@@ -168,6 +172,7 @@ func _bau_chat() -> void:
 		_chatbox = ChatBox.new()
 		_chatbox.add_to_group("dauer")
 		_chatbox.handel_annehmen.connect(func(von): _chat_meta("handel:" + von))
+		_chatbox.name_angetippt.connect(func(n): fenster_oeffnen("untersuchen", "untersuchen", {"name": String(n)}))   # Name im Chat antippen = Spielerkarte
 		add_child(_chatbox)
 	var css := 923.0 / 393.0
 	_chatbox.position = nutzbar().position      # der Kasten sitzt im Rahmenbild bei (7,1 / 7,1) CSS-Punkten, wie im Original
@@ -247,6 +252,34 @@ func _bau_karte() -> void:
 	ub.scale = Vector2(Riftmere.PX, Riftmere.PX)
 	ub.position.y = sicher.position.y + 8.0 * 923.0 / 393.0
 	add_child(ub)
+	var stl := Steinlicht.new()
+	stl.name = "Steinlicht"
+	add_child(stl)
+	# Überblenden beim Sprung (Held wird geleert und tritt neu ein)
+	var ueb := Ueberblende.new()
+	ueb.name = "Ueberblende"
+	add_child(ueb)
+	# Admin-Taste (nur in der Admin-Welt): öffnet das Admin-Menü (Spielstand, Teleport)
+	_admin_taste = Button.new()
+	_admin_taste.theme_type_variation = "AdBtn"
+	_admin_taste.text = "ADMIN"
+	_admin_taste.focus_mode = Control.FOCUS_NONE
+	_admin_taste.scale = Vector2(Riftmere.PX, Riftmere.PX)
+	_admin_taste.position = Vector2(sicher.position.x + 8.0 * 923.0 / 393.0, sicher.position.y + 54.0 * 923.0 / 393.0)
+	_admin_taste.visible = false
+	_admin_taste.pressed.connect(func(): fenster_oeffnen("admin", "admin"))
+	add_child(_admin_taste)
+	var admin_uhr := Timer.new()
+	admin_uhr.wait_time = 1.0
+	admin_uhr.autostart = true
+	admin_uhr.timeout.connect(func(): _admin_taste.visible = str(Netz.get_meta("welt_id", "beta")) == "admin" and Spielzustand.verbindung == "im_spiel")
+	add_child(admin_uhr)
+	# Folgen-Balken oben mittig (spielwelt.ts: top 64 px)
+	var fo := Folgenband.new()
+	fo.name = "Folgenband"
+	fo.scale = Vector2(Riftmere.PX, Riftmere.PX)
+	fo.position.y = sicher.position.y + 64.0 * 923.0 / 393.0
+	add_child(fo)
 
 ## Eine Werte-Röhre (body.leder .ez-werte .bal): rinne = Innenrechteck, Ringe 2 dunkel / 3 Gold / 2 dunkel, Füllung mit Lichtverlauf, Medaille oben, Raute unten
 func _roehre2(c: Control, rinne: Rect2, anteil: float, oben: Color, unten: Color, symbol: String, zahl: String, med: float, stein: float) -> void:
