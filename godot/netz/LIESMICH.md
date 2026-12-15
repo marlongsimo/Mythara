@@ -124,3 +124,9 @@ Die offene Welt, Türme, Untergrund und die Boss-Räume sind EINE Kampfwelt „w
 - `Netz.zu_freund(name)` – zum Freund teleportieren (Servertyp `zufreund`: nur online, nicht im Kampf, Gebiet frei; auf der Startinsel Ankerholm abgelehnt). Antwort: `Spielzustand.zu_freund_ergebnis(name, ok, text)`; bei Erfolg springt der Held (wie Wegstein), sonst Systemzeile mit dem Grund.
 - Test live mit zwei frischen Konten (beide danach gelöscht): `netz/test/soziales_test.tscn` (`--rolle=a|b`, je eigener `XDG_DATA_HOME`, gemeinsame `--datei=…`).
 - Der Servertyp `untersucht` (Gegner untersuchen) kam schon mit Paket 1 (`Netz.gegner_untersuchen`).
+
+## Nias Salon (Paket 6)
+- `Netz.salon_daten()` (aus `netz/salon.json`, erzeugt von `werkzeug/salon.mjs`), `Netz.am_salon(pos)`, `Netz.salon_bitten(aussehen)` (meldet die Stelle, sendet `salon`).
+- Antwort: Signal `Spielzustand.salon_ergebnis(ok, text, preis)`; bei Erfolg sind `Spielzustand.held.aussehen` und die Heldenliste neu. Der Server prüft Aussehen, Nähe und Splitter (500) und bucht erst dann ab.
+- Serverschalter „Leder-Look“: `Spielzustand.leder_look` + Signal `leder_look_geaendert`.
+- Test: `netz/test/salon_test.tscn` (live, frisches Konto; ein gültig anderes Aussehen ist ohne Splitter und vor Ort nicht prüfbar).
