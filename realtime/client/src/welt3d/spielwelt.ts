@@ -63,7 +63,7 @@ import { PflanzenWelt } from "./pflanzen3d";
 import { KraeuterWelt } from "./kraeuter3d";
 import { LichterWelt } from "./lichter3d";
 import { FischWelt, WurmWelt } from "./fischen3d";
-import { SPIEL_SYMBOLE } from "../../../shared/kartensymbole";
+import { spielSymboleOhne } from "../../../shared/kartensymbole";
 import { splitternetzAn } from "../../../shared/splitternetz";
 import { steinAntippen, steinSymbole } from "../splitternetz";
 import { wegsteinMenue } from "../rahmen";
@@ -566,18 +566,21 @@ export class Spielwelt3D implements WeltKern {
     c.style.transform = `rotate(${(g - S.g).toFixed(4)}rad) translate(${(-px).toFixed(1)}px, ${(-py).toFixed(1)}px)`; }
   /** Kartensymbole aus welt.json (Bank, Schmiede, Händler, Holzfällerei, Mine …; welt/bibliothek/kartensymbole.json) ins Bild der Minikarte – Held in der Mitte, g = Drehung der Kamera */
   private symbolBilder = new Map<string, HTMLImageElement>();
+  /** Spielsymbole (Stationen, Fanggründe …) ohne Doppelte zu den gebackenen Weltsymbolen – einmal je Index */
+  private spielSymbolCache: { i: unknown; l: { s: string; x: number; y: number }[] } = { i: null, l: [] };
+  private spielSymbole(): { s: string; x: number; y: number }[] { if (this.spielSymbolCache.i !== this.index && this.index) this.spielSymbolCache = { i: this.index, l: spielSymboleOhne((Object.values(this.index.regionen) as { symbole?: { s: string; x: number; y: number }[] }[]).flatMap((g) => g.symbole || [])) }; return this.spielSymbolCache.l; }
   /** Läden auf der Minikarte (ladensymbole.ts): alle 5 s neu (Quest-/Stadtstufen können Läden öffnen) */
   private laedenCache: { t: number; l: { s: string; x: number; y: number }[] } = { t: -1e9, l: [] };
   private laedenNah(): { s: string; x: number; y: number }[] { const t = performance.now(); if (t - this.laedenCache.t > 5000 && this.index) { const w = (Object.values(this.index.regionen) as { symbole?: { s: string; x: number; y: number }[] }[]).flatMap((g) => g.symbole || []); this.laedenCache = { t, l: ladenSymbole(w) }; } return this.laedenCache.l; }
   private symboleMalen(c: HTMLCanvasElement, felder: number, o: { x: number; y: number }, g: number): void {
     const x = c.getContext("2d"); if (!x || !this.index) return; const n = c.width, k = n / felder, rand = n / 2 / 1.5, gr = Math.max(16, n * 0.09);
-    for (const r of [...Object.values(this.index.regionen), { symbole: SPIEL_SYMBOLE }, { symbole: this.laedenNah() }] as { symbole?: { s: string; x: number; y: number }[] }[]) for (const q of r.symbole || []) {
+    for (const r of [...Object.values(this.index.regionen), { symbole: this.spielSymbole() }, { symbole: this.laedenNah() }] as { symbole?: { s: string; x: number; y: number }[] }[]) for (const q of r.symbole || []) {
       const dx = q.x - o.x, dy = q.y - o.y; if (Math.abs(dx) > felder || Math.abs(dy) > felder) continue;
       const px = (dx * Math.cos(g) + dy * -Math.sin(g)) * k, py = -(dx * -Math.sin(g) + dy * -Math.cos(g)) * k; if (Math.hypot(px, py) > rand - gr / 2) continue;
       let im = this.symbolBilder.get(q.s); if (!im) { im = new Image(); im.src = `${WELT.bild}img/karte/symbole/${q.s}.webp`; im.onload = () => { this.karteZeit = 0; }; this.symbolBilder.set(q.s, im); } /* geladen: beim nächsten Bild zeichnen */
       if (im.complete && im.naturalWidth) x.drawImage(im, n / 2 + px - gr / 2, n / 2 + py - gr / 2, gr, gr); } }
   /** für Tests: welche Symbole die Minikarte gerade zeigen würde */
-  symboleNah(r = 40): { s: string; x: number; y: number }[] { if (!this.index) return []; const o = this.ort; return [...(Object.values(this.index.regionen) as { symbole?: { s: string; x: number; y: number }[] }[]).flatMap((g) => g.symbole || []), ...SPIEL_SYMBOLE].filter((q) => Math.hypot(q.x - o.x, q.y - o.y) < r); }
+  symboleNah(r = 40): { s: string; x: number; y: number }[] { if (!this.index) return []; const o = this.ort; return [...(Object.values(this.index.regionen) as { symbole?: { s: string; x: number; y: number }[] }[]).flatMap((g) => g.symbole || []), ...this.spielSymbole()].filter((q) => Math.hypot(q.x - o.x, q.y - o.y) < r); }
   private letzterStrom = 0; /** gerechnete Spielzeit in s (für Prüfungen) */ simZeit = 0;
   /** Feldbewegung („Felder und Schräge“, shared/feld.ts): der Held gleitet von Feldmitte zu Feldmitte, 1 Feld je Tick (2/s), im Sprint 2 (4/s);
    *  schräg zählt wie gerade, keine Ecken schneiden. schrittZiel: die Feldmitte, zu der er gerade geht (ein angefangener Schritt wird zu Ende gegangen) */
