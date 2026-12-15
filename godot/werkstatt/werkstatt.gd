@@ -860,6 +860,18 @@ func _selbsttest() -> void:
 	print("SELBSTTEST NPC: ", npcs._liste()[-1])
 	await _warten(15)
 	await _bild(ordner, "8_npcs")
+	# Händler bzw. Quest-Figur verschieben und drehen (npc_orte.json)
+	if not npcs._feste_knoten.is_empty():
+		var k: String = npcs._feste_knoten.keys()[0]
+		for kk in npcs._feste_knoten:
+			if kamera.cam.unproject_position(npcs._feste_knoten[kk].position).distance_to(vp * 0.5) < kamera.cam.unproject_position(npcs._feste_knoten[k].position).distance_to(vp * 0.5):
+				k = kk
+		var fp := kamera.cam.unproject_position((npcs._feste_knoten[k] as Node3D).position + Vector3(0, 1.0, 0))
+		_maus_druck(fp, true)
+		_maus_bewegen(fp + Vector2(40, 0))
+		_maus_druck(fp + Vector2(40, 0), false)
+		npcs.fest_drehen()
+		print("SELBSTTEST Händler/Quest verschoben: ", k, " ", npcs.orte[k.get_slice("/", 0)][k.get_slice("/", 1)])
 	# 8. Gelände: Hügel heben, Teich (Wasser) malen
 	ui.modus_setzen("gelaende")
 	kamera.zu(Vector3(ox + 20.0, 0, oz + 44.0), 30.0)
