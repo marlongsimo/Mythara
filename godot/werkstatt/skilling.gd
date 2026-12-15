@@ -82,6 +82,51 @@ func region_geladen() -> void:
 				daten[q] = d
 	gewaehlt = {}
 	_zeichnen()
+	spiel_spiegeln()
+
+## Die Spielwelt im Hintergrund zeigt Bäume, Erze, Seelenlichter und Kräuter aus ihrem Godot-Schnappschuss (daten/welt/skilling.json).
+## Verschobene, neue oder gelöschte Stellen der Werkstatt erschienen dort nicht (alte Bäume blieben stehen). Darum baut die Werkstatt
+## die Liste der Spielwelt aus ihren eigenen Daten neu: gleiche Kennung → gleiches Modell, neue Stelle → Modell einer Stelle derselben Art.
+const SPIEGEL := {"Holz": "holz", "Erz": "erz", "Seelenlicht": "licht", "Kräuter": "kraut"}
+var _vorlage_id := {}
+var _vorlage_art := {}
+func spiel_spiegeln() -> void:
+	if QUELLEN != SKILLING or w.haupt == null or w.haupt.get("skilling_obj") == null:
+		return
+	var so = w.haupt.skilling_obj
+	var arten: Array = SPIEGEL.values()
+	if _vorlage_id.is_empty():
+		for o in so.objekte:
+			if arten.has(o[0]):
+				_vorlage_id[String(o[0]) + ":" + String(o[7])] = o
+	var eintraege: Array = []   # [Art im Spiel, Eintrag]
+	for q in daten:
+		var k = SPIEGEL.get(String(QUELLEN[q]["name"]))
+		if k == null:
+			continue
+		for lg in _listen(q):
+			for e in lg[0]:
+				if e is Dictionary:
+					eintraege.append([k, e])
+					var v = _vorlage_id.get(String(k) + ":" + String(e.get("id", "")))
+					if v != null and not _vorlage_art.has(String(k) + ":" + String(e.get("art", ""))):
+						_vorlage_art[String(k) + ":" + String(e.get("art", ""))] = v
+	var neu: Array = so.objekte.filter(func(o): return not arten.has(o[0]))
+	for ke in eintraege:
+		var e: Dictionary = ke[1]
+		var v = _vorlage_id.get(String(ke[0]) + ":" + String(e.get("id", "")), _vorlage_art.get(String(ke[0]) + ":" + String(e.get("art", ""))))
+		if v == null:
+			continue
+		var o: Array = (v as Array).duplicate()
+		o[2] = float(e["x"]) - 6400.0
+		o[3] = float(e["y"]) - 6400.0
+		o[7] = String(e.get("id", o[7]))
+		neu.append(o)
+	for i in so.da:
+		if is_instance_valid(so.da[i]):
+			(so.da[i] as Node).queue_free()
+	so.da.clear()
+	so.objekte = neu
 
 func sichtbar(an: bool) -> void:
 	_an = an
@@ -375,6 +420,7 @@ func _daten_setzen(q: int, d: Dictionary) -> void:
 	_schmutzig[q] = true
 	w.geaendert_markieren()
 	_zeichnen()
+	spiel_spiegeln()
 
 func speichern() -> void:
 	for q in _schmutzig:
