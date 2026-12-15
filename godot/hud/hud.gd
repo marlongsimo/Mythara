@@ -207,7 +207,7 @@ func _bau_karte() -> void:
 	_karte.set_script(load("res://hud/minikarte.gd"))
 	_karte.position = Vector2(cx - rund * 0.5, cy - rund * 0.5)
 	_karte.size = Vector2(rund, rund)
-	_karte.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_karte.mouse_filter = Control.MOUSE_FILTER_STOP   # Klick auf die Karte = dorthin laufen (minikarte.gd _gui_input)
 	_kc.add_child(_karte)
 	_kc.add_child(ring)
 	for sig in [Spielzustand.held_geaendert, Spielzustand.gegner_geaendert, Spielzustand.npc_geaendert, Spielzustand.spieler_geaendert]:

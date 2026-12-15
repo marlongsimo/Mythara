@@ -5,7 +5,7 @@ signal geaendert(name: String)
 
 const DATEI := "user://einstellungen.cfg"
 ## Debug-Oberfläche (FPS, Draw Calls, Chunks …): im Prüf-Build aus
-var debug_hud := true:
+var debug_hud := false:   # standardmäßig AUS (Fehlerliste F-C); einschaltbar im Admin-Fenster
 	set(v):
 		debug_hud = v
 		_aendern("debug_hud")
@@ -38,7 +38,7 @@ func _ready() -> void:
 	var cf := ConfigFile.new()
 	_laden = true
 	if cf.load(DATEI) == OK:
-		debug_hud = bool(cf.get_value("app", "debug_hud", debug_hud))
+		debug_hud = bool(cf.get_value("app", "debug_hud_an", debug_hud))   # neuer Schlüssel: der alte „debug_hud“ wurde früher mit true als Vorgabe gespeichert
 		daecher_aus = bool(cf.get_value("anzeige", "daecher_aus", daecher_aus))
 		lautstaerke = float(cf.get_value("app", "lautstaerke", lautstaerke))
 		sprache = String(cf.get_value("app", "sprache", sprache))
@@ -53,7 +53,7 @@ func _aendern(name: String) -> void:
 		return
 	var cf := ConfigFile.new()
 	cf.load(DATEI)
-	cf.set_value("app", "debug_hud", debug_hud)
+	cf.set_value("app", "debug_hud_an", debug_hud)
 	cf.set_value("anzeige", "daecher_aus", daecher_aus)
 	cf.set_value("app", "lautstaerke", lautstaerke)
 	cf.set_value("app", "sprache", sprache)

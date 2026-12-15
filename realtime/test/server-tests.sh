@@ -154,6 +154,7 @@ TESTS=(
   npc-orte
   stationen-orte
   stationen-neu
+  bank-wand
   reihe-drehung
   schmuck
   lagerschein

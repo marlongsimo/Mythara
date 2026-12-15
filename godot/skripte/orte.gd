@@ -97,20 +97,37 @@ func _haefen_sync(pos: Vector3) -> void:
 func _frei(x: float, z: float) -> bool:
 	return not gel.gesperrt(int(floor(x - gel.x0)), int(floor(z - gel.z0)))
 
-func _stand(ort: Vector2, held: Vector2, r: float) -> Vector2:
+## Freie Sichtlinie von c zum Ort (Gehraster): keine Wand dazwischen. Die Felder des Ortes selbst (Schalter, Kiste: bis 1,0 Feld) zählen nicht.
+func _sicht(c: Vector2, ort: Vector2) -> bool:
+	var d := c.distance_to(ort)
+	var n := maxi(1, int(ceil(d / 0.25)))
+	for i in range(1, n):
+		var q := c.lerp(ort, float(i) / float(n))
+		if q.distance_to(ort) < 1.0:
+			break
+		if not _frei(q.x, q.y):
+			return false
+	return true
+
+func _stand(ort: Vector2, held: Vector2, r: float, sicht := false) -> Vector2:
 	var best := Vector2.INF
 	var ri := int(ceil(r))
-	for dx in range(-ri, ri + 1):
-		for dz in range(-ri, ri + 1):
-			var c := Vector2(floor(ort.x) + 0.5 + dx, floor(ort.y) + 0.5 + dz)
-			if c.distance_to(ort) > r or not _frei(c.x, c.y):
-				continue
-			if best == Vector2.INF or c.distance_to(held) < best.distance_to(held):
-				best = c
+	for pass_ in 2:
+		for dx in range(-ri, ri + 1):
+			for dz in range(-ri, ri + 1):
+				var c := Vector2(floor(ort.x) + 0.5 + dx, floor(ort.y) + 0.5 + dz)
+				if c.distance_to(ort) > r or not _frei(c.x, c.y):
+					continue
+				if sicht and pass_ == 0 and not _sicht(c, ort):
+					continue   # Bank/Schalter nicht durch die Wand (Fehlerliste B3)
+				if best == Vector2.INF or c.distance_to(held) < best.distance_to(held):
+					best = c
+		if best != Vector2.INF or not sicht:
+			break
 	return best
 
 func _bank_oeffnen(ort: Vector2, held: Vector2, kiste := false) -> void:
-	var stand := _stand(ort, held, 2.4)
+	var stand := _stand(ort, held, 2.4, true)
 	if haupt.hud_node != null and Spielzustand.verbindung == "im_spiel":
 		var hn: Control = haupt.hud_node
 		Netz.hingehen(stand, func(): hn.fenster_oeffnen("bank", "bank", {"kiste": true} if kiste else {}))
@@ -119,6 +136,22 @@ func _bank_oeffnen(ort: Vector2, held: Vector2, kiste := false) -> void:
 
 func _chat(text: String) -> void:
 	Spielzustand.chat_hinzufuegen({"von": "", "text": text, "zeit": Time.get_unix_time_from_system() * 1000.0, "kanal": "system", "id": -1})
+
+## Bankschalter/-kiste unter dem Finger: das Modell ist hoch, der Bodenpunkt unter dem Tipp liegt dahinter – daher auch im Bild prüfen (Fehlerliste B2)
+func _bank_im_bild(bild: Vector2, kamera: Camera3D) -> Dictionary:
+	var best := {}
+	var bd := 70.0
+	for art in ["schalter", "kisten"]:
+		for s in bank.get(art, []):
+			var y: float = gel.steh_hoehe(float(s["x"]), float(s["z"])) + 0.9
+			var v := Vector3(float(s["x"]), y, float(s["z"]))
+			if kamera.is_position_behind(v):
+				continue
+			var d := kamera.unproject_position(v).distance_to(bild)
+			if d < bd:
+				bd = d
+				best = {"ort": Vector2(s["x"], s["z"]), "kiste": art == "kisten"}
+	return best
 
 ## Tipp: bild = Bildposition, p = Bodenpunkt unter dem Tipp. true = verarbeitet
 func tipp(bild: Vector2, p: Vector3, kamera: Camera3D, held_pos: Vector3) -> bool:
@@ -150,6 +183,10 @@ func tipp(bild: Vector2, p: Vector3, kamera: Camera3D, held_pos: Vector3) -> boo
 				if Netz.has_method("faehre"):
 					Netz.faehre(String(f["id"]), _stand(Vector2(a["x"], a["z"]), held, 2.4))
 				return true
+	var bt := _bank_im_bild(bild, kamera)
+	if not bt.is_empty():
+		_bank_oeffnen(bt["ort"], held, bt["kiste"])
+		return true
 	# Bankschalter am Boden
 	for s in bank["schalter"]:
 		if Vector2(s["x"] - p.x, s["z"] - p.z).length() < 0.9:   # steuerung.md: direkter Treffer (0,6 Felder), Handy-Toleranz 0,9
@@ -245,12 +282,21 @@ func ziele(bild: Vector2, p: Vector3, kamera: Camera3D, held_pos: Vector3) -> Ar
 			var ort := Vector2(b["x"], b["z"])
 			aus.append({"art": "bank", "name": "Bank", "farbe": "npc", "aktionen": [{"text": "Bank öffnen", "sym": "🏦", "haupt": true, "tat": func(): _bank_oeffnen(ort, held)}]})
 			break
+	var bt := _bank_im_bild(bild, kamera)
+	if not bt.is_empty():
+		var bo: Vector2 = bt["ort"]
+		var bk: bool = bt["kiste"]
+		aus.append({"art": "bank", "name": "Bankkiste" if bk else "Bankschalter", "farbe": "objekt", "aktionen": [{"text": "Ablegen/Abheben" if bk else "Bank öffnen", "sym": "📦" if bk else "🏦", "haupt": true, "tat": func(): _bank_oeffnen(bo, held, bk)}]})
 	for sch in bank["schalter"]:
+		if not bt.is_empty():
+			break
 		if Vector2(sch["x"] - p.x, sch["z"] - p.z).length() < 0.9:
 			var ort2 := Vector2(sch["x"], sch["z"])
 			aus.append({"art": "bank", "name": "Bankschalter", "farbe": "objekt", "aktionen": [{"text": "Bank öffnen", "sym": "🏦", "haupt": true, "tat": func(): _bank_oeffnen(ort2, held)}]})
 			break
 	for k2 in bank.get("kisten", []):
+		if not bt.is_empty():
+			break
 		if Vector2(k2["x"] - p.x, k2["z"] - p.z).length() < 1.2:
 			var ko := Vector2(k2["x"], k2["z"])
 			aus.append({"art": "bank", "name": "Bankkiste", "farbe": "objekt", "aktionen": [{"text": "Ablegen/Abheben", "sym": "📦", "haupt": true, "tat": func(): _bank_oeffnen(ko, held, true)}]})

@@ -88,8 +88,10 @@ func _setzen(k: Dictionary, e: Dictionary) -> void:
 	var geht: bool = Netz.laeuft(e)
 	if bewegt.length() > 0.001:
 		w.rotation.y = lerp_angle(w.rotation.y, atan2(bewegt.x, bewegt.y), 0.3)
-	elif e.has("blick"):
-		w.rotation.y = lerp_angle(w.rotation.y, float(e["blick"]), 0.2)
+	elif int(fg.get("blick_bis", 0)) > Time.get_ticks_msec():
+		w.rotation.y = lerp_angle(w.rotation.y, float(fg.get("blick_ziel", w.rotation.y)), 0.25)   # im Kampf zum Gegner/Angreifer (kampf.gd)
+	elif e.has("blick_rot"):
+		w.rotation.y = lerp_angle(w.rotation.y, float(e["blick_rot"]), 0.2)   # Server-Blick, umgerechnet (vorher: der Rohwinkel als rotation.y – falsche Richtung)
 	if bool(e.get("tot", false)) and (fg["ap"] as AnimationPlayer).has_animation("tod") if fg.get("ap") != null else false:
 		haupt._anim(fg, "tod")
 	else:
@@ -128,6 +130,8 @@ func _process(_dt: float) -> void:
 		w.position = Vector3(p.x, haupt.gelaende_obj.steh_hoehe(p.x, p.y), p.y)
 		if d.length() > 0.001:
 			w.rotation.y = lerp_angle(w.rotation.y, atan2(d.x, d.y), 0.3)
+		elif int(fg.get("blick_bis", 0)) > Time.get_ticks_msec():
+			w.rotation.y = lerp_angle(w.rotation.y, float(fg.get("blick_ziel", w.rotation.y)), 0.25)   # im Kampf zum Ziel drehen (kampf.gd)
 		haupt._anim(fg, _ueber(fg, fg["lauf"] if Netz.laeuft(h) else _arbeit_anim(fg["ruhe"])))
 		_werkzeug_pruefen(fg)
 		held_alt = p
