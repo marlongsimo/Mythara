@@ -18,6 +18,7 @@ python3 bauen_modern.py
 python3 bauen_texturen.py
 python3 bauen_klar_texturen.py
 python3 bauen_stilmodelle.py   # neue Objektmodelle (Palisaden, Zäune, Bäume, Props) nach modelle/stil/obj – sonst fehlen sie im Paket stil_objekte
+python3 bauen_glb.py   # übrige glb-Objektmodelle aus daten/welt/objekte.json (Bauteile, Tore, Hecken …) nach modelle/ – lief bisher nirgends
 (cd haus && python3 props_klar.py . && python3 bauten_klar.py bauten && python3 kleinteile_klar.py kleinteile && python3 sperren.py && python3 pruefen_zubehoer.py)
 "$GODOT" --headless --path . --import
 # Skript-Prüfung: ein Parse-Fehler in einem Skript lässt das Spiel nach „Ins Spiel“ abstürzen – dann abbrechen
