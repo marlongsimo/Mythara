@@ -22,6 +22,9 @@ func _menue(was: String) -> void:
 	Spielzustand.gegner[3] = {"art": "wolf", "lp": 10, "lp_max": 10}
 	var fh := FalschHaupt.new()
 	add_child(fh)
+	if art == "leer":
+		_hud.fenster_oeffnen("aktionsmenue", "aktionsmenue", {"x": 1000.0, "y": 420.0, "gruppen": [{"kopf": "", "aktionen": [{"text": Tx.t("Hierhin laufen"), "sym": "👣", "tat": func(): pass}]}]})
+		return
 	var id: String = {"npc": "jori", "spieler": "7", "gegner": "3"}[art]
 	var g := FigurenMenue._gruppe(fh, _hud, art, id)
 	print("GRUPPE ", art, " ", g.get("kopf", "LEER"), " ", (g.get("aktionen", []) as Array).map(func(a): return a["text"]))

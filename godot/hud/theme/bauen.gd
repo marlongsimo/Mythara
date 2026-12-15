@@ -1050,6 +1050,51 @@ func _initialize() -> void:
 	t.set_font_size("font_size", "FolgZu", 39)
 	t.set_color("font_color", "FolgZu", Color("f3e3b5"))
 	t.set_color("font_hover_color", "FolgZu", Color("ffd36a"))
+	# ── Boss-Wahl (bosswahl.ts; Karten und Knöpfe aus .tafel.bosswahl gebacken, Warnbänder als Flachboxen) ──
+	t.set_type_variation("BwKarte", "Panel")
+	t.set_stylebox("panel", "BwKarte", box("bw_karte", 27, 27, 27, 27, false))
+	t.set_type_variation("BwKarteZuletzt", "Panel")
+	t.set_stylebox("panel", "BwKarteZuletzt", box("bw_karte_zuletzt", 27, 27, 27, 27, false))
+	knopf(t, "BwJa", box("bw_ja", 18, 18, 18, 18, false), Vector4(0, 0, 0, 0))
+	knopf(t, "BwNein", box("bw_nein", 18, 18, 18, 18, false), Vector4(0, 0, 0, 0))
+	for bt in [["BwSicher", Color(40.0 / 255.0, 80.0 / 255.0, 40.0 / 255.0, 0.35), Color("5e9a4e")], ["BwGefaehrlich", Color(110.0 / 255.0, 24.0 / 255.0, 18.0 / 255.0, 0.45), Color("c0483a")]]:
+		t.set_type_variation(bt[0], "Panel")
+		var bs := StyleBoxFlat.new()
+		bs.bg_color = bt[1]
+		bs.border_color = bt[2]
+		bs.set_border_width_all(3)
+		bs.set_corner_radius_all(9)
+		t.set_stylebox("panel", bt[0], bs)
+	for bv in [["BwTitel", cinzel, 49, "f6e2b0"], ["BwName", cinzel, 34, "ffe7b0"], ["BwText", inter, 26, "cdb98a"], ["BwEintritt", inter_f2, 26, "ffd36a"], ["BwEintrittFehlt", inter_f2, 26, "ff8a6a"],
+			["BwSym", inter, 55, "e9dcb8"], ["BwTodKlSicher", inter_f2, 24, "a8e890"], ["BwTodKlGef", inter_f2, 24, "ff8a76"],
+			["BwBandSicher", cinzel, 30, "a8e890"], ["BwBandGef", cinzel, 30, "ff8a76"], ["BwBandSichT", inter, 27, "cdeec0"], ["BwBandGefT", inter, 27, "f6d0c8"], ["BwBandGefGross", cinzel, 36, "ff8a76"],
+			["BwJaText", cinzel, 30, "ffe0d8"], ["BwNeinText", cinzel, 30, "ffe7b0"], ["BwMerk", inter, 26, "cdb98a"]]:
+		t.set_type_variation(bv[0], "Label")
+		t.set_font("font", bv[0], bv[1])
+		t.set_font_size("font_size", bv[0], bv[2])
+		t.set_color("font_color", bv[0], Color(bv[3]))
+	# ── Spielerkarte (welt.ts spielerKarte; Knöpfe der Tafel „.reihe button“ gebacken: haupt rot, normal dunkel, leise, warn) ──
+	knopf(t, "SkHaupt", box("sk_haupt", 18, 18, 18, 18, false), Vector4(0, 0, 0, 0))
+	knopf(t, "SkKnopf", box("sk_knopf", 18, 18, 18, 18, false), Vector4(0, 0, 0, 0))
+	knopf(t, "SkLeise", box("sk_leise", 18, 18, 18, 18, false), Vector4(0, 0, 0, 0))
+	knopf(t, "SkWarn", box("sk_warn", 18, 18, 18, 18, false), Vector4(0, 0, 0, 0))
+	for sv in [["SkName", cinzel, 49, "f6e2b0"], ["SkKlein", inter, 25, "b9a57c"], ["SkHinweis", inter, 25, "a8966a"], ["SkBtn", cinzel, 30, "e6d3a3"], ["SkBtnHaupt", cinzel, 30, "fff3d2"], ["SkBtnLeise", cinzel, 27, "e6d3a3"], ["SkBtnWarn", cinzel, 27, "ffb4a0"], ["SkZeile", inter, 27, "d9c9a3"], ["SkWert", inter_f2, 27, "fff3cf"]]:
+		t.set_type_variation(sv[0], "Label")
+		t.set_font("font", sv[0], sv[1])
+		t.set_font_size("font_size", sv[0], sv[2])
+		t.set_color("font_color", sv[0], Color(sv[3]))
+	# ── Admin-Menü (Entwicklerwerkzeug, Knöpfe mit Text aus den gebackenen Spielerkarten-Knöpfen) ──
+	for ab in [["AdBtn", "sk_knopf", "e6d3a3"], ["AdBtnHaupt", "sk_haupt", "fff3d2"], ["AdBtnWarn", "sk_warn", "ffb4a0"]]:
+		knopf(t, ab[0], box(ab[1], 18, 18, 18, 18, false), Vector4(33, 12, 33, 12))
+		t.set_font("font", ab[0], cinzel)
+		t.set_font_size("font_size", ab[0], 27)
+		for fc in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color"]:
+			t.set_color(fc, ab[0], Color(ab[2]))
+		t.set_color("font_disabled_color", ab[0], Color(ab[2], 0.55))
+	t.set_type_variation("AdKopf", "Label")
+	t.set_font("font", "AdKopf", cinzel)
+	t.set_font_size("font_size", "AdKopf", 30)
+	t.set_color("font_color", "AdKopf", Color("c9a45a"))
 	# ── Eingabefeld ──
 	t.set_type_variation("Eingabe", "LineEdit")
 	var ef := box("eingabe_feld", 24, 24, 24, 24, false)

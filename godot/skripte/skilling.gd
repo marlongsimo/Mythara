@@ -325,6 +325,14 @@ func _zustaende() -> void:
 
 ## Antippen: nächste Stelle im Bild (höchstens 60 Bildpunkte). true = verarbeitet
 func antippen(bild: Vector2, kamera: Camera3D, held_pos: Vector3) -> bool:
+	var best := _stelle_finden(bild, kamera)
+	if best < 0:
+		return false
+	_stelle_tun(best, held_pos)
+	return true
+
+## Index der Sammelstelle unter dem Bildpunkt (−1 = keine)
+func _stelle_finden(bild: Vector2, kamera: Camera3D) -> int:
 	var best := -1
 	var bd := 60.0
 	for i in da:
@@ -345,18 +353,28 @@ func antippen(bild: Vector2, kamera: Camera3D, held_pos: Vector3) -> bool:
 			if sp2.distance_to(bild) < bd:
 				bd = sp2.distance_to(bild)
 				best = i
-	if best < 0:
-		return false
+	return best
+
+## Tätigkeit an der Stelle: hinlaufen und sammeln (Netz.sammeln läuft selbst hin)
+func _stelle_tun(best: int, held_pos: Vector3) -> void:
 	var o: Array = objekte[best]
 	var beruf: String = BERUF[o[0]]
 	var s: Dictionary = Spielzustand.sammeln
 	if String(s.get("id", "")) == String(o[7]) and float(s.get("moment_bis", 0)) > float(Time.get_ticks_msec()):
 		Netz.sammeln_moment()
-		return true
+		return
 	Netz.sammeln(beruf, String(o[7]), _stand(o, Vector2(held_pos.x, held_pos.z)))
 	Spielzustand.tat_zeigen(_tun_text(o))
 	Spielzustand.sammel_ziel = {"text": _tun_text(o), "id": String(o[7]), "beruf": beruf, "name": String(o[9]) if o.size() > 9 else "", "pos": Vector2(o[2], o[3])}
-	return true
+
+## Langdruck-Menü: die Sammelstelle unter dem Finger als Eintrag mit der Tätigkeit („Eiche fällen“ …)
+func ziel_stelle(bild: Vector2, kamera: Camera3D, held_pos: Vector3) -> Dictionary:
+	var best := _stelle_finden(bild, kamera)
+	if best < 0:
+		return {}
+	var o: Array = objekte[best]
+	var n: String = String(o[9]) if o.size() > 9 and String(o[9]) != "" else String(o[0])
+	return {"art": "stelle", "name": n, "farbe": "objekt", "aktionen": [{"text": _tun_text(o), "sym": "⛏", "haupt": true, "tat": func(): _stelle_tun(best, held_pos)}]}
 
 ## Text der Tätigkeit wie live (sammeln3d.ts texte.tun / leerKnopf): „Eiche fällen“, „Eisenader abbauen“ …
 func _tun_text(o: Array) -> String:
@@ -406,6 +424,13 @@ func _stand(o: Array, held: Vector2) -> Vector2:
 
 ## Tipp auf eine Werkstatt (Netz.handwerk()["werkstaetten"], Godot-Felder): Rezeptfenster öffnen. true = verarbeitet
 func werkstatt_antippen(bild: Vector2, kamera: Camera3D, held_pos: Vector3) -> bool:
+	var best := _werkstatt_finden(bild, kamera, held_pos)
+	if best.is_empty():
+		return false
+	_werkstatt_tun(best, held_pos)
+	return true
+
+func _werkstatt_finden(bild: Vector2, kamera: Camera3D, held_pos: Vector3) -> Dictionary:
 	var best: Dictionary = {}
 	var bd := 70.0
 	for w in Netz.handwerk().get("werkstaetten", []):
@@ -417,15 +442,22 @@ func werkstatt_antippen(bild: Vector2, kamera: Camera3D, held_pos: Vector3) -> b
 		if sp.distance_to(bild) < bd:
 			bd = sp.distance_to(bild)
 			best = w
-	if best.is_empty():
-		return false
+	return best
+
+func _werkstatt_tun(best: Dictionary, held_pos: Vector3) -> void:
 	var stand := _werk_stand(Vector2(best["x"], best["y"]), Vector2(held_pos.x, held_pos.z))
 	if stand == Vector2.INF:
 		Spielzustand.melden("Hier kommst du nicht an die Werkstatt heran. | You cannot reach the workstation here.", "info")
-		return true
+		return
 	Spielzustand.tat_zeigen("%s benutzen" % String(best.get("name", best["station"])))
 	Spielzustand.werkstatt_gewaehlt.emit(String(best["station"]), String(best.get("name", best["station"])), stand)
-	return true
+
+func ziel_werkstatt(bild: Vector2, kamera: Camera3D, held_pos: Vector3) -> Dictionary:
+	var best := _werkstatt_finden(bild, kamera, held_pos)
+	if best.is_empty():
+		return {}
+	var n := String(best.get("name", best["station"]))
+	return {"art": "station", "name": n, "farbe": "objekt", "aktionen": [{"text": "%s benutzen" % n, "sym": "🔨", "haupt": true, "tat": func(): _werkstatt_tun(best, held_pos)}]}
 
 ## Wegsteine in der Welt (Interaktionen „…wegstein…“ aus daten/welt/interaktionen.json): Tipp darauf öffnet das Wegstein-Menü (Wunsch des Nutzers 14.12.;
 ## im Web kommt das Menü sonst aus dem Rucksack). Meldet wie eine Werkstatt: werkstatt_gewaehlt("wegstein", name, stand); main.gd öffnet das Teleport-Menü.
@@ -442,6 +474,13 @@ func _wegsteine_laden() -> void:
 				_wegsteine.append({"id": str(e[0]), "x": float(e[2]), "z": float(e[3])})
 
 func wegstein_antippen(bild: Vector2, kamera: Camera3D, held_pos: Vector3) -> bool:
+	var best := _wegstein_finden(bild, kamera, held_pos)
+	if best.is_empty():
+		return false
+	_wegstein_tun(best, held_pos)
+	return true
+
+func _wegstein_finden(bild: Vector2, kamera: Camera3D, held_pos: Vector3) -> Dictionary:
 	if not _wegsteine_geladen:
 		_wegsteine_laden()
 	var best: Dictionary = {}
@@ -453,14 +492,20 @@ func wegstein_antippen(bild: Vector2, kamera: Camera3D, held_pos: Vector3) -> bo
 		if sp.distance_to(bild) < bd:
 			bd = sp.distance_to(bild)
 			best = w
-	if best.is_empty():
-		return false
+	return best
+
+func _wegstein_tun(best: Dictionary, held_pos: Vector3) -> void:
 	var stand := _werk_stand(Vector2(best["x"], best["z"]), Vector2(held_pos.x, held_pos.z))
 	if stand == Vector2.INF:
 		stand = Vector2(held_pos.x, held_pos.z)   # nicht erreichbar: Menü trotzdem öffnen (der Server prüft Ziel, Ladung, Kampf)
 	Spielzustand.tat_zeigen("Wegstein benutzen")
 	Spielzustand.werkstatt_gewaehlt.emit("wegstein", "Wegstein", stand)
-	return true
+
+func ziel_wegstein(bild: Vector2, kamera: Camera3D, held_pos: Vector3) -> Dictionary:
+	var best := _wegstein_finden(bild, kamera, held_pos)
+	if best.is_empty():
+		return {}
+	return {"art": "station", "name": "Wegstein", "farbe": "objekt", "aktionen": [{"text": "Wegstein benutzen", "sym": "🧭", "haupt": true, "tat": func(): _wegstein_tun(best, held_pos)}]}
 
 ## Standplatz höchstens 2,6 Felder an der Werkstatt, begehbar, dem Helden am nächsten (nicht durch eine Wand: freie Linie zur Werkstatt)
 func _werk_stand(ort: Vector2, held: Vector2) -> Vector2:

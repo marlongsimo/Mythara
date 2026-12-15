@@ -54,7 +54,7 @@ func _ready() -> void:
 			zeilen.append(["kopf", g, y])
 			y += 27.3
 			erster = false
-		else:
+		elif not erster:
 			zeilen.append(["trenn", g, y + 6.0])
 			y += 9.0
 		var akt: Array = g.get("aktionen", [])
