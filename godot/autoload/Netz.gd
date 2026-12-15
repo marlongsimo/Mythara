@@ -680,9 +680,10 @@ func wegstein_reiben(ziel: String) -> void:
 	_senden({"t": "wegstein", "ziel": ziel})
 
 ## Held an eine neue Stelle (Weltfelder) setzen: Kampfwelt verlassen und dort neu betreten (wie kampfVersetzt im Web)
-func _versetzen(wx: float, wy: float) -> void:
+## tor = true: Tür, Treppe, Ausgang in der Welt (wie kampfVersetzt im Web: abreise tp false); sonst Teleport (Wegstein, Fähre …)
+func _versetzen(wx: float, wy: float, tor := false) -> void:
 	Ton.effekt("teleport")   # Wegstein, Heimteleport, Zurück: Versetzen = Teleportklang
-	_kanal({"t": "abreise", "tp": true})
+	_kanal({"t": "abreise", "tp": not tor})
 	if _ws != null and _kanal_offen:
 		_ws.send_text("K!" + JSON.stringify({"t": "zu", "code": 1000, "grund": ""}))
 	_kanal_offen = false
@@ -948,6 +949,109 @@ func bank_bei(pos: Vector2, radius := 1.5) -> Dictionary:
 		if d < bd:
 			bd = d; best = {"art": "schalter", "id": s.id, "name": s.bank, "bank": s.bank, "pos": Vector2(s.x, s.y)}
 	return best
+
+# ───── Ausgänge und Boss-Instanzen ─────
+## Die ganze offene Welt, Türme, Untergrund und die Boss-Räume sind EINE Kampfwelt („welt“, shared/karten.ts); ein Ausgang ist ein Sprung in ihr (Weltfelder, hier Godot-Felder).
+## Quest-Schalter des Spielers (shared/quests.ts schalterAn): irgendeine Quest schaltet ihn ein.
+func schalter_an(id: String) -> bool:
+	for q in quests_daten():
+		if NetzQuestlogik.schalter(q, _stand(q.id), id):
+			return true
+	return false
+
+## Tür, Treppe, Ausgang: ein Ziel {art: "welt", region, x, y} (x, y in der Region, wie in den Weltdaten „nach“) – Sprung in der Kampfwelt, ohne Neuanmelden.
+## Zurück: true, wenn gesprungen wird; false für Ziele außerhalb der Kampfwelt (art kampf/ort der abgeschalteten Kampagnen) und unbekannte Regionen.
+func ausgang(nach: Dictionary) -> bool:
+	if String(nach.get("art", "")) != "welt":
+		return false
+	var r: Dictionary = REGIONEN.get(String(nach.get("region", "")), {})
+	if r.is_empty():
+		return false
+	springen_welt(Vector2(float(r.x0) + float(nach.get("x", 0)) - URSPRUNG, float(r.y0) + float(nach.get("y", 0)) - URSPRUNG))
+	return true
+
+## Sprung an eine Stelle (Godot-Felder) – wie das Springen der Welt im Web (der Held wird beim Server freigegeben und tritt dort neu ein)
+func springen_welt(ziel: Vector2) -> void:
+	_aktiv_zuletzt = Time.get_ticks_msec()
+	folgen_ende("", false)
+	_versetzen(ziel.x + URSPRUNG, ziel.y + URSPRUNG, true)
+
+var _instanzen := []
+## Boss-Räume (shared/bosse.ts INSTANZEN, netz/instanzen.json): [{id, name, feld [x0, y0, x1, y1] (Godot-Felder), schalter, danach, eintritt (Gegenstands-id), ohne, text, tod_oeffentlich, tod_instanz (sicher|normal|gefaehrlich), vor}]
+func instanzen() -> Array:
+	if _instanzen.is_empty():
+		var f := FileAccess.open("res://netz/instanzen.json", FileAccess.READ)
+		if f:
+			var d = JSON.parse_string(f.get_as_text())
+			if d is Array: _instanzen = d
+	return _instanzen
+
+## Liegt dieser Zielpunkt (Godot-Felder) in einem Boss-Raum, vor dem der Spieler wählen muss (öffentlich oder eigene Instanz)? Wie spielwelt.ts: Raum mit „danach“-Schalter, der für ihn an ist.
+## Zurück: die Instanz (Dictionary) oder {} – dann einfach springen.
+func boss_eingang(ziel: Vector2) -> Dictionary:
+	for I in instanzen():
+		if String(I.danach) == "":
+			continue
+		var f: Array = I.feld
+		if ziel.x >= f[0] and ziel.y >= f[1] and ziel.x <= f[2] and ziel.y <= f[3] and schalter_an(String(I.danach)):
+			return I
+	return {}
+
+## In welchem Boss-Raum steht dieser Punkt (Godot-Felder) gerade – unabhängig von Quest und Wahl (für Warnband „sicher/gefährlich“ in der Instanz, Ladeanzeige)? {} = in keinem.
+func instanz_bei(pos: Vector2) -> Dictionary:
+	for I in instanzen():
+		var f: Array = I.feld
+		if pos.x >= f[0] and pos.y >= f[1] and pos.x <= f[2] and pos.y <= f[3]:
+			return I
+	return {}
+
+## Wie viele Stück eines Gegenstands (Gegenstands-id) im Rucksack liegen (für „Eintritt: 1 Federsiegel (du hast n)“)
+func anzahl_im_rucksack(id: String) -> int:
+	var n := 0
+	for p in Spielzustand.inventar.get("plaetze", []):
+		if String(p.get("id", "")) == id:
+			n += int(p.get("anzahl", 1))
+	return n
+
+## Boss-Wahl beim Server: wahl = "oeffentlich" | "instanz". Wartet höchstens 5 s auf die Antwort; true = Server stimmt zu.
+## Ergebnis auch als Signal Spielzustand.boss_wahl_ergebnis(id, ok, text); gemerkt: Spielzustand.boss_wahl[id]. Danach hineinspringen: boss_betreten.
+var _boss_wartet := {}
+func boss_wahl(id: String, wahl: String) -> bool:
+	_aktiv_zuletzt = Time.get_ticks_msec()
+	_boss_wartet = {"id": id, "ok": null}
+	_senden({"t": "bosswahl", "id": id, "wahl": wahl})
+	var t := 0.0
+	while _boss_wartet.get("ok") == null and t < 5.0:
+		await get_tree().process_frame
+		t += get_process_delta_time()
+	var ok: bool = _boss_wartet.get("ok") == true
+	_boss_wartet = {}
+	return ok
+
+## Wahl treffen und, wenn der Server zustimmt, hineinspringen (ziel in Godot-Feldern). Zurück: ok
+func boss_betreten(id: String, wahl: String, ziel: Vector2) -> bool:
+	var ok: bool = await boss_wahl(id, wahl)
+	if ok:
+		springen_welt(ziel)
+	return ok
+
+## Zuletzt gewählt (je Instanz, vom Server bestätigt): "oeffentlich" | "instanz" | ""
+func boss_wahl_zuletzt(id: String) -> String:
+	return String(Spielzustand.boss_wahl.get(id, ""))
+
+## „Bei diesem Boss nicht mehr fragen“ (Warnschild-Rückfrage bei „gefährlich“): je Instanz auf dem Gerät gemerkt
+func boss_ohne_frage(id: String) -> bool:
+	var cf := ConfigFile.new()
+	cf.load("user://netz.cfg")
+	return id in cf.get_value("boss", "ohne_frage", [])
+
+func boss_ohne_frage_merken(id: String) -> void:
+	var cf := ConfigFile.new()
+	cf.load("user://netz.cfg")
+	var a: Array = cf.get_value("boss", "ohne_frage", [])
+	if id not in a: a.append(id)
+	cf.set_value("boss", "ohne_frage", a)
+	cf.save("user://netz.cfg")
 
 # ───── Spielerkarte, Blockieren, Melden (wie welt.ts „Schutz im Chat“) ─────
 ## Daten für die Spielerkarte eines Spielers der Welt (id aus Spielzustand.spieler) oder eines Namens aus dem Chat:
@@ -1253,6 +1357,15 @@ func _nachricht(roh: String) -> void:
 			var tx = m.get("text", "")
 			Spielzustand.chat_hinzufuegen({"von": String(m.get("von", "")), "text": tx if tx is String else JSON.stringify(tx), "zeit": m.get("zeit", 0),
 				"kanal": String(m.get("kanal", "oeffentlich")), "id": m.get("i", -1)})
+		"bosswahl":   # Antwort auf boss_wahl: {ok, id, wahl, text}
+			var bid := String(m.get("id", ""))
+			if m.get("ok", false) and m.has("wahl"):
+				Spielzustand.boss_wahl[bid] = String(m.wahl)
+			if not m.get("ok", false) and String(m.get("text", "")) != "":
+				_system(String(m.text))
+			Spielzustand.boss_wahl_ergebnis.emit(bid, bool(m.get("ok", false)), String(m.get("text", "")))
+			if _boss_wartet.get("id", "") == bid:
+				_boss_wartet["ok"] = bool(m.get("ok", false))
 		"spielerd":   # Spielerliste als Änderung (sd=1): Grundstand + Änderungen
 			var sl = _spieler_leser.lesen(m)
 			if sl != null:
