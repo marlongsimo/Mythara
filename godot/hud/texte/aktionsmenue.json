@@ -34,7 +34,7 @@
 "Dir fehlen %d Splitter.": "You are missing %d shards.",
 "Werte, Klasse, Fortschritt und Startwaffe bleiben, wie sie sind.": "Stats, class, progress and starting weapon stay as they are.",
 "Die angelegte Rüstung passt sich an.": "The equipped armour adapts.",
-"Zurück": "Back",
+"Zurück": "Reset",
 "Nias Salon": "Nia's Salon",
 "Zum Spiegel": "To the mirror",
 "Kopf": "Head",
@@ -71,7 +71,6 @@
 "Alle zurück": "Reset all",
 "Quest suchen …": "Search quest …",
 "Fertig": "Done",
-"Zurück": "Reset",
 "Ort oder Boss suchen …": "Search place or boss …",
 "Keine Ziele.": "No targets.",
 "Nichts gefunden.": "Nothing found.",
@@ -85,5 +84,6 @@
 "Regionen": "Regions",
 "Bosse": "Bosses",
 "Orte": "Places",
-"Spielstand der Admin-Welt auf „%s“ setzen? Der bisherige Stand dort geht verloren.": "Set the admin world state to “%s”? The current state there will be lost."
+"Spielstand der Admin-Welt auf „%s“ setzen? Der bisherige Stand dort geht verloren.": "Set the admin world state to “%s”? The current state there will be lost.",
+"Im Kampf – Abmelden in %d s möglich": "In combat – you can log out in %d s"
 }
