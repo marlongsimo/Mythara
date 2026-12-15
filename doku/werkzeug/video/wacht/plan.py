@@ -130,6 +130,15 @@ OBJ = [("hsa", "holzstapel_alt", ""), ("hsn", "holzstapel_neu", ""), ("hda", "ho
        ("fda", "faehre_alt", "&draht=1"), ("fdn", "faehre_neu", "&draht=1")]
 def jobs_obj():
     return [{"szene": "modellschau", "shot": "modell", "format": "quer", "ui": 0, "fps": 30, "sek": (14 if i.startswith("fd") else 10) * B + 0.4, "auf": 1.0, "ab": 1.0, "extra": f"glb=medien/tmp/{g}.glb{d}", "out": f"{OUT}/{i}-quer"} for (i, g, d) in OBJ]
+# Tagebuch 15.12. abends: Wegelagerer-Schleuderer 12.034→1.092 und Schlammkröte 14.015→996 Dreiecke (gemessen aus den glb-Dateien, alt aus Commit 6666b48e43), Szene modellschau
+STYLE["n1502"] = {"grade": "eq=contrast=1.05:saturation=1.1,vignette=angle=0.3", "grain": 0, "musik": 4, "vol": 0.55}
+SHORTS7["n1502"] = [("tgA", "split", "", 0, 10, [("t2_hook", 0, 5), ("lab_weg", 0, 10), ("t2_jetzt", 5, 7.5), ("t2_warum", 7.5, 10)]), ("tgB", "split", "", 0, 10, [("tg_draht", 0, 10), ("lab_weg", 0, 10)]),
+                    ("tgC", "split", "", 0, 10, [("lab_kroete", 0, 10), ("t2_kroete", 0, 4)]), ("tgD", "split", "", 0, 12, [("lab_kroete", 0, 12), ("tg_draht", 0, 4), ("t2frage", 5, None)])]
+SHORTS2.update(SHORTS7)
+OBJ2 = [("wa", "wegelagerer_schleuder3d_alt", ""), ("wn", "wegelagerer_schleuder3d_neu", ""), ("wda", "wegelagerer_schleuder3d_alt", "&draht=1"), ("wdn", "wegelagerer_schleuder3d_neu", "&draht=1"),
+        ("ka", "schlammkroete3d_alt", ""), ("kn", "schlammkroete3d_neu", ""), ("kda", "schlammkroete3d_alt", "&draht=1"), ("kdn", "schlammkroete3d_neu", "&draht=1")]
+def jobs_obj2():
+    return [{"szene": "modellschau", "shot": "modell", "format": "quer", "ui": 0, "fps": 30, "sek": 12 * B + 0.4, "auf": 1.0, "ab": 1.0, "extra": f"glb=medien/tmp/{g}.glb{d}", "out": f"{OUT}/{i}-quer"} for (i, g, d) in OBJ2]
 # Filmischer Clip 11.12. abends: Wegstein-Reise und Stufenaufstieg (Schau-Szenen reise, levelup)
 STYLE["n1102"] = {"grade": "eq=contrast=1.07:saturation=1.12,colorbalance=rm=0.02:bm=-0.02,vignette=angle=0.4", "grain": 5, "musik": 0, "vol": 0.7}
 SHORTS7["n1102"] = [("fk1", "reise", "", 8.0, 4, "hookfilm"), ("fk2", "reise", "", 0.0, 14, [("film1", 1, 8)]), ("fk3", "levelup", "", 2.0, 10, [("film2", 1, 8)]), ("fk4", "levelup", "", 8.0, 8, None), ("fk6", "levelup", "", 12.0, 8, "ctaf")]
@@ -156,6 +165,14 @@ SHORTS7["n1401"] = [("wk1", "holzorte", "", 3.0, 9, [("hooklh", 0, 5), ("lh1", 5
 SHORTS2.update(SHORTS7)
 def jobs_h():
     return [{"szene": "holzorte", "format": "hoch", "ui": 1, "fps": 30, "sek": (7 if i == "wk6" else 9) * B + 0.4, "auf": 1.0, "ab": 8.0 if i == "wk6" else 3.0, "extra": f"art={a}&x={x}&y={y}&stufe={st}" + ("&" + w if w else ""), "out": f"{OUT}/{i}-hoch"} for (i, a, x, y, st, w) in HOLZ]
+# Skilling-Guide 15.12. morgens: Fischen, fünf Fische an fünf Orten (Szene fischorte; Level aus shared/fischen.ts, Orte aus wiki/levelguide/fischen.html; nur Angelrute, Reusen-Fische fehlen)
+STYLE["n1501"] = {"grade": "eq=contrast=1.06:saturation=1.12,vignette=angle=0.35", "grain": 0, "musik": 12, "vol": 0.7}
+FISCH = [("fi1", "muehlgraben_1", "bachling", 1), ("fi2", "muehlgraben_unten_1", "muehlbarsch", 10), ("fi3", "leuchtturm_klippe_1", "klippenbarsch", 35), ("fi4", "faehrhafen_1", "wels", 45), ("fi5", "fischerzunft_silberbarsch_1", "silberbarsch", 70)]
+SHORTS7["n1501"] = [("fi1", "fischorte", "", 4.0, 10, [("hooklf", 0, 5), ("lf1", 5, 10)]), ("fi2", "fischorte", "", 4.0, 9, "lf2"), ("fi3", "fischorte", "", 4.0, 9, "lf3"), ("fi4", "fischorte", "", 4.0, 9, "lf4"), ("fi5", "fischorte", "", 4.0, 9, "lf5"), ("fi6", "fischorte", "", 21.0, 7, "ctaf")]
+SHORTS2.update(SHORTS7)
+def jobs_fi():
+    J = [{"szene": "fischorte", "format": "hoch", "ui": 1, "fps": 30, "sek": (10 if i == "fi1" else 9) * B + 0.4, "auf": 1.0, "ab": 4.0, "extra": f"stelle={s}&fisch={f}&stufe={st}", "out": f"{OUT}/{i}-hoch"} for (i, s, f, st) in FISCH]
+    J.append({"szene": "fischorte", "format": "hoch", "ui": 1, "fps": 30, "sek": 7 * B + 0.4, "auf": 1.0, "ab": 21.0, "extra": "stelle=fischerzunft_silberbarsch_1&fisch=silberbarsch&stufe=70", "out": f"{OUT}/fi6-hoch"}); return J
 # Bosskampf 14.12. morgens: Grauer Hauptmann (Gruft), Szene nacht_boss ?boss=grauer_hauptmann
 STYLE["n1402"] = {"grade": "eq=contrast=1.06:saturation=1.1,vignette=angle=0.35", "grain": 0, "musik": 12, "vol": 0.7}
 SHORTS7["n1402"] = [("gh1", "nacht_boss", "boss", 0.0, 30, [("hookgh", 0, 4), ("gh1", 4, 8), ("gh2", 20.5, 26)]), ("gh2", "nacht_boss", "boss", 18.1, 15, "ctaf")]
@@ -186,7 +203,7 @@ def jobs(fmt, out, n):
     return J
 if __name__ == "__main__":
     if sys.argv[1] == "jobs":
-        fmt, out, n = sys.argv[2], sys.argv[3], int(sys.argv[4]); OUT = out; J = (jobs_gh() if os.environ.get("NEU") == "14" else jobs_h() if os.environ.get("NEU") == "13" else jobs_td() if os.environ.get("NEU") == "12" else jobs_p() if os.environ.get("NEU") == "11" else jobs_f() if os.environ.get("NEU") == "10" else jobs_obj() if os.environ.get("NEU") == "9" else jobs_koch() if os.environ.get("NEU") == "8" else jobs_n() if os.environ.get("NEU") == "7" else jobs_tb2() if os.environ.get("NEU") == "6" else jobs_tb() if os.environ.get("NEU") == "5" else jobs_hoch4() if os.environ.get("NEU") == "4" else jobs_hoch2() if os.environ.get("NEU") else jobs_hoch()) if fmt == "hoch" else jobs(fmt, out, n)
+        fmt, out, n = sys.argv[2], sys.argv[3], int(sys.argv[4]); OUT = out; J = (jobs_fi() if os.environ.get("NEU") == "16" else jobs_obj2() if os.environ.get("NEU") == "15" else jobs_gh() if os.environ.get("NEU") == "14" else jobs_h() if os.environ.get("NEU") == "13" else jobs_td() if os.environ.get("NEU") == "12" else jobs_p() if os.environ.get("NEU") == "11" else jobs_f() if os.environ.get("NEU") == "10" else jobs_obj() if os.environ.get("NEU") == "9" else jobs_koch() if os.environ.get("NEU") == "8" else jobs_n() if os.environ.get("NEU") == "7" else jobs_tb2() if os.environ.get("NEU") == "6" else jobs_tb() if os.environ.get("NEU") == "5" else jobs_hoch4() if os.environ.get("NEU") == "4" else jobs_hoch2() if os.environ.get("NEU") else jobs_hoch()) if fmt == "hoch" else jobs(fmt, out, n)
         J.sort(key=lambda j: -j["sek"]); buckets = [[] for _ in range(n)]; last = [0] * n
         for j in J: k = last.index(min(last)); buckets[k].append(j); last[k] += j["sek"] + 15
         for k, b in enumerate(buckets): json.dump(b, open(f"{out}/jobs{k}.json", "w"), indent=1)

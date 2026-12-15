@@ -498,6 +498,18 @@
       "shots": []
     },
     {
+      "id": "fischorte",
+      "datei": "fischorte.html",
+      "titel": "Angeln an verschiedenen Orten",
+      "beschreibung": "Angel-Szene mit wählbarer Fangstelle und Fischart (?stelle=…&fisch=…&stufe=…), Abendlicht, echte Angel-Logik.",
+      "dauer": 25,
+      "art": "gemischt",
+      "datum": "2026-12-15",
+      "quer": "fischorte.html?auto=1&format=quer",
+      "hoch": "fischorte.html?auto=1&format=hoch",
+      "shots": []
+    },
+    {
       "id": "reise",
       "datei": "reise.html",
       "titel": "Reise mit dem Wegstein",

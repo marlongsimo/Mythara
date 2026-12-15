@@ -15,6 +15,7 @@ export const SZENEN = {
   kreuzwald: ["Kampf im Kreuzwald", "Ein Held mit Eidschwert und Sternenschild auf der Lichtung der Banditen im Kreuzwald: Hiebe, Trefferzahlen, XP, der erste Bandit fällt, Beute aufheben, zwei weitere stürmen heran.", 27, "spiel"],
   kreuzwald_film: ["Kampf im Kreuzwald (Film)", "Filmische Fassung im Abendlicht: Nahaufnahme beim Erheben des Schwerts, Banditen stürmen heran, Zeitlupe und Funken beim tödlichen Hieb, Kranfahrt über die Lichtung.", 26, "film"],
   angeln: ["Angeln am Schilfsee", "Eine Anglerin am Steg des Schilfsees im Abendlicht: Auswerfen, Wellenkreise, das Wasser schäumt, drei Mühlbarsche, XP und „Fischen Stufe 20“. Filmische Shots und Spielansicht gemischt.", 25, "gemischt"],
+  fischorte: ["Angeln an verschiedenen Orten", "Angel-Szene mit wählbarer Fangstelle und Fischart (?stelle=…&fisch=…&stufe=…), Abendlicht, echte Angel-Logik.", 25, "gemischt"],
   reise: ["Reise mit dem Wegstein", "Ein Magier an der Linde von Weidenhain nimmt den Wegstein, er leuchtet auf, die Lichtsäule trägt ihn fort – Ankunft am Wegstein von Kielmund, er läuft los zum Hafen.", 22, "gemischt"],
   welt: ["Die Welt im Abendlicht", "Ruhige Kamerafahrten im Abendlicht: über den Markt der Waldmark, Helden unterwegs, dann über die Dächer von Weidenhain bis zur Linde.", 25, "film"],
   fuchs_erscheinen: ["Splitterfuchs erscheint", "Nahaufnahme an der Linde von Weidenhain im Abendlicht: Splitter strömen zusammen, ein Blitz, der Gründer-Splitterfuchs erscheint neben dem Helden und freut sich.", 12, "film"],
