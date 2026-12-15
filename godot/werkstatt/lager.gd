@@ -454,13 +454,15 @@ func _leiste_fuellen() -> void:
 		var kopf := Label.new()
 		kopf.text = "%s: %s Felder%s" % [REGLER[k][0], str(wert(e, k)), "" if e.has(k) else " (Standard)"]
 		kopf.tooltip_text = REGLER[k][3]
+		kopf.autowrap_mode = TextServer.AUTOWRAP_WORD
+		kopf.custom_minimum_size.x = 240
 		zeile.add_child(kopf)
 		var rg := HSlider.new()
 		rg.min_value = REGLER[k][1]
 		rg.max_value = REGLER[k][2]
 		rg.step = 0.5
 		rg.value = wert(e, k)
-		rg.custom_minimum_size.x = 200
+		rg.custom_minimum_size.x = 240
 		rg.focus_mode = Control.FOCUS_NONE
 		rg.tooltip_text = REGLER[k][3]
 		var kk: String = k
