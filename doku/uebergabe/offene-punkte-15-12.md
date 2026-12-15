@@ -1,0 +1,21 @@
+# Offene Punkte und Bugs – Stand 15.12.2026 (für den Chat-Umbau)
+
+Quelle der Bugs im Godot-Client: `godot/FEHLERLISTE.md` (pflegt Godot-Bugs, später Godot-Spiel). Diese Datei ist die Übersicht der Leitstelle.
+
+## Bugs, offen bzw. für Build 106
+- Sprechblase über Figuren beim Chatten fehlt.
+- System-Nachrichten zweisprachig („deutsch | englisch“), nur die eingestellte Sprache zeigen.
+- Salon nur über Nia (Tür öffnet nicht mehr), GDScript der Godot-Lead.
+- Kollision an Stationen online (Server-Raster), Systeme, nach 104/105.
+- Erststart-Absturz: Marker drin (#496), Ursache noch offen. Bei neuem Absturz den TestFlight-Bericht holen.
+- Doppelte Figuren (Händler und Questfigur) zusammengefasst (#482), bitte im Gerät prüfen.
+
+## In Build 105 behoben (bitte auf dem Gerät prüfen)
+Kampf (Blick, Angriff, Trefferzahlen, Stil), Gehen-Clip, Häuser betreten, Minikarte (Symbole fest, Klick, rote Punkte), Bank (Schalter, nicht durch die Wand), Händler sprechen, Aussehen beim Start, XP-Drop, Messanzeige aus, Inaktivität im Hintergrund.
+
+## Geplant, Reihenfolge laut Nutzer
+1. Chats auf 5 reduzieren.
+2. Haus-Generator in der Werkstatt.
+3. Automatischer Ablauf Werkstatt → Godot-Daten → Nachladen.
+4. Bugs (oben).
+Danach: Figuren-Werkstatt, Rüstungs-Werkstatt, Lore v2 umsetzen (`doku/konzepte/lore-riftmere-v2.md`), Intro-Film, Mauer ziehen, nahtloses Bearbeiten.
