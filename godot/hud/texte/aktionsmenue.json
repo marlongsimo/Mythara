@@ -25,5 +25,16 @@
 "Sprechen": "Talk",
 "Handeln": "Trade",
 "Angreifen": "Attack",
-"Mit %s sprechen": "Talk to %s"
+"Mit %s sprechen": "Talk to %s",
+"Wähle ein neues Aussehen – bezahlt wird erst beim Bestätigen.": "Choose a new look – you only pay when you confirm.",
+"Preis": "Price",
+"Deine Splitter": "Your shards",
+"Wie vorher": "As before",
+"Für ◈ %d ändern": "Change for ◈ %d",
+"Dir fehlen %d Splitter.": "You are missing %d shards.",
+"Werte, Klasse, Fortschritt und Startwaffe bleiben, wie sie sind.": "Stats, class, progress and starting weapon stay as they are.",
+"Die angelegte Rüstung passt sich an.": "The equipped armour adapts.",
+"Zurück": "Back",
+"Nias Salon": "Nia's Salon",
+"Zum Spiegel": "To the mirror"
 }
