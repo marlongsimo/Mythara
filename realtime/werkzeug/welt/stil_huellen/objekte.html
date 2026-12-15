@@ -1,52 +1,50 @@
-<!doctype html><html><head><meta charset="utf-8"><title>Objekte</title>
-<script type="importmap">{"imports":{"three":"/three/build/three.module.js","three/addons/":"/three/examples/jsm/","meshopt":"/mo3/package/meshopt_simplifier.js"}}</script>
+<!doctype html><html><head><meta charset="utf-8"><title>Objekte neu</title>
+<script type="importmap">{"imports":{"three":"/three/build/three.module.js","three/addons/":"/three/examples/jsm/"}}</script>
 </head><body><script type="module">
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { GLTFExporter } from 'three/addons/exporters/GLTFExporter.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { MeshoptSimplifier } from 'meshopt';
-await MeshoptSimplifier.ready;
-/* Ersatzmodelle für Objekte (Pilot Waldlande): aus Castle Grounds (cg), Stylized Nature (nat), Fantasy Props (fp); vereinfacht, je Material ein Netz,
-   Fußpunkt in der Mitte unten, auf Zielhöhe gebracht, Texturen auf 256 px verkleinert */
-const QUELLE = { cg: (n) => '/pak/castle/x/Castle_Grounds_Godot/models/' + n + '.glb', nat: (n) => '/pak/nature/x/glTF/' + n + '.gltf', fp: (n) => '/pak/props/x/Exports/glTF/' + n + '.gltf' };
-const ANTEIL = { nat: 0.2, cg: 0.45, fp: 0.4 };
+/* Vorschau Design-Overhaul: Objekte aus den eigenen Pipelines (Props, Natur, Mauerbaukasten); nur LOD0, ohne Kollisionsquader, Ursprung bleibt (Fußpunkt) */
+const QUELLE = { prop: (n) => '/pak/props_1797311752/Riftmere_Props/props/' + n + '.glb', nat: (n) => '/pak/natur4_1797315858/Riftmere_Naturpipeline/modelle/' + n + '.gltf', mauer: (n) => '/pak/mauer_1797285550/riftmere_bau/out/mauern/' + n + '.glb', mauer2: (n) => '/pak/mauer2_1797315613/riftmere_bau/out/mauern/' + n + '.glb', bm: (n) => '/pak/bruecken_1797319300/bruecken/module/' + n + '.glb' };
 const gl = new GLTFLoader();
-const ERS = await (await fetch('/vorschau/objekt_ersatz.json')).json();
-function verkleinern(tex) { if (!tex || !tex.image) return tex; const S = 256, c = document.createElement('canvas'); c.width = c.height = S; const cx = c.getContext('2d'); cx.drawImage(tex.image, 0, 0, S, S);
-  const d = cx.getImageData(0, 0, S, S), a = d.data; let r = 0, g = 0, bl = 0, n = 0; for (let i = 0; i < a.length; i += 4) if (a[i + 3] > 200) { r += a[i]; g += a[i + 1]; bl += a[i + 2]; n++; }
-  if (n && n < S * S * 0.98) { r /= n; g /= n; bl /= n; for (let i = 0; i < a.length; i += 4) if (a[i + 3] <= 200) { const w = a[i + 3] / 255; a[i] = a[i] / Math.max(w, 1e-3) * w + r * (1 - w); a[i + 1] = a[i + 1] / Math.max(w, 1e-3) * w + g * (1 - w); a[i + 2] = a[i + 2] / Math.max(w, 1e-3) * w + bl * (1 - w); } cx.putImageData(d, 0, 0); } /* durchsichtige Pixel in Laubfarbe (sonst schwarze Ränder) */
-  const t = new THREE.CanvasTexture(c); t.colorSpace = tex.colorSpace; t.wrapS = tex.wrapS; t.wrapT = tex.wrapT; t.flipY = tex.flipY; return t; }
-function vereinfachen(geo, anteil, fehler = 0.04) {
-  const pos = geo.attributes.position, n = pos.count; const arr = new Float32Array(n * 3); for (let i = 0; i < n; i++) { arr[3 * i] = pos.getX(i); arr[3 * i + 1] = pos.getY(i); arr[3 * i + 2] = pos.getZ(i); }
-  const idx = geo.index ? Uint32Array.from(geo.index.array) : Uint32Array.from({ length: n }, (_, i) => i);
-  const tgt = Math.min(idx.length, Math.max(36, Math.floor(idx.length * anteil / 3) * 3)); if (tgt >= idx.length) return geo;
-  let [ni] = MeshoptSimplifier.simplify(idx, arr, 3, tgt, fehler, []); if (window.__grob && ni.length > tgt * 1.5) { const [n3] = MeshoptSimplifier.simplifySloppy(idx, arr, 3, null, tgt, fehler); if (n3.length >= 36) ni = n3; } if (ni.length > tgt * 1.5) { const [n2] = MeshoptSimplifier.simplify(idx, arr, 3, tgt, fehler * 1.5, ['Prune']); if (n2.length < ni.length && n2.length >= Math.min(idx.length, 36)) ni = n2; } if (ni.length < Math.min(idx.length, 36)) return geo;
-  const g = geo.clone(); g.setIndex(new THREE.BufferAttribute(ni, 1)); return g; }
+const ERS = await (await fetch('/vorschau/' + (new URLSearchParams(location.search).get('liste') || 'objekt_neu.json'))).json();
+const WEG = /-convcolonly|_LOD1$|_LOD2$|_Oben$|_Stumpf$|_Stumpf_Leer$|_kol\d/;
 window.__aus = {}; window.__info = {};
 for (const [typ, e] of Object.entries(ERS)) {
-  window.__grob = !!e.grob; /* grob: lose Einzelteile (Torbögen) notfalls grob zusammenfassen */
-  const [q, name] = e.modell.split(':'); const sc = (await gl.loadAsync(QUELLE[q](name))).scene; if (e.dreh) sc.rotation.y = e.dreh * Math.PI / 180; /* dreh: Modell um die Hochachse drehen (z. B. Längstor) */ sc.updateMatrixWorld(true);
-  const proMat = new Map(); let vor = 0;
-  sc.traverse((m) => { if (!m.isMesh) return; const mats = Array.isArray(m.material) ? m.material : [m.material]; const g0 = m.geometry;
+  let sc;
+  if (e.bruecke) { sc = new THREE.Group(); const br = e.bruecke, [art, bb0] = br.art.split('_'), B = +bb0.slice(1), pre = (art === 'holz' ? 'BrueckeHolz_' : 'BrueckeMoor_') + bb0 + '_';
+    const kit = {}; const lade = async (k) => kit[k] || (kit[k] = (await gl.loadAsync(QUELLE.bm(art + '_' + bb0 + '/' + pre + k))).scene);
+    const L = br.laenge, achse = new THREE.Group(); const put = async (k, x, y, rot) => { const o = (await lade(k)).clone(true); o.position.set(x - L / 2, 0, -y); o.rotation.y = rot * Math.PI / 180; achse.add(o); };
+    await put('Kopf', 0.5, 0, 0); await put('Kopf', L - 0.5, 0, 180);
+    const st = []; let p = 1; while (p < L - 1) { const l = L - 1 - p >= 2 ? 2 : 1; st.push([p, l]); p += l; }
+    for (const [p0, l] of st) { let k = 'Mitte_' + l + 'm'; if (l === 2 && (br.morsch || []).includes(p0)) k = 'Mitte_2m_morsch'; await put(k, p0 + l / 2, 0, 0); }
+    const kand = [...new Set(st.flatMap(([p0, l]) => [p0, p0 + l]))].filter((c) => c > 1 && c < L - 1).sort((a, b) => a - b); let letzte = 1;
+    for (let i = 0; i < kand.length; i++) { const n = i + 1 < kand.length ? kand[i + 1] : L - 1; if (n - letzte > 2) { await put('Joch', kand[i], 0, 0); letzte = kand[i]; } }
+    const gel = br.gelaender || ['links', 'rechts'], tl = []; p = 0; while (p < L) { const l = L - p >= 2 ? 2 : 1; tl.push([p, l]); p += l; }
+    for (const seite of gel) { const sg = seite === 'links' ? -1 : 1, y = sg * (B / 2 + 0.005);
+      for (const [p0, l] of tl) { let k = 'Gelaender_' + l + 'm'; if (l === 2 && (br.gebrochen || []).some(([s2, q2]) => s2 === seite && q2 === p0)) k = 'Gelaender_2m_gebrochen'; await put(k, p0 + l / 2, y, sg < 0 ? 0 : 180); }
+      await put('Gelaender_Ende', sg < 0 ? L : 0, y, sg < 0 ? 0 : 180); }
+    achse.scale.x = br.skala_x || 1; const dreh = new THREE.Group(); dreh.add(achse); if (br.quer) dreh.rotation.y = Math.PI / 2; dreh.position.set(br.mitte[0], br.hoehe || 0, br.mitte[1]); sc.add(dreh);
+  } else { const [q, name] = e.modell.split(':'); sc = (await gl.loadAsync(QUELLE[q](name))).scene; }
+  if (e.oeffnen) { sc.traverse((o) => { if (/fluegel_l$/.test(o.name)) o.rotation.y += e.oeffnen * Math.PI / 180; if (/fluegel_r$/.test(o.name)) o.rotation.y -= e.oeffnen * Math.PI / 180; }); sc.updateMatrixWorld(true); }
+  if (e.nur) { const r = new RegExp(e.nur); for (const o of sc.children) o.visible = r.test(o.name); sc.traverse((o) => { if (/_LOD1$|_LOD2$|-convcolonly/.test(o.name)) o.visible = false; }); } else sc.traverse((o) => { if (o !== sc && WEG.test(o.name)) o.visible = false; });
+  if (e.dreh) sc.rotation.y = e.dreh * Math.PI / 180; if (e.skala) sc.scale.setScalar(e.skala); sc.updateMatrixWorld(true);
+  const sichtbar = (o) => { for (let p = o; p; p = p.parent) if (!p.visible) return false; return true; };
+  const proMat = new Map(); let n = 0;
+  sc.traverse((m) => { if (!m.isMesh || !sichtbar(m)) return; const mats = Array.isArray(m.material) ? m.material : [m.material]; const g0 = m.geometry;
     const gruppen = g0.groups.length ? g0.groups : [{ start: 0, count: (g0.index ? g0.index.count : g0.attributes.position.count), materialIndex: 0 }];
     for (const gr of gruppen) { const mt = mats[gr.materialIndex || 0]; let g = g0.clone(); if (g0.groups.length) { const idx = (g0.index ? g0.index.array : Uint32Array.from({ length: g0.attributes.position.count }, (_, i) => i)).slice(gr.start, gr.start + gr.count); g.setIndex(new THREE.BufferAttribute(Uint32Array.from(idx), 1)); g.clearGroups(); }
-      for (const k of Object.keys(g.attributes)) if (!['position', 'normal', 'uv'].includes(k)) g.deleteAttribute(k);
-      if (!g.attributes.uv) g.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(g.attributes.position.count * 2), 2)); if (!g.attributes.normal) g.computeVertexNormals();
-      vor += (g.index ? g.index.count : g.attributes.position.count) / 3; g = vereinfachen(g, e.baum ? (e.anteil ?? 0.15) : (e.anteil ?? ANTEIL[q]), e.baum ? (e.fehler ?? (/Pine/.test(name) ? 0.09 : 0.3)) : (e.fehler ?? 0.04)); /* anteil/fehler: stärker vereinfachen (große Ganzmodelle wie Torbögen) */ g.applyMatrix4(m.matrixWorld);
-      (proMat.get(mt) || proMat.set(mt, []).get(mt)).push(g.index ? g : g); } });
-  const aus = new THREE.Group(); let nach = 0; const bb = new THREE.Box3();
-  const netze = [];
-  for (const [mt, gs] of proMat) { const g = mergeGeometries(gs.map((x) => x.index ? x : x), false); if (!g) continue; g.computeBoundingBox(); bb.union(g.boundingBox); netze.push([mt, g]); }
-  const h = bb.max.y - bb.min.y, s = e.hoehe ? e.hoehe / h : 1, cx = (bb.min.x + bb.max.x) / 2, cz = (bb.min.z + bb.max.z) / 2;
-  for (const [mt, g] of netze) if (/Leaves|Leaf/i.test(mt.name || '')) { g.computeBoundingBox(); const c = new THREE.Vector3(); g.boundingBox.getCenter(c); c.y -= (g.boundingBox.max.y - g.boundingBox.min.y) * 0.15;
-    const P = g.attributes.position, N = new Float32Array(P.count * 3), v = new THREE.Vector3(); for (let i = 0; i < P.count; i++) { v.set(P.getX(i), P.getY(i), P.getZ(i)).sub(c).normalize(); N[3 * i] = v.x; N[3 * i + 1] = v.y; N[3 * i + 2] = v.z; }
-    g.setAttribute('normal', new THREE.BufferAttribute(N, 3)); } /* Laubnormalen von der Kronenmitte nach außen: Krone wirkt hell und rund statt schwarz */
-  for (const [mt, g] of netze) { g.translate(-cx, -bb.min.y, -cz); g.scale(s, s, s); nach += (g.index ? g.index.count : g.attributes.position.count) / 3;
-    const neu = new THREE.MeshStandardMaterial({ name: mt.name, color: e.farbe ? new THREE.Color(e.farbe[0], e.farbe[1], e.farbe[2]) : e.laub && /Leaf|Leaves/i.test(mt.name || '') ? (mt.color ? mt.color.clone() : new THREE.Color(1, 1, 1)).multiply(new THREE.Color(e.laub[0], e.laub[1], e.laub[2])) /* laub: nur die Blätter tönen (Regionsfarbe der Bäume) */ : mt.color ? mt.color.clone() : new THREE.Color(1, 1, 1), /* farbe: eine Farbe für alle Teile (Hecke) */ map: verkleinern(mt.map), alphaTest: mt.map && (mt.alphaTest > 0 || mt.transparent || /Leaf|Leaves|Pine|Grass|Flower/i.test(mt.name)) ? 0.5 : 0, side: mt.side, roughness: 1, metalness: 0 });
-    aus.add(new THREE.Mesh(g, neu)); }
-  const buf = await new GLTFExporter().parseAsync(aus, { binary: true, maxTextureSize: 256 }); const u8 = new Uint8Array(buf); let str = ''; for (let i = 0; i < u8.length; i += 0x8000) str += String.fromCharCode.apply(null, u8.subarray(i, i + 0x8000));
-  window.__aus[typ] = btoa(str); window.__info[typ] = { vor: Math.round(vor), nach: Math.round(nach), hoehe: +(h * s).toFixed(2) };
+      for (const k of Object.keys(g.attributes)) if (!['position', 'normal', 'uv', 'color'].includes(k)) g.deleteAttribute(k);
+      const alle = (k, size, fill) => { const s = g.attributes[k]; const c = new Float32Array(g.attributes.position.count * size); if (s) { for (let i = 0; i < s.count; i++) for (let j = 0; j < size; j++) c[i * size + j] = s.getComponent(i, j); } else c.fill(fill); g.setAttribute(k, new THREE.BufferAttribute(c, size)); };
+      alle('uv', 2, 0); alle('color', 3, 1); if (!g.attributes.normal) g.computeVertexNormals(); else alle('normal', 3, 0);
+      g.applyMatrix4(m.matrixWorld); n += (g.index ? g.index.count : g.attributes.position.count) / 3;
+      (proMat.get(mt) || proMat.set(mt, []).get(mt)).push(g); } });
+  const aus = new THREE.Group(); const bb = new THREE.Box3();
+  for (const [mt, gs] of proMat) { const g = mergeGeometries(gs, false); if (!g) { console.error('merge', typ); continue; } g.computeBoundingBox(); bb.union(g.boundingBox);
+    const neu = mt.clone(); neu.vertexColors = true; if (e.farbe) neu.color = new THREE.Color(...e.farbe); aus.add(new THREE.Mesh(g, neu)); }
+  const buf = await new GLTFExporter().parseAsync(aus, { binary: true, maxTextureSize: e.tex || 512 }); const u8 = new Uint8Array(buf); let str = ''; for (let i = 0; i < u8.length; i += 0x8000) str += String.fromCharCode.apply(null, u8.subarray(i, i + 0x8000));
+  window.__aus[typ] = btoa(str); window.__info[typ] = { dreiecke: Math.round(n), b: +(bb.max.x - bb.min.x).toFixed(2), h: +(bb.max.y - bb.min.y).toFixed(2), t: +(bb.max.z - bb.min.z).toFixed(2), kb: Math.round(u8.length / 1024) };
 }
 window.__fertig = true;
 </script></body></html>

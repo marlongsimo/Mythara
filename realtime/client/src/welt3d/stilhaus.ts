@@ -53,7 +53,7 @@ export function huelleFuer(planId: string, x: number, y: number): Huelle | null 
     h = { wand: netz(teile.huelle), dach: netz(teile.dach) }; gebaut.set(planId, h); }
   return { wand: h.wand ? h.wand.clone() : null, dach: h.dach ? h.dach.clone() : null }; }
 
-/* ───────── Objekte (Bäume, Zäune, Palisaden, Brunnen, Kleinkram) aus Castle Grounds und Stylized Nature, Pilot Waldlande ─────────
+/* ───────── Objekte (Bäume, Zäune, Palisaden, Brunnen, Kleinkram) aus den eigenen Pipelines (Natur, Props, Mauer- und Brückenbaukasten) ─────────
  * huellen.json → objekte: { typId: { baum?, skala? } }, Modelle unter img/objekte3d/stil/obj/<typId>.glb (Fußpunkt unten Mitte, auf Zielhöhe).
  * Fehlt etwas, bleibt das bisherige Modell (Schalter). */
 export type ObjektVorlage = { baum: boolean; reihe: boolean; laenge: number; skala: [number, number, number]; teile: { geo: THREE.BufferGeometry; mat: THREE.Material }[] };
@@ -64,9 +64,10 @@ function objektLaden(ordner: string, id: string, e: { baum?: boolean; reihe?: bo
     g.scene.traverse((o) => { const m = o as THREE.Mesh; if (!m.isMesh) return; const alt = m.material as THREE.MeshStandardMaterial, geo = alsFloat(m.geometry);
       const nr = m.geometry.attributes.normal; if (nr) { const f = new Float32Array(nr.count * 3); for (let i = 0; i < nr.count; i++) { f[i * 3] = nr.getX(i); f[i * 3 + 1] = nr.getY(i); f[i * 3 + 2] = nr.getZ(i); } geo.setAttribute("normal", new THREE.BufferAttribute(f, 3)); } else geo.computeVertexNormals(); /* quantisiert: erst Float, dann drehen */
       const uv = m.geometry.attributes.uv; if (uv) { const f = new Float32Array(uv.count * 2); for (let i = 0; i < uv.count; i++) { f[i * 2] = uv.getX(i); f[i * 2 + 1] = uv.getY(i); } geo.setAttribute("uv", new THREE.BufferAttribute(f, 2)); }
+      const vc = m.geometry.attributes.color; if (vc) { const f = new Float32Array(vc.count * 3); for (let i = 0; i < vc.count; i++) { f[i * 3] = vc.getX(i); f[i * 3 + 1] = vc.getY(i); f[i * 3 + 2] = vc.getZ(i); } geo.setAttribute("color", new THREE.BufferAttribute(f, 3)); } /* Eckenfarben der eigenen Pipelines (Abnutzung, Moos) */
       geo.applyMatrix4(m.matrixWorld); geo.userData.geteilt = true; /* je Art einmal, beim Abbau eines Chunks nicht freigeben */
-      const mat = new THREE.MeshLambertMaterial({ color: alt.color, map: alt.map || null, alphaTest: alt.alphaTest || 0, side: alt.side });
-      if (e.baum && mat.alphaTest > 0 && /Leaves|Leaf/i.test(alt.name || "")) { /* Laub: Normalen zeigen von der Krone nach außen – auf der Rückseite einer Karte nicht umdrehen (sonst schwarze Flecken) */
+      const mat = new THREE.MeshLambertMaterial({ color: alt.color, map: alt.map || null, alphaTest: alt.alphaTest || 0, side: alt.side, vertexColors: Boolean(vc), emissive: alt.emissive || new THREE.Color(0, 0, 0), emissiveMap: alt.emissiveMap || null });
+      if (e.baum && mat.alphaTest > 0 && /Leaves|Leaf|Laub/i.test(alt.name || "")) { /* Laub: Normalen zeigen von der Krone nach außen – auf der Rückseite einer Karte nicht umdrehen (sonst schwarze Flecken) */
         mat.onBeforeCompile = (sh) => { sh.fragmentShader = sh.fragmentShader.replace("#include <normal_fragment_begin>", THREE.ShaderChunk.normal_fragment_begin.replace(/normal \*= faceDirection;/g, "")); };
         mat.customProgramCacheKey = () => "laub"; }
       teile.push({ geo, mat }); });

@@ -265,7 +265,7 @@ export class Welt3D {
     for (const [t, x, y, sk0, , , dr0] of D) { const typ = typen[t], gy = this.gelaendeHoehe(x, y), dr = dr0 || 0; /* #148: Drehung in Grad */
       if (typ.plan && this.ix.bauplaene[typ.id]) { if (s.plaene) s.plaene.push([t, x, y, dr]); else this.planBauen(s, typ, x, y, dr); continue; } /* #103: im Spiel ein Gebäude je Bild (bauSchritt) */
       const st = STEGE[typ.id]; if (st) { const a = drehe(st[0], st[1], dr), b = drehe(st[2], st[3], dr); s.stege.push([x + Math.min(a[0], b[0]), y + Math.min(a[1], b[1]), x + Math.max(a[0], b[0]), y + Math.max(a[1], b[1]), gy + st[4]]); } /* #238: vor dem Modell-Zweig (der springt mit continue weiter – Brücken mit Modell hatten keinen Steg); #148: Steg mitgedreht */
-      const ov = objektVorlage(typ.id, x, y); /* Design-Overhaul, Pilot Waldlande: Modell aus Castle Grounds / Stylized Nature (stilhaus.ts) */
+      const ov = objektVorlage(typ.id, x, y); /* Design-Overhaul: Modell aus den eigenen Pipelines (stilhaus.ts) */
       if (ov) { const q = (x - s.d.cx * C >= C / 2 ? 1 : 0) + (y - s.d.cy * C >= C / 2 ? 2 : 0), vn = vorlageNr.get(ov) ?? (vorlageNr.set(ov, vorlageNr.size), vorlageNr.size - 1), gk = t * 4 + q + ":" + vn, g = ersatz.get(gk) || { m: [], f: [], v: ov, q }; ersatz.set(gk, g); /* je Vorlage eigene Gruppe: Bäume und Zäune je Regionsstil (<art>@<stil>) können sich in einem Viertel treffen */
         let ry = ov.baum ? zufall(x, y) * Math.PI * 2 : istReihe(typ) ? reiheDrehung(x, y, dr, reihen) : -(dr * Math.PI) / 180, sx = 1; const sk = sk0 * (ov.baum ? 0.9 + zufall(y, x) * 0.2 : 1);
         if (ov.reihe) { /* Zaun, Hecke, Palisade: Stück so lang wie der Abstand zum Nachbarn derselben Art in der Reihe (Weltdaten: 1–4 Felder) – keine Lücken, kein Überlappen */
