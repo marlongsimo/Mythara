@@ -15,7 +15,8 @@ S = {  # Häuser aus der eigenen Gebäudepipeline (Julian 15.12.: je Region einh
  'blumeninsel': {'name': 'Blumeninsel', 'wand': 'stein', 'dach': 'ziegel', 'dach_klein': 'ziegel', 'zaun': None},
  'ockerlande':  {'name': 'Ockerlande', 'wand': 'backstein', 'dach': 'ziegel_braun', 'dach_klein': 'ziegel_braun', 'zaun': None},
 }
-FAM = {'dorf': 'grenzland', 'weidenhain': 'grenzland', 'waldmark': 'grenzland', 'graufurt': 'grenzland', 'moor': 'moor', 'kueste': 'kueste', 'kielmund': 'kueste',
+FAM = {'ws': None,  # Haus-Generator der Werkstatt (ws_haus_…): Stil der Region, in der das Haus steht
+       'dorf': 'grenzland', 'weidenhain': 'grenzland', 'waldmark': 'grenzland', 'graufurt': 'grenzland', 'moor': 'moor', 'kueste': 'kueste', 'kielmund': 'kueste',
        'hoch': 'hochlande', 'hochland': 'hochlande', 'grauwacht': 'fahle_weiten', 'kahl': 'kahle_berge', 'wueste': 'glutsande', 'lehm': 'ockerlande', 'ocker': 'ockerlande', 'blume': 'blumeninsel'}
 ZUORD = json.load(open(ZU))
 O = {k: ('bruecke:' + e['bruecke']['art'] if e.get('bruecke') else e['modell']) for k, e in ZUORD.items() if '@' not in k}

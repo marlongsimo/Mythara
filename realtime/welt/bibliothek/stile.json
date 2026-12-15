@@ -66,6 +66,7 @@
   }
  },
  "familien": {
+  "ws": null,
   "dorf": "grenzland",
   "weidenhain": "grenzland",
   "waldmark": "grenzland",

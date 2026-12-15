@@ -26,4 +26,16 @@ for o in bib:
         subprocess.run(GT + ["dequantize", ziel, tmp], check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         os.replace(tmp, ziel)
     n += 1
+# Haus-Generator (Welt & Werkstatt 15.12.): Außenmodule der Gebäudepipeline des Nutzers (img/objekte3d/stil/module/<ordner>/<Teil>.glb)
+MOD = os.path.join(WURZEL, "img", "objekte3d", "stil", "module")
+for wurzel, _, dateien in os.walk(MOD):
+    for d in dateien:
+        if not d.endswith(".glb"):
+            continue
+        quelle = os.path.join(wurzel, d)
+        ziel = os.path.join(HIER, "modelle", "stil", "module", os.path.relpath(quelle, MOD))
+        os.makedirs(os.path.dirname(ziel), exist_ok=True)
+        if not os.path.exists(ziel):
+            subprocess.run(GT + ["dequantize", quelle, ziel], check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        n += 1
 print(n, "Werkstatt-Modelle bereit,", fehlt, "fehlen im Repo")

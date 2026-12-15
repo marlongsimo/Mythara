@@ -42,6 +42,7 @@ const REITER := [
 	["lager", "⚔", "Lager", "4", "„Neues Lager“ drücken und in die Welt klicken. Ein Lager anklicken, um Gegner und Bereich einzustellen."],
 	["npcs", "🧑", "Figuren", "5", "Figur anklicken zum Verschieben oder Drehen. Neue Bewohner: Figur links wählen, dann in die Welt klicken."],
 	["skilling", "🌲", "Rohstoffe", "7", "Rohstoff unter „Neu setzen“ wählen → in die Welt klicken. Vorhandene anklicken zum Verschieben oder Löschen."],
+	["haus", "🏡", "Haus", "9", "Größe, Geschosse, Dach und Anbau einstellen – das Haus erscheint in der Mitte. „Speichern und setzen“, dann in die Welt klicken."],
 	["stationen", "🔨", "Stationen", "8", "Station unter „Neu setzen“ wählen → in die Welt klicken. Vorhandene anklicken zum Verschieben oder Löschen."],
 ]
 const BREITE_REITER := 92
@@ -309,6 +310,8 @@ func modus_setzen(m: String) -> void:
 		w.skilling.ui_bauen(_werkzeuge)
 	elif m == "stationen":
 		w.stationen.ui_bauen(_werkzeuge)
+	elif m == "haus":
+		w.hausgen.ui_bauen(_werkzeuge)
 	_eigenschaften.visible = m == "objekte"
 	_modul_leiste.visible = m != "objekte"
 	var modul = {"lager": w.lager, "npcs": w.npcs, "skilling": w.skilling, "stationen": w.stationen}.get(m)
@@ -324,6 +327,7 @@ func modus_setzen(m: String) -> void:
 	w.hoehe.sichtbar(m == "gelaende")
 	w.skilling.sichtbar(m == "skilling")
 	w.stationen.sichtbar(m == "stationen")
+	w.hausgen.sichtbar(m == "haus")
 
 ## Einheitlich: Knöpfe zum Anlegen („Neu …“, „Gleiche dazu“) groß und grün, oben in der linken Leiste
 func _neu_knoepfe_gross(c: Node) -> void:
