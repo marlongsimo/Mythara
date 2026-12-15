@@ -6,7 +6,7 @@ extends Control
 ## Tippen auf ein Bankfach = abheben, langes Drücken/Rechtsklick = Menü (Abheben 1/5/10/X/Alle, Reiter, Untersuchen).
 ##
 ## `daten` (Dictionary, alles optional; ohne `daten` liest das Fenster Spielzustand.inventar["roh"]):
-##   ort: String · kiste: bool (keine Reiter) · bank: [[id, anzahl], …] (0 = Platzhalter) · tabs: {id: 1…9} · platzhalter: bool · plaetze: int (200)
+##   ort: String · kiste: bool (ohne Wirkung – die Bankkiste öffnet die normale Bank, Nutzer 15.12.; ohne „bank“ liest das Fenster live vom Server) · bank: [[id, anzahl], …] (0 = Platzhalter) · tabs: {id: 1…9} · platzhalter: bool · plaetze: int (200)
 ##   rucksack: 24 Einträge, je null oder [id, anzahl] (sonst aus Spielzustand)
 ## Aktionen (Netz.bank_bitten(m)): {tat:"ein"|"ab", g, menge (0 = alle), tab?} · {tat:"alles", was:"rucksack"|"ausruestung"} · {tat:"platzhalter", platzhalter}
 ##   · {tat:"tab", g, tab} · {tat:"tauschen", a, b}. Besitzer: HUD.
@@ -39,7 +39,7 @@ func _init() -> void:
 
 func _ready() -> void:
 	theme = Riftmere.theme()
-	if daten == null:
+	if not _eigene_daten():
 		Spielzustand.inventar_geaendert.connect(_neu)
 	_andocken.call_deferred()
 	_neu()
@@ -49,18 +49,22 @@ func _exit_tree() -> void:
 		_ruck.queue_free()
 
 # ── Daten ──
+## true nur bei Testdaten mit eigener Bank; Optionen wie {"kiste": true} allein lassen die Bank live vom Server lesen
+func _eigene_daten() -> bool:
+	return daten is Dictionary and daten.has("bank")
+
 func _bank() -> Array:
-	if daten is Dictionary:
+	if _eigene_daten():
 		return daten.get("bank", [])
 	return Spielzustand.inventar.get("roh", {}).get("bank", [])
 
 func _tabs() -> Dictionary:
-	if daten is Dictionary:
+	if _eigene_daten():
 		return daten.get("tabs", {})
 	return Spielzustand.inventar.get("roh", {}).get("bankTabs", {})
 
 func _platzhalter() -> bool:
-	if daten is Dictionary:
+	if _eigene_daten():
 		return bool(daten.get("platzhalter", false))
 	return bool(Spielzustand.inventar.get("roh", {}).get("bankPlatzhalter", false))
 
@@ -75,7 +79,7 @@ func _senden(m: Dictionary) -> void:
 		print("bank_bitten: ", m)
 
 func _plaetze() -> int:
-	return int(daten.get("plaetze", 200)) if daten is Dictionary else 200
+	return int(daten.get("plaetze", 200)) if _eigene_daten() else 200
 
 # ── Aufbau ──
 func _neu() -> void:
@@ -91,9 +95,6 @@ func _neu() -> void:
 	for v in tabs.values():
 		anzahl_reiter = maxi(anzahl_reiter, int(v))
 	if _reiter > anzahl_reiter:
-		_reiter = 0
-	var kiste: bool = daten is Dictionary and bool(daten.get("kiste", false))
-	if kiste:
 		_reiter = 0
 	_breite = _breite_ermitteln()
 	var R := _breite - 18.0                  # rechter Inhaltsrand der Tafel
@@ -160,7 +161,7 @@ func _neu() -> void:
 	# Kopfzeile: Reiter oder Suchfeld, Zähler, Lupe
 	if _suche_an:
 		_suchfeld(o)
-	elif not kiste:
+	else:
 		_reiter_bauen(bank, tabs, anzahl_reiter, o)
 	var pl := Label.new()
 	pl.theme_type_variation = "BankZahl"
