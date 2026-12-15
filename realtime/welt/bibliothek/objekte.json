@@ -47207,6 +47207,20 @@
     "wind": 0,
     "fest": true,
     "ursprung": 0
+   },
+   "fluegel": [
+    {
+     "knoten": "Flechtzaun_Tor_1m.fluegel",
+     "angel": [
+      -0.41,
+      0,
+      0.05
+     ],
+     "auf": 100
+    }
+   ],
+   "oeffnen": {
+    "weit": 3.5
    }
   },
   {
@@ -47362,6 +47376,20 @@
     "wind": 0,
     "fest": true,
     "ursprung": 0
+   },
+   "fluegel": [
+    {
+     "knoten": "Koppelzaun_Tor_3m.fluegel",
+     "angel": [
+      -1.38,
+      0,
+      0.05
+     ],
+     "auf": 100
+    }
+   ],
+   "oeffnen": {
+    "weit": 3.5
    }
   },
   {
@@ -47397,6 +47425,29 @@
     "wind": 0,
     "fest": true,
     "ursprung": 0
+   },
+   "fluegel": [
+    {
+     "knoten": "Koppelzaun_Tor_5m.fluegel_l",
+     "angel": [
+      -2.38,
+      0,
+      0.05
+     ],
+     "auf": 100
+    },
+    {
+     "knoten": "Koppelzaun_Tor_5m.fluegel_r",
+     "angel": [
+      2.405,
+      0,
+      0.04
+     ],
+     "auf": -100
+    }
+   ],
+   "oeffnen": {
+    "weit": 3.5
    }
   },
   {
@@ -47432,6 +47483,29 @@
     "wind": 0,
     "fest": true,
     "ursprung": 0
+   },
+   "fluegel": [
+    {
+     "knoten": "Koppelzaun_Tor_7m.fluegel_l",
+     "angel": [
+      -3.38,
+      0,
+      0.05
+     ],
+     "auf": 100
+    },
+    {
+     "knoten": "Koppelzaun_Tor_7m.fluegel_r",
+     "angel": [
+      3.405,
+      0,
+      0.04
+     ],
+     "auf": -100
+    }
+   ],
+   "oeffnen": {
+    "weit": 3.5
    }
   },
   {
@@ -47587,6 +47661,20 @@
     "wind": 0,
     "fest": true,
     "ursprung": 0
+   },
+   "fluegel": [
+    {
+     "knoten": "Lattenzaun_Tor_1m.fluegel",
+     "angel": [
+      -0.44,
+      0,
+      0.082
+     ],
+     "auf": 100
+    }
+   ],
+   "oeffnen": {
+    "weit": 3.5
    }
   },
   {
@@ -47745,6 +47833,29 @@
     "wind": 0,
     "fest": true,
     "ursprung": 0
+   },
+   "fluegel": [
+    {
+     "knoten": "MauerBruchstein_Tor_10m.fluegel_l",
+     "angel": [
+      -3.17,
+      0,
+      -0.157
+     ],
+     "auf": 100
+    },
+    {
+     "knoten": "MauerBruchstein_Tor_10m.fluegel_r",
+     "angel": [
+      3.17,
+      0,
+      -0.157
+     ],
+     "auf": -100
+    }
+   ],
+   "oeffnen": {
+    "weit": 3.5
    }
   },
   {
@@ -47780,6 +47891,29 @@
     "wind": 0,
     "fest": true,
     "ursprung": 0
+   },
+   "fluegel": [
+    {
+     "knoten": "MauerBruchstein_Tor_6m.fluegel_l",
+     "angel": [
+      -1.42,
+      0,
+      -0.157
+     ],
+     "auf": 100
+    },
+    {
+     "knoten": "MauerBruchstein_Tor_6m.fluegel_r",
+     "angel": [
+      1.42,
+      0,
+      -0.157
+     ],
+     "auf": -100
+    }
+   ],
+   "oeffnen": {
+    "weit": 3.5
    }
   },
   {
@@ -47815,6 +47949,29 @@
     "wind": 0,
     "fest": true,
     "ursprung": 0
+   },
+   "fluegel": [
+    {
+     "knoten": "MauerBruchstein_Tor_8m.fluegel_l",
+     "angel": [
+      -2.17,
+      0,
+      -0.157
+     ],
+     "auf": 100
+    },
+    {
+     "knoten": "MauerBruchstein_Tor_8m.fluegel_r",
+     "angel": [
+      2.17,
+      0,
+      -0.157
+     ],
+     "auf": -100
+    }
+   ],
+   "oeffnen": {
+    "weit": 3.5
    }
   },
   {
@@ -48014,6 +48171,20 @@
     "wind": 0,
     "fest": true,
     "ursprung": 0
+   },
+   "fluegel": [
+    {
+     "knoten": "MauerLehm_Pforte_2m.fluegel",
+     "angel": [
+      -0.487,
+      0,
+      -0.13
+     ],
+     "auf": 100
+    }
+   ],
+   "oeffnen": {
+    "weit": 3.5
    }
   },
   {
@@ -48049,6 +48220,29 @@
     "wind": 0,
     "fest": true,
     "ursprung": 0
+   },
+   "fluegel": [
+    {
+     "knoten": "MauerLehm_Tor_4m.fluegel_l",
+     "angel": [
+      -1.477,
+      0,
+      -0.095
+     ],
+     "auf": 100
+    },
+    {
+     "knoten": "MauerLehm_Tor_4m.fluegel_r",
+     "angel": [
+      1.477,
+      0,
+      -0.095
+     ],
+     "auf": -100
+    }
+   ],
+   "oeffnen": {
+    "weit": 3.5
    }
   },
   {
@@ -48084,6 +48278,29 @@
     "wind": 0,
     "fest": true,
     "ursprung": 0
+   },
+   "fluegel": [
+    {
+     "knoten": "MauerLehm_Tor_6m.fluegel_l",
+     "angel": [
+      -2.477,
+      0,
+      -0.095
+     ],
+     "auf": 100
+    },
+    {
+     "knoten": "MauerLehm_Tor_6m.fluegel_r",
+     "angel": [
+      2.477,
+      0,
+      -0.095
+     ],
+     "auf": -100
+    }
+   ],
+   "oeffnen": {
+    "weit": 3.5
    }
   },
   {
@@ -48119,6 +48336,29 @@
     "wind": 0,
     "fest": true,
     "ursprung": 0
+   },
+   "fluegel": [
+    {
+     "knoten": "MauerLehm_Tor_8m.fluegel_l",
+     "angel": [
+      -3.477,
+      0,
+      -0.095
+     ],
+     "auf": 100
+    },
+    {
+     "knoten": "MauerLehm_Tor_8m.fluegel_r",
+     "angel": [
+      3.477,
+      0,
+      -0.095
+     ],
+     "auf": -100
+    }
+   ],
+   "oeffnen": {
+    "weit": 3.5
    }
   },
   {
@@ -48277,6 +48517,29 @@
     "wind": 0,
     "fest": true,
     "ursprung": 0
+   },
+   "fluegel": [
+    {
+     "knoten": "MauerMarmor_Tor_10m.fluegel_l",
+     "angel": [
+      -3.17,
+      0,
+      -0.157
+     ],
+     "auf": 100
+    },
+    {
+     "knoten": "MauerMarmor_Tor_10m.fluegel_r",
+     "angel": [
+      3.17,
+      0,
+      -0.157
+     ],
+     "auf": -100
+    }
+   ],
+   "oeffnen": {
+    "weit": 3.5
    }
   },
   {
@@ -48312,6 +48575,29 @@
     "wind": 0,
     "fest": true,
     "ursprung": 0
+   },
+   "fluegel": [
+    {
+     "knoten": "MauerMarmor_Tor_6m.fluegel_l",
+     "angel": [
+      -1.42,
+      0,
+      -0.157
+     ],
+     "auf": 100
+    },
+    {
+     "knoten": "MauerMarmor_Tor_6m.fluegel_r",
+     "angel": [
+      1.42,
+      0,
+      -0.157
+     ],
+     "auf": -100
+    }
+   ],
+   "oeffnen": {
+    "weit": 3.5
    }
   },
   {
@@ -48347,6 +48633,29 @@
     "wind": 0,
     "fest": true,
     "ursprung": 0
+   },
+   "fluegel": [
+    {
+     "knoten": "MauerMarmor_Tor_8m.fluegel_l",
+     "angel": [
+      -2.17,
+      0,
+      -0.157
+     ],
+     "auf": 100
+    },
+    {
+     "knoten": "MauerMarmor_Tor_8m.fluegel_r",
+     "angel": [
+      2.17,
+      0,
+      -0.157
+     ],
+     "auf": -100
+    }
+   ],
+   "oeffnen": {
+    "weit": 3.5
    }
   },
   {
@@ -48546,6 +48855,29 @@
     "wind": 0,
     "fest": true,
     "ursprung": 0
+   },
+   "fluegel": [
+    {
+     "knoten": "MauerQuader_Tor_10m.fluegel_l",
+     "angel": [
+      -3.17,
+      0,
+      -0.157
+     ],
+     "auf": 100
+    },
+    {
+     "knoten": "MauerQuader_Tor_10m.fluegel_r",
+     "angel": [
+      3.17,
+      0,
+      -0.157
+     ],
+     "auf": -100
+    }
+   ],
+   "oeffnen": {
+    "weit": 3.5
    }
   },
   {
@@ -48581,6 +48913,29 @@
     "wind": 0,
     "fest": true,
     "ursprung": 0
+   },
+   "fluegel": [
+    {
+     "knoten": "MauerQuader_Tor_6m.fluegel_l",
+     "angel": [
+      -1.42,
+      0,
+      -0.157
+     ],
+     "auf": 100
+    },
+    {
+     "knoten": "MauerQuader_Tor_6m.fluegel_r",
+     "angel": [
+      1.42,
+      0,
+      -0.157
+     ],
+     "auf": -100
+    }
+   ],
+   "oeffnen": {
+    "weit": 3.5
    }
   },
   {
@@ -48616,6 +48971,29 @@
     "wind": 0,
     "fest": true,
     "ursprung": 0
+   },
+   "fluegel": [
+    {
+     "knoten": "MauerQuader_Tor_8m.fluegel_l",
+     "angel": [
+      -2.17,
+      0,
+      -0.157
+     ],
+     "auf": 100
+    },
+    {
+     "knoten": "MauerQuader_Tor_8m.fluegel_r",
+     "angel": [
+      2.17,
+      0,
+      -0.157
+     ],
+     "auf": -100
+    }
+   ],
+   "oeffnen": {
+    "weit": 3.5
    }
   },
   {
@@ -48815,6 +49193,29 @@
     "wind": 0,
     "fest": true,
     "ursprung": 0
+   },
+   "fluegel": [
+    {
+     "knoten": "Palisade_Tor_4m.fluegel_l",
+     "angel": [
+      -1.52,
+      0,
+      -0.024
+     ],
+     "auf": 100
+    },
+    {
+     "knoten": "Palisade_Tor_4m.fluegel_r",
+     "angel": [
+      1.52,
+      0,
+      -0.036
+     ],
+     "auf": -100
+    }
+   ],
+   "oeffnen": {
+    "weit": 3.5
    }
   },
   {
@@ -48850,6 +49251,29 @@
     "wind": 0,
     "fest": true,
     "ursprung": 0
+   },
+   "fluegel": [
+    {
+     "knoten": "Palisade_Tor_6m.fluegel_l",
+     "angel": [
+      -2.532,
+      0,
+      -0.024
+     ],
+     "auf": 100
+    },
+    {
+     "knoten": "Palisade_Tor_6m.fluegel_r",
+     "angel": [
+      2.532,
+      0,
+      -0.026
+     ],
+     "auf": -100
+    }
+   ],
+   "oeffnen": {
+    "weit": 3.5
    }
   },
   {
@@ -48885,6 +49309,29 @@
     "wind": 0,
     "fest": true,
     "ursprung": 0
+   },
+   "fluegel": [
+    {
+     "knoten": "Palisade_Tor_8m.fluegel_l",
+     "angel": [
+      -3.52,
+      0,
+      -0.021
+     ],
+     "auf": 100
+    },
+    {
+     "knoten": "Palisade_Tor_8m.fluegel_r",
+     "angel": [
+      3.543,
+      0,
+      -0.02
+     ],
+     "auf": -100
+    }
+   ],
+   "oeffnen": {
+    "weit": 3.5
    }
   },
   {
