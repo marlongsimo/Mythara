@@ -249,6 +249,9 @@ func _bau_karte() -> void:
 	ub.scale = Vector2(Riftmere.PX, Riftmere.PX)
 	ub.position.y = sicher.position.y + 8.0 * 923.0 / 393.0
 	add_child(ub)
+	var stl := Steinlicht.new()
+	stl.name = "Steinlicht"
+	add_child(stl)
 	# Überblenden beim Sprung (Held wird geleert und tritt neu ein)
 	var ueb := Ueberblende.new()
 	ueb.name = "Ueberblende"
