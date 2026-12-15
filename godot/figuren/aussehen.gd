@@ -80,6 +80,9 @@ static func art_fuer(fig: Dictionary, a: Dictionary, waffe: String = "schwert", 
 		hf = "dunkelbraun"
 	if not WAFFEN.has(waffe):
 		waffe = "schwert"
+	var ob := String(a.get("oberteil", String(D.get("oberteil", {}).get("standard", "leinen"))))
+	if not (D.get("oberteil", {}).get("farben", []) as Array).has(ob):
+		ob = String(D.get("oberteil", {}).get("standard", "leinen"))
 	var hautf := String(a.get("haut", "mittel"))
 	if not ["hell", "mittel", "oliv", "braun", "dunkel"].has(hautf):
 		hautf = "mittel"
@@ -104,7 +107,7 @@ static func art_fuer(fig: Dictionary, a: Dictionary, waffe: String = "schwert", 
 				verdeckt.append(v)
 		haar_an = haar_an and bool(E["haar"])
 		bart_an = bart_an and bool(E["bart"])
-	var key := "held_%s_%s_%s_%s_%s_%s_%s" % [g, fr, bt, hf, waffe, hautf, ",".join(ids)]
+	var key := "held_%s_%s_%s_%s_%s_%s_%s_%s" % [g, fr, bt, hf, waffe, hautf, ob, ",".join(ids)]
 	if fig.has(key):
 		return key
 	var w: Dictionary = WAFFEN[waffe]
@@ -123,5 +126,7 @@ static func art_fuer(fig: Dictionary, a: Dictionary, waffe: String = "schwert", 
 		"aus": ["kopf.haar.", "kopf.bart."], "sicht": sicht,
 		"haar": Color8(c[0], c[1], c[2]), "haar_gebaut": Color8(gebaut[0], gebaut[1], gebaut[2]), "bart_gebaut": Color8(bart_gebaut[0], bart_gebaut[1], bart_gebaut[2]),
 		"teile": teile_x if not ids.is_empty() else w["teile"], "verdeckt": verdeckt, "teile_ordner": "held5%s_teile" % g,
-		"haut": "res://modelle/figuren/held5%s.haut.%s.webp" % [g, hautf]}
+		"haut": "res://modelle/figuren/held5%s.haut.%s.webp" % [g, hautf],
+		"oberteil_grund": "res://modelle/figuren/held5%s.oberteil.grund.%s.webp" % [g, ob],
+		"oberteil_training": "res://modelle/figuren/held5%s.oberteil.training.%s.webp" % [g, ob]}
 	return key

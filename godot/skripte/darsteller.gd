@@ -764,11 +764,12 @@ func _pfeil_setzen(o: Dictionary) -> void:
 ## Leer-Zustand wie im Web: Baum → Stumpf, Erz → leeres Gestein (Meta „normal“/„leer“ der Skilling-Stelle); ohne Leer-Modell (Licht, Fang) ausblenden
 ## Werkstätten (handwerk.ts WeltStation + Kochstellen): Modelle wie im Web, sonst einfache Körper. Jede Art hat ein Modell oder einen Körper – pruefe_modelle.gd prüft es.
 const WERKSTATT_MODELLE := {
-	"werkbank": ["res://modelle/handwerk/werkbank.glb", 1.7], "schneidertisch": ["res://modelle/handwerk/schneidertisch.glb", 1.8],
-	"herd": ["res://modelle/handwerk/herd.glb", 1.3], "kessel": ["res://modelle/handwerk/kessel.glb", 1.0],
-	"raeucherhuette": ["res://modelle/handwerk/zelt.glb", 3.2], "backofen": ["res://modelle/handwerk/backofen.glb", 1.8], "brunnen": ["res://haus/brunnen_01_klar.glb", 3.0],
+	"werkbank": ["res://modelle/handwerk/werkbank.glb", 1.9], "schneidertisch": ["res://modelle/handwerk/schneidertisch.glb", 1.85],
+	"herd": ["res://modelle/handwerk/herd.glb", 1.0], "kessel": ["res://modelle/handwerk/kessel.glb", 0.88],
+	"raeucherhuette": ["res://modelle/handwerk/raeucherhuette.glb", 2.0], "backofen": ["res://modelle/handwerk/backofen.glb", 1.9], "brunnen": ["res://haus/brunnen_01_klar.glb", 3.0],
+	"feuer": ["res://modelle/handwerk/lagerfeuer.glb", 0.93], "bindestein": ["res://modelle/handwerk/bindestein.glb", 1.0],
 }
-const WERKSTATT_KOERPER := ["esse", "amboss", "feuer", "bindestein"]   # einfache Körper (esse/amboss wie skilling.gd _werk_bauen)
+const WERKSTATT_KOERPER := ["esse", "amboss", "feuer", "bindestein"]   # einfache Körper (esse/amboss wie skilling.gd _werk_bauen); feuer/bindestein nur, falls das Modell fehlt
 
 func _werkstatt_bauen(station: String, x: float, z: float) -> Node3D:
 	var y: float = haupt.gelaende_obj.steh_hoehe(x, z)
@@ -1212,8 +1213,17 @@ func heldentest() -> void:
 	while haupt.kamera == null or not haupt.bereit:
 		await get_tree().process_frame
 	var teile := ["kopf.helm.embersteel.mythisch", "ruestung.brust.embersteel.mythisch", "ruestung.beine.embersteel.mythisch", "schild.sternen.mythisch", "waffe.eidschwert.mythisch"]
+	var aus := {"g": "mann", "haut": "mittel"}
+	for a in OS.get_cmdline_user_args():
+		if a == "training":
+			teile = ["ruestung.brust.training", "ruestung.beine.trainingshose"]   # ohne Helm: Frisur, Haarfarbe und Brauen sichtbar
+		if a.begins_with("ob="): aus["oberteil"] = a.substr(3)
+		if a.begins_with("fr="): aus["frisur"] = a.substr(3)
+		if a.begins_with("haar="): aus["haar"] = a.substr(5)
+		if a == "frau": aus["g"] = "frau"
+		if a == "nackt": teile = []
 	nimm([
-		{"t": "fig", "id": "ich", "a": {"art": "held", "ich": true, "aussehen": {"g": "mann", "haut": "mittel"}, "waffe": "schwert", "teile": teile}, "h": 1.8},
+		{"t": "fig", "id": "ich", "a": {"art": "held", "ich": true, "aussehen": aus, "waffe": "schwert", "teile": teile}, "h": 1.8},
 		{"t": "fs", "id": "ich", "x": 6400.0 + 48.0, "y": 6400.0 + 39.0},
 		{"t": "fz", "id": "ich", "z": "ruhe"},
 	])

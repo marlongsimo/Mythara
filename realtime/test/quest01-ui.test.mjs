@@ -99,15 +99,15 @@ try {
   /* außer Reichweite (weit im Süden) kein !, in Reichweite (vor dem Rathaus) das ! */
   await anna.evaluate(() => window.EZW.welt3d.versetzen(6475.5, 6455.5)); await anna.waitForTimeout(2500); /* noch in der Waldmark (kein Kampfgebiet), gut 50 Felder vom Rathaus */
   { const zaehlen = () => anna.evaluate(() => { const c = document.querySelector("canvas.karte3d"); if (!c) return -1; const x = c.getContext("2d"), n = c.width, d = x.getImageData(0, 0, n, n).data; let k = 0;
-      for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) { if (Math.hypot(i - n / 2, j - n / 2) > n / 3) continue; const o = (j * n + i) * 4; if (d[o] > 225 && d[o + 1] > 170 && d[o + 1] < 235 && d[o + 2] < 120) k++; } return k; });
+      for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) { if (Math.hypot(i - n / 2, j - n / 2) > n / 3) continue; const o = (j * n + i) * 4; if (d[o] > 240 && Math.abs(d[o + 1] - 210) <= 14 && Math.abs(d[o + 2] - 58) <= 30 /* genau das Gelb des ! (#ffd23a) – nicht das Gold der Kartensymbole */) k++; } return k; });
     let gelb = await zaehlen(); for (let i = 0; i < 8 && gelb >= 6; i++) { await anna.waitForTimeout(1500); gelb = await zaehlen(); } /* die Minikarte zeichnet nach dem Versetzen erst mit dem nächsten Bild neu (Software-Grafik: ~1 Bild/s) */
     check(gelb < 6, `Ziel außer Reichweite der Minikarte: noch kein gelbes ! (${gelb} gelbe Bildpunkte)`); }
   await anna.evaluate(() => window.EZW.welt3d.versetzen(6446.5, 6436.5));
   await anna.waitForFunction(() => { const c = document.querySelector("canvas.karte3d"); if (!c) return false; const n = c.width, d = c.getContext("2d").getImageData(0, 0, n, n).data; let k = 0;
-    for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) { if (Math.hypot(i - n / 2, j - n / 2) > n / 3) continue; const o = (j * n + i) * 4; if (d[o] > 225 && d[o + 1] > 170 && d[o + 1] < 235 && d[o + 2] < 120) k++; } return k > 25; }, null, { timeout: 45000, polling: 500 }).catch(() => {});
+    for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) { if (Math.hypot(i - n / 2, j - n / 2) > n / 3) continue; const o = (j * n + i) * 4; if (d[o] > 240 && Math.abs(d[o + 1] - 210) <= 14 && Math.abs(d[o + 2] - 58) <= 30 /* genau das Gelb des ! (#ffd23a) – nicht das Gold der Kartensymbole */) k++; } return k > 12; }, null, { timeout: 45000, polling: 500 }).catch(() => {});
   { const gelb = await anna.evaluate(() => { const c = document.querySelector("canvas.karte3d"); if (!c) return -1; const x = c.getContext("2d"), n = c.width, d = x.getImageData(0, 0, n, n).data; let k = 0;
-      for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) { if (Math.hypot(i - n / 2, j - n / 2) > n / 3) continue; const o = (j * n + i) * 4; if (d[o] > 225 && d[o + 1] > 170 && d[o + 1] < 235 && d[o + 2] < 120) k++; } return k; });
-    check(gelb > 25, `In Reichweite: gelbes ! auf der Minikarte (${gelb} gelbe Bildpunkte)`); }
+      for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) { if (Math.hypot(i - n / 2, j - n / 2) > n / 3) continue; const o = (j * n + i) * 4; if (d[o] > 240 && Math.abs(d[o + 1] - 210) <= 14 && Math.abs(d[o + 2] - 58) <= 30 /* genau das Gelb des ! (#ffd23a) – nicht das Gold der Kartensymbole */) k++; } return k; });
+    check(gelb > 12, `In Reichweite: gelbes ! auf der Minikarte (${gelb} gelbe Bildpunkte)`); }
   await anna.evaluate(() => window.EZW.welt3d.versetzen(6450.5, 6440.5)); await anna.waitForTimeout(1500);
   /* Sprint: Umschalttaste, 2 Felder je Tick, die gelbe Leiste leert sich */
   { await anna.keyboard.press("Escape"); await anna.waitForFunction(() => { const d = document.getElementById("ez-gespraech"); return (!d || d.hidden) && !window.EZW.welt3d.gesperrt; }, null, { timeout: 15000, polling: 300 }).catch(() => {}); /* Jori kann gerade angesprochen haben */

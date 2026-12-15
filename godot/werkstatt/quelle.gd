@@ -185,6 +185,34 @@ static func _zahlen_glatt(z: String) -> String:
 		pos = m.get_end()
 	return aus + z.substr(pos)
 
+## Objekt mit Gruppen „id → Eintrag“, ein Eintrag je Zeile (Stil von npc_orte.json und stationen_orte.json):
+## {\n "hinweis": "…",\n "gruppe": {\n  "id": {…},\n  …\n },\n …\n}\n – unveränderte Zeilen bleiben Zeichen für Zeichen wie in `alt`.
+static func objekt_zeilen(daten: Dictionary, alt: String) -> String:
+	var bekannt := {}
+	for z in alt.split("\n"):
+		var t := z.strip_edges().trim_suffix(",")
+		var i := t.find("\": ")
+		if t.begins_with("\"") and i > 0 and (t.ends_with("}") or t.ends_with("]")):
+			var e = JSON.parse_string(t.substr(i + 3))
+			if e != null:
+				bekannt[t.substr(0, i + 1) + _kompakt(e)] = z.strip_edges(true, false).trim_suffix(",")
+	var teile: PackedStringArray = []
+	for k in daten:
+		var v = daten[k]
+		var schluessel := JSON.stringify(String(k))
+		if v is Dictionary and not v.is_empty() and (v.values() as Array).all(func(x): return x is Dictionary):
+			var zeilen: PackedStringArray = []
+			for id in v:
+				var sid := JSON.stringify(String(id))
+				zeilen.append("  " + String(bekannt.get(sid + _kompakt(v[id]), sid + ": " + _kompakt(v[id]))))
+			teile.append(" %s: {\n%s\n }" % [schluessel, ",\n".join(zeilen)])
+		elif v is Dictionary:
+			# einzelnes Objekt (z. B. "salon"): eine Zeile wie bei Systeme
+			teile.append(" " + String(bekannt.get(schluessel + _kompakt(v), schluessel + ": " + _kompakt(v))))
+		else:
+			teile.append(" %s: %s" % [schluessel, python_json(v, 1, 1)])
+	return "{\n" + ",\n".join(teile) + "\n}" + ("\n" if alt == "" or alt.ends_with("\n") else "")
+
 ## Wie Pythons json.dumps(x, indent=n, ensure_ascii=False)
 static func python_json(v: Variant, einzug := 1, tiefe := 0) -> String:
 	var e := " ".repeat(einzug * (tiefe + 1))
