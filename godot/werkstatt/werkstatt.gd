@@ -447,11 +447,13 @@ func _werte_setzen(id: String, werte: Dictionary) -> void:
 	e.clear()
 	e.merge(werte.duplicate(true))
 	modelle.platzieren(n, e, ox, oz)
+	modelle.bruecke_nachfuehren(e, ox, oz)
 	geaendert_markieren()
 
 func _hinzufuegen(e: Dictionary) -> void:
 	objekte.append(e)
 	_knoten_neu(e)
+	modelle.bruecke_nachfuehren(e, ox, oz)
 	geaendert_markieren()
 
 func _wieder_einsetzen(zurueck: Array) -> void:
@@ -1071,6 +1073,52 @@ func _selbsttest() -> void:
 				boden_umschalten(an)
 				await _warten(25)
 				await _bild(ordner, "boden_%d_%s" % [i + 1, "nachher" if an else "vorher"])
+		get_tree().quit()
+		return
+	if "bruecke" in OS.get_cmdline_user_args():
+		# Brücke übers Wasser: erste Wasserstrecke (4–12 Felder, beidseits Ufer) im Gebiet suchen, Teile darüberlegen, Höhen prüfen
+		var gel = haupt.gelaende_obj
+		var gefunden := []
+		for lz in range(4, int(region["chunks"][1]) * 32 - 4):
+			var lauf := 0
+			for lx in range(2, int(region["chunks"][0]) * 32 - 2):
+				var fx := int(ox + lx - gel.x0)
+				var fz := int(oz + lz - gel.z0)
+				if gel.nass(fx, fz):
+					lauf += 1
+				else:
+					if lauf >= 4 and lauf <= 12:
+						gefunden = [lx - lauf, lx - 1, lz]
+						break
+					lauf = 0
+			if not gefunden.is_empty():
+				break
+		if gefunden.is_empty():
+			print("SELBSTTEST Brücke: kein Wasser im Gebiet")
+		else:
+			var x0: float = gefunden[0] - 1.0
+			var x1: float = gefunden[1] + 2.0
+			var neu: Array = [{"id": neue_id("b"), "objekt": "bruecke_holz_b3_kopf", "x": x0, "y": gefunden[2] + 0.5}]
+			var x := x0 + 1.5
+			while x < x1:
+				neu.append({"id": neue_id("b"), "objekt": "bruecke_holz_b3_mitte_2m", "x": x, "y": gefunden[2] + 0.5})
+				x += 2.0
+			neu.append({"id": neue_id("b"), "objekt": "bruecke_holz_b3_kopf", "x": x - 0.5, "y": gefunden[2] + 0.5, "dreh": 180})
+			hinzufuegen(neu, "Brücke")
+			var mitte: Dictionary = neu[neu.size() / 2]
+			var n: Node3D = knoten[mitte["id"]]
+			var fxm := int(ox + float(mitte["x"]) - gel.x0)
+			var fzm := int(oz + float(mitte["y"]) - gel.z0)
+			print("SELBSTTEST Brücke: Wasser x %d–%d, Deck %.2f, Grund %.2f, Wasserspiegel %.2f, Teile auf gleicher Höhe: %s" % [gefunden[0], gefunden[1], n.position.y,
+				haupt._h(n.position.x, n.position.z), gel.wasser_punkt(fxm, fzm), str(neu.all(func(e): return absf((knoten[e["id"]] as Node3D).position.y - n.position.y) < 0.01))])
+			kamera.zu(Vector3(n.position.x, 0, n.position.z), 14.0)
+			await _warten(30)
+			var ordner_b := ""
+			for a in OS.get_cmdline_user_args():
+				if String(a).begins_with("bilder="):
+					ordner_b = String(a).trim_prefix("bilder=")
+			if ordner_b != "":
+				await _bild(ordner_b, "bruecke")
 		get_tree().quit()
 		return
 	if "grenze" in OS.get_cmdline_user_args():

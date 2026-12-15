@@ -135,14 +135,14 @@ for (cx, cy), d in chunks.items():
                 lx, ly = int(t[1]) - cx * C, int(t[2]) - cy * C
                 if 0 <= lx < C and 0 <= ly < C: geh[gz + ly, gx + lx] = 0      # nur im Probe-Raster (geh.bild) frei, geh_server.bild bleibt unverändert
         klein_neu = ty["id"] in BAU and stilobj.schluessel(ty["id"], t[1], t[2], nur_baeume=False) is not None   # Waldmark-Kleinteile (Palisaden, Hecken, Fässer …) mit neuem Modell aus huellen.json: wie die übrigen Objekte
-        if not klein_neu and (ty["id"] in PLAENE and ty["kategorie"] == "gebaeude" or ty["id"] in BAU or (ty.get("glb") and ty["kategorie"] != "bewuchs" and 0 <= x < 96 and 0 <= y < 64)):
+        if not klein_neu and not ty.get("fluegel") and (ty["id"] in PLAENE and ty["kategorie"] == "gebaeude" or ty["id"] in BAU or (ty.get("glb") and ty["kategorie"] != "bewuchs" and 0 <= x < 96 and 0 <= y < 64)):   # Tore mit Flügeln: Objektweg (welt.gd dreht die Flügel)
             dinge.append([ty["id"], round(t[1] - 6400, 3), round(t[2] - 6400, 3), t[3], dr, ty["kategorie"], ty.get("glb") or "", ty.get("massstab", 1)])
         elif ty["id"] not in PLAENE and "nebel" not in ty["id"] and not (("brunnen" in ty["id"] or "marktstand" in ty["id"]) and 0 <= x < 96 and 0 <= y < 64):   # Brunnen/Stände der Waldmark: eigene Modelle (props_klar)
             neu = stilobj.schluessel(ty["id"], t[1], t[2], nur_baeume=False)   # Bäume, Reihen (Zäune, Mauern) und Props mit neuem Modell aus huellen.json (wie im Web)
             nm = "n:" + neu if neu else ty["id"]
             if neu: NEU[nm] = (neu, ty["id"])
             tid = tnr.setdefault(nm, len(tnr))
-            ep = [tid, round(t[1] - 6400, 2), round(t[2] - 6400, 2), round(t[3], 3), dr, 1 if (f"{cx}_{cy}" in WALDCH and not neu) else 0, None, nur_online]   # neue Modelle immer als glb (Bibliothek kennt sie nicht)
+            ep = [tid, round(t[1] - 6400, 2), round(t[2] - 6400, 2), round(t[3], 3), dr, 1 if (f"{cx}_{cy}" in WALDCH and not neu and not ty.get("fluegel")) else 0, None, nur_online]   # neue Modelle immer als glb (Bibliothek kennt sie nicht)
             if ty["id"] in STEGE:                                    # Brücken/Wehre: Höhe aus dem unveränderten Gelände; begehbarer Steg wie im Spiel
                 st = STEGE[ty["id"]]; gy0 = boden_hoehe(x, y, 0, 0, 0, 0)
                 a_, b_ = drehe(st[0], st[1], dr), drehe(st[2], st[3], dr)
@@ -304,7 +304,10 @@ glb = {ty["id"]: ty["glb"] for ty in T if ty.get("glb")}
 ur = lambda k: NEU[k][1] if k in NEU else k                       # ursprüngliche Objektart (Maßstab, Kategorie)
 for k, (mk, _o) in NEU.items(): glb[k] = stilobj.glb_pfad(mk)      # Modelle der neuen Arten sind schon auf Zielhöhe: Maßstab 1
 json.dump({"typen": list(tnr), "glb": {k: glb.get(k, "") for k in tnr}, "massstab": {k: (1 if k in NEU else next(ty.get("massstab", 1) for ty in T if ty["id"] == k)) for k in tnr},
-           "kat": {k: next(ty["kategorie"] for ty in T if ty["id"] == ur(k)) for k in tnr}, "plaetze": objekte}, open(os.path.join(AUS, "objekte.json"), "w"), separators=(",", ":"))
+           "kat": {k: next(ty["kategorie"] for ty in T if ty["id"] == ur(k)) for k in tnr},
+           # Tore mit Flügeln (Bibliothek „fluegel“/„oeffnen“, Welt #533): skripte/welt.gd dreht die Flügelknoten bei Annäherung auf
+           "fluegel": {k: {"fluegel": ty["fluegel"], "weit": float((ty.get("oeffnen") or {}).get("weit", 3.5))} for k in tnr for ty in T if ty["id"] == ur(k) and ty.get("fluegel")},
+           "plaetze": objekte}, open(os.path.join(AUS, "objekte.json"), "w"), separators=(",", ":"))
 # Modelle der neuen Arten nach modelle/stil/obj (meshopt/Quantisierung entpacken, Godot liest sie sonst nicht)
 if not UNTER and NEU:
     GT = os.environ.get("GLTF_TRANSFORM", "npx --yes @gltf-transform/cli@4").split()

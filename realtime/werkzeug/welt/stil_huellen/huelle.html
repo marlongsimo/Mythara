@@ -92,9 +92,16 @@ async function koerper(g, plan, ki) {
 async function huelle(plan) { const g = new THREE.Group(); TRI = 0; for (let ki = 0; ki < plan.koerper.length; ki++) await koerper(g, plan, ki); return { g, t: TRI }; }
 /* Zu zwei Gruppen backen (Hülle, Dach): je Muster und Farbe ein Netz nur mit Positionen (das Spiel rechnet Normalen, Farben und UVs selbst wie bei Teile) */
 const { mergeVertices } = await import('three/addons/utils/BufferGeometryUtils.js');
+/* Türen öffnen sich (Nutzer 15.12.): das Türblatt der Tür-Module (Knoten „<Wand>.tuer“, Ursprung im Scharnier, im Spiel als
+   „…tuer“) kommt nicht in die Hülle; je Tür merken wir Angel (Lage) und Drehung, das Blatt selbst wird einmal je Wandart als eigenes Modell ausgegeben */
+const istBlatt = (m) => { for (let p = m; p; p = p.parent) if (/tuer$/.test(p.name || '')) return p; return null; };
+let TUEREN = [], BLATT = null;
 function backen(g) {
-  g.updateMatrixWorld(true); const T = { huelle: new Map(), dach: new Map() };
-  g.traverse((m) => { if (!m.isMesh) return; let dach = false; for (let p = m; p; p = p.parent) { if (p.userData && p.userData.keinDach) break; if (p.userData && p.userData.dachGruppe) { dach = true; break; } }
+  g.updateMatrixWorld(true); const T = { huelle: new Map(), dach: new Map() }; TUEREN = []; BLATT = null;
+  g.traverse((n) => { if (!/tuer$/.test(n.name || '') || TUEREN.some((t) => t.n === n)) return; const q = new THREE.Quaternion(), pp = new THREE.Vector3(), sc = new THREE.Vector3(); n.matrixWorld.decompose(pp, q, sc);
+    const e = new THREE.Euler().setFromQuaternion(q, 'YXZ'); TUEREN.push({ n, w: [+pp.x.toFixed(3), +pp.y.toFixed(3), +pp.z.toFixed(3), +THREE.MathUtils.radToDeg(e.y).toFixed(1)] });
+    if (!BLATT) { BLATT = n.clone(true); BLATT.position.set(0, 0, 0); BLATT.rotation.set(0, 0, 0); BLATT.scale.copy(sc); } });
+  g.traverse((m) => { if (!m.isMesh || istBlatt(m)) return; let dach = false; for (let p = m; p; p = p.parent) { if (p.userData && p.userData.keinDach) break; if (p.userData && p.userData.dachGruppe) { dach = true; break; } }
     const geo = m.geometry.index ? m.geometry.toNonIndexed() : m.geometry; const pos = geo.attributes.position; const mats = Array.isArray(m.material) ? m.material : [m.material];
     const gruppen = geo.groups.length ? geo.groups : [{ start: 0, count: pos.count, materialIndex: 0 }]; const v = new THREE.Vector3(); const col = geo.attributes.color; const cc = new THREE.Color();
     for (const gr of gruppen) { const mt = mats[gr.materialIndex || 0]; const n = mt.name || ''; const mu = /Ziegel/.test(n) ? 'ziegel' : /Holz|Bohle|Hirnholz|Dach_Unten/.test(n) ? 'holz' : /Stein/.test(n) ? 'stein' : 'glatt'; const c0 = mt.color || new THREE.Color(1, 1, 1); const M = T[dach ? 'dach' : 'huelle'];
@@ -116,6 +123,8 @@ const PLAENE = await (await fetch('/vorschau/' + LISTE)).json();
 window.__huellen = {};
 for (const plan of PLAENE) { WAND = BRETTER && BRETTER.test(plan.id) ? 'bretter' : WAND0; WN = WAND[0].toUpperCase() + WAND.slice(1); const { g, t } = await huelle(plan); const aus = backen(g);
   const buf = await new GLTFExporter().parseAsync(aus, { binary: true }); const u8 = new Uint8Array(buf); let s = ''; for (let i = 0; i < u8.length; i += 0x8000) s += String.fromCharCode.apply(null, u8.subarray(i, i + 0x8000));
-  window.__huellen[plan.id] = { glb: btoa(s), dreiecke: Math.round(t) }; }
+  window.__huellen[plan.id] = { glb: btoa(s), dreiecke: Math.round(t), tueren: TUEREN.map((q) => q.w) };
+  if (BLATT && !window.__huellen['__tuerblatt_' + WAND]) { const bb = await new GLTFExporter().parseAsync(BLATT, { binary: true }); const b8 = new Uint8Array(bb); let s2 = ''; for (let i = 0; i < b8.length; i += 0x8000) s2 += String.fromCharCode.apply(null, b8.subarray(i, i + 0x8000));
+    window.__huellen['__tuerblatt_' + WAND] = { glb: btoa(s2), dreiecke: 0, tueren: [] }; } }
 window.__fertig = true;
 </script></body></html>

@@ -48,6 +48,8 @@ for t in dinge:
     _nk = stilobj.schluessel(id_, t[1], t[2])   # Deko-Baum mit neuem Modell aus huellen.json (Design-Overhaul #433, wie im Web)
     if _nk:
         welt["glb"].setdefault(stilobj.glb_pfad(_nk), {"massstab": 1, "items": []})["items"].append(eintrag); modelle.add(stilobj.glb_pfad(_nk))
+    elif typ.get("fluegel"):
+        continue   # Tore mit Flügeln: über daten/welt/objekte.json (bauen_welt.py), dort dreht welt.gd die Flügel
     elif typ.get("glb") and "bankkiste" not in typ["glb"]:  # KHR_mesh_quantization-Reste: bankkiste -> Platzhalter
         welt["glb"].setdefault(typ["glb"], {"massstab": typ.get("massstab", 1), "items": []})["items"].append(eintrag); modelle.add(typ["glb"])
     elif id_ in plaene:

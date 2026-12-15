@@ -60,7 +60,7 @@ func stil_typ(typ: String) -> String:
 			return k
 	return ""
 
-var werk          ## werkstatt.gd
+## werk (werkstatt.gd): weiter unten bei den Brücken deklariert
 var plaene := {}  ## Haus-Generator: Bauplan-id -> Bauplan (neue Häuser ohne fertiges Modell, gebaut aus den Bauteilen)
 var _hausbau
 
@@ -212,9 +212,105 @@ func platzieren(knoten: Node3D, eintrag: Dictionary, ox: float, oz: float) -> vo
 	var z := oz + float(eintrag.get("y", 0))
 	var s := float(eintrag.get("s", 1.0))
 	var hy: float = haupt._h(x, z - 0.5) if knoten.get_meta("art", "") == "gebaeude" else haupt._h(x, z)
+	var typ := String(eintrag.get("objekt", ""))
+	if bib.get(typ, {}).get("lauf", null) is Array:
+		hy = lauf_hoehe(eintrag, ox, oz, hy)
 	knoten.position = Vector3(x, hy, z)
 	knoten.rotation = Vector3(0, -deg_to_rad(float(eintrag.get("dreh", 0))), 0)
 	knoten.scale = Vector3.ONE * s
+
+# ───────────────────────── Brücken, Stege, Trittsteine: Höhe übers Wasser ─────────────────────────
+## Regel (Welt 15.12., gleich in godot/bauen_welt.py): Teile mit Lauffläche (Bibliothek „lauf“) stehen nicht auf dem Grund.
+## - Trittsteine und Floß: auf dem Wasserspiegel, wenn sie im Wasser liegen.
+## - Brückenteile: alle sich berührenden Teile (Abstand ≤ 0,6 m, wie drei.mjs) bilden eine Brücke; liegt sie über Wasser,
+##   kommt die ganze Brücke auf Uferhöhe = höchster trockener Boden im Umkreis von 1,5 m um ihre Laufflächen
+##   (gibt es keinen, 30 cm über dem Wasserspiegel). An Land bleibt jedes Teil auf seinem Boden.
+var werk   ## werkstatt.gd (für die übrigen Teile derselben Brücke); ohne bleibt nur das einzelne Teil
+
+const UFER_RAND := 1.5
+
+## Lauffläche eines Eintrags in Godot-Koordinaten [x0, z0, x1, z1] (gedreht und skaliert wie shared/welt/bau.ts drehe())
+func lauf_rechteck(e: Dictionary, ox: float, oz: float) -> Array:
+	var l: Array = bib[String(e["objekt"])]["lauf"]
+	var s := float(e.get("s", 1.0))
+	var d := (int(round(float(e.get("dreh", 0.0)))) % 360 + 360) % 360
+	var ecken := []
+	for p in [[float(l[0]), float(l[1])], [float(l[2]), float(l[3])]]:
+		var u: float = p[0]
+		var v: float = p[1]
+		var q := [u, v]
+		if d == 90: q = [-v, u]
+		elif d == 180: q = [-u, -v]
+		elif d == 270: q = [v, -u]
+		ecken.append(Vector2(ox + float(e.get("x", 0)) + q[0] * s, oz + float(e.get("y", 0)) + q[1] * s))
+	return [minf(ecken[0].x, ecken[1].x), minf(ecken[0].y, ecken[1].y), maxf(ecken[0].x, ecken[1].x), maxf(ecken[0].y, ecken[1].y)]
+
+static func _schwimmt(typ: String) -> bool:
+	return "trittstein" in typ or "floss" in typ
+
+## Felder [fx, fz] des Geländebilds unter einem Rechteck (Godot-Koordinaten), um rand erweitert
+func _felder(r: Array, rand: float) -> Array:
+	var gel = haupt.gelaende_obj
+	var aus := []
+	for fz in range(int(floor(r[1] - rand - gel.z0)), int(floor(r[3] + rand - gel.z0)) + 1):
+		for fx in range(int(floor(r[0] - rand - gel.x0)), int(floor(r[2] + rand - gel.x0)) + 1):
+			if fx >= 0 and fz >= 0 and fx < gel.b and fz < gel.h:
+				aus.append(Vector2i(fx, fz))
+	return aus
+
+func lauf_hoehe(e: Dictionary, ox: float, oz: float, boden: float) -> float:
+	var gel = haupt.gelaende_obj
+	if gel == null or gel.wasser_b.is_empty():
+		return boden
+	var typ := String(e["objekt"])
+	if _schwimmt(typ):
+		var w := -INF
+		for f in _felder(lauf_rechteck(e, ox, oz), 0.0):
+			if gel.nass(f.x, f.y):
+				w = maxf(w, gel.wasser_punkt(f.x, f.y))
+		return w if w > -INF else boden
+	# Brücke: zusammenhängende Teile sammeln
+	var gruppe := [e]
+	if werk != null:
+		var andere := []
+		for o in werk.objekte:
+			if o != e and bib.get(String(o.get("objekt", "")), {}).get("lauf", null) is Array and not _schwimmt(String(o["objekt"])):
+				andere.append(o)
+		var offen := [e]
+		while not offen.is_empty():
+			var a: Dictionary = offen.pop_back()
+			var ra := lauf_rechteck(a, ox, oz)
+			for o in andere.duplicate():
+				var rb := lauf_rechteck(o, ox, oz)
+				if ra[0] < rb[2] + 0.6 and rb[0] < ra[2] + 0.6 and ra[1] < rb[3] + 0.6 and rb[1] < ra[3] + 0.6:
+					andere.erase(o)
+					gruppe.append(o)
+					offen.append(o)
+	var nass := false
+	var ufer := -INF
+	var spiegel := -INF
+	for g in gruppe:
+		var r := lauf_rechteck(g, ox, oz)
+		for f in _felder(r, 0.0):
+			if gel.nass(f.x, f.y):
+				nass = true
+				spiegel = maxf(spiegel, gel.wasser_punkt(f.x, f.y))
+		for f in _felder(r, UFER_RAND):
+			if not gel.nass(f.x, f.y):
+				ufer = maxf(ufer, gel.hoehe_bei(gel.x0 + f.x + 0.5, gel.z0 + f.y + 0.5))
+	if not nass:
+		return boden
+	return ufer if ufer > -INF else spiegel + 0.3
+
+## Nach dem Setzen oder Verschieben eines Brückenteils: alle Teile derselben Brücke neu auf Höhe bringen
+func bruecke_nachfuehren(e: Dictionary, ox: float, oz: float) -> void:
+	if werk == null or not (bib.get(String(e.get("objekt", "")), {}).get("lauf", null) is Array):
+		return
+	for o in werk.objekte:
+		if bib.get(String(o.get("objekt", "")), {}).get("lauf", null) is Array:
+			var n = werk.knoten.get(String(o.get("id", "")))
+			if n != null:
+				platzieren(n, o, ox, oz)
 
 ## Umriss des Modells (lokal, ohne Lage) – für Auswahl und Prüfungen
 func aabb(knoten: Node3D) -> AABB:

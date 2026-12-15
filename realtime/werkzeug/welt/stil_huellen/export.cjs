@@ -8,6 +8,9 @@ const [stil, out] = process.argv.slice(2);
   await p.waitForFunction(() => window.__fertig === true, null, { timeout: 500000 });
   const h = await p.evaluate(() => window.__huellen); const info = {};
   fs.mkdirSync(out, { recursive: true });
-  for (const [id, v] of Object.entries(h)) { fs.writeFileSync(out + '/' + id + (stil ? '@' + stil : '') + '.glb', Buffer.from(v.glb, 'base64')); info[id] = v.dreiecke; }
+  const tueren = {};
+  for (const [id, v] of Object.entries(h)) { const blatt = id.startsWith('__tuerblatt_'); fs.writeFileSync(out + '/' + (blatt ? 'tuerblatt_' + id.slice(12) : id + (stil ? '@' + stil : '')) + '.glb', Buffer.from(v.glb, 'base64')); info[id] = v.dreiecke;
+    if (!blatt) tueren[id + (stil ? '@' + stil : '')] = v.tueren || []; }
+  fs.writeFileSync(out + '/tueren' + (stil ? '@' + stil : '') + '.json', JSON.stringify(tueren));   /* je Hülle die Angeln [x, y, z, Drehung um y in Grad] der herausgenommenen Türblätter */
   console.log(JSON.stringify(info)); await b.close();
 })();
