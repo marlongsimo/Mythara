@@ -24,6 +24,7 @@ PROPS = {
  "dorf_marktstand_03": (3.0, 2.2, 1.0, "#3b5a9a"), "dorf_heuballen_01": (1.0, 0.8, 1.0, "#c8a850"),
  "dorf_brunnen_01": (2.3, 1.0, 2.3, "#8d8a84"), "dorf_tor_01": (4.0, 3.5, 0.4, "#7a5638"),
 }
+import stilobj
 welt = {"b": len(gel[0]), "h": len(gel), "gelaende": gel, "farben": gart,
         "start": spiel["start"][0], "glb": {}, "props": {}, "gebaeude": []}
 modelle = set()
@@ -44,7 +45,10 @@ welt["hoehe"] = [round(v, 2) for z in hoehe for v in z]
 for t in dinge:
     typ = idx["typen"][t[0]]; id_ = typ["id"]
     eintrag = [t[1]-OX, t[2]-OY, t[3], (t[6] if len(t) > 6 and t[6] else 0), t[4] or 0]
-    if typ.get("glb") and "bankkiste" not in typ["glb"]:  # KHR_mesh_quantization-Reste: bankkiste -> Platzhalter
+    _nk = stilobj.schluessel(id_, t[1], t[2])   # Deko-Baum mit neuem Modell aus huellen.json (Design-Overhaul #433, wie im Web)
+    if _nk:
+        welt["glb"].setdefault(stilobj.glb_pfad(_nk), {"massstab": 1, "items": []})["items"].append(eintrag); modelle.add(stilobj.glb_pfad(_nk))
+    elif typ.get("glb") and "bankkiste" not in typ["glb"]:  # KHR_mesh_quantization-Reste: bankkiste -> Platzhalter
         welt["glb"].setdefault(typ["glb"], {"massstab": typ.get("massstab", 1), "items": []})["items"].append(eintrag); modelle.add(typ["glb"])
     elif id_ in plaene:
         pl = plaene[id_]

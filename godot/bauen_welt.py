@@ -4,7 +4,7 @@ Alles kommt per Skript aus den Weltdaten, nichts wird von Hand gebaut. Chunks (3
 Aufruf: python3 bauen_welt.py <Ordner mit gebackenen Weltdaten> [untergrund]     Ausgabe: daten/welt/* (Oberwelt) bzw. daten/untergrund/* (alle Chunks, die nicht
 Oberwelt sind: Höhlen, Stollen, Gruften, Türme, Innenräume, Ankerholm, Horst; liegen im Streifen ab Weltfeld y 9600, siehe index.json gebiete)
 Bäume: außerhalb der Waldlande zeigt die Probe noch keine (kein Baummodell-Katalog); ihre Kollisionsfelder werden dort freigegeben."""
-import json, os, sys, hashlib
+import json, os, sys, hashlib, shutil, subprocess
 import numpy as np
 from PIL import Image
 
@@ -100,6 +100,8 @@ def _gelöschte_objekte():
 VERBORGEN = _gelöschte_objekte()
 print("Objekte gelöschter Stationen (ausgeblendet):", len(VERBORGEN))
 interaktionen = []                                   # Schilder, Wegweiser, Steine, Eingänge: Text zum Lesen (Tipp darauf)
+NEU = {}                                             # neue Objektmodelle (Design-Overhaul, stilobj.py): Name "n:<Art>[@<Stil>]" -> (Modellart, ursprüngliche Objektart)
+import stilobj
 objekte = []; tnr = {}                               # Bäume, Felsen, Bauteile, Sonderorte … (Geometrie aus der Bibliothek oder glb)
 ANTEIL = 0.30                                        # Anteil der Bäume, die stehen bleiben
 WALDCH = {f'{a}_{b}' for a, b in json.load(open(os.path.join(HIER, 'daten', 'chunks.json')))}
@@ -134,8 +136,11 @@ for (cx, cy), d in chunks.items():
         if ty["id"] in PLAENE and ty["kategorie"] == "gebaeude" or ty["id"] in BAU or (ty.get("glb") and ty["kategorie"] != "bewuchs" and 0 <= x < 96 and 0 <= y < 64):
             dinge.append([ty["id"], round(t[1] - 6400, 3), round(t[2] - 6400, 3), t[3], dr, ty["kategorie"], ty.get("glb") or "", ty.get("massstab", 1)])
         elif ty["id"] not in PLAENE and "nebel" not in ty["id"] and not (("brunnen" in ty["id"] or "marktstand" in ty["id"]) and 0 <= x < 96 and 0 <= y < 64):   # Brunnen/Stände der Waldmark: eigene Modelle (props_klar)
-            tid = tnr.setdefault(ty["id"], len(tnr))
-            ep = [tid, round(t[1] - 6400, 2), round(t[2] - 6400, 2), round(t[3], 3), dr, 1 if f"{cx}_{cy}" in WALDCH else 0, None, nur_online]
+            neu = stilobj.schluessel(ty["id"], t[1], t[2]) if t[0] in baum else None   # Deko-Baum mit neuem Modell aus huellen.json (wie im Web)
+            nm = "n:" + neu if neu else ty["id"]
+            if neu: NEU[nm] = (neu, ty["id"])
+            tid = tnr.setdefault(nm, len(tnr))
+            ep = [tid, round(t[1] - 6400, 2), round(t[2] - 6400, 2), round(t[3], 3), dr, 1 if (f"{cx}_{cy}" in WALDCH and not neu) else 0, None, nur_online]   # neue Modelle immer als glb (Bibliothek kennt sie nicht)
             if ty["id"] in STEGE:                                    # Brücken/Wehre: Höhe aus dem unveränderten Gelände; begehbarer Steg wie im Spiel
                 st = STEGE[ty["id"]]; gy0 = boden_hoehe(x, y, 0, 0, 0, 0)
                 a_, b_ = drehe(st[0], st[1], dr), drehe(st[2], st[3], dr)
@@ -171,7 +176,7 @@ gesperrt_n = 0
 Tid = {t["id"]: t for t in T}
 for p_ in objekte:
     if p_[7]: continue                                                      # nur mit Server gezeigte Bäume: kein Zusatz im Probe-Raster
-    kol = Tid[tnr_rev[p_[0]]].get("kollision")
+    kol = Tid[NEU.get(tnr_rev[p_[0]], (None, tnr_rev[p_[0]]))[1]].get("kollision")
     if kol: gesperrt_n += sperre(p_[1], p_[2], kol, p_[3])
 print("zusätzlich gesperrte Felder:", gesperrt_n)
 json.dump(interaktionen, open(os.path.join(AUS, "interaktionen.json"), "w"), ensure_ascii=False, separators=(",", ":")); print("Interaktionen:", len(interaktionen))
@@ -219,8 +224,18 @@ json.dump({"x0": X0, "z0": Z0, "b": B, "h": H, "cx0": CX0, "cy0": CY0, "cw": CW,
            "chunks": [[cx - CX0, cy - CY0] for (cx, cy) in sorted(chunks)]}, open(os.path.join(AUS, "welt.json"), "w"), separators=(",", ":"))
 json.dump(dinge, open(os.path.join(AUS, "plaetze.json"), "w"), separators=(",", ":"))
 glb = {ty["id"]: ty["glb"] for ty in T if ty.get("glb")}
-json.dump({"typen": list(tnr), "glb": {k: glb.get(k, "") for k in tnr}, "massstab": {k: next(ty.get("massstab", 1) for ty in T if ty["id"] == k) for k in tnr},
-           "kat": {k: next(ty["kategorie"] for ty in T if ty["id"] == k) for k in tnr}, "plaetze": objekte}, open(os.path.join(AUS, "objekte.json"), "w"), separators=(",", ":"))
+ur = lambda k: NEU[k][1] if k in NEU else k                       # ursprüngliche Objektart (Maßstab, Kategorie)
+for k, (mk, _o) in NEU.items(): glb[k] = stilobj.glb_pfad(mk)      # Modelle der neuen Arten sind schon auf Zielhöhe: Maßstab 1
+json.dump({"typen": list(tnr), "glb": {k: glb.get(k, "") for k in tnr}, "massstab": {k: (1 if k in NEU else next(ty.get("massstab", 1) for ty in T if ty["id"] == k)) for k in tnr},
+           "kat": {k: next(ty["kategorie"] for ty in T if ty["id"] == ur(k)) for k in tnr}, "plaetze": objekte}, open(os.path.join(AUS, "objekte.json"), "w"), separators=(",", ":"))
+# Modelle der neuen Arten nach modelle/stil/obj (meshopt/Quantisierung entpacken, Godot liest sie sonst nicht)
+if not UNTER and NEU:
+    GT = os.environ.get("GLTF_TRANSFORM", "npx --yes @gltf-transform/cli@4").split()
+    os.makedirs(os.path.join(HIER, "modelle", "stil", "obj"), exist_ok=True)
+    for mk in sorted({v[0] for v in NEU.values()}):
+        z = os.path.join(HIER, "modelle", "stil", "obj", mk + ".glb")
+        subprocess.run(GT + ["dequantize", os.path.join(stilobj.STIL, "obj", mk + ".glb"), z], check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    print(len({v[0] for v in NEU.values()}), "neue Baummodelle,", sum(1 for e in objekte if tnr_rev[e[0]] in NEU), "Bäume damit")
 json.dump(stege, open(os.path.join(AUS, "stege.json"), "w"), separators=(",", ":"))
 print(len(stege), "Stege;", len(objekte), "Objekt-Plätze,", len(tnr), "Typen")
 for f in ("splat.bild", "geh.bild", "hoehe.bild", "welt.json", "plaetze.json", "objekte.json"):
