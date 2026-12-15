@@ -691,7 +691,7 @@ if __name__ == "__main__":
             try:
                 if key != tid:
                     hull = huelle_lesen.lesen(os.path.join(stilobj.STIL, tid + "@" + st + ".glb"))
-                knoten, raeume = bauen(B[tid], hull); glb2(os.path.join(ziel, key + ".glb"), knoten); fertig.add(key); RAEUME[key] = raeume
+                knoten, raeume = bauen(B[tid], hull); glb2(os.path.join(ziel, key + ".glb"), knoten, kompakt=bool(hull)); fertig.add(key); RAEUME[key] = raeume
             except Exception as e:
                 print("Bauplan fehlgeschlagen:", key, repr(e)[:160]); plaetze.pop()
     for pl in plaetze: pl["raeume"] = RAEUME.get(pl["id"], [])
