@@ -26,7 +26,7 @@ const jetztS = () => Math.floor(Date.now() / 1000);
 /** Leerer Stand (frisch): Aussehen und Startwaffe aus dem echten Helden, sonst Vorgabe; Skills 0, keine Quests, Startinventar (inventar null) */
 export function frischerStand(aussehen?: Record<string, unknown> | null): AdminStand {
   const a = aussehen || {}, s = (k: string, std: string) => (typeof a[k] === "string" ? (a[k] as string) : std);
-  return { v: 1, held: { geschlecht: s("geschlecht", "mann"), frisur: s("frisur", "kurz"), bart: s("bart", "ohne"), haarfarbe: s("haarfarbe", "dunkelbraun"), hautfarbe: s("hautfarbe", "hell"), waffe: s("waffe", "schwert"),
+  return { v: 1, held: { geschlecht: s("geschlecht", "mann"), frisur: s("frisur", "kurz"), bart: s("bart", "ohne"), haarfarbe: s("haarfarbe", "dunkelbraun"), hautfarbe: s("hautfarbe", "hell"), oberteil: s("oberteil", "leinen"), waffe: s("waffe", "schwert"),
     skill_geschick: 0, skill_staerke: 0, skill_fernkampf: 0, skill_magie: 0, skill_lp: 0, skill_defense: 0, inventar: null, quests: {}, questpunkte: 0, lp_stand: null,
     created_at: "2020-01-01T00:00:00Z" /* nie „ganz neu“: kein Ankerholm-Start (#190) */ }, ep: {}, seelen: 0, siege: [], aktiv: "", position: null, voreinstellung: "frisch" };
 }
@@ -100,7 +100,7 @@ export function weiche(sb: Sb): Sb {
         H.questpunkte = (H.questpunkte || 0) + Math.min(10, Math.max(0, Number(a.p_punkte) || 0)); return fertig(true); }
       case "rpg_echtzeit_position_setzen": st.position = { region: String(a.p_region || ""), x: a.p_x === null ? null : Number(a.p_x), y: a.p_y === null ? null : Number(a.p_y), updated_at: new Date().toISOString() }; return fertig(null);
       case "rpg_echtzeit_held_setzen": st.aktiv = String(a.p_held || ""); return fertig(null);
-      case "rpg_held_aussehen_setzen": { const p = (a.p_aussehen as Record<string, unknown>) || {}; for (const k of ["geschlecht", "frisur", "bart", "haarfarbe", "hautfarbe"]) if (typeof p[k] === "string") H[k] = p[k]; return fertig(true); }
+      case "rpg_held_aussehen_setzen": { const p = (a.p_aussehen as Record<string, unknown>) || {}; for (const [k, sp] of [["g", "geschlecht"], ["frisur", "frisur"], ["bart", "bart"], ["haar", "haarfarbe"], ["haut", "hautfarbe"], ["oberteil", "oberteil"]]) { const w = p[k] ?? p[sp]; if (typeof w === "string") H[sp] = w; } if (p.oberteil === undefined && p.g !== undefined) H.oberteil = "leinen"; return fertig(true); } /* Salon schickt g/haar/haut (wie rpg_held_aussehen_setzen) */
       case "rpg_echtzeit_gutschrift": { const ep = (a.p_ep as Record<string, number>) || {}; for (const [k, v] of Object.entries(ep)) st.ep[k] = (st.ep[k] || 0) + Math.max(0, Math.floor(Number(v) || 0)); st.seelen += Math.max(0, Number(a.p_seelen) || 0); return fertig({ ep: st.ep, seelen: st.seelen }); }
       case "rpg_echtzeit_sieg": { const o = String(a.p_ort || ""), k = String(a.p_kampf || ""); if (!st.siege.some((s) => s.ort === o && s.kampf === k)) st.siege.push({ ort: o, kampf: k }); return fertig({ ok: true }); }
     }

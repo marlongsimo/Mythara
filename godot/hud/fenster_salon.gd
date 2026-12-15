@@ -16,15 +16,24 @@ func _ready() -> void:
 	var al: Dictionary = held.get("aussehen", {}) if held.get("aussehen") is Dictionary else {}
 	salon["alt"] = al.duplicate()
 	_a = al.duplicate() if not al.is_empty() else _a
-	for k in ["g", "frisur", "bart", "haar", "haut"]:
+	for k in ["g", "frisur", "bart", "haar", "haut", "oberteil"]:
 		if not _a.has(k):
-			_a[k] = {"g": "mann", "frisur": "undercut", "bart": "ohne", "haar": "dunkelbraun", "haut": "mittel"}[k]
+			_a[k] = {"g": "mann", "frisur": "undercut", "bart": "ohne", "haar": "dunkelbraun", "haut": "mittel", "oberteil": "leinen"}[k]
 	_grussmodus = String(sd.get("gruss", "")) != ""
 	if Spielzustand.has_signal("salon_ergebnis"):
 		Spielzustand.connect("salon_ergebnis", _ergebnis)
 	super._ready()
 	if Spielzustand.has_signal("held_geaendert"):
 		Spielzustand.held_geaendert.connect(func(): if not _grussmodus: _neu())
+
+## Das HUD ist selbst eine Skala (Entwurfshöhe 923): hier nicht noch einmal skalieren, sondern die Größe des HUD übernehmen
+func _anpassen() -> void:
+	var hud := get_parent()
+	scale = Vector2.ONE
+	position = Vector2.ZERO
+	size = hud.size if hud is Control else get_viewport().get_visible_rect().size
+	sicher = hud.sicher if hud != null and "sicher" in hud else Rect2()
+	neu_angeordnet.emit()
 
 func _bauen() -> void:
 	if _grussmodus:
@@ -70,7 +79,7 @@ func _unhandled_key_input(e: InputEvent) -> void:
 		super._unhandled_key_input(e)
 
 static func testdaten(v: String) -> Dictionary:
-	Spielzustand.held = {"aussehen": {"g": "mann", "frisur": "undercut", "bart": "kurz", "haar": "dunkelbraun", "haut": "mittel"}}
+	Spielzustand.held = {"aussehen": {"g": "mann", "frisur": "undercut", "bart": "kurz", "haar": "dunkelbraun", "haut": "mittel"}}   # ohne oberteil: Standard leinen
 	test_salon = {"name": "Nias Salon", "wer": "Nia", "preis": 250, "gruss": "Willkommen in meinem Salon. Setz dich, ich zeige dir, was ich aus dir machen kann.", "ja": "Zum Spiegel", "nein": "Nicht jetzt"}
 	if v == "spiegel":
 		test_salon["gruss"] = ""

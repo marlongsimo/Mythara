@@ -125,6 +125,7 @@ TESTS=(
   wachtsiegel-welt
   fuer-die-wacht-welt
   salon-welt
+  aussehen-v5
   seo-kopf
   statistik
   statistik-welt

@@ -3,8 +3,8 @@ S = '/tmp/claude-0/s/744156721948/scratchpad/'; H5 = S + 'wt_h5/fabrik/assets/he
 inhalt = json.load(open(H5 + 'inhalt.json'))
 V = {'koerper.kopf': 'kopf', 'koerper.hals': 'hals', 'augen': 'augen', 'augenbrauen': 'brauen', 'koerper.rumpf': 'rumpf', 'koerper.hose': 'hose', 'koerper.fuesse': 'fuesse'}
 ST = ["gewoehnlich", "selten", "episch", "legendaer", "mythisch"]
-FRISUR = {'mann': {'undercut': 'slickback', 'knoten': 'simpleparted', 'stachel': 'mohawk', 'langzopf': 'ponytail', 'offen': 'dreads'},
-          'frau': {'dutt': 'buns', 'wellen': 'long', 'bob': 'bob', 'seitenzopf': 'ponytail_2', 'pferdeschwanz': 'ponytail_2'}}
+FRISUR = {'mann': {'undercut': 'slickback', 'knoten': 'simpleparted', 'stachel': 'mohawk', 'langzopf': 'ponytail', 'offen': 'dreads', 'halbglatze': 'balding', 'kurzhaar': 'buzzed'},
+          'frau': {'dutt': 'buns', 'wellen': 'long', 'bob': 'bob', 'seitenzopf': 'ponytail_2', 'pferdeschwanz': 'ponytail_2', 'kurzhaar': 'buzzedfemale', 'dreads': 'longdreads'}}
 BART = {'kurz': 'muttonchops', 'vollbart': 'beard', 'spitzbart': 'moustache', 'lang': 'beard', 'zoepfe': 'beard'}
 ERSETZT = {
  'kopf.helm.eisenwacht': 'kopf.helm.embersteel', 'ruestung.brust.eisenwacht': 'ruestung.brust.embersteel', 'ruestung.beine.eisenschienen': 'ruestung.beine.embersteel',
@@ -49,6 +49,14 @@ for g in ('mann', 'frau'):
       'hautfarben': ['hell', 'mittel', 'oliv', 'braun', 'dunkel'], 'haut_textur': f'held5{g}.haut.<farbe>.webp',
       'ersetzt': ERSETZT, 'frisur_ersetzt': v4.get('frisur_ersetzt', {}), 'bart_ersetzt': v4.get('bart_ersetzt', {}),
     }
+    m['haarfarbe'] = {'hinweis': 'Eine Haarfarbe für Haare, Bart und Augenbrauen (Nutzer 15.12.): alle drei grau mit gleichem Grundton gebaut, im Spiel wie bisher Farbe/gebaut multiplizieren.',
+                      'netze': ['kopf.haar.*', 'kopf.bart.*', 'koerper.brauen'], 'gebaut': hc}
+    PAL = {'leinen': [132, 119, 99], 'himmelblau': [70, 97, 131], 'marine': [43, 48, 72], 'schwarz': [45, 45, 44], 'senf': [119, 91, 29], 'steingrau': [96, 76, 75], 'terrakotta': [106, 58, 36], 'violett': [82, 51, 79], 'waldgruen': [61, 78, 50], 'weinrot': [101, 45, 43]}
+    m['oberteil'] = {'hinweis': 'Farbe des Oberteils (Nutzer 15.12.): fertig gemalte Fassungen, im Spiel die Grundfarbtextur des Materials tauschen. Grundkleidung: Material grundkleidung im Körper (Hemd, Hose und Schuhe auf einer Textur, nur das Hemd ändert sich). Training: Material ruestung im Teil ruestung.brust.training (nur der Umhang ändert sich). Standard leinen.',
+                     'standard': 'leinen', 'farben': PAL,
+                     'grundkleidung': {'material': 'grundkleidung', 'netz': 'koerper.rumpf', 'textur': f'held5{g}.oberteil.grund.<farbe>.webp'},
+                     'training': {'material': 'ruestung', 'teil': 'ruestung.brust.training', 'textur': f'held5{g}.oberteil.training.<farbe>.webp'},
+                     'halb': f'Handy: dieselben Namen mit .halb vor .webp (512 Pixel)'}
     th = {}
     import glob as _g
     for f in sorted(_g.glob(S + f'h5s/halb/teile/{g}/*.glb')):

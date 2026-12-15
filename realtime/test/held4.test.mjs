@@ -31,7 +31,7 @@ for (const g of ["mann", "frau"]) { const V = JSON.parse(readFileSync(join(IMG, 
 
 console.log("Frisuren und Bärte");
 for (const g of ["mann", "frau"]) { const V = JSON.parse(readFileSync(join(IMG, `held4${g}.json`), "utf8"));
-  const ids = M.FRISUREN[g].map((x) => x.id).filter((x) => x !== "glatze").sort(), json = V.frisuren.map((x) => x.id).sort();
+  const ids = M.FRISUREN[g].map((x) => x.id).filter((x) => x !== "glatze" && !M.FRISUREN_V5[g][x]).sort() /* v5-Frisuren gibt es nur am Held v5 (test/aussehen-v5) */, json = V.frisuren.map((x) => x.id).sort();
   check(ids.join() === json.join(), `${g}: Frisuren wie im Verzeichnis (${ids.join(", ")})`);
   check(Object.entries(V.frisur_ersetzt).every(([alt, neu]) => (M.FRISUR_ALT[g][alt] || alt) === neu), `${g}: Zuordnung alte → neue Frisur wie json frisur_ersetzt`);
   if (g === "mann") { check(M.BAERTE.map((x) => x.id).filter((x) => x !== "ohne").sort().join() === V.baerte.map((x) => x.id).sort().join(), "Bärte wie im Verzeichnis");
