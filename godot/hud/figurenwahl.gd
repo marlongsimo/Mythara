@@ -39,6 +39,9 @@ static var _shader: Shader
 static var _fonts := {}
 var _a := {"g": "mann", "frisur": "undercut", "bart": "ohne", "haar": "dunkelbraun", "haut": "mittel"}
 var _waffe := "schwert"
+## Nias Salon (fenster_salon.gd): gesetzt = dieselbe Auswahl für einen vorhandenen Helden – andere Überschrift, Preis, „Wie vorher“, „Für ◈ n ändern“ statt „Abenteuer beginnen“
+var salon: Dictionary = {}
+var _salon_meldung: Label
 var _schritt := 1
 var _richtung := 2
 var _fehler: Label
@@ -343,7 +346,9 @@ func _bauen() -> void:
 	c.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(c)
 	SStil.sprachwahl(self, Vector2(size.x - 100, 11))
-	if not _helden().is_empty():
+	if not salon.is_empty():
+		_bau_aussehen(c)
+	elif not _helden().is_empty():
 		_bau_spielen(c)
 	elif _schritt == 1 or OHNE_WAFFENWAHL:
 		_bau_aussehen(c)
@@ -378,6 +383,10 @@ func _hintergrund() -> void:
 	add_child(o)
 
 func _kopf(c: Control, unter: String) -> void:
+	if not salon.is_empty():
+		_text(c, Tx.t(String(salon.get("name", "Nias Salon"))).to_upper(), Rect2(500, 20, 1000, 44), 34, Color("e4bd5e"), HORIZONTAL_ALIGNMENT_CENTER, 2.7)
+		_text(c, Tx.t("Wähle ein neues Aussehen – bezahlt wird erst beim Bestätigen."), Rect2(500, 64, 1000, 22), 18, MATT, HORIZONTAL_ALIGNMENT_CENTER, 0.0, SStil.schrift_fett())
+		return
 	_text(c, Tx.t("Erschaffe deinen Helden").to_upper(), Rect2(500, 20, 1000, 44), 34, Color("e4bd5e"), HORIZONTAL_ALIGNMENT_CENTER, 2.7)
 	_text(c, Tx.t(unter), Rect2(500, 64, 1000, 22), 18, MATT, HORIZONTAL_ALIGNMENT_CENTER, 0.0, SStil.schrift_fett())
 
@@ -439,7 +448,7 @@ func _bau_aussehen(c: Control) -> void:
 	], 40, 14, "held_plakette"))
 	_text(c, Tx.t(RICHTUNGEN[_richtung]), Rect2(650, 541 + dy, 124, 32), 12, Color("f3e3b4"))
 	# rechts: Auswahl
-	var hoch := 550.0 if mann else 470.0
+	var hoch := (550.0 if mann else 470.0) + (60.0 if not salon.is_empty() else 0.0)
 	_tafel(c, Rect2(1037, 97 + dy, 556, hoch), true)
 	var f := 122.0 + dy
 	_feldname(c, 1060, f, Tx.t("Geschlecht"))
@@ -465,6 +474,9 @@ func _bau_aussehen(c: Control) -> void:
 	_feldname(c, 1060, f, Tx.t("Hautfarbe"))
 	_farben(c, f + 44, "haut", HAUT)
 	f += 113.0
+	if not salon.is_empty():
+		_bau_salon_unten(c, f)
+		return
 	_knopf = _knopf_gold(c, Rect2(1059, f, 512, 52), Tx.t("Abenteuer beginnen").to_upper() if OHNE_WAFFENWAHL else Tx.t("Weiter zur Startwaffe").to_upper(), func():
 		if OHNE_WAFFENWAHL:
 			_erstellen()
@@ -480,6 +492,46 @@ func _bau_aussehen(c: Control) -> void:
 	ab.pressed.connect(func(): Konto.abmelden())
 	ab.position = Vector2(1315 - 30, f + 84)
 	c.add_child(ab)
+
+## Salon: Preis und Splitter, „Wie vorher“, „Für ◈ n ändern“, Meldung, Zurück
+func _bau_salon_unten(c: Control, f: float) -> void:
+	var preis := int(salon.get("preis", 0))
+	var hat := int(Netz.anzahl_im_rucksack("splitter"))
+	var alt: Dictionary = salon.get("alt", {})
+	var anders := false
+	for k in ["g", "frisur", "bart", "haar", "haut"]:
+		if String(_a.get(k, "")) != String(alt.get(k, "")):
+			anders = true
+	var genug := hat >= preis
+	_text(c, "%s: ◈ %d · %s: ◈ %d" % [Tx.t("Preis"), preis, Tx.t("Deine Splitter"), hat], Rect2(1059, f - 8.0, 512, 26), 17, Color("d9c9a2") if genug else Color("ee8888"), HORIZONTAL_ALIGNMENT_CENTER, 0.0, SStil.schrift_fett())
+	var vorher := _knopf_gold(c, Rect2(1059, f + 24.0, 246, 46), Tx.t("Wie vorher").to_upper(), func():
+		_a = alt.duplicate()
+		_neu())
+	vorher.disabled = not anders
+	_knopf = _knopf_gold(c, Rect2(1325, f + 24.0, 246, 46), Tx.t("Für ◈ %d ändern") % preis, func():
+		if _knopf:
+			_knopf.disabled = true
+		Netz.salon_bitten(_a.duplicate()))
+	_knopf.disabled = not (anders and genug)
+	var m := Tx.t("Wähle ein neues Aussehen – bezahlt wird erst beim Bestätigen.")
+	if anders and not genug:
+		m = Tx.t("Dir fehlen %d Splitter.") % (preis - hat)
+	elif anders:
+		m = Tx.t("Werte, Klasse, Fortschritt und Startwaffe bleiben, wie sie sind.")
+	_salon_meldung = _text(c, m, Rect2(1059, f + 92.0, 512, 24), 15, Color("d9c9a2"), HORIZONTAL_ALIGNMENT_CENTER, 0.0, SStil.schrift())
+	_text(c, Tx.t("Die angelegte Rüstung passt sich an."), Rect2(1059, f + 112.0, 512, 22), 13, MATT, HORIZONTAL_ALIGNMENT_CENTER, 0.0, SStil.schrift())
+	var zu := LinkButton.new()
+	zu.text = Tx.t("Zurück")
+	zu.add_theme_font_override("font", SStil.schrift())
+	zu.add_theme_font_size_override("font_size", 16)
+	zu.add_theme_color_override("font_color", Color(0.72, 0.67, 0.56))
+	zu.pressed.connect(func(): _salon_zu())
+	zu.position = Vector2(1062, f + 114.0)
+	c.add_child(zu)
+
+## Wird vom Salon-Fenster überschrieben (schließt das Fenster)
+func _salon_zu() -> void:
+	pass
 
 func _pfeilzeile(c: Control, y: float, feld: String, liste: Array) -> void:
 	var idx := 0

@@ -1050,6 +1050,29 @@ func _initialize() -> void:
 	t.set_font_size("font_size", "FolgZu", 39)
 	t.set_color("font_color", "FolgZu", Color("f3e3b5"))
 	t.set_color("font_hover_color", "FolgZu", Color("ffd36a"))
+	# ── Boss-Wahl (bosswahl.ts; Karten und Knöpfe aus .tafel.bosswahl gebacken, Warnbänder als Flachboxen) ──
+	t.set_type_variation("BwKarte", "Panel")
+	t.set_stylebox("panel", "BwKarte", box("bw_karte", 27, 27, 27, 27, false))
+	t.set_type_variation("BwKarteZuletzt", "Panel")
+	t.set_stylebox("panel", "BwKarteZuletzt", box("bw_karte_zuletzt", 27, 27, 27, 27, false))
+	knopf(t, "BwJa", box("bw_ja", 18, 18, 18, 18, false), Vector4(0, 0, 0, 0))
+	knopf(t, "BwNein", box("bw_nein", 18, 18, 18, 18, false), Vector4(0, 0, 0, 0))
+	for bt in [["BwSicher", Color(40.0 / 255.0, 80.0 / 255.0, 40.0 / 255.0, 0.35), Color("5e9a4e")], ["BwGefaehrlich", Color(110.0 / 255.0, 24.0 / 255.0, 18.0 / 255.0, 0.45), Color("c0483a")]]:
+		t.set_type_variation(bt[0], "Panel")
+		var bs := StyleBoxFlat.new()
+		bs.bg_color = bt[1]
+		bs.border_color = bt[2]
+		bs.set_border_width_all(3)
+		bs.set_corner_radius_all(9)
+		t.set_stylebox("panel", bt[0], bs)
+	for bv in [["BwTitel", cinzel, 49, "f6e2b0"], ["BwName", cinzel, 34, "ffe7b0"], ["BwText", inter, 26, "cdb98a"], ["BwEintritt", inter_f2, 26, "ffd36a"], ["BwEintrittFehlt", inter_f2, 26, "ff8a6a"],
+			["BwSym", inter, 55, "e9dcb8"], ["BwTodKlSicher", inter_f2, 24, "a8e890"], ["BwTodKlGef", inter_f2, 24, "ff8a76"],
+			["BwBandSicher", cinzel, 30, "a8e890"], ["BwBandGef", cinzel, 30, "ff8a76"], ["BwBandSichT", inter, 27, "cdeec0"], ["BwBandGefT", inter, 27, "f6d0c8"], ["BwBandGefGross", cinzel, 36, "ff8a76"],
+			["BwJaText", cinzel, 30, "ffe0d8"], ["BwNeinText", cinzel, 30, "ffe7b0"], ["BwMerk", inter, 26, "cdb98a"]]:
+		t.set_type_variation(bv[0], "Label")
+		t.set_font("font", bv[0], bv[1])
+		t.set_font_size("font_size", bv[0], bv[2])
+		t.set_color("font_color", bv[0], Color(bv[3]))
 	# ── Spielerkarte (welt.ts spielerKarte; Knöpfe der Tafel „.reihe button“ gebacken: haupt rot, normal dunkel, leise, warn) ──
 	knopf(t, "SkHaupt", box("sk_haupt", 18, 18, 18, 18, false), Vector4(0, 0, 0, 0))
 	knopf(t, "SkKnopf", box("sk_knopf", 18, 18, 18, 18, false), Vector4(0, 0, 0, 0))
