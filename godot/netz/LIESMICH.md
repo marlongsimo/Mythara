@@ -149,3 +149,8 @@ Die offene Welt, Türme, Untergrund und die Boss-Räume sind EINE Kampfwelt „w
 - Heldenstufe (`t:"stufe"`): setzt `Spielzustand.held.level`.
 - Filmmodus (`t:"film"`, nur Admins): `Spielzustand.film = {erlaubt, studio}`, Signal `film_geaendert`; `Netz.film_befehl("spezial"|"unverwundbar"|"angriff"|"statisten"|"statisten_weg", daten)` schickt `film_*` auf dem Kampfkanal (nur wenn erlaubt; der Server prüft Admin).
 - Test live: `netz/test/status_test.tscn` (frisches Konto, am Ende gelöscht; Update und Stufe als Servernachricht nachgestellt).
+
+## Gebet / Heilstellen (Paket 8)
+- `Netz.heilstellen()` (aus `netz/heilstellen.json`, erzeugt von `werkzeug/heilstellen.mjs`): `[{id, name, x, y, weit, schalter, abkling_min, zu, geheilt, voll}]` in Godot-Feldern; `Netz.heilstelle_bei(pos)`.
+- `Netz.beten()` meldet die Stelle und bittet den Server. Die Antwort steht im Chat (zu / Abklingzeit / geheilt / „fehlt nichts“); bei Heilung zusätzlich Signal `Spielzustand.gebet(heilung, lp, max)`.
+- Test: `netz/test/gebet_test.tscn` (live; die Ablehnung fern von der Kapelle – eine offene Kapelle braucht den Questschalter).

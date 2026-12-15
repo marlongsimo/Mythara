@@ -1416,6 +1416,8 @@ func _nachricht(roh: String) -> void:
 		"getrunken":
 			if m.get("wirkungen") is Array: _wirkungen(m.wirkungen)
 			var g := gegenstand(String(m.get("g", "")))
+			if m.get("gebet", false):
+				Spielzustand.gebet.emit(int(m.get("n", 0)), int(m.get("lp", 0)), int(m.get("max", 0)))
 			if not m.get("gebet", false) and int(m.get("n", 0)) > 0:
 				_system("%s: +%d Leben (%d / %d) | +%d health" % [g.get("name", "Trank"), int(m.n), int(m.get("lp", 0)), int(m.get("max", 0)), int(m.n)])
 		"todeshaufen":
@@ -1643,6 +1645,29 @@ func _salon_antwort(m: Dictionary) -> void:
 	elif not ok:
 		_system(text if text != "" else "Das geht gerade nicht. | Not possible right now.")
 	Spielzustand.salon_ergebnis.emit(ok, text, int(m.get("preis", 0)))
+
+# ───── Heilende Stellen / Beten (shared/heilstellen.ts): Kapellen, nur mit Schalter, Abklingzeit je Konto auf dem Server ─────
+var _heilstellen := []
+## Alle Heilstellen (netz/heilstellen.json): [{id, name, x, y (Godot-Felder), weit, schalter, abkling_min, zu, geheilt, voll}]
+func heilstellen() -> Array:
+	if _heilstellen.is_empty():
+		var f := FileAccess.open("res://netz/heilstellen.json", FileAccess.READ)
+		if f:
+			var d = JSON.parse_string(f.get_as_text())
+			if d is Array: _heilstellen = d
+	return _heilstellen
+
+## Die Heilstelle in Reichweite von pos (Godot-Felder) oder {} (nur Entfernung; ob sie offen ist, entscheidet der Server)
+func heilstelle_bei(pos: Vector2) -> Dictionary:
+	for h in heilstellen():
+		if Vector2(float(h.x), float(h.y)).distance_to(pos) <= float(h.weit): return h
+	return {}
+
+## Beten: meldet die Stelle und bittet den Server. Die Antwort steht im Chat (zu / Abklingzeit / geheilt / „fehlt nichts“); bei Heilung zusätzlich Signal Spielzustand.gebet(heilung, lp, max).
+func beten() -> void:
+	_aktiv_zuletzt = Time.get_ticks_msec()
+	_pos_melden(true)
+	_senden({"t": "beten"})
 
 func _kanal_auf() -> void:
 	var t := await Konto.token()
