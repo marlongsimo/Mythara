@@ -1,4 +1,6 @@
 /* Handwerk im Spiel (Browser): Werkbank, Herstellraster, Skill-Übersicht, Benutzen. Aufruf: node test/handwerk-ui.test.mjs (BILD=pfad/ für Fotos) */
+import { stationLage } from "./stationen_lage.mjs";
+const WB = stationLage("werkbank_osthof"), ST = stationLage("schneidertisch_osthof");
 import { createRequire } from "node:module"; import { createServer } from "node:http"; import { spawn } from "node:child_process";
 const require = createRequire(import.meta.url), { chromium } = require("playwright");
 let fehler = 0; const check = (ok, t) => { console.log((ok ? "✓ " : "✗ ") + t); if (!ok) fehler++; };
@@ -46,14 +48,14 @@ const bereit = (p) => p.waitForFunction(() => window.EZK && window.EZK.bereit &&
 
 const schirm = (p, x, y, h = 1.0) => p.evaluate(([x, y, h]) => { const W = window.EZW.welt3d; return W.motor.bildschirm(x, W.motor.hoehe(x, y) + h, y); }, [x, y, h]);
 try {
-  const anna = await spieler("Anna", "tok_anna_" + "x".repeat(30), [6530.5, 6428.5, "osthof"]); anna.setDefaultTimeout(90000);
+  const anna = await spieler("Anna", "tok_anna_" + "x".repeat(30), [WB[0], WB[1] + 2, "osthof"]); anna.setDefaultTimeout(90000);
   await anna.goto(B + S + "&vorwaermen=0"); await anna.waitForFunction(() => window.EZW && window.EZW.welt3d && window.EZW.welt3d.figur && window.EZW.welt3d.figur.geladen, null, { timeout: 120000 }); await anna.waitForFunction(() => { const s = document.getElementById("ez-start"); return !s || s.hidden; }, null, { timeout: 60000 }).catch(() => {}); /* Ladezeit 01.12.: die Figur steht vor dem Ende des Ladeschirms – erst danach klicken */
   await anna.waitForFunction(() => { const i = JSON.parse(localStorage.getItem("ez_inventar") || "null"); return i && (i.rucksack || []).includes("flachs"); }, null, { timeout: 30000 }).catch(() => {});
   const ort = await anna.evaluate(() => ({ x: window.EZW.welt3d.ort.x, y: window.EZW.welt3d.ort.y, hier: window.EZW.welt3d.hier }));
-  check(Math.hypot(ort.x - 6530.5, ort.y - 6428.5) < 2, `Anna steht vor der Werkbank (${ort.x.toFixed(1)}, ${ort.y.toFixed(1)}, ${ort.hier})`);
+  check(Math.hypot(ort.x - WB[0], ort.y - (WB[1] + 2)) < 2, `Anna steht vor der Werkbank (${ort.x.toFixed(1)}, ${ort.y.toFixed(1)}, ${ort.hier})`);
   check(await anna.waitForFunction(() => window.EZW.welt3d.handwerk && window.EZW.welt3d.handwerk.baenke.size > 0, null, { timeout: 60000 }).then(() => true).catch(() => false), "Die Werkbank steht in der Welt (werkbank.glb)");
-  const st = await anna.evaluate(() => { const s = window.EZW.welt3d.anStelle(6530.5, 6426.5); return s && s.text; }); check(st === "Werkbank benutzen", "An der Werkbank: „Werkbank benutzen“ (" + st + ")");
-  { const q = await schirm(anna, 6530.5, 6426.5, 0.8); await anna.mouse.click(q.x, q.y); }
+  const st = await anna.evaluate(([x, y]) => { const s = window.EZW.welt3d.anStelle(x, y); return s && s.text; }, WB); check(st === "Werkbank benutzen", "An der Werkbank: „Werkbank benutzen“ (" + st + ")");
+  { const q = await schirm(anna, WB[0], WB[1], 0.8); await anna.mouse.click(q.x, q.y); }
   const fenster = await anna.waitForSelector("#ez-konto .tafel.handwerk", { timeout: 20000 }).then(() => true).catch(() => false); check(fenster, "Antippen: das Herstellfenster der Werkbank geht auf");
   if (fenster) { const n = await anna.$$eval("#ez-konto .handwerk .ding", (d) => d.length), kann = await anna.$$eval("#ez-konto .handwerk .ding.kann", (d) => d.map((x) => x.dataset.r));
     const reiter = await anna.$$eval("#ez-konto .handwerk .wreiter [data-kat]", (b) => b.map((x) => x.dataset.kat + (x.classList.contains("an") ? "*" : ""))); /* #221: Werkbank mit Reitern, zuerst „Rohstoffe“ */
@@ -71,11 +73,13 @@ try {
     if (process.env.BILD) await anna.screenshot({ path: process.env.BILD + "stufe-banner.png" }); }
   /* Handwerkteilung: der Schneidertisch neben der Werkbank – Garn, Stoff, Leder */
   { await anna.evaluate(() => { const e = document.querySelector("#ez-konto .tafel.handwerk [data-t=zu]"); if (e) e.click(); }); await anna.waitForTimeout(300);
-    const st2 = await anna.evaluate(() => { const s = window.EZW.welt3d.anStelle(6533.5, 6426.5); return s && s.text; }); check(st2 === "Schneidertisch benutzen", "Am Schneidertisch: „Schneidertisch benutzen“ (" + st2 + ")");
-    const q2 = await schirm(anna, 6533.5, 6426.5, 0.8); await anna.mouse.click(q2.x, q2.y);
+    await anna.evaluate(([x, y]) => window.EZW.welt3d.versetzen(x, y + 2), ST); await anna.waitForTimeout(1500);   /* der Schneidertisch steht nicht mehr direkt neben der Werkbank (Werkstatt 15.12.) */
+    const st2 = await anna.evaluate(([x, y]) => { const s = window.EZW.welt3d.anStelle(x, y); return s && s.text; }, ST); check(st2 === "Schneidertisch benutzen", "Am Schneidertisch: „Schneidertisch benutzen“ (" + st2 + ")");
+    const q2 = await schirm(anna, ST[0], ST[1], 0.8); await anna.mouse.click(q2.x, q2.y);
     const f2 = await anna.waitForSelector("#ez-konto .tafel.handwerk", { timeout: 20000 }).then(() => true).catch(() => false); check(f2, "Antippen: das Herstellfenster des Schneidertischs geht auf");
     if (f2) { const r2 = await anna.$$eval("#ez-konto .handwerk .wreiter [data-kat]", (b) => b.map((x) => x.dataset.kat)), kopf = await anna.textContent("#ez-konto .handwerk .skopf"); check(r2.includes("Rohstoffe") && r2.includes("Leder") && r2.includes("Stoff") && !r2.includes("Bögen") && /Schneidertisch/.test(kopf) && /Schneiderei/.test(kopf), `Schneidertisch: Reiter ${r2.join(", ")}, Kopf „${kopf.replace(/\s+/g, " ").trim()}“`);
       if (process.env.BILD) await anna.screenshot({ path: process.env.BILD + "schneidertisch-fenster.png" }); await anna.click('#ez-konto [data-t="zu"]').catch(() => {}); } }
+  await anna.evaluate(([x, y]) => window.EZW.welt3d.versetzen(x, y + 2), WB); await anna.waitForTimeout(1500);   /* zurück an die Werkbank */
   await anna.click('#ez-leiste [data-l="skills"]'); await anna.waitForTimeout(400);
   { const b = await anna.$$eval("[data-beruf]", (l) => l.map((x) => x.dataset.beruf).join(",")); check(b === "holzfaellerei,bergbau,schmieden,holzkunst,schneiderei,splitterbinden,fischen,kochen,kraeuterkunde", `Skill-Tab: Berufe aus shared/berufe.ts (${b})`); if (process.env.BILD) await anna.screenshot({ path: process.env.BILD + "skills-tab.png" }); }
   await anna.click('[data-beruf="holzkunst"]'); check(await anna.evaluate(() => /Holzkunst/.test(document.querySelector("#ez-skillstab .sfuss")?.textContent || "") && !!document.querySelector('#ez-skillstab .skachel.an[data-beruf="holzkunst"]')), "Beruf kurz antippen: XP-Leiste unten (Name, Level, XP)");
@@ -90,8 +94,8 @@ try {
   await anna.click('#ez-leiste [data-l="quests"]').catch(() => {}); await anna.waitForTimeout(500); if (process.env.BILD) await anna.screenshot({ path: process.env.BILD + "quest-tab.png" });
   await anna.click('#ez-leiste [data-l="rucksack"]'); await anna.waitForTimeout(400); await anna.click('#ez-rucksacktab .ifeld.voll[data-g="stamm_eiche"]');
   check(await anna.$('#ez-rucksacktab .ifeld.benutzt[data-g="stamm_eiche"]') !== null, "Eichenstamm kurz antippen: „Benutzen“ (erste Aktion), das Feld ist markiert");
-  const st2 = await anna.evaluate(() => { const s = window.EZW.welt3d.anStelle(6530.5, 6426.5); return s && s.text; }); check(st2 === "Eichenstamm → Werkbank", "Werkbank zeigt „Eichenstamm → Werkbank“ (" + st2 + ")");
-  await anna.evaluate(() => window.EZW.welt3d.anStelle(6530.5, 6426.5).tat()); await anna.waitForSelector("#ez-konto .tafel.handwerk", { timeout: 5000 }).catch(() => {});
+  const st2 = await anna.evaluate(([x, y]) => { const s = window.EZW.welt3d.anStelle(x, y); return s && s.text; }, WB); check(st2 === "Eichenstamm → Werkbank", "Werkbank zeigt „Eichenstamm → Werkbank“ (" + st2 + ")");
+  await anna.evaluate(([x, y]) => window.EZW.welt3d.anStelle(x, y).tat(), WB); await anna.waitForSelector("#ez-konto .tafel.handwerk", { timeout: 5000 }).catch(() => {});
   const nur = await anna.$$eval("#ez-konto .handwerk .ding", (d) => d.map((x) => x.dataset.r)); check(nur.length >= 2 && !nur.includes("leder_rau") && !nur.includes("garn"), `Nur Rezepte mit Eichenstamm (${nur.length})`);
   await anna.click('#ez-konto [data-t="zu"]').catch(() => {});
   /* Bogensehne auf den ungespannten Bogen im Rucksack */
