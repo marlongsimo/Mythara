@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="de"><head><meta charset="utf-8">
+<style>@font-face{font-family:Cinzel;src:url(cinzel-latin-600-normal.woff2)} html,body{margin:0;background:transparent}</style>
+</head><body><canvas id="c"></canvas>
+<script>
+// Texturen für die 3D-Szenen: alte Karte von Riftmere und das Zeichen der Wacht.
+const cv = document.getElementById('c'), g = cv.getContext('2d');
+function zufall(s){ return () => { s = (s * 16807) % 2147483647; return (s - 1) / 2147483646; }; }
+// Siegelorte (u, v) – gleiche Liste steht in film.gd (SIEGEL)
+const SIEGEL = [[0.17,0.64],[0.31,0.56],[0.40,0.43],[0.53,0.36],[0.66,0.24],[0.74,0.43],[0.62,0.62],[0.84,0.60]];
+
+window.karte = function(){
+  const W = 2048, H = 1536; cv.width = W; cv.height = H;
+  const r = zufall(11);
+  // Pergament
+  const v = g.createRadialGradient(W/2, H/2, H*0.2, W/2, H/2, H*0.9);
+  v.addColorStop(0, '#d9c49a'); v.addColorStop(1, '#8f744a');
+  g.fillStyle = v; g.fillRect(0, 0, W, H);
+  for (let i = 0; i < 40000; i++){ g.fillStyle = `rgba(80,55,25,${r()*0.06})`; g.fillRect(r()*W, r()*H, 2+r()*3, 2+r()*3); }
+  // Land als unregelmäßiger Umriss
+  const land = (cx, cy, rx, ry, seed, n = 90) => {
+    const q = zufall(seed); g.beginPath();
+    for (let i = 0; i <= n; i++){
+      const w = i / n * Math.PI * 2, f = 1 + (q()-0.5)*0.12 + Math.sin(w*5+seed)*0.08 + Math.sin(w*11)*0.04;
+      const x = cx + Math.cos(w) * rx * f, y = cy + Math.sin(w) * ry * f;
+      i ? g.lineTo(x, y) : g.moveTo(x, y);
+    }
+    g.closePath();
+  };
+  g.save();
+  g.fillStyle = 'rgba(120,95,55,0.35)'; g.strokeStyle = '#4a3418'; g.lineWidth = 4;
+  land(W*0.58, H*0.46, W*0.36, H*0.36, 3); g.fill(); g.stroke();
+  land(W*0.17, H*0.64, W*0.04, H*0.035, 5, 40); g.fill(); g.stroke();   // Ankerholm
+  land(W*0.90, H*0.80, W*0.04, H*0.05, 9, 40); g.fill(); g.stroke();    // Insel am ersten Riss
+  // Splittermeer als Bucht
+  g.fillStyle = '#c8b183'; land(W*0.86, H*0.72, W*0.07, H*0.1, 13, 50); g.fill();
+  // Küstenlinien-Schraffur
+  g.strokeStyle = 'rgba(74,52,24,0.25)'; g.lineWidth = 2;
+  for (let k = 1; k < 4; k++){ g.save(); g.translate(W*0.58, H*0.46); g.scale(1+k*0.035, 1+k*0.035); g.translate(-W*0.58, -H*0.46); land(W*0.58, H*0.46, W*0.36, H*0.36, 3); g.stroke(); g.restore(); }
+  // Berge und Wälder als kleine Zeichen
+  for (let i = 0; i < 140; i++){
+    const x = W*(0.3 + r()*0.55), y = H*(0.18 + r()*0.6);
+    const dx = x - W*0.58, dy = y - H*0.46; if ((dx*dx)/(W*W*0.1) + (dy*dy)/(H*H*0.1) > 1) continue;
+    g.strokeStyle = 'rgba(60,40,18,0.6)'; g.lineWidth = 3; g.beginPath();
+    if (r() < 0.5){ g.moveTo(x-18, y+12); g.lineTo(x, y-16); g.lineTo(x+18, y+12); }
+    else { g.arc(x, y, 9, 0, Math.PI*2); g.moveTo(x, y+9); g.lineTo(x, y+18); }
+    g.stroke();
+  }
+  // Fluss
+  g.strokeStyle = 'rgba(70,90,110,0.6)'; g.lineWidth = 5; g.beginPath();
+  g.moveTo(W*0.24, H*0.58); g.bezierCurveTo(W*0.35, H*0.5, W*0.38, H*0.3, W*0.55, H*0.2); g.stroke();
+  // Siegelorte als Kreise
+  for (const [u, vv] of SIEGEL){
+    g.strokeStyle = '#4a3418'; g.lineWidth = 4; g.beginPath(); g.arc(u*W, vv*H, 26, 0, Math.PI*2); g.stroke();
+    g.beginPath(); g.arc(u*W, vv*H, 14, 0, Math.PI*2); g.stroke();
+  }
+  // Titel und Windrose
+  g.fillStyle = '#3a2810'; g.font = '84px Cinzel'; g.textAlign = 'center'; g.fillText('Riftmere', W*0.5, H*0.1);
+  g.font = '34px Cinzel'; g.fillText('Endloses Meer', W*0.1, H*0.3);
+  g.save(); g.translate(W*0.1, H*0.86); g.strokeStyle = '#3a2810'; g.lineWidth = 3;
+  for (let i = 0; i < 8; i++){ g.rotate(Math.PI/4); g.beginPath(); g.moveTo(0, 0); g.lineTo(0, i % 2 ? -50 : -90); g.stroke(); }
+  g.restore();
+  // Ränder abdunkeln
+  const vr = g.createRadialGradient(W/2, H/2, H*0.45, W/2, H/2, H*1.0);
+  vr.addColorStop(0, 'rgba(40,25,8,0)'); vr.addColorStop(1, 'rgba(40,25,8,0.55)');
+  g.fillStyle = vr; g.fillRect(0, 0, W, H);
+  g.restore();
+};
+
+window.wappen = function(){
+  const W = 1024, H = 1536; cv.width = W; cv.height = H;
+  g.clearRect(0, 0, W, H);
+  // Banner mit Schwalbenschwanz
+  g.fillStyle = '#16243a'; g.beginPath(); g.moveTo(0, 0); g.lineTo(W, 0); g.lineTo(W, H); g.lineTo(W/2, H*0.86); g.lineTo(0, H); g.closePath(); g.fill();
+  g.strokeStyle = '#e0b252'; g.lineWidth = 18; g.beginPath(); g.moveTo(30, 30); g.lineTo(W-30, 30); g.lineTo(W-30, H-60); g.lineTo(W/2, H*0.83); g.lineTo(30, H-60); g.closePath(); g.stroke();
+  // Turm
+  g.fillStyle = '#e0b252';
+  g.fillRect(W*0.42, H*0.22, W*0.16, H*0.36);
+  g.fillRect(W*0.38, H*0.2, W*0.24, H*0.04);
+  g.beginPath(); g.moveTo(W*0.4, H*0.2); g.lineTo(W*0.5, H*0.12); g.lineTo(W*0.6, H*0.2); g.fill();
+  g.fillStyle = '#16243a'; g.fillRect(W*0.475, H*0.3, W*0.05, H*0.06);
+  // Licht oben
+  g.fillStyle = '#e0b252'; g.beginPath(); g.arc(W*0.5, H*0.1, 22, 0, Math.PI*2); g.fill();
+  // Drei Wellen
+  g.strokeStyle = '#e0b252'; g.lineWidth = 22; g.lineCap = 'round';
+  for (let k = 0; k < 3; k++){
+    const y = H*0.62 + k * H*0.07; g.beginPath();
+    for (let x = W*0.18; x <= W*0.82; x += 8){ const yy = y + Math.sin((x - W*0.18) / (W*0.64) * Math.PI * 3) * 26; x === W*0.18 ? g.moveTo(x, yy) : g.lineTo(x, yy); }
+    g.stroke();
+  }
+};
+window.bereit = document.fonts.load('50px Cinzel');
+</script></body></html>

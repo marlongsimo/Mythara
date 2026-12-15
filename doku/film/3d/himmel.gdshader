@@ -7,6 +7,10 @@ uniform float riss = 1.0;      // Stärke des Risses (0 = keiner)
 uniform float riss_az = 0.15;  // Mitte des Risses (Richtung)
 uniform float riss_hoehe = 0.32;
 uniform float wolken = 1.0;
+uniform float sterne = 0.0;
+uniform float daemmer = 0.0;  // Morgen-/Abendröte am Horizont
+uniform float daemmer_az = 0.0;
+uniform vec3 daemmerfarbe : source_color = vec3(0.9, 0.5, 0.25);
 uniform vec3 oben : source_color = vec3(0.014, 0.020, 0.028);
 uniform vec3 horizont : source_color = vec3(0.055, 0.065, 0.075);
 uniform vec3 rissfarbe : source_color = vec3(0.35, 1.0, 0.62);
@@ -46,6 +50,14 @@ void sky() {
 	wolkenfarbe += rissfarbe * halo * riss * 0.35 * (0.5 + c2);
 	farbe = mix(farbe, wolkenfarbe, dicht * smoothstep(-0.05, 0.08, el));
 	farbe += rissfarbe * licht * (1.0 - dicht * 0.7);
-	farbe += vec3(0.55, 0.75, 0.7) * blitz * (0.3 + dicht) * smoothstep(-0.05, 0.3, el);
+	farbe += vec3(0.55, 0.75, 0.7) * blitz * 0.35 * (0.3 + dicht) * smoothstep(-0.05, 0.3, el);
+	// Sterne
+	vec3 zelle = floor(d * 380.0);
+	float h = fract(sin(dot(zelle, vec3(12.9898, 78.233, 37.719))) * 43758.5453);
+	float stern = step(0.9975, h) * smoothstep(0.02, 0.15, el) * (0.6 + 0.4 * sin(zeit * 3.0 + h * 100.0));
+	farbe += vec3(0.9, 0.95, 1.0) * stern * sterne * (1.0 - dicht);
+	// Dämmerung
+	float dm = exp(-max(el, 0.0) * 7.0) * (0.4 + 0.6 * exp(-pow(az - daemmer_az, 2.0) * 3.0));
+	farbe += daemmerfarbe * dm * daemmer * (1.0 - dicht * 0.6);
 	COLOR = farbe;
 }

@@ -1,0 +1,9 @@
+{
+  "roh": [
+    {"name": "traum", "dauer": 12, "text": ["Doch der zerbrochene Stern ruft.", "Über das Endlose Meer, bis in die Träume."]},
+    {"name": "hafen", "dauer": 10, "text": ["Wer den Ruf hört, folgt ihm.", "Man nennt sie Gerufene."]},
+    {"name": "ueberfahrt", "dauer": 12, "text": ["Die Seeschwalbe nahm Kurs auf Riftmere."]},
+    {"name": "sturm", "dauer": 14, "text": ["Ein Sturm aus grünem Licht", "trieb sie auf die Riffe."], "text_ab": 0.8, "text_bis": 5.6},
+    {"name": "leuchtfeuer", "dauer": 10, "text": ["Und zum ersten Mal seit dreißig Jahren", "leuchtete das Feuer grün."], "text_ab": 4.5, "aus": 1.5}
+  ]
+}
