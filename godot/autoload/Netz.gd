@@ -133,7 +133,7 @@ func verlassen() -> void:
 	_wieder_ab = -1
 	_wieder_versuch = 0
 	_verloren_seit = -1
-	_trennen(1000, "verlassen")
+	_trennen(1000, "abmelden")   # nur mit diesem Grund gibt der Server das Konto frei (sitz.ts, „ein Konto, ein Gerät“)
 	var helden := Spielzustand.helden.duplicate(true)
 	Spielzustand.zuruecksetzen()
 	Spielzustand.helden = helden
@@ -1233,6 +1233,9 @@ func laeuft(e: Dictionary, jetzt := -1.0) -> bool:
 
 func _process(dt: float) -> void:
 	_folgen_schritt(dt)
+	if _soll_verbunden and _ws != null and _offen and not _ich.is_empty() and Time.get_ticks_msec() - _aktiv_zuletzt >= UNTAETIG_MS:
+		_untaetig_abmelden()   # 5 Minuten ohne Eingabe: wie im Web zurück zur Willkommensseite
+		return
 	if _ws != null:
 		_ws.poll()
 		var st := _ws.get_ready_state()
@@ -1286,6 +1289,55 @@ func _wachhund(dt: float) -> void:
 		if j - _aktiv_zuletzt < 300000:
 			_ws.send_text('{"t":"da"}')
 
+# ───── Ein Konto, ein Gerät und Abmeldung bei Inaktivität (wie der Web-Client: abmeldung.ts, sitz.ts) ─────
+const UNTAETIG_MS := 5 * 60 * 1000   # 5 Minuten ohne Eingabe (der Server meldet nach 5½ Minuten ab)
+var _geraete_id := ""
+
+## Kennung dieser Installation (zufällig, bleibt gleich): der Server lässt je Konto nur ein Gerät in die Welt; dasselbe Gerät darf jederzeit wieder verbinden.
+func geraete_id() -> String:
+	if _geraete_id == "":
+		var cf := ConfigFile.new()
+		cf.load("user://netz.cfg")
+		_geraete_id = String(cf.get_value("geraet", "id", ""))
+		if _geraete_id.length() < 8:
+			var c := Crypto.new()
+			_geraete_id = c.generate_random_bytes(12).hex_encode()
+			cf.set_value("geraet", "id", _geraete_id)
+			cf.save("user://netz.cfg")
+	return _geraete_id
+
+## Text wie die Willkommensseite im Web (rest: Sekunden bis zur Freigabe nach einem Verbindungsabbruch, -1 = das andere Gerät ist verbunden)
+func belegt_text(rest: int) -> String:
+	if rest > 0:
+		var zeit_de := ("%d Minuten" % ceili(rest / 60.0)) if rest >= 90 else ("%d Sekunden" % rest)
+		var zeit_en := ("%d minutes" % ceili(rest / 60.0)) if rest >= 90 else ("%d seconds" % rest)
+		return "Es ist aktuell schon ein Gerät in Riftmere. Die Verbindung dort ist abgebrochen – in etwa %s ist dein Konto wieder frei. | A device is already in Riftmere. Its connection dropped – your account is free again in about %s." % [zeit_de, zeit_en]
+	return "Es ist aktuell schon ein Gerät in Riftmere. Melde dich dort ab (Einstellungen → Abmelden) oder warte, bis es wegen Inaktivität abgemeldet wird – dann geht es hier weiter. | A device is already in Riftmere. Sign out there (Settings → Sign out) or wait until it is signed out for inactivity – then you can continue here."
+
+## Warum der Spieler aus dem Spiel kam: Spielzustand.abmelde_grund = {grund: "ruhe" | "bereits" | "anderes", rest} + Signal abmelde_grund_geaendert; die Textmeldung kommt zusätzlich über Spielzustand.melden.
+func _abmelde_grund(grund: String, rest: int) -> void:
+	Spielzustand.abmelde_grund = {"grund": grund, "rest": rest}
+	Spielzustand.abmelde_grund_geaendert.emit()
+
+## Sekunden bis zur Abmeldung bei Inaktivität (-1 = nicht im Spiel). Das Web zeigt keine Warnung; das HUD darf eine einblenden.
+func untaetig_rest_s() -> int:
+	if not _soll_verbunden or _ws == null or not _offen: return -1
+	return maxi(0, ceili((UNTAETIG_MS - (Time.get_ticks_msec() - _aktiv_zuletzt)) / 1000.0))
+
+## Für Prüfungen: Inaktivität vorspulen (wie EZ_UNTAETIG im Web)
+func untaetig_vorspulen(ms: int) -> void:
+	_aktiv_zuletzt -= ms
+
+func _untaetig_abmelden() -> void:
+	verlassen()   # Verbindungen mit Grund „abmelden“ zu = Konto sofort frei; angemeldet bleibt der Spieler, Spielzustand.verbindung = „angemeldet“ (HUD: Willkommensseite)
+	_abmelde_grund("ruhe", -1)
+	Spielzustand.melden("Du warst 5 Minuten untätig und wurdest aus dem Spiel abgemeldet. Mit „Ins Spiel“ geht es weiter. | You were idle for 5 minutes and signed out of the game. Tap “Play” to continue.", "fehler")
+
+## Jede Eingabe zählt als Aktivität (Taste, Klick, Tippen, Mausrad, Ziehen, Controller)
+func _input(ev: InputEvent) -> void:
+	if ev is InputEventKey or ev is InputEventMouseButton or ev is InputEventScreenTouch or ev is InputEventScreenDrag or ev is InputEventJoypadButton or ev is InputEventJoypadMotion:
+		_aktiv_zuletzt = Time.get_ticks_msec()
+
 func _neu_verbinden(grund: String) -> void:
 	if _ws != null:
 		_ws.close(4000, "neu")
@@ -1329,7 +1381,7 @@ func _vordergrund() -> void:
 func _anmeldung_senden() -> void:
 	var t := await Konto.token()
 	_senden({"t": "anmeldung", "sprache": Einstellungen.sprache, "token": t, "held": _wunsch_held, "raum": "",
-		"geraet": "handy" if OS.has_feature("mobile") else "rechner", "wieder": not _ich.is_empty()})
+		"geraet": geraete_id(), "wieder": not _ich.is_empty()})
 	_blockiert_laden()
 	if not _blockiert.is_empty():
 		_senden({"t": "blockiert", "namen": _blockiert})   # wie der Web-Client beim Verbinden
@@ -1416,6 +1468,8 @@ func _nachricht(roh: String) -> void:
 		"getrunken":
 			if m.get("wirkungen") is Array: _wirkungen(m.wirkungen)
 			var g := gegenstand(String(m.get("g", "")))
+			if m.get("gebet", false):
+				Spielzustand.gebet.emit(int(m.get("n", 0)), int(m.get("lp", 0)), int(m.get("max", 0)))
 			if not m.get("gebet", false) and int(m.get("n", 0)) > 0:
 				_system("%s: +%d Leben (%d / %d) | +%d health" % [g.get("name", "Trank"), int(m.n), int(m.get("lp", 0)), int(m.get("max", 0)), int(m.n)])
 		"todeshaufen":
@@ -1644,6 +1698,29 @@ func _salon_antwort(m: Dictionary) -> void:
 		_system(text if text != "" else "Das geht gerade nicht. | Not possible right now.")
 	Spielzustand.salon_ergebnis.emit(ok, text, int(m.get("preis", 0)))
 
+# ───── Heilende Stellen / Beten (shared/heilstellen.ts): Kapellen, nur mit Schalter, Abklingzeit je Konto auf dem Server ─────
+var _heilstellen := []
+## Alle Heilstellen (netz/heilstellen.json): [{id, name, x, y (Godot-Felder), weit, schalter, abkling_min, zu, geheilt, voll}]
+func heilstellen() -> Array:
+	if _heilstellen.is_empty():
+		var f := FileAccess.open("res://netz/heilstellen.json", FileAccess.READ)
+		if f:
+			var d = JSON.parse_string(f.get_as_text())
+			if d is Array: _heilstellen = d
+	return _heilstellen
+
+## Die Heilstelle in Reichweite von pos (Godot-Felder) oder {} (nur Entfernung; ob sie offen ist, entscheidet der Server)
+func heilstelle_bei(pos: Vector2) -> Dictionary:
+	for h in heilstellen():
+		if Vector2(float(h.x), float(h.y)).distance_to(pos) <= float(h.weit): return h
+	return {}
+
+## Beten: meldet die Stelle und bittet den Server. Die Antwort steht im Chat (zu / Abklingzeit / geheilt / „fehlt nichts“); bei Heilung zusätzlich Signal Spielzustand.gebet(heilung, lp, max).
+func beten() -> void:
+	_aktiv_zuletzt = Time.get_ticks_msec()
+	_pos_melden(true)
+	_senden({"t": "beten"})
+
 func _kanal_auf() -> void:
 	var t := await Konto.token()
 	var q := "kampf=%s&ort=%s&held=%s&mit=&zd=1" % [_zone.karte, _zone.karte, String(_ich.get("held", _wunsch_held))]
@@ -1668,7 +1745,7 @@ func _kanal_auf() -> void:
 	_letzte_z = -1.0
 	_ws.send_text("K!" + JSON.stringify({"t": "auf", "q": q}))
 	_kanal_offen = true
-	_kanal({"t": "anmeldung", "token": t, "geraet": "handy" if OS.has_feature("mobile") else "rechner", "wieder": false})
+	_kanal({"t": "anmeldung", "token": t, "geraet": geraete_id(), "wieder": false})
 
 func _kanal_nachricht(m: Dictionary) -> void:
 	match String(m.get("t", "")):
@@ -2136,8 +2213,15 @@ func _verloren(code: int, grund: String) -> void:
 	var j := Time.get_ticks_msec()
 	var endgueltig := ""
 	match code:
-		4409: endgueltig = "Du hast dich auf einem anderen Gerät angemeldet. | You signed in on another device."
-		4410: endgueltig = "Dieses Konto spielt gerade auf einem anderen Gerät. | This account is playing on another device."
+		4409:
+			endgueltig = "Du hast dich auf einem anderen Gerät angemeldet – dort geht es weiter. | You signed in on another device – continue there."
+			_abmelde_grund("anderes", -1)
+		4410:   # Ein Konto, ein Gerät (server/src/sitz.ts): „bereits angemeldet“, ggf. „;rest=Sekunden“ bis zur Freigabe nach einem Verbindungsabbruch
+			var rest := -1
+			var tr := grund.split("rest=")
+			if tr.size() > 1 and tr[1].is_valid_int(): rest = int(tr[1])
+			endgueltig = belegt_text(rest)
+			_abmelde_grund("bereits", rest)
 		4403: endgueltig = "Das ist noch nicht freigeschaltet. | This is not unlocked yet."
 		1000:
 			if grund == "ruhe":
