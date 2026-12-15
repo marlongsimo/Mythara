@@ -1,5 +1,5 @@
 {
- "hinweis": "Erzeugt von werkzeug/welt/stationen_verweise.mjs (nicht von Hand ändern). Je Stations-Kennung, wo sie fest gebraucht wird (quest/test/code). objekte: das Weltmodell (Region, Objekt-id) einer Station – ist die Station gelöscht, wird es nicht gezeigt; Möbel in Gebäuden stehen hier nicht. Vor dem Löschen einer Station hier nachsehen: steht sie hier, bitte erst die Verweise ändern lassen. Kennungen, die zugleich Stationsart sind (esse, amboss …), fehlen hier: Rezepte und Quests hängen an der Art, nicht an der einzelnen Station.",
+ "hinweis": "Erzeugt von werkzeug/welt/stationen_verweise.mjs (nicht von Hand ändern). Je Stations-Kennung, wo sie fest gebraucht wird (quest/test/code). objekte: das Weltmodell (Region, Objekt-id) einer Station; Möbel in Gebäuden stehen hier nicht. geloescht: Stationen, die es nicht mehr gibt – ihr Modell aus objekte nicht zeigen. Vor dem Löschen einer Station hier nachsehen: steht sie hier, bitte erst die Verweise ändern lassen. Kennungen, die zugleich Stationsart sind (esse, amboss …), fehlen hier: Rezepte und Quests hängen an der Art, nicht an der einzelnen Station.",
  "verweise": {
   "amboss_glutbrunn": ["test test/inhalt-phase9.test.mjs"],
   "amboss_haferstedt": ["test test/inhalt-phase10.test.mjs"],
@@ -103,5 +103,6 @@
   "werkbank_steinhag": {"region":"fl_216_183","id":"steinhag_werkbank","objekt":"hand_werkbank_01"},
   "werkbank_weidenhain": {"region":"weidenhain","id":"ort_schuppen_werkbank","objekt":"hand_werkbank_01"},
   "zunftstollen_bankkiste": {"region":"steinhag_zunftstollen","id":"zunftstollen_bankkiste","objekt":"steinhag_bankkiste"}
- }
+ },
+ "geloescht": []
 }

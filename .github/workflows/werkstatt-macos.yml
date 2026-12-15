@@ -67,6 +67,7 @@ jobs:
           Z=godot/werkstatt/welt_basis
           rm -rf "$Z"; mkdir -p "$Z"
           git ls-files realtime/welt | grep -E '\.(json|txt)$' > "$RUNNER_TEMP/welt.txt"
+          git ls-files img/objekte3d/stil/huellen.json >> "$RUNNER_TEMP/welt.txt"   # Liste der neuen Teile (Palette)
           git ls-files realtime/werkzeug/welt/bodenbaukasten/boden_schichten.json >> "$RUNNER_TEMP/welt.txt"
           rsync -a --files-from="$RUNNER_TEMP/welt.txt" ./ "$Z/"
           # Stand (Blob-sha je Datei): „Aktualisieren“ lädt danach nur Geändertes
