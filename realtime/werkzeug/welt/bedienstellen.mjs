@@ -20,8 +20,8 @@ const gebietVon = (x, y) => oberwelt.find((n) => { const [X, Y] = ur(n), [b, h] 
 const stationen = [];
 /* Positionen der Werkstatt (welt/stationen_orte.json, Leitstelle 15.12.): nach dem Verschieben dieses Werkzeug neu laufen lassen */
 const SO = JSON.parse(readFileSync(join(WELT, "stationen_orte.json"), "utf8")).werkstaetten;
-for (const [id, quelle] of [["esse", "esse"], ["amboss", "amboss"], ["bindestein", "bindestein_linde"]]) stationen.push({ id, station: id, x: SO[quelle].x, y: SO[quelle].y, quelle: "welt/stationen_orte.json" });
-stationen.push({ id: "werkbank_osthof", station: "werkbank", x: SO.werkbank_osthof.x, y: SO.werkbank_osthof.y, quelle: "welt/stationen_orte.json" });
+for (const [id, quelle, station] of [["esse", "esse", "esse"], ["amboss", "amboss", "amboss"], ["bindestein", "bindestein_linde", "bindestein"], ["werkbank_osthof", "werkbank_osthof", "werkbank"]]) if (SO[quelle]) stationen.push({ id, station, x: SO[quelle].x, y: SO[quelle].y, quelle: "welt/stationen_orte.json" }); /* null = gelöscht */
+for (const [id, o] of Object.entries(SO)) if (id.startsWith("ws_") && o && o.station) stationen.push({ id, station: o.station, x: o.x, y: o.y, quelle: "welt/stationen_orte.json" }); /* neu von der Werkstatt */
 for (const k of JSON.parse(readFileSync(join(REALTIME, "shared", "kochstellen.json"), "utf8")).stellen) stationen.push({ id: k.id, station: k.station, x: k.x, y: k.y, quelle: "shared/kochstellen.json" });
 const ART = { hand_werkbank_01: "werkbank", hand_herd_01: "herd", hand_kessel_01: "kessel", hand_backofen_01: "backofen", wz_bindestein: "bindestein" };
 for (const n of oberwelt) { const [X, Y] = ur(n); for (const o of reg[n].objekte) {
