@@ -9,6 +9,7 @@ var haupt: Node
 var gel
 var bank := {"bankiers": [], "schalter": []}
 var interaktionen: Array = []
+var _tuer_wartet := {}   # {ort, ziel, bis}: nach dem Tippen auf eine Tür: ankommen, dann springen
 var bankier_da := {}   # Index -> Figur
 var schiffe := {"haefen": [], "faehren": []}
 var kapitaen_da := {}  # Index -> Figur
@@ -23,6 +24,8 @@ func starten(h: Node) -> void:
 		bank = JSON.parse_string(FileAccess.get_file_as_string("res://daten/welt/bank.json"))
 	if FileAccess.file_exists("res://daten/welt/interaktionen.json"):
 		interaktionen = JSON.parse_string(FileAccess.get_file_as_string("res://daten/welt/interaktionen.json"))
+	if FileAccess.file_exists("res://daten/untergrund/interaktionen.json"):   # Höhlen, Stollen, Gruften, Türme: Schilder und Ausgänge
+		interaktionen.append_array(JSON.parse_string(FileAccess.get_file_as_string("res://daten/untergrund/interaktionen.json")))
 	if FileAccess.file_exists("res://daten/welt/schiffe.json"):
 		schiffe = JSON.parse_string(FileAccess.get_file_as_string("res://daten/welt/schiffe.json"))
 	if not haupt.FIG.has("npc_kapitaen") and ResourceLoader.exists("res://modelle/figuren/npc_kapitaen.glb"):
@@ -33,6 +36,14 @@ func starten(h: Node) -> void:
 			haupt.FIG[art] = {"pfad": "res://modelle/figuren/%s.glb" % art, "h": 2.0, "tempo": 2.0, "ruhe": "ruhe", "lauf": "gehen"}
 
 func aktualisieren(pos: Vector3, dt: float) -> void:
+	if not _tuer_wartet.is_empty():
+		var o: Vector2 = _tuer_wartet["ort"]
+		if Vector2(pos.x, pos.z).distance_to(o) <= 2.8:
+			var z: Vector2 = _tuer_wartet["ziel"]
+			_tuer_wartet = {}
+			Netz.springen_welt(z)
+		elif Time.get_ticks_msec() > int(_tuer_wartet["bis"]):
+			_tuer_wartet = {}
 	_zeit += dt
 	if _zeit < 0.5:
 		return
@@ -160,6 +171,20 @@ func tipp(bild: Vector2, p: Vector3, kamera: Camera3D, held_pos: Vector3) -> boo
 			best = ia
 	if best != null:
 		var text := String(best[5])
+		var tuer: Dictionary = best[6] if best.size() > 6 and best[6] is Dictionary else {}
+		if not tuer.is_empty():
+			# Tür/Treppe/Höhleneingang: hingehen, dann an das Ziel springen (Netz.springen_welt; fehlt es in dieser Fassung, bleibt es beim Text)
+			_chat(text)
+			if Netz.has_method("springen_welt"):
+				var tz: Array = tuer["ziel"]
+				var ort := Vector2(float(best[2]), float(best[3]))
+				var st := _stand(ort, held, 2.4)
+				_tuer_wartet = {"ort": ort, "ziel": Vector2(float(tz[0]), float(tz[1])), "bis": Time.get_ticks_msec() + 20000}
+				if st != Vector2.INF and haupt.has_method("_ziel_setzen"):
+					haupt._ziel_setzen(st)
+			else:
+				_chat("Dieser Zugang ist in der App noch nicht verfügbar. | This entrance is not available in the app yet.")
+			return true
 		if String(best[1]) == "eingang":
 			text += "  (Dieser Zugang ist in der App noch nicht verfügbar. | This entrance is not available in the app yet.)"
 		_chat(text)
