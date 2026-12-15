@@ -573,203 +573,328 @@
  "aktionen": {
   "angeln": {
    "dauer": 2.5,
-   "schleife": false
+   "schleife": false,
+   "datei_name": "angeln"
   },
   "angeln_einholen": {
    "dauer": 1,
-   "schleife": true
+   "schleife": false,
+   "datei_name": "angeln_einholen"
   },
   "angeln_warten": {
    "dauer": 2,
-   "schleife": true
+   "schleife": true,
+   "datei_name": "angeln_warten-loop"
   },
   "angriff": {
    "dauer": 1,
-   "schleife": false
+   "schleife": false,
+   "datei_name": "angriff"
   },
   "armbrust1h": {
    "dauer": 1,
-   "schleife": false
+   "schleife": false,
+   "datei_name": "armbrust1h"
+  },
+  "aufheben": {
+   "dauer": 1.792,
+   "schleife": false,
+   "datei_name": "aufheben"
   },
   "block": {
    "dauer": 0.333,
-   "schleife": false
+   "schleife": false,
+   "datei_name": "block"
   },
   "bogen": {
    "dauer": 1,
-   "schleife": false
+   "schleife": false,
+   "datei_name": "bogen"
   },
   "bogen_spannen": {
    "dauer": 1.167,
-   "schleife": true
+   "schleife": false,
+   "datei_name": "bogen_spannen"
   },
   "dolchwurf": {
    "dauer": 1,
-   "schleife": false
+   "schleife": false,
+   "datei_name": "dolchwurf"
   },
   "gehen": {
    "dauer": 1,
-   "schleife": true
+   "schleife": true,
+   "datei_name": "gehen-loop"
   },
   "gehen_2h": {
    "dauer": 1.042,
-   "schleife": true
+   "schleife": true,
+   "datei_name": "gehen_2h-loop"
   },
   "gehen_aufrecht": {
    "dauer": 1.042,
-   "schleife": true
+   "schleife": true,
+   "datei_name": "gehen_aufrecht-loop"
   },
   "gehen_bogen": {
    "dauer": 1.042,
-   "schleife": true
+   "schleife": true,
+   "datei_name": "gehen_bogen-loop"
   },
   "gehen_buch": {
    "dauer": 1.042,
-   "schleife": false
+   "schleife": true,
+   "datei_name": "gehen_buch-loop"
+  },
+  "gehen_links": {
+   "dauer": 1,
+   "schleife": true,
+   "datei_name": "gehen_links-loop"
+  },
+  "gehen_neu": {
+   "dauer": 1,
+   "schleife": true,
+   "datei_name": "gehen_neu-loop"
+  },
+  "gehen_rechts": {
+   "dauer": 1,
+   "schleife": true,
+   "datei_name": "gehen_rechts-loop"
+  },
+  "gehen_rueckwaerts": {
+   "dauer": 1,
+   "schleife": true,
+   "datei_name": "gehen_rueckwaerts-loop"
   },
   "hieb1h": {
    "dauer": 1,
-   "schleife": false
+   "schleife": false,
+   "datei_name": "hieb1h"
   },
   "hieb2h": {
    "dauer": 1,
-   "schleife": false
+   "schleife": false,
+   "datei_name": "hieb2h"
   },
   "hieb_kolben": {
    "dauer": 1,
-   "schleife": false
+   "schleife": false,
+   "datei_name": "hieb_kolben"
+  },
+  "jubeln": {
+   "dauer": 1.5,
+   "schleife": false,
+   "datei_name": "jubeln"
   },
   "knacken": {
    "dauer": 1.583,
-   "schleife": true
+   "schleife": true,
+   "datei_name": "knacken-loop"
   },
   "laufen": {
    "dauer": 0.833,
-   "schleife": true
+   "schleife": true,
+   "datei_name": "laufen-loop"
   },
   "laufen_2h": {
    "dauer": 0.667,
-   "schleife": true
+   "schleife": true,
+   "datei_name": "laufen_2h-loop"
   },
   "laufen_aufrecht": {
    "dauer": 0.667,
-   "schleife": true
+   "schleife": true,
+   "datei_name": "laufen_aufrecht-loop"
   },
   "laufen_bogen": {
    "dauer": 0.667,
-   "schleife": true
+   "schleife": true,
+   "datei_name": "laufen_bogen-loop"
   },
   "laufen_buch": {
    "dauer": 0.667,
-   "schleife": false
+   "schleife": true,
+   "datei_name": "laufen_buch-loop"
+  },
+  "laufen_links": {
+   "dauer": 0.667,
+   "schleife": true,
+   "datei_name": "laufen_links-loop"
+  },
+  "laufen_neu": {
+   "dauer": 0.667,
+   "schleife": true,
+   "datei_name": "laufen_neu-loop"
+  },
+  "laufen_rechts": {
+   "dauer": 0.667,
+   "schleife": true,
+   "datei_name": "laufen_rechts-loop"
+  },
+  "laufen_rueckwaerts": {
+   "dauer": 0.667,
+   "schleife": true,
+   "datei_name": "laufen_rueckwaerts-loop"
   },
   "ruhe": {
    "dauer": 8,
-   "schleife": true
+   "schleife": true,
+   "datei_name": "ruhe-loop"
   },
   "ruhe_2h": {
    "dauer": 8,
-   "schleife": true
+   "schleife": true,
+   "datei_name": "ruhe_2h-loop"
   },
   "ruhe_aufrecht": {
    "dauer": 8,
-   "schleife": true
+   "schleife": true,
+   "datei_name": "ruhe_aufrecht-loop"
   },
   "ruhe_bogen": {
    "dauer": 8,
-   "schleife": true
+   "schleife": true,
+   "datei_name": "ruhe_bogen-loop"
   },
   "ruhe_buch": {
    "dauer": 8,
-   "schleife": false
+   "schleife": true,
+   "datei_name": "ruhe_buch-loop"
+  },
+  "ruhe_neu": {
+   "dauer": 4,
+   "schleife": true,
+   "datei_name": "ruhe_neu-loop"
   },
   "schild_laufen": {
    "dauer": 1.042,
-   "schleife": true
+   "schleife": true,
+   "datei_name": "schild_laufen-loop"
   },
   "schleichen": {
    "dauer": 1.167,
-   "schleife": true
+   "schleife": true,
+   "datei_name": "schleichen-loop"
   },
   "schnitzen": {
    "dauer": 1.167,
-   "schleife": true
+   "schleife": true,
+   "datei_name": "schnitzen-loop"
+  },
+  "sitzen": {
+   "dauer": 4,
+   "schleife": true,
+   "datei_name": "sitzen-loop"
   },
   "spezial_bogen": {
    "dauer": 2,
-   "schleife": false
+   "schleife": false,
+   "datei_name": "spezial_bogen"
   },
   "spezial_buch": {
    "dauer": 2,
-   "schleife": false
+   "schleife": false,
+   "datei_name": "spezial_buch"
   },
   "spezial_schildbogen": {
    "dauer": 2,
-   "schleife": false
+   "schleife": false,
+   "datei_name": "spezial_schildbogen"
   },
   "spezial_speer": {
    "dauer": 2,
-   "schleife": false
+   "schleife": false,
+   "datei_name": "spezial_speer"
   },
   "spezial_stab": {
    "dauer": 2,
-   "schleife": false
+   "schleife": false,
+   "datei_name": "spezial_stab"
+  },
+  "springen": {
+   "dauer": 1.25,
+   "schleife": false,
+   "datei_name": "springen"
   },
   "stehlen": {
    "dauer": 1.5,
-   "schleife": false
+   "schleife": false,
+   "datei_name": "stehlen"
   },
   "stich": {
    "dauer": 1,
-   "schleife": false
+   "schleife": false,
+   "datei_name": "stich"
   },
   "stich2h": {
    "dauer": 1,
-   "schleife": false
+   "schleife": false,
+   "datei_name": "stich2h"
   },
   "teleport_weg": {
    "dauer": 0.875,
-   "schleife": false
+   "schleife": false,
+   "datei_name": "teleport_weg"
   },
   "tod": {
    "dauer": 1.292,
-   "schleife": false
+   "schleife": false,
+   "datei_name": "tod"
+  },
+  "treffer": {
+   "dauer": 0.5,
+   "schleife": false,
+   "datei_name": "treffer"
   },
   "trinken": {
    "dauer": 1.5,
-   "schleife": false
+   "schleife": false,
+   "datei_name": "trinken"
   },
   "werk_fuegen": {
    "dauer": 1.375,
-   "schleife": true
+   "schleife": true,
+   "datei_name": "werk_fuegen-loop"
   },
   "werk_hammer": {
    "dauer": 1.083,
-   "schleife": true
+   "schleife": true,
+   "datei_name": "werk_hammer-loop"
   },
   "werk_naehen": {
    "dauer": 1.583,
-   "schleife": true
+   "schleife": true,
+   "datei_name": "werk_naehen-loop"
   },
   "werk_ofen": {
    "dauer": 2,
-   "schleife": true
+   "schleife": true,
+   "datei_name": "werk_ofen-loop"
   },
   "werk_schnitzen": {
    "dauer": 1.167,
-   "schleife": true
+   "schleife": true,
+   "datei_name": "werk_schnitzen-loop"
   },
   "werk_weben": {
    "dauer": 1.583,
-   "schleife": true
+   "schleife": true,
+   "datei_name": "werk_weben-loop"
+  },
+  "winken": {
+   "dauer": 2,
+   "schleife": false,
+   "datei_name": "winken"
   },
   "zauber_buch": {
    "dauer": 1,
-   "schleife": false
+   "schleife": false,
+   "datei_name": "zauber_buch"
   },
   "zauber_stab": {
    "dauer": 1,
-   "schleife": false
+   "schleife": false,
+   "datei_name": "zauber_stab"
   }
  },
  "frisuren": [

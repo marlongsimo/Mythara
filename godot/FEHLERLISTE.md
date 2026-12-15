@@ -88,6 +88,32 @@ Format je Eintrag: Befund · Ursache · Zuständig · Stand · Build.
 - **Stand:** Fix liegt vor, nicht am Gerät/Server geprüft (kein Godot/Server im Container). Gerätetest: außerhalb der Waldmark Knopf drücken → Reise zum Heimort; sofort nochmal → „sammelt noch Kraft“; in der Waldmark → Hinweis. Taste T im Godot-HUD nicht geprüft.
 
 **F12 Nachtrag (Jori, Lene):** Lene (`laden_zunft_wache_kraeutergarten`) ist ein Händler → derselbe Fehler, mit dem lokalen Händlergespräch behoben. Jori (`jori`, Quest `die_gesperrte_strasse`): die echte Server-Logik (`questbau.ts dialog`/`figurDa` mit den Ständen neu/angeboten/auftrag_1/fertig/abholbereit) liefert für Jori in **jedem** Stand einen Dialog (fertig: „Die Wagen fahren wieder! …“). „Hier ist niemand.“ ist bei Jori daher aus dem Code nicht erklärbar – nicht reproduziert. Nötig: genaue Meldung/Zeit, ob wirklich Jori (nicht eine überlagerte Figur) angetippt wurde. 22 Figuren stehen doppelt (Händler + Questfigur am selben Platz); im Web fasst `anStelle` sie zusammen, in Godot liegen sie übereinander (offen, kein Fehlerbild „niemand“).
+## F12 – NPC „Sprechen“ → „Hier ist niemand.“, kein Dialog (Meldung 15.12., Build 104)
+- **Befund:** Im Aktionsmenü „Sprechen“ bei NPCs: Chat „Hier ist niemand.“, es öffnet sich kein Gespräch.
+- **Ursache (belegt):** `figurenmenue.gd` schickte `{t:"rede", npc}` für JEDEN NPC. 125 von 228 NPCs sind Händler/Bewohner (`laden_*`), keine Questfiguren; der Server (`quests.ts reden`: `figurDa(id)`) kennt nur Questfiguren und antwortet „Hier ist niemand.“. Nachrichtentyp, Felder und ids sind korrekt (ids in `netz/quests.json`/`npcs.json` frisch aus `realtime/shared` erzeugt = unverändert; Server-Dateien seit 09.12 unverändert). Das Web redet mit Händlern LOKAL (`haendler3d.ts haendlerReden`).
+- **Zuständig:** HUD/Godot (Client).
+- **Behoben (Zweig `claude/npc-reden`):** Händler/Bewohner: lokale Rede wie im Web (`hud/haendlerrede.gd`, Daten `netz/haendler.json` aus `shared/laeden.ts`, EN in `hud/texte/haendler.json`): Gruß oder weitere Zeile, „Nein danke.“/„Laden ansehen“ (Bewohner: „Auf Wiedersehen.“), dann Abschied. Gilt für Menü „Sprechen“ und Antippen (vorher öffnete das Antippen direkt den Laden). Questfiguren bleiben beim Server. Test `ci/haendler_test.tscn`.
+- **Stand:** Fix liegt vor. Questfiguren ohne aktuellen Dialog bekommen weiter „Hier ist niemand.“ (wie im Web). Client-Fix: kommt mit dem nächsten Build (GDScript, kein Nachladen).
+- **F12 Doppelfiguren (behoben):** 23 Händler (`laden_*`) standen mit der Questfigur gleichen Namens an derselben Stelle. `Netz._npcs_setzen` fasst sie jetzt zusammen wie das Web (`anStelle`): die Questfigur bleibt, der Laden hängt an ihr. Kurzer Tipp = Händlergruß mit „Laden ansehen“, Menü „Sprechen“ = Quest-Gespräch, „Handeln“ = Laden. Test `ci/npcs_zusammen_test` 5/5.
+
+
+## F-A – Beim Spielstart nicht das gewählte Aussehen (Meldung des Nutzers 15.12.)
+- **Befund:** Beim Start Standardfigur (Irokese, helles Hemd); erst nach An-/Ablegen eines Ausrüstungsteils das gewählte Aussehen.
+- **Ursache (wahrscheinlich, nicht am Gerät belegt):** `Netz.gd` (Namensliste) setzte `held.aussehen` bei jeder Liste neu aus `_aussehen(id)`; fehlt dort der Eintrag, ist das `{}` und überschrieb das gewählte Aussehen → `Aussehen.art_fuer` lieferte die Standardfigur. Erst die nächste Liste (nach Ausrüstungswechsel) enthielt es.
+- **Behoben:** eine leere Meldung überschreibt ein vorhandenes Aussehen nicht mehr.
+- **Zuständig:** Godot-Client (Netz). **Build:** ab 105. **Stand:** am Gerät zu prüfen (Start mit Nicht-Standard-Frisur).
+
+## F-B – Riesiger XP-Drop bei der ersten Aktion (Meldung des Nutzers 15.12.)
+- **Befund:** erste Aktion nach dem Start → riesiger XP-Drop.
+- **Ursache:** `hud/xpdrops.gd` nahm den ersten Held-Stand als Basis. Berufe kommen aber erst mit dem Inventar (`Netz._inventar` setzt `held.berufe`), also nach dem Kampf-Stand: die Basis war leer, der Berufsstand wurde als Zuwachs aus 0 gewertet.
+- **Behoben:** nur Werte, die in der Basis schon vorkamen, zählen als Zuwachs; ein nachgereichter Stand ist Basis. Test `ci/xpdrops_test` 3/3.
+- **Zuständig:** HUD. **Build:** ab 105.
+
+## F-C – Messanzeige oben links ungefragt an (Meldung des Nutzers 15.12.)
+- **Ursache:** `Einstellungen.debug_hud` stand auf `true`; ältere Einstellungsdateien enthalten es mit true gespeichert.
+- **Behoben:** Vorgabe `false`, neuer Speicherschlüssel `debug_hud_an` (alte Werte zählen nicht mehr); einschaltbar im Admin-Fenster (Reiter Spielstand, „Messanzeige an/aus“, wirkt für die Zahlen sofort, die Debug-Leiste beim nächsten Start).
+- **Zuständig:** Godot-Client. **Build:** ab 105.
+
 
 ## B1 – Tipp ins Haus bewegt den Helden nicht, kein Zielmarker (Meldung des Nutzers 15.12., Build 104)
 - **Ursache (belegt, gerechnet):** `orte.gd _interaktion_bei` fing jeden Tipp ab, der ≤ Radius+0,4 an einem Lesetext (Schild, Haustür, Bankschalter-Text) lag, zeigte nur den Text im Chat und kehrte mit „verarbeitet“ zurück – `_laufen_nach` (und damit der Marker) kam nie. Im Waldmark-Bankhaus lagen alle 12 Innenfelder im Radius der Interaktionen (Schalter links/rechts, bank_tuer): 12 von 12 → kein Tipp ging durch. Das Raster (Tür offen, Innenraum frei) und der Strahl (reine Bodenebene) waren nicht die Ursache.

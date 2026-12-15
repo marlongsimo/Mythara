@@ -989,6 +989,11 @@ func _selbsttest() -> void:
 		_maus_bewegen(px + Vector2(30, 10))
 		_maus_druck(px + Vector2(30, 10), false)
 		print("SELBSTTEST Skilling verschoben: ", skilling.QUELLEN[sp["q"]]["name"], " ", sp["liste"][sp["i"]] if sp["i"] < sp["liste"].size() else "", " geändert: ", skilling._schmutzig.keys())
+		var se = sp["liste"][sp["i"]] if sp["i"] < sp["liste"].size() else null
+		if se is Dictionary:
+			for o in haupt.skilling_obj.objekte:
+				if String(o[7]) == String(se.get("id", "")):
+					print("SELBSTTEST Spielwelt folgt: ", o[7], " ", Vector2(o[2], o[3]), " soll ", Vector2(float(se["x"]) - 6400.0, float(se["y"]) - 6400.0))
 	await _warten(10)
 	await _bild(ordner, "11_skilling")
 	ui.modus_setzen("stationen")

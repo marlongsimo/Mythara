@@ -28,22 +28,31 @@ func _geprueft() -> void:
 	var s: Dictionary = h.get("skills", {}) if h.get("skills") is Dictionary else {}
 	var b: Dictionary = h.get("berufe", {}) if h.get("berufe") is Dictionary else {}
 	if not _hat or id != _held_id:   # erster Stand oder anderer Held: nur merken
-		_hat = true
+		_hat = not (s.is_empty() and b.is_empty())   # Held ohne Skill-/Berufsstand (kommt erst mit der nächsten Meldung): noch keine Basis
+		if not _hat:
+			_held_id = id
+			return
 		_held_id = id
 		_skills = s.duplicate()
 		_berufe = b.duplicate()
 		return
 	var neu: Array = []   # [[schluessel, anzahl, ist_beruf]]
 	for k in GhBau.SKILLS:
+		if not _skills.has(k):
+			continue   # Wert war noch nicht bekannt: erster Stand ist Basis, kein Zuwachs (Fehlerliste F-B)
 		var d := float(s.get(k, 0)) - float(_skills.get(k, 0))
 		if d > 0.0:
 			neu.append([k, d, false])
 	for k in GhBau.BERUFE:
+		if not _berufe.has(k):
+			continue
 		var d := float(b.get(k, 0)) - float(_berufe.get(k, 0))
 		if d > 0.0:
 			neu.append([k, d, true])
-	_skills = s.duplicate()
-	_berufe = b.duplicate()
+	for k in s:
+		_skills[k] = s[k]
+	for k in b:
+		_berufe[k] = b[k]
 	if not neu.is_empty() and _an():
 		_zeigen(neu)
 

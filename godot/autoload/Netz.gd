@@ -81,6 +81,7 @@ const WIEDER_FRIST := 60000
 var _verzoegert: Array = []
 
 func _ready() -> void:
+	Spielzustand.inventar_geaendert.connect(_kampfeinstellungen_pruefen)   # andere Waffe = andere Kampfart = anderer Stil
 	Spielzustand.meldung_neu.connect(func(m: Dictionary): if String(m.get("art", "")) == "fehler": _fehler_log.append(String(m.get("text", ""))))   # für fehler_melden
 	var f := FileAccess.open("res://netz/zonen.json", FileAccess.READ)
 	if f:
@@ -650,12 +651,54 @@ func richtung(x: float, y: float) -> void:
 	_kanal({"t": "richtung", "x": snappedf(x, 0.01), "y": snappedf(y, 0.01)})
 
 ## i: Index des Stils der Kampfart (1 = Standard, wie STILE in shared/kampfwerte.ts); art nur zur Anzeige
-func stil_setzen(_art: String, i: int) -> void:
+func stil_setzen(art: String, i: int) -> void:
+	_stil_art = art
 	_kanal({"t": "stil", "stil": i})
 
 ## an: wer mich angreift, bekommt sofort Antwort; aus: nur angetippte Gegner
 func autoangriff_setzen(an: bool) -> void:
 	_kanal({"t": "auto", "an": an})
+
+## Gespeicherte Kampfeinstellungen dem Server geben. Der Server kennt sie nur je Verbindung (Standard: Stil 1 „ausgewogen“, Autoangriff an) und
+## fragt nicht nach – ohne dieses Senden zeigt die Anzeige nach dem Anmelden den gespeicherten Stil, der Server rechnet aber mit dem Standard.
+## Wie das Web (kampf.ts: bei jedem Beitritt und bei jeder Waffenänderung „auto“ + „stil“). Die Datei gehört dem HUD (hud/fenster_stil.gd: user://hud_kampf.cfg, [stil] <art>, [kampf] auto).
+const KAMPF_DATEI := "user://hud_kampf.cfg"
+var _stil_art := ""
+func kampfart_jetzt() -> String:
+	var inv: Dictionary = Spielzustand.inventar
+	var wid := ""
+	if inv.get("ausgeruestet") is Dictionary:
+		wid = String((inv["ausgeruestet"] as Dictionary).get("waffe", ""))
+	if wid == "":
+		return "nah"
+	var art := String(gegenstand(wid).get("art", ""))
+	if art in ["Bogen", "Kurzbogen", "Schildbogen", "Armbrust"]:
+		return "fern"
+	if art in ["Stab", "Zauberbuch"]:
+		return "magie"
+	return "nah"
+
+## Gespeicherter Stil-Index der Kampfart (1 = Standard); die Server-Prüfung (stilPruefen) fängt Ungültiges ab
+func stil_gespeichert(art: String) -> int:
+	var cf := ConfigFile.new()
+	if cf.load(KAMPF_DATEI) == OK:
+		return clampi(int(cf.get_value("stil", art, 1)), 0, 3)
+	return 1
+
+func autoangriff_gespeichert() -> bool:
+	var cf := ConfigFile.new()
+	if cf.load(KAMPF_DATEI) == OK:
+		return bool(cf.get_value("kampf", "auto", true))
+	return true
+
+func kampfeinstellungen_senden() -> void:
+	_stil_art = kampfart_jetzt()
+	_kanal({"t": "auto", "an": autoangriff_gespeichert()})
+	_kanal({"t": "stil", "stil": stil_gespeichert(_stil_art)})
+
+func _kampfeinstellungen_pruefen() -> void:
+	if _kanal_offen and kampfart_jetzt() != _stil_art:
+		kampfeinstellungen_senden()
 
 # ───── Heimteleport (Knopf „Teleport“, Taste T; wie welt/anschluss.ts teleport + welt.ts teleportFragen) ─────
 const HEIM := Vector2(6448.0, 6437.5)   # shared/wegstein.ts HEIM (Waldmark)
@@ -1233,8 +1276,8 @@ func laeuft(e: Dictionary, jetzt := -1.0) -> bool:
 
 func _process(dt: float) -> void:
 	_folgen_schritt(dt)
-	if _soll_verbunden and _ws != null and _offen and not _ich.is_empty() and Time.get_ticks_msec() - _aktiv_zuletzt >= UNTAETIG_MS:
-		_untaetig_abmelden()   # 5 Minuten ohne Eingabe: wie im Web zurück zur Willkommensseite
+	if _soll_verbunden and not _ich.is_empty() and _untaetig_ms() >= UNTAETIG_MS:
+		_untaetig_abmelden()   # 5 Minuten ohne Eingabe (auch im Hintergrund): wie im Web zurück zur Willkommensseite
 		return
 	if _ws != null:
 		_ws.poll()
@@ -1286,7 +1329,7 @@ func _wachhund(dt: float) -> void:
 	_da_takt += dt
 	if _da_takt >= 60.0:
 		_da_takt = 0.0
-		if j - _aktiv_zuletzt < 300000:
+		if j - _aktiv_zuletzt < 300000 and _hintergrund_seit < 0:
 			_ws.send_text('{"t":"da"}')
 
 # ───── Ein Konto, ein Gerät und Abmeldung bei Inaktivität (wie der Web-Client: abmeldung.ts, sitz.ts) ─────
@@ -1319,14 +1362,28 @@ func _abmelde_grund(grund: String, rest: int) -> void:
 	Spielzustand.abmelde_grund = {"grund": grund, "rest": rest}
 	Spielzustand.abmelde_grund_geaendert.emit()
 
+## Wie lange ohne Eingabe (ms). Zwei Uhren: die Spieluhr (get_ticks_msec) steht auf Handys, solange die App schläft; die Wanduhr läuft weiter.
+## Zählt die größere – so läuft der 5-Minuten-Timer auch im Hintergrund (App verlassen, Bildschirm aus) und beim Zurückkommen stimmt die Zeit.
+var _aktiv_gesehen := -1
+var _aktiv_wall := 0.0
+func _untaetig_ms() -> float:
+	var jetzt_w := Time.get_unix_time_from_system()
+	if _aktiv_zuletzt != _aktiv_gesehen:   # es gab eine Eingabe oder Spielaktion (die ~20 Stellen setzen nur _aktiv_zuletzt)
+		_aktiv_gesehen = _aktiv_zuletzt
+		_aktiv_wall = jetzt_w
+	return maxf(float(Time.get_ticks_msec() - _aktiv_zuletzt), (jetzt_w - _aktiv_wall) * 1000.0)
+
 ## Sekunden bis zur Abmeldung bei Inaktivität (-1 = nicht im Spiel). Das Web zeigt keine Warnung; das HUD darf eine einblenden.
 func untaetig_rest_s() -> int:
 	if not _soll_verbunden or _ws == null or not _offen: return -1
-	return maxi(0, ceili((UNTAETIG_MS - (Time.get_ticks_msec() - _aktiv_zuletzt)) / 1000.0))
+	return maxi(0, ceili((UNTAETIG_MS - _untaetig_ms()) / 1000.0))
 
 ## Für Prüfungen: Inaktivität vorspulen (wie EZ_UNTAETIG im Web)
 func untaetig_vorspulen(ms: int) -> void:
+	_untaetig_ms()   # Wanduhr-Stand vorher abgleichen
 	_aktiv_zuletzt -= ms
+	_aktiv_gesehen = _aktiv_zuletzt
+	_aktiv_wall -= ms / 1000.0
 
 func _untaetig_abmelden() -> void:
 	verlassen()   # Verbindungen mit Grund „abmelden“ zu = Konto sofort frei; angemeldet bleibt der Spieler, Spielzustand.verbindung = „angemeldet“ (HUD: Willkommensseite)
@@ -1369,6 +1426,9 @@ func _vordergrund() -> void:
 	var weg := j - _hintergrund_seit if _hintergrund_seit >= 0 else 0
 	_hintergrund_seit = -1
 	if not _soll_verbunden:
+		return
+	if not _ich.is_empty() and _untaetig_ms() >= UNTAETIG_MS:
+		_untaetig_abmelden()   # länger als 5 Minuten weg: abgemeldet, Willkommensseite (die Verbindung kann schon tot sein)
 		return
 	if _ws == null:
 		_wieder_versuch = 0
@@ -1764,6 +1824,7 @@ func _kanal_auf() -> void:
 func _kanal_nachricht(m: Dictionary) -> void:
 	match String(m.get("t", "")):
 		"hallo":
+			kampfeinstellungen_senden()   # gespeicherten Stil und Autoangriff dem Server geben (sonst Standard, obwohl die Anzeige etwas anderes zeigt)
 			messung.soll_ms = 1000.0 / maxf(1.0, float(m.get("tick", 2)))
 			takt_ms = messung.soll_ms
 			_npcs_setzen()
@@ -1794,7 +1855,9 @@ func _kanal_nachricht(m: Dictionary) -> void:
 					Spielzustand.spieler[id]["ausruestung"] = _ausruestung(id)
 					Spielzustand.spieler_geaendert.emit(id)
 			if _namen.has(_held_id) and not Spielzustand.held.is_empty():
-				Spielzustand.held["aussehen"] = _aussehen(_held_id)
+				var ausn := _aussehen(_held_id)
+				if not ausn.is_empty() or not (Spielzustand.held.get("aussehen", null) is Dictionary and not (Spielzustand.held["aussehen"] as Dictionary).is_empty()):
+					Spielzustand.held["aussehen"] = ausn   # eine leere Meldung der Namensliste überschreibt das gewählte Aussehen nicht (Fehlerliste F-A)
 				Spielzustand.held["waffe"] = _waffe(_held_id)
 				Spielzustand.held["ausruestung_namen"] = _ausruestung(_held_id)
 				Spielzustand.held_geaendert.emit()
@@ -1880,7 +1943,7 @@ func _zustand(z: Dictionary) -> void:
 		if ev is Dictionary:
 			var e2: Dictionary = ev.duplicate()
 			# Felder wie in Spielzustand.gd beschrieben (ziel_id, art, wert) zusätzlich zum Serverformat (a, id, n)
-			e2["ziel_id"] = ev.get("id", -1)
+			e2["ziel_id"] = int(ev.get("id", -1))   # JSON liefert Floats: Dictionary.has(12.0) trifft den Schlüssel 12 NICHT (Gegner-Ziel würde nie erkannt)
 			e2["art"] = {"schaden": "schaden", "hieb": "schaden", "heil": "heilung", "null": "verfehlt", "block": "verfehlt"}.get(String(ev.get("a", "")), String(ev.get("a", "")))
 			e2["wert"] = ev.get("n", 0)
 			var wer = _wesen(int(ev.get("id", -1)))
@@ -1925,7 +1988,8 @@ func _eintrag(alt: Dictionary, pos: Vector2, e: Array, jetzt: float, neu_da: boo
 		d["von"] = gezeigt; d["t0"] = jetzt
 	d["pos"] = pos
 	d["typ"] = String(e[2])
-	d["blick"] = float(e[6])
+	d["blick"] = float(e[6])   # Server-Winkel: atan2(dy, dx) in der Welt-Ebene (x, y)
+	d["blick_rot"] = atan2(cos(d["blick"]), sin(d["blick"]))   # dasselbe als Godot-Drehung rotation.y (Modell blickt bei 0 nach +z)
 	d["lp"] = int(e[7])
 	d["lp_max"] = int(e[8])
 	d["bits"] = int(e[9])
@@ -2057,7 +2121,25 @@ func _npcs_setzen() -> void:
 	var d = JSON.parse_string(f.get_as_text())
 	if not (d is Dictionary):
 		return
+	# Händler und Questfigur an derselben Stelle (gleicher Name nah beieinander oder dieselbe Stelle) sind EINE Figur, wie im Web (anStelle):
+	# die Questfigur bleibt, der Laden hängt an ihr (Fehlerliste F12)
+	var weg := {}
+	for qid in d:
+		var qn: Dictionary = d[qid]
+		if String(qn.get("quest", "")) == "" or String(qn.get("laden", "")) != "":
+			continue
+		for lid in d:
+			var ln: Dictionary = d[lid]
+			if not String(lid).begins_with("laden_") or weg.has(lid) or String(ln.get("laden", "")) == "":
+				continue
+			var dist := Vector2(float(qn.x) - float(ln.x), float(qn.y) - float(ln.y)).length()
+			if dist < 0.6 or (dist < 3.0 and String(qn.name) == String(ln.name)):
+				qn["laden"] = ln["laden"]
+				weg[lid] = true
+				break
 	for id in d:
+		if weg.has(id):
+			continue
 		var n: Dictionary = d[id]
 		if false and n.get("bedingt", false):   # Jori (kommt) steht an ihrem Platz: ohne sie gibt es den Anfang der ersten Quest nicht
 			continue
@@ -2180,7 +2262,8 @@ func _pos_melden(sofort := false) -> void:
 	var g := _pos_gesendet
 	var w := arbeit_eigene() if l == 0 else {}   # #67: was der Held gerade tut (wer läuft, arbeitet nicht)
 	var wk := JSON.stringify(w) if not w.is_empty() else ""
-	if sofort or ((Vector2(g.x, g.y).distance_to(p) > 2 or l != g.l) and j - g.t > 160) or j - g.t > 2000 or (wk != String(g.get("w", "")) and j - g.t > 160):
+	# Die Stelle alle 2 s zählt beim Server als Aktivität (welt.ts zuletzt): im Hintergrund NICHT mehr, sonst hält ein laufender, aber verlassener Client die Verbindung ewig offen
+	if sofort or ((Vector2(g.x, g.y).distance_to(p) > 2 or l != g.l) and j - g.t > 160) or (j - g.t > 2000 and _hintergrund_seit < 0) or (wk != String(g.get("w", "")) and j - g.t > 160):
 		_pos_gesendet = {"x": p.x, "y": p.y, "t": j, "l": l, "w": wk}
 		var m := {"t": "pos", "x": p.x, "y": p.y, "b": snappedf(float(h.get("blick", 0.0)), 0.01), "l": l, "wx": snappedf(p.x + URSPRUNG, 0.01), "wy": snappedf(p.y + URSPRUNG, 0.01)}
 		if not w.is_empty(): m["w"] = w
