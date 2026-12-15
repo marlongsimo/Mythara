@@ -1213,8 +1213,17 @@ func heldentest() -> void:
 	while haupt.kamera == null or not haupt.bereit:
 		await get_tree().process_frame
 	var teile := ["kopf.helm.embersteel.mythisch", "ruestung.brust.embersteel.mythisch", "ruestung.beine.embersteel.mythisch", "schild.sternen.mythisch", "waffe.eidschwert.mythisch"]
+	var aus := {"g": "mann", "haut": "mittel"}
+	for a in OS.get_cmdline_user_args():
+		if a == "training":
+			teile = ["ruestung.brust.training", "ruestung.beine.trainingshose"]   # ohne Helm: Frisur, Haarfarbe und Brauen sichtbar
+		if a.begins_with("ob="): aus["oberteil"] = a.substr(3)
+		if a.begins_with("fr="): aus["frisur"] = a.substr(3)
+		if a.begins_with("haar="): aus["haar"] = a.substr(5)
+		if a == "frau": aus["g"] = "frau"
+		if a == "nackt": teile = []
 	nimm([
-		{"t": "fig", "id": "ich", "a": {"art": "held", "ich": true, "aussehen": {"g": "mann", "haut": "mittel"}, "waffe": "schwert", "teile": teile}, "h": 1.8},
+		{"t": "fig", "id": "ich", "a": {"art": "held", "ich": true, "aussehen": aus, "waffe": "schwert", "teile": teile}, "h": 1.8},
 		{"t": "fs", "id": "ich", "x": 6400.0 + 48.0, "y": 6400.0 + 39.0},
 		{"t": "fz", "id": "ich", "z": "ruhe"},
 	])
