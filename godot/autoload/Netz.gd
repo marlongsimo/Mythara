@@ -2144,7 +2144,7 @@ func _npcs_setzen() -> void:
 		if false and n.get("bedingt", false):   # Jori (kommt) steht an ihrem Platz: ohne sie gibt es den Anfang der ersten Quest nicht
 			continue
 		Spielzustand.npc_setzen(id, {"art": n.art, "name": n.name, "pos": Vector2(n.x, n.y), "blick": n.blick,
-			"richtung": Vector2(n.richtung[0], n.richtung[1]), "anim": "ruhe", "laden": n.get("laden", ""), "quest": n.get("quest", "")})
+			"richtung": Vector2(n.richtung[0], n.richtung[1]), "anim": "ruhe", "laden": n.get("laden", ""), "quest": n.get("quest", ""), "salon": n.get("salon", "")})
 
 ## Andere Region betreten: der Welt-Verbindung melden (Boden, Mitspieler, Chat in der Nähe gelten je Region – welt.ts)
 func _region_pruefen(p: Vector2) -> void:
