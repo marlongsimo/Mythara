@@ -434,33 +434,21 @@ func _leiste_fuellen() -> void:
 			return
 		var neu := e.duplicate(true); neu["g"][a] = 4
 		_eintrag_setzen(liste, i, neu, "Art dazu"), "+ Gegnerart dazu"))
-	var st := HBoxContainer.new()
-	var sl := Label.new()
-	sl.text = "Stufe"
-	st.add_child(sl)
-	for j in 2:
-		var sp := SpinBox.new()
-		sp.min_value = 1
-		sp.max_value = 99
-		sp.value = int((e.get("st", [1, 1]) as Array)[j])
-		var jj := j
-		sp.value_changed.connect(func(v):
-			var neu := e.duplicate(true); neu["st"][jj] = int(v)
-			_eintrag_setzen(liste, i, neu, "Stufe"))
-		st.add_child(sp)
-	_leiste.add_child(st)
+	# Stufe: Feld ausgeblendet (Nutzer 15.12. „Stufe weg“), der Wert in lager.json bleibt unverändert
 	for k in ["radius", "wandern", "leine"]:
 		var zeile := VBoxContainer.new()
 		var kopf := Label.new()
 		kopf.text = "%s: %s Felder%s" % [REGLER[k][0], str(wert(e, k)), "" if e.has(k) else " (Standard)"]
 		kopf.tooltip_text = REGLER[k][3]
+		kopf.autowrap_mode = TextServer.AUTOWRAP_WORD
+		kopf.custom_minimum_size.x = 240
 		zeile.add_child(kopf)
 		var rg := HSlider.new()
 		rg.min_value = REGLER[k][1]
 		rg.max_value = REGLER[k][2]
 		rg.step = 0.5
 		rg.value = wert(e, k)
-		rg.custom_minimum_size.x = 200
+		rg.custom_minimum_size.x = 240
 		rg.focus_mode = Control.FOCUS_NONE
 		rg.tooltip_text = REGLER[k][3]
 		var kk: String = k
