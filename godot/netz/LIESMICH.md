@@ -149,3 +149,11 @@ Die offene Welt, Türme, Untergrund und die Boss-Räume sind EINE Kampfwelt „w
 - Heldenstufe (`t:"stufe"`): setzt `Spielzustand.held.level`.
 - Filmmodus (`t:"film"`, nur Admins): `Spielzustand.film = {erlaubt, studio}`, Signal `film_geaendert`; `Netz.film_befehl("spezial"|"unverwundbar"|"angriff"|"statisten"|"statisten_weg", daten)` schickt `film_*` auf dem Kampfkanal (nur wenn erlaubt; der Server prüft Admin).
 - Test live: `netz/test/status_test.tscn` (frisches Konto, am Ende gelöscht; Update und Stufe als Servernachricht nachgestellt).
+
+## Ein Konto, ein Gerät und Abmeldung bei Inaktivität (wie im Web: abmeldung.ts, sitz.ts)
+- **Gerätekennung:** `Netz.geraete_id()` – zufällig, bleibt je Installation gleich (`user://netz.cfg`), geht als `geraet` an Welt und Kampfkanal. Vorher stand dort „handy“/„rechner“, das hätte alle Geräte zu einem gemacht.
+- **Sperre:** Ist das Konto auf einem anderen Gerät im Spiel, weist der Server mit Code 4410 ab. Netz setzt `Spielzustand.abmelde_grund = {grund: "bereits", rest}` (+ Signal `abmelde_grund_geaendert`) und meldet den Web-Text („Es ist aktuell schon ein Gerät in Riftmere …“, mit Restzeit, wenn die Verbindung dort abgebrochen ist). `Spielzustand.verbindung` = „angemeldet“ (HUD: Willkommensseite). Das Web bietet kein „anderes Gerät abmelden“, Godot auch nicht. 4409 (selbe Installation hat sich neu verbunden): Grund „anderes“.
+- **Inaktivität:** 5 Minuten ohne Eingabe (Taste, Klick, Tippen, Ziehen, Mausrad, Controller oder eine Spielaktion) → `verlassen()` mit Grund „abmelden“ (das gibt das Konto beim Server sofort frei), `abmelde_grund = {grund: "ruhe"}`, Text „Du warst 5 Minuten untätig …“. Der Spieler bleibt angemeldet, `Spielzustand.verbindung` = „angemeldet“. Der Server meldet nach 5½ Minuten selbst ab.
+- **Warnung:** Das Web hat keine. `Netz.untaetig_rest_s()` gibt die Restsekunden (-1 = nicht im Spiel), falls das HUD eine einblenden will. `Netz.untaetig_vorspulen(ms)` ist nur für Tests.
+- **Bonus:** `verlassen()` (Weltwechsel) schloss bisher mit „verlassen“ und gab das Konto nicht frei; jetzt „abmelden“.
+- Test: `netz/test/sperre_test.tscn` (zwei Prozesse, zwei Geräte, dasselbe frische Konto).
