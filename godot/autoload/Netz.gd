@@ -2059,7 +2059,25 @@ func _npcs_setzen() -> void:
 	var d = JSON.parse_string(f.get_as_text())
 	if not (d is Dictionary):
 		return
+	# Händler und Questfigur an derselben Stelle (gleicher Name nah beieinander oder dieselbe Stelle) sind EINE Figur, wie im Web (anStelle):
+	# die Questfigur bleibt, der Laden hängt an ihr (Fehlerliste F12)
+	var weg := {}
+	for qid in d:
+		var qn: Dictionary = d[qid]
+		if String(qn.get("quest", "")) == "" or String(qn.get("laden", "")) != "":
+			continue
+		for lid in d:
+			var ln: Dictionary = d[lid]
+			if not String(lid).begins_with("laden_") or weg.has(lid) or String(ln.get("laden", "")) == "":
+				continue
+			var dist := Vector2(float(qn.x) - float(ln.x), float(qn.y) - float(ln.y)).length()
+			if dist < 0.6 or (dist < 3.0 and String(qn.name) == String(ln.name)):
+				qn["laden"] = ln["laden"]
+				weg[lid] = true
+				break
 	for id in d:
+		if weg.has(id):
+			continue
 		var n: Dictionary = d[id]
 		if false and n.get("bedingt", false):   # Jori (kommt) steht an ihrem Platz: ohne sie gibt es den Anfang der ersten Quest nicht
 			continue
