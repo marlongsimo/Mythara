@@ -325,6 +325,8 @@ func _fortschritt(w: float) -> void:
 
 func _ready() -> void:
 	rng.seed = 4711
+	Inhalte.phase("main _ready")
+	get_tree().create_timer(8.0).timeout.connect(func(): Inhalte.phase("ende: Welt lief 8 s"))   # Absturz-Marker: ohne diese Zeile endete der Start vorher abrupt
 	Spielzustand.ladefortschritt = 0.0
 	if ResourceLoader.exists("res://hud/laden.tscn") and not "offline" in OS.get_cmdline_user_args() and not Engine.has_meta("darsteller") and not Engine.has_meta("vorspann_hinten"):
 		lade_schicht = CanvasLayer.new()
