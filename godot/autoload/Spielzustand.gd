@@ -30,6 +30,9 @@ signal tat_gezeigt(text: String, lv_text: String, lv_farbe: Color)
 signal dialog_neu(m: Dictionary)
 ## Quest-Stände oder Questpunkte haben sich geändert
 signal quests_geaendert()
+## Etappen der Welt (Netz.etappe_an), Filmmodus (nur Admins)
+signal etappen_geaendert()
+signal film_geaendert()
 ## Nias Salon: Antwort auf Netz.salon_bitten (ok, Text von Nia bzw. der Grund, Preis in Splittern)
 signal salon_ergebnis(ok: bool, text: String, preis: int)
 ## Serverweite Vorgabe „Leder-Look“ für die Rüstungen (Nachricht aussehen)
@@ -146,6 +149,9 @@ var admin_ziele: Array = []   # Admin-Welt: Teleportziele (Server-Liste)
 var todeshaufen: Dictionary = {}
 ## Quest-Stände unverändert vom Server (auch „auftrag_N…“): id -> Stand
 var quests_roh: Dictionary = {}
+var etappen: Array = []
+var etappen_empfangen := false   # der Server hat die Etappen dieser Welt gemeldet (auch leer)
+var film: Dictionary = {"erlaubt": false, "studio": false}
 var leder_look := true
 var boss_wahl: Dictionary = {}
 var welt_spieler: Array = []

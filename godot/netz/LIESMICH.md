@@ -142,3 +142,10 @@ Die offene Welt, Türme, Untergrund und die Boss-Räume sind EINE Kampfwelt „w
 - `Netz.admin_ziele_laden()` → `Spielzustand.admin_ziele [{id, name, kategorie stadt|region|splitterstein|boss, region, stufe?}]` + Signal `admin_ziele_geaendert`; `Netz.admin_ziele()` gibt die Liste.
 - `Netz.admin_teleport(id)`: meldet die Stelle, der Server setzt sie, Netz versetzt den Helden (Teleportklang, Kampfkanal neu). Fehler als `Spielzustand.melden`.
 - Test: `netz/test/admin_test.tscn` (ohne Admin-Recht: prüft nur die Ablehnung; ein echter Admin-Lauf ist so nicht möglich).
+
+## Status vom Server (Paket 6a, 15.12.)
+- Update-Countdown (`t:"update"`): füllt `Spielzustand.update = {stufe: countdown|live|laeuft, um, versatz, text, sperre, minuten}` und sendet `update_geaendert` – das HUD-Band `hud/updateband.gd` liest genau das. `Netz.update_rest_ms()` = Millisekunden bis zum Live-Gang (Serveruhr), `-1` ohne Countdown. (Vorher stand der Text irrtümlich als Fehlermeldung im Chat.) `gast_aus` bleibt eine Fehlermeldung.
+- Etappen (`t:"etappen"`, kommt beim Anmelden): `Spielzustand.etappen` (Nummern), `etappen_empfangen`, Signal `etappen_geaendert`, `Netz.etappe_an(n)`.
+- Heldenstufe (`t:"stufe"`): setzt `Spielzustand.held.level`.
+- Filmmodus (`t:"film"`, nur Admins): `Spielzustand.film = {erlaubt, studio}`, Signal `film_geaendert`; `Netz.film_befehl("spezial"|"unverwundbar"|"angriff"|"statisten"|"statisten_weg", daten)` schickt `film_*` auf dem Kampfkanal (nur wenn erlaubt; der Server prüft Admin).
+- Test live: `netz/test/status_test.tscn` (frisches Konto, am Ende gelöscht; Update und Stufe als Servernachricht nachgestellt).
