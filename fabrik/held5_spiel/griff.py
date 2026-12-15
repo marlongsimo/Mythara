@@ -56,13 +56,21 @@ skala = hoehe(j5, b5, 'Head') / hoehe(j4, b4, 'Head')
 print('SKALA v5/v4', round(skala, 3))
 # Weltskala der Knochen (Armatur-Knoten können skalieren)
 neue = []
+# Bezugspunkt: Handflächenmitte (Handwurzel..Mittelfinger-Grundgelenk) bzw. Unterarmmitte; der v4-Punkt im Griffrahmen soll auf den v5-Punkt fallen
+BEZUG = {'RightHand': (('RightHand', 'RightMiddle1'), ('hand_r', 'middle_01_r')), 'LeftHand': (('LeftHand', 'LeftMiddle1'), ('hand_l', 'middle_01_l')),
+         'LeftLowerArm': (('LeftLowerArm', 'LeftHand'), ('lowerarm_l', 'hand_l'))}
+def mitte(W, js, a, b): return (W[idx(js, a)][:3, 3] + W[idx(js, b)][:3, 3]) / 2
 for v4n, v5n in (('RightHand', 'hand_r'), ('LeftHand', 'hand_l'), ('LeftLowerArm', 'lowerarm_l')):
-    h = idx(j5, v5n); RL = rot(W5[h]).T @ rot(W4[idx(j4, v4n)])
-    s_welt = np.linalg.norm(W5[h][:3, 0])   # Weltskala am Knochen
-    node = {'name': v4n, 'rotation': list(m2q(RL)), 'translation': [0, 0, 0], 'scale': [float(skala * np.linalg.norm(W4[idx(j4, v4n)][:3, 0]) / s_welt)] * 3}
+    h = idx(j5, v5n); g4 = W4[idx(j4, v4n)]; RL = rot(W5[h]).T @ rot(g4)
+    s_welt = np.linalg.norm(W5[h][:3, 0]); s4 = np.linalg.norm(g4[:3, 0]); sk_ = float(skala * s4 / s_welt)
+    (a4, b4_), (a5, b5_) = BEZUG[v4n]
+    p4 = np.linalg.inv(g4) @ np.append(mitte(W4, j4, a4, b4_), 1)          # Bezugspunkt im v4-Griffrahmen
+    p5 = np.linalg.inv(W5[h]) @ np.append(mitte(W5, j5, a5, b5_), 1)       # Bezugspunkt im v5-Knochenrahmen
+    t = p5[:3] - RL @ (sk_ * p4[:3])
+    node = {'name': v4n, 'rotation': [float(x) for x in m2q(RL)], 'translation': [float(x) for x in t], 'scale': [sk_] * 3}
     j5['nodes'].append(node); ni = len(j5['nodes']) - 1; j5['nodes'][h].setdefault('children', []).append(ni)
     Mr = R5[h] @ lokal(node); neue.append((ni, np.linalg.inv(Mr)))
-    print('GRIFF', v4n, 'an', v5n, 'quat', [round(x, 3) for x in node['rotation']], 'skala', round(node['scale'][0], 3))
+    print('GRIFF', v4n, 'an', v5n, 'versatz', [round(x, 3) for x in t], 'skala', round(sk_, 3))
 sk = j5['skins'][0]; alt = acc(j5, b5, sk['inverseBindMatrices'])
 neu = np.vstack([alt] + [m.T.reshape(1, 16) for _, m in neue]).astype('<f4')
 while len(b5) % 4: b5.append(0)
