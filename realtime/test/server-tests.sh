@@ -155,6 +155,7 @@ TESTS=(
   stationen-orte
   stationen-neu
   bank-wand
+  stationen-kollision
   lager-einstellbar
   reihe-drehung
   schmuck
