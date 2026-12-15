@@ -30,6 +30,9 @@ signal tat_gezeigt(text: String, lv_text: String, lv_farbe: Color)
 signal dialog_neu(m: Dictionary)
 ## Quest-Stände oder Questpunkte haben sich geändert
 signal quests_geaendert()
+## Etappen der Welt (Netz.etappe_an), Filmmodus (nur Admins)
+signal etappen_geaendert()
+signal film_geaendert()
 ## Nias Salon: Antwort auf Netz.salon_bitten (ok, Text von Nia bzw. der Grund, Preis in Splittern)
 signal salon_ergebnis(ok: bool, text: String, preis: int)
 ## Serverweite Vorgabe „Leder-Look“ für die Rüstungen (Nachricht aussehen)
@@ -60,6 +63,10 @@ signal geschosse_geaendert()
 signal wirkungen_geaendert()
 ## Update-Countdown (server/src/update.ts → Updateband im HUD); Netz füllt `update` mit der Servernachricht t:"update" und sendet das Signal
 signal update_geaendert()
+## Admin-Welt: Antwort des Servers auf Netz.admin_befehl (admin_stand = {ok, text, stand})
+signal admin_stand_geaendert()
+## Admin-Welt: Teleportziele da (admin_ziele = [{id, name, kategorie "stadt"|"region"|"splitterstein"|"boss", region, stufe?}])
+signal admin_ziele_geaendert()
 ## Pet gefunden (beim Sammeln) oder als Gründer-Pet beim Anmelden: id, wo („“ oder Fundort-Text)
 signal pet_fund(id: String, wo: String)
 ## eigene Todeshaufen (Karte/Minikarte)
@@ -136,10 +143,15 @@ var geschosse: Dictionary = {}
 ## Wirkungen: [{id, name, symbol, text (z. B. „Defense +2“), bis (Time.get_ticks_msec)}]
 var wirkungen: Array = []
 var update: Dictionary = {}   # {stufe, um (Unix-ms), versatz (Serveruhr − Geräteuhr, ms), text, sperre, minuten} – leer = kein Update angekündigt
+var admin_stand: Dictionary = {}   # Admin-Welt: letzte Antwort {ok, text, stand}
+var admin_ziele: Array = []   # Admin-Welt: Teleportziele (Server-Liste)
 ## Todeshaufen: id -> {pos: Vector2 (Godot-Felder), region, offen_ab (ms), bis (ms), n} – Zeiten in Time.get_ticks_msec
 var todeshaufen: Dictionary = {}
 ## Quest-Stände unverändert vom Server (auch „auftrag_N…“): id -> Stand
 var quests_roh: Dictionary = {}
+var etappen: Array = []
+var etappen_empfangen := false   # der Server hat die Etappen dieser Welt gemeldet (auch leer)
+var film: Dictionary = {"erlaubt": false, "studio": false}
 var leder_look := true
 var boss_wahl: Dictionary = {}
 var welt_spieler: Array = []
