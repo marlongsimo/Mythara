@@ -12,6 +12,7 @@ const Boden := preload("res://werkstatt/boden.gd")
 const Lager := preload("res://werkstatt/lager.gd")
 const Npcs := preload("res://werkstatt/npcs.gd")
 const Hoehe := preload("res://werkstatt/hoehe.gd")
+const Skilling := preload("res://werkstatt/skilling.gd")
 const Pruefungen := preload("res://werkstatt/pruefungen.gd")
 const GitHub := preload("res://werkstatt/github.gd")
 
@@ -24,6 +25,7 @@ var boden: Boden
 var lager: Lager
 var npcs: Npcs
 var hoehe: Hoehe
+var skilling: Skilling
 var pruefungen: Pruefungen
 var github: GitHub
 var haupt: Node3D        ## main.gd (Spielwelt)
@@ -90,6 +92,8 @@ func _ready() -> void:
 	add_child(npcs)
 	hoehe = Hoehe.new(self)
 	add_child(hoehe)
+	skilling = Skilling.new(self)
+	add_child(skilling)
 	pruefungen = Pruefungen.new(self)
 	github = GitHub.new()
 	add_child(github)
@@ -180,6 +184,7 @@ func region_laden(id: String) -> void:
 	lager.region_geladen()
 	npcs.region_geladen()
 	hoehe.region_geladen()
+	skilling.region_geladen()
 	ungespeichert = false
 	ui.region_geladen()
 	ui.meldung("%s geladen: %d Objekte (%s)" % [region.get("name", id), objekte.size(), quelle.herkunft(region_pfad("objekte.json"))])
@@ -256,6 +261,7 @@ func speichern() -> void:
 	lager.speichern()
 	npcs.speichern()
 	hoehe.speichern()
+	skilling.speichern()
 	ungespeichert = false
 	ui.region_geladen()
 	ui.meldung("Gespeichert (%d Dateien warten auf „Veröffentlichen“)." % quelle.geaendert.size())
@@ -512,6 +518,10 @@ func _unhandled_input(ev: InputEvent) -> void:
 		if hoehe.eingabe(ev):
 			get_viewport().set_input_as_handled()
 		return
+	if modus == "skilling":
+		if skilling.eingabe(ev):
+			get_viewport().set_input_as_handled()
+		return
 	_objekte_eingabe(ev)
 
 func _objekte_eingabe(ev: InputEvent) -> void:
@@ -613,6 +623,7 @@ func _taste(k: InputEventKey) -> bool:
 			wege.abbrechen()
 			lager.abbrechen()
 			npcs.abbrechen()
+			skilling.abbrechen()
 			ui.eigenschaften_zeigen()
 			return true
 		KEY_Z:
@@ -658,6 +669,8 @@ func _taste(k: InputEventKey) -> bool:
 				lager.loeschen()
 			elif modus == "npcs":
 				npcs.loeschen()
+			elif modus == "skilling":
+				skilling.loeschen()
 			return true
 		KEY_G:
 			ui.raster_umschalten()
@@ -684,6 +697,8 @@ func _taste(k: InputEventKey) -> bool:
 			ui.modus_setzen("npcs"); return true
 		KEY_6:
 			ui.modus_setzen("gelaende"); return true
+		KEY_7:
+			ui.modus_setzen("skilling"); return true
 	return false
 
 # ───────────────────────── Auswahl-Rahmen in 3D ─────────────────────────
@@ -849,6 +864,22 @@ func _selbsttest() -> void:
 	await _warten(15)
 	await _bild(ordner, "10_gelaende")
 	print("SELBSTTEST Gelände: Zusatz Mitte ", hoehe._werte.keys(), " geändert ", hoehe._schmutzig.keys())
+	# 9. Skilling: eine Stelle wählen und verschieben, eine gleiche dazu
+	ui.modus_setzen("skilling")
+	kamera.zu(Vector3(ox + 48.0, 0, oz + 32.0), 90.0)
+	await _warten(5)
+	if not skilling._punkte.is_empty():
+		var sp: Dictionary = skilling._punkte[0]
+		for kand in skilling._punkte:   # die Stelle, die der Bildmitte am nächsten ist (nicht unter einer Leiste)
+			if kamera.cam.unproject_position(kand["pos"]).distance_to(vp * 0.5) < kamera.cam.unproject_position(sp["pos"]).distance_to(vp * 0.5):
+				sp = kand
+		var px := kamera.cam.unproject_position(sp["pos"] + Vector3(0, 0.8, 0))
+		_maus_druck(px, true)
+		_maus_bewegen(px + Vector2(30, 10))
+		_maus_druck(px + Vector2(30, 10), false)
+		print("SELBSTTEST Skilling verschoben: ", skilling.QUELLEN[sp["q"]]["name"], " ", sp["liste"][sp["i"]] if sp["i"] < sp["liste"].size() else "", " geändert: ", skilling._schmutzig.keys())
+	await _warten(10)
+	await _bild(ordner, "11_skilling")
 	ui.modus_setzen("objekte")
 	ui._pruefen_zeigen(pruefungen.alle())
 	await _warten(3)
