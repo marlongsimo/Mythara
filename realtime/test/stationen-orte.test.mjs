@@ -43,7 +43,9 @@ check([["esse", "esse"], ["werkbank", "werkbank_osthof"], ["bindestein", "bindes
   const SELBST = new Set(["holzfaellerei", "mine"]); /* setzt bauen.mjs aus holz/bergbau_standorte.json */
   const gebacken = Object.entries(W.regionen).flatMap(([n, r]) => (r.symbole || []).filter((q) => !SELBST.has(q.s)).map((q) => ({ ...q, n })));
   const vonHand = (q) => Object.values(H.orte[q.n] || {}).includes(q.s) || (H.punkte[q.n] || []).some((p) => p.s === q.s && Math.hypot(p.x - q.x, p.y - q.y) < 1);
-  const verloren = gebacken.filter((q) => !vonHand(q) && !nah(q, auto));
+  const GRUPPE = { amboss: "werkstaetten", ofen: "werkstaetten", werkbank: "werkstaetten", friseur: "salons", bank: "bankschalter" }; /* gelöscht (null) in dieser Gruppe: das gebackene Symbol darf bis zum Neubacken fehlen */
+  const geloescht = (s) => GRUPPE[s] && Object.values(J[GRUPPE[s]] || {}).some((v) => v === null) || s === "bank" && Object.values(J.bankgebaeude || {}).some((v) => v === null);
+  const verloren = gebacken.filter((q) => !vonHand(q) && !nah(q, auto) && !geloescht(q.s));
   check(!verloren.length, `die Karte verliert kein Symbol der Handliste (${gebacken.length} gebacken)` + (verloren.length ? ": " + verloren.map((q) => q.n + "/" + q.s).join(", ") : ""));
   const doppelt = gebacken.filter((q) => vonHand(q) && nah(q, auto));
   check(!doppelt.length, "die Handliste hat keine Symbole mehr, die das Spiel selbst setzt" + (doppelt.length ? ": " + doppelt.map((q) => q.n + "/" + q.s).join(", ") : ""));
