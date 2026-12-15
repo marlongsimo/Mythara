@@ -12,3 +12,7 @@ Die Skripte enthalten noch Pfade aus der Arbeitsumgebung der Figuren-Sitzung; vo
 
 ## Handy-Fassung „halb“
 Mit `HALB=1` bauen `koerper.py` und `teile.py` die halbe Fassung aus denselben Quellen, also nicht aus den vollen Spieldateien. Gesicht und Hände werden auf 70 % verkleinert, Magier und Bosssets auf 60 %, die Bergwächter-Brust auf 80 % (sonst verschwindet die Rune), alles andere auf 50 %. Texturen haben 512 Pixel (Normal/ORM 256). Danach wie bei voll `griff.py`, `brauen.py` und `komp_webp.mjs`, Ausgabe mit `.halb` vor der Endung (`held5<g>.halb.glb`, `held5<g>.teile/<teil>[.<stufe>].halb.glb`). Die Haut ist `held5<g>.haut.<farbe>.halb.webp`, die volle Hauttextur auf 512 verkleinert. `NUR=<set>,…` baut nur einzelne Sets. `manifest.py` trägt alles unter `halb` in `held5<g>.json` ein.
+
+## Haarfarbe und Oberteilfarbe (15.12.)
+- `brauen.py`: Die Augenbrauen (`koerper.brauen`) bleiben grau wie Haar und Bart (gebaut [143,144,141]). Das Spiel färbt alle drei mit der Haarfarbe.
+- Oberteilfarben: 10 Fassungen (`leinen` Standard, himmelblau, marine, schwarz, senf, steingrau, terrakotta, violett, waldgruen, weinrot) als Texturen zum Tauschen. Grundkleidung: `held5<g>.oberteil.grund.<farbe>.webp`, das sind die fertig gemalten Albedos aus `grundkleidung/<g>/farben`. Training: `held5<g>.oberteil.training.<farbe>.webp`. Dort ist nur der Umhang gefärbt: Flächen per `oberteil/umhang_flaechen.py` (Inseln über der Schulterhöhe nahe der Mitte, Cremeton), Farbe = Palettenton × Helligkeit der Vorlage. Handy-Fassungen haben `.halb` vor `.webp` (512 Pixel).

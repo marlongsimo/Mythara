@@ -44,6 +44,7 @@ func _ready() -> void:
 	_tat.set_script(load("res://hud/tatanzeige.gd"))
 	add_child(_tat)
 	Spielzustand.held_geaendert.connect(_held)
+	Kampfzeit.verbinden()   # Abmelden-Sperre im Kampf (15 s)
 	Spielzustand.chat_neu.connect(func(_z): _chat_zeichnen())
 	Spielzustand.meldung_neu.connect(_meldung_zeigen)
 	Spielzustand.handel_geaendert.connect(_handel_geaendert)
