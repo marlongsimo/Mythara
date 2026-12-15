@@ -218,6 +218,10 @@ func _bauen() -> void:
 	# Abmelden mit Kontoname
 	var ab := _zeile("SetAbmelden", Rect2(224.4, 39.3 + 3 * ZP, SPALTE, 28.4))
 	ab.pressed.connect(func():      # im Spiel: zurück ins Willkommen (Held, Welt wählen); die echte Abmeldung vom Konto liegt im Willkommen
+		var warten := Kampfzeit.warten_s() if konto != "" else 0
+		if warten > 0:      # nicht im Kampf und 15 s danach: Knopf bleibt sichtbar, Meldung statt Abmelden
+			Spielzustand.melden(Tx.t("Im Kampf – Abmelden in %d s möglich") % warten, "fehler")
+			return
 		schliessen.emit()
 		if konto != "" and Netz.has_method("verlassen"):
 			Netz.call("verlassen")

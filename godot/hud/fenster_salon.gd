@@ -26,6 +26,15 @@ func _ready() -> void:
 	if Spielzustand.has_signal("held_geaendert"):
 		Spielzustand.held_geaendert.connect(func(): if not _grussmodus: _neu())
 
+## Das HUD ist selbst eine Skala (Entwurfshöhe 923): hier nicht noch einmal skalieren, sondern die Größe des HUD übernehmen
+func _anpassen() -> void:
+	var hud := get_parent()
+	scale = Vector2.ONE
+	position = Vector2.ZERO
+	size = hud.size if hud is Control else get_viewport().get_visible_rect().size
+	sicher = hud.sicher if hud != null and "sicher" in hud else Rect2()
+	neu_angeordnet.emit()
+
 func _bauen() -> void:
 	if _grussmodus:
 		_geplant = false
