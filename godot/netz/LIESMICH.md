@@ -92,6 +92,12 @@ Inaktivität (1000 „ruhe“), zweimal abgelehnte Anmeldung (4401). Das Token f
 - Test gegen den Live-Server: `netz/test/hud_netz_test.tscn` (frisches Konto, am Ende gelöscht; schreibt eine Fehler- und eine Spielermeldung „[TEST – bitte ignorieren]“ in den Posteingang).
 - `Netz.verlassen()` (Weltwechsel): trennt die Weltverbindung, bleibt angemeldet, `Spielzustand.verbindung = "angemeldet"`, Heldenliste bleibt, die Welt (Figuren, Rucksack, Chat, Quests …) wird geleert. Danach `Netz.beitreten()`; die Welt steht in `Netz.get_meta("welt_id")` (`"beta"` | `"admin"`). Der Server meldet mit `weltid`, in welcher Welt man wirklich ist – fehlt das Admin-Recht, wird `welt_id` auf `"beta"` zurückgesetzt. Test: `netz/test/verlassen_test.tscn`.
 
+## Aktionsmenü (Paket 1, 15.12.)
+- `Netz.folgen(name)` / `Netz.folgen_ende(grund := "selbst")` – Mitspieler folgen (1,5 Felder Abstand, wie shared/folgen.ts). Zustand `Spielzustand.folgt` (Name oder `""`), Signal `Spielzustand.folgen_geaendert(name)`. Endet bei eigener Eingabe (`gehe_zu` von außen), Kampf (eigenes Ziel/Leben fällt), Sprung des Ziels (> 12 Felder), zu weit (> 40), ohne Weg (2,5 s ohne Bewegung) oder wenn er aus der Spielerliste verschwindet; Meldung als Systemzeile.
+- `Netz.gegner_info(typ)` → Bestiarium-Text (`""` = keiner, dann im Web auch kein Knopf); `Netz.gegner_untersuchen(typ, kopf := "")` schreibt „Kopf: Text“ in den Chat und meldet `{t:"untersucht", typ, x, y}` (zählt für Quests, z. B. Mooshocker). Daten `netz/gegner_info.json` (Skript `netz/werkzeug/gegner.mjs`).
+- `Netz.bank_orte()` = `{schalter: [{id, ort, x, y, bank}], bankiers: [{id, name, titel, ort, modell, x, y, richtung, schalter, bank}]}` (Godot-Felder, `netz/bank_orte.json`, Skript `netz/werkzeug/bank.mjs`); `Netz.bank_bei(pos, radius := 1.5)` → `{art: "bankier"|"schalter", id, name, bank, pos}` oder `{}`.
+- Test live: `netz/test/aktionsmenue_test.tscn` (frisches Konto, am Ende gelöscht; Mitspieler simuliert).
+
 ## Kampfkanal (Paket 2, 15.12.)
 - `Netz.spezial(an: bool)` – Spezialangriff für den nächsten Angriff markieren/zurücknehmen ({t:"spezial", an}). Stand in `Spielzustand.held.spezial = {energie 0–100, markiert, kann}` (aus `ich.spez` des Servers; `kann` = Waffe hat einen Spezialangriff und ist geladen).
 - `Netz.halt()` – stehen bleiben ({t:"halt"}, verwirft auch das Hingehen-Ziel); `Netz.richtung(x, y)` – Laufrichtung −1…1 für einen Stick ({t:"richtung"}, wie kampf.ts entprellt; im Web heute ungenutzt).

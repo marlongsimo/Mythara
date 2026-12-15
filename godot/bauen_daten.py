@@ -81,13 +81,13 @@ except Exception:
     pass
 npc_hoehen = {}
 HALB = os.environ.get("HELD_HALB", "") not in ("", "0")   # Handy-Fassung des v5-Helden: …halb.glb / …halb.webp unter den normalen Namen
-def _h5(name, ext):   # halb bevorzugen, wenn gewünscht und vorhanden
+def _held5_pfad(name, ext):   # halb bevorzugen, wenn gewünscht und vorhanden
     if HALB:
         q = P("img/figuren-echt3d/held5", name + ".halb." + ext)
         if os.path.exists(q): return q
     return P("img/figuren-echt3d/held5", name + "." + ext)
 for _g in ("mann", "frau"):   # Held v5 (Quaternius-Rig, 65 Knochen, Grundkleidung als Körpernetze); liegt in img/figuren-echt3d/held5/
-    os.makedirs("modelle/figuren", exist_ok=True); shutil.copy(_h5(f"held5{_g}", "glb"), f"modelle/figuren/held5{_g}.glb")
+    os.makedirs("modelle/figuren", exist_ok=True); shutil.copy(_held5_pfad(f"held5{_g}", "glb"), f"modelle/figuren/held5{_g}.glb")
 for f in NPC3D:
     _q5 = P("img/figuren-echt3d/npc5", f + ".glb")
     if os.path.exists(_q5):
@@ -129,7 +129,7 @@ for g in ("mann", "frau"):
 json.dump(_ha, open("daten/held_aussehen.json", "w"))
 for g in ("mann", "frau"):   # Hautfarben: fertig gefärbte Körpertexturen (gleiche UV wie die Körpertextur im Modell)
     for f in ("hell", "mittel", "oliv", "braun", "dunkel"):
-        shutil.copy(_h5(f"held5{g}.haut.{f}", "webp"), f"modelle/figuren/held5{g}.haut.{f}.webp")
+        shutil.copy(_held5_pfad(f"held5{g}.haut.{f}", "webp"), f"modelle/figuren/held5{g}.haut.{f}.webp")
 print("OK", welt["b"], "x", welt["h"], "glb:", {k: len(v["items"]) for k, v in welt["glb"].items()}, "props:", {k: len(v["items"]) for k, v in welt["props"].items()}, "gebaeude:", len(welt["gebaeude"]))
 
 # Bodentextur: Farben je Feld weich verlaufen lassen + Rauschen (24 px je Feld)
