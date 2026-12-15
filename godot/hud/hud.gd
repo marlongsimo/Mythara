@@ -454,11 +454,12 @@ func fenster_oeffnen(datei: String, schluessel := "", daten = null) -> void:
 	if _offen == sk:
 		fenster_schliessen()
 		return
-	fenster_schliessen()
+	fenster_schliessen(true)
 	var pfad := "res://hud/fenster_%s.gd" % datei
 	if not ResourceLoader.exists(pfad):
 		return
 	_offen = sk
+	Ton.fenster(true)
 	var skript: GDScript = load(pfad)
 	var inh: Control = skript.new()
 	if daten != null and "daten" in inh:
@@ -571,7 +572,9 @@ func _ueberlagerung_oeffnen(datei: String, daten) -> void:
 	add_child(inh)
 	_ueber = inh
 
-func fenster_schliessen() -> void:
+func fenster_schliessen(stumm := false) -> void:
+	if _offen != "" and not stumm:
+		Ton.fenster(false)
 	_offen = ""
 	if _fenster and is_instance_valid(_fenster):
 		_fenster.queue_free()

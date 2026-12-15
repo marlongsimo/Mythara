@@ -44,5 +44,46 @@ func _ready() -> void:
 		Spielzustand.kampf_ereignis.emit({"art": "heilung", "ziel_id": 1, "wert": 3})
 		pruefe(Ton.gespielt.size() == n + 1 and Ton.gespielt[-1]["name"] == "heil", "Kampfereignis Heilung spielt den Heilklang")
 	pruefe(not Ton.effekt("gibtsnicht"), "Unbekannter Effektname: still")
+	# alle Töne der Tabelle laden (Paket „ton“ gebaut?)
+	if da and FileAccess.file_exists("res://ton/cc0/klick_1.ogg") or ResourceLoader.exists("res://ton/cc0/klick_1.ogg"):
+		var fehlt: Array = []
+		for k in Ton.KLANG:
+			for d in Ton.KLANG[k]["d"]:
+				if Ton._laden(Ton._pfad(d)) == null:
+					fehlt.append(d)
+		pruefe(fehlt.is_empty(), "alle Töne der Tabelle laden (fehlt: %s)" % str(fehlt))
+		for k in Ton.UMGEBUNG:
+			pruefe(Ton._laden(Ton._pfad(Ton.UMGEBUNG[k])) != null, "Umgebung " + k)
+		# Ereignisse -> Töne
+		var folge := [
+			[func(): Ton._sammeln({"beruf": "holz", "tat": "hieb"}), "beil_hieb"],
+			[func(): Ton._sammeln({"beruf": "berg", "tat": "hieb"}), "spitzhacke"],
+			[func(): Ton._sammeln({"beruf": "berg", "tat": "erz"}), "erz"],
+			[func(): Ton._sammeln({"beruf": "fisch", "tat": "start"}), "angel_aus"],
+			[func(): Ton._sammeln({"beruf": "fisch", "tat": "fang"}), "fang"],
+			[func(): Ton._sammeln({"beruf": "kraut", "tat": "ernte"}), "kraeuter"],
+			[func(): Ton._kampf({"art": "stufe", "ich": true}), "stufenaufstieg"],
+			[func(): Ton._kampf({"art": "splitter", "ich": true}), "muenzen"],
+			[func(): Ton._kampf({"art": "ansage"}), "spezial_warnung"],
+			[func(): Ton._kampf({"art": "bossphase"}), "boss_ansage"],
+			[func(): Ton.fenster(true), "fenster_auf"],
+			[func(): Ton.fenster(false), "fenster_zu"],
+			[func(): Ton.effekt("teleport"), "teleport"]]
+		for f in folge:
+			await get_tree().create_timer(1.6).timeout   # über jedem Mindestabstand
+			(f[0] as Callable).call()
+			pruefe(Ton.gespielt.size() > 0 and Ton.gespielt[-1]["name"] == f[1], "Ereignis -> " + String(f[1]))
+		# Boden unter dem Helden und Umgebung (Attrappe)
+		var fake = load("res://ci/ton_fake.gd").new()
+		Ton.haupt = fake
+		pruefe(Ton._boden_art(Vector2(2.5, 5.5)) == "stein", "Boden Steinweg -> Schritt Stein")
+		pruefe(Ton._boden_art(Vector2(11.5, 5.5)) == "gras", "Boden Waldboden -> Schritt Gras")
+		pruefe(Ton._boden_art(Vector2(17.5, 5.5)) == "", "Wasser -> kein Schritt")
+		pruefe(Ton._boden_art(Vector2(9.0, 1.0)) == "holz", "Steg -> Schritt Holz")
+		Ton._umgebung_ziele(Vector2(11.5, 5.5))
+		pruefe(float(Ton._umg_ziel["wald"]) > 0.9 and float(Ton._umg_ziel["wasser"]) < float(Ton._umg_ziel["wald"]), "Umgebung im Wald: Wald voll, Wasser leiser")
+		Ton._umgebung_ziele(Vector2(16.5, 5.5))
+		pruefe(float(Ton._umg_ziel["wasser"]) > 0.5, "Umgebung am Wasser: Wasser hörbar")
+		Ton.haupt = null
 	print("TON Ergebnis: Fehler ", fehler)
 	get_tree().quit(1 if fehler > 0 else 0)
