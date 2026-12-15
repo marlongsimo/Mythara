@@ -156,6 +156,7 @@ TESTS=(
   stationen-neu
   bank-wand
   lager-einstellbar
+  lager-fest
   reihe-drehung
   schmuck
   lagerschein
