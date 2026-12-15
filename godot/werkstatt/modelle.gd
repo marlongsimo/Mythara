@@ -48,9 +48,23 @@ func haus_datei(typ: String) -> String:
 			return typ + "__" + String(st)
 	return ""
 
+## Deko-Bäume mit neuem Modell (#495, stilobj.py): im Godot-Datenbau als „n:<Art>[@<Stil>]“ mit eigenem glb.
+## Die Werkstatt zeigt dasselbe Modell (sonst alter Kegelbaum neben dem neuen, und der neue ließ sich nicht löschen).
+func stil_typ(typ: String) -> String:
+	if welt == null or not (welt.obj_glb is Dictionary):
+		return ""
+	for k in ["n:%s@%s" % [typ, stil_jetzt], "n:" + typ]:
+		if stil_jetzt == "" and k.contains("@"):
+			continue
+		if welt.obj_glb.has(k) and String(welt.obj_glb[k]) != "" and ResourceLoader.exists("res://modelle/" + String(welt.obj_glb[k]).replace("img/objekte3d/", "")):
+			return k
+	return ""
+
 func art(typ: String) -> String:
 	if haus_datei(typ) != "":
 		return "gebaeude"
+	if stil_typ(typ) != "":
+		return "glb"
 	if ResourceLoader.exists("res://haus/kleinteile/%s.glb" % typ):
 		return "klein"
 	if welt.szene != null and welt.szene.bib_mesh(typ) != null:
@@ -123,9 +137,12 @@ func bauen(typ: String) -> Node3D:
 		"bib":
 			_mi(wurzel, welt.szene.bib_mesh(typ), Transform3D.IDENTITY, null)
 		"glb":
-			var pfad := String(welt.obj_glb[typ]).replace("img/objekte3d/", "")
+			var gt := stil_typ(typ)
+			if gt == "":
+				gt = typ
+			var pfad := String(welt.obj_glb[gt]).replace("img/objekte3d/", "")
 			var v: Dictionary = welt._glb_vorlage(pfad)
-			var s := float(welt.obj_masst.get(typ, 1.0))
+			var s := float(welt.obj_masst.get(gt, 1.0))
 			var innen := Node3D.new()
 			innen.scale = Vector3.ONE * s
 			innen.position.y = -float(v["unten"]) * s
