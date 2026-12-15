@@ -9,7 +9,7 @@ import { createRequire } from "node:module"; import { readFileSync, writeFileSyn
 const REALTIME = new URL("..", import.meta.url).pathname, ZIEL = join(REALTIME, "../godot/hud/daten/karte.json");
 const { build } = createRequire(join(REALTIME, "package.json"))("esbuild");
 const datei = join(tmpdir(), `riftmere-karte-godot-${process.pid}.mjs`);
-await build({ stdin: { contents: 'export { SPIEL_SYMBOLE, SPIEL_SYMBOL_NAMEN, spielSymboleOhne, ladenArt, buendeln, BANK_BUENDEL } from "./shared/kartensymbole"; export { LADEN_LISTE } from "./shared/laeden"; export { BANKGEBAEUDE, BANKSCHALTER } from "./shared/bank";', resolveDir: REALTIME, loader: "ts" },
+await build({ stdin: { contents: 'export { SPIEL_SYMBOLE, SPIEL_SYMBOL_NAMEN, spielSymboleOhne, ladenArt, buendeln, BANK_BUENDEL, weltSymboleOhneSpiel } from "./shared/kartensymbole"; export { LADEN_LISTE } from "./shared/laeden"; export { BANKGEBAEUDE, BANKSCHALTER } from "./shared/bank";', resolveDir: REALTIME, loader: "ts" },
   bundle: true, platform: "node", format: "esm", outfile: datei, logLevel: "error" });
 const S = await import(datei); unlinkSync(datei);
 const W = JSON.parse(readFileSync(join(REALTIME, "../echtzeit/welt/welt.json"), "utf8")), HAND = JSON.parse(readFileSync(join(REALTIME, "welt/bibliothek/kartensymbole.json"), "utf8"));
@@ -19,7 +19,7 @@ const HAND_PUNKTE = Object.values(HAND.punkte || {}).flat();
 const LEBEND = [...S.SPIEL_SYMBOLE, ...S.BANKSCHALTER.map((b) => ({ s: "bank", x: b.x, y: b.y }))];
 /* gebackene Symbole von Stationen, die das Spiel selbst setzt (Amboss, Ofen, Werkbank, Friseur, Bank): nur, wenn die Station noch steht (gelöscht = weg, schon vor dem Neubacken) */
 const SELBST = new Set(["amboss", "ofen", "werkbank", "friseur", "bank", "kochstelle"]);
-const welt = Object.values(W.regionen).flatMap((r) => (r.symbole || []).map((q) => ({ s: q.s, x: q.x, y: q.y }))).filter((q) => !SELBST.has(q.s) || handNah(q) || nahR(q, LEBEND));
+const welt = Object.values(W.regionen).flatMap((r) => (r.symbole || []).map((q) => ({ s: q.s, x: q.x, y: q.y }))).filter((q) => !SELBST.has(q.s) || handNah(q) || nahR(q, LEBEND)).filter((q) => S.weltSymboleOhneSpiel([q]).length); /* Holz, Erz, Kräuter, Fanggründe: nur die des Spiels (gebündelt) */
 const nah = (q, l, r) => l.some((v) => v.s === q.s && Math.hypot(v.x - q.x, v.y - q.y) < r);
 const spiel = S.spielSymboleOhne(welt).map((q) => ({ s: q.s, x: q.x, y: q.y, ...(q.n ? { n: q.n } : {}) }));
 const laeden = S.LADEN_LISTE.filter((L) => !L.nurReden && Number.isFinite(L.x) && Number.isFinite(L.y)).map((L) => ({ s: S.ladenArt(L), x: L.x, y: L.y, n: L.name })).filter((q) => !nah(q, [...welt, ...spiel], 4));

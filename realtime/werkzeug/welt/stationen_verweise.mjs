@@ -1,6 +1,6 @@
 /*
  * Riftmere – welt/stationen_verweise.json erzeugen (Wort des Nutzers 15.12.: die Werkstatt setzt Stationen neu und löscht sie).
- * Für jede Station (Werkstätten, Kochstellen, Kräuterkessel, Bankschalter, Bankkisten, Salons): wo ihre Kennung fest gebraucht wird –
+ * Für jede Station (Werkstätten, Kochstellen, Kräuterkessel, Bankschalter, Bankkisten, Salons) und jede Skilling-Stelle (Baum, Erzader, Seelenlicht, Kraut, Fanggrund): wo ihre Kennung fest gebraucht wird –
  * in Quests (shared/quest*.ts), Tests (test/) oder sonstigem Code (shared, server/src, client/src). Die Werkstatt warnt damit beim Löschen;
  * test/stationen-neu.test.mjs prüft, dass die Datei aktuell ist und keine gebrauchte Kennung gelöscht ist.
  * Kennungen, die zugleich eine Stationsart sind (esse, amboss …), stehen überall als Art im Code und in Quests – sie zählen nicht (Rezepte hängen an der Art).
@@ -12,13 +12,15 @@ import { createRequire } from "node:module"; import { readFileSync, writeFileSyn
 const REALTIME = new URL("../..", import.meta.url).pathname, ZIEL = join(REALTIME, "welt", "stationen_verweise.json");
 const { build } = createRequire(join(REALTIME, "package.json"))("esbuild");
 const datei = join(tmpdir(), `riftmere-verweise-${process.pid}.mjs`);
-await build({ stdin: { contents: 'export { WERKSTAETTEN, STATIONEN } from "./shared/handwerk"; import "./shared/zunft"; export { KESSEL } from "./shared/kraeuter"; export { BANKSCHALTER, BANKKISTEN } from "./shared/bank"; export { SALONS } from "./shared/salon";', resolveDir: REALTIME, loader: "ts" },
+await build({ stdin: { contents: 'export { WERKSTAETTEN, STATIONEN } from "./shared/handwerk"; import "./shared/zunft"; export { KESSEL } from "./shared/kraeuter"; export { BANKSCHALTER, BANKKISTEN } from "./shared/bank"; export { SALONS } from "./shared/salon"; export { LICHTUNGEN } from "./shared/holz"; export { SENKEN } from "./shared/bergbau"; export { SEELENLICHTER } from "./shared/splitterbinden"; export { KRAUTSTELLEN } from "./shared/kraeuter"; export { FANGGRUENDE } from "./shared/fischen";', resolveDir: REALTIME, loader: "ts" },
   bundle: true, platform: "node", format: "esm", outfile: datei, logLevel: "error" });
 const S = await import(datei); unlinkSync(datei);
 export const ARTEN = new Set([...Object.keys(S.STATIONEN), "feuer", "herd", "backofen", "kessel", "raeucherhuette", "brunnen"]);
-const ids = new Set([...S.WERKSTAETTEN, ...S.KESSEL, ...S.BANKSCHALTER, ...S.BANKKISTEN, ...S.SALONS].map((x) => x.id));
+/* Skilling (15.12.): Bäume, Erzadern, Seelenlichter, Kräuter und Fanggründe – die Werkstatt setzt und löscht sie ebenso */
+export const SKILL_IDS = new Set([...S.LICHTUNGEN.flatMap((l) => l.baeume), ...S.SENKEN.flatMap((k) => k.adern), ...S.SEELENLICHTER, ...S.KRAUTSTELLEN, ...S.FANGGRUENDE].map((x) => x.id));
+const ids = new Set([...[...S.WERKSTAETTEN, ...S.KESSEL, ...S.BANKSCHALTER, ...S.BANKKISTEN, ...S.SALONS].map((x) => x.id), ...SKILL_IDS]);
 /* Dateien, die Stationen nur festlegen (nicht brauchen) */
-const FESTLEGEND = new Set(["shared/handwerk.ts", "shared/bank.ts", "shared/zunft.ts", "shared/salon.ts", "shared/kraeuter.ts", "shared/kochstellen.json", "shared/stationen_orte.ts", "shared/kartensymbole.ts",
+const FESTLEGEND = new Set(["shared/handwerk.ts", "shared/bank.ts", "shared/zunft.ts", "shared/salon.ts", "shared/kraeuter.ts", "shared/kochstellen.json", "shared/stationen_orte.ts", "shared/kartensymbole.ts", "shared/holz.ts", "shared/bergbau.ts", "shared/splitterbinden.ts", "shared/fischen.ts",
   "welt/stationen_orte.json", "welt/kraeuter_standorte.json", "welt/stationen_verweise.json", "welt/bedienstellen.json", "test/stationen-orte.test.mjs", "test/stationen-neu.test.mjs"]);
 const dateien = []; const lauf = (d) => { for (const n of readdirSync(d)) { const p = join(d, n), r = relative(REALTIME, p); if (n === "node_modules" || n === "dist" || n === "sprache" || n.startsWith(".")) continue;
   if (statSync(p).isDirectory()) lauf(p); else if (/\.(ts|mjs|cjs|js)$/.test(n) && !/\.gebaut\./.test(n) && !FESTLEGEND.has(r) && r !== "shared/weltzonen.ts") dateien.push(r); } };
@@ -47,5 +49,13 @@ const sortiert = Object.fromEntries(Object.keys(verweise).sort().map((k) => [k, 
 const text = "{\n" + ` "hinweis": "Erzeugt von werkzeug/welt/stationen_verweise.mjs (nicht von Hand ändern). Je Stations-Kennung, wo sie fest gebraucht wird (quest/test/code). objekte: das Weltmodell (Region, Objekt-id) einer Station; Möbel in Gebäuden stehen hier nicht. geloescht: Stationen, die es nicht mehr gibt – ihr Modell aus objekte nicht zeigen. Vor dem Löschen einer Station hier nachsehen: steht sie hier, bitte erst die Verweise ändern lassen. Kennungen, die zugleich Stationsart sind (esse, amboss …), fehlen hier: Rezepte und Quests hängen an der Art, nicht an der einzelnen Station.",\n "verweise": {\n` +
   Object.entries(sortiert).map(([k, v]) => `  ${JSON.stringify(k)}: ${JSON.stringify(v)}`).join(",\n") + "\n },\n \"objekte\": {\n" +
   Object.keys(objekte).sort().map((k) => `  ${JSON.stringify(k)}: ${JSON.stringify(objekte[k])}`).join(",\n") + "\n },\n \"geloescht\": " + JSON.stringify([...geloescht].sort()) + "\n}\n";
+/* Skilling (Werkstatt 15.12.): welt/skilling_verweise.json – je Kennung oder Gruppenname (Lichtung, Senke), was nicht weg darf:
+   die Skilling-Kennungen aus „verweise“ oben und die Quest-Stellen aus welt/skilling_auswahl.json („quest“: Holz/Erz am Gruppennamen, Fisch/Kraut an der Kennung) */
+const SK_ZIEL = join(REALTIME, "welt", "skilling_verweise.json"), AUSWAHL = JSON.parse(readFileSync(join(REALTIME, "welt", "skilling_auswahl.json"), "utf8"));
+const sk = {}; for (const [id, v] of Object.entries(sortiert)) if (SKILL_IDS.has(id)) sk[id] = [...v];
+for (const [art, l] of Object.entries(AUSWAHL.quest || {})) for (const n of l) (sk[n] ||= []).push(`quest welt/skilling_auswahl.json (${art})`);
+const skText = "{\n" + ` "hinweis": "Erzeugt von werkzeug/welt/stationen_verweise.mjs (nicht von Hand ändern). Skilling-Stellen, die nicht weg dürfen: Kennung (Baum, Ader, Seelenlicht, Kraut, Fanggrund) oder Gruppenname (Lichtung, Senke) → wer sie braucht. Vor dem Löschen der Stelle bzw. der letzten Stelle einer Gruppe warnen.",\n "verweise": {\n` +
+  Object.keys(sk).sort().map((k) => `  ${JSON.stringify(k)}: ${JSON.stringify(sk[k])}`).join(",\n") + "\n }\n}\n";
+if (process.argv.includes("--pruefen")) { const skAlt = (() => { try { return readFileSync(SK_ZIEL, "utf8"); } catch { return ""; } })(); if (skAlt !== skText) { console.log("welt/skilling_verweise.json ist veraltet – node werkzeug/welt/stationen_verweise.mjs"); process.exit(1); } }
 if (process.argv.includes("--pruefen")) { /* nur „verweise“: objekte und geloescht erneuert die Pipeline nach dem Merge (welt-live.sh) – die Werkstatt hat kein Node */ if (JSON.stringify(alt.verweise || null) !== JSON.stringify(sortiert)) { console.log("welt/stationen_verweise.json ist veraltet – node werkzeug/welt/stationen_verweise.mjs"); process.exit(1); } console.log("welt/stationen_verweise.json ist aktuell"); }
-else { writeFileSync(ZIEL, text); console.log(`welt/stationen_verweise.json: ${Object.keys(sortiert).length} Kennungen mit Verweisen (von ${ids.size})`); }
+else { writeFileSync(SK_ZIEL, skText); console.log(`welt/skilling_verweise.json: ${Object.keys(sk).length} Kennungen und Gruppen`); writeFileSync(ZIEL, text); console.log(`welt/stationen_verweise.json: ${Object.keys(sortiert).length} Kennungen mit Verweisen (von ${ids.size})`); }

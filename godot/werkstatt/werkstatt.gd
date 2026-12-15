@@ -162,7 +162,9 @@ func _boden3d_starten() -> void:
 	if _boden_neu == null:
 		print("WERKSTATT ", b.fehler)
 		return
-	boden_umschalten(true)
+	# Nutzer 15.12.: Boden wie bisher; der neue Boden nur über den Schalter „Neuer Boden“
+	if ui != null and ui.boden_knopf != null:
+		ui.boden_knopf.set_pressed_no_signal(false)
 
 func boden_umschalten(an: bool) -> void:
 	if _boden_neu == null:
@@ -1005,6 +1007,33 @@ func _selbsttest() -> void:
 					print("SELBSTTEST Spielwelt folgt: ", o[7], " ", Vector2(o[2], o[3]), " soll ", Vector2(float(se["x"]) - 6400.0, float(se["y"]) - 6400.0))
 	await _warten(10)
 	await _bild(ordner, "11_skilling")
+	# Skilling: neue Stellen je Art setzen (nahe Gruppe bzw. neue Gruppe), dann eine ganze Gruppe leer löschen
+	var sk_arten: Array = skilling._sk_arten()
+	var gesetzt := {}
+	for sa in sk_arten:
+		var nm := String(skilling.QUELLEN[sa[0]]["name"])
+		if gesetzt.has(nm):
+			continue
+		gesetzt[nm] = true
+		skilling._sk_art = sa
+		_maus_klick(vp * Vector2(0.42 + 0.03 * gesetzt.size(), 0.6))
+		print("SELBSTTEST Skilling neu: ", nm, " ", sa[1])
+	for sp2 in skilling._punkte:
+		var gr: Dictionary = sp2["gruppe"]
+		if gr.has("baeume") and (gr["baeume"] as Array).size() >= 1:
+			var nl0 := (skilling.daten[sp2["q"]]["lichtungen"] as Array).size()
+			var zahl := (gr["baeume"] as Array).size()
+			var gname := String(gr.get("name", ""))
+			for k in zahl:
+				for lg in skilling._listen(sp2["q"]):   # nach jeder Änderung frische Listen (Rückgängig ersetzt die Daten)
+					if String(lg[1].get("name", "")) == gname and not (lg[0] as Array).is_empty():
+						skilling.gewaehlt = {"q": sp2["q"], "liste": lg[0], "i": 0, "gruppe": lg[1]}
+						skilling.loeschen()
+						if not skilling.gewaehlt.is_empty():
+							skilling.loeschen()
+						break
+			print("SELBSTTEST Lichtung leer gelöscht: ", gr.get("name", ""), " Lichtungen ", nl0, " -> ", (skilling.daten[sp2["q"]]["lichtungen"] as Array).size())
+			break
 	ui.modus_setzen("stationen")
 	kamera.zu(Vector3(ox + 52.0, 0, oz + 32.0), 40.0)
 	await _warten(10)
