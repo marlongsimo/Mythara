@@ -16,6 +16,7 @@ const Skilling := preload("res://werkstatt/skilling.gd")
 const Pruefungen := preload("res://werkstatt/pruefungen.gd")
 const GitHub := preload("res://werkstatt/github.gd")
 const Boden3D := preload("res://werkstatt/boden3d.gd")
+const Mauern := preload("res://werkstatt/mauern.gd")
 
 var quelle: Quelle
 var modelle: Modelle
@@ -54,6 +55,8 @@ var zwischenablage: Array = []
 var _platzieren := ""    ## Objektart, die gerade gesetzt wird ("" = keine)
 var _geist: Node3D
 var _ziehen := false
+var _geist_eintrag := {}   ## zuletzt gezeigte Lage des Geists (beim Einrasten von Mauern weicht sie vom Raster ab)
+var mauern
 var _ziehen_start := Vector3.ZERO
 var _ziehen_vorher: Array = []
 var _druck_pos := Vector2.ZERO
@@ -93,6 +96,8 @@ func _ready() -> void:
 	add_child(boden)
 	lager = Lager.new(self)
 	add_child(lager)
+	mauern = Mauern.new(self)
+	add_child(mauern)
 	npcs = Npcs.new(self)
 	add_child(npcs)
 	hoehe = Hoehe.new(self)
@@ -254,6 +259,7 @@ func region_laden(id: String, kamera_setzen := true) -> void:
 	hoehe.region_geladen()
 	skilling.region_geladen()
 	stationen.region_geladen()
+	mauern.zeigen()
 	ungespeichert = false
 	ui.region_geladen()
 	ui.meldung("%s geladen: %d Objekte (%s)" % [region.get("name", id), objekte.size(), quelle.herkunft(region_pfad("objekte.json"))])
@@ -425,6 +431,8 @@ func _ueber_grenze_verschieben() -> void:
 
 func geaendert_markieren() -> void:
 	ungespeichert = true
+	if mauern != null:
+		mauern.zeigen()
 	ui.titel_aktualisieren()
 	ui.eigenschaften_zeigen()
 
@@ -627,6 +635,15 @@ func _geist_bewegen(px: Vector2) -> void:
 	var d := float(_geist.get_meta("dreh", 0.0))
 	if d != 0.0:
 		e["dreh"] = d
+	if mauern.ist_reihe(_platzieren):
+		# Mauern, Palisaden, Zäune: an freien Enden einrasten (sonst wie bisher im Raster)
+		var roh := e.duplicate()
+		roh["x"] = snappedf(p.x - ox, 0.01)
+		roh["y"] = snappedf(p.z - oz, 0.01)
+		var k: Dictionary = mauern.einrasten(roh)
+		if k != roh:
+			e = k
+	_geist_eintrag = e
 	modelle.platzieren(_geist, e, ox, oz)
 
 func _geist_absetzen() -> void:
@@ -634,6 +651,9 @@ func _geist_absetzen() -> void:
 	var d := float(_geist.get_meta("dreh", 0.0))
 	if d != 0.0:
 		e["dreh"] = d
+	if String(_geist_eintrag.get("objekt", "")) == _platzieren and mauern.ist_reihe(_platzieren):
+		e = _geist_eintrag.duplicate()   # eingerastete Lage und Drehung übernehmen
+		e["id"] = neue_id(_platzieren)
 	hinzufuegen([e], "Setzen")
 
 # ───────────────────────── Strahl, Treffer ─────────────────────────
@@ -761,6 +781,16 @@ func _objekte_eingabe(ev: InputEvent) -> void:
 					var e: Dictionary = n.get_meta("eintrag")
 					e["x"] = einrasten(float(_ziehen_vorher[i]["x"]) + dx)
 					e["y"] = einrasten(float(_ziehen_vorher[i]["y"]) + dz)
+					if auswahl.size() == 1 and mauern.ist_reihe(String(e.get("objekt", ""))):
+						var roh: Dictionary = e.duplicate()
+						roh["x"] = snappedf(float(_ziehen_vorher[i]["x"]) + p.x - _ziehen_start.x, 0.01)
+						roh["y"] = snappedf(float(_ziehen_vorher[i]["y"]) + p.z - _ziehen_start.z, 0.01)
+						roh["dreh"] = float(_ziehen_vorher[i].get("dreh", 0.0))
+						var k: Dictionary = mauern.einrasten(roh, [e])
+						if k != roh:
+							e.merge(k, true)
+							if not k.has("dreh"):
+								e.erase("dreh")
 					modelle.platzieren(n, e, ox, oz)
 			return
 		if _rahmen:
@@ -1064,6 +1094,30 @@ func _selbsttest() -> void:
 				boden_umschalten(an)
 				await _warten(25)
 				await _bild(ordner, "boden_%d_%s" % [i + 1, "nachher" if an else "vorher"])
+		get_tree().quit()
+		return
+	if "mauern" in OS.get_cmdline_user_args():
+		# Einrasten: Palisade 2 m liegt; ein Tor wird schief und versetzt an ihr rechtes Ende gehalten, eine Ecke an ihr linkes,
+		# dann eine Palisade quer an die Ecke – alle rasten lückenlos ein, offene Enden werden gezählt
+		var bx := 30.0
+		var by := 20.0
+		hinzufuegen([{"id": neue_id("p"), "objekt": "palisade_2m", "x": bx, "y": by}], "Mauer")
+		var ergebnis := []
+		var roh := [{"objekt": "palisade_tor_4m", "x": bx + 3.4, "y": by + 0.5, "dreh": 10.0},
+			{"objekt": "palisade_ecke", "x": bx - 1.6, "y": by - 0.3},
+			{"objekt": "palisade_2m", "x": bx - 1.2, "y": by - 1.8, "dreh": 90.0}]
+		for r in roh:
+			var k: Dictionary = mauern.einrasten(r)
+			k["id"] = neue_id("p")
+			hinzufuegen([k], "Mauer")
+			ergebnis.append("%s (%.2f|%.2f, %s°)" % [k["objekt"], float(k["x"]), float(k["y"]), str(k.get("dreh", 0))])
+		print("SELBSTTEST Mauern eingerastet: ", ", ".join(PackedStringArray(ergebnis)))
+		print("SELBSTTEST Mauern offene Enden: ", mauern.offene_enden().filter(func(e): return (e[0] as Vector2).distance_to(Vector2(bx, by)) < 10.0).size(), " (erwartet 2: Torende rechts, Palisadenende oben)")
+		kamera.zu(Vector3(ox + bx, 0, oz + by), 12.0)
+		await _warten(30)
+		for a in OS.get_cmdline_user_args():
+			if String(a).begins_with("bilder="):
+				await _bild(String(a).trim_prefix("bilder="), "mauern")
 		get_tree().quit()
 		return
 	if "bruecke" in OS.get_cmdline_user_args():
