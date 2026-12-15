@@ -233,6 +233,8 @@ func _verbinden() -> void:
 ## Ziel in Feldern (Weltkoordinate minus 6400). Weg und Stelle rechnet der Server.
 func gehe_zu(pos: Vector2) -> void:
 	_aktiv_zuletzt = Time.get_ticks_msec()
+	if not _folge.is_empty() and not _folge_geht:
+		folgen_ende("selbst")   # eigene Eingabe beendet das Folgen
 	_sammel_wartet = {}
 	_herstell_wartet = {}
 	_ankunft = {}
@@ -623,6 +625,30 @@ func _quests_melden() -> void:
 	Spielzustand.quests_setzen(d, int(Spielzustand.questpunkte))
 
 # ───── Kampfstil und Autoangriff (Kampfwelt) ─────
+## Spezialangriff für den nächsten Angriff markieren (an = true) oder die Markierung zurücknehmen (wie der Knopf im Web, ez-spezial).
+## Stand: Spielzustand.held.spezial = {energie 0–100, markiert, kann}; „kann“ heißt: die Waffe hat einen Spezialangriff und ist geladen.
+func spezial(an: bool) -> void:
+	_aktiv_zuletzt = Time.get_ticks_msec()
+	_kanal({"t": "spezial", "an": an})
+
+## Stehen bleiben (Laufziel verwerfen; der Server hält den Helden an). Wie der Web-Client beim Verlassen des Kampfs.
+func halt() -> void:
+	_aktiv_zuletzt = Time.get_ticks_msec()
+	_ankunft = {}
+	_kanal({"t": "halt"})
+
+## Laufrichtung (Stick/Tasten, x und y von −1 bis 1; (0, 0) = stehen). Im Web heute ungenutzt (Laufen nur per Tippen), für einen Stick im HUD.
+var _richtung_gesendet := {"x": 0.0, "y": 0.0, "t": -1e9}
+func richtung(x: float, y: float) -> void:
+	x = clampf(x, -1.0, 1.0); y = clampf(y, -1.0, 1.0)
+	var j := Time.get_ticks_msec()
+	var g := _richtung_gesendet
+	if (x == g.x and y == g.y) or (j - g.t < 60 and Vector2(x, y).distance_to(Vector2(g.x, g.y)) < 0.4 and (x != 0.0 or y != 0.0)):
+		return   # gleich oder zu dicht hintereinander (wie kampf.ts)
+	_richtung_gesendet = {"x": x, "y": y, "t": j}
+	_aktiv_zuletzt = j
+	_kanal({"t": "richtung", "x": snappedf(x, 0.01), "y": snappedf(y, 0.01)})
+
 ## i: Index des Stils der Kampfart (1 = Standard, wie STILE in shared/kampfwerte.ts); art nur zur Anzeige
 func stil_setzen(_art: String, i: int) -> void:
 	_kanal({"t": "stil", "stil": i})
@@ -655,6 +681,7 @@ func wegstein_reiben(ziel: String) -> void:
 
 ## Held an eine neue Stelle (Weltfelder) setzen: Kampfwelt verlassen und dort neu betreten (wie kampfVersetzt im Web)
 func _versetzen(wx: float, wy: float) -> void:
+	Ton.effekt("teleport")   # Wegstein, Heimteleport, Zurück: Versetzen = Teleportklang
 	_kanal({"t": "abreise", "tp": true})
 	if _ws != null and _kanal_offen:
 		_ws.send_text("K!" + JSON.stringify({"t": "zu", "code": 1000, "grund": ""}))
@@ -791,6 +818,136 @@ func chat_senden(text: String, kanal := "") -> void:
 
 func chat_kanal_setzen(kanal: String) -> void:
 	chat_kanal = "gruppe" if kanal == "gruppe" else "oeffentlich"
+
+# ───── Folgen, Gegner untersuchen, Bankorte (Aktionsmenü) ─────
+## Folgen (wie spielwelt.ts folgen(), shared/folgen.ts): einem Mitspieler mit 1,5 Feldern Abstand hinterherlaufen. Endet bei eigener Eingabe (gehe_zu von außen), Kampf
+## (eigenes Ziel oder Leben fällt), Gebietswechsel (er verschwindet aus der Spielerliste), Teleport des anderen (Sprung > 12 Felder), zu weit (> 40), ohne Weg oder wenn er weg ist.
+## Zustand: Spielzustand.folgt (Name oder "") und Signal folgen_geaendert(name). Die Meldungen kommen als Systemzeile im Chat.
+const FOLGE_ABSTAND := 1.5
+const FOLGE_TAKT := 0.4
+const FOLGE_WEIT := 40.0
+const FOLGE_SPRUNG := 12.0
+var _folge := {}          # {name, t, zuletzt: Vector2, lp, geht_seit, geht_von}
+var _folge_geht := false
+
+func _spieler_pos(name: String):
+	for id in Spielzustand.spieler:
+		var s: Dictionary = Spielzustand.spieler[id]
+		if String(s.get("name", "")) == name and s.has("pos") and int(id) != _held_id:
+			return s.pos
+	return null
+
+func folgen(name: String) -> void:
+	folgen_ende("", false)
+	var p = _spieler_pos(name)
+	if p == null:
+		_system("%s ist nicht mehr hier. | %s is no longer here." % [name, name]); return
+	_folge = {"name": name, "t": 0.0, "zuletzt": p, "lp": int(Spielzustand.held.get("lp", 0)), "geht_seit": -1.0, "geht_von": Vector2.INF}
+	Spielzustand.folgt = name
+	Spielzustand.folgen_geaendert.emit(name)
+
+## Folgen beenden. grund: "weg" | "weit" | "sprung" | "kein_weg" | "selbst" (Meldung im Chat); "" = still
+func folgen_ende(grund := "selbst", sprechen := true) -> void:
+	if _folge.is_empty():
+		return
+	var name := String(_folge.name)
+	_folge = {}
+	Spielzustand.folgt = ""
+	if sprechen and grund != "":
+		match grund:
+			"kein_weg": _system("Kein Weg zu %s. | No way to %s." % [name, name])
+			"weit": _system("%s ist zu weit weg. | %s is too far away." % [name, name])
+			"sprung": _system("%s ist fortgereist. | %s has traveled away." % [name, name])
+			"weg": _system("%s ist nicht mehr hier. | %s is no longer here." % [name, name])
+			_: _system("Du folgst %s nicht mehr. | You no longer follow %s." % [name, name])
+	Spielzustand.folgen_geaendert.emit("")
+
+func _folgen_schritt(dt: float) -> void:
+	if _folge.is_empty() or Spielzustand.held.is_empty() or not Spielzustand.held.has("pos"):
+		return
+	var ich: Vector2 = Spielzustand.held.pos
+	if Spielzustand.kampf.get("aktiv", false) or int(Spielzustand.held.get("lp", 0)) < int(_folge.lp):
+		folgen_ende("selbst"); return   # selbst angegriffen oder getroffen
+	_folge.lp = int(Spielzustand.held.get("lp", 0))
+	var ziel = _spieler_pos(String(_folge.name))
+	if ziel == null:
+		folgen_ende("weg"); return   # nicht mehr in der Welt (Gebietswechsel/abgemeldet: aus der Spielerliste verschwunden)
+	var z: Vector2 = ziel
+	if z.distance_to(_folge.zuletzt) > FOLGE_SPRUNG:
+		folgen_ende("sprung"); return
+	_folge.zuletzt = z
+	if z.distance_to(ich) > FOLGE_WEIT:
+		folgen_ende("weit"); return
+	# losgelaufen, aber nach 2,5 s nicht von der Stelle gekommen: kein Weg
+	if _folge.geht_seit >= 0.0:
+		if float(Time.get_ticks_msec()) / 1000.0 - float(_folge.geht_seit) > 2.5:
+			var weg: bool = ich.distance_to(_folge.geht_von) > 0.3
+			_folge.geht_seit = -1.0
+			if not weg:
+				folgen_ende("kein_weg"); return
+	_folge.t = float(_folge.t) - dt
+	if float(_folge.t) > 0.0:
+		return
+	_folge.t = FOLGE_TAKT
+	var d := ich - z
+	var l := d.length()
+	if l <= FOLGE_ABSTAND + 0.6:
+		return
+	var ziel_pkt := z + d / l * FOLGE_ABSTAND
+	if _folge.geht_seit < 0.0:
+		_folge.geht_seit = float(Time.get_ticks_msec()) / 1000.0
+		_folge.geht_von = ich
+	_folge_geht = true
+	gehe_zu(ziel_pkt)
+	_folge_geht = false
+
+## Gegner „Untersuchen“ (Bestiarium, wie spielwelt.ts): Text zur Gegnerart aus netz/gegner_info.json; "" = kein Text (dann gibt es im Web auch keinen Knopf)
+var _gegner_info := {}
+func gegner_info(typ: String) -> String:
+	if _gegner_info.is_empty():
+		var f := FileAccess.open("res://netz/gegner_info.json", FileAccess.READ)
+		if f:
+			var d = JSON.parse_string(f.get_as_text())
+			if d is Dictionary: _gegner_info = d
+	return String(_gegner_info.get(typ, {}).get("info", ""))
+
+## Gegner untersuchen: schreibt „Name (Lvl …): Text“ in den Chat und meldet es dem Server ({t:"untersucht", typ, x, y}; zählt für Quests, z. B. Mooshocker).
+## kopf: Name mit Stufe wie im Menü, z. B. „Mooshocker (Lvl 3)“; ohne Angabe der Name der Gegnerart. Zurück: false, wenn es keinen Text gibt.
+func gegner_untersuchen(typ: String, kopf := "") -> bool:
+	var info := gegner_info(typ)
+	if info == "":
+		return false
+	if kopf == "":
+		kopf = String(_gegner_info.get(typ, {}).get("name", typ))
+	_system("%s: %s" % [kopf, info])
+	_pos_melden(true)
+	var p: Vector2 = Spielzustand.held.get("pos", Vector2.ZERO)
+	_senden({"t": "untersucht", "typ": typ, "x": snappedf(p.x + URSPRUNG, 0.01), "y": snappedf(p.y + URSPRUNG, 0.01)})
+	return true
+
+## Bankorte aus shared/bank.ts (netz/bank_orte.json, Godot-Felder): {schalter: [{id, ort, x, y, bank}], bankiers: [{id, name, titel, ort, modell, x, y, richtung, schalter, bank}]}
+var _bank_orte := {}
+func bank_orte() -> Dictionary:
+	if _bank_orte.is_empty():
+		var f := FileAccess.open("res://netz/bank_orte.json", FileAccess.READ)
+		if f:
+			var d = JSON.parse_string(f.get_as_text())
+			if d is Dictionary: _bank_orte = d
+	return _bank_orte
+
+## Bankmitarbeiter oder Bankschalter nahe diesem Punkt (Godot-Felder, Standard 1,5 Felder wie im Web)? Zurück: {art: "bankier"|"schalter", id, name, bank, pos} oder {}
+func bank_bei(pos: Vector2, radius := 1.5) -> Dictionary:
+	var best := {}
+	var bd := radius
+	for b in bank_orte().get("bankiers", []):
+		var d := Vector2(b.x, b.y).distance_to(pos)
+		if d < bd:
+			bd = d; best = {"art": "bankier", "id": b.id, "name": b.name, "bank": b.bank, "pos": Vector2(b.x, b.y)}
+	for s in bank_orte().get("schalter", []):
+		var d := Vector2(s.x, s.y).distance_to(pos)
+		if d < bd:
+			bd = d; best = {"art": "schalter", "id": s.id, "name": s.bank, "bank": s.bank, "pos": Vector2(s.x, s.y)}
+	return best
 
 # ───── Spielerkarte, Blockieren, Melden (wie welt.ts „Schutz im Chat“) ─────
 ## Daten für die Spielerkarte eines Spielers der Welt (id aus Spielzustand.spieler) oder eines Namens aus dem Chat:
@@ -959,6 +1116,7 @@ func laeuft(e: Dictionary, jetzt := -1.0) -> bool:
 # ───────────── intern ─────────────
 
 func _process(dt: float) -> void:
+	_folgen_schritt(dt)
 	if _ws != null:
 		_ws.poll()
 		var st := _ws.get_ready_state()
@@ -1268,6 +1426,11 @@ func _zustand(z: Dictionary) -> void:
 				neu["ausdauer"] = float(ich.ausdauer[0]); neu["ausdauer_max"] = 100.0; neu["rennt"] = int(ich.ausdauer[1]) == 1
 			if not neu.has("ausdauer"):
 				neu["ausdauer"] = 100.0; neu["ausdauer_max"] = 100.0; neu["rennt"] = false
+			# Spezialangriff (Etappe 2): [Energie 0–100, markiert, kann] – kann = die Waffe hat einen Spezialangriff und ist geladen
+			if ich.get("spez") is Array and ich.spez.size() >= 3:
+				neu["spezial"] = {"energie": float(ich.spez[0]), "markiert": int(ich.spez[1]) == 1, "kann": int(ich.spez[2]) == 1}
+			else:
+				neu["spezial"] = {"energie": 0.0, "markiert": false, "kann": false}
 			neu.merge({"id": id, "name": String(_ich.get("name", "")), "held": String(_ich.get("held", "")), "level": int(ich.get("stufe", alt.get("level", 1))),
 				"ep": ich.get("ep", alt.get("ep", 0)), "aussehen": alt.get("aussehen", {})}, true)
 			Spielzustand.held_setzen(neu)
