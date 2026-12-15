@@ -467,6 +467,44 @@ func einfuegen(versatz := Vector2(2, 2)) -> void:
 	hinzufuegen(neu, "Einfügen")
 	zwischenablage = neu.map(func(e): return (e as Dictionary).duplicate(true))
 
+## Anhängen (Wunsch des Nutzers 15.12., Mauer- und Brückenbaukasten): Kopie des gewählten Teils genau an sein Ende,
+## gleiche Richtung, lückenlos. Länge und Achse aus der Bibliothek („anbau“: {laenge, achse}); sonst aus dem Kollisionsrechteck.
+## rueckwaerts = an den Anfang statt ans Ende.
+func anbau_laenge(objekt: String) -> Array:
+	var b: Dictionary = bib.get(objekt, {})
+	var an = b.get("anbau", null)
+	if an is Dictionary and float(an.get("laenge", 0.0)) > 0.0:
+		return [float(an["laenge"]), String(an.get("achse", "x"))]
+	var k = b.get("kollision", null)
+	if k is Dictionary and String(k.get("art", "")) == "rechteck":
+		var bx := float(k.get("b", 0.0))
+		var hy := float(k.get("h", 0.0))
+		if bx >= hy and bx > 0.0:
+			return [bx, "x"]
+		if hy > 0.0:
+			return [hy, "z"]
+	return [2.0, "x"]
+
+func anhaengen(rueckwaerts := false) -> void:
+	if auswahl.size() != 1:
+		ui.meldung("Zum Anhängen genau ein Teil wählen.", true)
+		return
+	var id: String = auswahl[0]
+	var e: Dictionary = eintrag(id)
+	var n: Node3D = knoten.get(id)
+	if e.is_empty() or n == null:
+		return
+	var la := anbau_laenge(String(e["objekt"]))
+	var achse: Vector3 = n.global_transform.basis.x if la[1] == "x" else n.global_transform.basis.z
+	var richtung := Vector2(achse.x, achse.z).normalized() * float(la[0]) * float(e.get("s", 1.0))
+	if rueckwaerts:
+		richtung = -richtung
+	var k: Dictionary = e.duplicate(true)
+	k["id"] = neue_id(String(k["objekt"]))
+	k["x"] = snappedf(float(e["x"]) + richtung.x, 0.01)
+	k["y"] = snappedf(float(e["y"]) + richtung.y, 0.01)
+	hinzufuegen([k], "Anhängen")
+
 func einrasten(v: float) -> float:
 	if raster <= 0.0:
 		return snappedf(v, 0.05)
@@ -772,6 +810,10 @@ func _taste(k: InputEventKey) -> bool:
 				kopieren()
 				einfuegen()
 				return true
+		KEY_T:
+			if modus == "objekte" and not auswahl.is_empty():
+				anhaengen(k.shift_pressed)
+				return true
 		KEY_R:
 			var grad := 15.0 if k.shift_pressed else 90.0
 			if _geist != null:
@@ -949,6 +991,17 @@ func _selbsttest() -> void:
 	await _warten(3)
 	var haus: String = auswahl[0] if not auswahl.is_empty() else ""
 	print("SELBSTTEST Palette→Welt: ", objekte.size() - n0, " neu, Drehung ", eintrag(haus).get("dreh", 0))
+	# Anhängen: Kopie ans Ende, zweimal, dann gedreht noch einmal
+	auswahl = [haus]
+	var ea: Dictionary = eintrag(haus).duplicate()
+	anhaengen()
+	var an1: Dictionary = eintrag(auswahl[0]).duplicate()
+	anhaengen()
+	var an2: Dictionary = eintrag(auswahl[0]).duplicate()
+	print("SELBSTTEST Anhängen: Länge ", anbau_laenge(String(ea["objekt"])), " Lagen ", Vector2(ea["x"], ea["y"]), " -> ", Vector2(an1["x"], an1["y"]), " -> ", Vector2(an2["x"], an2["y"]), " Abstand gleich: ", is_equal_approx(Vector2(ea["x"], ea["y"]).distance_to(Vector2(an1["x"], an1["y"])), Vector2(an1["x"], an1["y"]).distance_to(Vector2(an2["x"], an2["y"]))))
+	rueckgaengig()
+	rueckgaengig()
+	auswahl = [haus]
 	# 2. Baum setzen, dann mit der Maus verschieben (Raster 2 m)
 	platzieren_beginnen("stil_eiche_01")
 	_maus_bewegen(vp * Vector2(0.7, 0.62))
