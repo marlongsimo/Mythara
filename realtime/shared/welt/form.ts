@@ -90,6 +90,8 @@ export function objekteFehler(roh: unknown): string[] {
     L.zahl(o.massstab, ort + ".massstab", 0.05, 8);
     L.wenn(o.kollision === undefined, ort + ".kollision", "fehlt (null schreiben, wenn das Objekt nichts versperrt)"); if (o.kollision !== undefined) kollisionPruefen(L, o.kollision, ort + ".kollision");
     L.eins(o.tiefe, ["fuss", "boden", "oben"] as const, ort + ".tiefe");
+    if (o.lauf !== undefined) { const l = o.lauf as unknown[]; if (!L.wenn(!Array.isArray(l) || l.length !== 5 || l.some((v) => typeof v !== "number"), ort + ".lauf", "[x0, y0, x1, y1, Höhe] erwartet"))
+      L.wenn((l[0] as number) >= (l[2] as number) || (l[1] as number) >= (l[3] as number), ort + ".lauf", "x0 < x1 und y0 < y1 erwartet"); }
     if (o.interaktion !== undefined && o.interaktion !== null && !L.wenn(!istObj(o.interaktion), ort + ".interaktion", "Objekt oder null erwartet")) { const a = o.interaktion as Roh;
       L.eins(a.art, ["tuer", "truhe", "haendler", "sammeln", "schalter", "lesen", "eingang"] as const, ort + ".interaktion.art");
       L.zahl(a.dx, ort + ".interaktion.dx"); L.zahl(a.dy, ort + ".interaktion.dy"); L.zahl(a.radius, ort + ".interaktion.radius", 0.2, 10); }

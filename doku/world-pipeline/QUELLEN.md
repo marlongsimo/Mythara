@@ -10,6 +10,7 @@ Ermittelt aus: Git-Historie (alle drei Zweige), eingebetteten Metadaten (EXIF, X
 
 | Datei(en) | Verwendung in der Welt | Herkunft (Beleg) | Lizenz | kommerziell | Namensnennung |
 |---|---|---|---|---|---|
+| `img/objekte3d/hafen/hafen_*.glb` (69 Module: Stege B2–B6, Plattformen, Kaimauern, Poller, Kran, Netzgestell …) | Hafenbaukasten für die Werkstatt, Stege und Plattformen begehbar (`lauf`) | eigenes Werk des Entwicklers (`img/objekte3d/hafen/LIESMICH_Hafen.md`), Bestätigung 15.12.2026 | eigenes Werk | **ja** | nein |
 | `img/echtzeit/boden3d/boden_*.webp`, `realtime/werkzeug/welt/bodenbaukasten/` | Bodentexturen (16 Schichten) für die Werkstatt, im Spiel noch nicht eingebaut | eigenes Werk des Entwicklers (Bodenbaukasten, prozedural erzeugt mit `quelle/texturen.py`), 15.12.2026 | eigenes Werk | **ja** | nein |
 | `realtime/werkzeug/boden/` wiese, wiese-blumen, erde, pflaster, wasser, wasser-ruhig, verlauf-wiese-wasser | Gras, Wege, Pflaster, Wasser, Ufer | **keine** – eingeführt ohne Quellenangabe (Commits a84a19e, a7e5ab1, 5f07c3f); die WebP-Dateien enthalten keine Metadaten | unbekannt | **ungeklärt** | unbekannt |
 | `realtime/werkzeug/boden/` rand-erde-wiese, rand-erde-pflaster, rand-pflaster-wiese, rand-wiese-wasser | nicht verwendet | wie oben | unbekannt | **ungeklärt** | unbekannt |

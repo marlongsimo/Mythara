@@ -24,6 +24,17 @@ check(d.objekte.every((p) => p.y < 0 || p.x < 0 || p.x >= 64 || p.y >= 64 || an(
   const g = G.gehRaster(k, bib.gelaende, bib.objekte);
   check(g[30][10] === "#" && g[31][11] === "#" && g[32][12] === geh[32][12], "von Hand sperren: genau die Fläche");
   check(g[18][46] === "." && g[18][47] === "~", "von Hand freigeben: ein Feld im Teich wird begehbar (Steg), der Rest bleibt Wasser"); }
+{ /* Hafenbaukasten: Stege und Plattformen mit lauf machen ihre Lauffläche über Wasser begehbar (auch gedreht), Poller darauf sperren weiter */
+  const k = kopie(d), o = bib.objekte.objekte.find((q) => q.id === "hafen_steg_b2_mitte_2m"); k.objekte.push({ id: "t_steg", objekt: "hafen_steg_b2_mitte_2m", x: 47, y: 18.5 });
+  const g = G.gehRaster(k, bib.gelaende, bib.objekte);
+  check(Boolean(o && o.lauf) && geh[18][47] === "~" && g[18][46] === "." && g[18][47] === ".", "Hafensteg über dem Teich: seine Felder werden begehbar");
+  const k2 = kopie(d); k2.objekte.push({ id: "t_steg", objekt: "hafen_steg_b2_mitte_2m", x: 47, y: 18.5, dreh: 90 }, { id: "t_poller", objekt: "hafen_steg_b2_poller", x: 47.5, y: 18.5 });
+  const g2 = G.gehRaster(k2, bib.gelaende, bib.objekte), pol = bib.objekte.objekte.find((q) => q.id === "hafen_steg_b2_poller");
+  check(g2[17][46] === "." && (pol.kollision ? g2[18][47] === "#" : true), "gedreht ebenso; ein Poller mit Kollision sperrt sein Feld auf dem Steg");
+  const lauf = bib.objekte.objekte.filter((q) => q.lauf);
+  const hafen = lauf.filter((q) => q.id.startsWith("hafen_"));
+  check(hafen.length > 0 && hafen.every((q) => q.modell3d && q.modell3d.ursprung === q.lauf[4]), "jede Hafen-Lauffläche liegt auf der Höhe, um die ihr Modell angehoben wird (modell3d.ursprung)", hafen.filter((q) => !q.modell3d || q.modell3d.ursprung !== q.lauf[4]).map((q) => q.id));
+  check(["dorf_bruecke_01", "dorf_bruecke_02", "moor_bruecke_alt_01"].every((i) => lauf.some((q) => q.id === i)), "Brücken haben ebenfalls eine Lauffläche (Wasser malen, Brücke setzen – begehbar)"); }
 
 const bau = G.chunksBauen({ ...d, region: { ...d.region, ursprung: [3, 5] } }, bib.gelaende, bib.objekte);
 check(bau.chunks.length === 4 && bau.chunks.map((c) => `${c.cx}_${c.cy}`).sort().join() === "3_5,3_6,4_5,4_6", "vier Chunks an ihrem Platz im Weltgitter");
