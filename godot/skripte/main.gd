@@ -82,6 +82,7 @@ var tiere_obj: Node3D
 var boden_obj: Node3D
 var orte_obj: Node3D
 var geschosse_obj: Node3D
+var spezialfx_obj: Node3D   # Effekte der Spezialangriffe und Boss-Ansagen (spezialfx.gd)
 var quests_obj: Node3D
 var hud_node: Control
 var welt_mgr
@@ -382,6 +383,11 @@ func _ready() -> void:
 	geschosse_obj = load("res://skripte/geschosse.gd").new()
 	add_child(geschosse_obj)
 	geschosse_obj.starten(self)
+	spezialfx_obj = load("res://skripte/spezialfx.gd").new()
+	add_child(spezialfx_obj)
+	spezialfx_obj.starten(self)
+	if "dfx" in OS.get_cmdline_user_args():
+		_fx_test()
 	welt_mgr.starten(self, gelaende_obj, modern_obj, szene_obj)
 	# echte glb-Objekte (Kessel, Herd …) wieder setzen: Unterkante auf den Boden wie welt3d/weltglb.ts
 	for q in JSON.parse_string(FileAccess.get_file_as_string("res://haus/kleinteile/glbteile.json")):
@@ -1465,3 +1471,20 @@ func _wegstein_test() -> void:
 	gemeldet[0] = ""
 	var daneben: bool = skilling_obj.wegstein_antippen(kamera.unproject_position(fuss + kamera.global_transform.basis.x * 4.0), kamera, held["wurzel"].position)
 	print("WEGSTEIN Tipp 4 Felder daneben → ", daneben, " (muss false sein)")
+
+## Test (Argument `dfx`): alle Spezial-Effekte nacheinander um den Helden, Bilder aus dem Film (--write-movie)
+func _fx_test() -> void:
+	while not bereit:
+		await get_tree().process_frame
+	await get_tree().create_timer(1.5).timeout
+	var h: Vector2 = Vector2(48.0, 39.0)
+	if not held.is_empty():
+		h = Vector2((held["wurzel"] as Node3D).position.x, (held["wurzel"] as Node3D).position.z)
+	var arten := ["wirbelwind", "arkansiegel", "eisenschuss", "ranken", "bruch"]
+	var ziel := h + Vector2(2.6, 0.0)
+	for a in arten:
+		spezialfx_obj.start(a, h, ziel)
+		await get_tree().create_timer(1.6).timeout
+	spezialfx_obj.boss("Frostnova", [h + Vector2(2, 2), h + Vector2(3, 2), h + Vector2(2, 3), h + Vector2(3, 3)])
+	await get_tree().create_timer(1.4).timeout
+	spezialfx_obj.boss("Stampf-Ring", [h + Vector2(-2, 2), h + Vector2(-3, 2), h + Vector2(-2, 3)])
