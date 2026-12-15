@@ -14,7 +14,7 @@ const J = JSON.parse(readFileSync(new URL("../welt/stationen_orte.json", import.
 const inWelt = (o) => S.stelleGueltig(o) && o.x > 0 && o.y > 0 && o.x < 100000 && o.y < 100000;
 const gleich = (a, o) => o && a.x === o.x && a.y === o.y;
 const teil = (name, liste, tabelle) => {
-  const ohne = liste.filter((x) => !inWelt(tabelle[x.id])), abw = liste.filter((x) => tabelle[x.id] && !gleich(x, tabelle[x.id])), ids = new Set(liste.map((x) => x.id)), leichen = Object.keys(tabelle).filter((id) => !ids.has(id));
+  const ohne = liste.filter((x) => !inWelt(tabelle[x.id])), abw = liste.filter((x) => tabelle[x.id] && !gleich(x, tabelle[x.id])), ids = new Set(liste.map((x) => x.id)), leichen = Object.keys(tabelle).filter((id) => !ids.has(id) && tabelle[id] !== null && !id.startsWith("ws_")); /* null = gelöscht, ws_ = neu (test/stationen-neu) */
   check(liste.length > 0 && !ohne.length, `${name}: jede hat eine gültige Stelle (${liste.length}${ohne.length ? "; fehlt: " + ohne.map((x) => x.id).join(", ") : ""})`);
   check(!abw.length, `${name}: die Stellen kommen im Spiel an` + (abw.length ? ": " + abw.map((x) => x.id).join(", ") : ""));
   check(!leichen.length, `${name}: keine Einträge ohne Station` + (leichen.length ? ": " + leichen.join(", ") : "")); };
@@ -26,12 +26,12 @@ teil("Bankschalter", S.BANKSCHALTER.filter((b) => !abgeleitet.has(b.id)), J.bank
 teil("Bankgebäude", S.BANKGEBAEUDE, J.bankgebaeude);
 { const g = S.BANKGEBAEUDE[0], b = S.BANKSCHALTER.find((x) => x.id === g.id + "_bankschalter"); check(b && Math.abs(b.x - (g.x - 1.4)) < 1e-9 && Math.abs(b.y - (g.y - 1.9)) < 1e-9, "die Schalter der Bankgebäude folgen dem Gebäude"); }
 teil("Bankkisten", S.BANKKISTEN, J.bankkisten);
-check(inWelt(J.salon) && gleich(S.SALON, J.salon), "Friseur: gültige Stelle, kommt im Spiel an");
-check(gleich(S.STATIONEN.esse, J.werkstaetten.esse) && gleich(S.STATIONEN.werkbank, J.werkstaetten.werkbank_osthof) && gleich(S.STATIONEN.bindestein, J.werkstaetten.bindestein_linde), "STATIONEN (Texte) folgen dem ersten Standort");
+check(!J.salons.nia || inWelt(J.salons.nia) && gleich(S.SALON, J.salons.nia), "Friseur (Nias Salon): gültige Stelle, kommt im Spiel an");
+check([["esse", "esse"], ["werkbank", "werkbank_osthof"], ["bindestein", "bindestein_linde"]].every(([st, id]) => !J.werkstaetten[id] || gleich(S.STATIONEN[st], J.werkstaetten[id])), "STATIONEN (Texte) folgen dem ersten Standort");
 /* bedienstellen.json passt zur Datei (sonst: node werkzeug/welt/bedienstellen.mjs) */
 { const B = JSON.parse(readFileSync(new URL("../welt/bedienstellen.json", import.meta.url), "utf8")), liste = Array.isArray(B) ? B : B.stellen || B.stationen || [];
   const soll = { esse: J.werkstaetten.esse, amboss: J.werkstaetten.amboss, bindestein: J.werkstaetten.bindestein_linde, werkbank_osthof: J.werkstaetten.werkbank_osthof };
-  const falsch = Object.entries(soll).filter(([id, o]) => { const e = liste.find((x) => x.id === id); return !e || e.x !== o.x || e.y !== o.y; }).map(([id]) => id);
+  const falsch = Object.entries(soll).filter(([, o]) => o).filter(([id, o]) => { const e = liste.find((x) => x.id === id); return !e || e.x !== o.x || e.y !== o.y; }).map(([id]) => id);
   check(liste.length > 0, "welt/bedienstellen.json ist da");
   /* veraltet ist kein Fehler: die Pipeline (welt-live.sh) erzeugt sie nach jedem Merge neu – die Werkstatt hat kein Node */
   console.log(falsch.length ? "ℹ welt/bedienstellen.json noch auf altem Stand (" + falsch.join(", ") + ") – die Pipeline erzeugt sie nach dem Merge neu (oder: node werkzeug/welt/bedienstellen.mjs)" : "✓ welt/bedienstellen.json passt zu stationen_orte.json"); }
@@ -43,7 +43,9 @@ check(gleich(S.STATIONEN.esse, J.werkstaetten.esse) && gleich(S.STATIONEN.werkba
   const SELBST = new Set(["holzfaellerei", "mine"]); /* setzt bauen.mjs aus holz/bergbau_standorte.json */
   const gebacken = Object.entries(W.regionen).flatMap(([n, r]) => (r.symbole || []).filter((q) => !SELBST.has(q.s)).map((q) => ({ ...q, n })));
   const vonHand = (q) => Object.values(H.orte[q.n] || {}).includes(q.s) || (H.punkte[q.n] || []).some((p) => p.s === q.s && Math.hypot(p.x - q.x, p.y - q.y) < 1);
-  const verloren = gebacken.filter((q) => !vonHand(q) && !nah(q, auto));
+  const GRUPPE = { amboss: "werkstaetten", ofen: "werkstaetten", werkbank: "werkstaetten", friseur: "salons", bank: "bankschalter" }; /* gelöscht (null) in dieser Gruppe: das gebackene Symbol darf bis zum Neubacken fehlen */
+  const geloescht = (s) => GRUPPE[s] && Object.values(J[GRUPPE[s]] || {}).some((v) => v === null) || s === "bank" && Object.values(J.bankgebaeude || {}).some((v) => v === null);
+  const verloren = gebacken.filter((q) => !vonHand(q) && !nah(q, auto) && !geloescht(q.s));
   check(!verloren.length, `die Karte verliert kein Symbol der Handliste (${gebacken.length} gebacken)` + (verloren.length ? ": " + verloren.map((q) => q.n + "/" + q.s).join(", ") : ""));
   const doppelt = gebacken.filter((q) => vonHand(q) && nah(q, auto));
   check(!doppelt.length, "die Handliste hat keine Symbole mehr, die das Spiel selbst setzt" + (doppelt.length ? ": " + doppelt.map((q) => q.n + "/" + q.s).join(", ") : ""));

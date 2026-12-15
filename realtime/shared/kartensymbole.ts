@@ -5,7 +5,7 @@
 import { FANGGRUENDE } from "./fischen";
 import { WERKSTAETTEN } from "./handwerk";
 import KOCHSTELLEN from "./kochstellen.json";
-import { SALON } from "./salon";
+import { SALONS } from "./salon";
 import "./zunft"; /* die Stationen der Zünfte stehen erst danach in WERKSTAETTEN */
 import { GEGENSTAENDE } from "./gegenstaende";
 
@@ -25,7 +25,7 @@ export const SPIEL_SYMBOLE: KartenSymbol[] = [
   /* Stationen aus ihren Positionen (Leitstelle 15.12., Wort des Nutzers): Amboss, Ofen (Esse, Schmelz- und Brennofen), Werkbank, Kochstellen der Werkstätten
      und der Friseur – je Art und Umkreis von 4 Feldern nur ein Symbol (eine Küche mit Herd und Kessel: ein Symbol) */
   ...einmal(WERKSTAETTEN.filter((W) => STATION_SYMBOL[W.station] && !KOCH_IDS.has(W.id)).map((W) => ({ s: STATION_SYMBOL[W.station]!, x: W.x, y: W.y, region: W.ort })), KOCH_SYMBOLE),
-  { s: "friseur", x: SALON.x, y: SALON.y, region: SALON.region },
+  ...SALONS.map((S) => ({ s: "friseur", x: S.x, y: S.y, region: S.region })),
 ];
 /** je Symbolart nur eins im Umkreis von 4 Feldern */
 function einmal(l: KartenSymbol[], schon: KartenSymbol[] = []): KartenSymbol[] { const aus: KartenSymbol[] = []; for (const q of l) if (![...schon, ...aus].some((a) => a.s === q.s && Math.hypot(a.x - q.x, a.y - q.y) < 4)) aus.push(q); return aus; }

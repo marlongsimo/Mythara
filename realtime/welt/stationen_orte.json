@@ -1,5 +1,5 @@
 {
- "hinweis": "Positionen der Stationen in Weltfeldern (Leitstelle 15.12.: die Werkstatt verschiebt sie). werkstaetten: Amboss, Esse, Werkbank, Schneidertisch, Bindestein (station nur zur Info, verschoben wird x/y) – Kochstellen stehen in shared/kochstellen.json, die Kräuterkessel in welt/kraeuter_standorte.json. bankschalter: Stelle des Kunden am Schalter (die Schalter der Bankgebäude folgen dem Gebäude). bankgebaeude: Bauplan-Punkt der Bank (Schalter und Bankier liegen fest dahinter). bankkisten: Stehplatz vor der Kiste. salon: Friseur. Nach dem Verschieben: node werkzeug/welt/bedienstellen.mjs (welt/bedienstellen.json). Prüfung: test/stationen-orte.test.mjs.",
+ "hinweis": "Positionen der Stationen in Weltfeldern (Leitstelle 15.12.: die Werkstatt verschiebt sie). werkstaetten: Amboss, Esse, Werkbank, Schneidertisch, Bindestein (station nur zur Info, verschoben wird x/y) – Kochstellen stehen in shared/kochstellen.json, die Kräuterkessel in welt/kraeuter_standorte.json. bankschalter: Stelle des Kunden am Schalter (die Schalter der Bankgebäude folgen dem Gebäude). bankgebaeude: Bauplan-Punkt der Bank (Schalter und Bankier liegen fest dahinter). bankkisten: Stehplatz vor der Kiste. salons: Friseur (Nias Salon = nia; weitere mit ws_). Neu: Schlüssel mit ws_ legen Stationen an (werkstaetten mit station amboss, esse, werkbank, schneidertisch oder bindestein; bankkisten; bankschalter; salons); null löscht eine Station; ein fehlender Schlüssel behält die Stelle aus dem Code. Vor dem Löschen welt/stationen_verweise.json ansehen. Nach dem Verschieben: node werkzeug/welt/bedienstellen.mjs (welt/bedienstellen.json). Prüfung: test/stationen-orte.test.mjs.",
  "werkstaetten": {
   "esse": {"station":"esse","x":6474.4,"y":6426.8},
   "amboss": {"station":"amboss","x":6477.4,"y":6426.6},
@@ -114,5 +114,7 @@
   "kraeutergarten_bankkiste": {"x":6469.4,"y":6437.8},
   "fischerzunft_bankkiste": {"x":6399,"y":7359}
  },
- "salon": {"x":6465.5,"y":6429.6}
+ "salons": {
+  "nia": {"x":6465.5,"y":6429.6}
+ }
 }
