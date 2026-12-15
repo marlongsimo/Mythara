@@ -2,7 +2,9 @@ extends Node
 ## GitHub-Anbindung der Werkstatt (ohne Git auf dem Mac):
 ## - welt_holen(): neuester Stand von realtime/welt (*.json, *.txt) aus dem öffentlichen Repo, ohne Anmeldung (API zum Vergleichen, raw zum Laden).
 ## - veroeffentlichen(): neue Zweig claude/werkstatt-<datum>-<zeit>, ein Commit mit allen geänderten Dateien, Pull Request gegen feature/realtime-engine.
-## Anmeldung: GitHub Device Flow (öffentliche Client-ID in res://werkstatt/github_client.json) oder ein Fine-grained Token, das der Nutzer eingibt.
+## Anmeldung: Standard ist ein Fine-grained Token NUR für dieses Repo (Contents + Pull requests), den der Nutzer einmal eingibt.
+## Später: GitHub App (nicht OAuth App!) mit Device Flow, installiert nur auf diesem Repo – ihre öffentliche Client-ID steht dann in
+## res://werkstatt/github_client.json. Kein „scope“: eine OAuth App mit public_repo hätte Schreibrecht auf ALLE öffentlichen Repos des Nutzers.
 ## Der Schlüssel liegt NUR im macOS-Schlüsselbund (sonst verschlüsselt unter user://), nie im Repo und nie im Log.
 
 const REPO := "marlongsimo/Mythara"
@@ -165,7 +167,7 @@ func anmelden(eltern: Control, melde: Callable) -> bool:
 	return await _token_dialog(eltern)
 
 func _device_flow(cid: String, eltern: Control, melde: Callable) -> bool:
-	var r := await _anfrage(HTTPClient.METHOD_POST, "https://github.com/login/device/code", "client_id=%s&scope=public_repo" % cid,
+	var r := await _anfrage(HTTPClient.METHOD_POST, "https://github.com/login/device/code", "client_id=%s" % cid,
 		["Accept: application/json", "Content-Type: application/x-www-form-urlencoded"], false)
 	if r["code"] != 200 or not (r["json"] is Dictionary):
 		melde.call("Anmeldung bei GitHub nicht möglich (%d)" % r["code"])
