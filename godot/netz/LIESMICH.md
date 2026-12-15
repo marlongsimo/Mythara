@@ -124,3 +124,9 @@ Die offene Welt, Türme, Untergrund und die Boss-Räume sind EINE Kampfwelt „w
 - `Netz.zu_freund(name)` – zum Freund teleportieren (Servertyp `zufreund`: nur online, nicht im Kampf, Gebiet frei; auf der Startinsel Ankerholm abgelehnt). Antwort: `Spielzustand.zu_freund_ergebnis(name, ok, text)`; bei Erfolg springt der Held (wie Wegstein), sonst Systemzeile mit dem Grund.
 - Test live mit zwei frischen Konten (beide danach gelöscht): `netz/test/soziales_test.tscn` (`--rolle=a|b`, je eigener `XDG_DATA_HOME`, gemeinsame `--datei=…`).
 - Der Servertyp `untersucht` (Gegner untersuchen) kam schon mit Paket 1 (`Netz.gegner_untersuchen`).
+
+## Admin-Welt (Paket 7; nur Admins in „Riftmere Admin“, der Server prüft jedes Mal)
+- `Netz.admin_befehl(m)`: `{tat: lesen | voreinstellung(name) | skill(skill, level) | splitter(anzahl) | gegenstand(id, anzahl) | quest(id, stand) | alleQuests(stand) | merker | bossfassung(name)}`. Antwort: `Spielzustand.admin_stand {ok, text, stand}` + Signal `admin_stand_geaendert`. Bei „neuLaden“ verbindet sich Netz nach 0,7 s neu (`verlassen()` + `beitreten()`), damit Inventar und Quests frisch kommen.
+- `Netz.admin_ziele_laden()` → `Spielzustand.admin_ziele [{id, name, kategorie stadt|region|splitterstein|boss, region, stufe?}]` + Signal `admin_ziele_geaendert`; `Netz.admin_ziele()` gibt die Liste.
+- `Netz.admin_teleport(id)`: meldet die Stelle, der Server setzt sie, Netz versetzt den Helden (Teleportklang, Kampfkanal neu). Fehler als `Spielzustand.melden`.
+- Test: `netz/test/admin_test.tscn` (ohne Admin-Recht: prüft nur die Ablehnung; ein echter Admin-Lauf ist so nicht möglich).

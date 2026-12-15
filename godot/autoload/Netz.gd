@@ -1468,8 +1468,51 @@ func _nachricht(roh: String) -> void:
 			if m.has("gesamtPunkte"):
 				Spielzustand.questpunkte = int(m.gesamtPunkte)
 				Spielzustand.quests_geaendert.emit()
+		"admin_stand":   # Antwort auf admin_befehl: {ok, text, stand?, neuLaden?}
+			Spielzustand.admin_stand = {"ok": bool(m.get("ok", false)), "text": String(m.get("text", "")), "stand": m.get("stand", {}) if m.get("stand") is Dictionary else {}}
+			Spielzustand.admin_stand_geaendert.emit()
+			if bool(m.get("neuLaden", false)) and bool(m.get("ok", false)):
+				_admin_neu_laden()   # Inventar und Quests kommen frisch aus dem neuen Stand
+		"admin_ziele":   # {ok, liste: [{id,name,kategorie,region,stufe?}]} oder {ok:false, text}
+			if bool(m.get("ok", false)) and m.get("liste") is Array:
+				Spielzustand.admin_ziele = m.liste
+				Spielzustand.admin_ziele_geaendert.emit()
+			else:
+				Spielzustand.melden(String(m.get("text", "Teleport geht nicht.")), "fehler")
+		"admin_teleport":   # {ok, id, name, x, y, region}: der Server hat die Stelle schon gesetzt (wie Wegstein)
+			if bool(m.get("ok", false)) and m.has("x") and m.has("y"):
+				_system("Teleport: %s" % String(m.get("name", "Ziel")))
+				_versetzen(float(m.x), float(m.y))
+			else:
+				Spielzustand.melden(String(m.get("text", "Teleport geht nicht.")), "fehler")
 		"gast_aus", "update":
 			Spielzustand.melden(String(m.get("text", "")), "fehler")
+
+# ───── Admin-Welt (nur Admins in Riftmere Admin, welt_id "admin"; der Server prüft jedes Mal) ─────
+## Spielstand der Admin-Welt: m = {tat: "lesen" | "voreinstellung"(name) | "skill"(skill, level) | "splitter"(anzahl) | "gegenstand"(id, anzahl) | "quest"(id, stand) | "alleQuests"(stand) | "merker" | "bossfassung"(name)}
+## Antwort: Spielzustand.admin_stand {ok, text, stand} + Signal admin_stand_geaendert. Bei „neuLaden“ verbindet sich Netz kurz neu (wie das Neuladen im Web).
+func admin_befehl(m: Dictionary) -> void:
+	var d := m.duplicate()
+	d["t"] = "admin_stand"
+	_senden(d)
+
+func _admin_neu_laden() -> void:
+	await get_tree().create_timer(0.7).timeout
+	verlassen()
+	await get_tree().create_timer(0.3).timeout
+	beitreten()
+
+## Teleportziele anfordern (Antwort: Signal Spielzustand.admin_ziele_geaendert); admin_ziele() gibt die zuletzt bekannte Liste
+func admin_ziele_laden() -> void:
+	_senden({"t": "admin_ziele"})
+
+func admin_ziele() -> Array:
+	return Spielzustand.admin_ziele.duplicate(true)
+
+## Zu einem Ziel springen (id aus admin_ziele); der Server setzt die Stelle, Netz versetzt den Helden
+func admin_teleport(id: String) -> void:
+	_pos_melden(true)
+	_senden({"t": "admin_teleport", "id": id})
 
 func _kanal_auf() -> void:
 	var t := await Konto.token()
