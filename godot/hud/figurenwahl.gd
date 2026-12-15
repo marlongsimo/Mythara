@@ -10,8 +10,8 @@ extends Skala
 
 const OHNE_WAFFENWAHL := true
 const FRISUREN := {
-	"mann": [["glatze", "Glatze"], ["undercut", "Undercut"], ["knoten", "Haarknoten"], ["stachel", "Stachelig"], ["langzopf", "Langer Zopf"], ["offen", "Schulterlang"]],
-	"frau": [["glatze", "Glatze"], ["dutt", "Dutt"], ["wellen", "Gewellt"], ["bob", "Bob"], ["seitenzopf", "Seitenzopf"], ["pferdeschwanz", "Pferdeschwanz"]],
+	"mann": [["glatze", "Glatze"], ["undercut", "Undercut"], ["knoten", "Haarknoten"], ["stachel", "Stachelig"], ["langzopf", "Langer Zopf"], ["offen", "Dreads"], ["halbglatze", "Halbglatze"], ["kurzhaar", "Kurz geschoren"]],
+	"frau": [["glatze", "Glatze"], ["dutt", "Dutt"], ["wellen", "Gewellt"], ["bob", "Bob"], ["seitenzopf", "Seitenzopf"], ["pferdeschwanz", "Pferdeschwanz"], ["kurzhaar", "Kurz geschoren"], ["dreads", "Lange Dreads"]],
 }
 const FRISUR_BILD := {
 	"mann": {"undercut": "militaer", "knoten": "undercut_bun", "stachel": "zerzaust", "langzopf": "zopf_eng", "offen": "scheitel"},
@@ -21,6 +21,8 @@ const BART_BILD := {"kurz": "stoppeln", "spitzbart": "hufeisen", "lang": "wiking
 const BAERTE := [["ohne", "Ohne Bart"], ["kurz", "Kurzer Bart"], ["vollbart", "Vollbart"], ["spitzbart", "Spitzbart"], ["lang", "Langer Bart"], ["zoepfe", "Bartzöpfe"]]
 const HAAR := [["schwarz", "Schwarz", Color8(34, 30, 28)], ["dunkelbraun", "Dunkelbraun", Color8(72, 46, 28)], ["hellbraun", "Hellbraun", Color8(156, 108, 64)], ["grau", "Grau", Color8(158, 156, 152)], ["orange", "Rotorange", Color8(200, 100, 44)]]
 const HAUT := [["hell", "Hell", Color8(232, 190, 160)], ["mittel", "Mittel", Color8(212, 160, 122)], ["oliv", "Oliv", Color8(190, 140, 98)], ["braun", "Braun", Color8(146, 98, 66)], ["dunkel", "Dunkel", Color8(100, 66, 46)]]
+## Oberteilfarben (Held v5, PR #462: held5<g>.json → oberteil.farben, mittlere Farbe der Tauschtextur, hier etwas aufgehellt)
+const OBERTEIL := [["leinen", "Leinen", Color8(165, 149, 124)], ["himmelblau", "Himmelblau", Color8(88, 121, 164)], ["marine", "Marine", Color8(54, 60, 90)], ["schwarz", "Schwarz", Color8(56, 56, 55)], ["senf", "Senf", Color8(149, 114, 36)], ["steingrau", "Steingrau", Color8(120, 95, 94)], ["terrakotta", "Terrakotta", Color8(132, 72, 45)], ["violett", "Violett", Color8(102, 64, 99)], ["waldgruen", "Waldgrün", Color8(76, 98, 62)], ["weinrot", "Weinrot", Color8(126, 56, 54)]]
 const WAFFEN := [
 	["schwert", "Schwert und Schild", "Nahkampf", "Druck auf kurze Distanz: binden, unterbrechen, Treffer mit dem Schild abwehren.", ["waffe.schwert.ritter", "schild.rund"]],
 	["bogen", "Bogen", "Fernkampf", "Reichweite und Präzision: früher Schaden aus sicherer Entfernung.", ["waffe.bogen.jagd"]],
@@ -37,7 +39,7 @@ const SHADER := "shader_type canvas_item;\nuniform vec3 z = vec3(1.0);\nvoid fra
 static var _json_cache := {}
 static var _shader: Shader
 static var _fonts := {}
-var _a := {"g": "mann", "frisur": "undercut", "bart": "ohne", "haar": "dunkelbraun", "haut": "mittel"}
+var _a := {"g": "mann", "frisur": "undercut", "bart": "ohne", "haar": "dunkelbraun", "haut": "mittel", "oberteil": "leinen"}
 var _waffe := "schwert"
 ## Nias Salon (fenster_salon.gd): gesetzt = dieselbe Auswahl für einen vorhandenen Helden – andere Überschrift, Preis, „Wie vorher“, „Für ◈ n ändern“ statt „Abenteuer beginnen“
 var salon: Dictionary = {}
@@ -422,7 +424,7 @@ func _bau_aussehen(c: Control) -> void:
 	], 40, 14, "held_plakette"))
 	_text(c, Tx.t(RICHTUNGEN[_richtung]), Rect2(650, 541 + dy, 124, 32), 12, Color("f3e3b4"))
 	# rechts: Auswahl
-	var hoch := (550.0 if mann else 470.0) + (60.0 if not salon.is_empty() else 0.0)
+	var hoch := (550.0 if mann else 470.0) + 103.0 + (60.0 if not salon.is_empty() else 0.0)
 	_tafel(c, Rect2(1037, 97 + dy, 556, hoch), true)
 	var f := 122.0 + dy
 	_feldname(c, 1060, f, Tx.t("Geschlecht"))
@@ -442,11 +444,14 @@ func _bau_aussehen(c: Control) -> void:
 		_feldname(c, 1060, f, Tx.t("Bart"))
 		_pfeilzeile(c, f + 44, "bart", BAERTE)
 		f += 80.0
-	_feldname(c, 1060, f, Tx.t("Haarfarbe"))
+	_feldname(c, 1060, f, Tx.t("Haarfarbe (Haar, Bart, Brauen)"))
 	_farben(c, f + 44, "haar", HAAR)
 	f += 103.0
 	_feldname(c, 1060, f, Tx.t("Hautfarbe"))
 	_farben(c, f + 44, "haut", HAUT)
+	f += 103.0
+	_feldname(c, 1060, f, Tx.t("Oberteil"))
+	_farben(c, f + 44, "oberteil", OBERTEIL)
 	f += 113.0
 	if not salon.is_empty():
 		_bau_salon_unten(c, f)
@@ -473,8 +478,8 @@ func _bau_salon_unten(c: Control, f: float) -> void:
 	var hat := int(Netz.anzahl_im_rucksack("splitter"))
 	var alt: Dictionary = salon.get("alt", {})
 	var anders := false
-	for k in ["g", "frisur", "bart", "haar", "haut"]:
-		if String(_a.get(k, "")) != String(alt.get(k, "")):
+	for k in ["g", "frisur", "bart", "haar", "haut", "oberteil"]:
+		if String(_a.get(k, "leinen" if k == "oberteil" else "")) != String(alt.get(k, "leinen" if k == "oberteil" else "")):
 			anders = true
 	var genug := hat >= preis
 	_text(c, "%s: ◈ %d · %s: ◈ %d" % [Tx.t("Preis"), preis, Tx.t("Deine Splitter"), hat], Rect2(1059, f - 8.0, 512, 26), 17, Color("d9c9a2") if genug else Color("ee8888"), HORIZONTAL_ALIGNMENT_CENTER, 0.0, SStil.schrift_fett())
@@ -485,7 +490,7 @@ func _bau_salon_unten(c: Control, f: float) -> void:
 	_knopf = _knopf_gold(c, Rect2(1325, f + 24.0, 246, 46), Tx.t("Für ◈ %d ändern") % preis, func():
 		if _knopf:
 			_knopf.disabled = true
-		Netz.salon_bitten(_a.duplicate()))
+		Netz.salon_bitten(_senden()))
 	_knopf.disabled = not (anders and genug)
 	var m := Tx.t("Wähle ein neues Aussehen – bezahlt wird erst beim Bestätigen.")
 	if anders and not genug:
@@ -520,7 +525,7 @@ func _farben(c: Control, y: float, feld: String, liste: Array) -> void:
 	var name := ""
 	for i in liste.size():
 		var fz: Array = liste[i]
-		var an: bool = (_a[feld] == fz[0])
+		var an: bool = (_a.get(feld, "leinen" if feld == "oberteil" else "") == fz[0])
 		var m := Vector2(1079 + i * 48, y)
 		_kreis(c, m, 38, an, func(): _a[feld] = fz[0]; _neu())
 		var d := 23
@@ -536,12 +541,19 @@ func _drehen(d: int) -> void:
 	_richtung = (_richtung + d + 8) % 8
 	_neu()
 
+## Aussehen fürs Netz: „oberteil“ nur, wenn nicht der Standard (leinen) – bis der Server das Feld kennt (Migration 064)
+func _senden() -> Dictionary:
+	var a := _a.duplicate()
+	if String(a.get("oberteil", "leinen")) == "leinen":
+		a.erase("oberteil")
+	return a
+
 func _erstellen() -> void:
 	if _knopf:
 		_knopf.disabled = true
 	if _fehler:
 		_fehler.text = ""
-	Netz.held_erstellen({"aussehen": _a.duplicate(), "waffe": _waffe})
+	Netz.held_erstellen({"aussehen": _senden(), "waffe": _waffe})
 
 func _schritte(c: Control, n: int) -> void:
 	var xs := [[780, "1 · Aussehen"], [930 + 20, "2 · Startwaffe"]]

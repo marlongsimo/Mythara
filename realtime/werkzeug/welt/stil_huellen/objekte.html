@@ -1,0 +1,54 @@
+<!doctype html><html><head><meta charset="utf-8"><title>Objekte neu</title>
+<script type="importmap">{"imports":{"three":"/three/build/three.module.js","three/addons/":"/three/examples/jsm/"}}</script>
+</head><body><script type="module">
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { GLTFExporter } from 'three/addons/exporters/GLTFExporter.js';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+/* Vorschau Design-Overhaul: Objekte aus den eigenen Pipelines (Props, Natur, Mauerbaukasten); nur LOD0, ohne Kollisionsquader, Ursprung bleibt (Fußpunkt) */
+const QUELLE = { prop: (n) => '/pak/props_1797311752/Riftmere_Props/props/' + n + '.glb', nat: (n) => '/pak/natur4_1797315858/Riftmere_Naturpipeline/modelle/' + n + '.gltf', mauer: (n) => '/pak/mauer_1797285550/riftmere_bau/out/mauern/' + n + '.glb', mauer2: (n) => '/pak/mauer2_1797315613/riftmere_bau/out/mauern/' + n + '.glb', bm: (n) => '/pak/bruecken_1797319300/bruecken/module/' + n + '.glb' };
+const gl = new GLTFLoader();
+const ERS = await (await fetch('/vorschau/' + (new URLSearchParams(location.search).get('liste') || 'objekt_neu.json'))).json();
+const WEG = /-convcolonly|_LOD1$|_LOD2$|_Oben$|_Stumpf$|_Stumpf_Leer$|_kol\d/;
+window.__aus = {}; window.__info = {};
+for (const [typ, e] of Object.entries(ERS)) {
+  let sc;
+  if (e.bruecke) { sc = new THREE.Group(); const br = e.bruecke, [art, bb0] = br.art.split('_'), B = +bb0.slice(1), pre = { holz: 'BrueckeHolz_', moor: 'BrueckeMoor_', steg: 'Steg_' }[art] + bb0 + '_';
+    const kit = {}; const lade = async (k) => kit[k] || (kit[k] = (await gl.loadAsync(QUELLE.bm(art + '_' + bb0 + '/' + pre + k))).scene);
+    const L = br.laenge, achse = new THREE.Group(); const put = async (k, x, y, rot) => { const o = (await lade(k)).clone(true); o.position.set(x - L / 2, 0, -y); o.rotation.y = rot * Math.PI / 180; achse.add(o); };
+    const li = br.links || 'kopf', re = br.rechts || 'kopf';   /* kopf: Brückenkopf am Ufer, offen: Stoß zum nächsten Glied, ende: Stegende mit Dalben */
+    const endstueck = async (wo, x, rot) => { if (wo === 'kopf') await put('Kopf', x, 0, rot); else if (wo === 'ende') await put('Ende', x, 0, rot + 180); else await put('Mitte_1m', x, 0, 0); };
+    await endstueck(li, 0.5, 0); await endstueck(re, L - 0.5, 180);
+    const st = []; let p = 1; while (p < L - 1) { const l = L - 1 - p >= 2 ? 2 : 1; st.push([p, l]); p += l; }
+    for (const [p0, l] of st) { let k = 'Mitte_' + l + 'm'; if (l === 2 && (br.morsch || []).includes(p0)) k = 'Mitte_2m_morsch'; await put(k, p0 + l / 2, 0, 0); }
+    const joche = new Set(); for (const [p0] of st) if (p0 > 0) joche.add(p0); joche.add(L - 1); if (li === 'offen') joche.add(0.05); if (re === 'offen') joche.add(L - 0.05);
+    if (art !== 'steg') { joche.clear(); const kand = [...new Set(st.flatMap(([p0, l]) => [p0, p0 + l]))].filter((c) => c > 1 && c < L - 1).sort((a, b) => a - b); let letzte = 1;
+      for (let i = 0; i < kand.length; i++) { const n = i + 1 < kand.length ? kand[i + 1] : L - 1; if (n - letzte > 2) { joche.add(kand[i]); letzte = kand[i]; } } if (li === 'offen') joche.add(0.05); if (re === 'offen') joche.add(L - 0.05); }
+    for (const j of joche) await put('Joch', j, 0, 0);
+    const gel = br.gelaender === undefined ? (art === 'steg' ? [] : ['links', 'rechts']) : br.gelaender, tl = []; p = 0; while (p < L) { const l = L - p >= 2 ? 2 : 1; tl.push([p, l]); p += l; }
+    for (const seite of gel) { const sg = seite === 'links' ? -1 : 1, y = sg * (B / 2 + 0.005);
+      for (const [p0, l] of tl) { let k = 'Gelaender_' + l + 'm'; if (l === 2 && (br.gebrochen || []).some(([s2, q2]) => s2 === seite && q2 === p0)) k = 'Gelaender_2m_gebrochen'; await put(k, p0 + l / 2, y, sg < 0 ? 0 : 180); }
+      if (sg < 0 ? re === 'kopf' : li === 'kopf') await put('Gelaender_Ende', sg < 0 ? L : 0, y, sg < 0 ? 0 : 180); }
+    achse.scale.x = br.skala_x || 1; const dreh = new THREE.Group(); dreh.add(achse); if (br.quer) dreh.rotation.y = Math.PI / 2; dreh.position.set(br.mitte[0], br.hoehe || 0, br.mitte[1]); sc.add(dreh);
+  } else { const [q, name] = e.modell.split(':'); sc = (await gl.loadAsync(QUELLE[q](name))).scene; }
+  if (e.oeffnen) { sc.traverse((o) => { if (/fluegel_l$/.test(o.name)) o.rotation.y += e.oeffnen * Math.PI / 180; if (/fluegel_r$/.test(o.name)) o.rotation.y -= e.oeffnen * Math.PI / 180; }); sc.updateMatrixWorld(true); }
+  if (e.nur) { const r = new RegExp(e.nur); for (const o of sc.children) o.visible = r.test(o.name); sc.traverse((o) => { if (/_LOD1$|_LOD2$|-convcolonly/.test(o.name)) o.visible = false; }); } else sc.traverse((o) => { if (o !== sc && WEG.test(o.name)) o.visible = false; });
+  if (e.dreh) sc.rotation.y = e.dreh * Math.PI / 180; if (e.skala) sc.scale.setScalar(e.skala); sc.updateMatrixWorld(true);
+  const sichtbar = (o) => { for (let p = o; p; p = p.parent) if (!p.visible) return false; return true; };
+  const proMat = new Map(); let n = 0;
+  sc.traverse((m) => { if (!m.isMesh || !sichtbar(m)) return; const mats = Array.isArray(m.material) ? m.material : [m.material]; const g0 = m.geometry;
+    const gruppen = g0.groups.length ? g0.groups : [{ start: 0, count: (g0.index ? g0.index.count : g0.attributes.position.count), materialIndex: 0 }];
+    for (const gr of gruppen) { const mt = mats[gr.materialIndex || 0]; let g = g0.clone(); if (g0.groups.length) { const idx = (g0.index ? g0.index.array : Uint32Array.from({ length: g0.attributes.position.count }, (_, i) => i)).slice(gr.start, gr.start + gr.count); g.setIndex(new THREE.BufferAttribute(Uint32Array.from(idx), 1)); g.clearGroups(); }
+      for (const k of Object.keys(g.attributes)) if (!['position', 'normal', 'uv', 'color'].includes(k)) g.deleteAttribute(k);
+      const alle = (k, size, fill) => { const s = g.attributes[k]; const c = new Float32Array(g.attributes.position.count * size); if (s) { for (let i = 0; i < s.count; i++) for (let j = 0; j < size; j++) c[i * size + j] = s.getComponent(i, j); } else c.fill(fill); g.setAttribute(k, new THREE.BufferAttribute(c, size)); };
+      alle('uv', 2, 0); alle('color', 3, 1); if (!g.attributes.normal) g.computeVertexNormals(); else alle('normal', 3, 0);
+      g.applyMatrix4(m.matrixWorld); n += (g.index ? g.index.count : g.attributes.position.count) / 3;
+      (proMat.get(mt) || proMat.set(mt, []).get(mt)).push(g); } });
+  const aus = new THREE.Group(); const bb = new THREE.Box3();
+  for (const [mt, gs] of proMat) { const g = mergeGeometries(gs, false); if (!g) { console.error('merge', typ); continue; } g.computeBoundingBox(); bb.union(g.boundingBox);
+    const neu = mt.clone(); neu.vertexColors = true; if (e.farbe) neu.color = new THREE.Color(...e.farbe); aus.add(new THREE.Mesh(g, neu)); }
+  const buf = await new GLTFExporter().parseAsync(aus, { binary: true, maxTextureSize: e.tex || 512 }); const u8 = new Uint8Array(buf); let str = ''; for (let i = 0; i < u8.length; i += 0x8000) str += String.fromCharCode.apply(null, u8.subarray(i, i + 0x8000));
+  window.__aus[typ] = btoa(str); window.__info[typ] = { dreiecke: Math.round(n), b: +(bb.max.x - bb.min.x).toFixed(2), h: +(bb.max.y - bb.min.y).toFixed(2), t: +(bb.max.z - bb.min.z).toFixed(2), kb: Math.round(u8.length / 1024) };
+}
+window.__fertig = true;
+</script></body></html>
