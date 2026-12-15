@@ -9,7 +9,6 @@ var haupt: Node
 var gel
 var bank := {"bankiers": [], "schalter": []}
 var interaktionen: Array = []
-var _tuer_wartet := {}   # {ort, ziel, bis}: nach dem Tippen auf eine Tür: ankommen, dann springen
 var bankier_da := {}   # Index -> Figur
 var schiffe := {"haefen": [], "faehren": []}
 var kapitaen_da := {}  # Index -> Figur
@@ -36,14 +35,6 @@ func starten(h: Node) -> void:
 			haupt.FIG[art] = {"pfad": "res://modelle/figuren/%s.glb" % art, "h": 2.0, "tempo": 2.0, "ruhe": "ruhe", "lauf": "gehen"}
 
 func aktualisieren(pos: Vector3, dt: float) -> void:
-	if not _tuer_wartet.is_empty():
-		var o: Vector2 = _tuer_wartet["ort"]
-		if Vector2(pos.x, pos.z).distance_to(o) <= 2.8:
-			var z: Vector2 = _tuer_wartet["ziel"]
-			_tuer_wartet = {}
-			Netz.springen_welt(z)
-		elif Time.get_ticks_msec() > int(_tuer_wartet["bis"]):
-			_tuer_wartet = {}
 	_zeit += dt
 	if _zeit < 0.5:
 		return
@@ -161,7 +152,15 @@ func tipp(bild: Vector2, p: Vector3, kamera: Camera3D, held_pos: Vector3) -> boo
 		if Vector2(s["x"] - p.x, s["z"] - p.z).length() < 0.9:   # steuerung.md: direkter Treffer (0,6 Felder), Handy-Toleranz 0,9
 			_bank_oeffnen(Vector2(s["x"], s["z"]), held)
 			return true
-	# Schilder, Wegweiser, Steine, Eingänge: Text im Chat
+	# Schilder, Wegweiser, Steine, Eingänge, Türen
+	var best = _interaktion_bei(p)
+	if best != null:
+		_interaktion_tun(best, held)
+		return true
+	return false
+
+## Interaktion (Schild, Stein, Eingang, Tür) am Bodenpunkt p; null = keine
+func _interaktion_bei(p: Vector3):
 	var best = null
 	var bd := 1e9
 	for ia in interaktionen:
@@ -169,24 +168,55 @@ func tipp(bild: Vector2, p: Vector3, kamera: Camera3D, held_pos: Vector3) -> boo
 		if d <= float(ia[4]) + 0.4 and d < bd:
 			bd = d
 			best = ia
-	if best != null:
-		var text := String(best[5])
-		var tuer: Dictionary = best[6] if best.size() > 6 and best[6] is Dictionary else {}
-		if not tuer.is_empty():
-			# Tür/Treppe/Höhleneingang: hingehen, dann an das Ziel springen (Netz.springen_welt; fehlt es in dieser Fassung, bleibt es beim Text)
-			_chat(text)
-			if Netz.has_method("springen_welt"):
-				var tz: Array = tuer["ziel"]
-				var ort := Vector2(float(best[2]), float(best[3]))
-				var st := _stand(ort, held, 2.4)
-				_tuer_wartet = {"ort": ort, "ziel": Vector2(float(tz[0]), float(tz[1])), "bis": Time.get_ticks_msec() + 20000}
-				if st != Vector2.INF and haupt.has_method("_ziel_setzen"):
-					haupt._ziel_setzen(st)
-			else:
-				_chat("Dieser Zugang ist in der App noch nicht verfügbar. | This entrance is not available in the app yet.")
-			return true
-		if String(best[1]) == "eingang":
+	return best
+
+## Text lesen bzw. bei Türen/Treppen/Höhleneingängen: erst hinlaufen, dann (bei Boss-Räumen: Wahlfenster) hineinspringen. Netz.hingehen verwirft die Ankunft bei neuem Ziel.
+func _interaktion_tun(ia: Array, held: Vector2) -> void:
+	var text := String(ia[5])
+	var tuer: Dictionary = ia[6] if ia.size() > 6 and ia[6] is Dictionary else {}
+	if tuer.is_empty():
+		if String(ia[1]) == "eingang":
 			text += "  (Dieser Zugang ist in der App noch nicht verfügbar. | This entrance is not available in the app yet.)"
 		_chat(text)
-		return true
-	return false
+		return
+	_chat(text)
+	if not Netz.has_method("springen_welt") or Spielzustand.verbindung != "im_spiel":
+		_chat("Dieser Zugang ist in der App noch nicht verfügbar. | This entrance is not available in the app yet.")
+		return
+	var tz: Array = tuer["ziel"]
+	var ziel := Vector2(float(tz[0]), float(tz[1]))
+	var ort := Vector2(float(ia[2]), float(ia[3]))
+	var stand := _stand(ort, held, 2.4)
+	var tun := func():
+		var inst: Dictionary = Netz.boss_eingang(ziel) if Netz.has_method("boss_eingang") else {}
+		if not inst.is_empty():
+			if haupt.hud_node != null:
+				haupt.hud_node.fenster_oeffnen("bosswahl", "bosswahl", {"instanz": inst, "ziel": ziel})   # Wahl: öffentlich oder eigene Instanz; das Fenster ruft Netz.boss_betreten
+		else:
+			Netz.springen_welt(ziel)
+	Netz.hingehen(stand, tun)
+
+## Langdruck-Menü: Einträge für das, was am Bodenpunkt p liegt (Bank, Schilder/Türen, Kapitän); Taten wie beim Tipp (erst hinlaufen)
+func ziele(bild: Vector2, p: Vector3, kamera: Camera3D, held_pos: Vector3) -> Array:
+	var aus: Array = []
+	var held := Vector2(held_pos.x, held_pos.z)
+	for i in bankier_da:
+		var sp := kamera.unproject_position((bankier_da[i]["wurzel"] as Node3D).position + Vector3(0, 1.0, 0))
+		if sp.distance_to(bild) < 60.0:
+			var b: Dictionary = bank["bankiers"][i]
+			var ort := Vector2(b["x"], b["z"])
+			aus.append({"art": "bank", "name": "Bank", "farbe": "npc", "aktionen": [{"text": "Bank öffnen", "sym": "🏦", "haupt": true, "tat": func(): _bank_oeffnen(ort, held)}]})
+			break
+	for sch in bank["schalter"]:
+		if Vector2(sch["x"] - p.x, sch["z"] - p.z).length() < 0.9:
+			var ort2 := Vector2(sch["x"], sch["z"])
+			aus.append({"art": "bank", "name": "Bankschalter", "farbe": "objekt", "aktionen": [{"text": "Bank öffnen", "sym": "🏦", "haupt": true, "tat": func(): _bank_oeffnen(ort2, held)}]})
+			break
+	var ia = _interaktion_bei(p)
+	if ia != null and not str(ia[0]).contains("wegstein"):
+		var tuer: bool = ia.size() > 6 and ia[6] is Dictionary
+		var knopf: String = String(ia[6].get("knopf", "")) if tuer else ""
+		var iaa: Array = ia
+		aus.append({"art": "tuer" if tuer else "schild", "name": str(ia[0]).capitalize().replace("_", " "), "farbe": "objekt",
+			"aktionen": [{"text": knopf if knopf != "" else ("Eintreten" if tuer else "Lesen"), "sym": "🚪" if tuer else "📜", "haupt": true, "tat": func(): _interaktion_tun(iaa, held)}]})
+	return aus

@@ -1097,25 +1097,36 @@ func _ziel_setzen(pos: Vector2) -> void:
 			return
 		if _npc_antippen(pos):
 			return
-	var o := kamera.project_ray_origin(pos)
-	var n := kamera.project_ray_normal(pos)
-	if absf(n.y) < 0.0001:
+	var p = _boden_punkt(pos)
+	if p == null:
 		return
-	var t := -o.y / n.y
-	if t < 0.0:
-		return
-	var p := o + n * t
-	for i in 3:
-		var t2 := (_h(p.x, p.z) - o.y) / n.y
-		p = o + n * t2
 	if quests_obj != null and quests_obj.antippen(p, held["wurzel"].position):
 		return
 	if orte_obj != null and orte_obj.tipp(pos, p, kamera, held["wurzel"].position):
 		return
+	_laufen_nach(p)
+
+## Bodenpunkt (Weltkoordinaten) unter einem Bildpunkt; null = kein Treffer (Himmel)
+func _boden_punkt(pos: Vector2):
+	var o := kamera.project_ray_origin(pos)
+	var n := kamera.project_ray_normal(pos)
+	if absf(n.y) < 0.0001:
+		return null
+	var t := -o.y / n.y
+	if t < 0.0:
+		return null
+	var p := o + n * t
+	for i in 3:
+		var t2 := (_h(p.x, p.z) - o.y) / n.y
+		p = o + n * t2
+	return p
+
+## Zum Bodenpunkt p laufen (online: Absicht an den Server, offline: eigene Wegsuche)
+func _laufen_nach(p: Vector3) -> void:
 	if not Spielzustand.sammel_ziel.is_empty():
 		Spielzustand.sammel_ziel = {}   # woandershin getippt
-	p.x = clampf(p.x, float(umgebung["x0"]) + 1.0, float(umgebung["x0"]) + float(umgebung["b"]) - 1.0)
-	p.z = clampf(p.z, float(umgebung["z0"]) + 1.0, float(umgebung["z0"]) + float(umgebung["h"]) - 1.0)
+	p.x = clampf(p.x, float(gelaende_obj.x0) + 1.0, float(gelaende_obj.x0) + float(gelaende_obj.b) - 1.0)   # Grenzen der aktiven Karte (Oberwelt oder Untergrund)
+	p.z = clampf(p.z, float(gelaende_obj.z0) + 1.0, float(gelaende_obj.z0) + float(gelaende_obj.h) - 1.0)
 	if online:
 		Netz.gehe_zu(Vector2(p.x, p.z))   # Absicht an den Server; er entscheidet Weg und Schritte
 		marker.position = Vector3(p.x, _h(p.x, p.z) + 0.05, p.z)
@@ -1130,6 +1141,33 @@ func _ziel_setzen(pos: Vector2) -> void:
 	var e: Vector3 = weg[weg.size() - 1]
 	marker.position = Vector3(e.x, _h(e.x, e.z) + 0.05, e.z)
 	marker.visible = true
+
+## Langdruck-Menü (Regel „Langdruck überall“, hud/figurenmenue.gd): alles unter dem Finger außer Figuren als
+## [{art, name, farbe, aktionen: [{text, sym, tat: Callable, haupt: bool}]}]. Die Taten laufen wie beim Tipp (hingehen, dann erst Fenster/Aktion).
+func ziele_bei(pos: Vector2) -> Array:
+	var aus: Array = []
+	if kamera == null or held.is_empty():
+		return aus
+	var hp: Vector3 = held["wurzel"].position
+	if online:
+		if boden_obj != null:
+			var d: Dictionary = boden_obj.ziel_bei(pos, kamera)
+			if not d.is_empty():
+				aus.append(d)
+		if skilling_obj != null:
+			for d in [skilling_obj.ziel_stelle(pos, kamera, hp), skilling_obj.ziel_werkstatt(pos, kamera, hp), skilling_obj.ziel_wegstein(pos, kamera, hp)]:
+				if not (d as Dictionary).is_empty():
+					aus.append(d)
+	var p = _boden_punkt(pos)
+	if p != null and orte_obj != null:
+		aus.append_array(orte_obj.ziele(pos, p, kamera, hp))
+	return aus
+
+## „Hierhin laufen“ aus dem Langdruck-Menü: zum Bodenpunkt unter dem Bildpunkt (ohne Treffer-Aktionen)
+func hierhin(pos: Vector2) -> void:
+	var p = _boden_punkt(pos)
+	if p != null:
+		_laufen_nach(p)
 
 func _unhandled_input(ev: InputEvent) -> void:
 	if not bereit:
@@ -1246,13 +1284,16 @@ func _oberflaeche_bauen() -> void:
 		Spielzustand.dialog_neu.connect(_dialog_zeigen)
 		# Tipp auf eine Werkstatt -> Rezeptfenster des HUD (Rezepte: Netz.rezepte_fuer(station))
 		Spielzustand.werkstatt_gewaehlt.connect(func(station: String, wname: String, stand: Vector2):
-			if station == "wegstein":
-				# Tipp auf einen Wegstein: hingehen und das Wegstein-Menü (Ziele aus Netz.reisen()) öffnen
-				if online:
-					Netz.gehe_zu(stand)
-				hud_inst.fenster_oeffnen("teleport", "teleport")
-				return
-			hud_inst.fenster_oeffnen("herstellen", "herstellen", {"station": station, "name": wname, "stand": stand}))
+			# Regel: erst hinlaufen, dann das Fenster (bei neuem Ziel/Kampf öffnet sich nichts; Netz.hingehen verwirft die Ankunft dann)
+			var oeffnen := func():
+				if station == "wegstein":
+					hud_inst.fenster_oeffnen("teleport", "teleport")   # Wegstein-Menü (Ziele aus Netz.reisen())
+				else:
+					hud_inst.fenster_oeffnen("herstellen", "herstellen", {"station": station, "name": wname, "stand": stand})
+			if online and stand != Vector2.INF:
+				Netz.hingehen(stand, oeffnen)
+			else:
+				oeffnen.call())
 	var wurzel := Control.new()
 	wurzel.set_anchors_preset(Control.PRESET_FULL_RECT)
 	wurzel.mouse_filter = Control.MOUSE_FILTER_IGNORE
