@@ -90,7 +90,11 @@ for (cx, cy), d in chunks.items():
     for ia in d.get("interaktionen", []):
         txt = (ia.get("daten") or {}).get("text")
         if txt and ia.get("art") in ("lesen", "eingang"):
-            interaktionen.append([ia["id"], ia["art"], round(ia["x"] - 6400, 2), round(ia["y"] - 6400, 2), ia.get("radius", 1.8), txt])
+            eintrag = [ia["id"], ia["art"], round(ia["x"] - 6400, 2), round(ia["y"] - 6400, 2), ia.get("radius", 1.8), txt]
+            dz = (ia.get("daten") or {}).get("ziel")
+            if isinstance(dz, list) and len(dz) == 2:      # Türen/Treppen/Höhleneingänge: Knopftext und Ziel (Godot-Felder), „tat“ = Kennung der Tür im Spiel
+                eintrag.append({"knopf": (ia.get("daten") or {}).get("knopf", ""), "ziel": [round(dz[0] - 6400, 2), round(dz[1] - 6400, 2)], "tat": (ia.get("daten") or {}).get("tat", "")})
+            interaktionen.append(eintrag)
     for t in d["dinge"]:
         ty = T[t[0]]; x, y = t[1] - 6400, t[2] - 6400; dr = t[6] if len(t) > 6 and t[6] else 0
         nur_online = 0
