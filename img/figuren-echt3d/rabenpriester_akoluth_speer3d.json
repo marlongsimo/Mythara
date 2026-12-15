@@ -25,27 +25,27 @@
    "schleife": true
   },
   "laufen": {
-   "bilder": 8,
+   "bilder": 9,
    "rate": 11,
    "schleife": true
   },
   "ruhe": {
-   "bilder": 6,
+   "bilder": 48,
    "rate": 6,
    "schleife": true
   },
   "stich2h": {
-   "bilder": 8,
+   "bilder": 14,
    "rate": 14,
    "schleife": false
   },
   "tod": {
-   "bilder": 8,
+   "bilder": 13,
    "rate": 10,
    "schleife": false
   },
   "treffer": {
-   "bilder": 5,
+   "bilder": 6,
    "rate": 12,
    "schleife": false
   }

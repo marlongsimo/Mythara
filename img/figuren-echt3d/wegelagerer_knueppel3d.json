@@ -13,12 +13,12 @@
  },
  "aktionen": {
   "angriff_axt": {
-   "bilder": 8,
+   "bilder": 12,
    "rate": 12,
    "schleife": false
   },
   "block": {
-   "bilder": 6,
+   "bilder": 4,
    "rate": 12,
    "schleife": false
   },
@@ -28,22 +28,22 @@
    "schleife": true
   },
   "laufen": {
-   "bilder": 8,
+   "bilder": 9,
    "rate": 11,
    "schleife": true
   },
   "ruhe": {
-   "bilder": 6,
+   "bilder": 48,
    "rate": 6,
    "schleife": true
   },
   "tod": {
-   "bilder": 8,
+   "bilder": 13,
    "rate": 10,
    "schleife": false
   },
   "treffer": {
-   "bilder": 5,
+   "bilder": 6,
    "rate": 12,
    "schleife": false
   }
