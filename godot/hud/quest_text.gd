@@ -13,6 +13,10 @@ static func _laden() -> void:
 		if d is Dictionary:
 			_texte = d
 
+static func new_texte() -> Dictionary:
+	_laden()
+	return _texte
+
 static func texte(id: String) -> Dictionary:
 	_laden()
 	return _texte.get(id, {})
