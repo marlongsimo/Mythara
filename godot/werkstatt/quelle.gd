@@ -153,7 +153,7 @@ static func liste_zeilen(liste: Array, alt := "") -> String:
 ## Zeilen, die sich nur durch „.0“ an einer Zahl unterscheiden, so lassen wie in der alten Datei (Python schreibt 6095.0, Godot 6095).
 ## Die Zeilen werden der Reihe nach zugeordnet (Suchfenster), damit gleiche Werte an anderer Stelle nicht verwechselt werden.
 static func _nullen_wie_vorher(neu: String, alt: String) -> String:
-	if alt == "" or not alt.contains(".0"):
+	if alt == "":
 		return neu
 	var a := alt.split("\n")
 	var n := neu.split("\n")
