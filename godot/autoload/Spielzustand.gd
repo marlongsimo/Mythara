@@ -63,6 +63,8 @@ signal geschosse_geaendert()
 signal wirkungen_geaendert()
 ## Update-Countdown (server/src/update.ts → Updateband im HUD); Netz füllt `update` mit der Servernachricht t:"update" und sendet das Signal
 signal update_geaendert()
+## Warum der Spieler aus dem Spiel kam (Netz setzt abmelde_grund = {grund: "ruhe" | "bereits" | "anderes", rest: Sekunden bis das Konto frei wird oder -1})
+signal abmelde_grund_geaendert()
 ## Gebet hat geheilt: Heilung (Leben), Leben jetzt, Höchstleben
 signal gebet(heilung: int, lp: int, max: int)
 ## Admin-Welt: Antwort des Servers auf Netz.admin_befehl (admin_stand = {ok, text, stand})
@@ -144,6 +146,7 @@ var reise: Dictionary = {}
 var geschosse: Dictionary = {}
 ## Wirkungen: [{id, name, symbol, text (z. B. „Defense +2“), bis (Time.get_ticks_msec)}]
 var wirkungen: Array = []
+var abmelde_grund: Dictionary = {}
 var update: Dictionary = {}   # {stufe, um (Unix-ms), versatz (Serveruhr − Geräteuhr, ms), text, sperre, minuten} – leer = kein Update angekündigt
 var admin_stand: Dictionary = {}   # Admin-Welt: letzte Antwort {ok, text, stand}
 var admin_ziele: Array = []   # Admin-Welt: Teleportziele (Server-Liste)
