@@ -118,3 +118,10 @@ Die offene Welt, Türme, Untergrund und die Boss-Räume sind EINE Kampfwelt „w
 - Boss-Wahl: `await Netz.boss_wahl(id, "oeffentlich"|"instanz")` → ok (Server `bosswahl`, höchstens 5 s); `await Netz.boss_betreten(id, wahl, ziel)` wählt und springt bei Zustimmung hinein. Antwort auch als `Spielzustand.boss_wahl_ergebnis(id, ok, text)`; `Spielzustand.boss_wahl[id]`/`Netz.boss_wahl_zuletzt(id)` = zuletzt Gewähltes; `Netz.boss_ohne_frage(id)`/`boss_ohne_frage_merken(id)` = „nicht mehr fragen“ (Warnschild bei `gefaehrlich`); `Netz.anzahl_im_rucksack(id)` für „Eintritt: 1 Federsiegel (du hast n)“.
 - Ablauf im HUD wie `spielwelt.ts`: Tür antippen → `boss_eingang(ziel)`; leer → `ausgang`/`springen_welt`; sonst Fenster („Öffentlich“ / „Eigene Instanz“, Todesband nach `tod_*`, Eintritt) → `boss_betreten`. Tod und Sieg regelt der Server (Todeshaufen, Kampf-Ereignisse); die Rückkehr ist ein normaler Ausgang.
 - Test live: `netz/test/bossinstanz_test.tscn` (frisches Konto, am Ende gelöscht). Nicht live geprüft: der Eintritt in eine echte Instanz (dafür ist eine abgeschlossene Quest nötig).
+
+## Status vom Server (Paket 6a, 15.12.)
+- Update-Countdown (`t:"update"`): füllt `Spielzustand.update = {stufe: countdown|live|laeuft, um, versatz, text, sperre, minuten}` und sendet `update_geaendert` – das HUD-Band `hud/updateband.gd` liest genau das. `Netz.update_rest_ms()` = Millisekunden bis zum Live-Gang (Serveruhr), `-1` ohne Countdown. (Vorher stand der Text irrtümlich als Fehlermeldung im Chat.) `gast_aus` bleibt eine Fehlermeldung.
+- Etappen (`t:"etappen"`, kommt beim Anmelden): `Spielzustand.etappen` (Nummern), `etappen_empfangen`, Signal `etappen_geaendert`, `Netz.etappe_an(n)`.
+- Heldenstufe (`t:"stufe"`): setzt `Spielzustand.held.level`.
+- Filmmodus (`t:"film"`, nur Admins): `Spielzustand.film = {erlaubt, studio}`, Signal `film_geaendert`; `Netz.film_befehl("spezial"|"unverwundbar"|"angriff"|"statisten"|"statisten_weg", daten)` schickt `film_*` auf dem Kampfkanal (nur wenn erlaubt; der Server prüft Admin).
+- Test live: `netz/test/status_test.tscn` (frisches Konto, am Ende gelöscht; Update und Stufe als Servernachricht nachgestellt).

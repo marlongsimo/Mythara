@@ -1438,8 +1438,52 @@ func _nachricht(roh: String) -> void:
 			if m.has("gesamtPunkte"):
 				Spielzustand.questpunkte = int(m.gesamtPunkte)
 				Spielzustand.quests_geaendert.emit()
-		"gast_aus", "update":
+		"gast_aus":
 			Spielzustand.melden(String(m.get("text", "")), "fehler")
+		"update":   # Update-Countdown (server/src/update.ts): stufe countdown | live | laeuft
+			_update_stand(m)
+		"etappen":   # welche Etappen in dieser Welt gelten (shared/etappen.ts): {an: [Nummern]}
+			var an: Array = []
+			for e in (m.get("an", []) if m.get("an") is Array else []): an.append(int(e))
+			Spielzustand.etappen = an
+			Spielzustand.etappen_empfangen = true
+			Spielzustand.etappen_geaendert.emit()
+		"stufe":   # Heldenstufe hat sich geändert (Aufstieg)
+			if m.has("stufe") and not Spielzustand.held.is_empty():
+				var neu_h: Dictionary = Spielzustand.held.duplicate()
+				neu_h["level"] = int(m.stufe)
+				Spielzustand.held_setzen(neu_h)
+		"film":   # Filmmodus erlaubt (nur Admins), studio = Admin-Welt
+			Spielzustand.film = {"erlaubt": bool(m.get("erlaubt", false)), "studio": bool(m.get("studio", false))}
+			Spielzustand.film_geaendert.emit()
+
+## ───── Update-Countdown, Etappen, Filmmodus (Server → Client) ─────
+## Update: Spielzustand.update = {stufe: "countdown" | "live" | "laeuft", um (Unix-ms des Live-Gangs), versatz (Serveruhr − Geräteuhr, ms; wie UpdateStand in welt.ts), text („Neu: …“), sperre (keine neuen Instanzen/Durchgänge), minuten}
+## + Signal update_geaendert (das HUD-Band hud/updateband.gd liest das). Die Erinnerung steht außerdem als Chatzeile.
+func _update_stand(m: Dictionary) -> void:
+	Spielzustand.update = {"stufe": String(m.get("stufe", "")), "um": float(m.get("um", 0)), "versatz": float(m.get("jetzt", 0)) - Time.get_unix_time_from_system() * 1000.0,
+		"text": String(m.get("text", "")), "sperre": bool(m.get("sperre", false)), "minuten": int(m.get("minuten", 0))}
+	Spielzustand.update_geaendert.emit()
+
+## Millisekunden bis zum Live-Gang (Serveruhr); -1, wenn kein Countdown läuft
+func update_rest_ms() -> float:
+	var s: Dictionary = Spielzustand.update
+	if s.is_empty() or String(s.stufe) != "countdown":
+		return -1.0
+	return maxf(0.0, float(s.um) - (Time.get_unix_time_from_system() * 1000.0 + float(s.versatz)))
+
+## Gilt diese Etappe (Nummer, z. B. 1) in der Welt, in der der Spieler ist? (shared/etappen.ts, Server meldet beim Anmelden)
+func etappe_an(nummer: int) -> bool:
+	return nummer in Spielzustand.etappen
+
+## Filmmodus (nur Admins; Server prüft): art = "spezial" (daten.id: wirbelwind | arkansiegel | eisenschuss | ranken | bruch | null), "unverwundbar" (daten.an), "angriff" (daten.an),
+## "statisten" (daten.art, daten.anzahl bis 30), "statisten_weg". Spielzustand.film = {erlaubt, studio}.
+func film_befehl(art: String, daten := {}) -> void:
+	if not Spielzustand.film.get("erlaubt", false):
+		return
+	var m := {"t": "film_" + art}
+	m.merge(daten)
+	_kanal(m)
 
 func _kanal_auf() -> void:
 	var t := await Konto.token()

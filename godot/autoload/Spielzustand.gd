@@ -30,6 +30,9 @@ signal tat_gezeigt(text: String, lv_text: String, lv_farbe: Color)
 signal dialog_neu(m: Dictionary)
 ## Quest-Stände oder Questpunkte haben sich geändert
 signal quests_geaendert()
+## Etappen der Welt (Netz.etappe_an), Filmmodus (nur Admins)
+signal etappen_geaendert()
+signal film_geaendert()
 ## Antwort des Servers auf die Boss-Wahl (Netz.boss_wahl)
 signal boss_wahl_ergebnis(id: String, ok: bool, text: String)
 ## Spielerliste der Welt-Verbindung (Nachricht spieler/spielerd) geändert; welt_spieler = [{id, name, held, level, gast, aussehen, pet, arbeit, pos}], online = Spieler auf dem Server
@@ -130,6 +133,9 @@ var update: Dictionary = {}   # {stufe, um (Unix-ms), versatz (Serveruhr − Ger
 var todeshaufen: Dictionary = {}
 ## Quest-Stände unverändert vom Server (auch „auftrag_N…“): id -> Stand
 var quests_roh: Dictionary = {}
+var etappen: Array = []
+var etappen_empfangen := false   # der Server hat die Etappen dieser Welt gemeldet (auch leer)
+var film: Dictionary = {"erlaubt": false, "studio": false}
 var boss_wahl: Dictionary = {}
 var welt_spieler: Array = []
 var online := 0
