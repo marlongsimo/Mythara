@@ -922,6 +922,18 @@ func _selbsttest() -> void:
 	kamera.zu(Vector3(ox + 52.0, 0, oz + 32.0), 40.0)
 	await _warten(10)
 	print("SELBSTTEST Stationen sichtbar: ", stationen._punkte.size())
+	var st_kand: Array = stationen._punkte.filter(func(sp): return stationen.QUELLEN[sp["q"]]["datei"].ends_with("stationen_orte.json"))
+	st_kand.sort_custom(func(a, b): return kamera.cam.unproject_position(a["pos"]).distance_to(vp * 0.5) < kamera.cam.unproject_position(b["pos"]).distance_to(vp * 0.5))
+	for sp in st_kand:
+		if true:
+			kamera.zu(sp["pos"], 25.0)
+			await _warten(3)
+			var px := kamera.cam.unproject_position(sp["pos"] + Vector3(0, 0.8, 0))
+			_maus_druck(px, true)
+			_maus_bewegen(px + Vector2(25, 0))
+			_maus_druck(px + Vector2(25, 0), false)
+			print("SELBSTTEST Station verschoben: ", sp["gruppe"].get("name", ""), " ", stationen._schmutzig.keys())
+			break
 	await _bild(ordner, "12_stationen")
 	ui.modus_setzen("objekte")
 	ui._pruefen_zeigen(pruefungen.alle())
