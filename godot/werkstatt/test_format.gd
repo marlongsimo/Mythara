@@ -9,6 +9,7 @@ func _init() -> void:
 	var dateien: Array = ["realtime/welt/orte_wegenetz.json", "realtime/welt/wegenetz.json", "realtime/welt/lager.json", "realtime/welt/gegnerplaetze.json"]
 	for r in q.regionen():
 		dateien.append("realtime/welt/regionen/%s/objekte.json" % r["id"])
+		dateien.append("realtime/welt/regionen/%s/spiel.json" % r["id"])
 	var gut := 0
 	var schlecht: Array = []
 	for p in dateien:

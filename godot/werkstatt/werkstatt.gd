@@ -9,6 +9,8 @@ const Kamera := preload("res://werkstatt/kamera.gd")
 const Oberflaeche := preload("res://werkstatt/oberflaeche.gd")
 const Wege := preload("res://werkstatt/wege.gd")
 const Boden := preload("res://werkstatt/boden.gd")
+const Lager := preload("res://werkstatt/lager.gd")
+const Npcs := preload("res://werkstatt/npcs.gd")
 const Pruefungen := preload("res://werkstatt/pruefungen.gd")
 const GitHub := preload("res://werkstatt/github.gd")
 
@@ -18,6 +20,8 @@ var kamera: Kamera
 var ui: Oberflaeche
 var wege: Wege
 var boden: Boden
+var lager: Lager
+var npcs: Npcs
 var pruefungen: Pruefungen
 var github: GitHub
 var haupt: Node3D        ## main.gd (Spielwelt)
@@ -78,6 +82,10 @@ func _ready() -> void:
 	add_child(wege)
 	boden = Boden.new(self)
 	add_child(boden)
+	lager = Lager.new(self)
+	add_child(lager)
+	npcs = Npcs.new(self)
+	add_child(npcs)
 	pruefungen = Pruefungen.new(self)
 	github = GitHub.new()
 	add_child(github)
@@ -165,6 +173,8 @@ func region_laden(id: String) -> void:
 	kamera.zu(Vector3(ox + b * 0.5, 0, oz + h * 0.5), clampf(maxf(b, h) * 0.9, 30.0, 400.0))
 	wege.region_geladen()
 	boden.region_geladen()
+	lager.region_geladen()
+	npcs.region_geladen()
 	ungespeichert = false
 	ui.region_geladen()
 	ui.meldung("%s geladen: %d Objekte (%s)" % [region.get("name", id), objekte.size(), quelle.herkunft(region_pfad("objekte.json"))])
@@ -238,6 +248,8 @@ func speichern() -> void:
 	quelle.json_schreiben(region_pfad("objekte.json"), objekte, "Objekte in %s" % region.get("name", region["id"]))
 	wege.speichern()
 	boden.speichern()
+	lager.speichern()
+	npcs.speichern()
 	ungespeichert = false
 	ui.region_geladen()
 	ui.meldung("Gespeichert (%d Dateien warten auf „Veröffentlichen“)." % quelle.geaendert.size())
@@ -482,6 +494,14 @@ func _unhandled_input(ev: InputEvent) -> void:
 		if boden.eingabe(ev):
 			get_viewport().set_input_as_handled()
 		return
+	if modus == "lager":
+		if lager.eingabe(ev):
+			get_viewport().set_input_as_handled()
+		return
+	if modus == "npcs":
+		if npcs.eingabe(ev):
+			get_viewport().set_input_as_handled()
+		return
 	_objekte_eingabe(ev)
 
 func _objekte_eingabe(ev: InputEvent) -> void:
@@ -581,6 +601,8 @@ func _taste(k: InputEventKey) -> bool:
 			platzieren_ende()
 			auswahl.clear()
 			wege.abbrechen()
+			lager.abbrechen()
+			npcs.abbrechen()
 			ui.eigenschaften_zeigen()
 			return true
 		KEY_Z:
@@ -622,6 +644,10 @@ func _taste(k: InputEventKey) -> bool:
 				loeschen(auswahl.duplicate())
 			elif modus == "wege":
 				wege.punkt_loeschen()
+			elif modus == "lager":
+				lager.loeschen()
+			elif modus == "npcs":
+				npcs.loeschen()
 			return true
 		KEY_G:
 			ui.raster_umschalten()
@@ -642,6 +668,10 @@ func _taste(k: InputEventKey) -> bool:
 			ui.modus_setzen("wege"); return true
 		KEY_3:
 			ui.modus_setzen("boden"); return true
+		KEY_4:
+			ui.modus_setzen("lager"); return true
+		KEY_5:
+			ui.modus_setzen("npcs"); return true
 	return false
 
 # ───────────────────────── Auswahl-Rahmen in 3D ─────────────────────────
@@ -757,6 +787,19 @@ func _selbsttest() -> void:
 	_maus_druck(vp * Vector2(0.47, 0.35), false)
 	await _warten(10)
 	await _bild(ordner, "5_boden")
+	# 6. Lager setzen und Art dazu, 7. NPC setzen
+	ui.modus_setzen("lager")
+	lager._neu = "lager"
+	_maus_klick(vp * Vector2(0.62, 0.3))
+	print("SELBSTTEST Lager: ", lager.gewaehlt, " ", lager.daten["lager"][-1])
+	await _warten(10)
+	await _bild(ordner, "7_lager")
+	ui.modus_setzen("npcs")
+	npcs._neu = "junge"
+	_maus_klick(vp * Vector2(0.5, 0.55))
+	print("SELBSTTEST NPC: ", npcs._liste()[-1])
+	await _warten(15)
+	await _bild(ordner, "8_npcs")
 	ui.modus_setzen("objekte")
 	ui._pruefen_zeigen(pruefungen.alle())
 	await _warten(3)
