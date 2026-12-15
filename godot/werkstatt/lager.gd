@@ -60,7 +60,20 @@ func wert(l: Dictionary, k: String) -> float:
 		_: return 14.0
 
 ## Halbmesser der Aufstellung: Gegner 1 in der Mitte, dann Ringe mit 6, 12, 18 Plätzen im Abstand radius, 2·radius, 3·radius
+## Feste Lager (lager.json „plaetze“, seit 15.12.): ohne „radius“ und passend zur Gegnerzahl stehen die Gegner genau dort
+func feste_plaetze(l: Dictionary) -> Array:
+	if l.has("radius") or not (l.get("plaetze") is Array):
+		return []
+	var p: Array = l["plaetze"]
+	return p if p.size() == gegner_zahl(l) else []
+
 func aufstellung(l: Dictionary) -> float:
+	var fest := feste_plaetze(l)
+	if not fest.is_empty():
+		var m := 0.0
+		for v in fest:
+			m = maxf(m, Vector2(float(v[0]), float(v[1])).length())
+		return m
 	var n := gegner_zahl(l)
 	var r := wert(l, "radius")
 	return 0.0 if n <= 1 else (r if n <= 7 else (2.0 * r if n <= 19 else 3.0 * r))
@@ -191,6 +204,15 @@ func _zeichnen() -> void:
 		var mitte := _g(float(l["x"]), float(l["y"])) + Vector3(0, 0.3, 0)
 		var aufst := aufstellung(l)
 		var ring := _kreis(mitte, maxf(aufst, 0.8), 0.25 if not wahl else 0.4, _mat_wahl if wahl else _mat_lager)
+		for v in feste_plaetze(l):
+			var pk := MeshInstance3D.new()
+			var pm := SphereMesh.new()
+			pm.radius = 0.35
+			pm.height = 0.7
+			pk.mesh = pm
+			pk.material_override = _mat_wahl if wahl else _mat_lager
+			pk.position = _g(float(l["x"]) + float(v[0]), float(l["y"]) + float(v[1])) + Vector3(0, 0.5, 0)
+			_knoten.add_child(pk)
 		if wahl:
 			_kreis(mitte, aufst + wert(l, "wandern"), 0.15, _mat_streif)
 			_kreis(mitte, wert(l, "leine"), 0.12, _mat_leine)
@@ -498,7 +520,7 @@ func _leiste_fuellen() -> void:
 ## Regeln wie test/welt-lager.test.mjs: ≥ 60 Felder von jedem Ort, ≥ 10 von den neuen Wällen, 6–12 Gegner
 func regeln(l: Dictionary) -> Array:
 	var aus: Array = []
-	if l.has("quest"):
+	if l.has("quest") or l.has("plaetze"):   # Quest- und feste Lager stehen bewusst an Orten
 		return aus
 	for o in _orte:
 		var d := Vector2(float(l["x"]) - o[1], float(l["y"]) - o[2]).length()
