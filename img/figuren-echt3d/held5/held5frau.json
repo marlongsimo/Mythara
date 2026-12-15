@@ -817,13 +817,28 @@
     144,
     141
    ]
+  },
+  {
+   "id": "kurzhaar",
+   "teil": "kopf.haar.buzzedfemale",
+   "gebaut": [
+    143,
+    144,
+    141
+   ]
+  },
+  {
+   "id": "dreads",
+   "teil": "kopf.haar.longdreads",
+   "gebaut": [
+    143,
+    144,
+    141
+   ]
   }
  ],
  "baerte": [],
- "frisuren_v5_ohne_spielkennung": [
-  "buzzedfemale",
-  "longdreads"
- ],
+ "frisuren_v5_ohne_spielkennung": [],
  "hautfarben": [
   "hell",
   "mittel",
@@ -871,6 +886,86 @@
   "seitenbob": "bob"
  },
  "bart_ersetzt": {},
+ "haarfarbe": {
+  "hinweis": "Eine Haarfarbe für Haare, Bart und Augenbrauen (Nutzer 15.12.): alle drei grau mit gleichem Grundton gebaut, im Spiel wie bisher Farbe/gebaut multiplizieren.",
+  "netze": [
+   "kopf.haar.*",
+   "kopf.bart.*",
+   "koerper.brauen"
+  ],
+  "gebaut": [
+   143,
+   144,
+   141
+  ]
+ },
+ "oberteil": {
+  "hinweis": "Farbe des Oberteils (Nutzer 15.12.): fertig gemalte Fassungen, im Spiel die Grundfarbtextur des Materials tauschen. Grundkleidung: Material grundkleidung im Körper (Hemd, Hose und Schuhe auf einer Textur, nur das Hemd ändert sich). Training: Material ruestung im Teil ruestung.brust.training (nur der Umhang ändert sich). Standard leinen.",
+  "standard": "leinen",
+  "farben": {
+   "leinen": [
+    132,
+    119,
+    99
+   ],
+   "himmelblau": [
+    70,
+    97,
+    131
+   ],
+   "marine": [
+    43,
+    48,
+    72
+   ],
+   "schwarz": [
+    45,
+    45,
+    44
+   ],
+   "senf": [
+    119,
+    91,
+    29
+   ],
+   "steingrau": [
+    96,
+    76,
+    75
+   ],
+   "terrakotta": [
+    106,
+    58,
+    36
+   ],
+   "violett": [
+    82,
+    51,
+    79
+   ],
+   "waldgruen": [
+    61,
+    78,
+    50
+   ],
+   "weinrot": [
+    101,
+    45,
+    43
+   ]
+  },
+  "grundkleidung": {
+   "material": "grundkleidung",
+   "netz": "koerper.rumpf",
+   "textur": "held5frau.oberteil.grund.<farbe>.webp"
+  },
+  "training": {
+   "material": "ruestung",
+   "teil": "ruestung.brust.training",
+   "textur": "held5frau.oberteil.training.<farbe>.webp"
+  },
+  "halb": "Handy: dieselben Namen mit .halb vor .webp (512 Pixel)"
+ },
  "halb": {
   "hinweis": "Handy-Fassung (iPhone): etwa halbe Dreiecke (Gesicht/Hände 70 %, Magier und Bosssets 60 %, Bergwächter-Brust 80 %), Texturen 512, gleiche Knochen, Bewegungen und Teilenamen. Dateiname = volle Datei mit .halb vor der Endung.",
   "koerper": "held5frau.halb.glb",
