@@ -577,6 +577,26 @@ func _zaehlt(q: Dictionary) -> bool:
 func quest_marker(npc: String) -> String:
 	return NetzQuestlogik.zeichen_alle(quests_daten(), _stand, npc, _zaehlt)
 
+## Ziele der VERFOLGTEN Quest für die Minikarte (Godot-Felder): Figuren mit „!“/„?“ dieser Quest (nächster Schritt, Abgabe, Auftrag) und leuchtende
+## Questobjekte. Nicht verfolgte Quests liefern nichts (Wunsch des Nutzers 15.12.).
+func verfolgt_ziele() -> Array:
+	var aus: Array = []
+	if _verfolgt == "":
+		return aus
+	for q in quests_daten():
+		if q.id != _verfolgt:
+			continue
+		var s := _stand(q.id)
+		for id in Spielzustand.npcs:
+			if NetzQuestlogik.zeichen(q, s, String(id)) != "":
+				var e: Dictionary = Spielzustand.npcs[id]
+				if e.get("pos") is Vector2:
+					aus.append(e["pos"])
+		for O in q.objekte:
+			if NetzQuestlogik.objekt_lage(q, s, O).leuchtet:
+				aus.append(Vector2(O.x, O.y))
+	return aus
+
 ## Questobjekte, die gerade in der Welt stehen: [{quest, id, name, pos (Godot-Felder), modell (zaun|ruten|stelle…), tat (untersuchen|aufheben|benutzen),
 ## tat_text, weit, weg (schon aufgehoben – nicht zeigen), heil (repariert zeigen), leuchtet (jetzt dran: Leuchtring)}]. Neu holen bei quests_geaendert.
 func quest_objekte() -> Array:

@@ -113,6 +113,15 @@ func _process(dt: float) -> void:
 		_wk.aktiv_setzen(get_viewport().get_camera_3d() != null, size.x / ZOOM[_z], px)
 	queue_redraw()
 
+## Ziele der verfolgten Quest, höchstens einmal je Sekunde neu gerechnet (Netz.verfolgt_ziele)
+var _ziele: Array = []
+var _ziele_ms := -100000
+func _quest_ziele() -> Array:
+	if Time.get_ticks_msec() - _ziele_ms > 1000:
+		_ziele_ms = Time.get_ticks_msec()
+		_ziele = Netz.verfolgt_ziele() if Netz.has_method("verfolgt_ziele") else []
+	return _ziele
+
 func _held_welt() -> Vector2:
 	var ich := Vector2(6448, 6437.5)
 	if _daten.has("ich"):
@@ -182,6 +191,20 @@ func _draw() -> void:
 				draw_circle(q, rr + 3.0, Color(gruppe[1].r, gruppe[1].g, gruppe[1].b, 0.25))
 				draw_circle(q, rr + 1.4, Color(0, 0, 0, 0.8))
 				draw_circle(q, rr, gruppe[1])
+	# Verfolgte Quest: goldenes „!“ am Ziel, über allen Symbolen; außerhalb der Karte am Rand in Zielrichtung (Wunsch des Nutzers 15.12.)
+	for zp in _quest_ziele():
+		var q2: Vector2 = m + (((zp as Vector2) + Vector2(5952, 4960) - mitte) * k).rotated(rz)
+		var rand := rad - 11.0
+		if q2.distance_to(m) > rand:
+			q2 = m + (q2 - m).normalized() * rand
+		draw_circle(q2, 10.0, Color(0, 0, 0, 0.55))
+		draw_circle(q2, 8.6, Color("ffd35a"))
+		draw_circle(q2, 7.2, Color("3a2a14"))
+		var fn := Stil.schrift_fett()
+		var ts := fn.get_string_size("!", HORIZONTAL_ALIGNMENT_LEFT, -1, 15)
+		var tp := q2 + Vector2(-ts.x * 0.5, 5.5)
+		draw_string_outline(fn, tp, "!", HORIZONTAL_ALIGNMENT_LEFT, -1, 15, 3, Color(0, 0, 0, 0.9))
+		draw_string(fn, tp, "!", HORIZONTAL_ALIGNMENT_LEFT, -1, 15, Color("ffd35a"))
 	# Held: goldener Punkt mit blauem Ring
 	draw_circle(m, 8.0, Color(1, 1, 1, 0.22))   # Leuchten (box-shadow 0 0 8px #fff)
 	draw_arc(m, 7.3, 0, TAU, 28, Color("1a6cff"), 2.2)
