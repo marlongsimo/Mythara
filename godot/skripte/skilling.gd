@@ -30,10 +30,10 @@ void fragment() {
 	for (int i = 0; i < 3; i++) {
 		float k = fract(t + float(i) / 3.0);               // Alter des Rings 0..1
 		float rr = 0.12 + k * 0.85;
-		float breite = 0.035 + 0.02 * k;
+		float breite = 0.055 + 0.03 * k;
 		a += smoothstep(breite, 0.0, abs(r - rr)) * (1.0 - k) * (1.0 - k);
 	}
-	a *= 0.9 * step(r, 1.0);
+	a *= 1.15 * step(r, 1.0);
 	float flimmer = schaum * (0.5 + 0.5 * sin(TIME * 22.0 + r * 40.0 + ph * 6.0)) * smoothstep(1.0, 0.2, r);
 	ALBEDO = mix(farbe.rgb, vec3(1.0), schaum);
 	ALPHA = clamp(a + flimmer * 0.45, 0.0, 1.0);
@@ -235,7 +235,7 @@ func _bauen(o: Array) -> Node3D:
 		var wy: float = gel.wasser_punkt(int(floor(x - gel.x0)), int(floor(z - gel.z0)))
 		w.position = Vector3(x, wy + 0.04, z)
 		var q := QuadMesh.new()
-		q.size = Vector2(2.8, 2.8)
+		q.size = Vector2(3.2, 3.2)
 		var wm := MeshInstance3D.new()
 		wm.mesh = q
 		wm.rotation.x = -PI / 2.0
@@ -371,8 +371,8 @@ func _angel_knoten() -> void:
 	_pose.visible = false
 	add_child(_pose)
 	var cm := CylinderMesh.new()
-	cm.top_radius = 0.006
-	cm.bottom_radius = 0.006
+	cm.top_radius = 0.012
+	cm.bottom_radius = 0.012
 	cm.height = 1.0
 	_schnur = MeshInstance3D.new()
 	_schnur.mesh = cm
