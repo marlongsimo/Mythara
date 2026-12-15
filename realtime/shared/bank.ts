@@ -8,7 +8,7 @@
  */
 
 /** So viele verschiedene Gegenstände fasst ein Bankkonto */
-import { STATIONEN_ORTE, stelleSetzen } from "./stationen_orte";
+import { STATIONEN_ORTE, stelleSetzen, stellenAbgleichen } from "./stationen_orte";
 export const BANK_PLAETZE = 200;
 /** Reiter der Bank: höchstens so viele; ein leerer Reiter verschwindet, die folgenden rücken auf */
 export const BANK_REITER = 9;
@@ -47,7 +47,7 @@ for (const B of BANKGEBAEUDE) BANKSCHALTER.push({ id: B.id + "_bankschalter", or
 /* #174: die Hafenbank von Kielmund (Welt 7a15f6624): Schalter vor der Tür (Süden), der Bankier drinnen */
 BANKSCHALTER.push({ id: "kielmund_hafenbank_bankschalter", ort: "waldmark", x: 6414, y: 7333.4, bank: "Hafenbank von Kielmund" });
 BANKSCHALTER.push({ id: "steinhag_zunftbank_bankschalter", ort: "waldmark", x: 7065, y: 5916.4, bank: "Zunftbank von Steinhag" });
-for (const B of BANKSCHALTER) stelleSetzen(B, STATIONEN_ORTE.bankschalter[B.id]); /* Positionen aus welt/stationen_orte.json (die Schalter der Bankgebäude stehen dort nicht, sie folgen dem Gebäude) */
+stellenAbgleichen(BANKSCHALTER, STATIONEN_ORTE.bankschalter, (id, o) => ({ id, ort: "waldmark" as const, x: o.x, y: o.y, bank: "Bank" })); /* Positionen aus welt/stationen_orte.json (die Schalter der Bankgebäude stehen dort nicht, sie folgen dem Gebäude) */
 export const istBankschalter = (id: string): boolean => BANKSCHALTER.some((b) => b.id === id);
 
 export interface Bankier { id: string; name: string; titel: string; ort: "waldmark" | "weidenhain"; modell: string; x: number; y: number; blick: [number, number]; schalter: string; /** Name der Bank im Fenster (sonst nach ort) */ bank?: string }
@@ -94,7 +94,7 @@ export const BANKKISTEN: Bankkiste[] = [
   { id: "passwacht_bankkiste", name: "Bankkiste der Passwacht", x: 6960.5, y: 5607.9, ort: "waldmark" }, /* Hochlande-Kräuter (Eisenhut, Nebelkraut) */
   { id: "kraeuterhof_bankkiste", name: "Bankkiste vom Kräuterhof", x: 6416.5, y: 7067.9, ort: "waldmark" }, /* Beete am Kräuterhof */
 ];
-for (const K of BANKKISTEN) stelleSetzen(K, STATIONEN_ORTE.bankkisten[K.id]); /* Positionen aus welt/stationen_orte.json (Zunft-Kisten: shared/zunft.ts) */
+stellenAbgleichen(BANKKISTEN, STATIONEN_ORTE.bankkisten, (id, o) => ({ id, name: "Bankkiste", x: o.x, y: o.y, ort: "waldmark" })); /* neu (ws_): Kennung = Interaktion des Kistenmodells, das die Werkstatt setzt */ /* Positionen aus welt/stationen_orte.json (Zunft-Kisten: shared/zunft.ts) */
 export const istBankkiste = (id: string): boolean => BANKKISTEN.some((k) => k.id === id);
 /** Steht man an einer Bankkiste (und nicht an einer richtigen Bank)? */
 export const nahAnBankkiste = (ort: string, x: number, y: number): boolean => BANKKISTEN.some((k) => k.ort === ort && Math.hypot(k.x - x, k.y - y) <= BANK_WEIT);
