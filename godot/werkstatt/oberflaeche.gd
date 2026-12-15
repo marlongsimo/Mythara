@@ -25,6 +25,7 @@ const KATEGORIEN := [
 	["Häuser", ["gebaeude"]],
 	["Bauteile", ["bauteil"]],
 	["Deko", ["kleinteil", "sonderort", "wasserbau"]],
+	["Hafen", ["hafen"]],
 	["Natur", ["bewuchs", "fels"]],
 ]
 
@@ -88,7 +89,7 @@ func _oben_bauen() -> void:
 	_region_wahl.item_selected.connect(func(i): w.region_laden(String(_regionen[i]["id"])))
 	h.add_child(_region_wahl)
 	h.add_child(VSeparator.new())
-	for m in [["objekte", "Objekte", "1"], ["wege", "Wege", "2"], ["boden", "Boden", "3"], ["lager", "Lager", "4"], ["npcs", "NPCs", "5"]]:
+	for m in [["objekte", "Objekte", "1"], ["wege", "Wege", "2"], ["boden", "Boden", "3"], ["lager", "Lager", "4"], ["npcs", "NPCs", "5"], ["gelaende", "Gelände", "6"]]:
 		var b := Button.new()
 		b.text = m[1]
 		b.tooltip_text = "Taste " + m[2]
@@ -175,10 +176,13 @@ func modus_setzen(m: String) -> void:
 		w.lager.ui_bauen(_werkzeuge)
 	elif m == "npcs":
 		w.npcs.ui_bauen(_werkzeuge)
+	elif m == "gelaende":
+		w.hoehe.ui_bauen(_werkzeuge)
 	w.wege.sichtbar(m == "wege")
 	w.boden.sichtbar(m == "boden")
 	w.lager.sichtbar(m == "lager")
 	w.npcs.sichtbar(m == "npcs")
+	w.hoehe.sichtbar(m == "gelaende")
 
 func meldung(text: String, fehler := false) -> void:
 	if _status == null:
@@ -217,7 +221,8 @@ func _links_bauen() -> void:
 	for kat in KATEGORIEN:
 		var eintraege: Array = []
 		for id in w.bib:
-			if String(w.bib[id].get("kategorie", "")) in kat[1]:
+			var hafen := String(id).begins_with("hafen_")
+			if (hafen and kat[0] == "Hafen") or (not hafen and String(w.bib[id].get("kategorie", "")) in kat[1]):
 				eintraege.append(w.bib[id])
 		eintraege.sort_custom(func(a, b): return String(a.get("name", a["id"])).naturalnocasecmp_to(String(b.get("name", b["id"]))) < 0)
 		_palette.add_child(_liste_bauen(kat[0], eintraege))

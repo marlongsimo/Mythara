@@ -11,6 +11,7 @@ const Wege := preload("res://werkstatt/wege.gd")
 const Boden := preload("res://werkstatt/boden.gd")
 const Lager := preload("res://werkstatt/lager.gd")
 const Npcs := preload("res://werkstatt/npcs.gd")
+const Hoehe := preload("res://werkstatt/hoehe.gd")
 const Pruefungen := preload("res://werkstatt/pruefungen.gd")
 const GitHub := preload("res://werkstatt/github.gd")
 
@@ -22,6 +23,7 @@ var wege: Wege
 var boden: Boden
 var lager: Lager
 var npcs: Npcs
+var hoehe: Hoehe
 var pruefungen: Pruefungen
 var github: GitHub
 var haupt: Node3D        ## main.gd (Spielwelt)
@@ -86,6 +88,8 @@ func _ready() -> void:
 	add_child(lager)
 	npcs = Npcs.new(self)
 	add_child(npcs)
+	hoehe = Hoehe.new(self)
+	add_child(hoehe)
 	pruefungen = Pruefungen.new(self)
 	github = GitHub.new()
 	add_child(github)
@@ -175,6 +179,7 @@ func region_laden(id: String) -> void:
 	boden.region_geladen()
 	lager.region_geladen()
 	npcs.region_geladen()
+	hoehe.region_geladen()
 	ungespeichert = false
 	ui.region_geladen()
 	ui.meldung("%s geladen: %d Objekte (%s)" % [region.get("name", id), objekte.size(), quelle.herkunft(region_pfad("objekte.json"))])
@@ -250,6 +255,7 @@ func speichern() -> void:
 	boden.speichern()
 	lager.speichern()
 	npcs.speichern()
+	hoehe.speichern()
 	ungespeichert = false
 	ui.region_geladen()
 	ui.meldung("Gespeichert (%d Dateien warten auf „Veröffentlichen“)." % quelle.geaendert.size())
@@ -502,6 +508,10 @@ func _unhandled_input(ev: InputEvent) -> void:
 		if npcs.eingabe(ev):
 			get_viewport().set_input_as_handled()
 		return
+	if modus == "gelaende":
+		if hoehe.eingabe(ev):
+			get_viewport().set_input_as_handled()
+		return
 	_objekte_eingabe(ev)
 
 func _objekte_eingabe(ev: InputEvent) -> void:
@@ -672,6 +682,8 @@ func _taste(k: InputEventKey) -> bool:
 			ui.modus_setzen("lager"); return true
 		KEY_5:
 			ui.modus_setzen("npcs"); return true
+		KEY_6:
+			ui.modus_setzen("gelaende"); return true
 	return false
 
 # ───────────────────────── Auswahl-Rahmen in 3D ─────────────────────────
@@ -723,6 +735,25 @@ func _selbsttest() -> void:
 		if a.begins_with("bilder="):
 			ordner = a.substr(7)
 	await _warten(40)
+	if "hafen" in OS.get_cmdline_user_args():
+		# Hafenbaukasten am Teich der Waldmark: Plattform, Steg mit Kopf, Mitte, Joch, Ende, Poller, Kran
+		var teile := [["hafen_platte_4x4", 34.0, 46.0], ["hafen_steg_b4_kopf", 24.5, 46.0], ["hafen_steg_b4_mitte_2m", 26.0, 46.0], ["hafen_steg_b4_mitte_2m", 28.0, 46.0],
+			["hafen_steg_b4_joch", 29.0, 46.0], ["hafen_steg_b4_mitte_2m", 30.0, 46.0], ["hafen_steg_b4_poller", 27.0, 47.6], ["hafen_ladekran", 35.0, 45.0]]
+		var neu: Array = []
+		for t in teile:
+			neu.append({"id": neue_id(t[0]), "objekt": t[0], "x": t[1], "y": t[2]})
+		hinzufuegen(neu, "Hafen")
+		print("SELBSTTEST Hafen-Arten: ", neu.map(func(e): return modelle.art(e["objekt"])))
+		kamera.zu(Vector3(ox + 30.0, 0, oz + 46.0), 22.0)
+		for id in auswahl:
+			var kn: Node3D = knoten[id]
+			print("SELBSTTEST ", id, " Teile ", kn.get_child_count(), " Umriss ", modelle.aabb(kn))
+		auswahl.clear()
+		ui.eigenschaften_zeigen()
+		await _warten(20)
+		await _bild(ordner, "9_hafen")
+		get_tree().quit()
+		return
 	await _bild(ordner, "1_region")
 	var n0 := objekte.size()
 	var mitte := Vector2(float(region["chunks"][0]) * 16.0, float(region["chunks"][1]) * 16.0)
@@ -800,6 +831,24 @@ func _selbsttest() -> void:
 	print("SELBSTTEST NPC: ", npcs._liste()[-1])
 	await _warten(15)
 	await _bild(ordner, "8_npcs")
+	# 8. Gelände: Hügel heben, Teich (Wasser) malen
+	ui.modus_setzen("gelaende")
+	kamera.zu(Vector3(ox + 20.0, 0, oz + 44.0), 30.0)
+	await _warten(5)
+	hoehe.werkzeug = "heben"
+	hoehe.staerke = 0.6
+	for k in 6:
+		_maus_druck(vp * Vector2(0.4, 0.45), true)
+		_maus_druck(vp * Vector2(0.4, 0.45), false)
+	hoehe.werkzeug = "wasser"
+	hoehe.groesse = 3
+	_maus_druck(vp * Vector2(0.62, 0.6), true)
+	for k in 8:
+		_maus_bewegen(vp * Vector2(0.62 + k * 0.015, 0.6 + k * 0.01))
+	_maus_druck(vp * Vector2(0.74, 0.68), false)
+	await _warten(15)
+	await _bild(ordner, "10_gelaende")
+	print("SELBSTTEST Gelände: Zusatz Mitte ", hoehe._werte.keys(), " geändert ", hoehe._schmutzig.keys())
 	ui.modus_setzen("objekte")
 	ui._pruefen_zeigen(pruefungen.alle())
 	await _warten(3)
