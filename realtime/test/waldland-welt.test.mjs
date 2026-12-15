@@ -5,6 +5,7 @@
  * Ben (Fernkampf 12, A1 fertig) lernt an der Zielscheibe nichts mehr. Bäckerei zu/offen, Brot heilt 4 und stapelt nicht.
  * Aufruf: node test/waldland-welt.test.mjs   (nach node build.mjs)
  */
+import { stationLage } from "./stationen_lage.mjs";
 import { createServer } from "node:http"; import { spawn } from "node:child_process"; import { createRequire } from "node:module";
 import { QB, QUEST_A1, QUEST_A2, QUEST_A3, xpFuer } from "./sim.gebaut.mjs";
 const require = createRequire(import.meta.url), WebSocket = require("ws");
@@ -65,7 +66,7 @@ async function sammeln(s, art, id, x, y, g, n, ms = 120000) { await stelle(s, x 
 async function herstellen(s, x, y, rezept, menge = 1) { if (x !== null) await stelle(s, x + 1.2, y); s.handwerk = []; sende(s, { t: "handwerk", tat: "start", rezept, menge });
   const a = (await warte(s, (m) => m.t === "handwerk" && (m.tat === "nein" || m.tat === "start"))) || {}; if (a.tat !== "start") return a.text || "?";
   await (s.handwerk.find((m) => m.tat === "stop") || warte(s, (m) => m.t === "handwerk" && m.tat === "stop", 30000)); await schlaf(300); return "ok"; }
-const WERKBANK = [6530.5, 6426.5], ESSE = [6474.4, 6426.8], AMBOSS = [6477.4, 6426.6], GESA = [6445.2, 6458.6], ANSELM = [6456.5, 6421.6], ULF = [6360.5, 6428.5], TILL = [6564.5, 6425.5], GRETE = [6439.5, 6450.8];
+const WERKBANK = stationLage("werkbank_osthof"), ESSE = [6474.4, 6426.8], AMBOSS = [6477.4, 6426.6], GESA = [6445.2, 6458.6], ANSELM = [6456.5, 6421.6], ULF = [6360.5, 6428.5], TILL = [6564.5, 6425.5], GRETE = [6420.1, 6446.7];
 try {
   const anna = await spieler(TA), ben = await spieler(TB), dora = await spieler(TD);
   await warte(anna, (m) => m.t === "inventar"); await warte(dora, (m) => m.t === "inventar"); await schlaf(400);

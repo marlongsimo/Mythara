@@ -3,9 +3,9 @@
  "werkstaetten": {
   "esse": {"station":"esse","x":6474.4,"y":6426.8},
   "amboss": {"station":"amboss","x":6477.4,"y":6426.6},
-  "werkbank_osthof": {"station":"werkbank","x":6530.5,"y":6426.5},
-  "schneidertisch_osthof": {"station":"schneidertisch","x":6533.5,"y":6426.5},
-  "schneidertisch_waldmark": {"station":"schneidertisch","x":6434,"y":6447},
+  "werkbank_osthof": {"station":"werkbank","x":6522.5,"y":6425.5},
+  "schneidertisch_osthof": {"station":"schneidertisch","x":6538.5,"y":6424.5},
+  "schneidertisch_waldmark": {"station":"schneidertisch","x":6415.5,"y":6436.5},
   "bindestein_linde": {"station":"bindestein","x":6453.2,"y":6679.4},
   "bindestein_obelisk": {"station":"bindestein","x":6371.5,"y":6372.5},
   "esse_kielmund": {"station":"esse","x":6447.4,"y":7321.8},
@@ -74,7 +74,7 @@
   "backofen_kochzunft_1": {"station":"backofen","x":6235.5,"y":6969.4},
   "backofen_kochzunft_2": {"station":"backofen","x":6239.5,"y":6969.4},
   "kessel_kochzunft": {"station":"kessel","x":6242.4,"y":6968.2},
-  "kessel_kraeutergarten": {"station":"kessel","x":6469.4,"y":6441},
+  "kessel_kraeutergarten": {"station":"kessel","x":6471.5,"y":6440.5},
   "raeucherhuette_fischerzunft": {"station":"raeucherhuette","x":6396,"y":7351}
  },
  "bankschalter": {
@@ -109,7 +109,7 @@
   "steinhag_zunftschmiede_bankkiste": {"x":7067,"y":5927.4},
   "holzfaellerhof_bankkiste": {"x":6406,"y":7023.6},
   "kochzunft_bankkiste": {"x":6234,"y":6969.4},
-  "kraeutergarten_bankkiste": {"x":6469.4,"y":6437.8},
+  "kraeutergarten_bankkiste": {"x":6469.5,"y":6436.5},
   "fischerzunft_bankkiste": {"x":6399,"y":7359}
  },
  "salons": {

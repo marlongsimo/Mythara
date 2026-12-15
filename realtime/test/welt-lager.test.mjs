@@ -4,6 +4,8 @@
  *  · Umfang (Lager, Gegner, Streutiere), 6–12 Gegner je Lager (außer Questlager), keine Splitterstadt (neue Gegner fehlen noch)
  *  · nur Gegnerarten, die es in config.ts gibt (fehlende sind durch vorhandene ersetzt, LAGER_ERSATZ in weltzonen.py)
  *  · Abstand: ≥ 60 Felder von jedem Ort (Stadt, Dorf, Gehöft), ≥ 10 von den neuen Wällen, Lager 105 nicht auf der Insel
+ *  · Feste Lager (Feld „plaetze“, seit 15.12. aus weltzonen.py umgezogen: Moosrain, Kuhgehege, Zielscheiben, Ankerholm, Süden): stehen bewusst an Orten, eigene Prüfung
+ *    in test/lager-fest.test.mjs; hier nur: Plätze passen zur Zahl der Gegner
  *  · Quest-Lager: Räuberhütte auf der Lichtung 6546|6586, Steinkreis auf der Feste 6328|6366 (≤ 40 Felder)
  * Aufruf (im Ordner realtime): node test/welt-lager.test.mjs
  */
@@ -14,10 +16,11 @@ let f = 0; const check = (ok, t) => { console.log((ok ? "  ✓ " : "  ✗ ") + t
 const L = lies("welt/lager.json"), O = lies("welt/ortsnamen.json"), WL = lies("welt/waelle.json");
 const D = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
 /* Questlager: zusätzlich zu den 162 des Plans, an den Kampforten der Quests (Big Update, questlager.json), mit Feld „quest“ */
-const QL = L.lager.filter((l) => l.quest), PL = L.lager.filter((l) => !l.quest);
+const FL = L.lager.filter((l) => l.plaetze), QL = L.lager.filter((l) => l.quest && !l.plaetze), PL = L.lager.filter((l) => !l.quest && !l.plaetze);
 const gegnerN = (l) => Object.values(l.g).reduce((a, b) => a + b, 0), gesamt = PL.reduce((a, l) => a + gegnerN(l), 0);
 check(PL.length >= 150 && PL.length <= 170, `${PL.length} Lager (Plan: 162 ohne Splitterstadt)`);
 const KF = lies("welt/questkampforte.json").orte;
+check(FL.every((l) => Array.isArray(l.plaetze) && l.plaetze.length === Object.values(l.g).reduce((a, b) => a + b, 0) && (!l.quest || /^[a-z0-9_]+$/.test(l.quest))), `${FL.length} feste Lager: Plätze passen zur Zahl der Gegner`);
 check(QL.length >= 3 && QL.every((l) => Object.keys(l.g).length >= 1) && QL.every((l) => /^[a-z0-9_]+$/.test(l.quest)), `${QL.length} Questlager mit Quest-Id`);
 check(KF.filter((k) => QL.some((l) => Object.keys(l.g).includes(k.gegner))).every((k) => QL.some((l) => l.g[k.gegner] && Math.hypot(l.x - k.x, l.y - k.y) <= 3)), "an jedem Kampfort einer Quest mit Lager-Gegner steht das Questlager (≤ 3 Felder)");
 check(gesamt >= 1250 && gesamt <= 1400, `${gesamt} Gegner in Lagern (Plan 1.200–1.400)`);
@@ -33,7 +36,7 @@ check(!L.lager.some((l) => /Splitterstadt/.test(l.name)), "keine Splitterstadt (
 const orte = [...O.orte.filter((o) => ["Stadt", "Dorf"].includes(o.art)).map((o) => ({ n: o.name, x: o.x, y: o.y })), ...O.gebiete.filter((g) => ["Stadt", "Dorf", "Gehöft"].includes(g.art)).map((g) => ({ n: g.name, x: g.schrift[0], y: g.schrift[1] }))];
 const nah = PL.flatMap((l) => orte.filter((o) => D(l, o) < 60).map((o) => `${l.nr} ${l.name} ${Math.round(D(l, o))} F von ${o.n}`));
 check(nah.length === 0, `kein Lager näher als 60 Felder an einem Ort${nah.length ? ": " + nah.slice(0, 3).join("; ") : ""}`);
-const ring = WL.filter((e) => !e.bestehend).map((e) => e.ring), amRing = L.lager.filter((l) => ring.some((r) => l.x > r[0] - 10 && l.x < r[2] + 10 && l.y > r[1] - 10 && l.y < r[3] + 10));
+const ring = WL.filter((e) => !e.bestehend).map((e) => e.ring), amRing = L.lager.filter((l) => !l.plaetze && ring.some((r) => l.x > r[0] - 10 && l.x < r[2] + 10 && l.y > r[1] - 10 && l.y < r[3] + 10));
 check(amRing.length === 0, `kein Lager im oder am neuen Wall${amRing.length ? ": " + amRing.map((l) => l.name).join(", ") : ""}`);
 const l105 = L.lager.find((l) => l.nr === 105); check(l105 && D(l105, { x: 7693, y: 6993 }) > 60, "Skorpionnest Ost (105) liegt auf dem Festland, nicht auf der Insel");
 const rh = L.lager.find((l) => l.nr === 4), sk = L.lager.find((l) => l.nr === 22);

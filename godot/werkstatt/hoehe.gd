@@ -43,6 +43,26 @@ func _ready() -> void:
 func region_geladen() -> void:
 	if _regionen.is_empty():
 		_regionen = w.boden._regionen
+		_gespeichertes_zeigen()
+
+## Beim Start: gespeicherte Höhen (Zwischenspeicher) gegenüber dem mitgelieferten Stand zeigen – wie boden._gespeichertes_zeigen
+func _gespeichertes_zeigen() -> void:
+	var n := 0
+	for r in _regionen:
+		var pfad := "realtime/welt/regionen/%s/hoehen.json" % r["id"]
+		if not FileAccess.file_exists(w.quelle.CACHE + pfad):
+			continue
+		var jetzt := _werte_von(r)
+		var basis = JSON.parse_string(w.quelle._basis_text(pfad)) if w.quelle._basis_text(pfad) != "" else null
+		var alt: Array = basis.get("werte", []) if basis is Dictionary else []
+		var bb: int = int(r["b"]) + 1
+		for i in jetzt.size():
+			var d: int = jetzt[i] - (int(alt[i]) if i < alt.size() else 0)
+			if d != 0:
+				_anzeige_um(int(r["x0"]) + i % bb, int(r["y0"]) + i / bb, d)
+				n += 1
+	if n > 0:
+		print("WERKSTATT gespeicherte Höhen gezeigt: ", n, " Punkte")
 
 func sichtbar(an: bool) -> void:
 	_an = an

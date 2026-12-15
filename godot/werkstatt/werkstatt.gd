@@ -362,6 +362,7 @@ func neue_id(_typ: String) -> String:
 func speichern() -> void:
 	if region.is_empty():
 		return
+	_ueber_grenze_verschieben()
 	quelle.json_schreiben(region_pfad("objekte.json"), objekte, "Objekte in %s" % region.get("name", region["id"]))
 	wege.speichern()
 	boden.speichern()
@@ -373,6 +374,54 @@ func speichern() -> void:
 	ungespeichert = false
 	ui.region_geladen()
 	ui.meldung("Gespeichert (%d Dateien warten auf „Veröffentlichen“)." % quelle.geaendert.size())
+
+## Teile, die über die Grenze der geladenen Region hinaus gesetzt oder geschoben wurden, gehören in die Region, in der sie stehen
+## (Fehler #515: Bäume südlich der Waldmark landeten in waldmark/objekte.json, welt-daten lässt nur 4 Felder davor bzw. 8 dahinter zu).
+## Beim Speichern: in die objekte.json der Nachbarregion (neue ws_-Kennung, Lage dort umgerechnet), hier entfernen.
+func _ueber_grenze_verschieben() -> void:
+	var b := float(region["chunks"][0]) * 32.0
+	var h := float(region["chunks"][1]) * 32.0
+	var x0 := float(region["ursprung"][0]) * 32.0
+	var y0 := float(region["ursprung"][1]) * 32.0
+	var weg: Array = []
+	var ziele := {}   ## Regions-id -> [Region, Liste der Einträge]
+	for e in objekte:
+		var x := float(e.get("x", 0.0))
+		var y := float(e.get("y", 0.0))
+		if x >= -4.0 and y >= -4.0 and x <= b + 8.0 and y <= h + 8.0:
+			continue
+		var r: Dictionary = boden._region_von(int(floor(x0 + x)), int(floor(y0 + y)))
+		if r.is_empty() or String(r["id"]) == String(region["id"]):
+			continue
+		if not ziele.has(r["id"]):
+			var d = quelle.json("realtime/welt/regionen/%s/objekte.json" % r["id"])
+			if not (d is Array):
+				continue
+			ziele[r["id"]] = [r, d]
+		weg.append(e)
+		var liste: Array = ziele[r["id"]][1]
+		var n := 0
+		for o in liste:
+			var id := String(o.get("id", ""))
+			if id.begins_with("ws_") and id.trim_prefix("ws_").is_valid_int():
+				n = maxi(n, int(id.trim_prefix("ws_")))
+		var k: Dictionary = e.duplicate(true)
+		k["id"] = "ws_%d" % (n + 1)
+		k["x"] = snappedf(x0 + x - float(r["x0"]), 0.01)
+		k["y"] = snappedf(y0 + y - float(r["y0"]), 0.01)
+		liste.append(k)
+	if weg.is_empty():
+		return
+	for id in ziele:
+		quelle.json_schreiben("realtime/welt/regionen/%s/objekte.json" % id, ziele[id][1], "Objekte in %s (über die Grenze gesetzt)" % id)
+	for e in weg:
+		var n: Node3D = knoten.get(String(e["id"]))
+		objekte.erase(e)
+		if n != null:
+			knoten.erase(String(e["id"]))
+			auswahl.erase(String(e["id"]))
+			n.queue_free()
+	ui.meldung("%d Teil(e) standen außerhalb von %s und gehören jetzt zu %s." % [weg.size(), region.get("name", region["id"]), ", ".join(PackedStringArray(ziele.keys()))])
 
 func geaendert_markieren() -> void:
 	ungespeichert = true
@@ -396,6 +445,17 @@ func _hinzufuegen(e: Dictionary) -> void:
 	objekte.append(e)
 	_knoten_neu(e)
 	modelle.bruecke_nachfuehren(e, ox, oz)
+	geaendert_markieren()
+
+func _wieder_einsetzen(zurueck: Array) -> void:
+	for z in zurueck:
+		var e: Dictionary = z[1]
+		var i: int = int(z[0])
+		if i < 0 or i > objekte.size():
+			objekte.append(e)
+		else:
+			objekte.insert(i, e)
+		_knoten_neu(e)
 	geaendert_markieren()
 
 func _entfernen(id: String) -> void:
@@ -431,10 +491,13 @@ func loeschen(ids: Array) -> void:
 	if ids.is_empty():
 		return
 	undo.create_action("Löschen")
+	var zurueck: Array = []   ## [alte Stelle in objekte, Eintrag] – Rückgängig setzt sie genau dorthin (sonst ändert sich die Reihenfolge der Datei)
 	for id in ids:
 		var e: Dictionary = eintrag(id)
 		undo.add_do_method(_entfernen.bind(id))
-		undo.add_undo_method(_hinzufuegen.bind(e))
+		zurueck.append([objekte.find(e), e])
+	zurueck.sort_custom(func(a, b): return int(a[0]) < int(b[0]))
+	undo.add_undo_method(_wieder_einsetzen.bind(zurueck))
 	undo.commit_action()
 	auswahl.clear()
 	ui.eigenschaften_zeigen()
@@ -1047,6 +1110,22 @@ func _selbsttest() -> void:
 					ordner_b = String(a).trim_prefix("bilder=")
 			if ordner_b != "":
 				await _bild(ordner_b, "bruecke")
+		get_tree().quit()
+		return
+	if "grenze" in OS.get_cmdline_user_args():
+		# Ein Baum 20 Felder südlich der Gebietsgrenze: beim Speichern gehört er zur Nachbarregion
+		var hh := float(region["chunks"][1]) * 32.0
+		hinzufuegen([{"id": neue_id("wald_baum2"), "objekt": "wald_baum2", "x": 40.0, "y": hh + 20.0}], "Grenze")
+		var vorher := objekte.size()
+		speichern()
+		var r: Dictionary = boden._region_von(int(region["ursprung"][0]) * 32 + 40, int(region["ursprung"][1]) * 32 + int(hh) + 20)
+		var d = quelle.json("realtime/welt/regionen/%s/objekte.json" % r.get("id", "?"))
+		var da := false
+		if d is Array:
+			for o in d:
+				if String(o.get("objekt", "")) == "wald_baum2" and is_equal_approx(float(o["x"]), float(region["ursprung"][0]) * 32.0 + 40.0 - float(r["x0"])):
+					da = true
+		print("SELBSTTEST Grenze: hier %d -> %d Objekte, in %s angekommen: %s" % [vorher, objekte.size(), r.get("id", "?"), str(da)])
 		get_tree().quit()
 		return
 	if "hafen" in OS.get_cmdline_user_args():

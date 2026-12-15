@@ -4,6 +4,46 @@
  "vorhandene_lager": 131,
  "plaetze": [
   {
+   "id": "trockenmoor_nord",
+   "x": 6208,
+   "y": 6647,
+   "gegner": [
+    "moorleiche"
+   ],
+   "stufe": "10–16",
+   "quelle": "Lager 182 (Nutzer 15.12.: trockengelegtes Moor)"
+  },
+  {
+   "id": "trockenmoor_west",
+   "x": 6148,
+   "y": 6668,
+   "gegner": [
+    "moorleiche"
+   ],
+   "stufe": "10–16",
+   "quelle": "Lager 183 (Nutzer 15.12.: trockengelegtes Moor)"
+  },
+  {
+   "id": "trockenmoor_mitte",
+   "x": 6143,
+   "y": 6713,
+   "gegner": [
+    "moorleiche"
+   ],
+   "stufe": "10–16",
+   "quelle": "Lager 184 (Nutzer 15.12.: trockengelegtes Moor)"
+  },
+  {
+   "id": "trockenmoor_sued",
+   "x": 6157,
+   "y": 6748,
+   "gegner": [
+    "moorleiche"
+   ],
+   "stufe": "10–16",
+   "quelle": "Lager 185 (Nutzer 15.12.: trockengelegtes Moor)"
+  },
+  {
    "id": "heckenhof_felder",
    "x": 6480,
    "y": 6821,

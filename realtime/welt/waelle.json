@@ -346,25 +346,25 @@
   "ort": "Waldmark",
   "material": "Palisade",
   "ring": [
-   6414,
-   6410,
-   6487,
-   6457
+   6412,
+   6408,
+   6490,
+   6458
   ],
   "einzuege": [],
   "tore": [
    {
     "x": 6448.0,
-    "y": 6457,
-    "breite": 6,
-    "auto": true
+    "y": 6458,
+    "breite": 8
    },
    {
-    "x": 6487.0,
+    "x": 6490.0,
     "y": 6432.0,
-    "breite": 6
+    "breite": 4
    }
-  ]
+  ],
+  "hinweis": "Ring von Hand (Nutzer, Werkstatt 15.12.): neue Palisaden mit Ecken, Südtor 8 m, Osttor 4 m"
  },
  {
   "ort": "Weidenhain",

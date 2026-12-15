@@ -1,6 +1,7 @@
 # Godot-Probe (Waldmark) für das iPhone: baut godot auf einem Mac von GitHub, exportiert das Xcode-Projekt mit Godot,
-# signiert über den App-Store-Connect-API-Schlüssel und lädt zu TestFlight hoch. EIGENE App „Riftmere Probe“ (eigene Bundle-ID) –
-# berührt die echte Riftmere-App nicht. Von Hand starten: Actions → „iOS Godot-Probe“ → Run workflow.
+# signiert über den App-Store-Connect-API-Schlüssel und lädt zu TestFlight hoch. Standard: EIGENE App „Riftmere Probe“ (eigene Bundle-ID).
+# Für die echte App: bundle_id=de.riftmere.app, app_name=Riftmere, version höher als die App-Store-Version (2.0); dann bekommt sie das
+# bisherige App-Symbol (app/ios/…/AppIcon). Nur TestFlight, keine Einreichung zur Prüfung. Von Hand starten: Actions → „iOS Godot-Probe“ → Run workflow.
 # Secrets wie bei ios-app.yml: APPLE_TEAM_ID, ASC_KEY_ID, ASC_ISSUER_ID, ASC_KEY_P8. In App Store Connect muss ein App-Eintrag
 # „Riftmere Probe“ mit der unten genannten Bundle-ID existieren.
 name: iOS Godot-Probe
@@ -15,8 +16,17 @@ on:
         description: "Zweig mit godot"
         default: "feature/realtime-engine"
       bundle_id:
-        description: "Bundle-ID der Probe-App (NICHT die der echten App)"
+        description: "Bundle-ID: de.riftmere.godotprobe (Probe) oder de.riftmere.app (echte App Riftmere)"
         default: "de.riftmere.godotprobe"
+      app_name:
+        description: "Anzeigename unter dem Symbol (echte App: Riftmere)"
+        default: "Riftmere Probe"
+      version:
+        description: "Versionsnummer (echte App: höher als die im App Store, z. B. 2.0)"
+        default: "0.1"
+      pruefbuild:
+        description: "Debug-HUD aus (Export-Merkmal pruefbuild): ja / nein / auto (auto = ja bei de.riftmere.app, sonst nein)"
+        default: "auto"
       ansicht:
         description: "(veraltet, ohne Wirkung) die WebView ist abgeschafft – es gibt nur noch das Godot-HUD"
         default: "spiel"
@@ -80,6 +90,7 @@ jobs:
           python bauen_modern.py
           python bauen_texturen.py
           python bauen_klar_texturen.py
+          python bauen_stilmodelle.py   # neue Objektmodelle (Palisaden, Zäune, Bäume, Props), sonst fehlen sie
           (cd haus && python props_klar.py . && python bauten_klar.py bauten && python kleinteile_klar.py kleinteile && python sperren.py && python pruefen_zubehoer.py)
           "$GODOT" --headless --path . --import
           # Skript-Prüfung: ein Parse-Fehler in einem Skript (z. B. main.gd) lässt das Spiel nach „Ins Spiel“ abstürzen – dann den Bau abbrechen
@@ -127,12 +138,40 @@ jobs:
         env:
           TEAM: ${{ secrets.APPLE_TEAM_ID }}
           BUNDLE: ${{ inputs.bundle_id || 'de.riftmere.godotprobe' }}
+          APPNAME: ${{ inputs.app_name || 'Riftmere Probe' }}
+          VERSION: ${{ inputs.version || '0.1' }}
+          PRUEF: ${{ inputs.pruefbuild || 'auto' }}
         run: |
           if [ -z "$TEAM" ]; then echo "::error::Secret APPLE_TEAM_ID fehlt"; exit 1; fi
-          sed -i '' "s/application\/app_store_team_id=\"\"/application\/app_store_team_id=\"$TEAM\"/; s/application\/bundle_identifier=\"de.riftmere.godotprobe\"/application\/bundle_identifier=\"$BUNDLE\"/" export_presets.cfg
+          sed -i '' "s/application\/app_store_team_id=\"\"/application\/app_store_team_id=\"$TEAM\"/; s/application\/bundle_identifier=\"de.riftmere.godotprobe\"/application\/bundle_identifier=\"$BUNDLE\"/; s/application\/short_version=\"0.1\"/application\/short_version=\"$VERSION\"/" export_presets.cfg
+          # Prüf-Build: Export-Merkmal „pruefbuild“ schaltet das Debug-HUD aus (autoload/Einstellungen.gd)
+          if [ "$PRUEF" = "ja" ] || { [ "$PRUEF" = "auto" ] && [ "$BUNDLE" = "de.riftmere.app" ]; }; then
+            python3 - <<'PY'
+          s = open("export_presets.cfg").read()
+          i = s.index("[preset.4]")
+          j = s.index('custom_features=""', i)
+          s = s[:j] + 'custom_features="pruefbuild"' + s[j + len('custom_features=""'):]
+          open("export_presets.cfg", "w").write(s)
+          PY
+            echo "Prüf-Build: Debug-HUD aus"
+          fi
           mkdir -p build/ios
           "$GODOT" --headless --path . --export-release iOS build/ios/RiftmereProbe.ipa || true
           ls build/ios
+          # Anzeigename: config/name bleibt „Riftmere Probe“ (bestimmt den Namen des Xcode-Projekts), nur CFBundleDisplayName wird gesetzt
+          PL=build/ios/RiftmereProbe/RiftmereProbe-Info.plist
+          if [ ! -f "$PL" ]; then echo "::error::$PL fehlt"; ls build/ios/RiftmereProbe; exit 1; fi
+          /usr/libexec/PlistBuddy -c "Set :CFBundleDisplayName \"$APPNAME\"" "$PL" || /usr/libexec/PlistBuddy -c "Add :CFBundleDisplayName string \"$APPNAME\"" "$PL"
+          /usr/libexec/PlistBuddy -c "Set :CFBundleShortVersionString $VERSION" "$PL" || true
+          /usr/libexec/PlistBuddy -c "Print :CFBundleDisplayName" -c "Print :CFBundleShortVersionString" "$PL"
+          # Echte App: bisheriges App-Symbol (1024er, ohne Alpha) statt des Godot-Platzhalters
+          if [ "$BUNDLE" = "de.riftmere.app" ]; then
+            SET=build/ios/RiftmereProbe/Images.xcassets/AppIcon.appiconset
+            if [ ! -d "$SET" ]; then echo "::error::Symbol-Ordner $SET fehlt"; exit 1; fi
+            rm -f "$SET"/*.png "$SET"/Contents.json; cp ../app/ios/App/App/Assets.xcassets/AppIcon.appiconset/AppIcon-512@2x.png "$SET/AppIcon-1024.png"
+            printf '%s' '{"images":[{"filename":"AppIcon-1024.png","idiom":"universal","platform":"ios","size":"1024x1024"}],"info":{"author":"xcode","version":1}}' > "$SET/Contents.json"
+            echo "App-Symbol der echten App eingesetzt"
+          fi
       - name: Größenprüfung (Spielpaket, 20 größte Dateien; bricht über Grenze ab)
         working-directory: godot
         env:
@@ -156,7 +195,7 @@ jobs:
           xcodebuild -project RiftmereProbe.xcodeproj -scheme RiftmereProbe -configuration Release -destination 'generic/platform=iOS' \
             -archivePath "$RUNNER_TEMP/Probe.xcarchive" archive \
             CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" PROVISIONING_PROFILE_SPECIFIER="" DEVELOPMENT_TEAM="$TEAM" \
-            CURRENT_PROJECT_VERSION="${{ github.run_number }}" | tail -40
+            MARKETING_VERSION="${{ inputs.version || '0.1' }}" CURRENT_PROJECT_VERSION="${{ github.run_number }}" | tail -40
           test -d "$RUNNER_TEMP/Probe.xcarchive"
       - name: Zu TestFlight hochladen
         env:
@@ -178,7 +217,7 @@ jobs:
           xcodebuild -exportArchive -archivePath "$RUNNER_TEMP/Probe.xcarchive" -exportOptionsPlist "$RUNNER_TEMP/Export.plist" \
             -exportPath "$RUNNER_TEMP/export" -allowProvisioningUpdates -authenticationKeyPath "$RUNNER_TEMP/keys/AuthKey_$ASC_KEY_ID.p8" \
             -authenticationKeyID "$ASC_KEY_ID" -authenticationKeyIssuerID "$ASC_ISSUER_ID"
-          echo "Probe hochgeladen (Build ${{ github.run_number }}). In App Store Connect → TestFlight (App „Riftmere Probe“) nach einigen Minuten." >> "$GITHUB_STEP_SUMMARY"
+          echo "Hochgeladen: ${{ inputs.app_name || 'Riftmere Probe' }} ${{ inputs.version || '0.1' }} (Build ${{ github.run_number }}, ${{ inputs.bundle_id || 'de.riftmere.godotprobe' }}). In App Store Connect → TestFlight nach einigen Minuten." >> "$GITHUB_STEP_SUMMARY"
       - name: Schlüssel entfernen
         if: always()
         run: rm -rf "$RUNNER_TEMP/keys"
