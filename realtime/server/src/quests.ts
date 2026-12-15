@@ -12,6 +12,7 @@ import { staendeLaden, staendeGeladen, qStand, alleStaende, motorVerbinden, figu
 import type { SkillXp } from "../../shared/kampfwerte";
 import { SAMMEL_QUEST } from "./sammeln";
 import { HANDWERK_QUEST } from "./handwerk";
+import { SALON, SALON_FIGUREN } from "../../shared/salon";
 
 type Sb = (pfad: string, init?: RequestInit) => Promise<unknown>;
 /** Hörer: die Stände aller Quests (id → Stand) und die Summe der Questpunkte */
@@ -44,12 +45,16 @@ export function regionGesperrt(nutzer: string, region: string): QB.QuestDef | nu
 export type Antwort1 = MotorAntwort;
 /** Ein Gespräch beginnen (wx/wy: Stelle des Spielers in Weltfeldern) */
 export function reden(nutzer: string, id: string, wx: number | undefined, wy: number | undefined): Antwort1 {
+  { const N = SALON_FIGUREN.find((f) => f.id === id); /* Nia am Salon (15.12.): ihr Gruß mit Spiegel/Ein andermal – den Salon selbst öffnet der Client, bezahlt wird über „salon“ */
+    if (N) return wx !== undefined && wy !== undefined && Math.hypot(wx - N.x, wy - N.y) > SALON.weit + 2 ? { fehler: "Geh näher zu " + N.name + "." }
+      : { dialog: { npc: N.id, name: N.name, zeilen: [{ wer: N.name, text: SALON.gruss }], antworten: [{ id: "spiegel", text: SALON.ja }, { id: "nein", text: SALON.nein }] } }; }
   if (!figurDa(id)) return { fehler: "Hier ist niemand." }; const sb = sbJe.get(nutzer); return sb ? motorReden(sb, nutzer, id, wx, wy) : { fehler: "Einen Moment …" }; }
 /** Gutgeschriebene Quest-XP sofort an den laufenden Helden der Kampfwelt geben (index.ts) – sonst stimmte das Level erst nach dem Neuanmelden (26.11.2026) */
 let xpLive: (nutzer: string, xp: Partial<Record<"geschick" | "staerke" | "fernkampf" | "magie" | "lp" | "defense", number>>) => void = () => { /* noch nicht verbunden */ };
 export function xpLiveSetzen(f: typeof xpLive): void { xpLive = f; }
 /** Eine Antwort wählen: der Server prüft sie gegen den Stand und führt sie aus (wo: Stelle des Spielers – dort landet Lohn, der nicht mehr in den Rucksack passt) */
 export async function antworten(sb: Sb, nutzer: string, id: string, a: string, wo?: { x?: number; y?: number }): Promise<Antwort1> {
+  if (SALON_FIGUREN.some((f) => f.id === id)) return { ende: true }; /* Nia: „Zeig mir den Spiegel.“ öffnet der Client selbst (Salonfenster), „Ein andermal.“ schließt */
   if (!motorImGespraech(nutzer, id)) return { fehler: "Das Gespräch ist vorbei." }; return motorAntworten(sb, nutzer, id, a, wo); }
 export function gespraechEnde(nutzer: string): void { motorEnde(nutzer); }
 /** #77: den Lohn einer abgeschlossenen Quest abholen („Okay“ im Abschlussfenster) – genau einmal */

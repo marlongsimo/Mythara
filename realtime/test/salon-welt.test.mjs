@@ -2,6 +2,7 @@
  * Riftmere – Nias Salon (#207) Ende zu Ende über den Spielserver (server/src/welt.ts, Nachricht „salon“; shared/salon.ts), nachgebildete Supabase.
  *  – Anna (600 Splitter, gespeichert noch mit Zopf und Langbart von v3) wechselt am Salon zur Frau: 500 Splitter weg, das Aussehen landet über
  *    rpg_held_aussehen_setzen in der Datenbank, Startwaffe und Werte bleiben, Bert sieht sie als Frau. Zu weit weg, ungültig, unverändert: abgelehnt, nichts bezahlt.
+ *  – Nia als Figur (salon_nia): Gespräch mit Gruß und Antworten, kein „Hier ist niemand“.
  *  – Bert (100 Splitter): zu wenig – abgelehnt, nichts abgezogen. Carl: Speichern schlägt fehl – die Splitter kommen zurück. Gäste: nur mit Konto.
  * Aufruf: node test/salon-welt.test.mjs   (nach node build.mjs)
  */
@@ -52,6 +53,10 @@ try {
   { const m = await salon(anna, { ...FRAU, haar: "grau" }); check(m && m.tat === "nein" && /fehlen/.test(m.text) && splitter(anna) === 100, `nur noch 100 Splitter: abgelehnt („${m && m.text}“)`); }
   { const m = await salon(bert, FRAU); check(m && m.tat === "nein" && /fehlen dir 400/.test(m.text) && splitter(bert) === 100, `Bert mit 100 Splittern: abgelehnt, nichts abgezogen („${m && m.text}“)`); }
   { const m = await salon(carl, FRAU); await warte(carl, (x) => x.t === "inventar", 2000); check(m && m.tat === "nein" && splitter(carl) === 700 && HELD[C].geschlecht === "mann", `Speichern schlägt fehl: abgelehnt, Splitter zurück (${splitter(carl)}) („${m && m.text}“)`); }
+  /* Nia als Figur am Salon (15.12., Godot): Gespräch statt „Hier ist niemand“, Antwort beendet es (den Spiegel öffnet der Client) */
+  { const w = warte(bert, (m) => m.t === "dialog"); sende(bert, { t: "rede", npc: "salon_nia" }); const d = await w;
+    check(d && d.dialog && d.dialog.name === "Nia" && /Spiegel/.test(d.dialog.zeilen[0].text) && d.dialog.antworten.length === 2, `Nia spricht (${d && d.dialog ? d.dialog.antworten.map((x) => x.id).join("/") : JSON.stringify(d)})`);
+    const w2 = warte(bert, (m) => m.t === "dialog"); sende(bert, { t: "antwort", npc: "salon_nia", a: "spiegel" }); const e = await w2; check(e && e.ende && !e.fehler, "Antwort an Nia: Gespräch zu (Spiegel öffnet der Client)"); }
   check(AUFRUFE.length === 2, `Datenbank nur bei bezahlten Wünschen gefragt (${AUFRUFE.length}×)`);
   const gast = await spieler("", { aussehen: FRAU, waffe: "stab" }); await warte(gast, (m) => m.t === "ich"); sende(gast, { t: "pos", x: 0, y: 0, wx: SALON.x, wy: SALON.y + 1 }); await schlaf(150);
   { const m = await salon(gast, { ...FRAU, haar: "grau" }); check(m && m.tat === "nein" && /Konto/.test(m.text), `Gast: nur mit Konto („${m && m.text}“)`); }

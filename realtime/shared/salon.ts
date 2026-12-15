@@ -19,6 +19,11 @@ export const SALON = {
 /** Alle Salons (welt/stationen_orte.json salons: nia = Nias Salon; weitere mit ws_ von der Werkstatt, gleiche Leistung und Preis; null löscht) */
 export const SALONS: { id: string; x: number; y: number; region: string }[] = stellenAbgleichen([{ id: "nia", x: SALON.x, y: SALON.y, region: SALON.region }], STATIONEN_ORTE.salons, (id, o) => ({ id, x: o.x, y: o.y, region: "waldmark" }));
 { const nia = SALONS.find((s) => s.id === "nia") || SALONS[0]; if (nia) { SALON.x = nia.x; SALON.y = nia.y; } } /* Texte und Karte: Nias Salon (oder der erste) */
+/** Nia als Figur am Salon (Auftrag des Nutzers 15.12., Godot: Tipp auf Nia öffnet Gespräch und Spiegel statt der Tür): neben der Tür (Ostseite), Blick zur Straße (Süden).
+    Je Salon eine Figur (salon = Kennung aus SALONS); Modell npc.nia (Figuren, NPC-Baukasten v5). */
+export const SALON_FIGUR = { modell: "npc.nia", name: "Nia", dx: 1.5, dy: 0.3, blick: [0, 1] as [number, number] };
+export const SALON_FIGUREN: { id: string; salon: string; modell: string; name: string; x: number; y: number; blick: [number, number] }[] =
+  SALONS.map((S) => ({ id: "salon_" + S.id, salon: S.id, modell: SALON_FIGUR.modell, name: SALON_FIGUR.name, x: S.x + SALON_FIGUR.dx, y: S.y + SALON_FIGUR.dy, blick: SALON_FIGUR.blick }));
 /** Tat der Tür (spiel.json daten.tat), die den Salon öffnet */
 export const SALON_TAT = "salon";
 

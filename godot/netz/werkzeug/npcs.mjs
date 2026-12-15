@@ -11,5 +11,7 @@ for (const L of Object.values(lade("shared/laeden.ts").LAEDEN)) if (L.haendler &
   aus["laden_" + L.id] = { art: L.modell || "npc", name: L.haendler, laden: L.id, x: L.x - U, y: L.y - U, blick: blick(L.blick), richtung: L.blick || [0, 1] };
 for (const Q of lade("shared/quests.ts").QUESTS) for (const f of Q.figuren || []) if (!aus[f.id] && Number.isFinite(f.x))
   aus[f.id] = { art: f.modell || "npc", name: f.name, quest: Q.id, x: f.x - U, y: f.y - U, blick: blick(f.blick), richtung: f.blick || [0, 1], bedingt: Boolean(f.kommt), wandert: Boolean(f.wandert) };
+/* Nia am Salon (shared/salon.ts SALON_FIGUREN): Kennzeichen „salon“ (HUD salonrede.gd), kein laden/quest */
+for (const F of lade("shared/salon.ts").SALON_FIGUREN || []) aus[F.id] = { art: F.modell, name: F.name, salon: F.salon, x: F.x - U, y: F.y - U, blick: blick(F.blick), richtung: F.blick };
 fs.writeFileSync(path.join(hier, "../npcs.json"), JSON.stringify(aus));
 console.log("npcs.json:", Object.keys(aus).length, "Figuren,", Object.values(aus).filter((n) => n.bedingt).length, "bedingt");
