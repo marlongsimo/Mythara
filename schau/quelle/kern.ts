@@ -13,6 +13,7 @@ import type { Held } from "../../realtime/shared/aussehen";
 export { THREE };
 export const HOEHE = 2.0; /* wie spielwelt.ts */
 const Q = new URLSearchParams(location.search);
+/** Bildwinkel-Faktor für geführte Kameras (?hfov=1.7: Hochkant-Aufnahmen weiter, damit die Figuren im schmalen Bild bleiben; Standard 1) */ export const HFOV = Number(Q.get("hfov")) || 1;
 /** Aufnahme-Modus (?auto=1) */ export const AUTO = Q.get("auto") === "1";
 export type Figur = ReturnType<typeof heldenFigur3D>;
 
@@ -64,7 +65,7 @@ export class Buehne {
     let fertig = false; const A = aufnahme(this.s); this.aufnahmeAb = A.ab;
     let echt0 = 0; const kam = m.kamera;
     m.szene.onBeforeRender = () => { for (const f of this.vorBild) f(); const k = this.film && (this.laeuft || AUTO) ? this.film(this.t) : null; if (!k) return;
-      kam.position.copy(k.pos); kam.lookAt(k.ziel); const fov = k.fov || 42; if (Math.abs(kam.fov - fov) > 0.01) { kam.fov = fov; kam.updateProjectionMatrix(); } kam.updateMatrixWorld(); m.abstand = Math.max(9, k.pos.distanceTo(k.ziel)); };
+      kam.position.copy(k.pos); kam.lookAt(k.ziel); const fov = Math.min(95, (k.fov || 42) * HFOV); if (Math.abs(kam.fov - fov) > 0.01) { kam.fov = fov; kam.updateProjectionMatrix(); } kam.updateMatrixWorld(); m.abstand = Math.max(9, k.pos.distanceTo(k.ziel)); };
     m.beimBild = (dt0) => { this.echt += dt0; if (A.zl) this.zeitlupe = this.t >= A.zl[0] && this.t < A.zl[1] ? A.zl[2] : 1; const dt = dt0 * this.zeitlupe; if (this.laeuft) this.t += dt; this.s.schritt(this, dt, this.t); for (const f of this.figuren) f.schritt(dt * 1000, m.gieren);
       if (this.warten.length) { const jetzt = this.warten.filter((w) => w.t <= this.t); this.warten = this.warten.filter((w) => w.t > this.t); for (const w of jetzt) w.tun(); }
       if (AUTO && this.laeuft && !this.spult) { const st = this.t - A.ab; if (A.fahrt && !this.film) { const k = fahrtBei(A.fahrt, st); [m.gieren, m.neigen, m.abstand] = k; this.versatz.set(k[3], k[4]); }
