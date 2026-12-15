@@ -42,10 +42,10 @@ export function glbVorlage(url: string, basis = "../"): Promise<GlbVorlage | nul
   return p; }
 /** Ein Weltobjekt mit glb setzen: sofort eine leere Gruppe an der Stelle (für den Abbau des Chunks), das Modell kommt nach dem Laden hinein.
  *  sk: Maßstab (Bibliothek × Platzierung), drGrad: Drehung im Uhrzeigersinn von oben (#148). Fehlt das glb, ruft es ersatz() (das Bild wie bisher). */
-export function glbSetzen(szene: THREE.Object3D, liste: THREE.Object3D[], url: string, x: number, gy: number, y: number, sk: number, drGrad: number, ersatz?: () => void, basis = "../"): THREE.Group {
+export function glbSetzen(szene: THREE.Object3D, liste: THREE.Object3D[], url: string, x: number, gy: number, y: number, sk: number, drGrad: number, ersatz?: () => void, basis = "../", nullpunkt?: number): THREE.Group {
   const g = new THREE.Group(); g.name = "weltglb:" + url; g.position.set(x, gy, y); g.rotation.y = -(drGrad * Math.PI) / 180; g.scale.setScalar(sk); szene.add(g); liste.push(g);
   void glbVorlage(url, basis).then((v) => { if (!g.parent) return; /* Chunk schon wieder abgebaut */ if (!v) { if (ersatz) ersatz(); return; }
-    const c = v.obj.clone(true); c.position.y -= v.unten; g.add(c); g.userData.geladen = true;
+    const c = v.obj.clone(true); c.position.y += typeof nullpunkt === "number" ? nullpunkt / Math.max(0.001, sk) : -v.unten; /* Hafenbaukasten: Lauffläche auf z = 0, Pfähle hängen ins Wasser */ g.add(c); g.userData.geladen = true;
     if (v.clips.length) { const m = new THREE.AnimationMixer(c), clip = v.clips[0], ak = m.clipAction(clip); ak.setLoop(THREE.LoopRepeat, Infinity); ak.play(); m.setTime(Math.random() * clip.duration); /* nicht alle im Gleichtakt */ LAUFEND.set(g, m); }
     if (PRUEFEN) { g.updateMatrixWorld(true); const box = new THREE.Box3().setFromObject(g); const mats: string[] = []; g.traverse((o) => { const m = (o as THREE.Mesh).material; if (m) for (const q of ([] as THREE.Material[]).concat(m)) mats.push(q.type); }); GESETZT.push({ url, x, y, anim: v.clips[0] ? v.clips[0].name : undefined, boden: gy, unten: box.min.y, oben: box.max.y, warm: Boolean(v.warm), mats }); } });
   return g; }

@@ -82,9 +82,12 @@ export function gehRaster(d: RegionDaten, gelaende: GelaendeBibliothek, objekte:
   const [B, H] = regionFelder(d.region), art = new Map(gelaende.arten.map((a) => [a.zeichen, a])), def = new Map(objekte.objekte.map((o) => [o.id, o]));
   const g: string[][] = d.gelaende.map((z) => [...z].map((c) => { const a = art.get(c); return !a ? "#" : a.wasser ? "~" : a.begehbar ? "." : "#"; }));
   const setze = (i: number, j: number, c: string) => { if (i >= 0 && j >= 0 && i < B && j < H) g[j][i] = c; };
-  for (const p of d.objekte) if (!p.ausbau && !p.ausbau_bis) for (const [i, j] of sperrFelder(p, def.get(p.objekt))) setze(i, j, "#"); /* Stadtstufen: sperren je Spieler (ChunkDaten.ausbau) */
   const flaeche = (z: { x0: number; y0: number; x1: number; y1: number }, c: string) => {
     for (let j = Math.floor(z.y0); j < Math.ceil(z.y1); j++) for (let i = Math.floor(z.x0); i < Math.ceil(z.x1); i++) if (i + 0.5 >= z.x0 && i + 0.5 <= z.x1 && j + 0.5 >= z.y0 && j + 0.5 <= z.y1) setze(i, j, c); };
+  /* Hafenstege und Plattformen (ObjektDef.lauf): ihre Lauffläche ist begehbar, auch über Wasser – vor den Objekt-Sperren, damit Poller und Kräne darauf sperren */
+  for (const p of d.objekte) { const l = def.get(p.objekt)?.lauf; if (!l || p.ausbau || p.ausbau_bis) continue; const s = p.s ?? 1, e = [drehe(l[0] * s, l[1] * s, p.dreh || 0), drehe(l[2] * s, l[3] * s, p.dreh || 0)];
+    flaeche({ x0: p.x + Math.min(e[0][0], e[1][0]), y0: p.y + Math.min(e[0][1], e[1][1]), x1: p.x + Math.max(e[0][0], e[1][0]), y1: p.y + Math.max(e[0][1], e[1][1]) }, "."); }
+  for (const p of d.objekte) if (!p.ausbau && !p.ausbau_bis) for (const [i, j] of sperrFelder(p, def.get(p.objekt))) setze(i, j, "#"); /* Stadtstufen: sperren je Spieler (ChunkDaten.ausbau) */
   for (const z of d.spiel.kollision.sperren) if (!(z as { schalter?: string }).schalter || !TUER_SCHALTER.has((z as { schalter?: string }).schalter!)) flaeche(z, "#");
   /* #160: Sperren mit Schalter, für die es eine Tür gibt (shared/bosse.ts TUEREN – eingestürzter Stollen, Lehmfurt), bleiben im Raster frei:
      die Tür sperrt sie je Spieler, bis sein Schalter an ist. Ohne Tür bleibt die Sperre fest (sicher). */
