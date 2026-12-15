@@ -10,9 +10,10 @@ import { build } from "esbuild"; import { tmpdir } from "node:os"; import { join
 const WURZEL = new URL("..", import.meta.url).pathname;
 let f = 0; const check = (ok, t) => { console.log((ok ? "✓ " : "✗ ") + t); if (!ok) f++; };
 const lies = (p) => JSON.parse(readFileSync(join(WURZEL, p), "utf8"));
-const EINSTIEG = 'export { WERKSTAETTEN } from "./shared/handwerk"; import "./shared/zunft"; export { KESSEL } from "./shared/kraeuter"; export { BANKSCHALTER, BANKKISTEN, istBankkiste, nahAnBankkiste, nahAnBank } from "./shared/bank"; export { SALONS, SALON, amSalon } from "./shared/salon"; export { SPIEL_SYMBOLE } from "./shared/kartensymbole";';
-async function laden(ersatz = {}) { const datei = join(tmpdir(), `riftmere-stationen-neu-${process.pid}-${Object.keys(ersatz).length}.mjs`);
-  const plugin = { name: "ersatz", setup(b) { b.onLoad({ filter: /(stationen_orte|kochstellen|kraeuter_standorte)\.json$/ }, (a) => { const k = Object.keys(ersatz).find((n) => a.path.endsWith(n)); return k ? { contents: JSON.stringify(ersatz[k]), loader: "json" } : undefined; }); } };
+const EINSTIEG = 'export { WERKSTAETTEN } from "./shared/handwerk"; import "./shared/zunft"; export { KESSEL } from "./shared/kraeuter"; export { BANKSCHALTER, BANKKISTEN, istBankkiste, nahAnBankkiste, nahAnBank } from "./shared/bank"; export { SALONS, SALON, amSalon } from "./shared/salon"; export { SPIEL_SYMBOLE } from "./shared/kartensymbole"; export { LICHTUNGEN } from "./shared/holz"; export { SENKEN } from "./shared/bergbau"; export { SEELENLICHTER } from "./shared/splitterbinden"; export { KRAUTSTELLEN } from "./shared/kraeuter"; export { FANGGRUENDE } from "./shared/fischen";';
+let lauf = 0; /* je Bündel eine eigene Datei – import() merkt sich Module nach dem Pfad */
+async function laden(ersatz = {}) { const datei = join(tmpdir(), `riftmere-stationen-neu-${process.pid}-${++lauf}.mjs`);
+  const plugin = { name: "ersatz", setup(b) { b.onLoad({ filter: /(stationen_orte|kochstellen|kraeuter_standorte|holz_standorte|bergbau_standorte)\.json$/ }, (a) => { const k = Object.keys(ersatz).find((n) => a.path.endsWith(n)); return k ? { contents: JSON.stringify(ersatz[k]), loader: "json" } : undefined; }); } };
   await build({ stdin: { contents: EINSTIEG, resolveDir: WURZEL, loader: "ts" }, bundle: true, platform: "node", format: "esm", outfile: datei, logLevel: "error", plugins: [plugin] });
   const M = await import(datei); unlinkSync(datei); return M; }
 
@@ -52,10 +53,24 @@ console.log("Fehlender Schlüssel");
 { const so2 = structuredClone(SO); delete so2.werkstaetten.esse; delete so2.bankkisten.moewenbucht_bankkiste; const C = await laden({ "stationen_orte.json": so2 });
   check(W(C, "esse") && C.istBankkiste("moewenbucht_bankkiste"), "fehlt ein Schlüssel, bleibt die Station aus dem Code"); }
 
+console.log("Skilling: Bäume, Erzadern, Kräuter (Kartensymbole gebündelt)");
+{ const HO = lies("shared/holz_standorte.json"), BE = lies("shared/bergbau_standorte.json"), ho = structuredClone(HO), be = structuredClone(BE), kr2 = structuredClone(KR);
+  /* fünf neue Eichen dicht beieinander weit weg von allem; die erste Lichtung ganz leer; eine neue Ader allein; ein neues Kraut */
+  const X = 6000, Y = 6000; ho.lichtungen.push({ name: "Probe", baeume: [0, 1, 2, 3, 4].map((i) => ({ id: "ws_eiche_" + i, art: "eiche", x: X + i * 1.5, y: Y + (i % 2), region: "waldmark" })) });
+  const weg = ho.lichtungen.shift(), wegMitte = weg.baeume.reduce((s, b) => [s[0] + b.x / weg.baeume.length, s[1] + b.y / weg.baeume.length], [0, 0]);
+  be.senken.push({ name: "Probe", x: X + 40, y: Y, r: 6, adern: [{ id: "ws_kupfer_0", art: "kupfer", x: X + 40, y: Y, region: "waldmark" }] });
+  kr2.stellen.push({ id: "ws_wegerich_0", art: "wegerich", x: X + 80, y: Y, region: "waldmark" });
+  const C = await laden({ "holz_standorte.json": ho, "bergbau_standorte.json": be, "kraeuter_standorte.json": kr2 });
+  const nahS = (M, s, x, y, r = 10) => M.SPIEL_SYMBOLE.filter((q) => q.s === s && Math.hypot(q.x - x, q.y - y) < r);
+  check(C.LICHTUNGEN.flatMap((l) => l.baeume).some((b) => b.id === "ws_eiche_4") && C.SENKEN.some((k) => k.adern.some((a) => a.id === "ws_kupfer_0")) && C.KRAUTSTELLEN.some((k) => k.id === "ws_wegerich_0"), "neue Bäume, Adern und Kräuter kommen ohne Code an");
+  check(nahS(C, "holzfaellerei", X + 3, Y).length === 1, "fünf Eichen nebeneinander = ein Holzsymbol in ihrer Mitte");
+  check(nahS(C, "mine", X + 40, Y, 1).length === 1 && nahS(C, "kraeuter", X + 80, Y, 1).length === 1, "neue Ader und neues Kraut: je ein Symbol an der Stelle");
+  check(nahS(A, "holzfaellerei", wegMitte[0], wegMitte[1]).length >= 1 && nahS(C, "holzfaellerei", wegMitte[0], wegMitte[1]).length < nahS(A, "holzfaellerei", wegMitte[0], wegMitte[1]).length, `letzte Bäume einer Lichtung weg (${weg.name}): ihr Symbol ist weg`);
+  check(!C.LICHTUNGEN.flatMap((l) => l.baeume).some((b) => weg.baeume.some((w) => w.id === b.id)), "gelöschte Bäume sind aus der Liste"); }
 console.log("Verweise (welt/stationen_verweise.json)");
 let aktuell = true; try { execFileSync("node", [join(WURZEL, "werkzeug/welt/stationen_verweise.mjs"), "--pruefen"], { stdio: "pipe" }); } catch { aktuell = false; }
 check(aktuell, "die Liste ist aktuell (sonst: node werkzeug/welt/stationen_verweise.mjs)");
-const V = lies("welt/stationen_verweise.json").verweise, da = new Set([...A.WERKSTAETTEN, ...A.KESSEL, ...A.BANKSCHALTER, ...A.BANKKISTEN, ...A.SALONS].map((x) => x.id));
+const V = lies("welt/stationen_verweise.json").verweise, da = new Set([...A.WERKSTAETTEN, ...A.KESSEL, ...A.BANKSCHALTER, ...A.BANKKISTEN, ...A.SALONS, ...A.LICHTUNGEN.flatMap((l) => l.baeume), ...A.SENKEN.flatMap((k) => k.adern), ...A.SEELENLICHTER, ...A.KRAUTSTELLEN, ...A.FANGGRUENDE].map((x) => x.id));
 const fehlt = Object.keys(V).filter((id) => !da.has(id));
 check(Object.keys(V).length > 0 && !fehlt.length, "keine gebrauchte Kennung ist gelöscht" + (fehlt.length ? " – gelöscht, aber gebraucht: " + fehlt.map((id) => `${id} (${V[id].join(", ")})`).join("; ") : ""));
 console.log(f ? `\nStationen neu/löschen: ${f} FEHLER` : "\nStationen neu/löschen: alles in Ordnung"); process.exit(f ? 1 : 0);
