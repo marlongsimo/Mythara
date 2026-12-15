@@ -287,6 +287,13 @@ func _lauf_zeigen(n: Node3D, typ: String) -> void:
 	mi.position = Vector3((float(l[0]) + float(l[2])) * 0.5, 0.08, (float(l[1]) + float(l[3])) * 0.5)
 	n.add_child(mi)
 
+## Eine Datei, die mehrere Werkzeuge bearbeiten (z. B. kraeuter_standorte.json: Kräuter und Kräuterkessel): ein gemeinsames Wörterbuch
+var _geteilt := {}
+func datei_geteilt(pfad: String):
+	if not _geteilt.has(pfad):
+		_geteilt[pfad] = quelle.json(pfad)
+	return _geteilt[pfad]
+
 func eintrag(id: String) -> Dictionary:
 	var n: Node3D = knoten.get(id)
 	return n.get_meta("eintrag") if n != null else {}
@@ -985,6 +992,21 @@ func _selbsttest() -> void:
 			_maus_druck(px + Vector2(25, 0), false)
 			print("SELBSTTEST Station verschoben: ", sp["gruppe"].get("name", ""), " ", stationen._schmutzig.keys())
 			break
+	# neue Stationen setzen und eine vorhandene löschen (zweimal Entf, falls gewarnt)
+	for na in stationen.NEU_ARTEN:
+		if na[0] in ["Amboss", "Kräuterkessel", "Herd", "Bankkiste"]:
+			stationen._neu_art = na
+			_maus_klick(vp * Vector2(0.5 + 0.04 * stationen.NEU_ARTEN.find(na) / 4.0, 0.55))
+	var vorhandene: Array = stationen._punkte.filter(func(sp): return stationen.QUELLEN[sp["q"]]["datei"].ends_with("stationen_orte.json") and String(sp["gruppe"].get("name", "")) == "werkstaetten")
+	if not vorhandene.is_empty():
+		stationen.gewaehlt = vorhandene[0]
+		var del_id: String = stationen._gewaehlt_id()
+		stationen.loeschen()
+		if not stationen.gewaehlt.is_empty():
+			stationen.loeschen()
+		print("SELBSTTEST Station gelöscht: ", del_id)
+	await _warten(10)
+	await _bild(ordner, "13_stationen_neu")
 	await _bild(ordner, "12_stationen")
 	ui.modus_setzen("objekte")
 	ui._pruefen_zeigen(pruefungen.alle())
