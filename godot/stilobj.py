@@ -3,7 +3,7 @@
 Das Web legt sie zur Laufzeit über die gebackenen Weltdaten (client/src/welt3d/stilhaus.ts): img/objekte3d/stil/huellen.json -> "objekte",
 Modelle unter img/objekte3d/stil/obj/<Art>.glb bzw. <Art>@<Stil>.glb je Regionsstil, nur in den "gebiete"-Rechtecken (Weltfelder).
 Hier dasselbe als Datenbau: schluessel() liefert die Modellart für eine Objektart an einer Stelle (oder None = bisheriges Modell).
-Bisher nur Bäume ("baum"); Reihen (Zäune, Mauern) und Kleinteile folgen.
+Bäume ("baum"), Reihen (Zäune, Mauern; Länge = Modellbreite, keine Streckung) und Props.
 """
 import json, os
 
@@ -21,8 +21,13 @@ def stil_von(x, y):
     return None
 
 
+AUSGENOMMEN = ("bruecke", "steg_")   # Brücken/Stege: Godot hat eigene Stegdaten (bauen_welt STEGE), hier nicht ersetzen
+
+
 def schluessel(art, x, y, nur_baeume=True):
     """Weltfelder x, y (mit 6400). "<Art>" oder "<Art>@<Stil>", wenn es dafür ein neues Modell gibt, sonst None."""
+    if not nur_baeume and any(a in art for a in AUSGENOMMEN):
+        return None
     st = stil_von(x, y)
     if st is None:
         return None

@@ -136,7 +136,7 @@ for (cx, cy), d in chunks.items():
         if ty["id"] in PLAENE and ty["kategorie"] == "gebaeude" or ty["id"] in BAU or (ty.get("glb") and ty["kategorie"] != "bewuchs" and 0 <= x < 96 and 0 <= y < 64):
             dinge.append([ty["id"], round(t[1] - 6400, 3), round(t[2] - 6400, 3), t[3], dr, ty["kategorie"], ty.get("glb") or "", ty.get("massstab", 1)])
         elif ty["id"] not in PLAENE and "nebel" not in ty["id"] and not (("brunnen" in ty["id"] or "marktstand" in ty["id"]) and 0 <= x < 96 and 0 <= y < 64):   # Brunnen/Stände der Waldmark: eigene Modelle (props_klar)
-            neu = stilobj.schluessel(ty["id"], t[1], t[2]) if t[0] in baum else None   # Deko-Baum mit neuem Modell aus huellen.json (wie im Web)
+            neu = stilobj.schluessel(ty["id"], t[1], t[2], nur_baeume=False)   # Bäume, Reihen (Zäune, Mauern) und Props mit neuem Modell aus huellen.json (wie im Web)
             nm = "n:" + neu if neu else ty["id"]
             if neu: NEU[nm] = (neu, ty["id"])
             tid = tnr.setdefault(nm, len(tnr))
@@ -231,11 +231,12 @@ json.dump({"typen": list(tnr), "glb": {k: glb.get(k, "") for k in tnr}, "masssta
 # Modelle der neuen Arten nach modelle/stil/obj (meshopt/Quantisierung entpacken, Godot liest sie sonst nicht)
 if not UNTER and NEU:
     GT = os.environ.get("GLTF_TRANSFORM", "npx --yes @gltf-transform/cli@4").split()
+    shutil.rmtree(os.path.join(HIER, "modelle", "stil", "obj"), ignore_errors=True)   # alte Modelle früherer Läufe nicht mitpacken
     os.makedirs(os.path.join(HIER, "modelle", "stil", "obj"), exist_ok=True)
     for mk in sorted({v[0] for v in NEU.values()}):
         z = os.path.join(HIER, "modelle", "stil", "obj", mk + ".glb")
         subprocess.run(GT + ["dequantize", os.path.join(stilobj.STIL, "obj", mk + ".glb"), z], check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-    print(len({v[0] for v in NEU.values()}), "neue Baummodelle,", sum(1 for e in objekte if tnr_rev[e[0]] in NEU), "Bäume damit")
+    print(len({v[0] for v in NEU.values()}), "neue Objektmodelle (Bäume, Reihen, Props),", sum(1 for e in objekte if tnr_rev[e[0]] in NEU), "Objekte damit")
 json.dump(stege, open(os.path.join(AUS, "stege.json"), "w"), separators=(",", ":"))
 print(len(stege), "Stege;", len(objekte), "Objekt-Plätze,", len(tnr), "Typen")
 for f in ("splat.bild", "geh.bild", "hoehe.bild", "welt.json", "plaetze.json", "objekte.json"):
