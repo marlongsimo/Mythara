@@ -106,6 +106,15 @@ func welt_holen(quelle, melde: Callable) -> Dictionary:
 		f.store_buffer(r["roh"])
 		f.close()
 		neu += 1
+	# Listen der neuen Teile (Palette „nur neue Teile“) liegen außerhalb von realtime/welt
+	for p in ["img/objekte3d/stil/huellen.json"]:
+		var r := await _anfrage(HTTPClient.METHOD_GET, RAW + commit + "/" + p, null, [], false)
+		if r["code"] == 200:
+			var ziel: String = quelle.CACHE + p
+			DirAccess.make_dir_recursive_absolute(ziel.get_base_dir())
+			var f := FileAccess.open(ziel, FileAccess.WRITE)
+			f.store_buffer(r["roh"])
+			f.close()
 	for p in baum["dateien"]:
 		if not quelle.geaendert.has(p):
 			alt[p] = baum["dateien"][p]
