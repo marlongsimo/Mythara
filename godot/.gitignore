@@ -13,3 +13,6 @@ haus/kleinteile/*.glb
 daten/inhalte_basis.json
 export_presets.cfg.vorher
 daten/inhalte_manifest_basis.json
+# Werkstatt: vom Mac-Build erzeugt (Schnappschuss der Weltquellen, öffentliche Client-ID)
+werkstatt/welt_basis/
+werkstatt/github_client.json

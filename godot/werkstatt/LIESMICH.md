@@ -1,0 +1,28 @@
+# Riftmere Werkstatt (Rolle Werkstatt)
+
+Eigene Mac-App zum Bauen der Welt per Drag and Drop. Gleicher Godot-Code und gleiche Modelle wie die Spiel-App; die Spiel-App bleibt unberührt.
+
+## Start
+- **Mac-App:** Preset „Werkstatt macOS“ (Feature `werkstatt` → `run/main_scene.werkstatt` in `project.godot`), gebaut von `.github/workflows/werkstatt-macos.yml` (nur von Hand). Unsigniert: erstes Öffnen per Rechtsklick → Öffnen.
+- **Entwicklung (Linux):** `godot --path godot res://werkstatt/werkstatt.tscn -- region=waldmark` (vorher `ci/daten_bauen.sh` für Modelle).
+- **Selbsttest mit Bildern:** `xvfb-run godot --path godot --rendering-driver opengl3 --resolution 1600x900 res://werkstatt/werkstatt.tscn -- selbsttest bilder=/tmp/bilder [speichern]`
+- **Formatprüfung:** `godot --headless --path godot -s res://werkstatt/test_format.gd` – alle Weltdateien werden Zeichen für Zeichen gleich zurückgeschrieben.
+
+## Dateien
+| Datei | Aufgabe |
+|---|---|
+| `werkstatt.gd` | lädt `main.tscn` (ohne Server) als Hintergrund, blendet Held/Gegner/Spiel-HUD aus, bearbeitbare Objekte der Region, Auswahl, Ziehen, Rückgängig |
+| `modelle.gd` | Modell je Objektart wie im Spiel (Gebäude mit Dach getrennt, Kleinteile, Bibliothek, glb, sonst Platzhalter) |
+| `kamera.gd` | Flugkamera (Maus, Trackpad, Tasten) |
+| `oberflaeche.gd` | Leiste, Palette, Vorlagen, Eigenschaften, Prüfungen, Aktualisieren/Veröffentlichen |
+| `wege.gd` | Wege als Linien in `realtime/welt/orte_wegenetz.json`, zugleich in den Boden gemalt |
+| `boden.gd` | Boden malen in `realtime/welt/regionen/<r>/gelaende.txt` |
+| `pruefungen.gd` | Schnellprüfungen (Wasser, Haus, Türen, Wege, Dreiecke je Chunk) |
+| `quelle.gd` | Weltquellen lesen/schreiben im Stil der vorhandenen Dateien |
+| `github.gd` | Aktualisieren (öffentliches Repo, ohne Anmeldung), Anmeldung (Device Flow oder Token im Schlüsselbund), PR anlegen |
+
+## Regeln
+- Speichern nur in die vorhandenen Weltformate unter `realtime/welt`. Keine neuen Formate ohne Leitstelle.
+- Keine Geheimnisse in Dateien: die GitHub-Anmeldung liegt nur im macOS-Schlüsselbund. Die Client-ID der OAuth-App ist öffentlich (Variable `WERKSTATT_GITHUB_CLIENT_ID`).
+- Keine Castle-Grounds-Dateien. `werkstatt/` liegt in keinem Inhaltspaket (`ci/pakete_bauen.py`, AUSSCHLUSS_ORDNER).
+- Veröffentlichen legt `claude/werkstatt-<datum>-<zeit>` an und stellt einen PR gegen `feature/realtime-engine`; die Integration prüft, der Nutzer gibt frei.

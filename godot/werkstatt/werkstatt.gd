@@ -1,0 +1,803 @@
+extends Node
+## Riftmere Werkstatt – Hauptszene. Lädt die Spielwelt (main.tscn, ohne Server) als Hintergrund, blendet Held, Gegner und Spiel-Oberfläche aus
+## und legt darüber die bearbeitbaren Objekte der gewählten Region (realtime/welt/regionen/<r>/objekte.json).
+## Die Spiel-App bleibt unberührt: diese Szene startet nur über das Feature „werkstatt“ (Export-Preset „Werkstatt macOS“) oder per --werkstatt-Szene.
+
+const Quelle := preload("res://werkstatt/quelle.gd")
+const Modelle := preload("res://werkstatt/modelle.gd")
+const Kamera := preload("res://werkstatt/kamera.gd")
+const Oberflaeche := preload("res://werkstatt/oberflaeche.gd")
+const Wege := preload("res://werkstatt/wege.gd")
+const Boden := preload("res://werkstatt/boden.gd")
+const Pruefungen := preload("res://werkstatt/pruefungen.gd")
+const GitHub := preload("res://werkstatt/github.gd")
+
+var quelle: Quelle
+var modelle: Modelle
+var kamera: Kamera
+var ui: Oberflaeche
+var wege: Wege
+var boden: Boden
+var pruefungen: Pruefungen
+var github: GitHub
+var haupt: Node3D        ## main.gd (Spielwelt)
+var bib := {}            ## Bibliothek: id -> Eintrag
+var bereit := false
+
+# Region
+var region: Dictionary = {}
+var ox := 0.0            ## Versatz Region -> Godot-Koordinaten (Felder)
+var oz := 0.0
+var objekte: Array = []  ## Einträge aus objekte.json (werden direkt bearbeitet)
+var knoten := {}         ## id -> Node3D
+var ebene: Node3D        ## Eltern der bearbeitbaren Objekte
+var _entfernt_gebacken: Array = []   ## [Wörterbuch, Schlüssel, Eintrag] – beim Regionswechsel zurücklegen
+var ungespeichert := false
+
+# Bearbeiten
+var modus := "objekte"   ## objekte | wege | boden
+var auswahl: Array = []  ## ids
+var undo := UndoRedo.new()
+var raster := 2.0        ## 0 = frei
+var daecher_an := true
+var zwischenablage: Array = []
+var _platzieren := ""    ## Objektart, die gerade gesetzt wird ("" = keine)
+var _geist: Node3D
+var _ziehen := false
+var _ziehen_start := Vector3.ZERO
+var _ziehen_vorher: Array = []
+var _druck_pos := Vector2.ZERO
+var _rahmen := false
+var _rahmen_knoten: ReferenceRect
+var _auswahl_kasten: Array = []      ## Linien-Knoten um die Auswahl
+var _id_zaehler := 0
+
+func _ready() -> void:
+	Engine.set_meta("werkstatt", true)
+	get_window().title = "Riftmere Werkstatt"
+	# Oberfläche in echter Größe (das Spiel skaliert auf 1280 x 720; die Werkstatt braucht Platz für Leisten)
+	get_tree().root.content_scale_mode = Window.CONTENT_SCALE_MODE_DISABLED
+	get_tree().root.content_scale_factor = maxf(1.0, DisplayServer.screen_get_scale())
+	quelle = Quelle.new()
+	for e in (quelle.json("realtime/welt/bibliothek/objekte.json") as Dictionary)["objekte"]:
+		bib[String(e["id"])] = e
+	await _inhalte_laden()
+	haupt = load("res://main.tscn").instantiate()
+	add_child(haupt)
+	while not haupt.bereit:
+		await get_tree().process_frame
+	_spielwelt_anpassen()
+	kamera = Kamera.new()
+	kamera.hoehe_bei = Callable(haupt, "_h")
+	add_child(kamera)
+	ebene = Node3D.new()
+	ebene.name = "Werkstatt_Objekte"
+	haupt.add_child(ebene)
+	modelle = Modelle.new(haupt, haupt.welt_mgr, bib)
+	wege = Wege.new(self)
+	add_child(wege)
+	boden = Boden.new(self)
+	add_child(boden)
+	pruefungen = Pruefungen.new(self)
+	github = GitHub.new()
+	add_child(github)
+	ui = Oberflaeche.new(self)
+	add_child(ui)
+	bereit = true
+	var start := "waldmark"
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("region="):
+			start = a.substr(7)
+	region_laden(start)
+	if "selbsttest" in OS.get_cmdline_user_args():
+		_selbsttest()
+
+## Neueste Modelle und Weltdaten wie die Spiel-App (Inhaltspakete aus R2); ohne Netz bleibt der letzte Stand
+func _inhalte_laden() -> void:
+	if not Inhalte.aktiv():
+		return
+	var l := Label.new()
+	l.set_anchors_preset(Control.PRESET_CENTER)
+	l.text = "Neue Inhalte werden geladen …"
+	var cl := CanvasLayer.new()
+	cl.add_child(l)
+	add_child(cl)
+	var hoeren := func(_anteil: float, t: String): l.text = t
+	Inhalte.fortschritt.connect(hoeren)
+	await Inhalte.aktualisieren()
+	Inhalte.fortschritt.disconnect(hoeren)
+	cl.queue_free()
+
+## Held, Gegner, Spiel-Oberfläche und Nebel aus; Eingaben der Spielwelt aus
+func _spielwelt_anpassen() -> void:
+	haupt.set_process_unhandled_input(false)
+	haupt.held["wurzel"].visible = false
+	for c in haupt.get_children():
+		if c is CanvasLayer:
+			(c as CanvasLayer).visible = false
+	if haupt.we != null and haupt.we.environment != null:
+		haupt.we.environment.fog_enabled = false
+		haupt.we.environment.volumetric_fog_enabled = false
+	haupt.welt_mgr.radius_laden = 6
+	haupt.welt_mgr.radius_halten = 7
+	if haupt.licht != null:
+		haupt.licht.directional_shadow_max_distance = 220.0
+
+func _process(_dt: float) -> void:
+	if not bereit:
+		return
+	# Chunks um den Blickpunkt laden: die Spielwelt lädt um den (unsichtbaren) Helden
+	var w: Node3D = haupt.held["wurzel"]
+	w.position = Vector3(kamera.mitte.x, w.position.y, kamera.mitte.z)
+	for g in haupt.gegner:
+		if g.has("wurzel") and is_instance_valid(g["wurzel"]):
+			(g["wurzel"] as Node3D).visible = ui != null and ui.gegner_zeigen
+	_auswahl_kasten_nachfuehren()
+
+# ───────────────────────── Region laden und speichern ─────────────────────────
+func region_pfad(datei: String) -> String:
+	return "realtime/welt/regionen/%s/%s" % [String(region["id"]), datei]
+
+func region_laden(id: String) -> void:
+	if ungespeichert:
+		speichern()
+	var r = quelle.json("realtime/welt/regionen/%s/region.json" % id)
+	if not (r is Dictionary):
+		ui.meldung("Region „%s“ nicht gefunden." % id, true)
+		return
+	_gebacken_zuruecklegen()
+	for k in knoten.values():
+		(k as Node).queue_free()
+	knoten.clear()
+	auswahl.clear()
+	undo.clear_history()
+	region = r
+	ox = float(region["ursprung"][0]) * 32.0 - 6400.0
+	oz = float(region["ursprung"][1]) * 32.0 - 6400.0
+	var o = quelle.json(region_pfad("objekte.json"))
+	objekte = o if o is Array else []
+	_gebacken_ausblenden()
+	for e in objekte:
+		_knoten_neu(e)
+	var b := float(region["chunks"][0]) * 32.0
+	var h := float(region["chunks"][1]) * 32.0
+	kamera.zu(Vector3(ox + b * 0.5, 0, oz + h * 0.5), clampf(maxf(b, h) * 0.9, 30.0, 400.0))
+	wege.region_geladen()
+	boden.region_geladen()
+	ungespeichert = false
+	ui.region_geladen()
+	ui.meldung("%s geladen: %d Objekte (%s)" % [region.get("name", id), objekte.size(), quelle.herkunft(region_pfad("objekte.json"))])
+
+## Die gebackenen Objekte, die zu dieser Region gehören, aus dem Chunk-Manager nehmen – sie kommen bearbeitbar aus objekte.json
+func _gebacken_ausblenden() -> void:
+	var wm = haupt.welt_mgr
+	for e in objekte:
+		var typ := String(e["objekt"])
+		var x := ox + float(e["x"])
+		var z := oz + float(e["y"])
+		var k: Vector2i = wm._chunk_von(x, z)
+		var ti: int = wm.obj_typen.find(typ)
+		for d in [wm.obj_je_chunk, wm.gebaeude_je_chunk, wm.klein_je_chunk]:
+			var liste: Array = d.get(k, [])
+			for i in range(liste.size() - 1, -1, -1):
+				var p = liste[i]
+				var gleich := false
+				if p is Array:
+					gleich = int(p[0]) == ti and absf(float(p[1]) - x) < 0.6 and absf(float(p[2]) - z) < 0.6
+				elif p is Dictionary:
+					gleich = String(p["id"]) == typ and absf(float(p["x"]) - x) < 1.6 and absf(float(p["y"]) - z) < 1.6
+				if gleich:
+					_entfernt_gebacken.append([d, k, p])
+					liste.remove_at(i)
+					break
+	wm.alles_neu()
+
+func _gebacken_zuruecklegen() -> void:
+	for t in _entfernt_gebacken:
+		var d: Dictionary = t[0]
+		if not d.has(t[1]):
+			d[t[1]] = []
+		d[t[1]].append(t[2])
+	_entfernt_gebacken.clear()
+
+func _knoten_neu(e: Dictionary) -> Node3D:
+	if not e.has("id"):
+		e["id"] = neue_id(String(e["objekt"]))
+	var n := modelle.bauen(String(e["objekt"]))
+	ebene.add_child(n)
+	modelle.platzieren(n, e, ox, oz)
+	n.set_meta("eintrag", e)
+	var d := n.get_node_or_null("dach")
+	if d != null:
+		(d as Node3D).visible = daecher_an
+	knoten[String(e["id"])] = n
+	return n
+
+func eintrag(id: String) -> Dictionary:
+	var n: Node3D = knoten.get(id)
+	return n.get_meta("eintrag") if n != null else {}
+
+func neue_id(typ: String) -> String:
+	var basis := "ws_%s_%s" % [typ.get_slice("_", 0).substr(0, 6), str(int(Time.get_unix_time_from_system()) % 1000000)]
+	while true:
+		_id_zaehler += 1
+		var id := "%s_%d" % [basis, _id_zaehler]
+		if not knoten.has(id):
+			return id
+	return ""
+
+func speichern() -> void:
+	if region.is_empty():
+		return
+	quelle.json_schreiben(region_pfad("objekte.json"), objekte, "Objekte in %s" % region.get("name", region["id"]))
+	wege.speichern()
+	boden.speichern()
+	ungespeichert = false
+	ui.region_geladen()
+	ui.meldung("Gespeichert (%d Dateien warten auf „Veröffentlichen“)." % quelle.geaendert.size())
+
+func geaendert_markieren() -> void:
+	ungespeichert = true
+	ui.titel_aktualisieren()
+	ui.eigenschaften_zeigen()
+
+# ───────────────────────── Änderungen mit Rückgängig ─────────────────────────
+## Ein Eintrag bekommt neue Werte (Kopie), Knoten wird nachgeführt
+func _werte_setzen(id: String, werte: Dictionary) -> void:
+	var n: Node3D = knoten.get(id)
+	if n == null:
+		return
+	var e: Dictionary = n.get_meta("eintrag")
+	e.clear()
+	e.merge(werte.duplicate(true))
+	modelle.platzieren(n, e, ox, oz)
+	geaendert_markieren()
+
+func _hinzufuegen(e: Dictionary) -> void:
+	objekte.append(e)
+	_knoten_neu(e)
+	geaendert_markieren()
+
+func _entfernen(id: String) -> void:
+	var n: Node3D = knoten.get(id)
+	if n == null:
+		return
+	objekte.erase(n.get_meta("eintrag"))
+	knoten.erase(id)
+	auswahl.erase(id)
+	n.queue_free()
+	geaendert_markieren()
+
+func aendern(ids: Array, neu: Array, name: String) -> void:
+	var alt: Array = []
+	for id in ids:
+		alt.append(eintrag(id).duplicate(true))
+	undo.create_action(name)
+	for i in ids.size():
+		undo.add_do_method(_werte_setzen.bind(ids[i], neu[i]))
+		undo.add_undo_method(_werte_setzen.bind(ids[i], alt[i]))
+	undo.commit_action()
+
+func hinzufuegen(eintraege: Array, name: String) -> void:
+	undo.create_action(name)
+	for e in eintraege:
+		undo.add_do_method(_hinzufuegen.bind(e))
+		undo.add_undo_method(_entfernen.bind(String(e["id"])))
+	undo.commit_action()
+	auswahl = eintraege.map(func(e): return String(e["id"]))
+	ui.eigenschaften_zeigen()
+
+func loeschen(ids: Array) -> void:
+	if ids.is_empty():
+		return
+	undo.create_action("Löschen")
+	for id in ids:
+		var e: Dictionary = eintrag(id)
+		undo.add_do_method(_entfernen.bind(id))
+		undo.add_undo_method(_hinzufuegen.bind(e))
+	undo.commit_action()
+	auswahl.clear()
+	ui.eigenschaften_zeigen()
+
+func rueckgaengig() -> void:
+	if undo.has_undo():
+		ui.meldung("Rückgängig: " + undo.get_current_action_name())
+		undo.undo()
+
+func wiederholen() -> void:
+	if undo.has_redo():
+		undo.redo()
+		ui.meldung("Wiederholt: " + undo.get_current_action_name())
+
+func drehen(grad: float) -> void:
+	var neu: Array = []
+	for id in auswahl:
+		var e := eintrag(id).duplicate(true)
+		var d := fposmod(float(e.get("dreh", 0)) + grad, 360.0)
+		if d == 0.0:
+			e.erase("dreh")
+		else:
+			e["dreh"] = d
+		neu.append(e)
+	aendern(auswahl.duplicate(), neu, "Drehen")
+
+func kopieren() -> void:
+	zwischenablage = auswahl.map(func(id): return eintrag(id).duplicate(true))
+	ui.meldung("%d kopiert" % zwischenablage.size())
+
+func einfuegen(versatz := Vector2(2, 2)) -> void:
+	if zwischenablage.is_empty():
+		return
+	var neu: Array = []
+	for e in zwischenablage:
+		var k: Dictionary = (e as Dictionary).duplicate(true)
+		k["id"] = neue_id(String(k["objekt"]))
+		k["x"] = float(k["x"]) + versatz.x
+		k["y"] = float(k["y"]) + versatz.y
+		neu.append(k)
+	hinzufuegen(neu, "Einfügen")
+	zwischenablage = neu.map(func(e): return (e as Dictionary).duplicate(true))
+
+func einrasten(v: float) -> float:
+	if raster <= 0.0:
+		return snappedf(v, 0.05)
+	return snappedf(v, raster)
+
+func daecher(an: bool) -> void:
+	daecher_an = an
+	for n in knoten.values():
+		var d := (n as Node3D).get_node_or_null("dach")
+		if d != null:
+			(d as Node3D).visible = an
+	for d in haupt.welt_mgr.alle_daecher:
+		if is_instance_valid(d):
+			(d as Node3D).visible = an
+
+# ───────────────────────── Platzieren aus der Palette ─────────────────────────
+func platzieren_beginnen(typ: String) -> void:
+	platzieren_ende()
+	_platzieren = typ
+	_geist = modelle.bauen(typ)
+	ebene.add_child(_geist)
+	_geist_einfaerben(_geist)
+	ui.meldung("„%s“ setzen: klicken (Shift = mehrere), R dreht, Esc bricht ab." % String(bib.get(typ, {}).get("name", typ)))
+
+func platzieren_ende() -> void:
+	_platzieren = ""
+	if _geist != null:
+		_geist.queue_free()
+		_geist = null
+
+func _geist_einfaerben(n: Node) -> void:
+	if n is GeometryInstance3D:
+		(n as GeometryInstance3D).transparency = 0.45
+	for c in n.get_children():
+		_geist_einfaerben(c)
+
+func _geist_bewegen(px: Vector2) -> void:
+	var p = boden_treffer(px)
+	if p == null:
+		return
+	var e := {"objekt": _platzieren, "x": einrasten(p.x - ox), "y": einrasten(p.z - oz)}
+	var d := float(_geist.get_meta("dreh", 0.0))
+	if d != 0.0:
+		e["dreh"] = d
+	modelle.platzieren(_geist, e, ox, oz)
+
+func _geist_absetzen() -> void:
+	var e := {"id": neue_id(_platzieren), "objekt": _platzieren, "x": einrasten(_geist.position.x - ox), "y": einrasten(_geist.position.z - oz)}
+	var d := float(_geist.get_meta("dreh", 0.0))
+	if d != 0.0:
+		e["dreh"] = d
+	hinzufuegen([e], "Setzen")
+
+# ───────────────────────── Strahl, Treffer ─────────────────────────
+## Punkt am Boden unter dem Bildpunkt (oder null)
+func boden_treffer(px: Vector2):
+	var s := kamera.strahl(px)
+	var o: Vector3 = s[0]
+	var d: Vector3 = s[1]
+	var t := 0.0
+	var vorher := 0.0
+	while t < 2500.0:
+		var p := o + d * t
+		if p.y <= haupt._h(p.x, p.z):
+			var a := vorher
+			var b := t
+			for i in 12:
+				var m := (a + b) * 0.5
+				var q := o + d * m
+				if q.y <= haupt._h(q.x, q.z):
+					b = m
+				else:
+					a = m
+			return o + d * b
+		vorher = t
+		t += maxf(0.25, t * 0.01)
+	if absf(d.y) > 0.001:
+		var tb := -o.y / d.y
+		if tb > 0.0:
+			return o + d * tb
+	return null
+
+## Nächstes bearbeitbares Objekt unter dem Bildpunkt (id oder "")
+func objekt_treffer(px: Vector2) -> String:
+	var s := kamera.strahl(px)
+	var o: Vector3 = s[0]
+	var d: Vector3 = s[1]
+	var bester := ""
+	var best_t := INF
+	for id in knoten:
+		var n: Node3D = knoten[id]
+		var inv := n.global_transform.affine_inverse()
+		var lo := inv * o
+		var ld := (inv.basis * d)
+		var bb: AABB = modelle.aabb(n)
+		var t = _strahl_aabb(lo, ld, bb.grow(0.15))
+		if t != null and float(t) < best_t:
+			best_t = float(t)
+			bester = id
+	return bester
+
+static func _strahl_aabb(o: Vector3, d: Vector3, bb: AABB):
+	var tmin := -INF
+	var tmax := INF
+	for i in 3:
+		if absf(d[i]) < 1e-8:
+			if o[i] < bb.position[i] or o[i] > bb.end[i]:
+				return null
+		else:
+			var t1 := (bb.position[i] - o[i]) / d[i]
+			var t2 := (bb.end[i] - o[i]) / d[i]
+			tmin = maxf(tmin, minf(t1, t2))
+			tmax = minf(tmax, maxf(t1, t2))
+	if tmax < maxf(tmin, 0.0):
+		return null
+	return maxf(tmin, 0.0)
+
+# ───────────────────────── Eingabe ─────────────────────────
+func _unhandled_input(ev: InputEvent) -> void:
+	if not bereit:
+		return
+	if ev is InputEventKey and ev.pressed and not ev.echo:
+		if _taste(ev as InputEventKey):
+			get_viewport().set_input_as_handled()
+			return
+	if ev is InputEventKey and (ev as InputEventKey).keycode == KEY_SPACE:
+		kamera.leertaste = ev.pressed
+	if kamera.eingabe(ev):
+		get_viewport().set_input_as_handled()
+		return
+	if modus == "wege":
+		if wege.eingabe(ev):
+			get_viewport().set_input_as_handled()
+		return
+	if modus == "boden":
+		if boden.eingabe(ev):
+			get_viewport().set_input_as_handled()
+		return
+	_objekte_eingabe(ev)
+
+func _objekte_eingabe(ev: InputEvent) -> void:
+	if ev is InputEventMouseMotion:
+		var mm := ev as InputEventMouseMotion
+		if _platzieren != "":
+			_geist_bewegen(mm.position)
+			return
+		if _ziehen:
+			var p = boden_treffer(mm.position)
+			if p != null:
+				var dx: float = einrasten(p.x - _ziehen_start.x) if raster > 0.0 else p.x - _ziehen_start.x
+				var dz: float = einrasten(p.z - _ziehen_start.z) if raster > 0.0 else p.z - _ziehen_start.z
+				for i in auswahl.size():
+					var n: Node3D = knoten.get(auswahl[i])
+					if n == null:
+						continue
+					var e: Dictionary = n.get_meta("eintrag")
+					e["x"] = einrasten(float(_ziehen_vorher[i]["x"]) + dx)
+					e["y"] = einrasten(float(_ziehen_vorher[i]["y"]) + dz)
+					modelle.platzieren(n, e, ox, oz)
+			return
+		if _rahmen:
+			_rahmen_knoten.position = Vector2(minf(_druck_pos.x, mm.position.x), minf(_druck_pos.y, mm.position.y))
+			_rahmen_knoten.size = (mm.position - _druck_pos).abs()
+			return
+	if ev is InputEventMouseButton and (ev as InputEventMouseButton).button_index == MOUSE_BUTTON_LEFT:
+		var mb := ev as InputEventMouseButton
+		if mb.pressed:
+			_druck_pos = mb.position
+			if _platzieren != "":
+				_geist_bewegen(mb.position)
+				_geist_absetzen()
+				if not mb.shift_pressed:
+					platzieren_ende()
+				return
+			var id := objekt_treffer(mb.position)
+			if id == "":
+				if not mb.shift_pressed:
+					auswahl.clear()
+				_rahmen = true
+				_rahmen_knoten = ReferenceRect.new()
+				_rahmen_knoten.border_color = Color(1, 0.85, 0.3)
+				_rahmen_knoten.editor_only = false
+				_rahmen_knoten.position = mb.position
+				ui.ebene.add_child(_rahmen_knoten)
+			else:
+				if mb.shift_pressed or mb.is_command_or_control_pressed():
+					if id in auswahl:
+						auswahl.erase(id)
+					else:
+						auswahl.append(id)
+				elif not (id in auswahl):
+					auswahl = [id]
+				if id in auswahl:
+					var p = boden_treffer(mb.position)
+					if p != null:
+						if mb.alt_pressed:
+							kopieren()
+							einfuegen(Vector2.ZERO)
+						_ziehen = true
+						_ziehen_start = p
+						_ziehen_vorher = auswahl.map(func(i): return eintrag(i).duplicate(true))
+			ui.eigenschaften_zeigen()
+		else:
+			if _ziehen:
+				_ziehen = false
+				var neu: Array = auswahl.map(func(i): return eintrag(i).duplicate(true))
+				var bewegt := false
+				for i in neu.size():
+					if not is_equal_approx(float(neu[i]["x"]), float(_ziehen_vorher[i]["x"])) or not is_equal_approx(float(neu[i]["y"]), float(_ziehen_vorher[i]["y"])):
+						bewegt = true
+				if bewegt:
+					# zurück auf vorher und als eine Aktion mit Rückgängig ausführen
+					for i in auswahl.size():
+						_werte_setzen(auswahl[i], _ziehen_vorher[i])
+					aendern(auswahl.duplicate(), neu, "Verschieben")
+			if _rahmen:
+				_rahmen = false
+				var r := Rect2(_rahmen_knoten.position, _rahmen_knoten.size)
+				_rahmen_knoten.queue_free()
+				if r.size.length() > 6.0:
+					for id in knoten:
+						var n: Node3D = knoten[id]
+						if kamera.cam.is_position_behind(n.global_position):
+							continue
+						if r.has_point(kamera.cam.unproject_position(n.global_position)) and not (id in auswahl):
+							auswahl.append(id)
+				ui.eigenschaften_zeigen()
+
+func _taste(k: InputEventKey) -> bool:
+	if get_viewport().gui_get_focus_owner() is LineEdit or get_viewport().gui_get_focus_owner() is SpinBox:
+		return false
+	var cmd := k.is_command_or_control_pressed()
+	match k.keycode:
+		KEY_ESCAPE:
+			platzieren_ende()
+			auswahl.clear()
+			wege.abbrechen()
+			ui.eigenschaften_zeigen()
+			return true
+		KEY_Z:
+			if cmd:
+				if k.shift_pressed: wiederholen()
+				else: rueckgaengig()
+				return true
+		KEY_Y:
+			if cmd:
+				wiederholen()
+				return true
+		KEY_S:
+			if cmd:
+				speichern()
+				return true
+		KEY_C:
+			if cmd:
+				kopieren()
+				return true
+		KEY_V:
+			if cmd:
+				einfuegen()
+				return true
+		KEY_D:
+			if cmd:
+				kopieren()
+				einfuegen()
+				return true
+		KEY_R:
+			var grad := 15.0 if k.shift_pressed else 90.0
+			if _geist != null:
+				_geist.set_meta("dreh", fposmod(float(_geist.get_meta("dreh", 0.0)) + grad, 360.0))
+				_geist_bewegen(get_viewport().get_mouse_position())
+			elif modus == "objekte" and not auswahl.is_empty():
+				drehen(grad)
+			return true
+		KEY_DELETE, KEY_BACKSPACE:
+			if modus == "objekte":
+				loeschen(auswahl.duplicate())
+			elif modus == "wege":
+				wege.punkt_loeschen()
+			return true
+		KEY_G:
+			ui.raster_umschalten()
+			return true
+		KEY_H:
+			daecher(not daecher_an)
+			ui.daecher_knopf_setzen()
+			return true
+		KEY_F:
+			if not auswahl.is_empty():
+				var n: Node3D = knoten.get(auswahl[0])
+				if n != null:
+					kamera.zu(n.global_position, 30.0)
+			return true
+		KEY_1:
+			ui.modus_setzen("objekte"); return true
+		KEY_2:
+			ui.modus_setzen("wege"); return true
+		KEY_3:
+			ui.modus_setzen("boden"); return true
+	return false
+
+# ───────────────────────── Auswahl-Rahmen in 3D ─────────────────────────
+var _kasten_mat: StandardMaterial3D
+func _auswahl_kasten_nachfuehren() -> void:
+	if _kasten_mat == null:
+		_kasten_mat = StandardMaterial3D.new()
+		_kasten_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		_kasten_mat.albedo_color = Color(1.0, 0.82, 0.25)
+		_kasten_mat.no_depth_test = true
+	while _auswahl_kasten.size() > auswahl.size():
+		(_auswahl_kasten.pop_back() as Node).queue_free()
+	while _auswahl_kasten.size() < auswahl.size():
+		var mi := MeshInstance3D.new()
+		mi.material_override = _kasten_mat
+		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		ebene.add_child(mi)
+		_auswahl_kasten.append(mi)
+	for i in auswahl.size():
+		var n: Node3D = knoten.get(auswahl[i])
+		var mi: MeshInstance3D = _auswahl_kasten[i]
+		if n == null:
+			mi.visible = false
+			continue
+		mi.visible = true
+		var bb: AABB = modelle.aabb(n)
+		if mi.get_meta("bb", AABB()) != bb:
+			mi.mesh = _kasten_mesh(bb)
+			mi.set_meta("bb", bb)
+		mi.global_transform = n.global_transform
+
+static func _kasten_mesh(bb: AABB) -> ImmediateMesh:
+	var m := ImmediateMesh.new()
+	m.surface_begin(Mesh.PRIMITIVE_LINES)
+	var p := bb.position
+	var e := bb.end
+	var ecken := [Vector3(p.x, p.y, p.z), Vector3(e.x, p.y, p.z), Vector3(e.x, p.y, e.z), Vector3(p.x, p.y, e.z),
+		Vector3(p.x, e.y, p.z), Vector3(e.x, e.y, p.z), Vector3(e.x, e.y, e.z), Vector3(p.x, e.y, e.z)]
+	for kante in [[0, 1], [1, 2], [2, 3], [3, 0], [4, 5], [5, 6], [6, 7], [7, 4], [0, 4], [1, 5], [2, 6], [3, 7]]:
+		m.surface_add_vertex(ecken[kante[0]])
+		m.surface_add_vertex(ecken[kante[1]])
+	m.surface_end()
+	return m
+
+# ───────────────────────── Selbsttest (Linux, ohne Fenster: Bilder für den Nutzer) ─────────────────────────
+func _selbsttest() -> void:
+	var ordner := ""
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("bilder="):
+			ordner = a.substr(7)
+	await _warten(40)
+	await _bild(ordner, "1_region")
+	var n0 := objekte.size()
+	var mitte := Vector2(float(region["chunks"][0]) * 16.0, float(region["chunks"][1]) * 16.0)
+	kamera.zu(Vector3(ox + mitte.x + 12.0, 0, oz + mitte.y + 6.0), 34.0)
+	await _warten(5)
+	var vp := get_viewport().get_visible_rect().size
+	# 1. aus der Palette ziehen und absetzen (wie Drag and Drop): Haus wählen, Maus bewegen, klicken
+	platzieren_beginnen("dorf_haus_holz_02")
+	_maus_bewegen(vp * Vector2(0.55, 0.5))
+	_taste_druecken(KEY_R)
+	_maus_klick(vp * Vector2(0.55, 0.5))
+	await _warten(3)
+	var haus: String = auswahl[0] if not auswahl.is_empty() else ""
+	print("SELBSTTEST Palette→Welt: ", objekte.size() - n0, " neu, Drehung ", eintrag(haus).get("dreh", 0))
+	# 2. Baum setzen, dann mit der Maus verschieben (Raster 2 m)
+	platzieren_beginnen("stil_eiche_01")
+	_maus_bewegen(vp * Vector2(0.7, 0.62))
+	_maus_klick(vp * Vector2(0.7, 0.62))
+	await _warten(3)
+	var baum: String = auswahl[0]
+	var vorher := eintrag(baum).duplicate()
+	var bp := kamera.cam.unproject_position(knoten[baum].global_position + Vector3(0, 1.5, 0))
+	_maus_druck(bp, true)
+	for i in 10:
+		_maus_bewegen(bp + Vector2(i * 9.0, -i * 4.0))
+	_maus_druck(bp + Vector2(90, -40), false)
+	await _warten(2)
+	print("SELBSTTEST Verschieben: ", vorher["x"], ",", vorher["y"], " → ", eintrag(baum)["x"], ",", eintrag(baum)["y"])
+	_taste_druecken(KEY_Z, true)
+	print("SELBSTTEST Rückgängig: ", eintrag(baum)["x"], ",", eintrag(baum)["y"])
+	_taste_druecken(KEY_Z, true, true)
+	# 3. Rahmen-Auswahl und kopieren
+	_maus_druck(vp * Vector2(0.45, 0.4), true)
+	_maus_bewegen(vp * Vector2(0.8, 0.75))
+	_maus_druck(vp * Vector2(0.8, 0.75), false)
+	print("SELBSTTEST Rahmen: ", auswahl.size(), " gewählt")
+	auswahl = [haus]
+	ui.eigenschaften_zeigen()
+	await _warten(10)
+	await _bild(ordner, "2_gesetzt")
+	daecher(false)
+	await _warten(5)
+	await _bild(ordner, "3_ohne_dach")
+	daecher(true)
+	# 4. Weg anlegen (drei Punkte) – wird in den Boden gemalt
+	ui.modus_setzen("wege")
+	await _warten(2)
+	wege._weg_neu({"name": "Testweg", "breite": 2, "zeichen": "p", "punkte": []})
+	wege._neu_modus = true
+	for f in [Vector2(0.3, 0.75), Vector2(0.45, 0.6), Vector2(0.62, 0.68)]:
+		_maus_klick(vp * f)
+	wege.abbrechen()
+	await _warten(10)
+	await _bild(ordner, "4_weg")
+	# 5. Boden malen (Sand)
+	ui.modus_setzen("boden")
+	boden.art = "s"
+	boden.groesse = 2
+	_maus_druck(vp * Vector2(0.35, 0.35), true)
+	for i in 12:
+		_maus_bewegen(vp * Vector2(0.35 + i * 0.01, 0.35))
+	_maus_druck(vp * Vector2(0.47, 0.35), false)
+	await _warten(10)
+	await _bild(ordner, "5_boden")
+	ui.modus_setzen("objekte")
+	ui._pruefen_zeigen(pruefungen.alle())
+	await _warten(3)
+	await _bild(ordner, "6_pruefung")
+	print("SELBSTTEST Prüfungen: ", pruefungen.alle().map(func(e): return ("ok " if e["ok"] else "NEIN ") + e["text"]))
+	if "speichern" in OS.get_cmdline_user_args():
+		speichern()
+		print("SELBSTTEST geändert: ", quelle.geaendert)
+	print("SELBSTTEST fertig")
+	get_tree().quit()
+
+func _maus_bewegen(p: Vector2) -> void:
+	var e := InputEventMouseMotion.new()
+	e.position = p
+	e.global_position = p
+	Input.parse_input_event(e)
+	Input.flush_buffered_events()
+
+func _maus_druck(p: Vector2, an: bool) -> void:
+	var e := InputEventMouseButton.new()
+	e.button_index = MOUSE_BUTTON_LEFT
+	e.pressed = an
+	e.position = p
+	e.global_position = p
+	Input.parse_input_event(e)
+	Input.flush_buffered_events()
+
+func _maus_klick(p: Vector2) -> void:
+	_maus_druck(p, true)
+	_maus_druck(p, false)
+
+func _taste_druecken(k: Key, cmd := false, shift := false) -> void:
+	var e := InputEventKey.new()
+	e.keycode = k
+	e.pressed = true
+	e.ctrl_pressed = cmd
+	e.shift_pressed = shift
+	Input.parse_input_event(e)
+	Input.flush_buffered_events()
+
+func _warten(n: int) -> void:
+	for i in n:
+		await get_tree().process_frame
+
+func _bild(ordner: String, name: String) -> void:
+	if ordner == "":
+		return
+	await RenderingServer.frame_post_draw
+	get_viewport().get_texture().get_image().save_png(ordner.path_join(name + ".png"))
+	print("SELBSTTEST Bild ", name)
