@@ -10,8 +10,8 @@ extends Skala
 
 const OHNE_WAFFENWAHL := true
 const FRISUREN := {
-	"mann": [["glatze", "Glatze"], ["undercut", "Undercut"], ["knoten", "Haarknoten"], ["stachel", "Stachelig"], ["langzopf", "Langer Zopf"], ["offen", "Schulterlang"], ["halbglatze", "Halbglatze"], ["kurzhaar", "Kurzhaar"]],
-	"frau": [["glatze", "Glatze"], ["dutt", "Dutt"], ["wellen", "Gewellt"], ["bob", "Bob"], ["seitenzopf", "Seitenzopf"], ["pferdeschwanz", "Pferdeschwanz"], ["kurzhaar", "Kurzhaar"], ["dreads", "Lange Dreads"]],
+	"mann": [["glatze", "Glatze"], ["undercut", "Undercut"], ["knoten", "Haarknoten"], ["stachel", "Stachelig"], ["langzopf", "Langer Zopf"], ["offen", "Schulterlang"], ["halbglatze", "Halbglatze"], ["kurzhaar", "Kurz geschoren"]],
+	"frau": [["glatze", "Glatze"], ["dutt", "Dutt"], ["wellen", "Gewellt"], ["bob", "Bob"], ["seitenzopf", "Seitenzopf"], ["pferdeschwanz", "Pferdeschwanz"], ["kurzhaar", "Kurz geschoren"], ["dreads", "Lange Dreads"]],
 }
 const FRISUR_BILD := {
 	"mann": {"undercut": "militaer", "knoten": "undercut_bun", "stachel": "zerzaust", "langzopf": "zopf_eng", "offen": "scheitel"},
