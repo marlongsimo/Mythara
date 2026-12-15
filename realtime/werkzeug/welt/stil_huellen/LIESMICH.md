@@ -7,7 +7,7 @@ Das Spiel nimmt sie in den Gebieten aus `img/objekte3d/stil/huellen.json` statt 
 - Die Module liegen nicht im Repo; die Seite erwartet sie unter `/pak/gebaeude/module_aussen/<wand_…|dach_…|gemeinsam>/…_Aussen.glb` auf einem lokalen Server (`python3 -m http.server 8790` in einem Ordner mit `pak/`, `three/`, `vorschau/roll/`).
 - Ablauf:
   1. `python3 -I werkzeug/welt/stil_huellen/plaene_je_stil.py <server>/vorschau/roll` (Baupläne je Stil aus den Gebieten)
-  2. je Stil `node export.cjs <stil> <ausgabeordner> "wand=<wand>&deckung=<deckung>&q=20&liste=roll/<stil>.json"` (`q`: Farbstufen; 20 hält die Hüllen unter 120 KB)
+  2. je Stil `node export.cjs <stil> <ausgabeordner> "wand=<wand>&deckung=<deckung>&q=20&liste=roll/<stil>.json"` (`q`: Farbstufen; 20 hält die meisten Hüllen unter 120 KB, große Häuser mit `q=14`: grauwacht_kaserne_01, hochland_stadthaus_04, hochland_zunfthaus_01, kielmund_hafenmeisterei_01, lehm_taverne_01, ocker_lehmfeste_01, waldmark_rathaus_holz_01)
   3. je Datei `npx @gltf-transform/cli@4 meshopt <ein> <aus>` nach `img/objekte3d/stil/`, Liste in `huellen.json` unter `plaene`.
 - Inhalt je Datei: Gruppen `huelle` und `dach`, je Muster und Farbe ein Netz; Farbschwankung und Abnutzung der Pipeline stecken in den Farben der Netze.
 - Größe und Lage wie im Bauplan (Körper, Türen, Fenster); Wand 2,6 m, Sockel 0,3 m, Tür 1,0 × 2,05 m. Zeltdächer ab 2 × 2 m, Pultdächer steigen zum Haupthaus.
