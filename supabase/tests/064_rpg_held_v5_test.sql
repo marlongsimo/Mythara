@@ -10,34 +10,34 @@ insert into public.rpg_held (user_id, geschlecht, frisur, bart, haarfarbe, hautf
   ('00000000-0000-0000-0000-0000000064a1', 'mann', 'offen', 'kurz', 'grau', 'hell', 'bogen', 1234, 2) on conflict do nothing;
 \ir ../064_rpg_held_v5.sql
 \ir ../064_rpg_held_v5.sql
-select pg_temp.ok((select oberteil = 'natur' from public.rpg_held where user_id = '00000000-0000-0000-0000-0000000064a1'), 'bestehender Held: Oberteil natur (wie bisher)');
+select pg_temp.ok((select oberteil = 'leinen' from public.rpg_held where user_id = '00000000-0000-0000-0000-0000000064a1'), 'bestehender Held: Oberteil leinen (wie bisher)');
 -- Editor
 set role authenticated;
 select set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-0000000064a1', false);
-select pg_temp.ok((public.rpg_held_lesen() -> 'aussehen' ->> 'oberteil') = 'natur', 'lesen: Oberteil kommt mit');
+select pg_temp.ok((public.rpg_held_lesen() -> 'aussehen' ->> 'oberteil') = 'leinen', 'lesen: Oberteil kommt mit');
 select pg_temp.ok((public.rpg_held_speichern('{"g":"mann","frisur":"offen","bart":"kurz","haar":"grau","haut":"hell"}', 'bogen') -> 'aussehen' ->> 'frisur') = 'offen', 'Editor: alter Client ohne Oberteil speichert unverändert');
-select pg_temp.fehler('select public.rpg_held_speichern(''{"g":"mann","frisur":"offen","bart":"kurz","haar":"grau","haut":"hell","oberteil":"rot"}'', ''bogen'')', 'Nias Salon', 'Editor: Oberteil ändern nur im Salon');
+select pg_temp.fehler('select public.rpg_held_speichern(''{"g":"mann","frisur":"offen","bart":"kurz","haar":"grau","haut":"hell","oberteil":"weinrot"}'', ''bogen'')', 'Nias Salon', 'Editor: Oberteil ändern nur im Salon');
 select set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-0000000064b2', false);
-select pg_temp.ok((public.rpg_held_speichern('{"g":"frau","frisur":"dreads","haar":"schwarz","haut":"dunkel","oberteil":"blau"}', 'stab') -> 'aussehen' ->> 'oberteil') = 'blau', 'Editor: neuer Held mit Dreads und blauem Oberteil');
+select pg_temp.ok((public.rpg_held_speichern('{"g":"frau","frisur":"dreads","haar":"schwarz","haut":"dunkel","oberteil":"himmelblau"}', 'stab') -> 'aussehen' ->> 'oberteil') = 'himmelblau', 'Editor: neuer Held mit Dreads und himmelblauem Oberteil');
 reset role;
-select pg_temp.ok((select frisur = 'dreads' and oberteil = 'blau' from public.rpg_held where user_id = '00000000-0000-0000-0000-0000000064b2'), 'Editor: gespeichert');
+select pg_temp.ok((select frisur = 'dreads' and oberteil = 'himmelblau' from public.rpg_held where user_id = '00000000-0000-0000-0000-0000000064b2'), 'Editor: gespeichert');
 set role authenticated;
 select set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-0000000064b2', false);
 select pg_temp.fehler('select public.rpg_held_speichern(''{"g":"frau","frisur":"dreads","haar":"schwarz","haut":"dunkel","oberteil":"pink"}'', ''stab'')', 'Oberteil', 'Editor: unbekannte Oberteilfarbe abgelehnt');
 reset role;
 -- Salon (Spielserver)
 set role service_role;
-select pg_temp.ok(public.rpg_held_aussehen_setzen('00000000-0000-0000-0000-0000000064a1', '{"g":"mann","frisur":"halbglatze","bart":"vollbart","haar":"schwarz","haut":"hell","oberteil":"gruen"}'), 'Salon: Halbglatze und grünes Oberteil');
-select pg_temp.ok(public.rpg_held_aussehen_setzen('00000000-0000-0000-0000-0000000064a1', '{"g":"mann","frisur":"kurzhaar","bart":"vollbart","haar":"schwarz","haut":"hell","oberteil":"gruen"}'), 'Salon: Kurzhaar (Mann)');
+select pg_temp.ok(public.rpg_held_aussehen_setzen('00000000-0000-0000-0000-0000000064a1', '{"g":"mann","frisur":"halbglatze","bart":"vollbart","haar":"schwarz","haut":"hell","oberteil":"waldgruen"}'), 'Salon: Halbglatze und waldgrünes Oberteil');
+select pg_temp.ok(public.rpg_held_aussehen_setzen('00000000-0000-0000-0000-0000000064a1', '{"g":"mann","frisur":"kurzhaar","bart":"vollbart","haar":"schwarz","haut":"hell","oberteil":"waldgruen"}'), 'Salon: Kurzhaar (Mann)');
 select pg_temp.fehler('select public.rpg_held_aussehen_setzen(''00000000-0000-0000-0000-0000000064a1'', ''{"g":"mann","frisur":"dreads","bart":"ohne","haar":"grau","haut":"hell"}'')', 'Frisur ungültig', 'Salon: Dreads nur für die Frau');
 select pg_temp.fehler('select public.rpg_held_aussehen_setzen(''00000000-0000-0000-0000-0000000064a1'', ''{"g":"mann","frisur":"offen","bart":"ohne","haar":"grau","haut":"hell","oberteil":"gold"}'')', 'Oberteil', 'Salon: unbekannte Oberteilfarbe abgelehnt');
 reset role;
-select pg_temp.ok((select frisur = 'kurzhaar' and oberteil = 'gruen' and waffe = 'bogen' and skill_staerke = 1234 and questpunkte = 2
+select pg_temp.ok((select frisur = 'kurzhaar' and oberteil = 'waldgruen' and waffe = 'bogen' and skill_staerke = 1234 and questpunkte = 2
   from public.rpg_held where user_id = '00000000-0000-0000-0000-0000000064a1'), 'Salon: Aussehen neu, Startwaffe, Werte und Fortschritt unverändert');
 set role service_role;
-select pg_temp.ok(public.rpg_held_aussehen_setzen('00000000-0000-0000-0000-0000000064a1', '{"g":"mann","frisur":"offen","bart":"kurz","haar":"grau","haut":"hell"}'), 'Salon: ohne Oberteil-Angabe → natur');
+select pg_temp.ok(public.rpg_held_aussehen_setzen('00000000-0000-0000-0000-0000000064a1', '{"g":"mann","frisur":"offen","bart":"kurz","haar":"grau","haut":"hell"}'), 'Salon: ohne Oberteil-Angabe → leinen');
 reset role;
-select pg_temp.ok((select oberteil = 'natur' from public.rpg_held where user_id = '00000000-0000-0000-0000-0000000064a1'), 'Salon: Oberteil natur');
+select pg_temp.ok((select oberteil = 'leinen' from public.rpg_held where user_id = '00000000-0000-0000-0000-0000000064a1'), 'Salon: Oberteil leinen');
 \ir ../064_rpg_held_v5_rueckbau.sql
 select pg_temp.ok((select count(*) = 0 from information_schema.columns where table_name = 'rpg_held' and column_name = 'oberteil'), 'Rückbau: Spalte oberteil entfernt');
 select pg_temp.ok((select count(*) = 0 from pg_proc where proname = 'rpg_held_oberteil_ok'), 'Rückbau: Prüffunktion entfernt');
@@ -47,5 +47,5 @@ select pg_temp.ok((public.rpg_held_lesen() -> 'aussehen' ->> 'frisur') = 'offen'
 select pg_temp.fehler('select public.rpg_held_speichern(''{"g":"frau","frisur":"kurzhaar","haar":"grau","haut":"hell"}'', ''bogen'')', 'Frisur ungültig|Nias Salon', 'Rückbau: v5-Frisur nicht mehr erlaubt');
 reset role;
 \ir ../064_rpg_held_v5.sql
-select pg_temp.ok((select oberteil = 'natur' from public.rpg_held where user_id = '00000000-0000-0000-0000-0000000064b2'), 'nach Rückbau wieder einspielbar');
+select pg_temp.ok((select oberteil = 'leinen' from public.rpg_held where user_id = '00000000-0000-0000-0000-0000000064b2'), 'nach Rückbau wieder einspielbar');
 \echo 064: alles in Ordnung

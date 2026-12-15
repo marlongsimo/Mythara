@@ -24,15 +24,17 @@ check(!("bartfarbe" in (held(mann).aussehen)) && !("braue" in (held(mann).ausseh
 check(M.farbeVon(held(mann).aussehen, "bart").join() === M.farbeVon(held(mann).aussehen, "haar").join(), "Bart in der Haarfarbe");
 
 console.log("Oberteil");
-check(held(mann).aussehen.oberteil === "natur", "ohne Angabe (ältere Helden): natur – sieht aus wie bisher");
-check(M.oberteilFarbe(held(mann).aussehen) === null, "natur färbt nicht");
-check(held({ ...mann, oberteil: "blau" })?.aussehen.oberteil === "blau" && M.oberteilFarbe({ ...mann, oberteil: "blau" }).length === 3, "Palettenfarbe gilt und färbt");
+check(held(mann).aussehen.oberteil === "leinen" && M.oberteilVon({ ...mann }) === "leinen", "ohne Angabe (ältere Helden): leinen – sieht aus wie bisher");
+check(held({ ...mann, oberteil: "marine" })?.aussehen.oberteil === "marine", "Palettenfarbe gilt");
+const V5o = { mann: JSON.parse(readFileSync(join(WURZEL, "../img/figuren-echt3d/held5/held5mann.json"), "utf8")).oberteil };
+if (V5o.mann) { const im = JSON.stringify(V5o.mann); const fehlt = Object.keys(M.OBERTEILFARBEN).filter((k) => !im.includes(k)); check(!fehlt.length, "jede Oberteilfarbe hat Texturen im Modell held5" + (fehlt.length ? " – fehlt: " + fehlt.join(", ") : "")); }
+else console.log("ℹ held5mann.json hat noch keine Oberteil-Texturen (Figuren, claude/held5-farben) – Prüfung folgt mit deren PR");
 check(!held({ ...mann, oberteil: "pink" }) && !held({ ...mann, oberteil: "toString" }), "unbekannte Farbe abgelehnt");
 const n = Object.keys(M.OBERTEILFARBEN).length; check(n >= 8 && n <= 12, `Palette mit ${n} Farben`);
-check(M.STANDARD.aussehen.oberteil === "natur", "Standard: natur");
-const jetzt = held(mann), neu = M.salonPruefen(jetzt, { ...mann, oberteil: "rot" });
-check("held" in neu && neu.held.aussehen.oberteil === "rot" && neu.held.waffe === "schwert", "Salon: nur das Oberteil ändern ist eine Änderung");
-check("fehler" in M.salonPruefen(jetzt, { ...mann, oberteil: "natur" }), "Salon: dasselbe Oberteil ist keine Änderung");
+check(M.STANDARD.aussehen.oberteil === "leinen" && M.OBERTEIL_STANDARD === "leinen", "Standard: leinen");
+const jetzt = held(mann), neu = M.salonPruefen(jetzt, { ...mann, oberteil: "weinrot" });
+check("held" in neu && neu.held.aussehen.oberteil === "weinrot" && neu.held.waffe === "schwert", "Salon: nur das Oberteil ändern ist eine Änderung");
+check("fehler" in M.salonPruefen(jetzt, { ...mann, oberteil: "leinen" }), "Salon: dasselbe Oberteil ist keine Änderung");
 
 console.log("Datenbank (supabase/064_rpg_held_v5.sql)");
 const sql = readFileSync(join(WURZEL, "../supabase/064_rpg_held_v5.sql"), "utf8"), liste = (re) => { const m = sql.match(re); return m ? m[1].match(/'([a-z_]+)'/g).map((x) => x.slice(1, -1)).sort().join() : ""; };

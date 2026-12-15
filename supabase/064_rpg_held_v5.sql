@@ -1,16 +1,16 @@
 -- MYTHARA · RPG · Migration 064: Helden v5 (Leitstelle 15.12.) – neue Frisuren und die Farbe des Oberteils.
 -- 1. Neue Frisuren zusätzlich erlaubt: Mann halbglatze, kurzhaar; Frau kurzhaar, dreads. Alle bisherigen Kennungen bleiben erlaubt.
--- 2. Neue Spalte rpg_held.oberteil (Farbe des Grund-Oberteils, Palette in realtime/shared/aussehen.ts OBERTEILFARBEN). Standard 'natur' = die heutige Farbe;
---    bestehende Helden bekommen 'natur' und sehen aus wie vorher.
+-- 2. Neue Spalte rpg_held.oberteil (Farbe des Grund-Oberteils, Palette in realtime/shared/aussehen.ts OBERTEILFARBEN). Standard 'leinen' = die heutige Farbe;
+--    bestehende Helden bekommen 'leinen' und sehen aus wie vorher.
 -- 3. Eine Haarfarbe für Haare, Bart und Augenbrauen: das ist schon so (eine Spalte haarfarbe) – nichts zu ändern.
 -- rpg_held_aussehen_ok, rpg_held_aussehen_setzen (Salon, nur service_role), rpg_held_speichern (Editor) und rpg_held_lesen sonst genau wie in 053 bzw. 048.
 -- Rückbau: 064_rpg_held_v5_rueckbau.sql.
 begin;
-alter table public.rpg_held add column if not exists oberteil text not null default 'natur';
+alter table public.rpg_held add column if not exists oberteil text not null default 'leinen';
 
 create or replace function public.rpg_held_oberteil_ok(p_oberteil text)
 returns boolean language sql immutable set search_path = public as $$
-  select coalesce(p_oberteil, '') in ('natur', 'weiss', 'rot', 'blau', 'gruen', 'gelb', 'braun', 'grau', 'schwarz', 'violett');
+  select coalesce(p_oberteil, '') in ('leinen', 'himmelblau', 'marine', 'schwarz', 'senf', 'steingrau', 'terrakotta', 'violett', 'waldgruen', 'weinrot');
 $$;
 revoke all on function public.rpg_held_oberteil_ok(text) from public, anon, authenticated;
 
@@ -35,7 +35,7 @@ create or replace function public.rpg_held_aussehen_setzen(p_user uuid, p_ausseh
 returns boolean language plpgsql volatile security definer set search_path = public as $$
 declare
   v_g text := p_aussehen ->> 'g'; v_bart text := case when p_aussehen ->> 'g' = 'frau' then 'ohne' else coalesce(p_aussehen ->> 'bart', 'ohne') end;
-  v_oberteil text := coalesce(p_aussehen ->> 'oberteil', 'natur');
+  v_oberteil text := coalesce(p_aussehen ->> 'oberteil', 'leinen');
   v_fehler text := public.rpg_held_aussehen_ok(v_g, p_aussehen ->> 'frisur', v_bart, p_aussehen ->> 'haar', p_aussehen ->> 'haut');
 begin
   if p_user is null then raise exception 'Spieler fehlt.'; end if;
@@ -58,7 +58,7 @@ declare
   v_g text := p_aussehen ->> 'g'; v_frisur text := p_aussehen ->> 'frisur';
   v_bart text := case when p_aussehen ->> 'g' = 'frau' then 'ohne' else coalesce(p_aussehen ->> 'bart', 'ohne') end;
   v_haar text := p_aussehen ->> 'haar'; v_haut text := p_aussehen ->> 'haut';
-  v_oberteil text := coalesce(p_aussehen ->> 'oberteil', 'natur');
+  v_oberteil text := coalesce(p_aussehen ->> 'oberteil', 'leinen');
   v_fehler text := public.rpg_held_aussehen_ok(v_g, v_frisur, v_bart, v_haar, v_haut);
   v_alt public.rpg_held%rowtype;
 begin

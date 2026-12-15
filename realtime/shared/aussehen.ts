@@ -9,11 +9,11 @@
  * Fähigkeiten eines bisherigen Satzes (Nahkampf: Torvalds, Fernkampf: Orins, Magie: Vaelins). Die fünf Helden selbst sind nicht mehr wählbar.
  * Die erlaubten Werte stehen auch in der Datenbank (supabase/040_rpg_held.sql, seit #204 052_rpg_held_v4_frisuren.sql, seit v5 064_rpg_held_v5.sql) – bei Änderungen beide anpassen.
  * Helden v5 (Leitstelle 15.12.): neue Frisuren (Mann halbglatze, kurzhaar; Frau kurzhaar, dreads); EINE Haarfarbe (haar) für Haare, Bart und Augenbrauen;
- * neu die Farbe des Grund-Oberteils (oberteil, OBERTEILFARBEN; „natur“ = die gebaute Farbe, nicht gefärbt). Fehlt oberteil (ältere Helden), gilt „natur“.
+ * neu die Farbe des Oberteils (oberteil, OBERTEILFARBEN). Fehlt oberteil (ältere Helden), gilt „leinen“ (die heutige Farbe).
  */
 export type Geschlecht = "mann" | "frau";
 export type Startwaffe = "schwert" | "bogen" | "stab";
-export interface Aussehen { g: Geschlecht; frisur: string; bart: string; /** eine Farbe für Haare, Bart und Augenbrauen */ haar: string; haut: string; /** Farbe des Grund-Oberteils (OBERTEILFARBEN); fehlt = natur */ oberteil?: string }
+export interface Aussehen { g: Geschlecht; frisur: string; bart: string; /** eine Farbe für Haare, Bart und Augenbrauen */ haar: string; haut: string; /** Farbe des Oberteils (OBERTEILFARBEN); fehlt = leinen */ oberteil?: string }
 export interface Held { aussehen: Aussehen; waffe: Startwaffe }
 
 /* #204 Helden v4 (img/figuren-echt3d/held4<g>.json: frisuren, baerte): neue Frisuren und Bärte. Gespeicherte Helden behalten ihre alten Kennungen
@@ -46,19 +46,23 @@ export const HAUTFARBEN: Record<string, { name: string; rgb: [number, number, nu
   hell: { name: "Hell", rgb: [232, 190, 160] }, mittel: { name: "Mittel", rgb: [212, 160, 122] }, oliv: { name: "Oliv", rgb: [190, 140, 98] },
   braun: { name: "Braun", rgb: [146, 98, 66] }, dunkel: { name: "Dunkel", rgb: [100, 66, 46] },
 };
-/** Farbe des Grund-Oberteils (Helden v5). natur: die gebaute Farbe, ungefärbt; die anderen färben das Oberteil wie Haar und Haut (Helligkeit × Zielfarbe). Gedeckte Töne im Stil der Welt. */
-export const OBERTEILFARBEN: Record<string, { name: string; rgb: [number, number, number] | null }> = {
-  natur: { name: "Naturleinen", rgb: null }, weiss: { name: "Gebleicht", rgb: [226, 220, 204] }, rot: { name: "Krapprot", rgb: [150, 52, 40] },
-  blau: { name: "Waidblau", rgb: [58, 84, 132] }, gruen: { name: "Moosgrün", rgb: [78, 104, 58] }, gelb: { name: "Ocker", rgb: [196, 150, 62] },
-  braun: { name: "Erdbraun", rgb: [110, 76, 50] }, grau: { name: "Aschgrau", rgb: [118, 116, 112] }, schwarz: { name: "Rabenschwarz", rgb: [40, 38, 40] },
-  violett: { name: "Beerenviolett", rgb: [104, 60, 100] },
+/** Farbe des Oberteils (Helden v5; Grundkleidung und Trainings-Oberteil). Palette und Texturen von Figuren (img/figuren-echt3d/held5/held5<g>.json „oberteil“):
+    Grundkleidung held5<g>.oberteil.grund.<kennung>.webp auf Material „grundkleidung“ (Netz koerper.rumpf), Training held5<g>.oberteil.training.<kennung>.webp
+    auf Material „ruestung“ im Teil ruestung.brust.training (Handy: .halb vor .webp). rgb = mittlerer Stoffton (Vorschau, 2D). leinen = die heutige Farbe. */
+export const OBERTEILFARBEN: Record<string, { name: string; rgb: [number, number, number] }> = {
+  leinen: { name: "Leinen", rgb: [132, 119, 99] }, himmelblau: { name: "Himmelblau", rgb: [70, 97, 131] }, marine: { name: "Marine", rgb: [43, 48, 72] },
+  schwarz: { name: "Schwarz", rgb: [45, 45, 44] }, senf: { name: "Senf", rgb: [119, 91, 29] }, steingrau: { name: "Steingrau", rgb: [96, 76, 75] },
+  terrakotta: { name: "Terrakotta", rgb: [106, 58, 36] }, violett: { name: "Violett", rgb: [82, 51, 79] }, waldgruen: { name: "Waldgrün", rgb: [61, 78, 50] },
+  weinrot: { name: "Weinrot", rgb: [101, 45, 43] },
 };
+/** Standardfarbe des Oberteils (ältere Helden ohne Feld) */
+export const OBERTEIL_STANDARD = "leinen";
 export const STARTWAFFEN: Record<Startwaffe, { name: string; weg: string; text: string; waffen: string[]; angriff: string; satz: string }> = {
   schwert: { name: "Schwert und Schild", weg: "Nahkampf", text: "Druck auf kurze Distanz: binden, unterbrechen, Treffer mit dem Schild abwehren.", waffen: ["waffe.schwert.ritter", "schild.rund"], angriff: "stich", satz: "schildwaechter" },
   bogen: { name: "Bogen", weg: "Fernkampf", text: "Reichweite und Präzision: früher Schaden aus sicherer Entfernung.", waffen: ["waffe.bogen.jagd"], angriff: "bogen", satz: "kopfgeldjaeger" },
   stab: { name: "Stab", weg: "Magie", text: "Kontrolle und Fläche: verlangsamen, zurückstoßen, mehrere Gegner treffen.", waffen: ["waffe.stab.hirte"], angriff: "zauber_stab", satz: "elementarist" },
 };
-export const STANDARD: Held = { aussehen: { g: "mann", frisur: "undercut", bart: "ohne", haar: "dunkelbraun", haut: "mittel", oberteil: "natur" }, waffe: "schwert" };
+export const STANDARD: Held = { aussehen: { g: "mann", frisur: "undercut", bart: "ohne", haar: "dunkelbraun", haut: "mittel", oberteil: OBERTEIL_STANDARD }, waffe: "schwert" };
 
 /** Nur erlaubte Werte; sonst null. Alte Frisuren und Bärte (v3) werden in die neuen übersetzt – gespeichert bleibt die alte Kennung */
 export function heldPruefen(roh: unknown): Held | null {
@@ -68,7 +72,7 @@ export function heldPruefen(roh: unknown): Held | null {
   if (!FRISUREN[a.g].some((f) => f.id === frisur) || !HAARFARBEN[a.haar || ""] || !HAUTFARBEN[a.haut || ""]) return null;
   const bart = a.g === "mann" ? BART_ALT[a.bart || ""] || a.bart : "ohne"; if (!BAERTE.some((b) => b.id === bart)) return null;
   if (!h.waffe || !(h.waffe in STARTWAFFEN)) return null;
-  const oberteil = a.oberteil === undefined || a.oberteil === null ? "natur" : a.oberteil; if (!Object.prototype.hasOwnProperty.call(OBERTEILFARBEN, oberteil)) return null;
+  const oberteil = a.oberteil === undefined || a.oberteil === null ? OBERTEIL_STANDARD : a.oberteil; if (!Object.prototype.hasOwnProperty.call(OBERTEILFARBEN, oberteil)) return null;
   return { aussehen: { g: a.g, frisur: frisur!, bart: bart!, haar: a.haar!, haut: a.haut!, oberteil }, waffe: h.waffe as Startwaffe };
 }
 /** Der Ausrüstungssatz (Kampfwerte und Fähigkeiten in shared/config.ts HELDEN) zur Startwaffe */
@@ -84,12 +88,12 @@ export function ebenenVon(a: Aussehen): { ebene: string; faerben?: "haut" | "haa
 }
 /** Zielfarbe einer gefärbten Ebene */
 export function farbeVon(a: Aussehen, art: "haut" | "haar" | "bart"): [number, number, number] { return art === "haut" ? HAUTFARBEN[a.haut].rgb : HAARFARBEN[a.haar].rgb; }
-/** Zielfarbe des Grund-Oberteils; null = ungefärbt (natur) */
-export const oberteilFarbe = (a: Aussehen): [number, number, number] | null => (OBERTEILFARBEN[a.oberteil || "natur"] || OBERTEILFARBEN.natur).rgb;
+/** Kennung des Oberteils (fehlt = leinen) */
+export const oberteilVon = (a: Aussehen): string => (a.oberteil && Object.prototype.hasOwnProperty.call(OBERTEILFARBEN, a.oberteil) ? a.oberteil : OBERTEIL_STANDARD);
 /** Farbmatrix (4 × 5, Zeilen R, G, B, A) für „Helligkeit × Zielfarbe / Bezugshelligkeit“ – für Phaser (ColorMatrix) und die Leinwand */
 export function farbMatrix(ziel: [number, number, number], bezug: number): number[] {
   const z = (c: number) => c / Math.max(1, bezug), zeile = (k: number) => [0.299 * k, 0.587 * k, 0.114 * k, 0, 0];
   return [...zeile(z(ziel[0])), ...zeile(z(ziel[1])), ...zeile(z(ziel[2])), 0, 0, 0, 1, 0];
 }
 /** Kurzer Schlüssel eines Aussehens (Zwischenspeicher, Vergleich) */
-export const aussehenSchluessel = (h: Held): string => [h.aussehen.g, h.aussehen.frisur, h.aussehen.bart, h.aussehen.haar, h.aussehen.haut, h.aussehen.oberteil || "natur", h.waffe].join(".");
+export const aussehenSchluessel = (h: Held): string => [h.aussehen.g, h.aussehen.frisur, h.aussehen.bart, h.aussehen.haar, h.aussehen.haut, h.aussehen.oberteil || OBERTEIL_STANDARD, h.waffe].join(".");
