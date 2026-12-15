@@ -653,6 +653,7 @@ func wegstein_reiben(ziel: String) -> void:
 
 ## Held an eine neue Stelle (Weltfelder) setzen: Kampfwelt verlassen und dort neu betreten (wie kampfVersetzt im Web)
 func _versetzen(wx: float, wy: float) -> void:
+	Ton.effekt("teleport")   # Wegstein, Heimteleport, Zurück: Versetzen = Teleportklang
 	_kanal({"t": "abreise", "tp": true})
 	if _ws != null and _kanal_offen:
 		_ws.send_text("K!" + JSON.stringify({"t": "zu", "code": 1000, "grund": ""}))

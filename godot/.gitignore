@@ -1,6 +1,7 @@
 # Erzeugt von bauen_daten.py / Godot
 .godot/
 modelle/
+ton/
 build/
 *.tmp.glb
 schrift/
