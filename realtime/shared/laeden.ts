@@ -6,6 +6,7 @@
 import { GEGENSTAENDE, Seltenheit, handelbar, type Daten } from "./gegenstaende";
 import { H_QUESTS } from "./hochlande";
 import TROEDLER_STANDORTE from "../welt/troedler_standorte.json";
+import { NPC_ORTE, ortSetzen } from "./npc_orte";
 
 export type LadenId = "waffen" | "ruestung" | "traenke" | "handwerker" | "baeckerei" | "kornspeicher" | "obstwiesen" | "imme" | `troedler_${string}` | `haferstedt_${string}` | `netzbucht_${string}` | `sandquell_${string}` | `graufurt_${string}` | `steinhag_${string}` | `hochland_${string}` | `zunft_${string}` | `fahleweiten_${string}` | `kielmund_${string}` | `grauwacht_${string}` | `rotlehm_${string}` | `brunnenkreis_${string}` | `dornhag_${string}` | `tafelrast_${string}` | `weidenhain_${string}` | `rabenmoor_${string}` | `heidrast_${string}` | `pechtann_${string}` | `glutbrunn_${string}` | `moewenbucht_${string}` | `rotbucht_${string}` | `tonbrenn_${string}` | `schneerast_${string}` | `kraemer_${string}`;
 export interface Ware { g: string; preis: number }
@@ -429,3 +430,5 @@ export function ankaufPreis(L: Laden, g: string, d?: Daten): number | null { if 
   const w = L.waren.find((x) => x.g === g); return w ? Math.max(1, Math.floor(w.preis * ANKAUF_ANTEIL)) : null; }
 /** So nah muss man stehen, um zu kaufen (Felder vom Händler) */
 export const KAUF_WEIT = 4;
+/* Positionen aus realtime/welt/npc_orte.json (Leitstelle 15.12., Werkstatt): Stelle, Blickrichtung und Kundenstelle je Händler */
+for (const L of Object.values(LAEDEN)) ortSetzen(L, NPC_ORTE.laeden[L.id], true);
