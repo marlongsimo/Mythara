@@ -141,15 +141,23 @@ func _hole(url: String, warten: float, ziel := "", teil: Callable = Callable()) 
 	return {"ok": fertig[1] == HTTPRequest.RESULT_SUCCESS and fertig[2] == 200, "code": fertig[2], "text": fertig[3]}
 
 ## Neue Inhalte holen. Kehrt immer zurück (Fehler/Offline: letzter guter Stand). Aufruf vor dem ersten Bildschirm (start.gd).
-func aktualisieren() -> void:
+## frage (optional): Coroutine (info: {"gesamt": Bytes, "pflicht": bool}) -> bool. Wird nur gerufen, wenn wirklich geladen werden muss und das Update
+## mindestens FRAGE_AB groß ist (Entscheidung des Nutzers 15.12.); false = „Später“: der zuletzt geladene Stand bleibt, beim nächsten Start kommt die Frage wieder.
+## Pflicht-Updates: Merker "pflicht": true im Manifest (godot-inhalte.yml, Eingabe pflicht) – dann ohne „Später“.
+const FRAGE_AB := 5 * 1048576
+var spaeter := false         ## dieser Start: Nutzer hat „Später“ gewählt
+var lade_gesamt := 0         ## Bytes, die dieser Start lädt (für die Anzeige)
+func aktualisieren(frage: Callable = Callable()) -> void:
 	var t0 := Time.get_ticks_msec()
 	diag_zeile = "Inhalte: startet"
-	await _aktualisieren()
+	spaeter = false
+	letzter_fehler = ""
+	await _aktualisieren(frage)
 	var sek := (Time.get_ticks_msec() - t0) / 1000.0
 	phase("ende")
 	diag_zeile = ("VORIGER START ENDETE IN: %s\n" % vorher_phase if vorher_phase != "" else "") + "Inhalte: %s · Stand %s · %d Pakete im Cache · Build-Stand %s · %.1f s%s" % [("Fehler" if letzter_fehler != "" else "ok"), (version if version != "" else "Build"), eingehaengt.size(), (basis_version if basis_version != "" else "?"), sek, ((" · " + letzter_fehler) if letzter_fehler != "" else "")]
 
-func _aktualisieren() -> void:
+func _aktualisieren(frage: Callable) -> void:
 	if not aktiv():
 		diag_zeile = "Inhalte: aus"
 		return
@@ -181,6 +189,15 @@ func _aktualisieren() -> void:
 		if not im_cache and not im_build:
 			neue.append(p)
 			gesamt += int(p["groesse"])
+	lade_gesamt = gesamt
+	# Zustimmung: ab FRAGE_AB oder bei Pflicht fragen (start.gd zeigt das Fenster „Neue Inhalte“); „Später“ lässt alles beim alten Stand
+	if not neue.is_empty() and frage.is_valid() and gesamt >= FRAGE_AB:   # kleiner: ohne Frage (auch Pflicht)
+		phase("frage")
+		var ja: bool = await frage.call({"gesamt": gesamt, "pflicht": bool(man.get("pflicht", false))})
+		if not ja:
+			spaeter = true
+			letzter_fehler = "später (%.1f MB)" % (gesamt / 1048576.0)
+			return
 	# Downloads parallel (PARALLEL gleichzeitig); Fortschritt = Summe der bisher geladenen Bytes
 	var geladen := {}          # Paketname → Bytes bisher
 	var zustand := {"fehler": "", "aktiv": 0, "naechstes": 0}
