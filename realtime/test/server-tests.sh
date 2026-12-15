@@ -54,6 +54,7 @@ TESTS=(
   welt-troedler
   welt-beleben
   welt-sammelstellen
+  welt-stile
   welt-streifgebiete
   welt-hochlande
   welt-zunft
