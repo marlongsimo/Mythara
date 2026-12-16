@@ -1366,5 +1366,12 @@
  {"id":"wl_sandwaage_130","objekt":"wall_sandstein_gerade","x":364,"y":354,"dreh":270},
  {"id":"wl_sandwaage_131","objekt":"wall_sandstein_gerade","x":364,"y":356,"dreh":270},
  {"id":"wl_sandwaage_132","objekt":"wall_sandstein_gerade","x":364,"y":358,"dreh":270},
- {"id":"sw_bankkiste","objekt":"steinhag_bankkiste","x":318.5,"y":303.51}
+ {"id":"sw_bankkiste","objekt":"steinhag_bankkiste","x":318.5,"y":303.51},
+ {"id":"kw_wagen","objekt":"karawane_karawanenwagen","x":353,"y":314.5},
+ {"id":"kw_karren","objekt":"karawane_karawanenkarren","x":339.5,"y":323,"dreh":270},
+ {"id":"kw_lastkamel","objekt":"karawane_kamel_beladen","x":336,"y":330.5,"dreh":90},
+ {"id":"kw_kamel_halfter","objekt":"karawane_kamel_stehend_halfter","x":359.5,"y":323.98},
+ {"id":"kw_kamel_liegend_1","objekt":"karawane_kamel_liegend","x":316.5,"y":350,"dreh":90},
+ {"id":"kw_kamel_liegend_2","objekt":"karawane_kamel_liegend","x":350.5,"y":356.1,"dreh":270},
+ {"id":"kw_kamel_tor","objekt":"karawane_kamel_stehend","x":287,"y":352.5,"dreh":270}
 ]

@@ -54671,6 +54671,230 @@
      0.5
     ]
    }
+  },
+  {
+   "id": "karawane_kamel_stehend",
+   "name": "Kamel",
+   "kategorie": "kleinteil",
+   "bild": "img/welt/stil/karawane_kamel_stehend.webp",
+   "groesse": [
+    38,
+    118
+   ],
+   "anker": [
+    0.5,
+    0.7843
+   ],
+   "massstab": 1,
+   "kollision": {
+    "art": "rechteck",
+    "x": -0.42,
+    "y": -1.1,
+    "b": 0.84,
+    "h": 3.25
+   },
+   "tiefe": "fuss",
+   "durchscheinend": true,
+   "interaktion": null,
+   "spiegelbar": true,
+   "herkunft": "Karawane des Nutzers (eigenes Werk, Lieferung 16.12., img/objekte3d/karawane/LIESMICH_Karawane.md); statische Deko",
+   "modell3d": {
+    "url": "img/objekte3d/karawane/kamel_stehend.glb",
+    "wind": 0,
+    "fest": true
+   }
+  },
+  {
+   "id": "karawane_kamel_stehend_halfter",
+   "name": "Kamel mit Halfter",
+   "kategorie": "kleinteil",
+   "bild": "img/welt/stil/karawane_kamel_stehend_halfter.webp",
+   "groesse": [
+    38,
+    118
+   ],
+   "anker": [
+    0.5,
+    0.7843
+   ],
+   "massstab": 1,
+   "kollision": {
+    "art": "rechteck",
+    "x": -0.42,
+    "y": -1.1,
+    "b": 0.84,
+    "h": 3.25
+   },
+   "tiefe": "fuss",
+   "durchscheinend": true,
+   "interaktion": null,
+   "spiegelbar": true,
+   "herkunft": "Karawane des Nutzers (eigenes Werk, Lieferung 16.12., img/objekte3d/karawane/LIESMICH_Karawane.md); statische Deko",
+   "modell3d": {
+    "url": "img/objekte3d/karawane/kamel_stehend_halfter.glb",
+    "wind": 0,
+    "fest": true
+   }
+  },
+  {
+   "id": "karawane_kamel_liegend",
+   "name": "Kamel (liegend)",
+   "kategorie": "kleinteil",
+   "bild": "img/welt/stil/karawane_kamel_liegend.webp",
+   "groesse": [
+    54,
+    90
+   ],
+   "anker": [
+    0.5,
+    0.6839
+   ],
+   "massstab": 1,
+   "kollision": {
+    "art": "rechteck",
+    "x": -0.48,
+    "y": -1.05,
+    "b": 0.96,
+    "h": 2.9
+   },
+   "tiefe": "fuss",
+   "durchscheinend": true,
+   "interaktion": null,
+   "spiegelbar": true,
+   "herkunft": "Karawane des Nutzers (eigenes Werk, Lieferung 16.12., img/objekte3d/karawane/LIESMICH_Karawane.md); statische Deko",
+   "modell3d": {
+    "url": "img/objekte3d/karawane/kamel_liegend.glb",
+    "wind": 0,
+    "fest": true
+   }
+  },
+  {
+   "id": "karawane_kamel_beladen",
+   "name": "Lastkamel",
+   "kategorie": "kleinteil",
+   "bild": "img/welt/stil/karawane_kamel_beladen.webp",
+   "groesse": [
+    66,
+    122
+   ],
+   "anker": [
+    0.5,
+    0.7914
+   ],
+   "massstab": 1,
+   "kollision": {
+    "art": "rechteck",
+    "x": -0.75,
+    "y": -1.1,
+    "b": 1.5,
+    "h": 3.25
+   },
+   "tiefe": "fuss",
+   "durchscheinend": true,
+   "interaktion": null,
+   "spiegelbar": true,
+   "herkunft": "Karawane des Nutzers (eigenes Werk, Lieferung 16.12., img/objekte3d/karawane/LIESMICH_Karawane.md); statische Deko",
+   "modell3d": {
+    "url": "img/objekte3d/karawane/kamel_beladen.glb",
+    "wind": 0,
+    "fest": true
+   }
+  },
+  {
+   "id": "karawane_karawanenwagen",
+   "name": "Karawanenwagen",
+   "kategorie": "kleinteil",
+   "bild": "img/welt/stil/karawane_karawanenwagen.webp",
+   "groesse": [
+    110,
+    252
+   ],
+   "anker": [
+    0.5,
+    0.5419
+   ],
+   "massstab": 1,
+   "kollision": {
+    "art": "rechteck",
+    "x": -1.08,
+    "y": -1.7,
+    "b": 2.16,
+    "h": 5.1
+   },
+   "tiefe": "fuss",
+   "durchscheinend": true,
+   "interaktion": null,
+   "spiegelbar": true,
+   "herkunft": "Karawane des Nutzers (eigenes Werk, Lieferung 16.12., img/objekte3d/karawane/LIESMICH_Karawane.md); statische Deko",
+   "modell3d": {
+    "url": "img/objekte3d/karawane/karawanenwagen.glb",
+    "wind": 0,
+    "fest": true
+   }
+  },
+  {
+   "id": "karawane_karawanenkarren",
+   "name": "Karawanenkarren",
+   "kategorie": "kleinteil",
+   "bild": "img/welt/stil/karawane_karawanenkarren.webp",
+   "groesse": [
+    112,
+    184
+   ],
+   "anker": [
+    0.5,
+    0.4432
+   ],
+   "massstab": 1,
+   "kollision": {
+    "art": "rechteck",
+    "x": -1.1,
+    "y": -1.2,
+    "b": 2.2,
+    "h": 4.25
+   },
+   "tiefe": "fuss",
+   "durchscheinend": true,
+   "interaktion": null,
+   "spiegelbar": true,
+   "herkunft": "Karawane des Nutzers (eigenes Werk, Lieferung 16.12., img/objekte3d/karawane/LIESMICH_Karawane.md); statische Deko",
+   "modell3d": {
+    "url": "img/objekte3d/karawane/karawanenkarren.glb",
+    "wind": 0,
+    "fest": true
+   }
+  },
+  {
+   "id": "karawane_erzwagen",
+   "name": "Erzwagen",
+   "kategorie": "kleinteil",
+   "bild": "img/welt/stil/karawane_erzwagen.webp",
+   "groesse": [
+    91,
+    166
+   ],
+   "anker": [
+    0.5055,
+    0.5153
+   ],
+   "massstab": 1,
+   "kollision": {
+    "art": "rechteck",
+    "x": -0.92,
+    "y": -1.2,
+    "b": 1.84,
+    "h": 3.55
+   },
+   "tiefe": "fuss",
+   "durchscheinend": true,
+   "interaktion": null,
+   "spiegelbar": true,
+   "herkunft": "Karawane des Nutzers (eigenes Werk, Lieferung 16.12., img/objekte3d/karawane/LIESMICH_Karawane.md); statische Deko",
+   "modell3d": {
+    "url": "img/objekte3d/karawane/erzwagen.glb",
+    "wind": 0,
+    "fest": true
+   }
   }
  ]
 }
