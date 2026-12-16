@@ -75,6 +75,18 @@ Beide Waffen sind fertig im Spiel, sehen aber noch wie andere Waffen aus.
 
 ---
 
+## Technisches Format (Angaben von Godot-Spiel, 16.12.)
+
+- **glb**, angepasst an das Skelett der Helden v5. Je Teil **zwei Fassungen**: eine für `held5mann`, eine für `held5frau`.
+- **Ablage:** `img/figuren-echt3d/held5/held5mann.teile/` und `held5frau.teile/`.
+- **Dateinamen:** `<ebene>.glb`, dazu eine Handy-Fassung `<ebene>.halb.glb`. Vorschlag für die neuen Namen:
+  - Sets: `ruestung.brust.waldmagier`, `ruestung.beine.waldmagier`, `ruestung.brust.bergmann`, `ruestung.beine.bergmann`
+  - Handschuhe und Schuhe: die Ebenen aus den Tabellen oben (`ruestung.haende.staerke` …)
+- **Eintrag** in `held5mann.json` und `held5frau.json` unter „teile“: `platz` (brust, beine, haende, fuesse), `verdeckt` (welche Körperteile darunter ausgeblendet werden, z. B. rumpf, beine, haende, fuesse), bei den Sets `set` (waldmagier, bergmann), `datei`.
+- **Größe:** etwa 6.000 Dreiecke je Teil wie die vorhandenen Rüstungen, Handschuhe und Schuhe deutlich weniger. Texturen als webp.
+- **Danach:** Server & Systeme stellt die „ebenen“ der Gegenstände auf die neuen Namen um, Godot-Spiel baut die Ausrüstungsdaten neu. Das ist kein neuer Code.
+- Kopf, Hände und Füße gehören **nicht** zu den Sets. Ein Set-Helm oder Set-Stiefel wäre ein neues Teil mit eigenen Werten.
+
 ## Zusammenfassung
 
 | Gruppe | Anzahl |
