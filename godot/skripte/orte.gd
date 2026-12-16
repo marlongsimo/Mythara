@@ -259,6 +259,23 @@ func kontor_bei(p: Vector3) -> Dictionary:
 			return k
 	return {}
 
+## Händler hinter dem Kontor-Tresen angetippt (netz/npcs.json „kontor“ = Schalter-Kennung, „vor“ = Kunden-Stehplatz): Spruch in den Chat;
+## mit Markt hingehen und das Fenster öffnen wie am Schalter, ohne Markt (Etappe 1 aus) bleibt es beim Spruch
+func kontor_haendler(e: Dictionary, held: Vector2) -> void:
+	if String(e.get("spruch", "")) != "":
+		_chat("%s: %s" % [String(e.get("name", "")), String(e["spruch"])])
+	if not Netz.has_method("markt_an") or not Netz.markt_an():
+		return
+	var kid := String(e.get("kontor", ""))
+	var k: Dictionary = {}
+	for x in Netz.kontore().get("kontore", []):
+		if String(x.get("id", "")) == kid:
+			k = x
+	if k.is_empty() and e.get("vor") is Array:
+		k = {"id": kid, "name": Tx.t("Handelskontor"), "x": float(e["vor"][0]), "y": float(e["vor"][1])}
+	if not k.is_empty():
+		_kontor_oeffnen(k, held)
+
 ## Zum Tresen gehen (Abstand, Weg und Sicht wie an der Bank; der Server prüft dasselbe, shared/kontor.ts) und das Kontor-Fenster öffnen
 func _kontor_oeffnen(k: Dictionary, held: Vector2) -> void:
 	var ort := Vector2(float(k["x"]), float(k["y"]))
