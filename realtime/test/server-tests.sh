@@ -156,6 +156,9 @@ TESTS=(
   stationen-neu
   bank-wand
   bot-markierung
+  laden-kreislauf
+  sicherheit-klein
+  sicherheit-kampf
   stationen-kollision
   lager-einstellbar
   lager-fest
