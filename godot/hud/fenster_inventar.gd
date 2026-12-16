@@ -223,6 +223,8 @@ func _menue(i: int, id: String, nur_fallen: bool) -> void:
 		elif g.get("trank"):
 			var essen := String(g.get("art", "")) == "Essen"
 			akt.append({"text": Tx.t("Essen") if essen else Tx.t("Trinken"), "sym": "🍞" if essen else "🧪", "tat": func(): Netz.inventar_nutzen(i), "haupt": true})
+		elif g.has("reise"):   # Wachtsiegel: einmalige Reise
+			akt.append({"text": Tx.t("Siegel brechen (Reise)"), "sym": "✨", "tat": func(): Netz.inventar_nutzen(i), "haupt": true})
 		else:
 			akt.append({"text": Tx.t("Benutzen"), "sym": "✋", "tat": func(): Netz.inventar_nutzen(i), "haupt": true})
 		akt.append({"text": Tx.t("Fallen lassen"), "sym": "⬇️", "tat": func(): Netz.inventar_ablegen(i)})

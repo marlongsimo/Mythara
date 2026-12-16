@@ -1243,7 +1243,10 @@ func inventar_nutzen(platz: int) -> void:
 	if id == "":
 		return
 	var g: Dictionary = gegenstand(id)
-	if g.get("trank", false):
+	if g.has("reise"):   # #180/Etappe 1: einmalige Reise (Wachtsiegel) – der Server verbraucht es und schickt „zurueck“ (versetzen)
+		_pos_melden(true)
+		_senden({"t": "inv", "tat": "reisen", "fach": platz})
+	elif g.get("trank", false):
 		_senden({"t": "inv", "tat": "trinken", "fach": platz})
 	elif String(g.get("platz", "")) != "":
 		_senden({"t": "inv", "tat": "anlegen", "fach": platz})
