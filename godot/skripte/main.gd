@@ -852,6 +852,8 @@ func _figur_bauen(art: String) -> Dictionary:
 			_teil_anhaengen(skel, "res://modelle/figuren/%s/%s.glb" % [f.get("teile_ordner", "held5mann_teile"), t], tex,
 				f.get("griff_versatz", Vector3.ZERO) if waffe and f.get("griff_versatz") is Vector3 else Vector3.ZERO,
 				f.get("griff_dreh", Vector3.ZERO) if waffe and f.get("griff_dreh") is Vector3 else Vector3.ZERO)
+	if skel != null and String(f.get("amulett", "")) != "":
+		load("res://figuren/amulett.gd").anlegen(skel, inst.scale.x, String(f["amulett"]))   # #234: Amulett sichtbar auf der obersten Schicht der Brust
 	var ap := _ap_finden(inst)
 	var ruhe_n: String = f["ruhe"]
 	var lauf_n: String = f["lauf"]

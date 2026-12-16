@@ -172,5 +172,13 @@
    "breite_max": 266.0,
    "kopf_hoehe": 27.3
   }
+ },
+ "amulett": {
+  "hoch": 0.1,
+  "abstand": 0.004,
+  "schnur_abstand": 0.012,
+  "ueber": 0.04,
+  "uebergang": 0.05,
+  "schnur_ab": 0.12
  }
 }

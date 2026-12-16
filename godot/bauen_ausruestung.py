@@ -36,11 +36,17 @@ def ist_waffe(eb): return eb.startswith("waffe.") or eb.startswith("schild.")
 
 quelle = json.load(open("welt/ausruestung_quelle.json"))
 aus = {}; dateien = {"mann": {}, "frau": {}}   # Teil -> Quelldatei
+SCHMUCK = os.path.join(WURZEL, "img", "objekte3d", "schmuck", "getragen"); schmuck_dateien = set()
 for g in ("mann", "frau"):
     V5 = json.load(open(os.path.join(FIG5, f"held5{g}.json")))
     V4 = json.load(open(os.path.join(FIG4, f"held4{g}.json")))
     for iid, e in quelle.items():
         teile = []; ebenen = []; verd = set(); haar = True; bart = True
+        amu = next((eb.split(".", 1)[1] for eb in e["ebenen"] if eb.startswith("amulett.")), "")
+        if amu and os.path.exists(os.path.join(SCHMUCK, amu + ".glb")):   # #234: getragenes Amulett (img/objekte3d/schmuck/getragen/<modell>.glb), Lage rechnet figuren/amulett.gd
+            aus.setdefault(iid, {})[g] = {"teile": [], "ebenen": ["amulett." + amu], "verdeckt": [], "haar": True, "bart": True, "platz": e["platz"], "amulett": amu}
+            schmuck_dateien.add(amu)
+            continue
         for eb in e["ebenen"]:
             v = 4 if ist_waffe(eb) else 5          # nur Waffen/Schilde aus v4; Rüstung nur v5
             V = V4 if v == 4 else V5
@@ -72,4 +78,8 @@ for g, ts in dateien.items():
         ziel = os.path.join(ordner_z, t + ".glb")
         if os.path.exists(ziel): continue
         shutil.copy(q, ziel); subprocess.run(GT + ["dequantize", ziel, ziel + ".tmp.glb"], check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL); os.replace(ziel + ".tmp.glb", ziel)
-print("Ausrüstung gebaut")
+os.makedirs("modelle/schmuck", exist_ok=True)
+for m in sorted(schmuck_dateien):
+    ziel = os.path.join("modelle/schmuck", m + ".glb")
+    shutil.copy(os.path.join(SCHMUCK, m + ".glb"), ziel); subprocess.run(GT + ["dequantize", ziel, ziel + ".tmp.glb"], check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL); os.replace(ziel + ".tmp.glb", ziel)
+print("Ausrüstung gebaut (Amulette: %d)" % len(schmuck_dateien))
