@@ -51,7 +51,7 @@ import { bodenHaufen, haufenLiegt } from "./inventar";
 import { questDef } from "../../shared/quests";
 import { bossWahlSetzen, adminBossFassungSetzen } from "./bosse";
 import { anzahlVon as invAnzahl, ladungen as invLadungen, ladungAbziehen, reisekarteFrei, reisekarteNutzen , petAktiv, petAktivSetzen } from "./inventar";
-import { aufnehmen, trankWirkungWeg, inventarLaden, inventarHoeren, inventarSichern, inventarVon, anlegen, ablegen, herausnehmen, tauschen, tauschenKompakt, fachAusBefehl, invFuerBrowser, bodenDazu, bodenAufheben, bodenSicht, bodenAufraeumen, FALLEN, kaufen, trankNehmen, wirkungSetzen, bankEinzahlen, bankReiter, bankAbheben, bankAlles, bankTauschen, bankPlatzhalterSetzen, bankPlatzhalterEntfernen } from "./inventar";
+import { aufnehmen, trankWirkungWeg, inventarLaden, inventarHoeren, inventarSichern, inventarVon, anlegen, ablegen, herausnehmen, tauschen, tauschenKompakt, fachAusBefehl, invFuerBrowser, bodenDazu, bodenAufheben, bodenSicht, bodenAufraeumen, FALLEN, kaufen, trankNehmen, wirkungSetzen, bankEinzahlen, bankReiter, bankAbheben, bankAlles, scheinEinloesen, bankTauschen, bankPlatzhalterSetzen, bankPlatzhalterEntfernen } from "./inventar";
 import { nahAnBank, nahAnBankkiste, KISTE_TATEN, BANK_MAX } from "../../shared/bank";
 import { holzEinrichten, holzStart, holzStop, holzKern, holzTakt, holzWeg, gefaellte } from "./holz";
 import { bergEinrichten, bergStart, bergStop, bergRiss, bergTakt, bergWeg, leereAdern } from "./bergbau";
@@ -437,6 +437,7 @@ export function weltVerbindung(ws: WebSocket, url: URL, H: WeltHilfen): void { w
       else if (e.tat === "tab" && g) fehler = bankReiter(H.sb, s.nutzer, g, Number(e.tab));
       else if (e.tat === "ab" && g && n >= 0) fehler = bankAbheben(H.sb, s.nutzer, g, n, Number.isInteger(e.fach) ? Number(e.fach) : undefined, (e as { schein?: unknown }).schein === true); /* fach: welches Bankfach (gleicher Gegenstand mit Daten); schein: als Lagerschein (Etappe 1, Schalter aus) */
       else if (e.tat === "alles" && (e.was === "rucksack" || e.was === "ausruestung")) fehler = bankAlles(H.sb, s.nutzer, e.was);
+      else if (e.tat === "einloesen" && Number.isInteger(e.fach)) { const r = scheinEinloesen(H.sb, s.nutzer, Number(e.fach), Number.isInteger(e.menge) ? Number(e.menge) : 0); fehler = r.text; } /* Etappe 1: Lagerschein an Schalter, Kiste oder Bankier einlösen, Teilmenge */
       else if (e.tat === "tauschen") fehler = bankTauschen(H.sb, s.nutzer, Number(e.a), Number(e.b)); /* #117: zwei Felder tauschen (Ziehen) */
       else if (e.tat === "platzhalter") fehler = bankPlatzhalterSetzen(H.sb, s.nutzer, e.platzhalter === true); /* #117: Schalter Platzhalter an/aus */
       else if (e.tat === "platzhalter_entfernen") fehler = bankPlatzhalterEntfernen(H.sb, s.nutzer, e.alle === true ? undefined : Number(e.fach)); /* #117: eins oder alle */
