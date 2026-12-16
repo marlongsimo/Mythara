@@ -27,7 +27,9 @@ const banken = S.buendeln(S.BANKSCHALTER.map((b) => ({ s: "bank", x: b.x, y: b.y
 /* Etappe 1 Splitternetz (Leitstelle 16.12.: Legende zeigte „Splittersteine 0“): je gesetzter Stein ein Symbol wie im Web (client/src/splitternetz.ts, 2 Felder über dem Stein).
    Gebunden oder frei ist je Spieler verschieden – die Datei trägt das Grundsymbol und die Kennung; die App kann gebundene als „splitterstein_gebunden“ zeigen. */
 const steine = S.SPLITTERSTEINE.filter(S.steinGesetzt).map((st) => ({ s: "splitterstein", x: st.x, y: st.y - 2, n: st.name, id: st.id }));
-const symbole = [...welt, ...spiel, ...laeden, ...banken, ...steine].map((q) => ({ ...q, x: Math.round(q.x * 10) / 10, y: Math.round(q.y * 10) / 10 }));
+/* Kräuter und Seelenlichter nicht auf Karte und Minikarte der App (Nutzer 16.12., Build 112: erschienen als leere Symbole) */
+const NICHT_IN_APP = new Set(["kraeuter", "seelenlicht"]);
+const symbole = [...welt, ...spiel, ...laeden, ...banken, ...steine].filter((q) => !NICHT_IN_APP.has(q.s)).map((q) => ({ ...q, x: Math.round(q.x * 10) / 10, y: Math.round(q.y * 10) / 10 }));
 const K = JSON.parse(readFileSync(ZIEL, "utf8"));
 const neu = { ...K, symbole, symbolNamen: { ...K.symbolNamen, splitterstein: "Splitterstein", splitterstein_gebunden: "Splitterstein (gebunden)", ...HAND.symbole, ...S.SPIEL_SYMBOL_NAMEN, essenhaendler: "Essen und Vorräte", troedler: "Trödler" } };
 const text = JSON.stringify(neu);
