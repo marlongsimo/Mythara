@@ -10,6 +10,7 @@ dateien = set()
 for f in ("daten/welt/objekte.json", "daten/untergrund/objekte.json"):   # Oberwelt und Untergrund
     if os.path.exists(f):
         dateien |= {g for t, g in json.load(open(f))["glb"].items() if g and t not in bib}
+        dateien |= {r["fern"] for r in json.load(open(f)).get("raum", {}).values() if r.get("fern")}   # Fernmodelle der Modell-Gebäude
 dateien = sorted(dateien)
 n = 0
 for g in dateien:
