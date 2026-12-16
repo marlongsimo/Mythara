@@ -111,7 +111,7 @@ for (const t of ["aufheben", "berg", "fisch", "holz", "kraut", "licht", "pflanze
 weltZuordnungSetzen((nutzer) => { for (const s of spieler) if (s.nutzer === nutzer) return s.welt === WELT_ADMIN ? "admin" : WELT_HIER; return undefined; }); /* Tod und Weltzustand je Welt (weltzuordnung.ts) */
 export function weltVon(nutzer: string): "admin" | "" { for (const s of spieler) if (s.nutzer === nutzer && s.welt === WELT_ADMIN) return WELT_ADMIN; return ""; }
 /** #212: Ist dieses Konto gerade als Admin in der Welt angemeldet (Freigabe beim Anmelden geprüft)? Für Film-Befehle über den Kampfkanal */
-export function adminInWelt(nutzer: string): boolean { for (const s of spieler) if (s.nutzer === nutzer && s.admin && s.welt === WELT_ADMIN) return true; return false; } /* Sicherheit 16.12.: Filmbefehle (unverwundbar, Spezial, Statisten) nur in der Admin-Welt, nicht in Riftmere 1 */
+export function adminInWelt(nutzer: string): boolean { for (const s of spieler) if (s.nutzer === nutzer && s.admin) return true; return false; }
 /** #212: Ist dieses Konto Admin (Tabelle rpg_admins, wie rpg_ist_admin)? Einmal je Anmeldung; bei Fehlern nein */
 export async function istAdmin(sb: WeltHilfen["sb"], nutzer: string): Promise<boolean> { nutzer = echt(nutzer); /* auch für die Kennung der Admin-Welt */ if (!/^[0-9a-f-]{36}$/i.test(nutzer)) return false;
   const r = await sb("/rest/v1/rpg_admins?select=user_id&user_id=eq." + nutzer).catch(() => null); return Array.isArray(r) && r.length > 0; }
