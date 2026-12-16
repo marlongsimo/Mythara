@@ -2,6 +2,7 @@ extends Control
 ## Jagdaufträge (Etappe 1; Web: client/src/jagd.ts, Server: server/src/jagd.ts). Drei Ansichten im Theme der Bosswahl (SetRahmen, Bw…):
 ##  - „angebote“: drei Karten (Gegnerbild, Name, Stufe, Menge, Ort, Lohn) – Antippen wählt ({tat:"waehlen", nr})
 ##  - „dialog“: Tafel bei offenem Auftrag – die Jagdmeisterin spricht (netz/jagd.json Texte): weiter jagen / neuer Auftrag gegen Marken (mit Rückfrage) / kostenlos abgeben
+##  - „laden“: Jagdmarken-Laden der Jagdmeisterin (Nutzer 16.12., Server #600): Waren nach `waren`, Kaufen gegen Jagdmarken ({tat:"kaufen", id:tafel, ware})
 ##  - „stand“: der laufende Auftrag (Fortschritt, Marken, Abbrechen mit Rückfrage) – geöffnet über die Auftragszeile unter der Minikarte
 ## Öffnen: hud.fenster_oeffnen("jagd", "jagd", {art, …}) (Spielzustand.jagd_zeigen). Besitzer: HUD.
 signal schliessen
@@ -23,7 +24,14 @@ func _ready() -> void:
 	RTafel.abdunkeln(self, RTafel.DUNKEL, func(): schliessen.emit())
 	_bauen()
 	if Spielzustand.has_signal("jagd_geaendert"):
-		Spielzustand.jagd_geaendert.connect(func(): if String(daten.get("art", "")) == "stand" and is_inside_tree(): _bauen())
+		Spielzustand.jagd_geaendert.connect(func():
+			if not is_inside_tree():
+				return
+			if String(daten.get("art", "")) == "laden":   # nach dem Kauf: neue Marken im Laden
+				daten["marken"] = int(Spielzustand.jagd.get("marken", daten.get("marken", 0)))
+				_bauen()
+			elif String(daten.get("art", "")) == "stand":
+				_bauen())
 
 func _unhandled_key_input(e: InputEvent) -> void:
 	if e is InputEventKey and e.pressed and e.keycode == KEY_ESCAPE:
@@ -34,6 +42,7 @@ func _bauen() -> void:
 	match String(daten.get("art", "stand")):
 		"angebote": _angebote()
 		"dialog": _dialog()
+		"laden": _laden()
 		_: _stand()
 
 # ── Bausteine ──
@@ -267,3 +276,48 @@ static func testdaten(v: String) -> Dictionary:
 	if v == "dialog":
 		return {"art": "dialog", "tafel": "jagdtafel_weidenhain", "kosten": 5, "genug": true}
 	return {"art": "stand"}
+
+# ── Jagdmarken-Laden ──
+func _laden() -> void:
+	var waren: Array = daten.get("waren", []) if daten.get("waren") is Array else []
+	var tafel := String(daten.get("tafel", ""))
+	var marken := int(daten.get("marken", Spielzustand.jagd.get("marken", 0)))
+	var b := 320.0
+	var m := _meisterin(tafel)
+	var inh := _tafel(b, 104.0 + maxf(1.0, waren.size()) * 30.0, Tx.t("Jagdmarken-Laden"))
+	_text(inh, "BwText", String(m.get("name", Tx.t("Jagdmeisterin"))), Vector2(X0, 49.0), b - 2.0 * X0, Color("b9a57c"))
+	_text(inh, "BwName", Tx.t("✦ %d Jagdmarken") % marken, Vector2(X0, 63.0), b - 2.0 * X0, Color("ffcf6a"))
+	if waren.is_empty():
+		_text(inh, "BwText", Tx.t("Gerade hat die Jagdmeisterin nichts zu verkaufen."), Vector2(X0, 86.0), b - 2.0 * X0, Color("cdb98a"))
+		return
+	var y := 84.0
+	for w in waren:
+		var id := String(w.get("id", ""))
+		var preis := int(w.get("preis", 0))
+		inh.add_child(RTafel.panel("BwKarte", Rect2(X0, y, b - 2.0 * X0, 26.0), 0.0))
+		var tr := TextureRect.new()
+		tr.texture = Bhl.ding_tex(id)
+		tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		tr.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		tr.position = Vector2(X0 + 3.0, y + 2.0) * P
+		tr.size = Vector2(22.0, 22.0) * P
+		tr.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		inh.add_child(tr)
+		var nm := RTafel.label("BwText", Bhl.name_von(id) if Bhl.name_von(id) != id else String(w.get("name", id)), Vector2(X0 + 30.0, y + 5.0), b - 2.0 * X0 - 150.0)
+		nm.clip_text = true
+		inh.add_child(nm)
+		var pr := RTafel.label("BwText", "✦ %d" % preis, Vector2(b - X0 - 124.0, y + 5.0), 50.0, HORIZONTAL_ALIGNMENT_RIGHT)
+		pr.add_theme_color_override("font_color", Color("ffcf6a") if marken >= preis else Color("c36a5a"))
+		inh.add_child(pr)
+		var k := RTafel.knopf("BwNein", Rect2(b - X0 - 68.0, y + 3.5, 64.0, 19.0), 3.0)
+		k.text = Tx.t("Kaufen")
+		k.disabled = marken < preis
+		if k.disabled:
+			k.modulate = Color(1, 1, 1, 0.45)
+		k.set_meta("jagd_ware", id)
+		k.pressed.connect(func(): Netz.jagd_senden({"tat": "kaufen", "id": tafel, "ware": id}))
+		inh.add_child(k)
+		y += 30.0
+
+static func testdaten_laden() -> Dictionary:
+	return {"art": "laden", "tafel": "jagdtafel_weidenhain", "marken": 24, "waren": [{"id": "haende_staerke", "name": "Handschuhe der Stärke", "preis": 20}, {"id": "haende_waldlaeufer", "name": "Handschuhe des Waldläufers", "preis": 20}, {"id": "haende_magie", "name": "Handschuhe der Magie", "preis": 30}]}
