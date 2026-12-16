@@ -82,6 +82,12 @@ signal markt_geaendert()
 var markt: Dictionary = {}
 var markt_buch: Dictionary = {}
 
+## Etappe 1, Jagdaufträge (Netz „jagd“): Stand {auftrag: {typ, name, soll, ist, seit} | null, marken, abbruchFrei}
+signal jagd_geaendert()
+## Jagd-Fenster zeigen: {art: "angebote", angebote} | {art: "dialog", tafel, kosten, genug}
+signal jagd_zeigen(daten: Dictionary)
+var jagd: Dictionary = {}
+
 ## "getrennt" | "verbindet" | "angemeldet" | "im_spiel"
 var verbindung := "getrennt":
 	set(v):

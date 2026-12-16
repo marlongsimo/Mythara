@@ -14,6 +14,7 @@ const STILE := {
 }
 const ART_NAME := {"nah": "Nahkampf", "fern": "Fernkampf", "magie": "Magie"}
 var _wurzel: Control
+static var test_spezial := false   # nur Tests/Bilder: Etappe 1 ohne Server
 
 func _init() -> void:
 	elem = Vector2(177.0, 232.5)
@@ -171,10 +172,48 @@ func _zeichnen() -> void:
 	var rs := mit_rand(Rect2(Vector2(12.4, 159.8) * C + Vector2(0, hoch), Vector2(152.8, 23.9) * C))
 	sp.position = rs.position
 	sp.size = rs.size
+	# Etappe 1: aktiv, wenn die Waffe einen Spezialangriff hat und geladen ist (Spielzustand.held.spezial = {energie, markiert, kann}, sim.ts spezialBereit)
+	var spz: Dictionary = Spielzustand.held.get("spezial", {}) if Spielzustand.held.get("spezial") is Dictionary else {}
+	var spez_an: bool = (Netz.has_method("etappe_an") and Netz.etappe_an(1)) or test_spezial
+	var kann: bool = spez_an and bool(spz.get("kann", false))
+	var energie: float = clampf(float(spz.get("energie", 0.0)), 0.0, 100.0) if spez_an else 0.0
+	var markiert: bool = kann and bool(spz.get("markiert", false))
 	sp.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	sp.tooltip_text = Tx.t("Spezialangriff – kommt später")
+	if not spez_an:
+		sp.tooltip_text = Tx.t("Spezialangriff – kommt später")
+	elif not kann:
+		sp.tooltip_text = Tx.t("Spezialangriff: braucht eine geladene Waffe mit Spezialangriff")
+		sp.modulate = Color(1, 1, 1, 0.55)
+	else:
+		sp.tooltip_text = Tx.t("Spezialangriff: der nächste Angriff kostet 50 % Energie")
+		if markiert:
+			sp.modulate = Color(1.35, 1.2, 0.8)   # markiert: leuchtet golden
 	_wurzel.add_child(sp)
-	_l(_wurzel, "SpezialText", Tx.t("Spezialangriff"), Vector2(20.5 * C, 162.5 * C + hoch))
+	var st := _l(_wurzel, "SpezialText", Tx.t("Spezialangriff"), Vector2(20.5 * C, 162.5 * C + hoch))
+	if markiert:   # markiert: goldener Rahmen und goldene Schrift (der nächste Angriff ist der Spezialangriff)
+		st.add_theme_color_override("font_color", Color("ffe08a"))
+		var rahmen := Panel.new()
+		var sbx := StyleBoxFlat.new()
+		sbx.bg_color = Color(1.0, 0.85, 0.4, 0.12)
+		sbx.border_color = Color("ffd36a")
+		sbx.set_border_width_all(4)
+		sbx.set_corner_radius_all(14)
+		rahmen.add_theme_stylebox_override("panel", sbx)
+		rahmen.position = sp.position + Vector2(RAND, RAND) * 0.5
+		rahmen.size = sp.size - Vector2(RAND, RAND)
+		rahmen.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		rahmen.set_meta("spezial_markiert", true)
+		_wurzel.add_child(rahmen)
+	if kann:   # antippbar: markieren bzw. zurücknehmen (Netz.spezial → {t:"spezial", an}); ab 50 % Energie
+		var kb := Button.new()
+		kb.flat = true
+		kb.focus_mode = Control.FOCUS_NONE
+		kb.position = sp.position
+		kb.size = sp.size
+		kb.set_meta("spezial_knopf", true)
+		kb.disabled = energie < 50.0 and not markiert
+		kb.pressed.connect(func(): Netz.spezial(not markiert))
+		_wurzel.add_child(kb)
 	var sb := Panel.new()
 	sb.theme_type_variation = "Sbalken"
 	var rb := mit_rand(Rect2(Vector2(100.1, 166.1) * C + Vector2(0, hoch), Vector2(56.9, 11.4) * C)).grow(-3.0)
@@ -182,7 +221,18 @@ func _zeichnen() -> void:
 	sb.size = rb.size
 	sb.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_wurzel.add_child(sb)
-	_l(_wurzel, "SpezialZahl", "0 %", Vector2(100.1 * C, 166.1 * C + hoch + 1.0), 56.9 * C, HORIZONTAL_ALIGNMENT_CENTER)
+	if energie > 0.0:   # Füllung der Energie (0–100 %)
+		var fill := ColorRect.new()
+		fill.color = Color("ffb84a") if energie >= 50.0 else Color("8a6a3a")
+		fill.position = rb.position + Vector2(6, 6)
+		fill.size = Vector2((rb.size.x - 12.0) * energie / 100.0, rb.size.y - 12.0)
+		fill.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_wurzel.add_child(fill)
+	var sz := _l(_wurzel, "SpezialZahl", "%d %%" % roundi(energie), Vector2(100.1 * C, 166.1 * C + hoch + 1.0), 56.9 * C, HORIZONTAL_ALIGNMENT_CENTER)
+	if energie > 0.0:   # auf der Füllung hell mit dunklem Rand, sonst unlesbar
+		sz.add_theme_color_override("font_color", Color("fff3d2"))
+		sz.add_theme_color_override("font_outline_color", Color("2a1a08"))
+		sz.add_theme_constant_override("outline_size", 6)
 	var kipp := Button.new()
 	kipp.theme_type_variation = "Kipp"
 	kipp.toggle_mode = true
