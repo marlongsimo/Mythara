@@ -2309,23 +2309,20 @@ func _zustand(z: Dictionary) -> void:
 				_ankunft = {}
 				_pos_melden(true)
 				(an.tun as Callable).call()
-			elif Time.get_ticks_msec() - int(an.seit) > (8000 if an.get("ziel", Vector2.INF) != Vector2.INF else 30000):
+			elif ankunft_aufgeben(an, Spielzustand.held, laeuft(Spielzustand.held), Time.get_ticks_msec()):
+				# Held kommt nicht hin (Figur im Weg, Weg versperrt) oder es dauert zu lange: trotzdem tun – der Server antwortet
+				# (Gespräch „Komm ein Stück näher …“, Laden/Bank/Station mit Hinweis). Nie still verwerfen (Wenzel, Build 114).
 				_ankunft = {}
-				if an.get("ziel", Vector2.INF) != Vector2.INF:   # Gespräch trotzdem anfragen: der Server antwortet („Komm ein Stück näher …“), nie „nichts“
-					_pos_melden(true)
-					(an.tun as Callable).call()
+				_pos_melden(true)
+				(an.tun as Callable).call()
 		if not _herstell_wartet.is_empty():
 			var hw := _herstell_wartet
-			if _angekommen(hw):
-				_herstell_beginnen(hw.rezept, hw.menge)
-			elif Time.get_ticks_msec() - int(hw.seit) > 30000:
-				_herstell_wartet = {}
+			if _angekommen(hw) or ankunft_aufgeben(hw, Spielzustand.held, laeuft(Spielzustand.held), Time.get_ticks_msec()):
+				_herstell_beginnen(hw.rezept, hw.menge)   # auch ohne Ankunft: der Server sagt, was fehlt (nie still verwerfen)
 		if not _sammel_wartet.is_empty():
 			var sw := _sammel_wartet
-			if _angekommen(sw):
-				_sammel_beginnen(sw.beruf, sw.id)
-			elif Time.get_ticks_msec() - int(sw.seit) > 30000:
-				_sammel_wartet = {}
+			if _angekommen(sw) or ankunft_aufgeben(sw, Spielzustand.held, laeuft(Spielzustand.held), Time.get_ticks_msec()):
+				_sammel_beginnen(sw.beruf, sw.id)   # auch ohne Ankunft: der Server sagt „Geh näher …“ (nie still verwerfen)
 		_kampfart_pruefen(Spielzustand.held.pos)
 		_pos_melden()
 
@@ -2519,6 +2516,15 @@ func _region_pruefen(p: Vector2) -> void:
 
 ## Am Standplatz angekommen? Genau dort – oder der Held steht still (der Server hat ihn wegen eines gesperrten Felds daneben geführt)
 ## und ist höchstens 2,5 Felder entfernt: dann beginnen, die Nähe prüft der Server.
+## Aufgeben und trotzdem tun: Held steht seit 2,5 s, ohne anzukommen (bei einer Figur erst nach dem Nachlaufen), oder 30 s sind um
+static func ankunft_aufgeben(an: Dictionary, h: Dictionary, laeuft_jetzt: bool, jetzt: int) -> bool:
+	var seit := jetzt - int(an.get("seit", jetzt))
+	if seit > 30000:
+		return true
+	if laeuft_jetzt or seit < 2500:
+		return false
+	return an.get("ziel", Vector2.INF) == Vector2.INF or an.get("nach", false)
+
 func _lauf_nach(p: Vector2) -> void:
 	_kanal({"t": "lauf", "x": snappedf(p.x - (float(_zone.x0) - URSPRUNG), 0.01), "y": snappedf(p.y - (float(_zone.y0) - URSPRUNG), 0.01)})
 
