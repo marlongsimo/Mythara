@@ -219,8 +219,8 @@ STAND="origin/$ZIEL"
 # gemergt (Pull-Requests nach feature/realtime-engine, Regel 8.12.), ist das gebaute Spiel veraltet. Ohne Änderung am Ergebnis gibt es keinen Commit.
 BAUEN=0
 LETZTER="$(git log -1 --format=%H "origin/$ZIEL" -- echtzeit/spiel.js || true)"
-GEAENDERT="$(git diff --name-only "$LETZTER" "origin/$ZIEL" -- realtime/client realtime/shared realtime/welt realtime/wiki realtime/build.mjs || true)"
-echo "Bau-Prüfung: letzter Bau ${LETZTER:0:8}, seither geändert: $(echo "$GEAENDERT" | wc -l) Dateien"   # (nicht über grep -q: pipefail + SIGPIPE ergäbe „nein“)
+GEAENDERT="$(git diff --name-only "$LETZTER" "origin/$ZIEL" -- realtime/client realtime/shared realtime/welt realtime/wiki realtime/build.mjs realtime/werkzeug || true)"   # werkzeug: weltzonen.py erzeugt shared/weltzonen.ts (16.12.: #553 neu, Server-Bau scheiterte)
+echo "Bau-Prüfung: letzter Bau ${LETZTER:0:8}, seither geändert: $(printf '%s' "$GEAENDERT" | grep -c . || true) Dateien"   # (nicht über grep -q: pipefail + SIGPIPE ergäbe „nein“)
 if [ -n "$LETZTER" ] && [ -n "$GEAENDERT" ]; then BAUEN=1; echo "Gebautes Spiel ist älter als der Quelltext – wird neu gebaut"; fi
 if [ "${#NEU[@]}" -gt 0 ] || [ "$BAUEN" = 1 ]; then
   # Arbeitskopie nur mit dem, was zum Bauen nötig ist (die Figuren-Fabrik mit ihren großen Dateien bleibt außen vor)
