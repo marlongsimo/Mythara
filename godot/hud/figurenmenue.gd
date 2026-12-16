@@ -101,7 +101,7 @@ static func _gruppe(haupt: Node, hud: Node, art: String, id: String) -> Dictiona
 			var b: Dictionary = orte.bank["bankiers"][int(id)]
 			var held2 = haupt.get("held")
 			var hp := Vector2(held2["wurzel"].position.x, held2["wurzel"].position.z)
-			akt.append({"text": Tx.t("Bank"), "sym": "🏦", "haupt": true, "tat": func(): orte._bank_oeffnen(Vector2(b["x"], b["z"]), hp)})
+			akt.append({"text": Tx.t("Bank öffnen"), "sym": "🏦", "haupt": true, "tat": func(): orte._bank_oeffnen(orte.bankier_ort(b), hp)})
 			return {"kopf": String(b["name"]), "farbe": Color("ffd86a"), "aktionen": akt}
 		"npc":
 			var e: Dictionary = Spielzustand.npcs.get(id, {})

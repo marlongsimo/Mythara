@@ -149,6 +149,33 @@ func gesperrt(fx: int, fz: int) -> bool:
 		return true
 	return geh_bytes()[fz * b + fx] != 0
 
+## Erreichbarkeit wie der Server (shared/handwerk.ts werkstattErreichbar, auch für die Bank): vom Feld des Helden in höchstens `schritte`
+## Schritten über freie Felder (8 Richtungen, keine Ecke durch eine Wand) bis neben das Feld von ort. Godot-Felder (ganzzahliger Versatz zu den Weltfeldern).
+func erreichbar(held: Vector2, ort: Vector2, schritte := 4) -> bool:
+	var si := int(floor(ort.x))
+	var sj := int(floor(ort.y))
+	var zu := func(i: int, j: int) -> bool: return gesperrt(int(floor(float(i) - x0)), int(floor(float(j) - z0)))
+	var rand: Array = [Vector2i(int(floor(held.x)), int(floor(held.y)))]
+	var gesehen := {rand[0]: true}
+	for schritt in schritte + 1:
+		var neu: Array = []
+		for c in rand:
+			if absi(c.x - si) <= 1 and absi(c.y - sj) <= 1:
+				return true
+			if schritt == schritte:
+				continue
+			for dx in [-1, 0, 1]:
+				for dy in [-1, 0, 1]:
+					var n := Vector2i(c.x + dx, c.y + dy)
+					if (dx == 0 and dy == 0) or gesehen.has(n) or zu.call(n.x, n.y):
+						continue
+					if dx != 0 and dy != 0 and (zu.call(c.x + dx, c.y) or zu.call(c.x, c.y + dy)):
+						continue
+					gesehen[n] = true
+					neu.append(n)
+		rand = neu
+	return false
+
 ## Felder unter einem Rechteck (Weltfelder x/z) für das Gehen sperren (Stationen: Werkbank, Bankschalter …). Godot hat keine Physik, der Held läuft über das Raster;
 ## online entscheidet der Server (geh_server), dort muss die Station ebenfalls im Raster stehen.
 func sperren(x: float, z: float, breite: float, tiefe: float) -> void:
