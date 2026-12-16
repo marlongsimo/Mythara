@@ -854,3 +854,4 @@ Ersetzt die bisherige Beute-Regel für die Skilling-Bosse. Axt und Spitzhacke al
 - **Nutzungsbedingungen** (Nutzer 16.12.: „Der Entwurf passt für mich“): Fassung 2026-12-16 in doku/recht/nutzungsbedingungen.md, zu veröffentlichen unter riftmere.de/nutzungsbedingungen. Mindestalter 16 steht dort.
 - **Migration 065 eingespielt** (Nutzer 16.12.: „Ja Migration 065 einspielen“): Zustimmung zur Fassung 2026-12-16 ist ab jetzt Pflicht für neue Konten; bestehende Konten werden einmal gefragt.
 - **Downloads für die Website** (Nutzer 16.12.): Die Godot-Fassung gibt es als Windows (ohne Code-Signatur), Android-APK und Mac (ad-hoc) mit festen Links auf der Download-Seite; iPhone/iPad über den App Store.
+- **Karte/Minikarte** (Nutzer 16.12.): Kräuter und Seelenlichter erscheinen NICHT auf Karte und Minikarte.
