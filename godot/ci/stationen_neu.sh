@@ -7,6 +7,7 @@ set -euo pipefail
 node netz/werkzeug/handwerk.mjs
 node netz/werkzeug/bank.mjs
 node netz/werkzeug/jagd.mjs
+node netz/werkzeug/splitternetz.mjs
 node netz/werkzeug/schmuck.mjs
 node netz/werkzeug/salon.mjs
 (cd export && node bank_dump.mjs ../welt/bank_quelle.json)
