@@ -10,6 +10,7 @@ node netz/werkzeug/jagd.mjs
 node netz/werkzeug/splitternetz.mjs
 node netz/werkzeug/schmuck.mjs
 node netz/werkzeug/salon.mjs
+node netz/werkzeug/kontore.mjs
 (cd export && node bank_dump.mjs ../welt/bank_quelle.json)
 # Welt-Verweise der Stationen (Objekte gelöschter Stationen blendet bauen_welt.py aus) und Kartensymbole (godot/hud/daten/karte.json: symbole, symbolNamen)
 (cd ../realtime && node werkzeug/welt/stationen_verweise.mjs && node werkzeug/karte_godot.mjs)
