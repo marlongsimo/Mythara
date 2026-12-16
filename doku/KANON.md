@@ -895,3 +895,5 @@ Ersetzt die bisherige Beute-Regel für die Skilling-Bosse. Axt und Spitzhacke al
 - **Rüstungsmodelle Held v5** (Nutzer 16.12.): Hände, Füße und Skilling-Sets geliefert (Mann und Frau), Einbau durch Godot-Spiel.
 - **Amulett des Tapferen** (Nutzer 16.12., Etappe 1): bewusste Ausnahme von der Regel „Schmuck nur Angriff“: Abwehr nah/fern/Magie je +4, kein Angriffsbonus, ab Abwehr 40. Nur im Jagdmarken-Laden, 40 Jagdmarken. Bild und Trage-Modell: Schwarzeisen-Amulett.
 - **Reise-Schmuck: Laden und Handel** (Nutzer 16.12.): wird unaufgeladen gedroppt (auch gekauft leer); bis 5 Ladungen, am Bindestein aufladen (2 Splitter oder 1 Seelenlicht je Ladung), 1 Ladung je Reise. Geladen ist er nicht handelbar (wie Waffen), leer schon. Entladen am Bindestein, die Ladungen verfallen.
+- **Build ohne Wahrzeichen** (Nutzer 16.12.): Der gebündelte Build kommt ohne #603/#609/#611. Sie kommen danach per Nachladen.
+- **Karte zoomen** (Nutzer 16.12.): Weltkarte per Zwei-Finger-Ziehen zoomen statt +/-, weiter mit drei Stufen (einrasten).
