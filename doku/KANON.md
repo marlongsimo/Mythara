@@ -860,3 +860,4 @@ Ersetzt die bisherige Beute-Regel für die Skilling-Bosse. Axt und Spitzhacke al
 - **Kranker Kernbaum (Modell)** (Nutzer 16.12.): liefert der Nutzer selbst, wie den Steinbohrer.
 - **Etappe 1 erweitert** (Nutzer 16.12.: „Etappe 1 und Spezialangriff auch“): Die Nischenwaffen (Stufe 40–65) samt Sandfürst und Turmmeister gehören zu **Etappe 1**, ebenso der Spezialangriff. Das ersetzt die Zuordnung zu Etappe 3 vom 03.12.
 - **Großes Update** (Nutzer 16.12.): Etappe 1 und Etappe 2 kommen ZUSAMMEN in einem Update, dazu das Handelskontor (Sandwaage) und die Lagerscheine. Waldgottstab und Steingolembogen bleiben damit bei den Skilling-Bossen. Bau nach Build 114 in der Reihenfolge Lagerscheine → Etappe 1 → Etappe 2 → Handelskontor, erst in der Admin-Welt, live dann alles auf einmal.
+- **Startsignal großes Update** (Nutzer 16.12.: „direkt loslegen“); Sandwaage bleibt am Platz nordöstlich (ca. 7240|6668), auch nahe am Räuberlager („passt so“).
