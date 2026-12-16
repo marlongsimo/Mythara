@@ -65,6 +65,10 @@ func _inhalt_bauen() -> void:
 	info.size = Vector2(63.4, 63.4)
 	info.focus_mode = Control.FOCUS_NONE
 	info.tooltip_text = Tx.t("Werte der Ausrüstung")
+	info.pressed.connect(func():   # Werte der Ausrüstung mit dem Rucksack daneben (Wunsch des Nutzers 16.12.)
+		var h := Bhl.hud_von(self)
+		if h != null and h.has_method("fenster_oeffnen"):
+			h.fenster_oeffnen("werte", "werte", {}))
 	inhalt.add_child(info)
 	if Spielzustand.has_signal("inventar_geaendert"):
 		Spielzustand.inventar_geaendert.connect(_zeichnen)

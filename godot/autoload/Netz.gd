@@ -1139,6 +1139,11 @@ func rennen(an: bool) -> void:
 		Spielzustand.melden("Zu erschöpft zum Rennen. | Too exhausted to run.", "info"); return
 	_kanal({"t": "sprint", "an": an})
 
+## Etappe 2, Skilling-Bosse: ein Schlag für die Berufsphase (beruf: holzfaellerei | bergbau); Werkzeug und Level prüft der Server
+func arbeiten(beruf: String) -> void:
+	_aktiv_zuletzt = Time.get_ticks_msec()
+	_kanal({"t": "arbeit", "beruf": beruf})
+
 func angreifen(ziel_id) -> void:
 	_aktiv_zuletzt = Time.get_ticks_msec()
 	_kanal({"t": "ziel", "id": int(ziel_id)})

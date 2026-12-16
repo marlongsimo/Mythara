@@ -64,6 +64,9 @@ func _ready() -> void:
 	var gl := Control.new()
 	gl.set_script(load("res://hud/grotte_leiste.gd"))
 	add_child(gl)
+	var ak := Control.new()   # Etappe 2: Knopf für die Berufsphase der Skilling-Bosse
+	ak.set_script(load("res://hud/arbeitknopf.gd"))
+	add_child(ak)
 	resized.connect(func(): if size != _letzte: _neu())
 	_neu()
 
