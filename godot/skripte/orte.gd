@@ -288,6 +288,20 @@ func _kontor_oeffnen(k: Dictionary, held: Vector2) -> void:
 		return
 	Netz.hingehen(_stand(ort, held, minf(2.4, float(Netz.kontore().get("weit", 3.5)) - 0.6), true), tun)
 
+## Feste Figur mit Funktion (Laden, Quest, Salon, Kontor, Jagd) höchstens 3 Felder von p; "" = keine
+func npc_bei(p: Vector2) -> String:
+	var best := ""
+	var bd := 3.0
+	for id in Spielzustand.npcs:
+		var e: Dictionary = Spielzustand.npcs[id]
+		if String(e.get("laden", "")) == "" and String(e.get("quest", "")) == "" and String(e.get("salon", "")) == "" and String(e.get("kontor", "")) == "" and String(e.get("jagdtafel", "")) == "":
+			continue
+		var d := (e.get("pos", Vector2.INF) as Vector2).distance_to(p)
+		if d < bd:
+			bd = d
+			best = String(id)
+	return best
+
 ## Interaktion (Schild, Stein, Eingang, Tür) am Bodenpunkt p; null = keine
 func _interaktion_bei(p: Vector3):
 	var best = null
@@ -315,8 +329,10 @@ func _interaktion_tun(ia: Array, held: Vector2) -> void:
 	var text := String(ia[5])
 	var tuer: Dictionary = ia[6] if ia.size() > 6 and ia[6] is Dictionary else {}
 	if tuer.is_empty():
-		if String(ia[1]) == "eingang":
-			text += "  (Dieser Zugang ist in der App noch nicht verfügbar. | This entrance is not available in the app yet.)"
+		# Schild/Eingang an einer Figur (Händler vor der Schmiede, Bäckerin vor der Tür …): mit ihr reden statt nur den Text zu zeigen (Befund Build 114, Osthof)
+		var npc := npc_bei(Vector2(float(ia[2]), float(ia[3])))
+		if npc != "" and haupt != null and haupt.has_method("npc_sprechen") and haupt.npc_sprechen(npc):
+			return
 		_chat(text)
 		return
 	_chat(text)

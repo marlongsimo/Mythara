@@ -6,7 +6,7 @@ const HAAR := {"schwarz": [34, 30, 28], "dunkelbraun": [72, 46, 28], "hellbraun"
 const WAFFEN := {
 	"schwert": {"teile": ["waffe.schwert.ritter", "schild.rund"], "ruhe": "ruhe", "lauf": "laufen"},
 	"bogen": {"teile": ["waffe.bogen.jagd"], "ruhe": "ruhe_bogen", "lauf": "laufen_bogen"},
-	"stab": {"teile": ["waffe.stab.hirte"], "ruhe": "ruhe", "lauf": "laufen"},
+	"stab": {"teile": ["waffe.stab.hirte"], "ruhe": "ruhe_2h", "lauf": "laufen_2h"},   # Stab senkrecht (mit „ruhe“ steckte die Spitze im Boden, Build 114)
 }
 ## Haltung je Waffenart (Etappe 1, Nischenwaffen; Clips des Helden v5): ruhe/lauf/angriff. Andere Waffenarten behalten die Haltung ihrer Grundart (WAFFEN).
 const HALTUNG := {
@@ -14,6 +14,7 @@ const HALTUNG := {
 	"Sense": {"ruhe": "ruhe_2h", "lauf": "laufen_2h", "angriff": "hieb2h"},
 	"Zauberbuch": {"ruhe": "ruhe_buch", "lauf": "laufen_buch", "angriff": "zauber_buch"},
 	"Schildbogen": {"ruhe": "ruhe_bogen", "lauf": "laufen_bogen", "angriff": "bogen"},
+	"Stab": {"ruhe": "ruhe_2h", "lauf": "laufen_2h", "angriff": "zauber_stab"},   # alle Stäbe (Hirtenstab, Waldgottstab …) senkrecht
 }
 ## Haltung für die angelegte Waffe (Gegenstand-id) oder {}
 static func haltung(waffe_id: String) -> Dictionary:

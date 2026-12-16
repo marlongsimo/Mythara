@@ -363,7 +363,7 @@ func _waffe_klasse(f: Dictionary) -> String:
 const ANGRIFF_KLASSE := {"schwert": "hieb1h", "zweihand": "hieb2h", "dolch": "stich", "speer": "stich2h", "kolben": "hieb_kolben", "bogen": "bogen",
 	"armbrust": "armbrust1h", "stab": "zauber_stab", "buch": "zauber_buch", "werkzeug": "angriff"}
 const ANGRIFF_ERSATZ := {"hieb1h": "stich", "hieb_kolben": "angriff", "zauber_buch": "zauber_stab"}
-const HALTUNG := {"zweihand": "_2h", "speer": "_2h", "bogen": "_bogen", "buch": "_buch"}   # Lauf-/Ruhe-Varianten der Heldenmodelle
+const HALTUNG := {"zweihand": "_2h", "speer": "_2h", "stab": "_2h", "bogen": "_bogen", "buch": "_buch"}   # Stab: senkrecht wie zweihändig (Build 114)   # Lauf-/Ruhe-Varianten der Heldenmodelle
 
 ## Werkzeug in der rechten Hand (Beil, Spitzhacke, Rute, Hammer …): url der Seite -> modelle/utensilien/<datei>.glb; Waffe und Schild sind solange weg (wie im Web)
 func _skelett(fg: Dictionary) -> Skeleton3D:
