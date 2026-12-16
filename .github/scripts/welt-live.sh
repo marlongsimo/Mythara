@@ -71,8 +71,9 @@ r2_pakete() {
   wollen="$({ if [ "$1" = WORKTREE ]; then cat echtzeit/download-liste.json; else git show "$1:echtzeit/download-liste.json"; fi; } 2>/dev/null | python3 -c 'import sys,json; d=json.load(sys.stdin); [print(p[0]) for p in d.get("pakete") or []]' || true)"
   [ -n "$wollen" ] || { echo "R2: Liste nennt keine Pakete"; return 0; }
   da="$(aws s3api list-objects-v2 --bucket "$R2_BUCKET" --prefix echtzeit/pakete/ --endpoint-url "$R2_EP" --query 'Contents[].Key' --output text)" || { echo "::error::R2 nicht erreichbar – nichts gepusht"; exit 1; }
+  local da_liste; da_liste="$(printf '%s\n' $da)"
   while IFS= read -r f; do
-    printf '%s\n' $da | grep -qxF "$f" && continue
+    grep -qxF "$f" <<< "$da_liste" && continue   # Here-String statt Pipe: grep -q beendet früh, printf bekäme SIGPIPE und pipefail meldete „fehlt“ (16.12.)
     [ -f "$f" ] || { echo "::error::R2: Paket $f fehlt (weder in R2 noch gebaut) – nichts gepusht"; exit 1; }
     aws s3 cp "$f" "s3://$R2_BUCKET/$f" --endpoint-url "$R2_EP" --only-show-errors --content-type application/octet-stream --cache-control "public, max-age=31536000, immutable" \
       || { echo "::error::R2: Hochladen von $f fehlgeschlagen – nichts gepusht"; exit 1; }
