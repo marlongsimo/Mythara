@@ -55707,6 +55707,493 @@
     "wind": 0,
     "fest": true
    }
+  },
+  {
+   "id": "wz_burg_mauer_10",
+   "name": "Vogtsburg – Mauer 10 m",
+   "kategorie": "bauteil",
+   "bild": "img/welt/stil/wz_burg_mauer_10.webp",
+   "groesse": [
+    480,
+    396
+   ],
+   "anker": [
+    0.5,
+    0.8572
+   ],
+   "massstab": 1,
+   "kollision": {
+    "art": "rechteck",
+    "x": -5,
+    "y": -1.25,
+    "b": 10,
+    "h": 2.5
+   },
+   "tiefe": "fuss",
+   "durchscheinend": true,
+   "interaktion": null,
+   "spiegelbar": false,
+   "herkunft": "Wahrzeichen des Nutzers (Lieferung 2, 16.12., img/objekte3d/wahrzeichen/LIESMICH_Wahrzeichen_2.md); 2D-Bild aus dem Modell gerendert",
+   "modell3d": {
+    "url": "img/objekte3d/wahrzeichen/burg_mauer_10m.glb",
+    "fern": "img/objekte3d/wahrzeichen/burg_mauer_10m_fern.glb",
+    "wind": 0,
+    "fest": true,
+    "dreiecke": 1652
+   },
+   "punkte": {
+    "wehrgang_links": [
+     -5.0,
+     8.0,
+     -0.0
+    ],
+    "wehrgang_rechts": [
+     5.0,
+     8.0,
+     -0.0
+    ]
+   }
+  },
+  {
+   "id": "wz_burg_mauer_5",
+   "name": "Vogtsburg – Mauer 5 m",
+   "kategorie": "bauteil",
+   "bild": "img/welt/stil/wz_burg_mauer_5.webp",
+   "groesse": [
+    240,
+    396
+   ],
+   "anker": [
+    0.5,
+    0.8572
+   ],
+   "massstab": 1,
+   "kollision": {
+    "art": "rechteck",
+    "x": -2.5,
+    "y": -1.25,
+    "b": 5,
+    "h": 2.5
+   },
+   "tiefe": "fuss",
+   "durchscheinend": true,
+   "interaktion": null,
+   "spiegelbar": false,
+   "herkunft": "Wahrzeichen des Nutzers (Lieferung 2, 16.12., img/objekte3d/wahrzeichen/LIESMICH_Wahrzeichen_2.md); 2D-Bild aus dem Modell gerendert",
+   "modell3d": {
+    "url": "img/objekte3d/wahrzeichen/burg_mauer_5m.glb",
+    "fern": "img/objekte3d/wahrzeichen/burg_mauer_5m_fern.glb",
+    "wind": 0,
+    "fest": true,
+    "dreiecke": 915
+   },
+   "punkte": {
+    "wehrgang_links": [
+     -2.5,
+     8.0,
+     -0.0
+    ],
+    "wehrgang_rechts": [
+     2.5,
+     8.0,
+     -0.0
+    ]
+   }
+  },
+  {
+   "id": "wz_burg_torhaus",
+   "name": "Vogtsburg – Torhaus",
+   "kategorie": "sonderort",
+   "bild": "img/welt/stil/wz_burg_torhaus.webp",
+   "groesse": [
+    744,
+    634
+   ],
+   "anker": [
+    0.5,
+    0.6783
+   ],
+   "massstab": 1,
+   "kollision": {
+    "art": "gebaeude",
+    "tueren": [],
+    "koerper": [
+     {
+      "x0": 2,
+      "x1": 6,
+      "y0": -3,
+      "y1": 6,
+      "voll": true
+     },
+     {
+      "x0": -6,
+      "x1": -2,
+      "y0": -3,
+      "y1": 6,
+      "voll": true
+     }
+    ]
+   },
+   "tiefe": "fuss",
+   "durchscheinend": true,
+   "interaktion": null,
+   "spiegelbar": false,
+   "herkunft": "Wahrzeichen des Nutzers (Lieferung 2, 16.12., img/objekte3d/wahrzeichen/LIESMICH_Wahrzeichen_2.md); 2D-Bild aus dem Modell gerendert",
+   "modell3d": {
+    "url": "img/objekte3d/wahrzeichen/burg_torhaus.glb",
+    "fern": "img/objekte3d/wahrzeichen/burg_torhaus_fern.glb",
+    "wind": 0,
+    "fest": true,
+    "dreiecke": 3006
+   },
+   "punkte": {
+    "durchfahrt_aussen": [
+     0.0,
+     0.0,
+     7.0
+    ],
+    "durchfahrt_innen": [
+     0.0,
+     0.0,
+     -4.0
+    ],
+    "fallgitter_oben": [
+     0.0,
+     10.55,
+     5.0
+    ],
+    "wehrgang_links": [
+     -6.0,
+     8.0,
+     0.0
+    ],
+    "wehrgang_rechts": [
+     6.0,
+     8.0,
+     -0.0
+    ]
+   },
+   "knoten": [
+    "fallgitter"
+   ]
+  },
+  {
+   "id": "wz_burg_eckturm",
+   "name": "Vogtsburg – Eckturm",
+   "kategorie": "sonderort",
+   "bild": "img/welt/stil/wz_burg_eckturm.webp",
+   "groesse": [
+    365,
+    708
+   ],
+   "anker": [
+    0.5,
+    0.8178
+   ],
+   "massstab": 1,
+   "kollision": {
+    "art": "kreis",
+    "r": 3.6
+   },
+   "tiefe": "fuss",
+   "durchscheinend": true,
+   "interaktion": null,
+   "spiegelbar": false,
+   "herkunft": "Wahrzeichen des Nutzers (Lieferung 2, 16.12., img/objekte3d/wahrzeichen/LIESMICH_Wahrzeichen_2.md); 2D-Bild aus dem Modell gerendert",
+   "modell3d": {
+    "url": "img/objekte3d/wahrzeichen/burg_eckturm.glb",
+    "fern": "img/objekte3d/wahrzeichen/burg_eckturm_fern.glb",
+    "wind": 0,
+    "fest": true,
+    "dreiecke": 1557
+   },
+   "punkte": {
+    "wehrgang_x": [
+     3.6,
+     8.0,
+     -0.0
+    ],
+    "wehrgang_y": [
+     0.0,
+     8.0,
+     -3.6
+    ]
+   }
+  },
+  {
+   "id": "wz_burg_bergfried",
+   "name": "Vogtsburg – Bergfried",
+   "kategorie": "sonderort",
+   "bild": "img/welt/stil/wz_burg_bergfried.webp",
+   "groesse": [
+    441,
+    989
+   ],
+   "anker": [
+    0.5,
+    0.841
+   ],
+   "massstab": 1,
+   "kollision": {
+    "art": "rechteck",
+    "x": -4.5,
+    "y": -4.5,
+    "b": 9,
+    "h": 9
+   },
+   "tiefe": "fuss",
+   "durchscheinend": true,
+   "interaktion": null,
+   "spiegelbar": false,
+   "herkunft": "Wahrzeichen des Nutzers (Lieferung 2, 16.12., img/objekte3d/wahrzeichen/LIESMICH_Wahrzeichen_2.md); 2D-Bild aus dem Modell gerendert",
+   "modell3d": {
+    "url": "img/objekte3d/wahrzeichen/burg_bergfried.glb",
+    "fern": "img/objekte3d/wahrzeichen/burg_bergfried_fern.glb",
+    "wind": 0,
+    "fest": true,
+    "dreiecke": 6159
+   },
+   "punkte": {
+    "plattform": [
+     0.0,
+     16.0,
+     3.0
+    ]
+   }
+  },
+  {
+   "id": "wz_burg_palas",
+   "name": "Vogtsburg – Palas mit Thronsaal",
+   "kategorie": "gebaeude",
+   "bild": "img/welt/stil/wz_burg_palas.webp",
+   "groesse": [
+    538,
+    1226
+   ],
+   "anker": [
+    0.5,
+    0.7229
+   ],
+   "massstab": 1,
+   "kollision": {
+    "art": "gebaeude",
+    "koerper": [
+     {
+      "x0": -5,
+      "x1": 5,
+      "y0": -10,
+      "y1": 10,
+      "voll": false
+     }
+    ],
+    "tueren": [
+     {
+      "x0": -1.2,
+      "x1": 1.2,
+      "y": 10
+     }
+    ]
+   },
+   "tiefe": "fuss",
+   "durchscheinend": true,
+   "interaktion": {
+    "art": "tuer",
+    "dx": 0,
+    "dy": 10.6,
+    "radius": 1.6
+   },
+   "spiegelbar": false,
+   "herkunft": "Wahrzeichen des Nutzers (Lieferung 2, 16.12., img/objekte3d/wahrzeichen/LIESMICH_Wahrzeichen_2.md); 2D-Bild aus dem Modell gerendert",
+   "modell3d": {
+    "url": "img/objekte3d/wahrzeichen/burg_palas.glb",
+    "fern": "img/objekte3d/wahrzeichen/burg_palas_fern.glb",
+    "wind": 0,
+    "fest": true,
+    "dreiecke": 10765,
+    "dach": [
+     "Burg_Palas.dach"
+    ],
+    "innen": []
+   },
+   "raum": [
+    {
+     "x0": -3.8,
+     "x1": 3.8,
+     "y0": -8.8,
+     "y1": 8.8,
+     "koerper": 0
+    }
+   ],
+   "tueren": [
+    {
+     "x": 0,
+     "y": 10.6
+    }
+   ],
+   "fluegel": [
+    {
+     "knoten": "Burg_Palas.fluegel_l",
+     "angel": [
+      1.19,
+      0,
+      9.48
+     ],
+     "auf": -100
+    },
+    {
+     "knoten": "Burg_Palas.fluegel_r",
+     "angel": [
+      -1.19,
+      0,
+      9.48
+     ],
+     "auf": 100
+    }
+   ],
+   "oeffnen": {
+    "weit": 3.5
+   },
+   "punkte": {
+    "licht_saal": [
+     0.0,
+     6.0,
+     -0.0
+    ],
+    "thron": [
+     0.0,
+     1.22,
+     -7.5
+    ],
+    "tuer": [
+     0.0,
+     0.0,
+     11.0
+    ]
+   },
+   "knoten": [
+    "dach",
+    "fluegel_l",
+    "fluegel_r",
+    "lichter"
+   ]
+  },
+  {
+   "id": "wz_mole_anfang",
+   "name": "Leuchtturm-Mole – Anfang",
+   "kategorie": "wasserbau",
+   "bild": "img/welt/stil/wz_mole_anfang.webp",
+   "groesse": [
+    486,
+    483
+   ],
+   "anker": [
+    0.5,
+    0.409
+   ],
+   "massstab": 1,
+   "kollision": null,
+   "tiefe": "boden",
+   "durchscheinend": false,
+   "interaktion": null,
+   "spiegelbar": false,
+   "herkunft": "Wahrzeichen des Nutzers (Lieferung 2, 16.12., img/objekte3d/wahrzeichen/LIESMICH_Wahrzeichen_2.md); 2D-Bild aus dem Modell gerendert",
+   "modell3d": {
+    "url": "img/objekte3d/wahrzeichen/mole_anfang.glb",
+    "fern": "img/objekte3d/wahrzeichen/mole_anfang_fern.glb",
+    "wind": 0,
+    "fest": true,
+    "dreiecke": 770,
+    "ursprung": 0
+   },
+   "punkte": {
+    "licht_laterne": [
+     -4.0,
+     3.45,
+     -2.0
+    ]
+   },
+   "knoten": [
+    "licht"
+   ]
+  },
+  {
+   "id": "wz_mole_mitte",
+   "name": "Leuchtturm-Mole – Mitte (10 m)",
+   "kategorie": "wasserbau",
+   "bild": "img/welt/stil/wz_mole_mitte.webp",
+   "groesse": [
+    486,
+    416
+   ],
+   "anker": [
+    0.5,
+    0.3999
+   ],
+   "massstab": 1,
+   "kollision": null,
+   "tiefe": "boden",
+   "durchscheinend": false,
+   "interaktion": null,
+   "spiegelbar": false,
+   "herkunft": "Wahrzeichen des Nutzers (Lieferung 2, 16.12., img/objekte3d/wahrzeichen/LIESMICH_Wahrzeichen_2.md); 2D-Bild aus dem Modell gerendert",
+   "modell3d": {
+    "url": "img/objekte3d/wahrzeichen/mole_mitte.glb",
+    "fern": "img/objekte3d/wahrzeichen/mole_mitte_fern.glb",
+    "wind": 0,
+    "fest": true,
+    "dreiecke": 1314,
+    "ursprung": 0
+   }
+  },
+  {
+   "id": "wz_mole_ende",
+   "name": "Leuchtturm-Mole – Kopf mit Leuchtturm",
+   "kategorie": "wasserbau",
+   "bild": "img/welt/stil/wz_mole_ende.webp",
+   "groesse": [
+    836,
+    970
+   ],
+   "anker": [
+    0.2907,
+    0.6375
+   ],
+   "massstab": 1,
+   "kollision": {
+    "art": "kreis",
+    "r": 2.3,
+    "dx": 7.2,
+    "dy": 0
+   },
+   "tiefe": "boden",
+   "durchscheinend": false,
+   "interaktion": null,
+   "spiegelbar": false,
+   "herkunft": "Wahrzeichen des Nutzers (Lieferung 2, 16.12., img/objekte3d/wahrzeichen/LIESMICH_Wahrzeichen_2.md); 2D-Bild aus dem Modell gerendert",
+   "modell3d": {
+    "url": "img/objekte3d/wahrzeichen/mole_ende.glb",
+    "fern": "img/objekte3d/wahrzeichen/mole_ende_fern.glb",
+    "wind": 0,
+    "fest": true,
+    "dreiecke": 3813,
+    "ursprung": 0
+   },
+   "punkte": {
+    "binden": [
+     1.2,
+     0.04,
+     1.0
+    ],
+    "licht": [
+     7.2,
+     17.2,
+     -0.0
+    ]
+   },
+   "knoten": [
+    "flamme",
+    "wegstein"
+   ]
   }
  ]
 }
