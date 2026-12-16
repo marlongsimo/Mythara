@@ -1034,6 +1034,15 @@ func _selbsttest() -> void:
 		if a.begins_with("bilder="):
 			ordner = a.substr(7)
 	await _warten(40)
+	# Ansicht für Vorschaubilder: ansicht=<Weltfeld x>,<Weltfeld y>,<Abstand>[,<Name>] (Gebiet mit region=<id>)
+	for a in OS.get_cmdline_user_args():
+		if String(a).begins_with("ansicht=") and ordner != "":
+			var t := String(a).trim_prefix("ansicht=").split(",")
+			kamera.zu(Vector3(float(t[0]) - 6400.0, 0, float(t[1]) - 6400.0), float(t[2]))
+			await _warten(60)
+			await _bild(ordner, t[3] if t.size() > 3 else "ansicht")
+			get_tree().quit()
+			return
 	# Palette „Natur“ bei „Alte Teile zeigen“ = aus: nur neue Modelle, keine doppelten Namen
 	var natur := ui.find_child("Natur", true, false)
 	if natur != null:
