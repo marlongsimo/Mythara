@@ -88,6 +88,24 @@ jobs:
             echo "GODOT_ANDROID_KEYSTORE_RELEASE_USER=androiddebugkey" >> "$GITHUB_ENV"
             echo "GODOT_ANDROID_KEYSTORE_RELEASE_PASSWORD=android" >> "$GITHUB_ENV"
           fi
+      - name: Riftmere-Symbol einsetzen (statt Godot-Platzhalter, aus app/ios wie bei iOS)
+        working-directory: godot
+        run: |
+          python3 -m pip install --quiet pillow
+          python3 - <<'PY'
+          from PIL import Image
+          q = Image.open("../app/ios/App/App/Assets.xcassets/AppIcon.appiconset/AppIcon-512@2x.png").convert("RGBA")
+          q.save("symbol_riftmere.png")
+          q.resize((256, 256), Image.LANCZOS).save("symbol_riftmere.ico", sizes=[(16, 16), (32, 32), (48, 48), (64, 64), (128, 128), (256, 256)])
+          q.resize((192, 192), Image.LANCZOS).save("symbol_riftmere_192.png")
+          # Android adaptiv: Vordergrund mit Rand (sicherer Bereich), Hintergrund schwarz
+          v = Image.new("RGBA", (432, 432), (0, 0, 0, 0)); v.paste(q.resize((288, 288), Image.LANCZOS), (72, 72)); v.save("symbol_riftmere_vorne.png")
+          Image.new("RGBA", (432, 432), (0, 0, 0, 255)).save("symbol_riftmere_hinten.png")
+          p = open("project.godot", encoding="utf8").read()
+          p = p.replace('config/icon="res://symbol.svg"', 'config/icon="res://symbol_riftmere.png"')
+          open("project.godot", "w", encoding="utf8").write(p)
+          print("Symbol eingesetzt")
+          PY
       - name: Daten und Modelle bauen
         working-directory: godot
         env:
@@ -143,6 +161,9 @@ jobs:
                        ("permissions/internet", "true"), ("permissions/access_network_state", "true")):
               k = setze(k, a, b)
 
+          k = setze(k, "launcher_icons/main_192x192", '"res://symbol_riftmere_192.png"')
+          k = setze(k, "launcher_icons/adaptive_foreground_432x432", '"res://symbol_riftmere_vorne.png"')
+          k = setze(k, "launcher_icons/adaptive_background_432x432", '"res://symbol_riftmere_hinten.png"')
           teile[ziel] = k
           open("export_presets.cfg", "w", encoding="utf8").write("".join(teile))
           print("Preset Android angepasst, Version", v)
