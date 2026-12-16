@@ -157,6 +157,7 @@ TESTS=(
   bank-wand
   sicherheit-kampf
   position-server
+  kampf-gebietswechsel
   stationen-kollision
   lager-einstellbar
   lager-fest
