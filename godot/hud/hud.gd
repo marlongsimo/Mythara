@@ -56,6 +56,9 @@ func _ready() -> void:
 		Spielzustand.connect("menge_fragen", func(d: Dictionary): fenster_oeffnen("menge", "menge", d))
 	Spielzustand.quests_geaendert.connect(func(): _fenster_neu("quests"))
 	Spielzustand.quests_geaendert.connect(_abschluss_pruefen)
+	# Etappe 1, Jagdaufträge: Tafel/Meisterin → Fenster; der laufende Auftrag über das Leistensymbol „Jagdauftrag“
+	Spielzustand.jagd_zeigen.connect(func(d: Dictionary): fenster_oeffnen("jagd", "jagd", d))
+	Spielzustand.etappen_geaendert.connect(func(): _neu())   # Etappe 1: Jagd-Symbol statt Karte in der Leiste
 	resized.connect(func(): if size != _letzte: _neu())
 	_neu()
 
@@ -383,7 +386,7 @@ func _bau_leiste() -> void:
 		_leiste_c.add_child(pill)
 		var cx := pill.position.x + pw * 0.5
 		for z in 5:
-			var e: Array = KNOEPFE[z * 2 + spalte]
+			var e: Array = knoepfe()[z * 2 + spalte]
 			var cy := pt + 7.7 + 21.2 + z * 46.3
 			var d := 42.3     # Knopf 29,8 Punkte
 			var kr := ColorRect.new()   # Lederkreis mit Ringen 2 dunkel / 2 braun, Naht gestrichelt (outline-offset -5)
@@ -487,7 +490,13 @@ func _process(dt: float) -> void:
 
 # ── Fenster: jedes liegt in hud/fenster_<name>.gd (Control) mit statischen Funktionen titel(), groesse() -> Vector2 (Entwurfseinheiten),
 #    optional position(hud_groesse: Vector2) -> Vector2 und Signal `zaehler(text)`. Knopf-Namen → Dateinamen siehe FENSTER_DATEI.
-const FENSTER_DATEI := {"rucksack": "inventar", "stil": "stil", "karte": "karte", "quests": "quests", "teleport": "teleport", "ausruestung": "ausruestung", "spieler": "spieler", "skills": "skills", "einstellungen": "einstellungen"}
+## Leistenknöpfe: mit Etappe 1 ersetzt „Jagdauftrag“ (Fadenkreuz) den Karten-Knopf wie im Web (rahmen.ts); die Karte öffnet dann die Minikarte
+static func knoepfe() -> Array:
+	if not (1 in Spielzustand.etappen):
+		return KNOEPFE
+	return KNOEPFE.map(func(e): return ["jagd", "Jagdauftrag", ""] if e[0] == "karte" else e)
+
+const FENSTER_DATEI := {"rucksack": "inventar", "stil": "stil", "karte": "karte", "quests": "quests", "teleport": "teleport", "ausruestung": "ausruestung", "spieler": "spieler", "skills": "skills", "einstellungen": "einstellungen", "jagd": "jagd"}
 
 var _kopfanzeige: Control
 ## Aktionsklick auf einen Gegner (Angreifen/Ansprechen): oben „Angreifen: Wolf“ + „Lv N“ in Gefahrenfarbe – wie live (tatZeigen mit lv, #98).

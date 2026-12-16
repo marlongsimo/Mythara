@@ -168,6 +168,7 @@ TESTS=(
   sicherheit-kampf
   position-server
   kampf-gebietswechsel
+  markt
   stationen-kollision
   lager-einstellbar
   lager-fest

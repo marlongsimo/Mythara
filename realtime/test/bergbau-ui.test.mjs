@@ -59,7 +59,7 @@ try {
   { const soll = JSON.parse(fs.readFileSync(new URL("../shared/bergbau_standorte.json", import.meta.url), "utf8")).senken.flatMap((s) => s.adern), wald = soll.filter((a) => a.art === "waldstein").length; /* Anzahl aus der Welt, nicht fest (die Welt wächst) */
     check(liste.length === soll.length && liste.filter((a) => a.art === "waldstein").length === wald, `Erzadern bekannt: ${liste.length} von ${soll.length} aus bergbau_standorte.json (davon Waldstein aus Quest 3: ${wald})`); }
   check(liste.filter((b) => b.geladen && /^(kupfer_[1-3]|eisen_[12])$/.test(b.id)).length === 5, "Die Adern der Senke sind geladen: " + liste.filter((b) => b.geladen).map((b) => b.id).join(", "));
-  { const sy = await anna.evaluate(() => window.EZW.welt3d.symboleNah(40).map((q) => q.s)); check(sy.includes("mine") && sy.includes("waffenhaendler"), "Minikarte: Symbole in der Nähe (Mine der Senke, Waffenhändler am Markt …): " + sy.join(", ")); }
+  { const sy = await anna.evaluate(() => { const w = window.EZW.welt3d, o = w.ort; /* Läden kommen seit #515 nicht mehr aus welt.json, sondern aus laedenNah (wie auf der Minikarte) */ return [...w.symboleNah(40), ...w.laedenNah().filter((q) => Math.hypot(q.x - o.x, q.y - o.y) < 40)].map((q) => q.s); }); check(sy.includes("mine") && sy.includes("waffenhaendler"), "Minikarte: Symbole in der Nähe (Mine der Senke, Waffenhändler am Markt …): " + sy.join(", ")); }
   if (process.env.BILD) await anna.screenshot({ path: process.env.BILD + "berg-senke.png" });
   const st = await anna.evaluate(() => { const s = window.EZW.welt3d.anStelle(6441.5, 6475.5); return s && s.text; });
   check(st === "Kupferader abbauen", "An der Kupferader: „Kupferader abbauen“ (" + st + ")");

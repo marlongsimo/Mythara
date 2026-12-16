@@ -50,6 +50,12 @@ func _gui_input(ev: InputEvent) -> void:
 		p = ev.position
 	if p == Vector2.INF:
 		return
+	if 1 in Spielzustand.etappen:   # Etappe 1: der Karten-Knopf ist dem Jagdauftrag gewichen – Antippen der Minikarte öffnet die große Karte
+		var hud := GhHilfe.hud_von(self)
+		if hud != null and hud.has_method("fenster_oeffnen"):
+			accept_event()
+			hud.fenster_oeffnen("karte", "karte")
+			return
 	var w := karte_zu_welt(p)
 	if w != Vector2.INF:
 		accept_event()

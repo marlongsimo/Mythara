@@ -421,6 +421,25 @@ export function scheinEinloesen(sb: Sb, nutzer: string, fach: number, n: number)
   if (!k) return { k: 0, text: "Dein Rucksack ist voll." };
   geaendert(sb, nutzer, e); /* wie Abheben: kein „aufgenommen“ für Quests */
   return { k, text: k < will ? `Nur ${k} umgewandelt – zu wenig Platz im Rucksack. Der Rest bleibt Lagerschein.` : null }; }
+/* ───────── Handelskontor (server/src/markt.ts) ───────── */
+/** Handelbare Stück von g im Rucksack (auch Lagerscheine; nichts Gebundenes, Geladenes) */
+export function marktVorrat(nutzer: string, g: string): number { const e = je.get(nutzer); if (!e) return 0;
+  return e.inv.rucksack.reduce((n, f) => n + (f && fachG(f) === g && handelbar(g, ohneSchein(fachD(f))) && !ohneSchein(fachD(f)) ? fachN(f) : 0), 0); }
+/** n Stück von g für einen Verkaufsauftrag aus dem Rucksack nehmen (Lagerscheine zuerst, dann hinten zuerst). Zurück: ob es reichte (sonst bleibt alles, wie es war) */
+export function marktEntnehmen(sb: Sb, nutzer: string, g: string, n: number): boolean { const e = je.get(nutzer); if (!e || n < 1 || marktVorrat(nutzer, g) < n) return false;
+  const R = e.inv.rucksack, passt = (f: Fach | null): f is Fach => Boolean(f && fachG(f) === g && !ohneSchein(fachD(f)) && handelbar(g));
+  const reihe = R.map((f, i) => i).filter((i) => passt(R[i])).sort((a, b) => Number(istSchein(fachD(R[b]!))) - Number(istSchein(fachD(R[a]!))) || b - a);
+  let rest = n; for (const i of reihe) { if (!rest) break; const f = R[i]!, k = Math.min(fachN(f), rest); rest -= k; if (k >= fachN(f)) R[i] = null; else (f as { n: number }).n -= k; }
+  geaendert(sb, nutzer, e); return true; }
+/** Aus der Ablage des Kontors in den Rucksack: große Mengen nicht stapelnder Dinge als Lagerschein, wo Lagerscheine an sind. Zurück: wie viele hineinpassten */
+export function marktInRucksack(sb: Sb, nutzer: string, g: string, n: number): number { const e = je.get(nutzer), G = GEGENSTAENDE[g]; if (!e || !G || n < 1) return 0;
+  const schein = !G.stapel && n > 1 && lagerscheinAn(process.env.LAGERSCHEIN, weltVonKennung(nutzer)) && scheinMoeglich(g);
+  const k = einlegen(e, g, n, schein ? { schein: true } : undefined); if (k) geaendert(sb, nutzer, e); return k; }
+/** Aus der Ablage direkt in die Bank (wie Einzahlen, ohne Rucksack). Zurück: wie viele hineinpassten */
+export function marktInBank(sb: Sb, nutzer: string, g: string, n: number): number { const e = je.get(nutzer); if (!e || !GEGENSTAENDE[g] || n < 1) return 0;
+  const B = bankVon(e), fach = B.find((b) => b[0] === g && !b[2]), platz = fach ? -1 : B.findIndex((b) => b[0] === g && b[1] === 0);
+  if (!fach && platz < 0 && B.length >= BANK_PLAETZE) return 0; const k = Math.min(n, BANK_MAX - (fach ? fach[1] : 0)); if (k <= 0) return 0;
+  if (fach) fach[1] += k; else if (platz >= 0) B[platz] = [g, k]; else B.push([g, k]); geaendert(sb, nutzer, e); return k; }
 /** Alles einzahlen: den ganzen Rucksack oder die ganze angelegte Ausrüstung. Zurück: Fehler-/Hinweistext oder null */
 export function bankAlles(sb: Sb, nutzer: string, was: "rucksack" | "ausruestung"): string | null { const e = je.get(nutzer); if (!e) return "Kein Inventar."; let fehler: string | null = null, etwas = false;
   if (was === "rucksack") { for (const g of [...new Set(kompakt(e.inv.rucksack).map(fachG))]) { const r = einzahlen(e, g, 0); if (r) fehler = r; else etwas = true; } if (!etwas && !fehler) return "Dein Rucksack ist leer."; }
