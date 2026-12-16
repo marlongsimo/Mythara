@@ -1,0 +1,149 @@
+{
+ "version": 5,
+ "hinweis": "Jagdmeisterinnen",
+ "npcs": [
+  {
+   "id": "jagd_thora",
+   "geschlecht": "w",
+   "haut": {
+    "basis": "Light"
+   },
+   "haar": {
+    "stile": [
+     "Buns"
+    ],
+    "farbe": [
+     2.1973929997930033,
+     2.106799415294235,
+     1.932247484337081
+    ]
+   },
+   "oben": [
+    "Knight",
+    1
+   ],
+   "unten": [
+    "Knight",
+    1
+   ],
+   "kopf": null,
+   "farben": {},
+   "skala": 1.0,
+   "ziel": 5000,
+   "zubehoer": []
+  },
+  {
+   "id": "jagd_runa",
+   "geschlecht": "w",
+   "haut": {
+    "basis": "Light",
+    "ton": [
+     0.88,
+     0.72,
+     0.58
+    ]
+   },
+   "haar": {
+    "stile": [
+     "BuzzedFemale"
+    ],
+    "farbe": [
+     0.08,
+     0.045,
+     0.03
+    ]
+   },
+   "oben": [
+    "Ranger",
+    1
+   ],
+   "unten": [
+    "Peasant",
+    3
+   ],
+   "kopf": [
+    "Ranger",
+    1
+   ],
+   "farben": {
+    "oben": [
+     0.144,
+     0.119,
+     0.042
+    ],
+    "unten": [
+     0.0637,
+     0.039,
+     0.026
+    ],
+    "fuss": [
+     0.102,
+     0.0423,
+     0.016
+    ]
+   },
+   "skala": 1.0,
+   "ziel": 5000,
+   "zubehoer": [
+    [
+     "guertel",
+     "#3a2416"
+    ]
+   ]
+  },
+  {
+   "id": "jagd_kaja",
+   "geschlecht": "w",
+   "haut": {
+    "basis": "Light"
+   },
+   "haar": {
+    "stile": [
+     "BuzzedFemale"
+    ],
+    "farbe": [
+     0.16,
+     0.09,
+     0.04
+    ]
+   },
+   "oben": [
+    "Ranger",
+    3
+   ],
+   "unten": [
+    "Peasant",
+    1
+   ],
+   "kopf": [
+    "Ranger",
+    1
+   ],
+   "farben": {
+    "oben": [
+     0.5776,
+     0.328,
+     0.0835
+    ],
+    "unten": [
+     0.479,
+     0.2975,
+     0.0578
+    ],
+    "fuss": [
+     0.102,
+     0.0423,
+     0.016
+    ]
+   },
+   "skala": 1.0,
+   "ziel": 5000,
+   "zubehoer": [
+    [
+     "guertel",
+     "#3a2416"
+    ]
+   ]
+  }
+ ]
+}
