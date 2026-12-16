@@ -408,5 +408,11 @@
 "Kernholz-Langbogen": "Heartwood Longbow",
 "Wüstenwind": "Desert Wind",
 "Reiter {1}": "Tab {1}",
-"Bank": "Bank"
+"Bank": "Bank",
+"Lagerschein: %s": "Storage ticket: %s",
+"Einlösen": "Redeem",
+"Wie viele umwandeln?": "How many to convert?",
+"Lagerschein: %d Stück": "Storage ticket: %d pieces",
+"Als Lagerschein abheben: alles in EIN Rucksackfach": "Withdraw as storage ticket: everything in ONE backpack slot",
+"%s kann kein Lagerschein werden.": "%s cannot become a storage ticket."
 }

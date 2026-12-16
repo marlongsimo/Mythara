@@ -528,6 +528,15 @@ func laden_verkaufen(laden_id: String, platz: int, menge := 1) -> void:
 # ───── Bank (nah an einem Schalter oder Bankmitarbeiter) ─────
 ## m: {tat:"ein"|"ab", g, menge (0 = alle), tab?, fach?} · {tat:"alles", was:"rucksack"|"ausruestung"} · {tat:"platzhalter", platzhalter} · {tat:"tab", g, tab} · {tat:"tauschen", a, b}
 ## Den Stand der Bank liefert das Inventar (Spielzustand.inventar.roh.bank / tabs / platzhalter).
+## Etappe 1, Lagerscheine: sind sie in dieser Welt an? (Etappen-Schalter wie shared/lagerschein.ts lagerscheinAn = teilAn(1))
+func lagerschein_an() -> bool:
+	return etappe_an(1)
+
+## Lagerschein im Rucksack (Fach) einlösen: menge Stück werden wieder normale Gegenstände (Format mit Server & Systeme abgestimmt)
+func schein_einloesen(fach: int, menge: int) -> void:
+	_aktiv_zuletzt = Time.get_ticks_msec()
+	_senden({"t": "schein", "tat": "einloesen", "fach": fach, "menge": menge})
+
 func bank_bitten(m: Dictionary) -> void:
 	_pos_melden(true)
 	var n := m.duplicate()
@@ -2018,13 +2027,18 @@ func _eintrag(alt: Dictionary, pos: Vector2, e: Array, jetzt: float, neu_da: boo
 func _inventar(inv: Dictionary) -> void:
 	var plaetze: Array = []
 	var faecher: Array = inv.get("faecher", []) if inv.get("faecher") is Array else []
+	var daten_fach: Array = inv.get("daten", []) if inv.get("daten") is Array else []
 	for i in faecher.size():
 		var f = faecher[i]
 		if f == null:
 			continue
 		var id := String(f) if f is String else String(f.get("g", ""))
 		var g := gegenstand(id)
-		plaetze.append({"id": id, "anzahl": 1 if f is String else int(f.get("n", 1)), "platz": i, "name": g.get("name", id), "art": g.get("art", "")})
+		var fd = f.get("d") if f is Dictionary else null   # Fach {g, n, d} (shared/gegenstaende.ts Fach)
+		if not (fd is Dictionary) and i < daten_fach.size():
+			fd = daten_fach[i]                               # ältere Form: inv.daten[i]
+		var schein: bool = fd is Dictionary and bool(fd.get("schein", false))   # Etappe 1: Lagerschein (shared/lagerschein.ts)
+		plaetze.append({"id": id, "anzahl": 1 if f is String else int(f.get("n", 1)), "platz": i, "name": g.get("name", id), "art": g.get("art", ""), "schein": schein})
 	_wirkungen(inv.get("wirkungen", []) if inv.get("wirkungen") is Array else [])
 	if inv.get("berufe") is Dictionary and not Spielzustand.held.is_empty():
 		Spielzustand.held["berufe"] = inv.berufe   # Berufe: XP je Beruf
