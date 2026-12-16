@@ -81,7 +81,7 @@ func _bauen() -> void:
 
 func _akzeptieren() -> void:
 	_knopf.disabled = true
-	var ok: bool = await Konto.agb_akzeptieren(int(Spielzustand.konto.get("agb_offen", 0)))
+	var ok: bool = await Konto.agb_akzeptieren(String(Spielzustand.konto.get("agb_offen", "")))
 	if ok:
 		queue_free()
 	else:

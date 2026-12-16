@@ -248,7 +248,7 @@ func _abschicken() -> void:
 	_hinweis(Tx.t("Konto wird erstellt …") if _registrieren else Tx.t("Anmeldung …"), "")
 	_senden.disabled = true
 	if _registrieren:
-		Konto.registrieren(n, pw, true)   # zugestimmt: Konto speichert die aktuelle Fassung (rpg_agb_akzeptieren)
+		Konto.registrieren(n, pw, true)   # zugestimmt: Profil wird mit Fassung + Alter angelegt (rpg_set_profile, 4 Werte)
 	else:
 		Konto.anmelden(n, pw)
 
