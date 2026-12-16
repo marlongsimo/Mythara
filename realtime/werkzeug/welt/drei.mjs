@@ -50,7 +50,9 @@ for (const E of ebenen) {
     raum[y * W + x] = s / 4; nass[y * W + x] = n / 4; fels[y * W + x] = f === 4 ? 1 : 0; }
   verwischen(raum, W, Hh, 3); verwischen(nass, W, Hh, 1);
   for (const [t, wx, wy] of dinge) { const ty = typen[t], k = ty.kollision; if (!k) continue; const x = wx - X0, y = wy - Y0;
-    const rechtecke = k.art === "gebaeude" ? k.koerper.map((r) => [x + r.x0, y + r.y0, x + r.x1, y + r.y1]) : k.art === "rechteck" && ty.kategorie !== "bewuchs" ? [[x + k.x, y + k.y, x + k.x + k.b, y + k.y + k.h]] : ty.kategorie === "kleinteil" && k.art === "kreis" ? [[x - k.r, y - k.r, x + k.r, y + k.r]] : [];
+    /* Modell-Gebäude des Nutzers (Handelskontore, 16.12.): ihre Kollision besteht nur aus Wandkästen – der begehbare Innenraum (ty.raum) zählt ebenfalls als Gebäudefläche,
+       sonst bekäme das Gelände dort die Dünen-Wellen (Hügel bis 1,6 m mitten in der Halle, Godot-Spiel 16.12.) */
+    const rechtecke = k.art === "gebaeude" ? [...k.koerper.map((r) => [x + r.x0, y + r.y0, x + r.x1, y + r.y1]), ...(ty.glbInnen ? (ty.raum || []).map((r) => [x + r.x0, y + r.y0, x + r.x1, y + r.y1]) : [])] : k.art === "rechteck" && ty.kategorie !== "bewuchs" ? [[x + k.x, y + k.y, x + k.x + k.b, y + k.y + k.h]] : ty.kategorie === "kleinteil" && k.art === "kreis" ? [[x - k.r, y - k.r, x + k.r, y + k.r]] : [];
     for (const [a0, b0, a1, b1] of rechtecke) for (let yy = Math.floor(b0 - 5); yy <= Math.ceil(b1 + 5); yy++) for (let xx = Math.floor(a0 - 5); xx <= Math.ceil(a1 + 5); xx++) {
       if (xx < 0 || yy < 0 || xx >= W || yy >= Hh) continue; const d = Math.hypot(Math.max(a0 - xx, 0, xx - a1), Math.max(b0 - yy, 0, yy - b1)); fuss[yy * W + xx] = Math.min(fuss[yy * W + xx], d); } }
   const hoehe = new Int16Array(W * Hh);
