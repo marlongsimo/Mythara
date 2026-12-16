@@ -877,3 +877,4 @@ Ersetzt die bisherige Beute-Regel für die Skilling-Bosse. Axt und Spitzhacke al
 - **Kontor-Händler** (Nutzer 16.12.): Sandwaage: Idris Qadir (Vorsteher), Samira Hadad (Schreiberin). Steinhag: Bertram Eisenhut (Vorsteher), Wilda Kupfer (Schreiberin).
 - **Kranker Kernbaum** (Nutzer 16.12.): Das vorhandene Modell v003 (aus dem Meshy-Modell des Nutzers) reicht, es kommt kein neues. Ersetzt den Eintrag „liefert der Nutzer selbst“.
 - **Modelle der Chats** (Nutzer 16.12.): Integration & Builds und Welt & Werkstatt laufen auf Sonnet.
+- **Rüstungen der Skilling-Boss-Sets** (Nutzer 16.12.): Der Nutzer liefert neue Rüstungsmodelle für die Helden v5.
