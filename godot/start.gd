@@ -14,6 +14,7 @@ func _ready() -> void:
 	_startbild_ueberblenden()
 	if Spielzustand.verbindung == "angemeldet":
 		_zeigen("res://hud/willkommen.tscn")   # zurück aus dem Spiel (Verbindung endgültig getrennt): Willkommen mit „Ins Spiel“
+		_zustimmung_pruefen()
 	else:
 		_zeigen("res://hud/anmeldung.tscn")
 	if Einstellungen.debug_hud and OS.is_debug_build():   # Knopf „Offline-Test“ nur im Editor/Debug-Lauf, nicht in Release-/TestFlight-Fassungen
@@ -37,11 +38,26 @@ func _wechsel(v: String) -> void:
 	match v:
 		"angemeldet":
 			_zeigen("res://hud/willkommen.tscn")
+			_zustimmung_pruefen()
 		"im_spiel":
 			_vorspann_hinten_beenden()
 			_spiel()
 		"getrennt":
 			_zeigen("res://hud/anmeldung.tscn")
+
+## Neue Fassung der Nutzungsbedingungen: einmal das Fenster hud/zustimmung.gd über der Willkommensseite (Konto setzt konto.agb_offen)
+func _zustimmung_pruefen() -> void:
+	if not Spielzustand.konto.has("agb_offen") or get_node_or_null("Zustimmung") != null:
+		return
+	var cl := CanvasLayer.new()
+	cl.name = "Zustimmung"
+	cl.layer = 85
+	var f := Control.new()
+	f.set_script(load("res://hud/zustimmung.gd"))
+	f.set_anchors_preset(Control.PRESET_FULL_RECT)
+	f.tree_exited.connect(func(): if is_instance_valid(cl): cl.queue_free())
+	cl.add_child(f)
+	add_child(cl)
 
 func _spiel() -> void:
 	Inhalte.phase("welt laden (main.tscn)")

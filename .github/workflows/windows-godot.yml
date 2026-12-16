@@ -11,11 +11,17 @@ on:
       quelle:
         description: "Zweig mit godot"
         default: "feature/realtime-engine"
+      version:
+        description: "Versionsnummer (wie iOS)"
+        default: "2.0"
+      release:
+        description: "ja = als Download im Release „spiel“ ablegen (feste Links für die Webseite)"
+        default: "nein"
       godot:
         description: "Godot-Version"
         default: "4.6.2"
 permissions:
-  contents: read
+  contents: write   # Release „spiel“
 concurrency:
   group: windows-godot-${{ inputs.quelle || github.ref_name }}
   cancel-in-progress: false
@@ -48,6 +54,57 @@ jobs:
       - name: Daten und Modelle bauen
         working-directory: godot
         run: bash ci/daten_bauen.sh
+      - name: Inhalte-Pakete des Build-Stands bauen und Basis-Manifest einbetten (wie iOS)
+        working-directory: godot
+        run: |
+          set -euo pipefail
+          bash ci/basis_manifest.sh windows "$RUNNER_TEMP/pakete"
+          echo "INHALTE_AUS=$RUNNER_TEMP/pakete" >> "$GITHUB_ENV"
+          echo "INHALTE_VER=$(python3 -c "import json;print(json.load(open('daten/inhalte_manifest_basis.json'))['version'])")" >> "$GITHUB_ENV"
+      - name: Pakete dieses Builds nach R2 (nur godot/…, nichts überschreiben)
+        working-directory: godot
+        env:
+          R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
+          AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          R2_BUCKET: ${{ vars.R2_BUCKET }}
+          AWS_DEFAULT_REGION: auto
+        run: |
+          set -euo pipefail
+          if [ -z "${R2_ACCOUNT_ID:-}" ] || [ -z "${AWS_ACCESS_KEY_ID:-}" ]; then echo "::warning::R2-Zugang fehlt – kein Upload, die App lädt dann Abweichendes nicht nach"; exit 0; fi
+          command -v aws >/dev/null || pip install --quiet awscli
+          bash ci/hochladen.sh "$INHALTE_AUS" windows "$INHALTE_VER"
+      - name: Name „Riftmere“, Version, Prüf-Build (Debug-HUD aus)
+        working-directory: godot
+        env:
+          VERSION: ${{ inputs.version || '2.0' }}
+          LAUF: ${{ github.run_number }}
+        run: |
+          python3 - <<'PY'
+          import os, re
+          v = os.environ["VERSION"]; lauf = int(os.environ["LAUF"])
+          p = open("project.godot", encoding="utf8").read()
+          p = p.replace('config/name="Riftmere Probe"', 'config/name="Riftmere"')
+          open("project.godot", "w", encoding="utf8").write(p)
+          s = open("export_presets.cfg", encoding="utf8").read()
+          teile = re.split(r'(?m)^(?=\[preset\.\d+\]$)', s)
+          ziel = None
+          for i, t in enumerate(teile):
+              if re.search(r'(?m)^name="Windows"$', t): ziel = i
+          assert ziel is not None, "Preset Windows fehlt"
+          k = teile[ziel]
+          k = k.replace('custom_features=""', 'custom_features="pruefbuild"')
+          def setze(block, schluessel, wert):
+              zeile = schluessel + "=" + wert
+              if re.search(r'(?m)^' + re.escape(schluessel) + '=', block): return re.sub(r'(?m)^' + re.escape(schluessel) + '=.*$', lambda m: zeile, block)
+              return block.replace("]\n", "]\n" + zeile + "\n", 1) if False else block.rstrip("\n") + "\n" + zeile + "\n\n"
+          for a, b in (("application/product_name", '"Riftmere"'), ("application/file_version", '"%s.0.0"' % v), ("application/product_version", '"%s.0.0"' % v)):
+              k = setze(k, a, b)
+
+          teile[ziel] = k
+          open("export_presets.cfg", "w", encoding="utf8").write("".join(teile))
+          print("Preset Windows angepasst, Version", v)
+          PY
       - name: Adresse der Inhalte-Pakete eintragen (öffentlich)
         working-directory: godot
         env:
@@ -74,10 +131,18 @@ jobs:
       - name: Paket schnüren
         working-directory: godot/build
         run: |
-          zip -q Riftmere-Windows.zip Riftmere.exe
+          rm -f Riftmere-Windows.zip; zip -q Riftmere-Windows.zip Riftmere.exe
           ls -la Riftmere-Windows.zip
           python3 ../groesse_pruefen.py . || true
       - uses: actions/upload-artifact@v4
         with:
           name: riftmere-windows
           path: godot/build/Riftmere-Windows.zip
+      - name: Als Download ablegen (Release „spiel“, feste Links)
+        if: ${{ inputs.release == 'ja' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release view spiel -R "${{ github.repository }}" >/dev/null 2>&1 || gh release create spiel -R "${{ github.repository }}" --title "Riftmere (Windows, Mac, Android)" --notes "Riftmere zum Herunterladen. iPhone und iPad: App Store bzw. TestFlight." --target "${{ inputs.quelle || 'feature/realtime-engine' }}"
+          gh release upload spiel -R "${{ github.repository }}" godot/build/Riftmere-Windows.zip --clobber
+          echo "Download: https://github.com/${{ github.repository }}/releases/download/spiel/$(basename godot/build/Riftmere-Windows.zip)" >> "$GITHUB_STEP_SUMMARY"
