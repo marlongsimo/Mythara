@@ -1,0 +1,177 @@
+[
+ {
+  "id": "seelenlicht_irrlicht",
+  "dreiecke": 140,
+  "name": "Irrlicht",
+  "art": "licht",
+  "groesse": 0.5
+ },
+ {
+  "id": "kristall_irrlicht",
+  "dreiecke": 56,
+  "name": "Kristall (Irrlicht)",
+  "art": "kristall"
+ },
+ {
+  "id": "seelenlicht_nebellicht",
+  "dreiecke": 424,
+  "name": "Nebellicht",
+  "art": "licht",
+  "groesse": 0.65
+ },
+ {
+  "id": "seelenlicht_nebellicht_gesperrt",
+  "dreiecke": 528,
+  "name": "Nebellicht (gesperrt)",
+  "art": "licht",
+  "groesse": 0.65
+ },
+ {
+  "id": "kristall_nebellicht",
+  "dreiecke": 56,
+  "name": "Kristall (Nebellicht)",
+  "art": "kristall"
+ },
+ {
+  "id": "seelenlicht_mondlicht",
+  "dreiecke": 352,
+  "name": "Mondlicht",
+  "art": "licht",
+  "groesse": 0.8
+ },
+ {
+  "id": "seelenlicht_mondlicht_gesperrt",
+  "dreiecke": 456,
+  "name": "Mondlicht (gesperrt)",
+  "art": "licht",
+  "groesse": 0.8
+ },
+ {
+  "id": "kristall_mondlicht",
+  "dreiecke": 56,
+  "name": "Kristall (Mondlicht)",
+  "art": "kristall"
+ },
+ {
+  "id": "seelenlicht_sternlicht",
+  "dreiecke": 184,
+  "name": "Sternlicht",
+  "art": "licht",
+  "groesse": 1
+ },
+ {
+  "id": "seelenlicht_sternlicht_gesperrt",
+  "dreiecke": 288,
+  "name": "Sternlicht (gesperrt)",
+  "art": "licht",
+  "groesse": 1
+ },
+ {
+  "id": "kristall_sternlicht",
+  "dreiecke": 56,
+  "name": "Kristall (Sternlicht)",
+  "art": "kristall"
+ },
+ {
+  "id": "laterne_hell",
+  "dreiecke": 176,
+  "name": "Laterne hell",
+  "art": "laterne"
+ },
+ {
+  "id": "laterne_schwach",
+  "dreiecke": 176,
+  "name": "Laterne schwach",
+  "art": "laterne"
+ },
+ {
+  "id": "laterne_aus",
+  "dreiecke": 140,
+  "name": "Laterne aus",
+  "art": "laterne"
+ },
+ {
+  "id": "bindestein_dunkel",
+  "dreiecke": 144,
+  "name": "Bindestein dunkel",
+  "art": "bindestein"
+ },
+ {
+  "id": "bindestein_glimmt",
+  "dreiecke": 208,
+  "name": "Bindestein glimmt",
+  "art": "bindestein"
+ },
+ {
+  "id": "bindestein_hell",
+  "dreiecke": 208,
+  "name": "Bindestein hell",
+  "art": "bindestein"
+ },
+ {
+  "id": "lichtmarke",
+  "dreiecke": 464,
+  "name": "Lichtmarke",
+  "art": "symbol"
+ },
+ {
+  "id": "irrwisch",
+  "dreiecke": 468,
+  "name": "Irrwisch",
+  "art": "irrwisch"
+ },
+ {
+  "id": "lichtkiste",
+  "dreiecke": 168,
+  "name": "Lichtkiste",
+  "art": "kiste"
+ },
+ {
+  "id": "fels_klein",
+  "dreiecke": 80,
+  "name": "Fels (klein)",
+  "art": "fels"
+ },
+ {
+  "id": "fels_mittel",
+  "dreiecke": 80,
+  "name": "Fels (mittel)",
+  "art": "fels"
+ },
+ {
+  "id": "fels_gross",
+  "dreiecke": 80,
+  "name": "Fels (gross)",
+  "art": "fels"
+ },
+ {
+  "id": "moos",
+  "dreiecke": 320,
+  "name": "Moos",
+  "art": "moos"
+ },
+ {
+  "id": "pilz_klein",
+  "dreiecke": 76,
+  "name": "Leuchtpilz (klein)",
+  "art": "pilz"
+ },
+ {
+  "id": "pilz_gruppe",
+  "dreiecke": 304,
+  "name": "Leuchtpilz (gruppe)",
+  "art": "pilz"
+ },
+ {
+  "id": "pilz_gross",
+  "dreiecke": 76,
+  "name": "Leuchtpilz (gross)",
+  "art": "pilz"
+ },
+ {
+  "id": "lichtschweif",
+  "dreiecke": 168,
+  "name": "Lichtschweif",
+  "art": "schweif"
+ }
+]

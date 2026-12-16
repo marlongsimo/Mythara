@@ -31,6 +31,10 @@ var obj_glb := {}
 var obj_masst := {}
 var obj_fluegel := {}         # Objektart -> {"fluegel": [{knoten, angel, auf}], "weit"} (Tore, Welt #533)
 var _fluegel_pfad := {}       # glb-Pfad -> Flügel-Liste (die Knoten fehlen dann im MultiMesh und drehen sich einzeln)
+var obj_raum := {}           # Objektart -> {dach: [Knoten], innen: [Knoten], raum: [{x0,x1,y0,y1}], fern} (begehbare Modell-Gebäude, Kontore #576)
+var _raum_pfad := {}         # glb-Pfad -> obj_raum-Eintrag
+## Ab dieser Entfernung zeigen Modell-Gebäude ihr Fernmodell (glbFern) statt des vollen Modells
+const FERN_AB := 48.0
 var glb_teile := {}          # glb-Pfad -> {"teile": [[Mesh, Transform3D]], "unten": float}
 var szene                    # szene.gd (Bibliothek)
 var gegner_je_chunk := {}    # Vector2i -> Array von Gegnerplätzen
@@ -65,11 +69,26 @@ func starten(h: Node3D, g, m, sz, wo := "res://daten/welt", nur_obj := false) ->
 	for typ in obj_fluegel:
 		if String(obj_glb.get(typ, "")) != "":
 			_fluegel_pfad[String(obj_glb[typ]).replace("img/objekte3d/", "")] = obj_fluegel[typ]["fluegel"]
+	obj_raum = ob.get("raum", {})
+	for typ in obj_raum:
+		if String(obj_glb.get(typ, "")) != "":
+			_raum_pfad[String(obj_glb[typ]).replace("img/objekte3d/", "")] = obj_raum[typ]
 	for p in ob["plaetze"]:
 		var k := _chunk_von(float(p[1]), float(p[2]))
 		if not obj_je_chunk.has(k):
 			obj_je_chunk[k] = []
 		obj_je_chunk[k].append(p)
+	# Modell-Gebäude (Kontore): in ihren Räumen wächst kein Gras
+	for p in ob["plaetze"]:
+		var rt: Dictionary = obj_raum.get(String(obj_typen[int(p[0])]), {})
+		if rt.is_empty():
+			continue
+		for rr in raum_rechtecke(rt.get("raum", []), Vector2(float(p[1]), float(p[2])), -deg_to_rad(float(p[4])), float(p[3])):
+			for kk in [_chunk_von(rr.position.x, rr.position.y), _chunk_von(rr.end.x, rr.position.y), _chunk_von(rr.position.x, rr.end.y), _chunk_von(rr.end.x, rr.end.y)]:
+				if not innen_je_chunk.has(kk):
+					innen_je_chunk[kk] = []
+				if not (innen_je_chunk[kk] as Array).has(rr.grow(0.3)):
+					innen_je_chunk[kk].append(rr.grow(0.3))
 	if nur_objekte:
 		for c in JSON.parse_string(FileAccess.get_file_as_string(ordner + "/welt.json"))["chunks"]:
 			vorhanden[Vector2i(int(c[0]), int(c[1]))] = true
@@ -122,7 +141,7 @@ func _klein_mesh(id: String) -> Mesh:
 		klein_meshes[id] = mesh
 	return klein_meshes[id]
 
-func _mm(eltern: Node3D, mesh: Mesh, xfs: Array, mat: Material, schatten := true, sicht := 0.0) -> void:
+func _mm(eltern: Node3D, mesh: Mesh, xfs: Array, mat: Material, schatten := true, sicht := 0.0, sicht_ab := 0.0) -> void:
 	if xfs.is_empty():
 		return
 	var mm := MultiMesh.new()
@@ -139,6 +158,9 @@ func _mm(eltern: Node3D, mesh: Mesh, xfs: Array, mat: Material, schatten := true
 		mmi.visibility_range_end = sicht                          # Sichtweite (Nebel endet bei ca. 115): Fernes wird nicht gezeichnet
 		mmi.visibility_range_end_margin = 12.0
 		mmi.visibility_range_fade_mode = GeometryInstance3D.VISIBILITY_RANGE_FADE_SELF
+	if sicht_ab > 0.0:
+		mmi.visibility_range_begin = sicht_ab
+		mmi.visibility_range_begin_margin = 6.0
 	eltern.add_child(mmi)
 
 func _bauen(k: Vector2i) -> void:
@@ -272,7 +294,18 @@ func _glb_vorlage(pfad: String) -> Dictionary:
 				return r
 			var tl: Array = []
 			var fl: Array = _fluegel_pfad.get(pfad, [])
-			if fl.is_empty():
+			var rd: Dictionary = _raum_pfad.get(pfad, {})
+			if not rd.is_empty():   # Modell-Gebäude: Dach und Innen getrennt, Kollisionsknoten (*_kol*) nicht zeichnen
+				var ft: Array = []
+				for i in fl.size():
+					ft.append([])
+				var teile := {"teile": tl, "dach": [], "innen": []}
+				_sammeln_raum(o, Transform3D.IDENTITY, teile, rd, fl, ft, -1, "")
+				r["fluegel"] = ft
+				r["dach"] = teile["dach"]
+				r["innen"] = teile["innen"]
+				r["raum"] = rd
+			elif fl.is_empty():
 				haupt._meshes_sammeln(o, Transform3D.IDENTITY, tl)
 			else:
 				var ft: Array = []
@@ -306,6 +339,81 @@ func _sammeln_ohne(wurzel: Node, t: Transform3D, tl: Array, fl: Array, ft: Array
 		if c is MeshInstance3D and (c as MeshInstance3D).mesh != null:
 			(ft[i] if i >= 0 else tl).append([(c as MeshInstance3D).mesh, ct])
 		_sammeln_ohne(c, ct, tl, fl, ft, i)
+
+## Wie _sammeln_ohne, dazu: Knoten aus rd.dach/rd.innen (samt Kindern) kommen nach teile.dach/innen, Knoten mit „_kol“ im Namen (nur Kollision) fallen weg
+func _sammeln_raum(wurzel: Node, t: Transform3D, teile: Dictionary, rd: Dictionary, fl: Array, ft: Array, im: int, art: String) -> void:
+	for c in wurzel.get_children():
+		var cn := String(c.name).to_lower()
+		if cn.contains("_kol"):
+			continue
+		var ct := t
+		if c is Node3D:
+			ct = t * (c as Node3D).transform
+		var i := im
+		if i < 0:
+			for j in fl.size():
+				var kn := String(fl[j].get("knoten", ""))
+				if cn == _knotenname(kn) or cn == kn.to_lower():
+					i = j
+					break
+		var a := art
+		if a == "":
+			for n in rd.get("dach", []):
+				if cn == _knotenname(String(n)) or cn == String(n).to_lower():
+					a = "dach"
+			for n in rd.get("innen", []):
+				if cn == _knotenname(String(n)) or cn == String(n).to_lower():
+					a = "innen"
+		if c is MeshInstance3D and (c as MeshInstance3D).mesh != null:
+			var e := [(c as MeshInstance3D).mesh, ct]
+			if i >= 0:
+				ft[i].append(e)
+			elif a != "":
+				teile[a].append(e)
+			else:
+				teile["teile"].append(e)
+		_sammeln_raum(c, ct, teile, rd, fl, ft, i, a)
+
+## Modell-Gebäude einer Platzierung: Dach (ausgeblendet, solange der Held in einem Raum steht) und Innenteile (nur dann sichtbar) als eigene Knoten;
+## Räume (Felder in Objekt-Koordinaten) gedreht und skaliert wie die Platzierung (sk, ry) als Rechteck in die Raumliste
+func _raum_anlegen(wurzel: Node3D, v: Dictionary, xf: Transform3D, pos: Vector2, ry: float, sk: float) -> void:
+	var dn := Node3D.new()
+	dn.transform = xf
+	for t in v["dach"]:
+		var mi := MeshInstance3D.new()
+		mi.mesh = t[0]
+		mi.transform = t[1]
+		mi.visibility_range_end = FERN_AB + 6.0
+		dn.add_child(mi)
+	var inn := Node3D.new()
+	inn.transform = xf
+	inn.visible = false
+	for t in v["innen"]:
+		var mi := MeshInstance3D.new()
+		mi.mesh = t[0]
+		mi.transform = t[1]
+		inn.add_child(mi)
+	wurzel.add_child(dn)
+	wurzel.add_child(inn)
+	dn.set_meta("innen", inn)
+	alle_daecher.append(dn)
+	(wurzel.get_meta("daecher") as Array).append(dn)
+	for rr in raum_rechtecke((v["raum"] as Dictionary).get("raum", []), pos, ry, sk):
+		raeume.append({"dach": dn, "rect": rr})
+
+## Räume eines Modell-Gebäudes ({x0,x1,y0,y1} in Feldern, Objekt-Koordinaten) als Weltrechtecke: gedreht (ry wie die Platzierung) und skaliert (sk)
+static func raum_rechtecke(raum: Array, pos: Vector2, ry: float, sk: float) -> Array:
+	var aus: Array = []
+	var b := Basis(Vector3.UP, ry)
+	for r in raum:
+		var lo := Vector2(INF, INF)
+		var hi := Vector2(-INF, -INF)
+		for e in [[r.x0, r.y0], [r.x1, r.y0], [r.x0, r.y1], [r.x1, r.y1]]:
+			var w := b * (Vector3(float(e[0]), 0, float(e[1])) * sk)
+			lo = Vector2(minf(lo.x, w.x), minf(lo.y, w.z))
+			hi = Vector2(maxf(hi.x, w.x), maxf(hi.y, w.z))
+		aus.append(Rect2(pos + lo, hi - lo))
+	return aus
 
 ## Tor-Flügel einer Platzierung: Drehpunkt an „angel“ (Modellkoordinaten), die Flügel-Teile darunter; tueren.gd dreht ihn bei Annäherung
 func _fluegel_anlegen(wurzel: Node3D, typ: String, v: Dictionary, xf: Transform3D) -> void:
@@ -383,10 +491,26 @@ func _objekte_bauen(k: Vector2i, wurzel: Node3D) -> void:
 			gruppen[gk].append(gxf)
 			if v.has("fluegel"):
 				_fluegel_anlegen(wurzel, typ, v, gxf)
+			if v.has("raum"):
+				_raum_anlegen(wurzel, v, gxf, Vector2(x, z), ry, sk)
+				var fp := String((v["raum"] as Dictionary).get("fern", "")).replace("img/objekte3d/", "")
+				if fp != "" and ResourceLoader.exists("res://modelle/" + fp):
+					var fk := "fern:" + fp + "|" + pfad
+					if not gruppen.has(fk):
+						gruppen[fk] = []
+					var fv := _glb_vorlage(fp)
+					gruppen[fk].append(Transform3D(gxf.basis, Vector3(x, gxf.origin.y + (float(v["unten"]) - float(fv["unten"])) * s2, z)))
 	for gk in gruppen:
-		if String(gk).begins_with("glb:"):
-			for t in _glb_vorlage(String(gk).substr(4))["teile"]:
-				_mm(wurzel, t[0], _mit_lage(gruppen[gk], t[1]), null, true, 95.0)
+		if String(gk).begins_with("fern:"):   # Fernmodell eines Modell-Gebäudes: erst ab FERN_AB
+			for t in _glb_vorlage(String(gk).substr(5).get_slice("|", 0))["teile"]:
+				_mm(wurzel, t[0], _mit_lage(gruppen[gk], t[1]), null, true, 95.0, FERN_AB)
+		elif String(gk).begins_with("glb:"):
+			var gv := _glb_vorlage(String(gk).substr(4))
+			var nah := 95.0
+			if gv.has("raum") and String((gv["raum"] as Dictionary).get("fern", "")) != "" and ResourceLoader.exists("res://modelle/" + String(gv["raum"]["fern"]).replace("img/objekte3d/", "")):
+				nah = FERN_AB + 6.0   # volles Modell nur in der Nähe, weiter weg das Fernmodell
+			for t in gv["teile"]:
+				_mm(wurzel, t[0], _mit_lage(gruppen[gk], t[1]), null, true, nah)
 		else:
 			_mm(wurzel, szene.bib_mesh(gk), gruppen[gk], null, true, 95.0 if (String(gk).begins_with("stil_") or String(gk).begins_with("wald_baum") or String(gk).begins_with("holz_")) else 0.0)
 

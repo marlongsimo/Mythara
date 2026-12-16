@@ -13,3 +13,4 @@ handel-ui   # 08.12.: einmal rot in der CI (Lauf zu e93ea9fa, 195 s unter Last: 
 quest01-ui   # 14.12.: rot auch auf feature/realtime-engine (1ea6f50) und zweimal in #396 („Kurzer Klick auf Raban“, 358 s unter Last statt ~220 s), lokal 4× grün unter Last
 welt-kampf   # 14.12.: rot auch auf feature/realtime-engine (070fbaf) und in #396 (Laufen mit der Tastatur 0,7 Felder statt mehr unter Last), lokal grün
 position-konto-ui   # 14.12.: zweimal rot in #396 (81ed5f5b7, 11910ebe1: „neuere Gerätestelle bleibt“, Stelle 2,5 Felder daneben unter Last), lokal 6× grün, Änderungen ohne Bezug zur Stellenwahl
+folgen-ui   # 16.12.: wechselnd rot unter Last („danach läuft Anna Ben nicht mehr nach“, 4 Felder), auch auf feature (Lauf 49793013181, 153 s), #524, #560, #576; Wiederholung jeweils grün, Änderungen ohne Bezug zum Folgen
