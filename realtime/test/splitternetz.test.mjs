@@ -25,7 +25,7 @@ check(N.steinFrei(Z("kielmund"), (id) => id === "kueste_die_suedstrasse", keine,
 const nah = { x: 6613.5, y: 6507.5 } /* am Stein (zwei Felder nördlich der Ankunft) */, weit = { x: 6650, y: 6509.5 };
 check(N.bindenPruefen(Z("graufurt"), nah, false, 250) === null, "Binden: nah genug, 250 Splitter → geht");
 check(/näher/.test(N.bindenPruefen(Z("graufurt"), weit, false, 999)) && /250 Splitter/.test(N.bindenPruefen(Z("graufurt"), nah, false, 249)) && /schon gebunden/.test(N.bindenPruefen(Z("graufurt"), nah, true, 999)), "Binden abgelehnt: zu weit, zu wenig Splitter, schon gebunden");
-check(/Aufgabe/.test(N.bindenPruefen(Z("kielmund"), { x: 6420.5, y: 7373.5 }, false, 999)) && /gibt es nicht/.test(N.bindenPruefen(undefined, nah, false, 999)), "Quest-Stein bindet man nicht; unbekannter Stein");
+check(/Aufgabe/.test(N.bindenPruefen(Z("kielmund"), { x: 6353.3, y: 7337.3 }, false, 999)) && /gibt es nicht/.test(N.bindenPruefen(undefined, nah, false, 999)), "Quest-Stein bindet man nicht; unbekannter Stein");
 /* shared/splitternetzfrei.ts: gleiche Prüfung für Server und Browser (Queststand + Merker) */
 { const AUS2 = join(tmpdir(), `riftmere-splitternetzfrei-${process.pid}.mjs`);
   await build({ entryPoints: [new URL("../shared/splitternetzfrei.ts", import.meta.url).pathname], bundle: true, platform: "node", format: "esm", outfile: AUS2, logLevel: "error" });

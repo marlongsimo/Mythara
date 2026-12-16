@@ -16,8 +16,9 @@ export const WEGSTEIN_ZIELE: WegZiel[] = [
   { id: "weidenhain_linde", name: "Weidenhain – die Linde", x: 6452.5, y: 6684.5, region: "weidenhain", quest: B1_ID, wenn: { phase: ["fertig"] }, sperre: "Agnes an der Linde in Weidenhain weiß, wie man einen Wegstein macht." },
   { id: "osthof_muehle", name: "Osthof – die Windmühle", x: 6562.5, y: 6429.5, region: "osthof", quest: "osthof_die_muehle_steht_still", wenn: { phase: ["fertig"] }, sperre: "Die Mühle im Osthof steht still – Till Mahler braucht Hilfe." },
   /* Phase 7 (#40): D2-Lohn – vor dem Turm am Ostufer */
-  /* Phase 10 (#118): G1-Lohn – am Wegstein von Kielmund (Welt: kielmund_wegstein, fl_186_225 468,5 | 171,5), Ankunft zwei Felder südlich */
-  { id: "kielmund", name: "Kielmund – der Wegstein", x: 6420.5, y: 7373.5, region: "fl_186_225", quest: "kueste_die_suedstrasse", wenn: { phase: ["fertig"] }, sperre: "Kielmund liegt am Ende der Südstraße. Wer den Frachtbrief dorthin bringt, findet den Weg zurück." },
+  /* Phase 10 (#118): G1-Lohn – am Wegstein von Kielmund. Nutzer 16.12. (Welt #609): der Stein steht auf dem Molenkopf (6353,3|7338,3), Ankunft = Stehplatz „binden“
+     1 Feld nördlich (Hafenseite; südlich liegt die Brüstung). Freischaltungen hängen an der Kennung „kielmund“, nicht an der Stelle – nichts geht verloren */
+  { id: "kielmund", name: "Kielmund – der Wegstein", x: 6353.3, y: 7337.3, region: "fl_186_225", quest: "kueste_die_suedstrasse", wenn: { phase: ["fertig"] }, sperre: "Kielmund liegt am Ende der Südstraße. Wer den Frachtbrief dorthin bringt, findet den Weg zurück." },
   /* Phase 11, vorbereitet: Steinhag am Wegstein des Markts (Welt: steinhag_wegstein, 6984,5 | 5889,5), Ankunft zwei Felder südlich. Gesperrt, bis H1 „Über den Pass“
      im Spiel ist (Quest-Id vorläufig, Block H wartet auf die Freigabe des Nutzers) – soll es vorher frei sein, genügt quest/wenn auf eine abgeschlossene Quest zu setzen */
   { id: "steinhag", name: "Steinhag – der Markt", x: 6984.5, y: 5891.5, region: "fl_216_183", quest: STEINHAG_QUEST, wenn: { phase: ["fertig"] }, sperre: "Steinhag liegt hinter der Brücke zur Furt, hoch in den Bergen. Wer einmal dort war, findet den Weg zurück." },

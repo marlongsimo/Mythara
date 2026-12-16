@@ -35,7 +35,7 @@ export const SPLITTERSTEINE: Splitterstein[] = [
   { id: "graufurt", name: "Graufurt", region: "osthang", x: 6613.5, y: 6509.5, ersetzt: "ostufer_turm", sperre: "Geh nach Graufurt und binde dort den Splitterstein." },
   { id: "nordsaum", name: "Nordsaum", region: "nordsaum", x: 6699.5, y: 6383.5, ersetzt: "osthof_muehle", sperre: "Geh nach Nordsaum und binde dort den Splitterstein." },
   /* Smaragdküste */
-  { id: "kielmund", name: "Kielmund – der Wegstein", region: "fl_186_225", x: 6420.5, y: 7373.5, quest: { id: "kueste_die_suedstrasse", wenn: FERTIG }, sperre: "Kielmund liegt am Ende der Südstraße. Wer den Frachtbrief dorthin bringt, findet den Weg zurück." },
+  { id: "kielmund", name: "Kielmund – der Wegstein", region: "fl_186_225", x: 6353.3, y: 7337.3 /* Mole (Nutzer 16.12.) */, quest: { id: "kueste_die_suedstrasse", wenn: FERTIG }, sperre: "Kielmund liegt am Ende der Südstraße. Wer den Frachtbrief dorthin bringt, findet den Weg zurück." },
   { id: "erlengrund", name: "Erlengrund", region: "fl_201_211", x: 6446.5, y: 7006.5, sperre: "Geh zum Holzfällerhof Erlengrund und binde dort den Splitterstein." },
   /* Fahle Weiten */
   { id: "grauwacht", name: "Grauwacht", region: "fl_201_169", x: 6740.5, y: 5806.5, sperre: "Geh nach Grauwacht und binde dort den Splitterstein." },

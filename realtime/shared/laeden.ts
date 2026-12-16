@@ -170,7 +170,7 @@ ort("steinhag_grubenproviant", { name: "Grubenproviant", spruch: "Vor der Schich
 for (const [id, wo, x, y, b] of [["steinhag_torwache_west", "Westtor", 6933, 5898, [-1, 0]], ["steinhag_torwache_ost", "Osttor", 7077, 5898, [1, 0]], ["steinhag_torwache_nordwest", "Nordwesttor", 6940.5, 5823, [0, -1]]] as [LadenId, string, number, number, [number, number]][])
   ort(id, { name: "Torwache", spruch: "", haendler: `Torwache am ${wo}`, modell: "stadtwache3d", x, y, blick: b, nurReden: true,
     gruss: "Steinhag. Wer in Frieden kommt, geht durch. Wer nicht – der kommt nicht weit.", tschuess: "Glück auf.", zeilen: ["Drei Tore, drei Wachen. Und auf der Mauer sehen wir weiter als du denkst."] });
-ort("steinhag_burgvogt", { name: "Burgvogt", spruch: "", haendler: "Burgvogt Eberhard", modell: "stadtwache3d", x: 7047, y: 5844, nurReden: true,
+ort("steinhag_burgvogt", { name: "Burgvogt", spruch: "", haendler: "Burgvogt Eberhard", modell: "stadtwache3d", x: 7060, y: 5832.2 /* Thronsaal der Vogtsburg, auf dem Podest vor dem Thron (Nutzer 16.12., Welt #609) */, nurReden: true,
   gruss: "Die Vogtsburg steht seit dem ersten Splitter. Solange sie steht, steht Steinhag.", tschuess: "Geh mit den Steinen.", zeilen: ["Die Bergvögtin regiert die Stadt. Ich halte die Burg. So ist es abgemacht."] });
 ort("steinhag_burgwache_1", { name: "Burgwache", spruch: "", haendler: "Burgwache Hagen", modell: "stadtwache3d", x: 7050.5, y: 5857.5, nurReden: true, /* vor dem Burgtor (Welts Platz 5856 liegt im Mauerfuß) */
   gruss: "Weiter. Hier gibt's nichts zu sehen.", tschuess: "Weiter.", zeilen: ["Der Bergfried hat noch nie gebrannt. Wir wollen, dass das so bleibt."] });
