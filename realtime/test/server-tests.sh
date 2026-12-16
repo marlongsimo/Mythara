@@ -162,6 +162,7 @@ TESTS=(
   sicherheit-klein
   sicherheit-kampf
   position-server
+  kampf-gebietswechsel
   stationen-kollision
   lager-einstellbar
   lager-fest

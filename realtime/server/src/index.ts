@@ -174,6 +174,8 @@ function zoneBetreten(p: Platz, karte: string, ort: string, typ: string, epWert:
     const offen = q.ws.readyState === WebSocket.OPEN, h = q.heldId ? Z2.sim.nach(q.heldId) : undefined;
     if (Z2 === Z && h && !h.tot && !q.zoneWeg && !weg) { uebernehmen(q, p, Z, typ, name); return; }
     if (Z2 !== Z && offen && amRand(q)) { q.ersetzt = true; continue; }
+    if (Z2 !== Z && h && !h.tot && !q.zoneWeg && !weg && Date.now() - (q.kampfZ || 0) < KAMPF_RUHE_MS && !nahAnTuer(nutzer)) { /* Sicherheit 16.12.: mitten im Kampf nicht per Gebietswechsel entkommen – der alte Held bleibt, die neue Verbindung wartet */
+      console.log("Welt:", name || "?", "Gebietswechsel im Kampf abgelehnt"); try { p.ws.close(4409, "noch im kampf"); } catch { /* zu */ } return; }
     q.ersetzt = true; zoneVerlassen(q); if (offen) try { q.ws.close(4409, "anderswo angemeldet"); } catch { /* zu */ } }
   { const t = weg, K = KARTEN[karte]; /* Wegstein: der Server setzt die Position (welt.ts), nicht der Browser – in der gemeinsamen Kampfwelt (ohne weltRegion) oder im Gebiet des Ziels */
     if (t && K && K.ursprung && (!K.weltRegion || K.weltRegion === t.region)) { wo = { x: t.x - K.ursprung[0], y: t.y - K.ursprung[1] }; void stelleMerken({ sb }, nutzer as string, t.region, t.x, t.y); /* das Gehen des alten Helden hat seine alte Stelle gemerkt */ } }
