@@ -137,7 +137,8 @@ func _bank_oeffnen(ort: Vector2, held: Vector2, kiste := false) -> void:
 	# Schalter: ort IST der Stehplatz des Kunden (Stationsdaten) – genau dorthin laufen; die Wegsuche des Servers führt durch die Tür hinein,
 	# auch wenn man von außen oder hinten tippt (Wunsch des Nutzers). Kiste: ort ist das Feld der Kiste, Stehplatz frei daneben mit Sicht.
 	var stand := ort if not kiste else _stand(ort, held, 2.4, true)
-	Spielzustand.tat_zeigen(Tx.t("Ablegen/Abheben") if kiste else Tx.t("Bank öffnen"))   # Anzeige oben wie „Eiche fällen“ (Wunsch des Nutzers)
+	var einloesen: bool = Netz.has_method("schein_gewaehlt") and Netz.schein_gewaehlt()
+	Spielzustand.tat_zeigen(Tx.t("Lagerschein einlösen") if einloesen else (Tx.t("Ablegen/Abheben") if kiste else Tx.t("Bank öffnen")))   # Anzeige oben wie „Eiche fällen“ (Wunsch des Nutzers)
 	if haupt.hud_node != null and Spielzustand.verbindung == "im_spiel":
 		var hn: Control = haupt.hud_node
 		Netz.hingehen(stand, func():
@@ -145,6 +146,14 @@ func _bank_oeffnen(ort: Vector2, held: Vector2, kiste := false) -> void:
 			# Dann nur öffnen, wenn er nah genug UND ohne Wand dazwischen am Schalter steht – sonst ging die Bank durch die Wand auf (Befund Build 112).
 			if not am_schalter(Spielzustand.held.get("pos", Vector2.INF), ort):   # gleiche Regel wie der Server
 				_chat("Geh bis an den Schalter, um die Bank zu öffnen. | Walk up to the counter to open the bank.")
+				return
+			var sf := Netz.schein_nehmen() if Netz.has_method("schein_nehmen") else -1
+			if sf >= 0:   # Lagerschein „benutzen auf“ die Bank: einlösen statt das Bankfenster zu öffnen
+				for p in Spielzustand.inventar.get("plaetze", []):
+					if int(p.get("platz", -1)) == sf and bool(p.get("schein", false)):
+						load("res://hud/fenster_inventar.gd").einloesen_fragen(sf, String(p.get("id", "")), int(p.get("anzahl", 1)))
+						return
+				_chat("Das ist kein Lagerschein. | That is not a storage ticket.")
 				return
 			hn.fenster_oeffnen("bank", "bank", {"kiste": true} if kiste else {}))
 	else:
@@ -224,6 +233,11 @@ func tipp(bild: Vector2, p: Vector3, kamera: Camera3D, held_pos: Vector3) -> boo
 		if Vector2(k["x"] - p.x, k["z"] - p.z).length() < 1.2:
 			_bank_oeffnen(Vector2(k["x"], k["z"]), held, true)
 			return true
+	# Handelskontor (Tresen; Etappe 1): hingehen, dann das Kontor-Fenster
+	var ko := kontor_bei(p)
+	if not ko.is_empty():
+		_kontor_oeffnen(ko, held)
+		return true
 	# Schilder, Wegweiser, Steine, Eingänge, Türen
 	var best = _interaktion_bei(p)
 	if best != null:
@@ -234,6 +248,28 @@ func tipp(bild: Vector2, p: Vector3, kamera: Camera3D, held_pos: Vector3) -> boo
 		_interaktion_tun(best, held)
 		return true
 	return false
+
+## Handelskontor am Bodenpunkt p (Stehplatz am Tresen, Tippweite KONTOR_TIPP); {} = keins oder der Markt ist hier aus
+const KONTOR_TIPP := 1.8
+func kontor_bei(p: Vector3) -> Dictionary:
+	if not Netz.has_method("markt_an") or not Netz.markt_an():
+		return {}
+	for k in Netz.kontore().get("kontore", []):
+		if Vector2(float(k["x"]) - p.x, float(k["y"]) - p.z).length() < KONTOR_TIPP:
+			return k
+	return {}
+
+## Zum Tresen gehen (Abstand, Weg und Sicht wie an der Bank; der Server prüft dasselbe, shared/kontor.ts) und das Kontor-Fenster öffnen
+func _kontor_oeffnen(k: Dictionary, held: Vector2) -> void:
+	var ort := Vector2(float(k["x"]), float(k["y"]))
+	Spielzustand.tat_zeigen(Tx.t("Handelskontor öffnen"))
+	var tun := func():
+		if haupt != null and haupt.hud_node != null:
+			haupt.hud_node.fenster_oeffnen("kontor", "kontor", {})
+	if am_schalter(held, ort):
+		tun.call()
+		return
+	Netz.hingehen(_stand(ort, held, minf(2.4, float(Netz.kontore().get("weit", 3.5)) - 0.6), true), tun)
 
 ## Interaktion (Schild, Stein, Eingang, Tür) am Bodenpunkt p; null = keine
 func _interaktion_bei(p: Vector3):
@@ -253,6 +289,10 @@ func _interaktion_bei(p: Vector3):
 
 ## Text lesen bzw. bei Türen/Treppen/Höhleneingängen: erst hinlaufen, dann (bei Boss-Räumen: Wahlfenster) hineinspringen. Netz.hingehen verwirft die Ankunft bei neuem Ziel.
 func _interaktion_tun(ia: Array, held: Vector2) -> void:
+	if _stein_tun(ia, held):
+		return
+	if _tafel_tun(ia, held):
+		return
 	var text := String(ia[5])
 	var tuer: Dictionary = ia[6] if ia.size() > 6 and ia[6] is Dictionary else {}
 	if tuer.is_empty():
@@ -276,6 +316,42 @@ func _interaktion_tun(ia: Array, held: Vector2) -> void:
 		else:
 			Netz.springen_welt(ziel)
 	Netz.hingehen(stand, tun)
+
+## Etappe 1, Jagdtafel („jagdtafel_<ort>“): hingehen (≤ TAFEL_WEIT), dann {t:jagd, tat:tafel, id} – der Server schickt Angebote oder den Dialog. true = verarbeitet
+func _tafel_tun(ia: Array, held: Vector2) -> bool:
+	var n := String(ia[0])
+	if not n.begins_with("jagdtafel_") or not Netz.has_method("jagd_an") or not Netz.jagd_an():
+		return false
+	Spielzustand.tat_zeigen(Tx.t("Jagdaufträge ansehen"))
+	var stand := _stand(Vector2(float(ia[2]), float(ia[3])), held, 2.4, true)
+	Netz.hingehen(stand, func(): Netz.jagd_senden({"tat": "tafel", "id": n}))
+	return true
+
+## Etappe 1, Splitternetz: Interaktion „splitterstein_<id>“ → Stein aus netz/splitternetz.json (nur wenn das Netz an ist), sonst {}
+func _stein_von(ia: Array) -> Dictionary:
+	var n := String(ia[0])
+	if not n.begins_with("splitterstein_") or not Netz.has_method("splitternetz_an") or not Netz.splitternetz_an():
+		return {}
+	return Netz.splitterstein(n.substr(14))
+
+## Tipp auf einen Splitterstein: gebunden → Hinweis; sonst hingehen (≤ STEIN_WEIT) und binden. true = verarbeitet
+func _stein_tun(ia: Array, held: Vector2) -> bool:
+	var st := _stein_von(ia)
+	if st.is_empty():
+		return false
+	var name := String(st.get("name", ""))
+	if Netz.stein_frei(st):
+		_chat("%s ist gebunden – dein Wegstein kennt diesen Ort. | %s is bound – your waystone knows this place." % [name, name])
+		return true
+	if st.get("quest") is Dictionary or st.has("spaeter"):
+		_chat(String(st.get("spaeter", st.get("sperre", ""))))
+		return true
+	var ort := Vector2(float(ia[2]), float(ia[3]))
+	Spielzustand.tat_zeigen(Tx.t("Splitterstein binden"))
+	var stand := _stand(ort, held, minf(2.4, float(Netz.splitternetz().get("weit", 3)) - 0.4), true)
+	var sid := String(st["id"])
+	Netz.hingehen(stand, func(): Netz.stein_binden(sid))
+	return true
 
 ## Langdruck-Menü: Einträge für das, was am Bodenpunkt p liegt (Bank, Schilder/Türen, Kapitän); Taten wie beim Tipp (erst hinlaufen)
 func ziele(bild: Vector2, p: Vector3, kamera: Camera3D, held_pos: Vector3) -> Array:
@@ -301,13 +377,24 @@ func ziele(bild: Vector2, p: Vector3, kamera: Camera3D, held_pos: Vector3) -> Ar
 			var ko := Vector2(k2["x"], k2["z"])
 			aus.append({"art": "bank", "name": Tx.t("Bankkiste"), "farbe": "objekt", "aktionen": [{"text": Tx.t("Ablegen/Abheben"), "sym": "📦", "haupt": true, "tat": func(): _bank_oeffnen(ko, held, true)}]})
 			break
+	var ko := kontor_bei(p)
+	if not ko.is_empty():
+		aus.append({"art": "bank", "name": String(ko.get("name", Tx.t("Handelskontor"))), "farbe": "objekt", "aktionen": [{"text": Tx.t("Handelskontor öffnen"), "sym": "⚖", "haupt": true, "tat": func(): _kontor_oeffnen(ko, held)}]})
 	var ia = _interaktion_bei(p)
 	if ia != null and not str(ia[0]).contains("wegstein"):
 		var tuer: bool = ia.size() > 6 and ia[6] is Dictionary
 		var knopf: String = String(ia[6].get("knopf", "")) if tuer else ""
 		var iaa: Array = ia
-		aus.append({"art": "tuer" if tuer else "schild", "name": str(ia[0]).capitalize().replace("_", " "), "farbe": "objekt",
-			"aktionen": [{"text": knopf if knopf != "" else ("Eintreten" if tuer else "Lesen"), "sym": "🚪" if tuer else "📜", "haupt": true, "tat": func(): _interaktion_tun(iaa, held)}]})
+		var st := _stein_von(ia)
+		if str(ia[0]).begins_with("jagdtafel_") and Netz.has_method("jagd_an") and Netz.jagd_an():   # Etappe 1: Jagdtafel
+			aus.append({"art": "schild", "name": Tx.t("Jagdtafel"), "farbe": "objekt", "aktionen": [{"text": Tx.t("Jagdaufträge ansehen"), "sym": "🏹", "haupt": true, "tat": func(): _interaktion_tun(iaa, held)}]})
+		elif not st.is_empty():   # Etappe 1: Splitterstein binden (250 Splitter) bzw. schon gebunden
+			var frei: bool = Netz.stein_frei(st)
+			aus.append({"art": "schild", "name": String(st.get("name", "")), "farbe": "objekt",
+				"aktionen": [{"text": Tx.t("Gebunden") if frei else (Tx.t("Binden (%d Splitter)") % int(Netz.splitternetz().get("preis", 250))), "sym": "💎", "haupt": true, "tat": func(): _interaktion_tun(iaa, held)}]})
+		else:
+			aus.append({"art": "tuer" if tuer else "schild", "name": str(ia[0]).capitalize().replace("_", " "), "farbe": "objekt",
+				"aktionen": [{"text": knopf if knopf != "" else ("Eintreten" if tuer else "Lesen"), "sym": "🚪" if tuer else "📜", "haupt": true, "tat": func(): _interaktion_tun(iaa, held)}]})
 	return aus
 
 ## Bankschalter und Bankkisten als Modelle (Stationen wie alle anderen, Wunsch des Nutzers 15.12.): bankschalter.glb / bankkiste.glb (bauen_skilling.py -> modelle/bank),

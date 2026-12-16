@@ -74,7 +74,28 @@ func _stueck() -> int:
 		"x": return _x_wert
 	return int(_menge)
 
-func _senden(m: Dictionary) -> void:
+## Etappe 1: „als Lagerschein abheben“ – Schalter, gemerkt wie im Web (localStorage ez_bank_schein); nur wenn Lagerscheine an sind
+static var schein_modus := false
+static var test_schein := false   # nur Bildschirmfotos/Tests: Lagerscheine an ohne Server
+func _schein_an() -> bool:
+	return test_schein or (Netz.has_method("lagerschein_an") and Netz.lagerschein_an())
+
+## Nachricht an den Server: beim Abheben mit Lagerschein-Schalter {schein: true}; {} = nicht senden (Hinweis im Chat)
+func nachricht(m: Dictionary) -> Dictionary:
+	if String(m.get("tat", "")) == "ab" and schein_modus and _schein_an():
+		var g: Dictionary = Netz.gegenstand(String(m.get("g", "")))
+		if int(g.get("stapel", 0)) > 0:   # stapelt ohnehin: kein Schein (shared/lagerschein.ts scheinMoeglich)
+			Spielzustand.chat_hinzufuegen({"von": "", "text": Tx.t("%s kann kein Lagerschein werden.") % Bhl.name_von(String(m.get("g", ""))), "zeit": Time.get_unix_time_from_system() * 1000.0, "kanal": "system", "id": -1})
+			return {}
+		var n := m.duplicate()
+		n["schein"] = true
+		return n
+	return m
+
+func _senden(m0: Dictionary) -> void:
+	var m := nachricht(m0)
+	if m.is_empty():
+		return
 	if not Bhl.netz("bank_bitten", [m]):
 		print("bank_bitten: ", m)
 
@@ -448,6 +469,16 @@ func _leiste_bauen(o: Vector2) -> void:
 		b.tooltip_text = Tx.t("Den ganzen Rucksack einzahlen") if was == "rucksack" else Tx.t("Alles Angelegte einzahlen")
 		b.pressed.connect(func(): _senden({"tat": "alles", "was": w2}))
 		rechts -= 18.5 + 5.6
+	if _schein_an():   # Etappe 1: Lagerschein-Schalter links vom Platzhalter (gleiche Knopfform)
+		var sm := schein_modus
+		var sk := _knopf("BankPlatzhAn" if sm else "BankPlatzh", Rect2(rechts - 24.1, y, 24.1, 25.5), "", o)
+		sk.tooltip_text = Tx.t("Als Lagerschein abheben: alles in EIN Rucksackfach")
+		sk.set_meta("schein_schalter", true)
+		sk.add_child(load("res://hud/fenster_inventar.gd").schein_blatt(Rect2(Vector2(10.0, 9.0) * P, Vector2(10.0, 13.0) * P)))
+		sk.pressed.connect(func():
+			schein_modus = not schein_modus
+			_neu())
+		rechts -= 24.1 + 5.6
 	var pz := _knopf("BankPlatzhAn" if pa else "BankPlatzh", Rect2(rechts - 24.1, y, 24.1, 25.5), "", o)
 	pz.tooltip_text = Tx.t("Platzhalter an/aus: Hebst du alles ab, bleibt das Feld stehen")
 	var sy := Control.new()
