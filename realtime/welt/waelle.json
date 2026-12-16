@@ -276,6 +276,12 @@
     "y": 5812.0,
     "breite": 14,
     "auto": true
+   },
+   {
+    "x": 6204,
+    "y": 5809.0,
+    "breite": 8,
+    "auto": true
    }
   ]
  },
@@ -460,5 +466,29 @@
    }
   ],
   "bestehend": true
+ },
+ {
+  "ort": "Sandwaage",
+  "material": "Sandstein",
+  "ring": [
+   7206,
+   6630,
+   7276,
+   6696
+  ],
+  "einzuege": [],
+  "tore": [
+   {
+    "x": 7206,
+    "y": 6680.0,
+    "breite": 6
+   },
+   {
+    "x": 7276,
+    "y": 6656.0,
+    "breite": 6
+   }
+  ],
+  "hinweis": "Großmarkt-Siedlung (Nutzer 16.12.), Karawanenstraße durch West- und Osttor; gesetzt mit werkzeug/welt/sandwaage.py; Nordkante bei 6630, damit das Zelt am Sonnenpferch draußen bleibt"
  }
 ]

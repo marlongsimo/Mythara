@@ -51,7 +51,8 @@ import { bodenHaufen, haufenLiegt } from "./inventar";
 import { questDef } from "../../shared/quests";
 import { bossWahlSetzen, adminBossFassungSetzen } from "./bosse";
 import { anzahlVon as invAnzahl, ladungen as invLadungen, ladungAbziehen, reisekarteFrei, reisekarteNutzen , petAktiv, petAktivSetzen } from "./inventar";
-import { aufnehmen, trankWirkungWeg, inventarLaden, inventarHoeren, inventarSichern, inventarVon, anlegen, ablegen, herausnehmen, tauschen, tauschenKompakt, fachAusBefehl, invFuerBrowser, bodenDazu, bodenAufheben, bodenSicht, bodenAufraeumen, FALLEN, kaufen, trankNehmen, wirkungSetzen, bankEinzahlen, bankReiter, bankAbheben, bankAlles, bankTauschen, bankPlatzhalterSetzen, bankPlatzhalterEntfernen } from "./inventar";
+import { aufnehmen, trankWirkungWeg, inventarLaden, inventarHoeren, inventarSichern, inventarVon, anlegen, ablegen, herausnehmen, tauschen, tauschenKompakt, fachAusBefehl, invFuerBrowser, bodenDazu, bodenAufheben, bodenSicht, bodenAufraeumen, FALLEN, kaufen, trankNehmen, wirkungSetzen, bankEinzahlen, bankReiter, bankAbheben, bankAlles, scheinEinloesen, bankTauschen, bankPlatzhalterSetzen, bankPlatzhalterEntfernen } from "./inventar";
+import { marktEinrichten, marktNachricht, marktAnmelden } from "./markt";
 import { nahAnBank, nahAnBankkiste, KISTE_TATEN, BANK_MAX } from "../../shared/bank";
 import { holzEinrichten, holzStart, holzStop, holzKern, holzTakt, holzWeg, gefaellte } from "./holz";
 import { bergEinrichten, bergStart, bergStop, bergRiss, bergTakt, bergWeg, leereAdern } from "./bergbau";
@@ -64,6 +65,7 @@ import { sammelbuchAnmelden } from "./sammelbuch";
 import { gruenderPruefen, gruenderText, istGruenderGegenstand } from "./gruender";
 import { GRUENDER } from "../../shared/pets";
 import { jagdAn } from "../../shared/jagd";
+import { grotteEinrichten, grotteUhr, grotteNachricht, grotteWeg } from "./grotte";
 import { handwerkEinrichten, handwerkStart, handwerkStop, handwerkGlut, handwerkTakt, handwerkWeg, handwerkWahl } from "./handwerk";
 import { GEGENSTAENDE, VERBRAUCH, Verbrauch, fachG, fachD, anforderungFehlt, type Platz } from "../../shared/gegenstaende";
 import { LAEDEN, LadenId, KAUF_WEIT, WAEHRUNG, ladenOffen } from "../../shared/laeden";
@@ -109,7 +111,7 @@ const ADMIN_WELT_ERLAUBT = new Set(["admin_ziele", "admin_teleport", "pos", "cha
 ADMIN_WELT_ERLAUBT.add("admin_stand"); /* Migration 061: Spielstand der Admin-Welt wählen und setzen */
 /* Migration 061: mit eigenem Spielstand ist in der Admin-Welt erlaubt, was nur den eigenen Stand ändert (Laden, Bank, Inventar, Quests, Handel unter Admins, Reisen, Handwerk, Etappe 1 …).
    Seit 07.12. (Weltzustand je Welt) auch Sammeln und Bodenbeute: Bäume, Adern, Pflanzen, Lichter, Fanggründe, Kräuter, Wurmäcker und der Boden gelten nur in der eigenen Welt */
-for (const t of ["aufheben", "berg", "fisch", "holz", "kraut", "licht", "pflanze", "wurm" /* Weltzustand je Welt (Entscheidung des Nutzers 07.12.): Sammeln und Bodenbeute nur in der eigenen Welt */, "abholen", "antwort", "bank", "beten", "bosswahl", "faehre", "handel", "handwerk", "held", "inv", "jagd", "kaufen", "verkaufen", "qding", "rede", "salon", "schiff", "schmuck", "splitterstein", "teleport", "wegstein"]) ADMIN_WELT_ERLAUBT.add(t);
+for (const t of ["aufheben", "berg", "fisch", "holz", "kraut", "licht", "pflanze", "wurm" /* Weltzustand je Welt (Entscheidung des Nutzers 07.12.): Sammeln und Bodenbeute nur in der eigenen Welt */, "abholen", "antwort", "bank", "beten", "bosswahl", "faehre", "handel", "handwerk", "grotte", "held", "inv", "jagd", "kaufen", "verkaufen", "qding", "rede", "salon", "schiff", "schmuck", "splitterstein", "teleport", "wegstein"]) ADMIN_WELT_ERLAUBT.add(t);
 /** #212: In welcher Welt ist dieses Konto? (für die Kampfzonen: eigene Zonen der Admin-Welt) */
 weltZuordnungSetzen((nutzer) => { for (const s of spieler) if (s.nutzer === nutzer) return s.welt === WELT_ADMIN ? "admin" : WELT_HIER; return undefined; }); /* Tod und Weltzustand je Welt (weltzuordnung.ts) */
 export function weltVon(nutzer: string): "admin" | "" { for (const s of spieler) if (s.nutzer === nutzer && s.welt === WELT_ADMIN) return WELT_ADMIN; return ""; }
@@ -120,6 +122,14 @@ export async function istAdmin(sb: WeltHilfen["sb"], nutzer: string): Promise<bo
   const r = await sb("/rest/v1/rpg_admins?select=user_id&user_id=eq." + nutzer).catch(() => null); return Array.isArray(r) && r.length > 0; }
 export function systemAn(nutzer: string, text: string): number { let n = 0; for (const s of spieler) if (s.nutzer === nutzer) { senden(s, { t: "chat", kanal: "system", text, zeit: Date.now() }); n++; } return n; }
 export const TELEPORT_PAUSE_MS = Number(process.env.TELEPORT_PAUSE_MS || 5 * 60 * 1000); const teleportZuletzt = new Map<string, number>();
+/** Entscheidung des Nutzers 16.12.: Heim-Teleport erst HEIM_KAMPF_RUHE_MS nach dem letzten Kampf – immer, unabhängig von Etappe 1 (Wegstein, Splitternetz, Schmuck: wie bisher) */
+export const HEIM_KAMPF_RUHE_MS = Number(process.env.HEIM_KAMPF_RUHE_MS || 15_000); const kampfZuletzt = new Map<string, number>();
+/** Wann war dieses Konto zuletzt im Kampf? (alle 0,5 s nachgesehen, dazu bei jeder Teleport-Frage) */
+function kampfMerken(nutzer: string, jetzt = Date.now()): void { if (kampfPruefer(nutzer)) kampfZuletzt.set(nutzer, jetzt); }
+setInterval(() => { const jetzt = Date.now(); for (const s of spieler) if (!s.gast && s.nutzer) kampfMerken(s.nutzer, jetzt);
+  for (const [n, t] of kampfZuletzt) if (jetzt - t > HEIM_KAMPF_RUHE_MS * 4) kampfZuletzt.delete(n); }, 500).unref();
+/** Restzeit bis zum Heim-Teleport wegen Kampf (ms, 0 = frei) */
+export function heimKampfRest(nutzer: string, jetzt = Date.now()): number { kampfMerken(nutzer, jetzt); const t = kampfZuletzt.get(nutzer); return t === undefined ? 0 : Math.max(0, t + HEIM_KAMPF_RUHE_MS - jetzt); }
 /* Wegstein (shared/wegstein.ts, Phase 3a): eigene Abklingzeit; das Ziel merkt sich der Server 2 min lang (bis die neue Kampfverbindung steht) – die Kampfwelt (index.ts zoneBetreten) setzt den Helden dorthin,
    nicht an die Stelle, die der Browser meldet */
 /** Abklingzeit von Wegstein, Splitternetz und Schmuck – je Anfrage gelesen, damit der Schalter REISE_OHNE_PAUSE ohne Neustart der Logik greift */
@@ -185,6 +195,7 @@ setInterval(() => { holzTakt(); bergTakt(); pflueckTakt(); lichtTakt(); fischTak
    mit rpg_request_friend / rpg_answer_friend, Migration 003). Fremde Stellen gibt der Server nur an Freunde heraus. */
 let kampfPruefer: (nutzer: string) => boolean = () => false;
 /* #65: der Handel kennt die Spieler der Welt über ihren Namen (nur echte Konten), ihre Stelle und ob sie kämpfen */
+marktEinrichten({ senden: (x, m) => senden(x as Spieler, m), alleVon: (nutzer) => [...spieler].filter((o) => o.nutzer === nutzer), imKampf: (nutzer) => kampfPruefer(nutzer) }); /* Handelskontor (server/src/markt.ts) */
 handelEinrichten({ senden: (x, m) => senden(x as Spieler, m), istDa: (x) => spieler.has(x as Spieler), finde: (name) => { for (const o of spieler) if (!o.gast && o.name === name) return o; return null; }, imKampf: (nutzer) => kampfPruefer(nutzer) });
 /** Heilen (Trank): der Kampfserver kennt die Lebenspunkte (im Kampfgebiet in der Simulation, sonst gemerkt). Zurück: Fehler oder Menge mit anwenden() */
 export type Heilung = { fehler: string } | { n: number; lp: number; max: number; anwenden: () => void };
@@ -248,7 +259,7 @@ const BOT_TATEN = new Set(["holz", "berg", "kraut", "fisch", "wurm", "licht", "p
 export function weltVerbindung(ws: WebSocket, url: URL, H: WeltHilfen): void { weltH = H;
   if (url.searchParams.get("sd") === "1" && process.env.SPIELERD !== "aus") SD.set(ws, { stand: null });
   if (!holzBereit) { holzBereit = true; holzEinrichten({ sb: H.sb, senden: (x, m) => senden(x as Spieler, m), alle: () => spieler }); bergEinrichten({ sb: H.sb, senden: (x, m) => senden(x as Spieler, m), alle: () => spieler });
-    pflanzenEinrichten({ sb: H.sb, senden: (x, m) => senden(x as Spieler, m), alle: () => spieler }); lichterEinrichten({ sb: H.sb, senden: (x, m) => senden(x as Spieler, m), alle: () => spieler }); fischEinrichten({ sb: H.sb, senden: (x, m) => senden(x as Spieler, m), alle: () => spieler }); krautEinrichten({ sb: H.sb, senden: (x, m) => senden(x as Spieler, m), alle: () => spieler }); wurmEinrichten({ sb: H.sb, senden: (x, m) => senden(x as Spieler, m), alle: () => spieler }); handwerkEinrichten({ sb: H.sb, senden: (x, m) => senden(x as Spieler, m) }); } /* Holzfällerei (holz.ts): einmal einrichten */
+    pflanzenEinrichten({ sb: H.sb, senden: (x, m) => senden(x as Spieler, m), alle: () => spieler }); lichterEinrichten({ sb: H.sb, senden: (x, m) => senden(x as Spieler, m), alle: () => spieler }); fischEinrichten({ sb: H.sb, senden: (x, m) => senden(x as Spieler, m), alle: () => spieler }); krautEinrichten({ sb: H.sb, senden: (x, m) => senden(x as Spieler, m), alle: () => spieler }); wurmEinrichten({ sb: H.sb, senden: (x, m) => senden(x as Spieler, m), alle: () => spieler }); handwerkEinrichten({ sb: H.sb, senden: (x, m) => senden(x as Spieler, m) }); grotteEinrichten({ sb: H.sb, senden: (x, m) => senden(x as Spieler, m), versetzen: (x, px, py) => { const sp = x as Spieler; alleStop(sp); teleportZiel(H, sp.nutzer, px, py, weltRegionBei(px, py)); sp.wx = px; sp.wy = py; senden(sp, { t: "zurueck", x: px, y: py }); } }); grotteUhr(); } /* Holzfällerei (holz.ts): einmal einrichten */
   const weltWahl = url.searchParams.get("weltid") === WELT_ADMIN; /* #212: der Browser möchte in die Admin-Welt – der Server prüft das Recht */
   const ort = url.searchParams.get("ort") || ""; if (!WELTORTE.has(ort)) { ws.close(4400, "ort unbekannt"); return; } if (spieler.size >= MAX_WELT) { ws.close(1013, "voll"); return; }
   let ladezeitDa = false, bildzeitZuletzt = 0, bildzeitEnde = false; let s: Spieler | null = null; const frist = setTimeout(() => { if (!s) ws.close(4401, "keine anmeldung"); }, 20000); /* 20 s: die 3D-Welt verbindet schon beim Laden (Ladezeit 01.12.), schwache Geräte stehen beim Übersetzen der Shader kurz still */ let fenster = Date.now(), n = 0;
@@ -301,7 +312,7 @@ export function weltVerbindung(ws: WebSocket, url: URL, H: WeltHilfen): void { w
       senden(s, { t: "weltid", id: s.welt === WELT_ADMIN ? WELT_ADMIN : "beta" }); /* #212: in welcher Welt der Browser wirklich ist */
       senden(s, { t: "etappen", an: etappenIn(s.welt === WELT_ADMIN ? "admin" : "beta") }); /* Etappen je Welt (shared/etappen.ts): welche Etappen in dieser Welt gelten */
       senden(s, aussehenNachricht()); /* Leder-Look für alle: Server-Schalter LEDER=an|aus, Standard an (Nutzer 09.12.) */
-      { const ich = s; void inventarLaden(H.sb, nutzer).then((iv) => { if (!iv || !spieler.has(ich)) return; senden(ich, { t: "inventar", inv: invFuerBrowser(iv.inv) }); if (jagdAn(process.env.JAGD, weltVonKennung(nutzer))) { const j = jagdStand(nutzer); if (j) senden(ich, j); } /* Etappe 1: Jagdauftrag beim Anmelden */ { const wo = gruenderPruefen(H.sb, nutzer); if (wo) { senden(ich, { t: "pet", tat: "fund", id: GRUENDER.pet, wo }); senden(ich, { t: "chat", kanal: "system", text: gruenderText(wo), zeit: Date.now() }); } } /* Gründer-Pet (Schalter GRUENDER) */ void sammelbuchAnmelden(nutzer, inventarVon(nutzer)).catch((e) => console.error("Sammelbuch:", (e as Error).message)); /* Sammelbuch: Stand laden, Altbestand einmal */ ich.invAus = inventarHoeren(nutzer, (inv) => senden(ich, { t: "inventar", inv: invFuerBrowser(inv) })); }); } /* das Inventar gehört dem Server (Migration 043) */
+      { const ich = s; void inventarLaden(H.sb, nutzer).then((iv) => { if (!iv || !spieler.has(ich)) return; senden(ich, { t: "inventar", inv: invFuerBrowser(iv.inv) }); if (jagdAn(process.env.JAGD, weltVonKennung(nutzer))) { const j = jagdStand(nutzer); if (j) senden(ich, j); } /* Etappe 1: Jagdauftrag beim Anmelden */ { const wo = gruenderPruefen(H.sb, nutzer); if (wo) { senden(ich, { t: "pet", tat: "fund", id: GRUENDER.pet, wo }); senden(ich, { t: "chat", kanal: "system", text: gruenderText(wo), zeit: Date.now() }); } } /* Gründer-Pet (Schalter GRUENDER) */ void sammelbuchAnmelden(nutzer, inventarVon(nutzer)).catch((e) => console.error("Sammelbuch:", (e as Error).message)); void marktAnmelden(H.sb, nutzer); /* Handelskontor: Meldungen seit dem letzten Mal */ /* Sammelbuch: Stand laden, Altbestand einmal */ ich.invAus = inventarHoeren(nutzer, (inv) => senden(ich, { t: "inventar", inv: invFuerBrowser(inv) })); }); } /* das Inventar gehört dem Server (Migration 043) */
       senden(s, { t: "baeume", weg: gefaellte(undefined, weltVonNutzer(nutzer)) }); /* Holzfällerei: welche Bäume gerade Stumpf sind – in der eigenen Welt (Weltzustand je Welt, 07.12.) */
       { const l = haufenVon(nutzer); if (l.length) senden(s, { t: "todeshaufen", liste: l }); const m = meldungNehmen(nutzer); if (m) senden(s, { t: "chat", kanal: "system", text: m, zeit: jetzt }); } /* A3: eigene Todeshaufen (Karte) und die Todesmeldung, falls sie beim Neuladen nicht ankam */
       senden(s, { t: "adern", weg: leereAdern(undefined, weltVonNutzer(nutzer)) }); /* Bergbau: welche Adern gerade leer sind */
@@ -419,6 +430,7 @@ export function weltVerbindung(ws: WebSocket, url: URL, H: WeltHilfen): void { w
     else if (e.t === "pflanze") { /* Handwerk: Flachs und Hanf pflücken (pflanzen.ts) */
       if (e.tat === "start" && typeof e.id === "string") { alleStop(s); const f = pflueckStart(s, e.id); if (f) senden(s, { t: "pflanze", tat: "nein", id: e.id, text: f }); }
       else if (e.tat === "stop") pflueckStop(s); }
+    else if (e.t === "grotte") grotteNachricht(s, e as { tat?: unknown }); /* Lichtergrotte (grotte.ts, Etappe 2) */
     else if (e.t === "handwerk") { /* Handwerk an Esse, Amboss und Werkbank (handwerk.ts) */
       if (e.tat === "start" && typeof e.rezept === "string") { alleStop(s); const f = handwerkStart(s, e.rezept, Number(e.menge) || 1); if (f) senden(s, { t: "handwerk", tat: "nein", rezept: e.rezept, text: f }); }
       else if (e.tat === "benutzen" && typeof e.a === "string" && (e.b === undefined || typeof e.b === "string")) handwerkWahl(s, e.a, e.b || ""); /* ohne b: ein Gegenstand allein (Sehne von Hand) */ /* #221: „Benutzen auf“ → Auswahl fürs Mengenfenster */
@@ -426,6 +438,7 @@ export function weltVerbindung(ws: WebSocket, url: URL, H: WeltHilfen): void { w
     else if (e.t === "pet") { /* #170: Skilling-Pet rufen oder wegschicken (shared/pets.ts) */
       if (s.gast) return; const id = (e as { id?: unknown }).id, f = petAktivSetzen(H.sb, s.nutzer, e.tat === "rufen" && typeof id === "string" ? id : null);
       if (f) senden(s, { t: "chat", kanal: "system", text: f, zeit: jetzt }); else s.geaendert = true; }
+    else if (e.t === "markt") { /* Handelskontor (server/src/markt.ts): Nähe, Konto, Kampf prüft markt.ts */ const ich = s; void marktNachricht(H.sb, ich, e as Record<string, unknown>).then((f) => { if (f && spieler.has(ich)) senden(ich, { t: "chat", kanal: "system", text: f, zeit: Date.now() }); }); }
     else if (e.t === "bank") { /* Bank (shared/bank.ts): nur mit Konto, nur nah an einem Schalter oder Bankmitarbeiter; Mengen prüft inventar.ts */
       if (s.gast) { senden(s, { t: "chat", kanal: "system", text: "Eine Bank gibt es mit Konto (Menü → Anmelden).", zeit: jetzt }); return; }
       let fehler: string | null = null; const g = typeof e.g === "string" ? e.g : "", n = Number.isInteger(e.menge) && (e.menge as number) >= 0 && (e.menge as number) <= BANK_MAX ? (e.menge as number) : -1; /* 0 = alle */
@@ -437,6 +450,7 @@ export function weltVerbindung(ws: WebSocket, url: URL, H: WeltHilfen): void { w
       else if (e.tat === "tab" && g) fehler = bankReiter(H.sb, s.nutzer, g, Number(e.tab));
       else if (e.tat === "ab" && g && n >= 0) fehler = bankAbheben(H.sb, s.nutzer, g, n, Number.isInteger(e.fach) ? Number(e.fach) : undefined, (e as { schein?: unknown }).schein === true); /* fach: welches Bankfach (gleicher Gegenstand mit Daten); schein: als Lagerschein (Etappe 1, Schalter aus) */
       else if (e.tat === "alles" && (e.was === "rucksack" || e.was === "ausruestung")) fehler = bankAlles(H.sb, s.nutzer, e.was);
+      else if (e.tat === "einloesen" && Number.isInteger(e.fach)) { const r = scheinEinloesen(H.sb, s.nutzer, Number(e.fach), Number.isInteger(e.menge) ? Number(e.menge) : 0); fehler = r.text; } /* Etappe 1: Lagerschein an Schalter, Kiste oder Bankier einlösen, Teilmenge */
       else if (e.tat === "tauschen") fehler = bankTauschen(H.sb, s.nutzer, Number(e.a), Number(e.b)); /* #117: zwei Felder tauschen (Ziehen) */
       else if (e.tat === "platzhalter") fehler = bankPlatzhalterSetzen(H.sb, s.nutzer, e.platzhalter === true); /* #117: Schalter Platzhalter an/aus */
       else if (e.tat === "platzhalter_entfernen") fehler = bankPlatzhalterEntfernen(H.sb, s.nutzer, e.alle === true ? undefined : Number(e.fach)); /* #117: eins oder alle */
@@ -464,7 +478,7 @@ export function weltVerbindung(ws: WebSocket, url: URL, H: WeltHilfen): void { w
     else if (e.t === "teleport") { /* fragt vor dem Teleport: erlaubt (und ab jetzt 5 Minuten Pause) oder die Restzeit */
       if (s.gast) { senden(s, { t: "teleport", ok: true, gast: true }); return; }
       if (ankerholmLaeuft(s.nutzer)) { senden(s, { t: "teleport", ok: false, rest: 0, text: INSEL_TEXT }); return; } /* #190 */
-      if (reiseKampfGesperrt(process.env.REISE_OHNE_PAUSE, weltVonKennung(s.nutzer)) && kampfPruefer(s.nutzer)) { senden(s, { t: "teleport", ok: false, rest: 0, text: "Mitten im Kampf geht das nicht." }); return; } /* Sicherheit 16.12.: wie Wegstein und Schmuck */
+      { const rk = heimKampfRest(s.nutzer, jetzt); if (rk > 0) { senden(s, { t: "teleport", ok: false, rest: rk, kampf: true, text: `Du bist noch im Kampf – in ${Math.ceil(rk / 1000)} s geht es.` }); return; } } /* Nutzer 16.12.: erst 15 s nach dem Kampf, immer (auch mit Etappe 1) */
       const rest = (teleportZuletzt.get(s.nutzer) || 0) + TELEPORT_PAUSE_MS - jetzt; if (rest > 0) { senden(s, { t: "teleport", ok: false, rest }); return; }
       alleStop(s); const q = teleportZiel(H, s.nutzer, HEIM.x, HEIM.y, HEIM.region, true); teleportZuletzt.set(s.nutzer, Date.now()); /* die Pause läuft ab dem Sprung (das erste Würfeln kann die Kampfwelt eröffnen) */ /* der Server setzt die Position, nicht der Browser */ senden(s, { t: "teleport", ok: true, x: q.x, y: q.y }); }
     else if (e.t === "dialogzu") gespraechEnde(s.nutzer);
@@ -580,7 +594,7 @@ export function weltVerbindung(ws: WebSocket, url: URL, H: WeltHilfen): void { w
       try { await H.sb("/rest/v1/rpc/rpg_echtzeit_held_setzen", { method: "POST", body: JSON.stringify({ p_user: s.nutzer, p_held: h }) }); } catch (x) { console.error("Held setzen:", (x as Error).message); }
       const ep = await H.epLesen(s.nutzer).catch(() => ({} as Record<string, number>)); s.held = h; s.stufe = stufeAusEp(Number(ep[h]) || 0); s.geaendert = true; senden(s, { t: "ich", id: s.id, name: s.name, held: s.held, stufe: s.stufe, ort: s.ort }); }
   });
-  const weg = () => { clearTimeout(frist); statSitzungEnde(ws); if (s && !s.gast) botSitzung(s.nutzer, false); /* #217: Spielzeit */ if (s) { holzWeg(s); bergWeg(s); pflueckWeg(s); lichtWeg(s); fischWeg(s); wurmWeg(s); krautWeg(s); handwerkWeg(s); handelWeg(s); } if (s && s.invAus) { s.invAus(); s.invAus = undefined; } if (s && s.questAus) { s.questAus(); s.questAus = undefined; } if (s && !s.gast) inventarSichern(H.sb, s.nutzer); if (s && !s.gast && s.wx !== undefined && s.wy !== undefined) void stelleMerken(H, s.nutzer, s.ort, s.wx, s.wy); /* fürs nächste Anmelden */ if (s && spieler.delete(s)) { system(s.ort, `${s.name} ist weitergezogen.`); for (const o of amOrt(s.ort)) senden(o, { t: "fort", id: s.id }); } };
+  const weg = () => { clearTimeout(frist); statSitzungEnde(ws); if (s && !s.gast) botSitzung(s.nutzer, false); /* #217: Spielzeit */ if (s) { holzWeg(s); bergWeg(s); pflueckWeg(s); lichtWeg(s); fischWeg(s); wurmWeg(s); krautWeg(s); handwerkWeg(s); grotteWeg(s); handelWeg(s); } if (s && s.invAus) { s.invAus(); s.invAus = undefined; } if (s && s.questAus) { s.questAus(); s.questAus = undefined; } if (s && !s.gast) inventarSichern(H.sb, s.nutzer); if (s && !s.gast && s.wx !== undefined && s.wy !== undefined) void stelleMerken(H, s.nutzer, s.ort, s.wx, s.wy); /* fürs nächste Anmelden */ if (s && spieler.delete(s)) { system(s.ort, `${s.name} ist weitergezogen.`); for (const o of amOrt(s.ort)) senden(o, { t: "fort", id: s.id }); } };
   ws.on("close", (code: number, grund: Buffer) => { if (kanal.k) kanal.k.weg(code === 1000 ? 1006 : code, String(grund || "")); weg(); }); ws.on("error", () => { if (kanal.k) kanal.k.weg(1006, ""); weg(); });
   /* Herzschlag: alle 15 s ein Ping; bleiben zwei unbeantwortet, ist die Verbindung tot (iOS im Hintergrund) – weg damit, samt Kampfkanal und Gerätesperre */
   let pingsOffen = 0; ws.on("pong", () => { pingsOffen = 0; });

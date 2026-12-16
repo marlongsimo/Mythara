@@ -135,6 +135,11 @@ TESTS=(
   laeden-staedte-welt
   gehraster
   bindestein-laden
+  lichtergrotte
+  lichtergrotte-server
+  etappe2-schuhe
+  etappe2-bossteile
+  etappe2-skillingboss
   werkstatt-modelle
   boss-saeulen
   fach-luecke-welt
@@ -163,6 +168,7 @@ TESTS=(
   sicherheit-kampf
   position-server
   kampf-gebietswechsel
+  markt
   stationen-kollision
   lager-einstellbar
   lager-fest

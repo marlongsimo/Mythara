@@ -32,7 +32,7 @@ sende(s, { t: "pos", x: 0, y: 0, wx: SCHALTER[0], wy: SCHALTER[1] }); await schl
 check((await bankEin()).some((t) => /näher/.test(t)), "„pos“ am Schalter gemeldet, Held woanders: „Geh näher an einen Bankschalter.“");
 /* 3. Hinlaufen über die Simulation: dann geht die Bank */
 const lauf = async (ziel, ms = 30000) => { const t0 = Date.now(); while (Date.now() - t0 < ms) { z.ws.send(JSON.stringify({ t: "lauf", x: ziel[0] - z.G.x0, y: ziel[1] - z.G.y0 })); await schlaf(600); if (ab(stelle(z), ziel) < 1.5) return true; } return false; };
-const da = await lauf([SCHALTER[0], SCHALTER[1] + 1]);
+const da = await lauf([SCHALTER[0], SCHALTER[1]]); /* auf den Stehplatz selbst: eine Zeile tiefer ist die Südwand der Bank (seit #572 zählt die Sicht) */
 check(da, `zum Schalter gelaufen (${stelle(z) && stelle(z).map((v) => v.toFixed(1))})`);
 const r = await bankEin(); check(!r.some((t) => /näher/.test(t)) && s.inv.bank && s.inv.bank.some(([g]) => g === "splitter"), "am Schalter (über die Simulation): Bank geht" + (r.length ? " – " + r.join(" | ") : ""));
 /* 4. Neuverbinden an der eigenen Stelle: gilt */

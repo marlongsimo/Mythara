@@ -13,5 +13,10 @@ for (const Q of lade("shared/quests.ts").QUESTS) for (const f of Q.figuren || []
   aus[f.id] = { art: f.modell || "npc", name: f.name, quest: Q.id, x: f.x - U, y: f.y - U, blick: blick(f.blick), richtung: f.blick || [0, 1], bedingt: Boolean(f.kommt), wandert: Boolean(f.wandert) };
 /* Nia am Salon (shared/salon.ts SALON_FIGUREN): Kennzeichen „salon“ (HUD salonrede.gd), kein laden/quest */
 for (const F of lade("shared/salon.ts").SALON_FIGUREN || []) aus[F.id] = { art: F.modell, name: F.name, salon: F.salon, x: F.x - U, y: F.y - U, blick: blick(F.blick), richtung: F.blick };
+/* Händler hinter dem Tresen der Kontore (welt/npc_orte.json, Gruppe „kontor_haendler“, Welt #596): Kennzeichen „kontor“ = Schalter aus stationen_orte.json (Antippen öffnet das Kontor) */
+const orte = JSON.parse(fs.readFileSync(path.join(rt, "welt/npc_orte.json"), "utf8"));
+for (const [id, k] of Object.entries(orte.kontor_haendler || {})) if (k && Number.isFinite(k.x) && Number.isFinite(k.y))
+  aus["kontor_" + id] = { art: k.modell || "npc", name: k.name, rolle: k.rolle || "", kontor: k.kontor || "", vor: Array.isArray(k.vor) ? [k.vor[0] - U, k.vor[1] - U] : null,
+    spruch: k.spruch && k.spruch_en ? `${k.spruch} | ${k.spruch_en}` : k.spruch || "", x: k.x - U, y: k.y - U, blick: blick(k.blick), richtung: k.blick || [0, 1] };
 fs.writeFileSync(path.join(hier, "../npcs.json"), JSON.stringify(aus));
 console.log("npcs.json:", Object.keys(aus).length, "Figuren,", Object.values(aus).filter((n) => n.bedingt).length, "bedingt");

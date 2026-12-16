@@ -26,7 +26,7 @@ try {
   const a = await verbinden(TA, "admin"), b = await verbinden(TB, ""); await warte(2500);
   const et = (x) => (x.alle.find((m) => m.t === "etappen") || {}).an;
   console.log("\nNachricht an den Browser");
-  check(JSON.stringify(et(a)) === "[1]" && JSON.stringify(et(b)) === "[]", `Admin-Welt bekommt Etappen [1], Riftmere 1 [] (${JSON.stringify(et(a))} / ${JSON.stringify(et(b))})`);
+  check(JSON.stringify(et(a)) === "[1,2]" && JSON.stringify(et(b)) === "[]", `Admin-Welt bekommt Etappen [1,2] (Etappe 2 standardmäßig nur Admin-Welt), Riftmere 1 [] (${JSON.stringify(et(a))} / ${JSON.stringify(et(b))})`);
   console.log("\nSchmuck (Reise-Schmuck reiben)");
   { const ra = await antwort(a, { t: "schmuck", ziel: "x" }, "schmuck"), rb = await antwort(b, { t: "schmuck", ziel: "x" }, "schmuck");
     check(ra && ra.text !== "Das geht noch nicht." && rb && rb.text === "Das geht noch nicht.", `Admin: geprüft (${ra && ra.text}) · Riftmere 1: „Das geht noch nicht.“`); }

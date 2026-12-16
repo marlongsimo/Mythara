@@ -528,6 +528,194 @@ func laden_verkaufen(laden_id: String, platz: int, menge := 1) -> void:
 # ───── Bank (nah an einem Schalter oder Bankmitarbeiter) ─────
 ## m: {tat:"ein"|"ab", g, menge (0 = alle), tab?, fach?} · {tat:"alles", was:"rucksack"|"ausruestung"} · {tat:"platzhalter", platzhalter} · {tat:"tab", g, tab} · {tat:"tauschen", a, b}
 ## Den Stand der Bank liefert das Inventar (Spielzustand.inventar.roh.bank / tabs / platzhalter).
+# ───── Etappe 1: Jagdaufträge (server/src/jagd.ts, shared/jagd.ts; Web: client/src/jagd.ts) ─────
+## m ohne t: {tat:"tafel", id} · {tat:"tauschen", id} · {tat:"waehlen", nr} · {tat:"abbrechen"} · {tat:"stand"}
+func jagd_senden(m: Dictionary) -> void:
+	_aktiv_zuletzt = Time.get_ticks_msec()
+	var n := m.duplicate()
+	n["t"] = "jagd"
+	if String(n.get("tat", "")) == "tafel" or String(n.get("tat", "")) == "tauschen":
+		_pos_melden(true)
+	_senden(n)
+
+func _jagd(m: Dictionary) -> void:
+	if m.has("fehler"):
+		_system(String(m.fehler))
+		return
+	if String(m.get("dialog", "")) == "schonAuftrag" and m.get("auftrag") is Dictionary:
+		_jagd_stand(m)
+		Spielzustand.jagd_zeigen.emit({"art": "dialog", "tafel": String(m.get("tafel", "")), "kosten": int(m.get("kosten", 5)), "genug": bool(m.get("genug", false))})
+		return
+	if m.get("angebote") is Array:
+		if (m.angebote as Array).is_empty():
+			_system("Gerade hat die Jagdmeisterin nichts Passendes für dich. | The huntmaster has nothing suitable for you right now.")
+		else:
+			Spielzustand.jagd_zeigen.emit({"art": "angebote", "angebote": m.angebote})
+		return
+	if m.get("abschuss") is Dictionary:
+		var a: Dictionary = m.abschuss
+		var A = Spielzustand.jagd.get("auftrag")
+		if A is Dictionary and String(A.get("typ", "")) == String(a.get("typ", "")):
+			A["ist"] = int(a.get("ist", 0))
+			Spielzustand.jagd_geaendert.emit()
+		var name := String(A.get("name", a.get("typ", ""))) if A is Dictionary else String(a.get("typ", ""))
+		if int(a.get("ist", 0)) < int(a.get("soll", 0)):
+			_system("Jagdauftrag: %d/%d %s | Hunt: %d/%d %s" % [int(a.ist), int(a.soll), name, int(a.ist), int(a.soll), name])
+		return
+	if m.get("fertig") is Dictionary:
+		var f: Dictionary = m.fertig
+		var l: Dictionary = f.get("lohn", {}) if f.get("lohn") is Dictionary else {}
+		Spielzustand.melden("Jagdauftrag erfüllt! %d × %s · +%d Splitter · +%d Jagdmarken | Hunt complete! %d × %s · +%d shards · +%d hunt marks" % [int(f.get("n", 0)), String(f.get("name", "")), int(l.get("splitter", 0)), int(l.get("marken", 0)), int(f.get("n", 0)), String(f.get("name", "")), int(l.get("splitter", 0)), int(l.get("marken", 0))], "erfolg")
+		return
+	if m.has("abgebrochen"):
+		var k := int(m.get("kosten", 0))
+		_system(("Auftrag abgebrochen (−%d Jagdmarken). | Hunt cancelled (−%d hunt marks)." % [k, k]) if k > 0 else "Auftrag abgebrochen. | Hunt cancelled.")
+		return
+	if m.has("auftrag"):
+		_jagd_stand(m)
+
+func _jagd_stand(m: Dictionary) -> void:
+	Spielzustand.jagd = {"auftrag": m.get("auftrag") if m.get("auftrag") is Dictionary else null, "marken": int(m.get("marken", Spielzustand.jagd.get("marken", 0))), "abbruchFrei": bool(m.get("abbruchFrei", false))}
+	Spielzustand.jagd_geaendert.emit()
+
+func jagd_an() -> bool:
+	return etappe_an(1)
+
+# ───── Etappe 2: Lichtergrotte (server/src/grotte.ts, shared/lichtergrotte*.ts; Web: client/src/grotte.ts, welt3d/grotteimraum.ts) ─────
+## m ohne t: {tat:"start", welt:true} (am Grottenmund) · {tat:"tippe", i} (Irrwisch) · {tat:"ende"} · {tat:"info"} · {tat:"kiste", bank?:true} · {tat:"kaufen", id}
+func grotte_senden(m: Dictionary) -> void:
+	_aktiv_zuletzt = Time.get_ticks_msec()
+	var n := m.duplicate()
+	n["t"] = "grotte"
+	if String(n.get("tat", "")) == "start":
+		_pos_melden(true)   # der Server prüft die Nähe zum Grottenmund an der Server-Stelle
+	_senden(n)
+
+func grotte_an() -> bool:
+	return etappe_an(2)
+
+## Läuft gerade ein Durchgang in der Grotte (Raum in der Welt)?
+func grotte_laeuft() -> bool:
+	return bool(Spielzustand.grotte.get("laeuft", false))
+
+func _grotte(m: Dictionary) -> void:
+	var g: Dictionary = Spielzustand.grotte
+	match String(m.get("tat", "")):
+		"start":
+			g["karte"] = m.get("karte", {}) if m.get("karte") is Dictionary else {}
+			g["welt"] = bool(g["karte"].get("welt", false))
+			g["laeuft"] = true
+			g["stand"] = {}
+			g["ende"] = {}
+			g["fehler"] = ""
+			_system("Lichtergrotte: der erste Durchgang ist frei. | Glimmer Grotto: your first run is free." if bool(m.get("erster", false)) else "Lichtergrotte: Eintritt bezahlt. | Glimmer Grotto: entry paid.")
+		"stand":
+			g["stand"] = m
+			var ev: Array = m.get("ev", []) if m.get("ev") is Array else []
+			if "laterne_aus" in ev:
+				_system("Eine Laterne ist erloschen. Bring ihr drei Kristalle. | A lantern has gone out. Bring it three crystals.")
+		"ende":
+			g["laeuft"] = false
+			g["stand"] = {}
+			g["ende"] = m
+			g["kiste"] = {}
+			grotte_senden({"tat": "info"})   # Marken und Funken nach dem Durchgang
+			Spielzustand.grotte = g
+			Spielzustand.grotte_geaendert.emit()
+			Spielzustand.grotte_zeigen.emit()
+			return
+		"info":
+			g["info"] = m
+		"kiste":
+			g["kiste"] = m
+		"nein":
+			g["fehler"] = String(m.get("text", ""))
+			_system(String(m.get("text", "")))
+		"text":
+			g["meldung"] = String(m.get("text", ""))
+			_system(String(m.get("text", "")))
+	Spielzustand.grotte = g
+	Spielzustand.grotte_geaendert.emit()
+
+## Etappe 1, Lagerscheine: sind sie in dieser Welt an? (Etappen-Schalter wie shared/lagerschein.ts lagerscheinAn = teilAn(1))
+func lagerschein_an() -> bool:
+	return etappe_an(1)
+
+## Lagerschein einlösen – NUR an der Bank (Regel des Nutzers 30.11., Server #575): {t:"bank", tat:"einloesen", fach, menge (0 = alle)}.
+## Der Server prüft Nähe, Weg und Sicht wie bei allen Bank-Taten (Schalter, Bankier oder Kiste).
+func schein_einloesen(fach: int, menge: int) -> void:
+	_aktiv_zuletzt = Time.get_ticks_msec()
+	bank_bitten({"tat": "einloesen", "fach": fach, "menge": menge})
+
+## „Benutzen auf“: Schein gewählt, wartet auf einen Bankschalter/Bankier/eine Bankkiste (orte.gd); verfällt nach SCHEIN_WARTEN_MS
+const SCHEIN_WARTEN_MS := 30000
+var _schein_wartet := {}
+func schein_waehlen(fach: int) -> void:
+	_schein_wartet = {"fach": fach, "seit": Time.get_ticks_msec()}
+
+## Gewählter Schein (Fach) oder -1; nimmt ihn dabei heraus
+func schein_nehmen() -> int:
+	if _schein_wartet.is_empty() or Time.get_ticks_msec() - int(_schein_wartet.seit) > SCHEIN_WARTEN_MS:
+		_schein_wartet = {}
+		return -1
+	var f := int(_schein_wartet.fach)
+	_schein_wartet = {}
+	return f
+
+func schein_gewaehlt() -> bool:
+	return not _schein_wartet.is_empty() and Time.get_ticks_msec() - int(_schein_wartet.seit) <= SCHEIN_WARTEN_MS
+
+## Etappe 1, Reise-Schmuck (shared/schmuck.ts → netz/schmuck.json): {g: {ladungen, ziele: [{id, name}]}}
+var _schmuck := {}
+func reise_schmuck() -> Dictionary:
+	if _schmuck.is_empty():
+		var f := FileAccess.open("res://netz/schmuck.json", FileAccess.READ)
+		if f:
+			var d = JSON.parse_string(f.get_as_text())
+			if d is Dictionary: _schmuck = d
+	return _schmuck
+
+## Übrige Ladungen eines Reise-Schmucks (Daten.reise; fehlt = voll), -1 für anderen Schmuck (wie shared/schmuck.ts reiseRest)
+func reise_rest(g: String, d) -> int:
+	var R: Dictionary = reise_schmuck().get(g, {})
+	if R.is_empty():
+		return -1
+	var voll := int(R.get("ladungen", 0))
+	if d is Dictionary and d.get("reise") != null:
+		return clampi(int(d["reise"]), 0, voll)
+	return voll
+
+## Reise-Schmuck reiben: angelegt (wo = {"platz": "hals"}) oder aus dem Rucksack (wo = {"fach": i}); ziel = id aus reise_schmuck()
+func schmuck_reiben(ziel: String, wo: Dictionary) -> void:
+	_aktiv_zuletzt = Time.get_ticks_msec()
+	_pos_melden(true)
+	var m := {"t": "schmuck", "ziel": ziel}
+	m.merge(wo)
+	_senden(m)
+
+## Handelskontor: {tat: "stand"} · {tat:"buch", g} · {tat:"einstellen", art, g, menge, preis} · {tat:"zurueck", id} · {tat:"abholen", g, n?, ziel} – nur am Kontor
+func markt_senden(m: Dictionary) -> void:
+	_aktiv_zuletzt = Time.get_ticks_msec()
+	_pos_melden(true)
+	var n := m.duplicate()
+	n["t"] = "markt"
+	_senden(n)
+
+## Handelskontor an? (Teil des großen Updates, Etappe 1 je Welt wie shared/kontor.ts marktAn)
+func markt_an() -> bool:
+	return etappe_an(1)
+
+## Kontore (netz/kontore.json aus stationen_orte.json „kontore“): {weit, kontore: [{id, name, x, y}]} in Godot-Feldern
+var _kontore = null
+func kontore() -> Dictionary:
+	if _kontore == null:
+		_kontore = {"weit": 3.5, "kontore": []}
+		if FileAccess.file_exists("res://netz/kontore.json"):
+			var d = JSON.parse_string(FileAccess.get_file_as_string("res://netz/kontore.json"))
+			if d is Dictionary:
+				_kontore = d
+	return _kontore
+
 func bank_bitten(m: Dictionary) -> void:
 	_pos_melden(true)
 	var n := m.duplicate()
@@ -713,6 +901,9 @@ func _heimteleport_antwort(m: Dictionary) -> void:
 		_versetzen(float(m.get("x", HEIM.x)), float(m.get("y", HEIM.y)))   # gestreute Ankunft vom Server, sonst HEIM
 	elif m.has("text") and String(m.get("text", "")) != "":
 		_system(String(m.text))
+	elif bool(m.get("kampf", false)):   # #590: erst 15 s nach dem Kampf ({ok:false, rest, kampf:true}); der Server schickt den Text meist mit
+		var s := maxi(1, int(float(m.get("rest", 0)) / 1000.0 + 0.999))
+		_system("Du bist noch im Kampf – in %d s geht es. | You are still in combat – you can teleport in %d s." % [s, s])
 	else:
 		var rest := int(float(m.get("rest", 0)) / 1000.0 + 0.999)
 		var zeit := ("%d:%02d Minuten" % [rest / 60, rest % 60]) if rest >= 60 else ("%d Sekunden" % maxi(1, rest))
@@ -721,6 +912,70 @@ func _heimteleport_antwort(m: Dictionary) -> void:
 # ───── Wegstein (server: wegstein → Stelle; der Held wird versetzt) ─────
 func wegstein_reiben(ziel: String) -> void:
 	_senden({"t": "wegstein", "ziel": ziel})
+
+# ───── Etappe 1: Splitternetz (shared/splitternetz.ts → netz/splitternetz.json) ─────
+var _netz := {}
+func splitternetz() -> Dictionary:
+	if _netz.is_empty():
+		var f := FileAccess.open("res://netz/splitternetz.json", FileAccess.READ)
+		if f:
+			var d = JSON.parse_string(f.get_as_text())
+			if d is Dictionary: _netz = d
+	return _netz
+
+func splitternetz_an() -> bool:
+	return etappe_an(1)
+
+func _merker_hat(m: String) -> bool:
+	var roh = Spielzustand.inventar.get("roh", {})
+	return roh is Dictionary and roh.get("merker") is Array and m in roh["merker"]
+
+func _quest_gilt(qid: String, wenn) -> bool:
+	for q in quests_daten():
+		if String(q.get("id", "")) == qid:
+			return NetzQuestlogik.gilt(q, _stand(qid), wenn)
+	return false
+
+## Ist der Stein frei? Wie shared/splitternetz.ts steinFrei: gesetzt UND (Quest | gebunden (Merker splitterstein_<id>) | altes Wegstein-Ziel war frei)
+func stein_frei(st: Dictionary) -> bool:
+	if not st.has("x") or st.has("spaeter"):
+		return false
+	if st.get("quest") is Dictionary:
+		return _quest_gilt(String(st.quest.id), st.quest.get("wenn"))
+	if _merker_hat("splitterstein_" + String(st.id)):
+		return true
+	var alt := String(st.get("ersetzt", ""))
+	if alt != "":
+		for z in splitternetz().get("alt", []):
+			if String(z.id) == alt:
+				return _quest_gilt(String(z.quest), z.get("wenn"))
+	return false
+
+## Ziele des Wegsteins: mit Splitternetz die freien Steine, sonst die freien alten Ziele (shared/wegstein.ts wegzieleFrei) – [{id, name}]
+func wegziele() -> Array:
+	var aus: Array = []
+	if splitternetz_an():
+		for st in splitternetz().get("steine", []):
+			if stein_frei(st):
+				aus.append({"id": String(st.id), "name": String(st.name)})
+	else:
+		for z in splitternetz().get("alt", []):
+			if _quest_gilt(String(z.quest), z.get("wenn")):
+				aus.append({"id": String(z.id), "name": String(z.name)})
+	return aus
+
+## Splitterstein zum Interaktionsnamen „splitterstein_<id>“ (Weltdaten), {} wenn unbekannt
+func splitterstein(id: String) -> Dictionary:
+	for st in splitternetz().get("steine", []):
+		if String(st.id) == id:
+			return st
+	return {}
+
+## Am Stein binden (250 Splitter, der Server prüft Nähe, Preis, Quest) → Antwort „splitterstein“ als Systemzeile
+func stein_binden(id: String) -> void:
+	_aktiv_zuletzt = Time.get_ticks_msec()
+	_pos_melden(true)
+	_senden({"t": "splitterstein", "id": id})
 
 ## Held an eine neue Stelle (Weltfelder) setzen: Kampfwelt verlassen und dort neu betreten (wie kampfVersetzt im Web)
 ## tor = true: Tür, Treppe, Ausgang in der Welt (wie kampfVersetzt im Web: abreise tp false); sonst Teleport (Wegstein, Fähre …)
@@ -1243,7 +1498,10 @@ func inventar_nutzen(platz: int) -> void:
 	if id == "":
 		return
 	var g: Dictionary = gegenstand(id)
-	if g.get("trank", false):
+	if g.has("reise"):   # #180/Etappe 1: einmalige Reise (Wachtsiegel) – der Server verbraucht es und schickt „zurueck“ (versetzen)
+		_pos_melden(true)
+		_senden({"t": "inv", "tat": "reisen", "fach": platz})
+	elif g.get("trank", false):
 		_senden({"t": "inv", "tat": "trinken", "fach": platz})
 	elif String(g.get("platz", "")) != "":
 		_senden({"t": "inv", "tat": "anlegen", "fach": platz})
@@ -1577,6 +1835,26 @@ func _nachricht(roh: String) -> void:
 				_versetzen(float(m.x), float(m.y))
 			elif m.has("text"):
 				_system(String(m.text))
+		"jagd":
+			_jagd(m)
+		"grotte":   # Etappe 2: Lichtergrotte
+			_grotte(m)
+		"splitterstein":   # Etappe 1: Antwort beim Binden
+			if m.has("text"):
+				_system(String(m.text))
+		"schmuck":   # Etappe 1: Reise-Schmuck gerieben (server welt.ts e.t === "schmuck"): ok → versetzen wie beim Wegstein
+			if m.get("ok", false) and m.has("x"):
+				_system("Du reist nach %s. | You travel to %s." % [m.get("name", ""), m.get("name", "")])
+				_versetzen(float(m.x), float(m.y))
+			elif m.has("text"):
+				_system(String(m.text))
+		"markt":   # Handelskontor (server/src/markt.ts): stand bzw. buch
+			if String(m.get("tat", "")) == "stand":
+				Spielzustand.markt = m
+				Spielzustand.markt_geaendert.emit()
+			elif String(m.get("tat", "")) == "buch":
+				Spielzustand.markt_buch[String(m.get("g", ""))] = m
+				Spielzustand.markt_geaendert.emit()
 		"zurueck":
 			if m.has("x") and m.has("y"):
 				if m.has("text"): _system(String(m.text))
@@ -1586,6 +1864,9 @@ func _nachricht(roh: String) -> void:
 			_system("Gekauft: %s für %d Splitter. | Bought: %s for %d shards." % [g.get("name", m.get("g", "")), int(m.get("preis", 0)), g.get("name", m.get("g", "")), int(m.get("preis", 0))])
 		"dialog":
 			Spielzustand.dialog_setzen(m)
+			if String(m.get("oeffne", "")) == "grotte":   # Liam: Fenster der Lichtergrotte (Eintritt, Kiste, Laden)
+				grotte_senden({"tat": "info"})
+				Spielzustand.grotte_zeigen.emit()
 		"quests":
 			_quest_roh = m.get("b", {}) if m.get("b") is Dictionary else {}
 			Spielzustand.questpunkte = int(m.get("punkte", 0))
@@ -2018,13 +2299,18 @@ func _eintrag(alt: Dictionary, pos: Vector2, e: Array, jetzt: float, neu_da: boo
 func _inventar(inv: Dictionary) -> void:
 	var plaetze: Array = []
 	var faecher: Array = inv.get("faecher", []) if inv.get("faecher") is Array else []
+	var daten_fach: Array = inv.get("daten", []) if inv.get("daten") is Array else []
 	for i in faecher.size():
 		var f = faecher[i]
 		if f == null:
 			continue
 		var id := String(f) if f is String else String(f.get("g", ""))
 		var g := gegenstand(id)
-		plaetze.append({"id": id, "anzahl": 1 if f is String else int(f.get("n", 1)), "platz": i, "name": g.get("name", id), "art": g.get("art", "")})
+		var fd = f.get("d") if f is Dictionary else null   # Fach {g, n, d} (shared/gegenstaende.ts Fach)
+		if not (fd is Dictionary) and i < daten_fach.size():
+			fd = daten_fach[i]                               # ältere Form: inv.daten[i]
+		var schein: bool = fd is Dictionary and bool(fd.get("schein", false))   # Etappe 1: Lagerschein (shared/lagerschein.ts)
+		plaetze.append({"id": id, "anzahl": 1 if f is String else int(f.get("n", 1)), "platz": i, "name": g.get("name", id), "art": g.get("art", ""), "schein": schein})
 	_wirkungen(inv.get("wirkungen", []) if inv.get("wirkungen") is Array else [])
 	if inv.get("berufe") is Dictionary and not Spielzustand.held.is_empty():
 		Spielzustand.held["berufe"] = inv.berufe   # Berufe: XP je Beruf
@@ -2161,7 +2447,8 @@ func _npcs_setzen() -> void:
 		if false and n.get("bedingt", false):   # Jori (kommt) steht an ihrem Platz: ohne sie gibt es den Anfang der ersten Quest nicht
 			continue
 		Spielzustand.npc_setzen(id, {"art": n.art, "name": n.name, "pos": Vector2(n.x, n.y), "blick": n.blick,
-			"richtung": Vector2(n.richtung[0], n.richtung[1]), "anim": "ruhe", "laden": n.get("laden", ""), "quest": n.get("quest", ""), "salon": n.get("salon", "")})
+			"richtung": Vector2(n.richtung[0], n.richtung[1]), "anim": "ruhe", "laden": n.get("laden", ""), "quest": n.get("quest", ""), "salon": n.get("salon", ""),
+			"kontor": n.get("kontor", ""), "vor": n.get("vor"), "spruch": n.get("spruch", "")})
 
 ## Andere Region betreten: der Welt-Verbindung melden (Boden, Mitspieler, Chat in der Nähe gelten je Region – welt.ts)
 func _region_pruefen(p: Vector2) -> void:

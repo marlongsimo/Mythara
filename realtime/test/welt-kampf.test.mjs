@@ -70,8 +70,14 @@ try {
   { const n = await anna.evaluate(() => window.__zahlen || 0); check(zahlen > 0 || n > 0, `Treffer zeigen Schadenszahlen in der Welt (${n} gezählt)`); }
   check(gebucht() > 0, `Anna besiegt Banditen: ${gebucht()} EP gebucht (Kreuzwald, ${buchungen.filter((x) => x.p_user.endsWith("a001")).map((x) => x.p_kampf).filter((v, i, a) => a.indexOf(v) === i).join(", ")})`);
   check(buchungen.every((x) => x.p_kampf === "welt/welt"), "Gebucht wird als die eine Kampfwelt („welt/welt“)");
-  /* Teleport aus dem Kampfgebiet */
-  await Promise.all([anna.waitForURL(/von=teleport/, { timeout: 15000 }), anna.click('#ez-kartenrahmen [aria-label="Teleport"]')]);
+  /* Teleport aus dem Kampfgebiet. Entscheidung des Nutzers 16.12.: der Heim-Teleport geht erst 15 s nach dem Kampf – erst weglaufen (die Banditen folgen
+     höchstens LEINE = 10 Felder von ihrem Lager), dann warten, dann geht er */
+  { const url0 = anna.url(); await anna.click('#ez-kartenrahmen [aria-label="Teleport"]'); await anna.waitForTimeout(2500);
+    check(anna.url() === url0 && await anna.evaluate(() => window.EZW.szene.hier !== "waldmark"), "Mitten im Kampf: der Heim-Teleport ist gesperrt (#551)"); }
+  { let weg = false; for (let i = 0; i < 18 && !weg; i++) { /* Nutzer 16.12.: erst 15 s nach dem Kampf */
+      if (i < 5) { await anna.keyboard.down("w"); await anna.waitForTimeout(1500); await anna.keyboard.up("w"); } await anna.waitForTimeout(300);
+      weg = await Promise.all([anna.waitForURL(/von=teleport/, { timeout: 3000 }).then(() => true, () => false), anna.click('#ez-kartenrahmen [aria-label="Teleport"]')]).then(([x]) => x); }
+    check(weg, "Nach dem Weglaufen und 15 s ohne Kampf: der Heim-Teleport geht wieder"); }
   await anna.waitForFunction(() => window.EZW && window.EZW.szene && window.EZW.szene.hier === "waldmark", null, { timeout: 30000 }); await anna.waitForTimeout(800);
   await anna.waitForTimeout(2500); /* der Server schickt inzwischen die im Kreuzwald gemerkte Stelle – sie darf nach dem Teleport nicht gelten */
   check(await anna.evaluate(() => window.EZW.szene.hier === "waldmark"), "Teleport bleibt: auch nachdem der Server die alte Stelle im Kreuzwald gemeldet hat (" + JSON.stringify(STELLE["00000000-0000-0000-0000-00000000a001"]) + ")");

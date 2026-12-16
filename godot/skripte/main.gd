@@ -89,6 +89,7 @@ var skilling_obj: Node3D
 var tiere_obj: Node3D
 var boden_obj: Node3D
 var orte_obj: Node3D
+var grotte_obj: Node3D   # Etappe 2: Lichtergrotte im Raum (skripte/grotte_raum.gd)
 var geschosse_obj: Node3D
 var quests_obj: Node3D
 var hud_node: Control
@@ -394,6 +395,9 @@ func _ready() -> void:
 	add_child(orte_obj)
 	if not _darst_modus():
 		orte_obj.starten(self)   # Bankiers/Kapitäne/Schilder kommen im Darsteller-Betrieb von der Seite
+	grotte_obj = load("res://skripte/grotte_raum.gd").new()
+	add_child(grotte_obj)
+	grotte_obj.starten(self)
 	geschosse_obj = load("res://skripte/geschosse.gd").new()
 	add_child(geschosse_obj)
 	geschosse_obj.starten(self)
@@ -1070,7 +1074,7 @@ func _npc_antippen(pos: Vector2) -> bool:
 		if not String(n).begins_with("Npc_"):
 			continue
 		var e: Dictionary = Spielzustand.npcs.get(String(n).substr(4), {})
-		if String(e.get("laden", "")) == "" and String(e.get("quest", "")) == "" and String(e.get("salon", "")) == "":
+		if String(e.get("laden", "")) == "" and String(e.get("quest", "")) == "" and String(e.get("salon", "")) == "" and String(e.get("kontor", "")) == "":
 			continue
 		var w3: Node3D = figuren_verwalter.knoten[n]["fg"]["wurzel"]
 		var sp := kamera.unproject_position(w3.position + Vector3(0, 1.0, 0))
@@ -1081,6 +1085,9 @@ func _npc_antippen(pos: Vector2) -> bool:
 		return false
 	var e: Dictionary = Spielzustand.npcs[best]
 	Spielzustand.tat_zeigen("Mit %s sprechen" % String(e.get("name", "")).replace("Wachtmann ", "").replace("Wachtfrau ", ""))
+	if String(e.get("kontor", "")) != "" and orte_obj != null:   # Händler hinter dem Kontor-Tresen (Welt #596): wie am Schalter – hinlaufen, Kontor öffnen
+		orte_obj.kontor_haendler(e, Vector2(held["wurzel"].position.x, held["wurzel"].position.z))
+		return true
 	var stand := _npc_stand(Vector2(e["pos"]), Vector2(held["wurzel"].position.x, held["wurzel"].position.z))
 	if String(e.get("salon", "")) != "":
 		Salonrede.sprechen(hud_node, stand)   # Nia im Salon: der EINZIGE Weg zum Spiegel (Nutzer 15.12.), Gruß mit Ja/Nein
@@ -1135,6 +1142,8 @@ func _ziel_setzen(pos: Vector2) -> void:
 			if hud_node != null and hud_node.has_method("gegner_aktion"):
 				hud_node.gegner_aktion(int(bester.substr(7)), "Angriff")   # Pille oben: „Angriff: Wolf“ + Lvl in Gefahrenfarbe
 			Netz.angreifen(int(bester.substr(7)))
+			return
+		if grotte_obj != null and grotte_obj.antippen(pos, kamera):   # Irrwisch in der Lichtergrotte verscheuchen
 			return
 		# Tipp auf eine Skilling-Stelle (Baum, Erz, Kraut, Fangstelle …)
 		if boden_obj != null and boden_obj.antippen(pos, kamera):

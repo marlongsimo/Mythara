@@ -21,6 +21,7 @@ import type { LadungArt } from "../../shared/gegenstaende";
 import { TOD, todAufteilen, type TodArt, type TodPlatz } from "../../shared/tod";
 import { Wirkung, wirkungenPruefen, wirkungenAktiv, wirkungDazu } from "../../shared/wirkungen";
 import { LADBAR, LADUNG_MAX, LADUNG_MAX_KERN, KERN_MERKER, WAFFE_LADEN, WAFFE_LADUNG_MAX } from "../../shared/splitterbinden";
+import { aktiveSets } from "../../shared/gegenstaende";
 import { GEGENSTAENDE, Platz, PLAETZE, ALLE_PLAETZE, RUCKSACK_PLAETZE, startAusruestung, Fach, fachG, fachN, fachD, Daten, datenPruefen, datenGleich, geladen, ablegbar, handelbar, anzeigeName } from "../../shared/gegenstaende";
 import { berufeUmstellen, UMSTELLUNG_SCHMIEDEN, UMSTELLUNG_HANDWERKSTEILUNG } from "../../shared/berufe";
 import { robeUmstellen, hatRobe } from "./umstellung_robe";
@@ -31,7 +32,7 @@ import { lagerscheinAn, SCHEIN_MAX, istSchein, scheinMoeglich } from "../../shar
 import { REISE_SCHMUCK, reiseRest, reiseDaten, reiseErlaubt } from "../../shared/schmuck";
 import { jagdStandPruefen, type JagdStand } from "../../shared/jagd";
 /** Etappe 1: Plätze, die man belegen darf – die sichtbaren, dazu Hals und Ring mit dem Schalter (Server-Umgebung SCHMUCK=an zum Testen); Hände und Füße noch nicht */
-const platzOffen = (p: Platz, nutzer: string): boolean => (p === "hals" || p === "ring" ? teilAn(1, process.env.SCHMUCK, weltVonKennung(nutzer)) : PLAETZE.some((x) => x.id === p)); /* Etappen je Welt */ /* Etappe 1: Hals und Ring nach dem Schalter (Server-Umgebung SCHMUCK=an/aus schlägt ETAPPE1_AN) */
+const platzOffen = (p: Platz, nutzer: string): boolean => (p === "hals" || p === "ring" ? teilAn(1, process.env.SCHMUCK, weltVonKennung(nutzer)) : p === "haende" || p === "fuesse" ? etappeFuer(2, nutzer) : PLAETZE.some((x) => x.id === p)); /* Etappen je Welt */ /* Etappe 1: Hals und Ring nach dem Schalter (Server-Umgebung SCHMUCK=an/aus schlägt ETAPPE1_AN) */
 
 type Sb = (pfad: string, init?: RequestInit) => Promise<unknown>;
 export interface Inv { angelegt: Partial<Record<Platz, string>>; /** Daten der angelegten Exemplare (Phase 5a: Ladungen der Waffe, gebunden) */ angelegtD?: Partial<Record<Platz, Daten>>; /** #220: immer RUCKSACK_PLAETZE Fächer, leer = null */ rucksack: (Fach | null)[]; v?: number; /** Bank (shared/bank.ts): [Gegenstand, Menge, Daten?] – stapelt bei gleichen Daten */ bank?: BankFach[]; /** Reiter der Bank: Gegenstand → 1 … BANK_REITER (fehlt = ohne Reiter) */ bankTabs?: Record<string, number>; /** #117: Platzhalter an – wer alles abhebt, behält das Feld (Menge 0) */ bankPlatzhalter?: boolean; /** XP der Berufe (Holzfällerei …), nur der Server schreibt */ berufe?: Record<string, number>; /** Ladungen (shared/splitterbinden.ts): Gegenstand → Zahl, z. B. { wegstein: 10 } – nicht am Gegenstand, damit Stapel und Bank einfach bleiben */ ladungen?: Record<string, number>; /** laufende Wirkungen (shared/wirkungen.ts, Phase 3b) */ wirkungen?: Wirkung[]; /** einmalige Umstellungen, die schon geschehen sind (shared/berufe.ts) */ merker?: string[];
@@ -136,6 +137,11 @@ export function heldAngaben(nutzer: string): { heldAm?: string; warInWelt: boole
 /** Admin-Welt (Migration 061): Inventar aus dem Speicher nehmen – gibt den aktuellen Stand zurück (ohne zu sichern); beim nächsten inventarLaden kommt es neu aus dem Stand */
 export function inventarVergessen(nutzer: string): Inv | null { const e = je.get(nutzer); if (!e) return null; if (e.uhr) clearTimeout(e.uhr); je.delete(nutzer); return e.inv; }
 /** Das geladene Inventar (Kopie) oder null */
+/** Etappe 2 (Skilling-Bosse): Vorteil der angelegten Teile im Beruf – xpMal: je Teil +0,5 % XP; stufen: unsichtbare Stufen mit dem ganzen Set (nur beim Schlag). Nur in Welten mit Etappe 2 */
+export function berufVorteil(nutzer: string, beruf: string): { xpMal: number; stufen: number } {
+  const e = je.get(nutzer); if (!e || !etappeFuer(2, nutzer)) return { xpMal: 1, stufen: 0 }; const ids = Object.values(e.inv.angelegt) as string[];
+  const anteil = ids.reduce((a, id) => a + (GEGENSTAENDE[id] && GEGENSTAENDE[id].berufXp && GEGENSTAENDE[id].berufXp!.beruf === beruf ? GEGENSTAENDE[id].berufXp!.anteil : 0), 0);
+  return { xpMal: 1 + anteil, stufen: aktiveSets(ids).reduce((a, st) => a + (st.berufStufen && st.berufStufen.beruf === beruf ? st.berufStufen.plus : 0), 0) }; }
 export function inventarVon(nutzer: string): Inv | null { const e = je.get(nutzer); return e ? kopie(e.inv) : null; }
 /** Bei jeder Änderung Bescheid bekommen (Welt-Verbindung schickt es dem Browser, das Kampfgebiet setzt die Kampfwerte neu). Zurück: abmelden */
 export function inventarHoeren(nutzer: string, f: (inv: Inv) => void): () => void { const e = je.get(nutzer); if (!e) return () => {}; e.hoerer.add(f); return () => { e.hoerer.delete(f); }; }
@@ -208,6 +214,7 @@ export function aufnehmen(sb: Sb, nutzer: string, g: string, n: number, melden =
 /** Bedingungen für Drop-Rolls (config.ts MonsterDef.drops nur), eingetragen von den Quests: „einsteigerquest“ – Quest 01 läuft (quests.ts) */
 export const BEDINGUNGEN = new Map<string, (nutzer: string) => boolean>();
 BEDINGUNGEN.set("etappe1", (nutzer) => etappeFuer(1, nutzer)); /* Etappen je Welt: Etappe-1-Beute (config.ts „nur: etappe1“) nur, wo Etappe 1 an ist */
+BEDINGUNGEN.set("etappe2", (nutzer) => etappeFuer(2, nutzer)); /* Etappe 2 je Welt: Beute „nur: etappe2“ */
 export function bedingungErfuellt(nutzer: string, name: string): boolean { const f = BEDINGUNGEN.get(name); return Boolean(f && nutzer && f(nutzer)); }
 /** Wer erfahren will, was jemand in den Rucksack bekommt (Quests: das Schriftstück) */
 export const AUFGENOMMEN: ((nutzer: string, g: string, n: number) => void)[] = [];
@@ -395,6 +402,44 @@ export function bankAbheben(sb: Sb, nutzer: string, g: string, n: number, fach?:
   if (alsSchein && scheinAn && !scheinMoeglich(g, B[i][2])) return `${GEGENSTAENDE[g].name} kann kein Lagerschein werden.`;
   const schein = alsSchein && scheinAn, will = Math.min(n > 0 ? n : B[i][1], B[i][1]), k = einlegen(e, g, will, schein ? { ...(B[i][2] || {}), schein: true } : B[i][2]); if (!k) return "Dein Rucksack ist voll."; /* Etappe 1: „als Lagerschein abheben“ (Schalter aus: wie bisher) */
   B[i][1] -= k; if (B[i][1] <= 0) { if (e.inv.bankPlatzhalter && !B.some((b, j) => j !== i && b[0] === g)) B[i] = [g, 0]; /* #117: Platzhalter bleibt stehen */ else { B.splice(i, 1); reiterOrdnen(e.inv); } } geaendert(sb, nutzer, e); return k < will ? "Nicht alles passte in den Rucksack." : null; }
+/** Beute in Rucksack oder Bank (Lichtkiste, Lagerscheine-Konzept 30.11.: große Mengen nicht stapelnder Dinge als Lagerschein, wo die an sind; Wahl „Alles in die Bank“).
+ *  Passt in den Rucksack nicht alles, geht der Rest in die Bank. Zurück: { rucksack, bank } – wie viele wohin kamen (Rest: passte nirgends) */
+export function beuteLegen(sb: Sb, nutzer: string, g: string, n: number, inBank = false): { rucksack: number; bank: number } { const e = je.get(nutzer), G = GEGENSTAENDE[g]; if (!e || !G || n < 1) return { rucksack: 0, bank: 0 };
+  let r = 0; if (!inBank) { const schein = !G.stapel && n > 1 && lagerscheinAn(process.env.LAGERSCHEIN, weltVonKennung(nutzer)) && scheinMoeglich(g); r = einlegen(e, g, n, schein ? { schein: true } : undefined); }
+  let b = 0; if (r < n) { const B = bankVon(e), fach = B.find((x) => x[0] === g && !x[2]), platz = fach ? -1 : B.findIndex((x) => x[0] === g && x[1] === 0);
+    if (fach || platz >= 0 || B.length < BANK_PLAETZE) { b = Math.min(n - r, BANK_MAX - (fach ? fach[1] : 0)); if (b > 0) { if (fach) fach[1] += b; else if (platz >= 0) B[platz] = [g, b]; else B.push([g, b]); } else b = 0; } }
+  if (r || b) geaendert(sb, nutzer, e); return { rucksack: r, bank: b }; }
+/** Etappe 1, Lagerschein einlösen (lagerscheine.md, Nutzer 30.11.): „benutzen auf“ Bankschalter, Bankkiste oder Bankmitarbeiter → „Wie viele umwandeln?“.
+ *  n Stück (≤ 0 = alle) des Scheins im Fach werden echte Gegenstände im Rucksack; reicht der Platz nicht, wird umgewandelt, was passt, der Rest bleibt Schein.
+ *  Zurück: { k: umgewandelt, text: Fehler-/Hinweistext oder null } */
+export function scheinEinloesen(sb: Sb, nutzer: string, fach: number, n: number): { k: number; text: string | null } { const e = je.get(nutzer); if (!e) return { k: 0, text: "Kein Inventar." };
+  const R = e.inv.rucksack, f = istFach(fach) ? R[fach] : null; if (!f || !istSchein(fachD(f))) return { k: 0, text: "Das ist kein Lagerschein." };
+  const g = fachG(f), n0 = fachN(f), d = ohneSchein(fachD(f)), will = Math.min(n > 0 ? n : n0, n0), vorher = R.map((x) => (x && typeof x !== "string" ? { ...x, ...(x.d ? { d: { ...x.d } } : {}) } : x));
+  let k = 0;
+  if (will >= n0) { R[fach] = null; k = einlegen(e, g, will, d); if (k < will) { e.inv.rucksack = vorher.slice(); k = 0; } } /* alles: das Fach des Scheins wird frei; passt nicht alles, zurück und nur einen Teil */
+  if (!k) { const R2 = e.inv.rucksack, S2 = R2[fach] as { g: string; n: number }, m = Math.min(will, fachN(S2) - 1); if (m > 0) { S2.n -= m; k = einlegen(e, g, m, d); S2.n += m - k; } }
+  if (!k) return { k: 0, text: "Dein Rucksack ist voll." };
+  geaendert(sb, nutzer, e); /* wie Abheben: kein „aufgenommen“ für Quests */
+  return { k, text: k < will ? `Nur ${k} umgewandelt – zu wenig Platz im Rucksack. Der Rest bleibt Lagerschein.` : null }; }
+/* ───────── Handelskontor (server/src/markt.ts) ───────── */
+/** Handelbare Stück von g im Rucksack (auch Lagerscheine; nichts Gebundenes, Geladenes) */
+export function marktVorrat(nutzer: string, g: string): number { const e = je.get(nutzer); if (!e) return 0;
+  return e.inv.rucksack.reduce((n, f) => n + (f && fachG(f) === g && handelbar(g, ohneSchein(fachD(f))) && !ohneSchein(fachD(f)) ? fachN(f) : 0), 0); }
+/** n Stück von g für einen Verkaufsauftrag aus dem Rucksack nehmen (Lagerscheine zuerst, dann hinten zuerst). Zurück: ob es reichte (sonst bleibt alles, wie es war) */
+export function marktEntnehmen(sb: Sb, nutzer: string, g: string, n: number): boolean { const e = je.get(nutzer); if (!e || n < 1 || marktVorrat(nutzer, g) < n) return false;
+  const R = e.inv.rucksack, passt = (f: Fach | null): f is Fach => Boolean(f && fachG(f) === g && !ohneSchein(fachD(f)) && handelbar(g));
+  const reihe = R.map((f, i) => i).filter((i) => passt(R[i])).sort((a, b) => Number(istSchein(fachD(R[b]!))) - Number(istSchein(fachD(R[a]!))) || b - a);
+  let rest = n; for (const i of reihe) { if (!rest) break; const f = R[i]!, k = Math.min(fachN(f), rest); rest -= k; if (k >= fachN(f)) R[i] = null; else (f as { n: number }).n -= k; }
+  geaendert(sb, nutzer, e); return true; }
+/** Aus der Ablage des Kontors in den Rucksack: große Mengen nicht stapelnder Dinge als Lagerschein, wo Lagerscheine an sind. Zurück: wie viele hineinpassten */
+export function marktInRucksack(sb: Sb, nutzer: string, g: string, n: number): number { const e = je.get(nutzer), G = GEGENSTAENDE[g]; if (!e || !G || n < 1) return 0;
+  const schein = !G.stapel && n > 1 && lagerscheinAn(process.env.LAGERSCHEIN, weltVonKennung(nutzer)) && scheinMoeglich(g);
+  const k = einlegen(e, g, n, schein ? { schein: true } : undefined); if (k) geaendert(sb, nutzer, e); return k; }
+/** Aus der Ablage direkt in die Bank (wie Einzahlen, ohne Rucksack). Zurück: wie viele hineinpassten */
+export function marktInBank(sb: Sb, nutzer: string, g: string, n: number): number { const e = je.get(nutzer); if (!e || !GEGENSTAENDE[g] || n < 1) return 0;
+  const B = bankVon(e), fach = B.find((b) => b[0] === g && !b[2]), platz = fach ? -1 : B.findIndex((b) => b[0] === g && b[1] === 0);
+  if (!fach && platz < 0 && B.length >= BANK_PLAETZE) return 0; const k = Math.min(n, BANK_MAX - (fach ? fach[1] : 0)); if (k <= 0) return 0;
+  if (fach) fach[1] += k; else if (platz >= 0) B[platz] = [g, k]; else B.push([g, k]); geaendert(sb, nutzer, e); return k; }
 /** Alles einzahlen: den ganzen Rucksack oder die ganze angelegte Ausrüstung. Zurück: Fehler-/Hinweistext oder null */
 export function bankAlles(sb: Sb, nutzer: string, was: "rucksack" | "ausruestung"): string | null { const e = je.get(nutzer); if (!e) return "Kein Inventar."; let fehler: string | null = null, etwas = false;
   if (was === "rucksack") { for (const g of [...new Set(kompakt(e.inv.rucksack).map(fachG))]) { const r = einzahlen(e, g, 0); if (r) fehler = r; else etwas = true; } if (!etwas && !fehler) return "Dein Rucksack ist leer."; }
