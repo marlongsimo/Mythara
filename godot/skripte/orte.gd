@@ -367,6 +367,12 @@ func _grotte_tun(ia: Array, held: Vector2) -> bool:
 			Spielzustand.grotte_zeigen.emit())
 	return true
 
+## Jagdmarken-Laden der Jagdmeisterin (Nutzer 16.12., Server #600): hingehen (Tafel + 2 Felder), dann {t:jagd, tat:laden, id}
+func jagdladen(ia: Array, held: Vector2) -> void:
+	var n := String(ia[0])
+	Spielzustand.tat_zeigen(Tx.t("Handeln (Jagdmarken)"))
+	Netz.hingehen(_stand(Vector2(float(ia[2]), float(ia[3])), held, 2.0, true), func(): Netz.jagd_senden({"tat": "laden", "id": n}))
+
 ## Etappe 1, Splitternetz: Interaktion „splitterstein_<id>“ → Stein aus netz/splitternetz.json (nur wenn das Netz an ist), sonst {}
 func _stein_von(ia: Array) -> Dictionary:
 	var n := String(ia[0])
@@ -431,7 +437,8 @@ func ziele(bild: Vector2, p: Vector3, kamera: Camera3D, held_pos: Vector3) -> Ar
 			aus.append({"art": "tuer" if ein else "schild", "name": Tx.t("Lichtergrotte") if ein else Tx.t("Lichtkiste"), "farbe": "objekt",
 				"aktionen": [{"text": Tx.t("Hineingehen") if ein else Tx.t("Öffnen"), "sym": "🕯" if ein else "✨", "haupt": true, "tat": func(): _interaktion_tun(iaa, held)}]})
 		elif str(ia[0]).begins_with("jagdtafel_") and Netz.has_method("jagd_an") and Netz.jagd_an():   # Etappe 1: Jagdtafel
-			aus.append({"art": "schild", "name": Tx.t("Jagdtafel"), "farbe": "objekt", "aktionen": [{"text": Tx.t("Jagdaufträge ansehen"), "sym": "🏹", "haupt": true, "tat": func(): _interaktion_tun(iaa, held)}]})
+			aus.append({"art": "schild", "name": Tx.t("Jagdtafel"), "farbe": "objekt", "aktionen": [{"text": Tx.t("Jagdaufträge ansehen"), "sym": "🏹", "haupt": true, "tat": func(): _interaktion_tun(iaa, held)},
+				{"text": Tx.t("Handeln (Jagdmarken)"), "sym": "✦", "tat": func(): jagdladen(iaa, held)}]})
 		elif not st.is_empty():   # Etappe 1: Splitterstein binden (250 Splitter) bzw. schon gebunden
 			var frei: bool = Netz.stein_frei(st)
 			aus.append({"art": "schild", "name": String(st.get("name", "")), "farbe": "objekt",

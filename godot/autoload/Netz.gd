@@ -546,6 +546,17 @@ func _jagd(m: Dictionary) -> void:
 		_jagd_stand(m)
 		Spielzustand.jagd_zeigen.emit({"art": "dialog", "tafel": String(m.get("tafel", "")), "kosten": int(m.get("kosten", 5)), "genug": bool(m.get("genug", false))})
 		return
+	if m.get("laden") is Dictionary:   # Jagdmarken-Laden (Nutzer 16.12., Server #600): {tafel, waren:[{id, name, preis}], marken}
+		var L: Dictionary = m.laden
+		Spielzustand.jagd["marken"] = int(L.get("marken", Spielzustand.jagd.get("marken", 0)))
+		Spielzustand.jagd_zeigen.emit({"art": "laden", "tafel": String(L.get("tafel", "")), "waren": L.get("waren", []), "marken": int(L.get("marken", 0))})
+		return
+	if m.get("gekauft") is Dictionary:   # danach kommt der Stand; das offene Laden-Fenster bekommt die neuen Marken
+		var gk: Dictionary = m.gekauft
+		Spielzustand.jagd["marken"] = int(m.get("marken", Spielzustand.jagd.get("marken", 0)))
+		_system("Gekauft: %s (−%d Jagdmarken) | Bought: %s (−%d hunt marks)" % [String(gk.get("name", "")), int(gk.get("preis", 0)), String(gk.get("name", "")), int(gk.get("preis", 0))])
+		Spielzustand.jagd_geaendert.emit()
+		return
 	if m.get("angebote") is Array:
 		if (m.angebote as Array).is_empty():
 			_system("Gerade hat die Jagdmeisterin nichts Passendes für dich. | The huntmaster has nothing suitable for you right now.")
