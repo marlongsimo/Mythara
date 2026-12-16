@@ -11,6 +11,8 @@ func _ready() -> void:
 	Netz._npcs_setzen()
 	var hs: Array = Spielzustand.npcs.keys().filter(func(id): return String(Spielzustand.npcs[id].get("kontor", "")) != "")
 	_pruef(hs.size() == 4, "4 Kontor-Händler in Spielzustand.npcs (%s)" % str(hs))
+	var alt: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://netz/npcs.json"))
+	_pruef(not alt.keys().any(func(k): return String(k).begins_with("kontor_") or String(k) == "lichterhueter_liam"), "netz/npcs.json (liest auch Build 114) ohne neue Figuren – die stehen in npcs_neu.json")
 	var e: Dictionary = Spielzustand.npcs.get("kontor_sandwaage_vorsteher", {})
 	_pruef(String(e.get("kontor", "")) == "sandwaage_schalter_2" and e.get("vor") is Array and String(e.get("art", "")) == "npc.haendler_sued", "Vorsteher: Schalter, Stehplatz, Modell")
 	var chat := [""]
