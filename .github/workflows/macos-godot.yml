@@ -14,11 +14,17 @@ on:
       quelle:
         description: "Zweig mit godot"
         default: "feature/realtime-engine"
+      version:
+        description: "Versionsnummer (wie iOS)"
+        default: "2.0"
+      release:
+        description: "ja = als Download im Release „spiel“ ablegen (feste Links für die Webseite)"
+        default: "nein"
       godot:
         description: "Godot-Version"
         default: "4.6.2"
 permissions:
-  contents: read
+  contents: write   # Release „spiel“
 concurrency:
   group: macos-godot-${{ inputs.quelle || github.ref_name }}
   cancel-in-progress: false
@@ -50,6 +56,57 @@ jobs:
       - name: Daten und Modelle bauen
         working-directory: godot
         run: bash ci/daten_bauen.sh
+      - name: Inhalte-Pakete des Build-Stands bauen und Basis-Manifest einbetten (wie iOS)
+        working-directory: godot
+        run: |
+          set -euo pipefail
+          bash ci/basis_manifest.sh macos "$RUNNER_TEMP/pakete"
+          echo "INHALTE_AUS=$RUNNER_TEMP/pakete" >> "$GITHUB_ENV"
+          echo "INHALTE_VER=$(python3 -c "import json;print(json.load(open('daten/inhalte_manifest_basis.json'))['version'])")" >> "$GITHUB_ENV"
+      - name: Pakete dieses Builds nach R2 (nur godot/…, nichts überschreiben)
+        working-directory: godot
+        env:
+          R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
+          AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          R2_BUCKET: ${{ vars.R2_BUCKET }}
+          AWS_DEFAULT_REGION: auto
+        run: |
+          set -euo pipefail
+          if [ -z "${R2_ACCOUNT_ID:-}" ] || [ -z "${AWS_ACCESS_KEY_ID:-}" ]; then echo "::warning::R2-Zugang fehlt – kein Upload, die App lädt dann Abweichendes nicht nach"; exit 0; fi
+          command -v aws >/dev/null || brew install awscli >/dev/null
+          bash ci/hochladen.sh "$INHALTE_AUS" macos "$INHALTE_VER"
+      - name: Name „Riftmere“, Version, Prüf-Build (Debug-HUD aus)
+        working-directory: godot
+        env:
+          VERSION: ${{ inputs.version || '2.0' }}
+          LAUF: ${{ github.run_number }}
+        run: |
+          python3 - <<'PY'
+          import os, re
+          v = os.environ["VERSION"]; lauf = int(os.environ["LAUF"])
+          p = open("project.godot", encoding="utf8").read()
+          p = p.replace('config/name="Riftmere Probe"', 'config/name="Riftmere"')
+          open("project.godot", "w", encoding="utf8").write(p)
+          s = open("export_presets.cfg", encoding="utf8").read()
+          teile = re.split(r'(?m)^(?=\[preset\.\d+\]$)', s)
+          ziel = None
+          for i, t in enumerate(teile):
+              if re.search(r'(?m)^name="macOS"$', t): ziel = i
+          assert ziel is not None, "Preset macOS fehlt"
+          k = teile[ziel]
+          k = k.replace('custom_features=""', 'custom_features="pruefbuild"')
+          def setze(block, schluessel, wert):
+              zeile = schluessel + "=" + wert
+              if re.search(r'(?m)^' + re.escape(schluessel) + '=', block): return re.sub(r'(?m)^' + re.escape(schluessel) + '=.*$', lambda m: zeile, block)
+              return block.replace("]\n", "]\n" + zeile + "\n", 1) if False else block.rstrip("\n") + "\n" + zeile + "\n\n"
+          for a, b in (("application/bundle_identifier", '"de.riftmere.spiel"'), ("application/short_version", '"%s"' % v), ("application/version", '"%d"' % lauf)):
+              k = setze(k, a, b)
+
+          teile[ziel] = k
+          open("export_presets.cfg", "w", encoding="utf8").write("".join(teile))
+          print("Preset macOS angepasst, Version", v)
+          PY
       - name: Adresse der Inhalte-Pakete eintragen (öffentlich)
         working-directory: godot
         env:
@@ -71,7 +128,15 @@ jobs:
           ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
           ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
         run: |
-          if [ -z "$CERT" ]; then echo "KEIN Zertifikat (APPLE_CERTIFICATE) – Riftmere-Mac.zip bleibt unsigniert"; exit 0; fi
+          if [ -z "$CERT" ]; then
+            # Ohne Developer-ID: ad-hoc signieren und mit ditto packen (wie die Werkstatt), sonst meldet macOS „beschädigt“
+            set -euo pipefail
+            rm -rf app && mkdir app && ditto -x -k Riftmere-Mac.zip app
+            APP=$(ls -d app/*.app | head -1)
+            xattr -cr "$APP"; codesign --force --deep --sign - "$APP"; codesign --verify --deep --strict --verbose=2 "$APP"
+            rm -f Riftmere-Mac.zip; (cd app && ditto -c -k --sequesterRsrc --keepParent "$(basename "$APP")" ../Riftmere-Mac.zip)
+            echo "Ad-hoc signiert (kein APPLE_CERTIFICATE)"; exit 0
+          fi
           rm -rf app && mkdir app && unzip -q Riftmere-Mac.zip -d app
           APP=$(ls -d app/*.app | head -1)
           echo "$CERT" | base64 -d > "$RUNNER_TEMP/cert.p12"
@@ -110,3 +175,11 @@ jobs:
         with:
           name: riftmere-mac
           path: godot/build/Riftmere-Mac.zip
+      - name: Als Download ablegen (Release „spiel“, feste Links)
+        if: ${{ inputs.release == 'ja' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release view spiel -R "${{ github.repository }}" >/dev/null 2>&1 || gh release create spiel -R "${{ github.repository }}" --title "Riftmere (Windows, Mac, Android)" --notes "Riftmere zum Herunterladen. iPhone und iPad: App Store bzw. TestFlight." --target "${{ inputs.quelle || 'feature/realtime-engine' }}"
+          gh release upload spiel -R "${{ github.repository }}" godot/build/Riftmere-Mac.zip --clobber
+          echo "Download: https://github.com/${{ github.repository }}/releases/download/spiel/$(basename godot/build/Riftmere-Mac.zip)" >> "$GITHUB_STEP_SUMMARY"

@@ -14,11 +14,17 @@ on:
       quelle:
         description: "Zweig mit godot"
         default: "feature/realtime-engine"
+      version:
+        description: "Versionsnummer (wie iOS)"
+        default: "2.0"
+      release:
+        description: "ja = als Download im Release „spiel“ ablegen (feste Links für die Webseite)"
+        default: "nein"
       godot:
         description: "Godot-Version"
         default: "4.6.2"
 permissions:
-  contents: read
+  contents: write   # Release „spiel“
 concurrency:
   group: android-godot-${{ inputs.quelle || github.ref_name }}
   cancel-in-progress: false
@@ -87,6 +93,60 @@ jobs:
         env:
           HELD_HALB: "1"   # Handy: halbe Held-Modelle
         run: bash ci/daten_bauen.sh
+      - name: Inhalte-Pakete des Build-Stands bauen und Basis-Manifest einbetten (wie iOS)
+        working-directory: godot
+        run: |
+          set -euo pipefail
+          bash ci/basis_manifest.sh android "$RUNNER_TEMP/pakete"
+          echo "INHALTE_AUS=$RUNNER_TEMP/pakete" >> "$GITHUB_ENV"
+          echo "INHALTE_VER=$(python3 -c "import json;print(json.load(open('daten/inhalte_manifest_basis.json'))['version'])")" >> "$GITHUB_ENV"
+      - name: Pakete dieses Builds nach R2 (nur godot/…, nichts überschreiben)
+        working-directory: godot
+        env:
+          R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
+          AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          R2_BUCKET: ${{ vars.R2_BUCKET }}
+          AWS_DEFAULT_REGION: auto
+        run: |
+          set -euo pipefail
+          if [ -z "${R2_ACCOUNT_ID:-}" ] || [ -z "${AWS_ACCESS_KEY_ID:-}" ]; then echo "::warning::R2-Zugang fehlt – kein Upload, die App lädt dann Abweichendes nicht nach"; exit 0; fi
+          command -v aws >/dev/null || pip install --quiet awscli
+          bash ci/hochladen.sh "$INHALTE_AUS" android "$INHALTE_VER"
+      - name: Name „Riftmere“, Version, Prüf-Build (Debug-HUD aus)
+        working-directory: godot
+        env:
+          VERSION: ${{ inputs.version || '2.0' }}
+          LAUF: ${{ github.run_number }}
+        run: |
+          python3 - <<'PY'
+          import os, re
+          v = os.environ["VERSION"]; lauf = int(os.environ["LAUF"])
+          p = open("project.godot", encoding="utf8").read()
+          p = p.replace('config/name="Riftmere Probe"', 'config/name="Riftmere"')
+          open("project.godot", "w", encoding="utf8").write(p)
+          s = open("export_presets.cfg", encoding="utf8").read()
+          teile = re.split(r'(?m)^(?=\[preset\.\d+\]$)', s)
+          ziel = None
+          for i, t in enumerate(teile):
+              if re.search(r'(?m)^name="Android"$', t): ziel = i
+          assert ziel is not None, "Preset Android fehlt"
+          k = teile[ziel]
+          k = k.replace('custom_features=""', 'custom_features="pruefbuild"')
+          def setze(block, schluessel, wert):
+              zeile = schluessel + "=" + wert
+              if re.search(r'(?m)^' + re.escape(schluessel) + '=', block): return re.sub(r'(?m)^' + re.escape(schluessel) + '=.*$', lambda m: zeile, block)
+              return block.replace("]\n", "]\n" + zeile + "\n", 1) if False else block.rstrip("\n") + "\n" + zeile + "\n\n"
+          # Paketname wie die bisherige Riftmere-App (desktop-v1.0.x, de.riftmere.app, eigener Schlüssel „Riftmere“): die neue APK installiert sich als Update darüber.
+          # versionCode 2000 + Laufnummer: immer höher als die alte App (100 + Laufnummer) und als jeder frühere Lauf.
+          for a, b in (("package/unique_name", '"de.riftmere.app"'), ("package/name", '"Riftmere"'), ("version/name", '"%s"' % v), ("version/code", str(2000 + lauf)),
+                       ("permissions/internet", "true"), ("permissions/access_network_state", "true")):
+              k = setze(k, a, b)
+
+          teile[ziel] = k
+          open("export_presets.cfg", "w", encoding="utf8").write("".join(teile))
+          print("Preset Android angepasst, Version", v)
+          PY
       - name: Adresse der Inhalte-Pakete eintragen (öffentlich)
         working-directory: godot
         env:
@@ -102,8 +162,10 @@ jobs:
         working-directory: godot
         run: |
           mkdir -p build
-          "$GODOT" --headless --path . --export-release "Android AAB" build/riftmere.aab
-          "$GODOT" --headless --path . --export-release "Android" build/riftmere-probe.apk || true
+          if [ "${{ inputs.release }}" = "ja" ] && [ "$SCHLUESSEL" != "eigener" ]; then echo "::error::Kein eigener Android-Schlüssel (Secrets ANDROID_KEYSTORE/ANDROID_KEYSTORE_PASSWORD) – eine Test-APK wird nicht veröffentlicht"; exit 1; fi
+          "$GODOT" --headless --path . --export-release "Android" build/Riftmere-Android.apk
+          test -s build/Riftmere-Android.apk
+          "$GODOT" --headless --path . --export-release "Android AAB" build/riftmere.aab || echo "::warning::AAB-Export fehlgeschlagen (für die Webseite nicht nötig)"
           ls -la build
           echo "SCHLÜSSEL=$SCHLUESSEL (test = nur Testschlüssel, NICHT für den Play Store)"
       - uses: actions/upload-artifact@v4
@@ -111,4 +173,12 @@ jobs:
           name: riftmere-android
           path: |
             godot/build/riftmere.aab
-            godot/build/riftmere-probe.apk
+            godot/build/Riftmere-Android.apk
+      - name: Als Download ablegen (Release „spiel“, feste Links)
+        if: ${{ inputs.release == 'ja' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release view spiel -R "${{ github.repository }}" >/dev/null 2>&1 || gh release create spiel -R "${{ github.repository }}" --title "Riftmere (Windows, Mac, Android)" --notes "Riftmere zum Herunterladen. iPhone und iPad: App Store bzw. TestFlight." --target "${{ inputs.quelle || 'feature/realtime-engine' }}"
+          gh release upload spiel -R "${{ github.repository }}" godot/build/Riftmere-Android.apk --clobber
+          echo "Download: https://github.com/${{ github.repository }}/releases/download/spiel/$(basename godot/build/Riftmere-Android.apk)" >> "$GITHUB_STEP_SUMMARY"
