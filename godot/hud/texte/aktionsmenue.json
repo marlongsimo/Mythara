@@ -109,5 +109,11 @@
 "Bankschalter": "Bank counter",
 "Bankkiste": "Bank chest",
 "Spezialangriff: braucht eine geladene Waffe mit Spezialangriff": "Special attack: needs a charged weapon with a special attack",
-"Spezialangriff: der nächste Angriff kostet 50 % Energie": "Special attack: the next attack costs 50 % energy"
+"Spezialangriff: der nächste Angriff kostet 50 % Energie": "Special attack: the next attack costs 50 % energy",
+"Hals": "Neck",
+"Ring": "Ring",
+"Hände": "Hands",
+"Füße": "Feet",
+"Ladungen: %d": "Charges: %d",
+"Reiben: %s": "Rub: %s"
 }

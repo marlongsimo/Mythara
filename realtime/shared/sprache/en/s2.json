@@ -135,5 +135,7 @@
 "{1} ist für dich noch nicht freigeschaltet – der Weg ist noch gesperrt.": "{1} is not unlocked for you yet – the way is still barred.",
 "{1} ist gerade im Kampf – versuch es gleich noch einmal.": "{1} is in a fight right now – try again in a moment.",
 "Dieser Spieler ist nicht mehr da.": "That player is no longer here.",
-"{1} ist weitergezogen.": "{1} has moved on."
+"{1} ist weitergezogen.": "{1} has moved on.",
+"Das ist kein Lagerschein.": "That is not a storage note.",
+"Nur {n} umgewandelt – zu wenig Platz im Rucksack. Der Rest bleibt Lagerschein.": "Only {n} converted – not enough room in the Backpack. The rest stays a storage note."
 }
