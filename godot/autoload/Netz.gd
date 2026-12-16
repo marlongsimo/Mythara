@@ -2459,7 +2459,7 @@ func _npcs_setzen() -> void:
 			continue
 		Spielzustand.npc_setzen(id, {"art": n.art, "name": n.name, "pos": Vector2(n.x, n.y), "blick": n.blick,
 			"richtung": Vector2(n.richtung[0], n.richtung[1]), "anim": "ruhe", "laden": n.get("laden", ""), "quest": n.get("quest", ""), "salon": n.get("salon", ""),
-			"kontor": n.get("kontor", ""), "vor": n.get("vor"), "spruch": n.get("spruch", "")})
+			"kontor": n.get("kontor", ""), "vor": n.get("vor"), "spruch": n.get("spruch", ""), "jagdtafel": n.get("jagdtafel", "")})
 
 ## Andere Region betreten: der Welt-Verbindung melden (Boden, Mitspieler, Chat in der Nähe gelten je Region – welt.ts)
 func _region_pruefen(p: Vector2) -> void:

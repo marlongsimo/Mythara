@@ -73,5 +73,16 @@ func _ready() -> void:
 	await get_tree().process_frame
 	wk = lw.find_children("*", "Button", true, false).filter(func(b): return b.has_meta("jagd_ware"))
 	_pruef(chat[0].begins_with("Gekauft: Handschuhe der Stärke (−20 Jagdmarken)") and int(lw.daten.marken) == 4 and wk.size() == 2 and wk[0].disabled, "Gekauft: Meldung, Laden zeigt 4 Marken, Kaufen gesperrt")
+	# Jagdmeisterin als Figur (npc_orte.json „jagdmeisterinnen“): Antippen → zur Tafel, Laden anfragen
+	var o2 = load("res://skripte/orte.gd").new()
+	o2.gel = gel
+	o2.interaktionen = JSON.parse_string(FileAccess.get_file_as_string("res://daten/welt/interaktionen.json"))
+	var ta: Array = o2.interaktionen.filter(func(e): return String(e[0]) == "jagdtafel_weidenhain")[0]
+	Spielzustand.held = {"pos": Vector2(float(ta[2]) + 15.0, float(ta[3]))}
+	Spielzustand.etappen = [1]
+	Netz._ankunft = {}
+	o2.jagdmeisterin({"name": "Jagdmeisterin Runa Eschwald", "jagdtafel": "jagdtafel_weidenhain", "spruch": "Die Tafel ist frisch behängt.", "pos": Vector2(float(ta[2]) + 1.5, float(ta[3]))}, Spielzustand.held.pos)
+	_pruef(not Netz._ankunft.is_empty() and chat[0].begins_with("Jagdmeisterin Runa Eschwald: Die Tafel"), "Jagdmeisterin antippen: Spruch, hinlaufen zum Laden")
+	o2.free()
 	print("JAGD: ", "ok" if fehler == 0 else "FEHLER")
 	get_tree().quit(fehler)

@@ -367,6 +367,20 @@ func _grotte_tun(ia: Array, held: Vector2) -> bool:
 			Spielzustand.grotte_zeigen.emit())
 	return true
 
+## Jagdmeisterin angetippt (netz/npcs.json „jagdtafel“): Spruch in den Chat; mit Jagd (Etappe 1) zur Tafel gehen und den Laden öffnen
+func jagdmeisterin(e: Dictionary, held: Vector2) -> void:
+	if String(e.get("spruch", "")) != "":
+		_chat("%s: %s" % [String(e.get("name", "")), String(e["spruch"])])
+	if not Netz.has_method("jagd_an") or not Netz.jagd_an():
+		return
+	var t := String(e.get("jagdtafel", ""))
+	for ia in interaktionen:
+		if String(ia[0]) == t:
+			jagdladen(ia, held)
+			return
+	var p: Vector2 = e.get("pos", Vector2.INF)   # Tafel nicht in den Weltdaten: an der Meisterin fragen (der Server prüft die Nähe)
+	Netz.hingehen(_stand(p, held, 1.6), func(): Netz.jagd_senden({"tat": "laden", "id": t}))
+
 ## Jagdmarken-Laden der Jagdmeisterin (Nutzer 16.12., Server #600): hingehen (Tafel + 2 Felder), dann {t:jagd, tat:laden, id}
 func jagdladen(ia: Array, held: Vector2) -> void:
 	var n := String(ia[0])
