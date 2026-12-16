@@ -414,5 +414,7 @@
 "Wie viele umwandeln?": "How many to convert?",
 "Lagerschein: %d Stück": "Storage ticket: %d pieces",
 "Als Lagerschein abheben: alles in EIN Rucksackfach": "Withdraw as storage ticket: everything in ONE backpack slot",
-"%s kann kein Lagerschein werden.": "%s cannot become a storage ticket."
+"%s kann kein Lagerschein werden.": "%s cannot become a storage ticket.",
+"Einlösen: Bankschalter, Bankier oder Bankkiste antippen": "Redeem: tap a bank counter, banker or bank chest",
+"Lagerschein einlösen": "Redeem storage ticket"
 }

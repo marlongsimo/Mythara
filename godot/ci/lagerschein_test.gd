@@ -2,7 +2,8 @@ extends Node
 ## Test (godot --headless --path godot res://ci/lagerschein_test.tscn): Lagerscheine (Etappe 1, shared/lagerschein.ts)
 ##  - Netz liest den Schein-Merker aus dem Fach {g, n, d:{schein:true}} (und aus der älteren Form inv.daten[i])
 ##  - Bank: Schalter nur, wenn Lagerscheine an sind; Abheben mit Schalter schickt {schein:true}, Stapelware nicht (Hinweis), ohne Schalter normal
-##  - Rucksack: Schein bekommt Pergament + Papierzeichen; Menü „Einlösen“ fragt „Wie viele umwandeln?“ und schickt {t:schein, tat:einloesen, fach, menge}
+##  - Rucksack: Schein bekommt Pergament + Papierzeichen; „Einlösen“ nur an der Bank (Nutzer 30.11.): ohne Bank „benutzen auf“ Schalter/Bankier/Kiste,
+##    an der offenen Bank gleich „Wie viele umwandeln?“ → {t:bank, tat:einloesen, fach, menge}
 var fehler := 0
 func _pruef(ok: bool, was: String) -> void:
 	print(("  ok  " if ok else "  FEHLER  ") + was)
@@ -54,8 +55,15 @@ func _ready() -> void:
 	var texte: Array = (m.get("gruppen", [{}])[0].get("aktionen", []) as Array).map(func(a): return String(a["text"]))
 	_pruef(texte.size() > 0 and texte[0] == Tx.t("Einlösen") and not texte.has(Tx.t("Benutzen")), "Menü am Schein: %s" % str(texte))
 	if texte.size() > 0:
+		# ohne Bank: „benutzen auf“ – der Schein wartet auf Bankschalter/Bankier/Kiste, noch keine Mengenfrage
 		(m["gruppen"][0]["aktionen"][0]["tat"] as Callable).call()
+		_pruef(frage[0] == null and Netz.schein_gewaehlt(), "ohne Bank: Schein gewählt, wartet auf die Bank (keine Frage)")
+		_pruef(Netz.schein_nehmen() == 0 and not Netz.schein_gewaehlt(), "Bank angetippt: Fach 0 wird genommen")
+		# bei offener Bank (Rucksack neben der Bank): gleich fragen
+		r.bank_modus = func(_a, _b, _c): pass
+		r._menue(0, "stamm_eiche", false)
+		(hud.zuletzt["gruppen"][0]["aktionen"][0]["tat"] as Callable).call()
 		var d: Dictionary = frage[0] if frage[0] is Dictionary else {}
-		_pruef(String(d.get("titel", "")) == Tx.t("Wie viele umwandeln?") and int(d["ergebnisse"][0]["hoechstens"]) == 40, "Einlösen fragt „Wie viele umwandeln?“ (höchstens 40)")
+		_pruef(String(d.get("titel", "")) == Tx.t("Wie viele umwandeln?") and int(d["ergebnisse"][0]["hoechstens"]) == 40, "an der offenen Bank: „Wie viele umwandeln?“ (höchstens 40)")
 	print("LAGERSCHEIN: ", "ok" if fehler == 0 else "FEHLER")
 	get_tree().quit(fehler)

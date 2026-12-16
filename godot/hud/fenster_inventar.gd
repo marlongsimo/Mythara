@@ -168,6 +168,11 @@ static func schein_blatt(r: Rect2) -> Control:
 			c.draw_line(o + Vector2(w * 0.2, h * (0.5 + k * 0.22)), o + Vector2(w * 0.8, h * (0.5 + k * 0.22)), Color("8a6a3a"), 1.0))
 	return c
 
+## „Wie viele umwandeln?“ → {t:bank, tat:einloesen, fach, menge}; auch von orte.gd nach dem Antippen der Bank gerufen
+static func einloesen_fragen(fach: int, id: String, n: int) -> void:
+	Spielzustand.menge_fragen.emit({"titel": Tx.t("Wie viele umwandeln?"), "ergebnisse": [{"id": id, "name": Bhl.name_von(id), "zeile": Tx.t("Lagerschein: %d Stück") % n, "hoechstens": n}],
+		"los": func(_g: String, k: int): Netz.schein_einloesen(fach, k)})
+
 func _schein(i: int) -> Dictionary:
 	for p in Spielzustand.inventar.get("plaetze", []):
 		if int(p.get("platz", 0)) == i and bool(p.get("schein", false)):
@@ -275,8 +280,13 @@ func _menue(i: int, id: String, nur_fallen: bool) -> void:
 			# Lagerschein (Etappe 1): nicht anlegen/essen/benutzen – nur einlösen („Wie viele umwandeln?“), handeln, fallen lassen, einzahlen
 			var n_sc := int(sc.get("anzahl", 1))
 			akt.append({"text": Tx.t("Einlösen"), "sym": "📜", "haupt": true, "tat": func():
-				Spielzustand.menge_fragen.emit({"titel": Tx.t("Wie viele umwandeln?"), "ergebnisse": [{"id": id, "name": Bhl.name_von(id), "zeile": Tx.t("Lagerschein: %d Stück") % n_sc, "hoechstens": n_sc}],
-					"los": func(_g: String, n: int): Netz.schein_einloesen(i, n)})})
+				# nur an der Bank (Nutzer 30.11.): bei offener Bank gleich fragen, sonst wie „benutzen auf“ – Bankschalter, Bankier oder Bankkiste antippen
+				if bank_modus.is_valid() or str(h.get("_offen")) == "bank":
+					einloesen_fragen(i, id, n_sc)
+				else:
+					Netz.schein_waehlen(i)
+					Spielzustand.tat_zeigen(Tx.t("Einlösen: Bankschalter, Bankier oder Bankkiste antippen"))
+					Spielzustand.chat_hinzufuegen({"von": "", "text": "Tippe auf einen Bankschalter, einen Bankier oder eine Bankkiste, um den Lagerschein einzulösen. | Tap a bank counter, banker or bank chest to redeem the storage ticket.", "zeit": Time.get_unix_time_from_system() * 1000.0, "kanal": "system", "id": -1})})
 		elif id == "wegstein" or id == "reisekarte":
 			var reise := id == "reisekarte"
 			akt.append({"text": Tx.t("Reisen") if reise else Tx.t("Reiben"), "sym": "🗺" if reise else "✨", "tat": func(): h.fenster_oeffnen.call_deferred("teleport", "teleport"), "haupt": true})

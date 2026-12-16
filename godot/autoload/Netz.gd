@@ -532,10 +532,29 @@ func laden_verkaufen(laden_id: String, platz: int, menge := 1) -> void:
 func lagerschein_an() -> bool:
 	return etappe_an(1)
 
-## Lagerschein im Rucksack (Fach) einlösen: menge Stück werden wieder normale Gegenstände (Format mit Server & Systeme abgestimmt)
+## Lagerschein einlösen – NUR an der Bank (Regel des Nutzers 30.11., Server #575): {t:"bank", tat:"einloesen", fach, menge (0 = alle)}.
+## Der Server prüft Nähe, Weg und Sicht wie bei allen Bank-Taten (Schalter, Bankier oder Kiste).
 func schein_einloesen(fach: int, menge: int) -> void:
 	_aktiv_zuletzt = Time.get_ticks_msec()
-	_senden({"t": "schein", "tat": "einloesen", "fach": fach, "menge": menge})
+	bank_bitten({"tat": "einloesen", "fach": fach, "menge": menge})
+
+## „Benutzen auf“: Schein gewählt, wartet auf einen Bankschalter/Bankier/eine Bankkiste (orte.gd); verfällt nach SCHEIN_WARTEN_MS
+const SCHEIN_WARTEN_MS := 30000
+var _schein_wartet := {}
+func schein_waehlen(fach: int) -> void:
+	_schein_wartet = {"fach": fach, "seit": Time.get_ticks_msec()}
+
+## Gewählter Schein (Fach) oder -1; nimmt ihn dabei heraus
+func schein_nehmen() -> int:
+	if _schein_wartet.is_empty() or Time.get_ticks_msec() - int(_schein_wartet.seit) > SCHEIN_WARTEN_MS:
+		_schein_wartet = {}
+		return -1
+	var f := int(_schein_wartet.fach)
+	_schein_wartet = {}
+	return f
+
+func schein_gewaehlt() -> bool:
+	return not _schein_wartet.is_empty() and Time.get_ticks_msec() - int(_schein_wartet.seit) <= SCHEIN_WARTEN_MS
 
 func bank_bitten(m: Dictionary) -> void:
 	_pos_melden(true)
