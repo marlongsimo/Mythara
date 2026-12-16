@@ -73,9 +73,9 @@ func _ready() -> void:
 	var hp = GhHilfe.zustand("held")
 	_ich = Vector2(_daten.ich[0], _daten.ich[1])
 	if hp is Dictionary and hp.get("pos") is Vector2:
-		# Spielzustand rechnet relativ zur Kampfzone (Netz: x0/y0 der Welt-Zone 5952/4960); nur übernehmen, wenn es auf der Weltkarte liegt
-		var w: Vector2 = hp.get("pos") + Vector2(5952, 4960)
-		if Rect2(5952, 4960, 2400, 3168).has_point(w) and w.y > 5900:
+		# Spielzustand rechnet in Godot-Feldern (Netz.URSPRUNG 6400/6400); nur übernehmen, wenn es auf der Weltkarte liegt
+		var w: Vector2 = hp.get("pos") + Vector2(6400, 6400)
+		if Rect2(5952, 4960, 2400, 3168).has_point(w):
 			_ich = w
 	_mitte = _ich
 	_namen_vorbereiten()
@@ -172,6 +172,9 @@ func _zeichnen() -> void:
 		f.draw_texture_rect(_tex_welt, Rect2(p, Vector2(2400, 3168) * z), false)
 		# Regionen der Gegend-Karte liegen im Weltbild schon drin
 	else:
+		# Das Gegend-Bild deckt nur 1500 × 1000 Felder ab: darunter das Weltbild, sonst bleibt es nördlich und südlich schwarz
+		var pw := _px(Vector2(5952, 4960))
+		f.draw_texture_rect(_tex_welt, Rect2(pw, Vector2(2400, 3168) * z), false)
 		var p2 := _px(Vector2(_daten.x0, _daten.y0))
 		if _stufe == 1 or true:
 			f.draw_texture_rect(_tex_gegend, Rect2(p2, Vector2(1500, 1000) * z), false)
