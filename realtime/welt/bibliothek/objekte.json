@@ -53829,6 +53829,20 @@
      "y0": -6.3,
      "y1": 6.35,
      "koerper": 0
+    },
+    {
+     "x0": -12.5,
+     "x1": -7.1,
+     "y0": -3.5,
+     "y1": 3.5,
+     "koerper": 1
+    },
+    {
+     "x0": 7.1,
+     "x1": 12.5,
+     "y0": -3.5,
+     "y1": 3.5,
+     "koerper": 2
     }
    ],
    "tueren": [
@@ -53861,7 +53875,7 @@
     "innen": [
      "Kontor_Innen"
     ],
-    "dreiecke": 23927
+    "dreiecke": 23551
    },
    "fluegel": [
     {
@@ -53978,6 +53992,683 @@
      0.0,
      0.12,
      2.0
+    ]
+   },
+   "bankkiste": {
+    "x": -10.0,
+    "y": -1.5,
+    "dreh": 0,
+    "kunde": [
+     -10.0,
+     -0.5
+    ]
+   }
+  },
+  {
+   "id": "steinhag_kontor_01",
+   "name": "Handelskontor",
+   "kategorie": "gebaeude",
+   "bild": "img/welt/gebaeude/raeumlich/sandwaage_kontor_01/gesamt.webp",
+   "groesse": [
+    1550,
+    1653
+   ],
+   "anker": [
+    0.5143,
+    0.6236
+   ],
+   "massstab": 1,
+   "kollision": {
+    "art": "gebaeude",
+    "koerper": [
+     {
+      "x0": 3.5,
+      "x1": 5.5,
+      "y0": -7.75,
+      "y1": -7.0,
+      "voll": true
+     },
+     {
+      "x0": -5.5,
+      "x1": -3.5,
+      "y0": -7.75,
+      "y1": -7.0,
+      "voll": true
+     },
+     {
+      "x0": -2.2,
+      "x1": 2.2,
+      "y0": 5.92,
+      "y1": 6.4,
+      "voll": true
+     },
+     {
+      "x0": -0.35,
+      "x1": 0.35,
+      "y0": 4.6,
+      "y1": 5.3,
+      "voll": true
+     },
+     {
+      "x0": 4.8,
+      "x1": 6.4,
+      "y0": -5.2,
+      "y1": -3.6,
+      "voll": true
+     },
+     {
+      "x0": 5.1,
+      "x1": 6.3,
+      "y0": -2.9,
+      "y1": -1.7,
+      "voll": true
+     },
+     {
+      "x0": 4.95,
+      "x1": 6.3,
+      "y0": 1.95,
+      "y1": 4.05,
+      "voll": true
+     },
+     {
+      "x0": 5.35,
+      "x1": 6.35,
+      "y0": 5.05,
+      "y1": 5.95,
+      "voll": true
+     },
+     {
+      "x0": -6.4,
+      "x1": -5.6,
+      "y0": -4.75,
+      "y1": -2.45,
+      "voll": true
+     },
+     {
+      "x0": -12.5,
+      "x1": -11.55,
+      "y0": -3.45,
+      "y1": -0.55,
+      "voll": true
+     },
+     {
+      "x0": -12.5,
+      "x1": -11.75,
+      "y0": 0.65,
+      "y1": 2.75,
+      "voll": true
+     },
+     {
+      "x0": -10.65,
+      "x1": -9.35,
+      "y0": 2.7,
+      "y1": 3.35,
+      "voll": true
+     },
+     {
+      "x0": 2.402,
+      "x1": 3.2,
+      "y0": 5.175,
+      "y1": 6.4,
+      "voll": true
+     },
+     {
+      "x0": 11.55,
+      "x1": 12.5,
+      "y0": -3.45,
+      "y1": -0.55,
+      "voll": true
+     },
+     {
+      "x0": 11.75,
+      "x1": 12.5,
+      "y0": 0.65,
+      "y1": 2.75,
+      "voll": true
+     },
+     {
+      "x0": 9.35,
+      "x1": 10.65,
+      "y0": 2.7,
+      "y1": 3.35,
+      "voll": true
+     },
+     {
+      "x0": -7.0,
+      "x1": 7.0,
+      "y0": 6.4,
+      "y1": 7.0,
+      "voll": true
+     },
+     {
+      "x0": -7.0,
+      "x1": -6.4,
+      "y0": 0.8,
+      "y1": 6.4,
+      "voll": true
+     },
+     {
+      "x0": -7.0,
+      "x1": -6.4,
+      "y0": -7.0,
+      "y1": -0.8,
+      "voll": true
+     },
+     {
+      "x0": 6.4,
+      "x1": 7.0,
+      "y0": 0.8,
+      "y1": 6.4,
+      "voll": true
+     },
+     {
+      "x0": 6.4,
+      "x1": 7.0,
+      "y0": -7.0,
+      "y1": -0.8,
+      "voll": true
+     },
+     {
+      "x0": 1.5,
+      "x1": 6.4,
+      "y0": -7.0,
+      "y1": -6.4,
+      "voll": true
+     },
+     {
+      "x0": -6.4,
+      "x1": -1.5,
+      "y0": -7.0,
+      "y1": -6.4,
+      "voll": true
+     },
+     {
+      "x0": 1.838,
+      "x1": 2.956,
+      "y0": 4.137,
+      "y1": 5.405,
+      "voll": true
+     },
+     {
+      "x0": 5.9,
+      "x1": 7.0,
+      "y0": -11.0,
+      "y1": -10.5,
+      "voll": true
+     },
+     {
+      "x0": 1.667,
+      "x1": 2.567,
+      "y0": -11.0,
+      "y1": -10.5,
+      "voll": true
+     },
+     {
+      "x0": -2.567,
+      "x1": -1.667,
+      "y0": -11.0,
+      "y1": -10.5,
+      "voll": true
+     },
+     {
+      "x0": -7.0,
+      "x1": -5.9,
+      "y0": -11.0,
+      "y1": -10.5,
+      "voll": true
+     },
+     {
+      "x0": -7.0,
+      "x1": -6.5,
+      "y0": -11.0,
+      "y1": -10.1,
+      "voll": true
+     },
+     {
+      "x0": -7.0,
+      "x1": -6.5,
+      "y0": -7.5,
+      "y1": -7.0,
+      "voll": true
+     },
+     {
+      "x0": 6.5,
+      "x1": 7.0,
+      "y0": -11.0,
+      "y1": -10.1,
+      "voll": true
+     },
+     {
+      "x0": 6.5,
+      "x1": 7.0,
+      "y0": -7.5,
+      "y1": -7.0,
+      "voll": true
+     },
+     {
+      "x0": -13.0,
+      "x1": -7.0,
+      "y0": -4.0,
+      "y1": -3.5,
+      "voll": true
+     },
+     {
+      "x0": -13.0,
+      "x1": -7.0,
+      "y0": 3.5,
+      "y1": 4.0,
+      "voll": true
+     },
+     {
+      "x0": 0.995,
+      "x1": 2.263,
+      "y0": 3.444,
+      "y1": 4.562,
+      "voll": true
+     },
+     {
+      "x0": -13.0,
+      "x1": -12.5,
+      "y0": -3.5,
+      "y1": 3.5,
+      "voll": true
+     },
+     {
+      "x0": 7.0,
+      "x1": 13.0,
+      "y0": -4.0,
+      "y1": -3.5,
+      "voll": true
+     },
+     {
+      "x0": 7.0,
+      "x1": 13.0,
+      "y0": 3.5,
+      "y1": 4.0,
+      "voll": true
+     },
+     {
+      "x0": 12.5,
+      "x1": 13.0,
+      "y0": -3.5,
+      "y1": 3.5,
+      "voll": true
+     },
+     {
+      "x0": 0.0,
+      "x1": 1.225,
+      "y0": 3.2,
+      "y1": 3.998,
+      "voll": true
+     },
+     {
+      "x0": -1.225,
+      "x1": 0.0,
+      "y0": 3.2,
+      "y1": 3.998,
+      "voll": true
+     },
+     {
+      "x0": -2.263,
+      "x1": -0.995,
+      "y0": 3.444,
+      "y1": 4.562,
+      "voll": true
+     },
+     {
+      "x0": -2.956,
+      "x1": -1.838,
+      "y0": 4.137,
+      "y1": 5.405,
+      "voll": true
+     },
+     {
+      "x0": -3.2,
+      "x1": -2.402,
+      "y0": 5.175,
+      "y1": 6.4,
+      "voll": true
+     }
+    ],
+    "tueren": [
+     {
+      "x0": -1.5,
+      "x1": 1.5,
+      "y": -7.0
+     }
+    ]
+   },
+   "tiefe": "fuss",
+   "ebenen": [
+    {
+     "name": "schatten",
+     "bild": "img/welt/gebaeude/raeumlich/sandwaage_kontor_01/schatten.webp",
+     "tiefe": -1000.0,
+     "rolle": "schatten",
+     "versatz": [
+      54,
+      534
+     ]
+    },
+    {
+     "name": "haupt_innen",
+     "bild": "img/welt/gebaeude/raeumlich/sandwaage_kontor_01/haupt_innen.webp",
+     "tiefe": -6.98,
+     "rolle": "innen",
+     "versatz": [
+      349,
+      441
+     ],
+     "koerper": 0
+    },
+    {
+     "name": "haupt_seite",
+     "bild": "img/welt/gebaeude/raeumlich/sandwaage_kontor_01/haupt_seite.webp",
+     "tiefe": -6.97,
+     "rolle": "seite",
+     "versatz": [
+      1020,
+      434
+     ],
+     "koerper": 0
+    },
+    {
+     "name": "haupt_vorn",
+     "bild": "img/welt/gebaeude/raeumlich/sandwaage_kontor_01/haupt_vorn.webp",
+     "tiefe": 7.0,
+     "rolle": "vorn",
+     "versatz": [
+      349,
+      1102
+     ],
+     "koerper": 0
+    },
+    {
+     "name": "tuer0_zu",
+     "bild": "img/welt/gebaeude/raeumlich/sandwaage_kontor_01/tuer0_zu.webp",
+     "tiefe": 7.002,
+     "rolle": "tuer_zu",
+     "versatz": [
+      630,
+      1242
+     ],
+     "koerper": 0,
+     "tuer": 0
+    },
+    {
+     "name": "tuer0_offen",
+     "bild": "img/welt/gebaeude/raeumlich/sandwaage_kontor_01/tuer0_offen.webp",
+     "tiefe": 7.002,
+     "rolle": "tuer_offen",
+     "versatz": [
+      630,
+      1209
+     ],
+     "koerper": 0,
+     "tuer": 0
+    },
+    {
+     "name": "haupt_dach",
+     "bild": "img/welt/gebaeude/raeumlich/sandwaage_kontor_01/haupt_dach.webp",
+     "tiefe": 7.35,
+     "rolle": "dach",
+     "versatz": [
+      339,
+      424
+     ],
+     "koerper": 0
+    },
+    {
+     "name": "fluegel_w_seite",
+     "bild": "img/welt/gebaeude/raeumlich/sandwaage_kontor_01/fluegel_w_seite.webp",
+     "tiefe": -0.97,
+     "rolle": "seite",
+     "versatz": [
+      348,
+      847
+     ],
+     "koerper": 1
+    },
+    {
+     "name": "fluegel_w_vorn",
+     "bild": "img/welt/gebaeude/raeumlich/sandwaage_kontor_01/fluegel_w_vorn.webp",
+     "tiefe": 7.0,
+     "rolle": "vorn",
+     "versatz": [
+      61,
+      1227
+     ],
+     "koerper": 1
+    },
+    {
+     "name": "fluegel_w_dach",
+     "bild": "img/welt/gebaeude/raeumlich/sandwaage_kontor_01/fluegel_w_dach.webp",
+     "tiefe": 7.35,
+     "rolle": "dach",
+     "versatz": [
+      51,
+      837
+     ],
+     "koerper": 1
+    },
+    {
+     "name": "fluegel_o_seite",
+     "bild": "img/welt/gebaeude/raeumlich/sandwaage_kontor_01/fluegel_o_seite.webp",
+     "tiefe": -0.97,
+     "rolle": "seite",
+     "versatz": [
+      1308,
+      847
+     ],
+     "koerper": 2
+    },
+    {
+     "name": "fluegel_o_vorn",
+     "bild": "img/welt/gebaeude/raeumlich/sandwaage_kontor_01/fluegel_o_vorn.webp",
+     "tiefe": 7.0,
+     "rolle": "vorn",
+     "versatz": [
+      1021,
+      1227
+     ],
+     "koerper": 2
+    },
+    {
+     "name": "fluegel_o_dach",
+     "bild": "img/welt/gebaeude/raeumlich/sandwaage_kontor_01/fluegel_o_dach.webp",
+     "tiefe": 7.35,
+     "rolle": "dach",
+     "versatz": [
+      1011,
+      837
+     ],
+     "koerper": 2
+    }
+   ],
+   "raum": [
+    {
+     "x0": -6.3,
+     "x1": 6.3,
+     "y0": -6.3,
+     "y1": 6.35,
+     "koerper": 0
+    },
+    {
+     "x0": -12.5,
+     "x1": -7.1,
+     "y0": -3.5,
+     "y1": 3.5,
+     "koerper": 1
+    },
+    {
+     "x0": 7.1,
+     "x1": 12.5,
+     "y0": -3.5,
+     "y1": 3.5,
+     "koerper": 2
+    }
+   ],
+   "tueren": [
+    {
+     "x": 0,
+     "y": -7.6
+    }
+   ],
+   "sichtbar": [
+    54,
+    427,
+    1448,
+    1375
+   ],
+   "interaktion": {
+    "art": "tuer",
+    "dx": 0,
+    "dy": -7.6,
+    "radius": 1.6
+   },
+   "herkunft": "Gebäude-Pipeline des Nutzers (Handelskontor, Lieferung 16.12., eigenes Werk); 2D-Bild vorläufig aus dem Haus-Generator",
+   "modell3d": {
+    "url": "img/objekte3d/steinhag/handelskontor.glb",
+    "fern": "img/objekte3d/steinhag/handelskontor_fern.glb",
+    "fest": true,
+    "wind": 0,
+    "dach": [
+     "Handelskontor_Steinhag_Dach"
+    ],
+    "innen": [
+     "Handelskontor_Steinhag_Innen"
+    ],
+    "dreiecke": 32986
+   },
+   "fluegel": [
+    {
+     "knoten": "Handelskontor_Steinhag.fluegel_l",
+     "angel": [
+      1.5,
+      0,
+      -6.848
+     ],
+     "auf": 100
+    },
+    {
+     "knoten": "Handelskontor_Steinhag.fluegel_r",
+     "angel": [
+      -1.5,
+      0,
+      -6.848
+     ],
+     "auf": -100
+    }
+   ],
+   "oeffnen": {
+    "weit": 3.5
+   },
+   "schalter": [
+    {
+     "kunde": [
+      2.828,
+      3.572
+     ],
+     "mitarbeiter": [
+      1.414,
+      4.986
+     ]
+    },
+    {
+     "kunde": [
+      0.0,
+      2.4
+     ],
+     "mitarbeiter": [
+      0.0,
+      4.4
+     ]
+    },
+    {
+     "kunde": [
+      -2.828,
+      3.572
+     ],
+     "mitarbeiter": [
+      -1.414,
+      4.986
+     ]
+    }
+   ],
+   "punkte": {
+    "licht_arkade1": [
+     6.45,
+     2.53,
+     -11.36
+    ],
+    "licht_arkade2": [
+     -6.45,
+     2.53,
+     -11.36
+    ],
+    "schalter1.kunde": [
+     2.828,
+     0.12,
+     3.572
+    ],
+    "schalter1.mitarbeiter": [
+     1.414,
+     0.12,
+     4.986
+    ],
+    "schalter2.kunde": [
+     0.0,
+     0.12,
+     2.4
+    ],
+    "schalter2.mitarbeiter": [
+     0.0,
+     0.12,
+     4.4
+    ],
+    "schalter3.kunde": [
+     -2.828,
+     0.12,
+     3.572
+    ],
+    "schalter3.mitarbeiter": [
+     -1.414,
+     0.12,
+     4.986
+    ],
+    "preisbrett": [
+     -6.3,
+     1.95,
+     3.1
+    ],
+    "kamin.licht": [
+     -6.0,
+     0.52,
+     -3.6
+    ],
+    "lichtsaeule": [
+     -0.0,
+     0.12,
+     0.0
+    ],
+    "licht_laterne": [
+     -0.0,
+     10.969,
+     0.0
+    ],
+    "karte": [
+     -0.0,
+     0.12,
+     -2.0
+    ]
+   },
+   "bankkiste": {
+    "x": 10.0,
+    "y": 1.5,
+    "dreh": 180,
+    "kunde": [
+     10.0,
+     0.5
     ]
    }
   }

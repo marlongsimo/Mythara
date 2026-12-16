@@ -95,6 +95,8 @@
   "rotbucht_bankschalter": {"x":7849.6,"y":7381.1}
  },
  "bankkisten": {
+  "ws_steinhag_kontor_bankkiste": {"x":7005.0,"y":5992.5},
+  "ws_sandwaage_kontor_bankkiste": {"x":7230.5,"y":6640.75},
   "rabenmoor_bankkiste": {"x":6312.5,"y":6705.15},
   "moewenbucht_bankkiste": {"x":6223.5,"y":7156.8},
   "bergwerk_bankkiste": {"x":7118.5,"y":5821.8},

@@ -28,6 +28,7 @@ STRASSE = [((7190, 6684), (7206, 6680)), ((7206, 6680), (7226, 6676)), ((7254, 6
 # (id, objekt, x, y, dreh) – x, y in Weltfeldern (Fußpunkt); dreh wie in den Gebieten (270: Tür nach Osten, 90: Tür nach Westen)
 OBJEKTE = [
     ('sw_kontor', 'sandwaage_kontor_01', 7240, 6641, 0),   # Fuß = Mitte unter der Kuppel (Modell des Nutzers)
+    ('sw_bankkiste', 'steinhag_bankkiste', 7230, 6639.5, 0),   # Bankkiste im westlichen Lagerflügel des Kontors (Nutzer 16.12.); Stehplatz in stationen_orte.json
     ('sw_brunnen', 'ocker_ziehbrunnen', 7240, 6665, 0),
     ('sw_bank', 'wueste_bank_01', 7223, 6668, 270),
     ('sw_gasthaus', 'wueste_taverne_01', 7257, 6667, 90),

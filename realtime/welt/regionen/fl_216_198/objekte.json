@@ -1365,5 +1365,6 @@
  {"id":"wl_sandwaage_129","objekt":"wall_sandstein_gerade","x":364,"y":352,"dreh":270},
  {"id":"wl_sandwaage_130","objekt":"wall_sandstein_gerade","x":364,"y":354,"dreh":270},
  {"id":"wl_sandwaage_131","objekt":"wall_sandstein_gerade","x":364,"y":356,"dreh":270},
- {"id":"wl_sandwaage_132","objekt":"wall_sandstein_gerade","x":364,"y":358,"dreh":270}
+ {"id":"wl_sandwaage_132","objekt":"wall_sandstein_gerade","x":364,"y":358,"dreh":270},
+ {"id":"sw_bankkiste","objekt":"steinhag_bankkiste","x":318.5,"y":303.51}
 ]
