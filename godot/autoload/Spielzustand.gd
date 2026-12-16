@@ -77,6 +77,11 @@ signal pet_fund(id: String, wo: String)
 signal todeshaufen_geaendert()
 ## Tipp auf eine Werkstatt (Feuer, Herd, Werkbank …): das HUD zeigt das Rezeptfenster; stand = Standplatz für Netz.herstellen
 signal werkstatt_gewaehlt(station: String, name: String, stand: Vector2)
+## Etappe 1, Jagdaufträge (Netz „jagd“): Stand {auftrag: {typ, name, soll, ist, seit} | null, marken, abbruchFrei}
+signal jagd_geaendert()
+## Jagd-Fenster zeigen: {art: "angebote", angebote} | {art: "dialog", tafel, kosten, genug}
+signal jagd_zeigen(daten: Dictionary)
+var jagd: Dictionary = {}
 
 ## "getrennt" | "verbindet" | "angemeldet" | "im_spiel"
 var verbindung := "getrennt":

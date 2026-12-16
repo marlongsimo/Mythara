@@ -253,6 +253,8 @@ func _interaktion_bei(p: Vector3):
 
 ## Text lesen bzw. bei Türen/Treppen/Höhleneingängen: erst hinlaufen, dann (bei Boss-Räumen: Wahlfenster) hineinspringen. Netz.hingehen verwirft die Ankunft bei neuem Ziel.
 func _interaktion_tun(ia: Array, held: Vector2) -> void:
+	if _tafel_tun(ia, held):
+		return
 	var text := String(ia[5])
 	var tuer: Dictionary = ia[6] if ia.size() > 6 and ia[6] is Dictionary else {}
 	if tuer.is_empty():
@@ -276,6 +278,16 @@ func _interaktion_tun(ia: Array, held: Vector2) -> void:
 		else:
 			Netz.springen_welt(ziel)
 	Netz.hingehen(stand, tun)
+
+## Etappe 1, Jagdtafel („jagdtafel_<ort>“): hingehen (≤ TAFEL_WEIT), dann {t:jagd, tat:tafel, id} – der Server schickt Angebote oder den Dialog. true = verarbeitet
+func _tafel_tun(ia: Array, held: Vector2) -> bool:
+	var n := String(ia[0])
+	if not n.begins_with("jagdtafel_") or not Netz.has_method("jagd_an") or not Netz.jagd_an():
+		return false
+	Spielzustand.tat_zeigen(Tx.t("Jagdaufträge ansehen"))
+	var stand := _stand(Vector2(float(ia[2]), float(ia[3])), held, 2.4, true)
+	Netz.hingehen(stand, func(): Netz.jagd_senden({"tat": "tafel", "id": n}))
+	return true
 
 ## Langdruck-Menü: Einträge für das, was am Bodenpunkt p liegt (Bank, Schilder/Türen, Kapitän); Taten wie beim Tipp (erst hinlaufen)
 func ziele(bild: Vector2, p: Vector3, kamera: Camera3D, held_pos: Vector3) -> Array:
@@ -306,8 +318,11 @@ func ziele(bild: Vector2, p: Vector3, kamera: Camera3D, held_pos: Vector3) -> Ar
 		var tuer: bool = ia.size() > 6 and ia[6] is Dictionary
 		var knopf: String = String(ia[6].get("knopf", "")) if tuer else ""
 		var iaa: Array = ia
-		aus.append({"art": "tuer" if tuer else "schild", "name": str(ia[0]).capitalize().replace("_", " "), "farbe": "objekt",
-			"aktionen": [{"text": knopf if knopf != "" else ("Eintreten" if tuer else "Lesen"), "sym": "🚪" if tuer else "📜", "haupt": true, "tat": func(): _interaktion_tun(iaa, held)}]})
+		if str(ia[0]).begins_with("jagdtafel_") and Netz.has_method("jagd_an") and Netz.jagd_an():   # Etappe 1: Jagdtafel
+			aus.append({"art": "schild", "name": Tx.t("Jagdtafel"), "farbe": "objekt", "aktionen": [{"text": Tx.t("Jagdaufträge ansehen"), "sym": "🏹", "haupt": true, "tat": func(): _interaktion_tun(iaa, held)}]})
+		else:
+			aus.append({"art": "tuer" if tuer else "schild", "name": str(ia[0]).capitalize().replace("_", " "), "farbe": "objekt",
+				"aktionen": [{"text": knopf if knopf != "" else ("Eintreten" if tuer else "Lesen"), "sym": "🚪" if tuer else "📜", "haupt": true, "tat": func(): _interaktion_tun(iaa, held)}]})
 	return aus
 
 ## Bankschalter und Bankkisten als Modelle (Stationen wie alle anderen, Wunsch des Nutzers 15.12.): bankschalter.glb / bankkiste.glb (bauen_skilling.py -> modelle/bank),

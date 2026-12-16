@@ -528,6 +528,59 @@ func laden_verkaufen(laden_id: String, platz: int, menge := 1) -> void:
 # ───── Bank (nah an einem Schalter oder Bankmitarbeiter) ─────
 ## m: {tat:"ein"|"ab", g, menge (0 = alle), tab?, fach?} · {tat:"alles", was:"rucksack"|"ausruestung"} · {tat:"platzhalter", platzhalter} · {tat:"tab", g, tab} · {tat:"tauschen", a, b}
 ## Den Stand der Bank liefert das Inventar (Spielzustand.inventar.roh.bank / tabs / platzhalter).
+# ───── Etappe 1: Jagdaufträge (server/src/jagd.ts, shared/jagd.ts; Web: client/src/jagd.ts) ─────
+## m ohne t: {tat:"tafel", id} · {tat:"tauschen", id} · {tat:"waehlen", nr} · {tat:"abbrechen"} · {tat:"stand"}
+func jagd_senden(m: Dictionary) -> void:
+	_aktiv_zuletzt = Time.get_ticks_msec()
+	var n := m.duplicate()
+	n["t"] = "jagd"
+	if String(n.get("tat", "")) == "tafel" or String(n.get("tat", "")) == "tauschen":
+		_pos_melden(true)
+	_senden(n)
+
+func _jagd(m: Dictionary) -> void:
+	if m.has("fehler"):
+		_system(String(m.fehler))
+		return
+	if String(m.get("dialog", "")) == "schonAuftrag" and m.get("auftrag") is Dictionary:
+		_jagd_stand(m)
+		Spielzustand.jagd_zeigen.emit({"art": "dialog", "tafel": String(m.get("tafel", "")), "kosten": int(m.get("kosten", 5)), "genug": bool(m.get("genug", false))})
+		return
+	if m.get("angebote") is Array:
+		if (m.angebote as Array).is_empty():
+			_system("Gerade hat die Jagdmeisterin nichts Passendes für dich. | The huntmaster has nothing suitable for you right now.")
+		else:
+			Spielzustand.jagd_zeigen.emit({"art": "angebote", "angebote": m.angebote})
+		return
+	if m.get("abschuss") is Dictionary:
+		var a: Dictionary = m.abschuss
+		var A = Spielzustand.jagd.get("auftrag")
+		if A is Dictionary and String(A.get("typ", "")) == String(a.get("typ", "")):
+			A["ist"] = int(a.get("ist", 0))
+			Spielzustand.jagd_geaendert.emit()
+		var name := String(A.get("name", a.get("typ", ""))) if A is Dictionary else String(a.get("typ", ""))
+		if int(a.get("ist", 0)) < int(a.get("soll", 0)):
+			_system("Jagdauftrag: %d/%d %s | Hunt: %d/%d %s" % [int(a.ist), int(a.soll), name, int(a.ist), int(a.soll), name])
+		return
+	if m.get("fertig") is Dictionary:
+		var f: Dictionary = m.fertig
+		var l: Dictionary = f.get("lohn", {}) if f.get("lohn") is Dictionary else {}
+		Spielzustand.melden("Jagdauftrag erfüllt! %d × %s · +%d Splitter · +%d Jagdmarken | Hunt complete! %d × %s · +%d shards · +%d hunt marks" % [int(f.get("n", 0)), String(f.get("name", "")), int(l.get("splitter", 0)), int(l.get("marken", 0)), int(f.get("n", 0)), String(f.get("name", "")), int(l.get("splitter", 0)), int(l.get("marken", 0))], "erfolg")
+		return
+	if m.has("abgebrochen"):
+		var k := int(m.get("kosten", 0))
+		_system(("Auftrag abgebrochen (−%d Jagdmarken). | Hunt cancelled (−%d hunt marks)." % [k, k]) if k > 0 else "Auftrag abgebrochen. | Hunt cancelled.")
+		return
+	if m.has("auftrag"):
+		_jagd_stand(m)
+
+func _jagd_stand(m: Dictionary) -> void:
+	Spielzustand.jagd = {"auftrag": m.get("auftrag") if m.get("auftrag") is Dictionary else null, "marken": int(m.get("marken", Spielzustand.jagd.get("marken", 0))), "abbruchFrei": bool(m.get("abbruchFrei", false))}
+	Spielzustand.jagd_geaendert.emit()
+
+func jagd_an() -> bool:
+	return etappe_an(1)
+
 func bank_bitten(m: Dictionary) -> void:
 	_pos_melden(true)
 	var n := m.duplicate()
@@ -1577,6 +1630,8 @@ func _nachricht(roh: String) -> void:
 				_versetzen(float(m.x), float(m.y))
 			elif m.has("text"):
 				_system(String(m.text))
+		"jagd":
+			_jagd(m)
 		"zurueck":
 			if m.has("x") and m.has("y"):
 				if m.has("text"): _system(String(m.text))
