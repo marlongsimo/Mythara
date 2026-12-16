@@ -252,11 +252,11 @@ func _abschicken() -> void:
 	else:
 		Konto.anmelden(n, pw)
 
-## Häkchen „Ich akzeptiere die Nutzungsbedingungen und habe die Datenschutzerklärung gelesen. Ich bin mindestens 16 Jahre alt.“ (Auftrag des Nutzers 16.12.;
-## Alter vorläufig 16). Die beiden Begriffe sind Links. Ohne Häkchen ist „Konto erstellen“ gesperrt. Text auch für hud/zustimmung.gd (neue Fassung).
+## Häkchen „Ich akzeptiere die Nutzungsbedingungen und habe die Datenschutzerklärung gelesen.“ (Auftrag des Nutzers 16.12.;
+## das Mindestalter steht nur in den Nutzungsbedingungen, nicht beim Häkchen). Die beiden Begriffe sind Links. Ohne Häkchen ist „Konto erstellen“ gesperrt. Text auch für hud/zustimmung.gd (neue Fassung).
 const URL_NUTZUNG := "https://riftmere.de/nutzungsbedingungen"
 const URL_DATENSCHUTZ := "https://riftmere.de/datenschutz.html"
-const ZUSTIMMUNG_TEXT := "Ich akzeptiere die [url=nutzung]Nutzungsbedingungen[/url] und habe die [url=datenschutz]Datenschutzerklärung[/url] gelesen. Ich bin mindestens 16 Jahre alt."
+const ZUSTIMMUNG_TEXT := "Ich akzeptiere die [url=nutzung]Nutzungsbedingungen[/url] und habe die [url=datenschutz]Datenschutzerklärung[/url] gelesen."
 static func zustimmung_label(rich_variante: String, breite: float, hoehe: float) -> RichTextLabel:
 	var rt := RichTextLabel.new()
 	rt.bbcode_enabled = true
