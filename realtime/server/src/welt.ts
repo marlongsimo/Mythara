@@ -129,6 +129,8 @@ const STREUEN = process.env.TELEPORT_STREUEN !== "aus";
 /* ───────── Position nur vom Server (Nutzer 16.12.) ─────────
    Die Weltstelle eines Spielers kommt aus der Server-Simulation (sein Held in der Kampfwelt; index.ts meldet sie), nicht aus der Meldung der App („pos“ dient nur
    noch der Anzeige für andere). Ohne Held gilt die letzte Stelle, die der Server kennt (Simulation, Reise, gespeicherte Stelle beim Anmelden). */
+/** NUR FÜR TESTS: POSITION_APP=1 – die Stelle der App gilt wie früher (die Welt-Tests stellen Spieler per „pos“ an Orte; test/parallel.mjs setzt es). Nie im Betrieb setzen. */
+const POSITION_APP = process.env.POSITION_APP === "1"; if (POSITION_APP) console.warn("ACHTUNG: POSITION_APP=1 – die Position der App gilt (nur für Tests)");
 let stelleAusSim: (nutzer: string) => { x: number; y: number } | null = () => null;
 export function stelleAusSimMit(f: typeof stelleAusSim): void { stelleAusSim = f; }
 const serverStelle = new Map<string, { x: number; y: number }>();
@@ -139,14 +141,14 @@ export function nahAnTuer(nutzer: string): boolean { const P = serverStelle.get(
 const TUER_SPIEL = 4, START_SPIEL = 8, ZIEL_SPIEL = 3;
 /** Darf ein Held an dieser Weltstelle die Kampfwelt betreten (ohne Reiseziel des Servers)? Ja, wenn sie nah an der letzten Serverstelle liegt
  *  (Neuverbinden, Anmelden an der gespeicherten Stelle) oder das Ziel einer Tür ist, an der er stand. */
-export function startStelleErlaubt(nutzer: string, x: number, y: number): boolean { const P = serverStelle.get(nutzer); if (!P) return false;
+export function startStelleErlaubt(nutzer: string, x: number, y: number): boolean { if (POSITION_APP) return true; const P = serverStelle.get(nutzer); if (!P) return false;
   if (Math.hypot(x - P.x, y - P.y) <= START_SPIEL) return true;
   return WELT_TUEREN.some((t) => Math.hypot(t[0] - P.x, t[1] - P.y) <= t[2] + TUER_SPIEL && Math.hypot(t[3] - x, t[4] - y) <= ZIEL_SPIEL); }
 /** Stelle des Spielers aus der Simulation übernehmen (vor jeder Nachricht der Welt-Verbindung) */
-function stelleAuffrischen(s: Spieler): void { if (s.gast) return; const q = stelleAusSim(s.nutzer); if (!q) return;
+function stelleAuffrischen(s: Spieler): void { if (s.gast || POSITION_APP) return; const q = stelleAusSim(s.nutzer); if (!q) return;
   s.wx = Math.round(q.x * 100) / 100; s.wy = Math.round(q.y * 100) / 100; serverStelle.set(s.nutzer, { x: s.wx, y: s.wy }); }
 /** Zonentakt (index.ts, alle 0,5 s): Stelle des Helden merken und gesperrte Regionen prüfen – wer in einer gesperrten Region steht, reist zurück */
-export function heldImTakt(nutzer: string, x: number, y: number): void { serverStelle.set(nutzer, { x, y });
+export function heldImTakt(nutzer: string, x: number, y: number): void { if (POSITION_APP) return; serverStelle.set(nutzer, { x, y });
   const region = weltRegionBei(x, y);
   for (const s of spieler) { if (s.nutzer !== nutzer || s.gast) continue; s.wx = Math.round(x * 100) / 100; s.wy = Math.round(y * 100) / 100;
     const sp = region ? regionGesperrt(nutzer, region) : null;
@@ -288,7 +290,7 @@ export function weltVerbindung(ws: WebSocket, url: URL, H: WeltHilfen): void { w
       s = { id: naechste++, ws, nutzer, gast: false, geraet: String(e.geraet || "").slice(0, 40) || undefined, a: eigen || undefined, name: (profil[0] && profil[0].handle) || "Wanderer", held, stufe: eigen && hl ? hl : stufeAusEp(Number((ep as Record<string, number>)[held]) || 0), ort, x: 0, y: 0, b: 0, l: 0, lp: 0, max: 0, raum, chat: [], geaendert: true, zuletzt: jetzt };
       if (weltWahl) { if (adminWelt) { s.welt = WELT_ADMIN; s.admin = true; } else senden(s, { t: "chat", kanal: "system", text: "Riftmere Admin ist nur für Admins – du bist in Riftmere 1.", zeit: jetzt }); } /* #212 */
       clearTimeout(frist); spieler.add(s); Sitz.drin(ws);
-      { const p0 = Array.isArray(stelle) && stelle[0] ? stellePos(stelle[0]) : null; if (p0 && p0.x !== null && p0.y !== null && !serverStelle.has(nutzer)) serverStelle.set(nutzer, { x: p0.x, y: p0.y });
+      if (!POSITION_APP) { const p0 = Array.isArray(stelle) && stelle[0] ? stellePos(stelle[0]) : null; if (p0 && p0.x !== null && p0.y !== null && !serverStelle.has(nutzer)) serverStelle.set(nutzer, { x: p0.x, y: p0.y });
         const P = serverStelle.get(nutzer); if (P) { s.wx = P.x; s.wy = P.y; } } /* Position nur vom Server (16.12.): bis der Held da ist, gilt die gemerkte Stelle */
       if (!istVirtuell(nutzer)) statSitzung(ws, nutzer); /* #217 – Admin-Welt nicht in der Spielerstatistik */ { const u = updateStand(), a = ankuendigung(); if (u) senden(s, u); if (a) senden(s, { t: "chat", kanal: "system", text: a, zeit: jetzt }); } /* #209: läuft der Countdown, gleich mitteilen */ senden(s, { t: "ich", id: s.id, name: s.name, held: s.held, stufe: s.stufe, ort, festerHeld: aktiv !== null, ...(Array.isArray(stelle) && stelle[0] ? { pos: stellePos(stelle[0]) } : {}), jetzt: Date.now() }); /* Position je Konto (Leitstelle 12.12.): mit Zeitpunkt (zeit) und Serveruhr (jetzt) – der Browser nimmt die neuere von Server und Gerät */
       system(ort, `${s.name} ist da.`, s); console.log("Welt:", s.name, "in", ort, "·", spieler.size, "unterwegs");
@@ -308,7 +310,7 @@ export function weltVerbindung(ws: WebSocket, url: URL, H: WeltHilfen): void { w
       return; }
     s.zuletzt = jetzt; stelleAuffrischen(s); /* Position nur vom Server (16.12.) */
     if (s.welt === WELT_ADMIN && !ADMIN_WELT_ERLAUBT.has(String(e.t)) && !(e.t === "inv" && (e.tat === "anlegen" || e.tat === "ablegen"))) { senden(s, { t: "chat", kanal: "system", text: "In Riftmere Admin geht das nicht – hier wird nur gefilmt, nichts zählt.", zeit: jetzt }); return; } /* #212: Filmstudio – nichts gelangt in die normale Welt */
-    if (e.t === "pos") { if (!zahl(e.x) || !zahl(e.y)) return; s.x = Math.round(e.x as number); s.y = Math.round(e.y as number); if (s.gast && zahl(e.wx, 1e5) && zahl(e.wy, 1e5) && (e.wx as number) >= 0 && (e.wy as number) >= 0) { s.wx = Math.round((e.wx as number) * 100) / 100; s.wy = Math.round((e.wy as number) * 100) / 100; } s.b = zahl(e.b, 10) ? Math.round((e.b as number) * 100) / 100 : 0; s.l = e.l ? 1 : 0; s.w = s.l ? undefined : arbeitPruefen((e as { w?: unknown }).w); s.geaendert = true; /* #67: Arbeit (geprüft), wer läuft, arbeitet nicht */
+    if (e.t === "pos") { if (!zahl(e.x) || !zahl(e.y)) return; s.x = Math.round(e.x as number); s.y = Math.round(e.y as number); if ((s.gast || POSITION_APP) && zahl(e.wx, 1e5) && zahl(e.wy, 1e5) && (e.wx as number) >= 0 && (e.wy as number) >= 0) { s.wx = Math.round((e.wx as number) * 100) / 100; s.wy = Math.round((e.wy as number) * 100) / 100; } s.b = zahl(e.b, 10) ? Math.round((e.b as number) * 100) / 100 : 0; s.l = e.l ? 1 : 0; s.w = s.l ? undefined : arbeitPruefen((e as { w?: unknown }).w); s.geaendert = true; /* #67: Arbeit (geprüft), wer läuft, arbeitet nicht */
       if (!s.gast && s.wx !== undefined && s.wy !== undefined) betreten(s.nutzer, s.ort, s.wx, s.wy); /* Quests: Stelle erreicht / Region betreten */ }
     else if (e.t === "inv") { /* Inventar: anlegen, ablegen, fallen lassen – der Server prüft alles selbst */
       if (s.gast) { senden(s, { t: "chat", kanal: "system", text: "Ein Inventar gibt es mit Konto.", zeit: jetzt }); return; }
