@@ -881,3 +881,4 @@ Ersetzt die bisherige Beute-Regel für die Skilling-Bosse. Axt und Spitzhacke al
 - **Jagdmarken-Laden** (Nutzer 16.12., ersetzt teilweise 03.12.): Die 3 Handschuhe (Stärke, Waldläufer, Magie) gibt es bei den Jagdmeisterinnen gegen Jagdmarken, etwa so viele wie 8–10 Jagdaufträge je Paar. Der Laden ist später erweiterbar. Liams Laden in der Lichtergrotte verkauft nur noch die 3 Schuhe.
 - **Wahrzeichen, Lieferung 1** (Nutzer 16.12.): Leuchtfeuer von Ankerholm, Stein der Wacht, Splitterkrater (3 Größen), Wachtposten (Glut-, Eis-, Passwacht), gebaut vom Nutzer. Einbau mit dem großen Update. Das Leuchtfeuer schaltet nach der Ankerholm-Quest auf grün.
 - **Ankerholm-Quest: Siegelstein berühren** (Nutzer 16.12.): vorgemerkt für nach dem großen Update, siehe doku/uebergabe/offene-punkte-15-12.md.
+- **Wahrzeichen, Lieferung 2** (Nutzer 16.12.): Vogtsburg-Baukasten (Steinhag, Fels über dem See) und Leuchtturm-Mole (Kielmund) vom Nutzer, Einbau jetzt mit dem großen Update.
