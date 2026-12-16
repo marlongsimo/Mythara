@@ -1449,6 +1449,8 @@ func _daecher_pruefen() -> void:
 		for dn in welt_mgr.alle_daecher:
 			if is_instance_valid(dn):
 				(dn as Node3D).visible = false
+				if dn.has_meta("innen"):   # Modell-Gebäude (Kontore): Innenteile sichtbar, wenn das Dach fehlt
+					(dn.get_meta("innen") as Node3D).visible = true
 		return
 	var hp: Vector3 = held["wurzel"].position
 	var p2 := Vector2(hp.x, hp.z)
@@ -1459,6 +1461,8 @@ func _daecher_pruefen() -> void:
 	for dn in welt_mgr.alle_daecher:
 		if is_instance_valid(dn):
 			(dn as Node3D).visible = not drin.has(dn)
+			if dn.has_meta("innen"):
+				(dn.get_meta("innen") as Node3D).visible = drin.has(dn)
 
 func _einstellungen_laden() -> void:
 	var cf := ConfigFile.new()

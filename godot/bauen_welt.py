@@ -307,6 +307,8 @@ json.dump({"typen": list(tnr), "glb": {k: glb.get(k, "") for k in tnr}, "masssta
            "kat": {k: next(ty["kategorie"] for ty in T if ty["id"] == ur(k)) for k in tnr},
            # Tore mit Flügeln (Bibliothek „fluegel“/„oeffnen“, Welt #533): skripte/welt.gd dreht die Flügelknoten bei Annäherung auf
            "fluegel": {k: {"fluegel": ty["fluegel"], "weit": float((ty.get("oeffnen") or {}).get("weit", 3.5))} for k in tnr for ty in T if ty["id"] == ur(k) and ty.get("fluegel")},
+           # Begehbare Modell-Gebäude (Kontore, Welt #576): Dach- und Innen-Knoten, Räume (Felder, Objekt-Koordinaten) und Fernmodell; skripte/welt.gd blendet das Dach aus, solange der Held drin steht
+           "raum": {k: {"dach": ty.get("glbDach", []), "innen": ty.get("glbInnen", []), "raum": ty.get("raum", []), "fern": ty.get("glbFern", "")} for k in tnr for ty in T if ty["id"] == ur(k) and ty.get("glbDach")},
            "plaetze": objekte}, open(os.path.join(AUS, "objekte.json"), "w"), separators=(",", ":"))
 # Modelle der neuen Arten nach modelle/stil/obj (meshopt/Quantisierung entpacken, Godot liest sie sonst nicht)
 if not UNTER and NEU:
