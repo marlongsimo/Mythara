@@ -556,6 +556,34 @@ func schein_nehmen() -> int:
 func schein_gewaehlt() -> bool:
 	return not _schein_wartet.is_empty() and Time.get_ticks_msec() - int(_schein_wartet.seit) <= SCHEIN_WARTEN_MS
 
+## Etappe 1, Reise-Schmuck (shared/schmuck.ts → netz/schmuck.json): {g: {ladungen, ziele: [{id, name}]}}
+var _schmuck := {}
+func reise_schmuck() -> Dictionary:
+	if _schmuck.is_empty():
+		var f := FileAccess.open("res://netz/schmuck.json", FileAccess.READ)
+		if f:
+			var d = JSON.parse_string(f.get_as_text())
+			if d is Dictionary: _schmuck = d
+	return _schmuck
+
+## Übrige Ladungen eines Reise-Schmucks (Daten.reise; fehlt = voll), -1 für anderen Schmuck (wie shared/schmuck.ts reiseRest)
+func reise_rest(g: String, d) -> int:
+	var R: Dictionary = reise_schmuck().get(g, {})
+	if R.is_empty():
+		return -1
+	var voll := int(R.get("ladungen", 0))
+	if d is Dictionary and d.get("reise") != null:
+		return clampi(int(d["reise"]), 0, voll)
+	return voll
+
+## Reise-Schmuck reiben: angelegt (wo = {"platz": "hals"}) oder aus dem Rucksack (wo = {"fach": i}); ziel = id aus reise_schmuck()
+func schmuck_reiben(ziel: String, wo: Dictionary) -> void:
+	_aktiv_zuletzt = Time.get_ticks_msec()
+	_pos_melden(true)
+	var m := {"t": "schmuck", "ziel": ziel}
+	m.merge(wo)
+	_senden(m)
+
 func bank_bitten(m: Dictionary) -> void:
 	_pos_melden(true)
 	var n := m.duplicate()
@@ -1600,6 +1628,12 @@ func _nachricht(roh: String) -> void:
 		"teleport":
 			_heimteleport_antwort(m)
 		"wegstein":
+			if m.get("ok", false) and m.has("x"):
+				_system("Du reist nach %s. | You travel to %s." % [m.get("name", ""), m.get("name", "")])
+				_versetzen(float(m.x), float(m.y))
+			elif m.has("text"):
+				_system(String(m.text))
+		"schmuck":   # Etappe 1: Reise-Schmuck gerieben (server welt.ts e.t === "schmuck"): ok → versetzen wie beim Wegstein
 			if m.get("ok", false) and m.has("x"):
 				_system("Du reist nach %s. | You travel to %s." % [m.get("name", ""), m.get("name", "")])
 				_versetzen(float(m.x), float(m.y))

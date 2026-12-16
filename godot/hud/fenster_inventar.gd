@@ -292,6 +292,9 @@ func _menue(i: int, id: String, nur_fallen: bool) -> void:
 			akt.append({"text": Tx.t("Reisen") if reise else Tx.t("Reiben"), "sym": "🗺" if reise else "✨", "tat": func(): h.fenster_oeffnen.call_deferred("teleport", "teleport"), "haupt": true})
 		elif g.get("platz") != null and String(g.get("platz")) != "":
 			akt.append({"text": Tx.t("Ausrüsten"), "sym": "🛡️", "tat": func(): Netz.inventar_nutzen(i), "haupt": true})
+			for z in Netz.reise_schmuck().get(id, {}).get("ziele", []):   # Etappe 1: Reise-Schmuck auch aus dem Rucksack reiben
+				var zid := String(z["id"])
+				akt.append({"text": Tx.t("Reiben: %s") % String(z["name"]), "sym": "✨", "tat": func(): Netz.schmuck_reiben(zid, {"fach": i})})
 		elif g.get("trank"):
 			var essen := String(g.get("art", "")) == "Essen"
 			akt.append({"text": Tx.t("Essen") if essen else Tx.t("Trinken"), "sym": "🍞" if essen else "🧪", "tat": func(): Netz.inventar_nutzen(i), "haupt": true})
