@@ -36,7 +36,8 @@ import { staendeVergessen } from "./questmotor";
 import { Held, heldPruefen, satzVon } from "../../shared/aussehen";
 import { questsLaden, questHoeren, reden, antworten, abholen, gespraechEnde, dingTat, untersucht, betreten, regionGesperrt, punkte, questStand, schalter } from "./quests";
 import { wegZiel, reisePauseMs, reiseKampfGesperrt, REISE_SPERRE_MS, HEIM, type WegZiel } from "../../shared/wegstein";
-import { wegzielFrei } from "../../shared/quests";
+import { wegzielFrei, QUESTS } from "../../shared/quests";
+import { NPC_ORTE } from "../../shared/npc_orte";
 import { faehreAnfrage } from "./faehre";
 import { schiffAnfrage } from "./schiffe";
 import { KENNUNG_MAX, TYP_MAX } from "../../shared/questbau";
@@ -121,6 +122,20 @@ export function adminInWelt(nutzer: string): boolean { for (const s of spieler) 
 export async function istAdmin(sb: WeltHilfen["sb"], nutzer: string): Promise<boolean> { nutzer = echt(nutzer); /* auch für die Kennung der Admin-Welt */ if (!/^[0-9a-f-]{36}$/i.test(nutzer)) return false;
   const r = await sb("/rest/v1/rpg_admins?select=user_id&user_id=eq." + nutzer).catch(() => null); return Array.isArray(r) && r.length > 0; }
 export function systemAn(nutzer: string, text: string): number { let n = 0; for (const s of spieler) if (s.nutzer === nutzer) { senden(s, { t: "chat", kanal: "system", text, zeit: Date.now() }); n++; } return n; }
+/* Regel des Nutzers (16.12., Build 114: Osthof-NPCs antworteten nicht): wer „Sprechen“ zeigt, bekommt IMMER eine Antwort. Lehnt der Questmotor ab
+   (keine Questfigur, noch nicht geladen), kommt statt nur einer Chatzeile ein kurzer Dialog mit „Auf Wiedersehen.“ – im Format der Quest-Dialoge. „Geh näher …“ bleibt Chatzeile + Ende */
+const NOT_TSCHUESS = "tschuess";
+const NOT_SAETZE = ["Schön, dich zu sehen. Pass gut auf dich auf da draußen.", "Ein ruhiger Tag heute. Möge es so bleiben.", "Grüß dich, Wanderer. Viel los in Riftmere in letzter Zeit."];
+function figurName(id: string): string { for (const q of QUESTS) for (const f of q.figuren || []) if (f.id === id) return f.name;
+  for (const g of Object.values(NPC_ORTE as unknown as Record<string, unknown>)) if (g && typeof g === "object" && !Array.isArray(g)) { const e = (g as Record<string, { name?: unknown }>)[id]; if (e && typeof e.name === "string") return e.name; }
+  return ""; }
+/** Hotfix Build 114 (16.12.): die App liest zeilen, antworten und name auf oberster Ebene – der Server schickt sie zusätzlich dort (unter „dialog“ bleiben sie für das Web) */
+function dialogOben(d: unknown): Record<string, unknown> { if (!d || typeof d !== "object") return {}; const D = d as Record<string, unknown>, o: Record<string, unknown> = {};
+  for (const k of ["zeilen", "antworten", "name"]) if (D[k] !== undefined) o[k] = D[k]; return o; }
+function notDialog(npc: string, fehler: string): { npc: string; name: string; zeilen: { wer: string; text: string }[]; antworten: { id: string; text: string }[] } {
+  const name = figurName(npc), h = [...npc].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 7);
+  void fehler; const text = NOT_SAETZE[h % NOT_SAETZE.length];
+  return { npc, name, zeilen: [{ wer: name, text }], antworten: [{ id: NOT_TSCHUESS, text: "Auf Wiedersehen." }] }; }
 export const TELEPORT_PAUSE_MS = Number(process.env.TELEPORT_PAUSE_MS || 5 * 60 * 1000); const teleportZuletzt = new Map<string, number>();
 /** Entscheidung des Nutzers 16.12.: Heim-Teleport erst HEIM_KAMPF_RUHE_MS nach dem letzten Kampf – immer, unabhängig von Etappe 1 (Wegstein, Splitternetz, Schmuck: wie bisher) */
 export const HEIM_KAMPF_RUHE_MS = Number(process.env.HEIM_KAMPF_RUHE_MS || 15_000); const kampfZuletzt = new Map<string, number>();
@@ -466,8 +481,10 @@ export function weltVerbindung(ws: WebSocket, url: URL, H: WeltHilfen): void { w
     else if (e.t === "rede" || e.t === "antwort") { /* Quests: Gespräche nur mit dem, der spricht */
       if (s.gast) { senden(s, { t: "chat", kanal: "system", text: "Aufträge gibt es mit Konto (Menü → Anmelden).", zeit: jetzt }); return; }
       const npc = String(e.npc || "").slice(0, KENNUNG_MAX), aw = e.t === "rede" ? reden(s.nutzer, npc, s.wx, s.wy) : await antworten(H.sb, s.nutzer, npc, String(e.a || ""), { x: s.wx, y: s.wy });
+      if (aw.fehler && e.t === "rede" && !/^Geh näher/.test(aw.fehler)) { const d = notDialog(npc, aw.fehler); /* „Geh näher …“ bleibt Chatzeile + Ende (Godot-Spiel 16.12.) */ senden(s, { t: "dialog", npc, dialog: d, ...dialogOben(d) }); return; } /* Regel des Nutzers 16.12.: jeder ansprechbare NPC sagt IMMER etwas */
+      if (aw.fehler && e.t === "antwort" && String(e.a || "") === NOT_TSCHUESS) { senden(s, { t: "dialog", npc, ende: true }); return; } /* „Auf Wiedersehen.“ im Ersatz-Dialog */
       if (aw.fehler) { senden(s, { t: "chat", kanal: "system", text: aw.fehler, zeit: jetzt }); senden(s, { t: "dialog", npc, ende: true }); return; }
-      senden(s, { t: "dialog", npc, ...aw }); }
+      senden(s, { t: "dialog", npc, ...dialogOben((aw as { dialog?: unknown }).dialog), ...aw }); } /* Hotfix Build 114: zeilen/antworten/name auch oben (die App liest sie dort) */
     else if (e.t === "admin_ziele" || e.t === "admin_teleport") { /* Admin-Welt (Wunsch des Nutzers 07.12.): Teleport-Menü nur für Admins in Riftmere Admin – Liste und Sprung prüft der Server */
       const t = e.t, nein = (text: string) => senden(s!, { t, ok: false, text });
       if (!s.admin || s.welt !== WELT_ADMIN) { nein("Teleport gibt es nur für Admins in Riftmere Admin."); return; }
