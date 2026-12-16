@@ -1011,7 +1011,7 @@ GEGENSTAENDE.schiffsbeschlaege = { id: "schiffsbeschlaege", name: "Schiffsbeschl
    die Daten stehen immer da, damit der Browser sie kennt. Lichtmarken: stapelbar, nicht tauschbar, nicht auf den Boden. Teile: Voraussetzung Defense 10, Modelle von Figuren (Ebenen ruestung.haende.* / ruestung.fuesse.*). */
 {
   GEGENSTAENDE.lichtmarke = { id: "lichtmarke", name: "Lichtmarke", art: "Questgegenstand", seltenheit: "selten", untauschbar: true, stapel: 100000, bild: "img/objekte3d/symbole/lichtmarke.webp", modell3d: "img/objekte3d/lichtergrotte/lichtmarke.glb",
-    text: "Ein kleiner, warmer Stein aus gebundenem Seelenlicht. Liam der Weise tauscht ihn in der Lichtergrotte gegen Handschuhe und Schuhe. Nicht handelbar." };
+    text: "Ein kleiner, warmer Stein aus gebundenem Seelenlicht. Liam der Weise tauscht ihn in der Lichtergrotte gegen Schuhe. Nicht handelbar." };
   GEGENSTAENDE.lichtfunke = { id: "lichtfunke", name: "Lichtfunke", art: "Questgegenstand", seltenheit: "gewoehnlich", untauschbar: true, stapel: 10, bild: "img/objekte3d/symbole/lichtfunke.webp",
     text: "Das bekommst du für einen geschafften Durchgang in der Lichtergrotte. An der Lichtkiste löst du ihn ein. Höchstens 10 auf Vorrat." };
   GEGENSTAENDE.lichtschweif = { id: "lichtschweif", name: "Lichtschweif", art: "Questgegenstand", seltenheit: "legendaer", untauschbar: true, stapel: 1, bild: "img/objekte3d/symbole/lichtmarke.webp", modell3d: "img/objekte3d/lichtergrotte/lichtschweif.glb",
@@ -1019,11 +1019,11 @@ GEGENSTAENDE.schiffsbeschlaege = { id: "schiffsbeschlaege", name: "Schiffsbeschl
   const L = (id: string, name: string, platz: "haende" | "fuesse", ebene: string, ab: [number, number, number], bonus: Gegenstand["bonus"], text: string) => {
     GEGENSTAENDE[id] = { id, name, platz, art: ab[2] > 0 && ab[0] === 0 ? "Stoffrüstung" : "Leichte Rüstung", seltenheit: "gewoehnlich", untauschbar: true, ebenen: [ebene], anforderung: { skill: "defense", level: 10 },
       abwehr: { nah: ab[0], fern: ab[1], magie: ab[2] }, bonus, text, bild: `img/objekte3d/ausruestung/lichtergrotte/${id}.webp` }; };
-  L("haende_staerke", "Handschuhe der Stärke", "haende", "ruestung.haende.staerke", [3, 3, 0], { geschick: 2, staerke: 2 }, "Feste Handschuhe, die den Griff stärken. Aus dem Laden der Lichtergrotte.");
+  L("haende_staerke", "Handschuhe der Stärke", "haende", "ruestung.haende.staerke", [3, 3, 0], { geschick: 2, staerke: 2 }, "Feste Handschuhe, die den Griff stärken. Bei den Jagdmeisterinnen gegen Jagdmarken.");
   L("fuesse_staerke", "Stiefel der Stärke", "fuesse", "ruestung.fuesse.staerke", [4, 4, -1], { staerke: 2 }, "Schwere Stiefel für einen sicheren Stand. Aus dem Laden der Lichtergrotte.");
-  L("haende_waldlaeufer", "Waldläufer-Handschuhe", "haende", "ruestung.haende.waldlaeufer", [2, 2, 1], { fernAngriff: 3, fernStaerke: 1 }, "Weiche Handschuhe für eine ruhige Sehne. Aus dem Laden der Lichtergrotte.");
+  L("haende_waldlaeufer", "Waldläufer-Handschuhe", "haende", "ruestung.haende.waldlaeufer", [2, 2, 1], { fernAngriff: 3, fernStaerke: 1 }, "Weiche Handschuhe für eine ruhige Sehne. Bei den Jagdmeisterinnen gegen Jagdmarken.");
   L("fuesse_fernkampf", "Waldläufer-Schuhe", "fuesse", "ruestung.fuesse.fernkampf", [2, 2, 1], { fernAngriff: 2, fernStaerke: 1 }, "Leise Schuhe für Schützen. Aus dem Laden der Lichtergrotte.");
-  L("haende_magie", "Magie-Handschuhe", "haende", "ruestung.haende.magie", [0, 0, 2], { genau: 3 }, "Dünne Handschuhe, durch die die Magie leichter fließt. Aus dem Laden der Lichtergrotte.");
+  L("haende_magie", "Magie-Handschuhe", "haende", "ruestung.haende.magie", [0, 0, 2], { genau: 3 }, "Dünne Handschuhe, durch die die Magie leichter fließt. Bei den Jagdmeisterinnen gegen Jagdmarken.");
   L("fuesse_magie", "Magie-Schnabelschuhe", "fuesse", "ruestung.fuesse.magie", [0, 0, 2], { genau: 2, magieSchaden: 1 }, "Spitze Schuhe mit leisem Leuchten. Aus dem Laden der Lichtergrotte.");
   /* Die zwei übrigen Schuhe (KANON 03.12.): Abwehrschuhe als Drop vom Wiedergänger (1 : 200), Schuhe der Leichtigkeit als Lohn der Kielmund-Quest „Der Brief des Ratsherrn“.
      Bild: vorläufig das der Stärke-Stiefel, bis Figuren eigene Symbole liefert */

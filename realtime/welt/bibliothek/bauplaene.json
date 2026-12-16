@@ -23399,6 +23399,98 @@
      }
     ]
    }
+  },
+  {
+   "id": "weidenhain_haus_holz_03w",
+   "name": "Bauernhaus mit Stall und Werkstatt",
+   "koerper": [
+    {
+     "id": "haupt",
+     "x": -3.5,
+     "d": 0,
+     "b": 5,
+     "t": 5,
+     "h": 2.6,
+     "wand": "bretter",
+     "betretbar": true,
+     "dach": {
+      "form": "sattel",
+      "hoehe": 2.0,
+      "first": "x",
+      "ueber": 0.45,
+      "deckung": "schindel",
+      "farbe": [
+       96,
+       80,
+       62
+      ]
+     }
+    },
+    {
+     "id": "stall",
+     "x": 1.5,
+     "d": 0,
+     "b": 3,
+     "t": 3,
+     "h": 2.1,
+     "wand": "bretter",
+     "betretbar": false,
+     "dach": {
+      "form": "pult",
+      "hoehe": 0.7,
+      "first": "x",
+      "ueber": 0.3,
+      "deckung": "stroh"
+     }
+    }
+   ],
+   "tueren": [
+    {
+     "x": -2.0,
+     "b": 1,
+     "h": 1.95,
+     "art": "einfach"
+    }
+   ],
+   "fenster": [
+    {
+     "wand": "sued",
+     "z": 1.1,
+     "b": 0.8,
+     "h": 0.7,
+     "art": "kreuz",
+     "x": 0.1,
+     "laeden": true,
+     "blumen": true
+    },
+    {
+     "wand": "sued",
+     "z": 1.0,
+     "b": 0.9,
+     "h": 0.5,
+     "art": "schmal",
+     "x": 2.8,
+     "koerper": "stall"
+    }
+   ],
+   "zubehoer": [
+    {
+     "art": "kamin",
+     "x": -2.2,
+     "d": 3.6,
+     "b": 0.55
+    }
+   ],
+   "innen": {
+    "boden": "bretter",
+    "moebel": [
+     {
+      "art": "ofen",
+      "x": -2.2,
+      "d": 4.2
+     }
+    ]
+   }
   }
  ]
 }

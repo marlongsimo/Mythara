@@ -7,9 +7,9 @@ signal zaehler(text: String)
 static func themed() -> bool: return true
 static func titel() -> String: return "Rucksack"
 const PLAETZE := 24
-const FELD := Vector2(104.0, 85.5)       ## iPhone-Maß: 34,6 × 28,5 CSS-Punkte (Playwright 35,5 × 29,9; Zeilenabstand 31,9)
-const ABSTAND := Vector2(12.4, 10.3)
-const RASTER := Vector2(37.2, 96.6)      ## 12,4 / 32,2 CSS-Punkte vom Körper
+static var FELD := Vector2(Werte.zahl("fenster.inventar.feld_x", 104.0), Werte.zahl("fenster.inventar.feld_y", 85.5))       ## iPhone-Maß: 34,6 × 28,5 CSS-Punkte (Playwright 35,5 × 29,9; Zeilenabstand 31,9)
+static var ABSTAND := Vector2(Werte.zahl("fenster.inventar.abstand_x", 12.4), Werte.zahl("fenster.inventar.abstand_y", 10.3))
+static var RASTER := Vector2(Werte.zahl("fenster.inventar.raster_x", 37.2), Werte.zahl("fenster.inventar.raster_y", 96.6))      ## 12,4 / 32,2 CSS-Punkte vom Körper
 var _raster: Control
 var _zaehler: Label
 var _fallen := false
@@ -18,7 +18,7 @@ var _ziehen := {}                        ## laufender Zug {von, fach, start, gei
 var _lang: Timer
 
 func _init() -> void:
-	elem = Vector2(177.0, 232.5)
+	elem = Vector2(Werte.zahl("fenster.inventar.elem_b", 177.0), Werte.zahl("fenster.inventar.elem_h", 232.5))
 
 func _inhalt_bauen() -> void:
 	# Kopf: Umschalter „Tippen zum Fallenlassen“ (links), Zähler „20 / 24“

@@ -3,7 +3,7 @@ Aufruf: blender -b -P bau.py -- REZEPTE.json AUSGABE_PREFIX
 Umgebung: ZIEL_AUS=1 (Rezept-'ziel' verkleinern), FING (Fingerbeugung, 0.35), WALK=1, NUR=id1,id2, SPALTEN=6, AZ=Drehung"""
 import bpy, sys, math, os, json, bmesh
 from mathutils import Vector, Matrix, Quaternion, kdtree
-S = "/tmp/claude-0/s/744156721948/scratchpad/"; BK = S + "bk2/"; QS = S + "pk/qs/"
+S = os.environ.get("NPC_S", "/tmp/claude-0/s/744156721948/scratchpad/"); BK = os.environ.get("NPC_KATALOG", S + "bk2/"); QS = os.environ.get("NPC_ROH", S + "pk/qs/")   # S: Ordner mit vgl/ual1.glb; NPC_ROH: entpackte Quaternius-Pakete (base/ und outfits/ oder ubc/ und mco/, siehe Pfade unten)
 A = sys.argv[sys.argv.index("--") + 1:]; REZ = json.load(open(A[0])); OUT = A[1]
 KAT = json.load(open(BK + "katalog.json")); TE = KAT["teile"]
 BASIS = QS + "ubc/Base Characters/Exports/Godot - UE/Regular_%s_%s.gltf"
@@ -61,7 +61,7 @@ def ids_fuer(g, outfit, bereich):
     for tid, e in TE.items():
         if not tid.startswith(pre) or e["geschlecht"] != ("m" if g == "Male" else "w"): continue
         stoff = ("Cloth" in tid or "Horns" in tid)
-        if outfit == "Knight" and stoff: continue
+        if outfit == "Knight" and (stoff or "Spike" in tid or "Scarf" in tid): continue   # Ritterin: keine Stachel-Schulterstücke, kein Schal (16.12.)
         if outfit == "KnightCloth" and ("Armor" in tid and "Body" in tid or "Armet" in tid or "Scarf" in tid or "Spike" in tid): continue
         sl = e["slot"]
         if bereich == "oben" and sl in OBEN or bereich == "unten" and sl in UNTEN or bereich == "kopf" and sl == "kopf": out.append(tid)

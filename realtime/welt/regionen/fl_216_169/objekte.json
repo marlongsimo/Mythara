@@ -1839,6 +1839,7 @@
  {"id":"hw_kleehof_z16","objekt":"dorf_zaun_01","x":429.5,"y":406.65},
  {"id":"hw_kleehof_heu","objekt":"wegrand_heuhaufen","x":428,"y":407.5},
  {"id":"hw_kleehof_ballen","objekt":"dorf_heuballen_01","x":420.5,"y":407.5},
+ {"id":"wz_eiswacht","objekt":"wz_wachtposten_eis","x":219.4,"y":102.6},
  {"id":"wzb_burgtor","objekt":"wz_burg_torhaus","x":141,"y":443},
  {"id":"wzb_burgmauer_vorn_w","objekt":"wz_burg_mauer_10","x":130,"y":443},
  {"id":"wzb_burgmauer_vorn_o","objekt":"wz_burg_mauer_10","x":152,"y":443},
@@ -1852,6 +1853,5 @@
  {"id":"steinhag_vogtsburg_palas","objekt":"wz_burg_palas","x":148,"y":430},
  {"id":"steinhag_burgbrunnen","objekt":"dorf_brunnen_01","x":138.5,"y":435.5},
  {"id":"hl_laterne_34","objekt":"dorf_laterne_01","x":137.5,"y":451.5},
- {"id":"hl_laterne_35","objekt":"dorf_laterne_01","x":144.5,"y":451.5},
- {"id":"wz_eiswacht","objekt":"wz_wachtposten_eis","x":219.4,"y":102.6}
+ {"id":"hl_laterne_35","objekt":"dorf_laterne_01","x":144.5,"y":451.5}
 ]

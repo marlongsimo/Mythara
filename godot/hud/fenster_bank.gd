@@ -15,10 +15,10 @@ static func frei() -> bool: return true   # HUD setzt das Fenster nicht selbst (
 static func titel() -> String: return "Bank"
 
 const P := 3.0                    ## Bildpunkte je CSS-Punkt
-const BREITE := 539.6             ## Tafel höchstens so breit (CSS-Punkte); mit angedocktem Rucksack ggf. schmaler (Sicherheitsrand)
+static var BREITE := Werte.zahl("fenster.bank.breite", 539.6)             ## Tafel höchstens so breit (CSS-Punkte); mit angedocktem Rucksack ggf. schmaler (Sicherheitsrand)
 const RAND := 14.0                ## Schatten im Rahmenbild (CSS-Punkte)
-const KOPF_UNTEN := 50.4          ## Raster beginnt hier (ab Tafel-Oberkante)
-const FUSS := 37.2                ## Raster-Ende bis Tafel-Unterkante (5 + 25,5 + 6,7)
+static var KOPF_UNTEN := Werte.zahl("fenster.bank.kopf_unten", 50.4)          ## Raster beginnt hier (ab Tafel-Oberkante)
+static var FUSS := Werte.zahl("fenster.bank.fuss", 37.2)                ## Raster-Ende bis Tafel-Unterkante (5 + 25,5 + 6,7)
 const MENGEN := ["1", "5", "10", "x", "alle"]
 const FACH_TYP := {"gewoehnlich": "BankFach", "selten": "BankFachSelten", "episch": "BankFachEpisch", "legendaer": "BankFachLegendaer", "mythisch": "BankFachMythisch"}
 
@@ -258,8 +258,8 @@ func _neu() -> void:
 ## Ziehen in der Bank (Befund des Nutzers, wie im Rucksack): Fach auf ein anderes Fach = tauschen ({tat:"tauschen", a, b}), auf einen Reiter oben =
 ## in diesen Reiter legen ({tat:"tab", g, tab}). Weil die Bank scrollt, startet das Ziehen erst, wenn der Finger ZIEH_MS auf dem Fach lag und sich dann
 ## bewegt; schnelles Wischen scrollt weiter. Langes Drücken ohne Bewegung öffnet weiter das Menü, Tippen hebt ab (RTafel.tippen).
-const ZIEH_MS := 160
-const ZIEH_WEG := 18.0
+static var ZIEH_MS := Werte.ganz("fenster.bank.zieh_ms", 160)
+static var ZIEH_WEG := Werte.zahl("fenster.bank.zieh_weg", 18.0)
 var _reiter_ziele: Array = []      ## [Knopf, Reiternummer]
 var _zg := {}                      ## laufendes Ziehen: {e, start, t, an, geist}
 func _ziehen_anschliessen(fl: Control, felder: Array) -> void:

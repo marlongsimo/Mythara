@@ -38,6 +38,14 @@ export const JAGD_TAFELN: Jagdtafel[] = [
   { id: "jagdtafel_glutbrunn", name: "Jagdtafel von Glutbrunn", region: "fl_216_211", x: 7154.5, y: 6956.5 },
 ];
 export const jagdtafel = (id: string): Jagdtafel | undefined => JAGD_TAFELN.find((t) => t.id === id);
+/** Jagdmarken-Laden bei den Jagdmeisterinnen neben den Tafeln (Entscheidung des Nutzers 16.12.). Erweiterbar: weitere Waren einfach hier anhängen.
+ *  etappe: nur in Welten, in denen diese Etappe an ist (die Handschuhe brauchen den Platz „haende“ – Etappe 2). Preis: Handschuhe so viel, wie man in
+ *  8–10 Aufträgen verdient – Aufträge passend zum Level der Handschuhe (Gegner Stufe 20–39) bringen je 2 Marken (jagdLohn), also 20. */
+export interface JagdWare { id: string; preis: number; etappe?: number }
+export const JAGD_PREIS_HANDSCHUHE = 20;
+export const JAGD_LADEN: JagdWare[] = ["haende_staerke", "haende_waldlaeufer", "haende_magie"].map((id) => ({ id, preis: JAGD_PREIS_HANDSCHUHE, etappe: 2 }));
+/** So nah muss man an der Tafel stehen, um bei der Jagdmeisterin daneben zu kaufen (Felder) */
+export const JAGD_LADEN_WEIT = TAFEL_WEIT + 2;
 /** Der laufende Auftrag (im Inventar) */
 export interface JagdStand { typ: string; soll: number; ist: number; /** angenommen (ms) */ seit: number }
 export interface JagdLohn { splitter: number; marken: number }
