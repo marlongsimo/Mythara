@@ -888,3 +888,4 @@ Ersetzt die bisherige Beute-Regel für die Skilling-Bosse. Axt und Spitzhacke al
 - **Nachladen an Build 114** (Nutzer 16.12.): ja, aber ohne die neuen, in 114 noch nicht funktionierenden Figuren, und nur, wenn nichts kaputtgeht.
 - **Einstellungen ohne Build** (Nutzer 16.12.): alles vor dem gebündelten Build (Fenster-Maße aller Fenster, Griffversatz, feste Texte). Der Build kommt damit etwa am 18.12.
 - **Test des großen Updates** (Nutzer 16.12.): Der gebündelte Build geht zuerst an die interne TestFlight-Gruppe. Getestet wird in der Admin-Welt. Es gibt kein eigenes Auswahlfeld für die Etappen; zum Freischalten für alle Welten stellt Integration auf das Wort des Nutzers den Etappen-Schalter um und startet den Server neu, ohne App-Build.
+- **Vogtsburg und Mole** (Nutzer 16.12.): eingebaut (#609) und freigegeben. Der Wegstein von Kielmund zieht auf den Molenkopf, der Burgvogt in den Thronsaal. Treppe auf den Wehrgang und Pflaster im Burghof: vorerst nicht.
