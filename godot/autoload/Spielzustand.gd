@@ -28,6 +28,8 @@ signal sammel_ziel_geaendert()
 signal tat_gezeigt(text: String, lv_text: String, lv_farbe: Color)
 ## Gespräch mit einem NPC (Server {t:"dialog", npc, dialog?: {zeilen, antworten}, zeilen?, ende?}) – das HUD öffnet/füttert fenster_dialog.nachricht(m)
 signal dialog_neu(m: Dictionary)
+## „Sprechen“ ohne Antwort des Servers (kein Quest-Dialog): main.gd zeigt den Spruch der Figur (hud/npcrede.gd, Regel des Nutzers 16.12.)
+signal npc_ersatz(id: String)
 ## Quest-Stände oder Questpunkte haben sich geändert
 signal quests_geaendert()
 ## Etappen der Welt (Netz.etappe_an), Filmmodus (nur Admins)

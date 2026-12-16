@@ -735,8 +735,34 @@ func bank_bitten(m: Dictionary) -> void:
 
 # ───── Gespräche und Quests (server: rede/antwort → dialog) ─────
 ## Einen NPC ansprechen (id wie in Spielzustand.npcs, z. B. „jori“); mit stand erst hingehen
+## Gesprächswunsch an den Server. Antwortet er nicht mit einem Gespräch („Hier ist niemand.“ = gerade kein Quest-Dialog) oder gar nicht (REDE_WARTEN),
+## sagt die Figur ihren eigenen Spruch (Spielzustand.npc_ersatz → hud/npcrede.gd). Regel des Nutzers 16.12.: „Sprechen“ bringt immer etwas.
+const REDE_WARTEN := 2.5
+var _rede_npc := ""
+var _rede_nr := 0
 func npc_ansprechen(npc: String, stand := Vector2.INF) -> void:
-	hingehen(stand, func(): _senden({"t": "rede", "npc": npc}))
+	hingehen(stand, func():
+		_rede_npc = npc
+		_rede_nr += 1
+		var nr := _rede_nr
+		_senden({"t": "rede", "npc": npc})
+		get_tree().create_timer(Werte.zahl("npc.rede_warten", REDE_WARTEN)).timeout.connect(func():
+			if _rede_nr == nr and _rede_npc == npc:   # keine Antwort gekommen
+				_rede_npc = ""
+				Spielzustand.npc_ersatz.emit(npc)))
+
+## Antwort des Servers auf „rede“: ohne Gespräch („Hier ist niemand.“) spricht die Figur ihren Spruch; true = ersetzt (kein Dialogfenster)
+func _rede_ersatz(m: Dictionary) -> bool:
+	var npc := _rede_npc
+	_rede_npc = ""
+	if npc == "" or m.get("dialog") is Dictionary or m.get("zeilen") is Array or not m.has("fehler"):
+		return false
+	var f := String(m.get("fehler", ""))
+	if f == "Hier ist niemand." or f == "Einen Moment …":
+		Spielzustand.npc_ersatz.emit(npc)
+	else:
+		_system(f)   # z. B. „Geh näher an … heran.“
+	return true
 
 func dialog_antwort(npc: String, id: String) -> void:
 	_pos_melden(true)
@@ -1874,6 +1900,8 @@ func _nachricht(roh: String) -> void:
 			var g := gegenstand(String(m.get("g", "")))
 			_system("Gekauft: %s für %d Splitter. | Bought: %s for %d shards." % [g.get("name", m.get("g", "")), int(m.get("preis", 0)), g.get("name", m.get("g", "")), int(m.get("preis", 0))])
 		"dialog":
+			if _rede_ersatz(m):
+				return
 			Spielzustand.dialog_setzen(m)
 			if String(m.get("oeffne", "")) == "grotte":   # Liam: Fenster der Lichtergrotte (Eintritt, Kiste, Laden)
 				grotte_senden({"tat": "info"})
@@ -2435,6 +2463,11 @@ func _npcs_setzen() -> void:
 	var d = JSON.parse_string(f.get_as_text())
 	if not (d is Dictionary):
 		return
+	# Figuren, die erst dieser Build kann (netz/npcs_neu.json: Kontor-Händler, Jagdmeisterinnen, Liam) – ältere Apps lesen die Datei nicht
+	if FileAccess.file_exists("res://netz/npcs_neu.json"):
+		var dn = JSON.parse_string(FileAccess.get_file_as_string("res://netz/npcs_neu.json"))
+		if dn is Dictionary:
+			d.merge(dn, true)
 	# Händler und Questfigur an derselben Stelle (gleicher Name nah beieinander oder dieselbe Stelle) sind EINE Figur, wie im Web (anStelle):
 	# die Questfigur bleibt, der Laden hängt an ihr (Fehlerliste F12)
 	var weg := {}

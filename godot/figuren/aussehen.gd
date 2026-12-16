@@ -21,7 +21,10 @@ static func haltung(waffe_id: String) -> Dictionary:
 	if waffe_id == "":
 		return {}
 	var g: Dictionary = Netz.gegenstand(waffe_id)
-	return HALTUNG.get(String(g.get("art", "")), {})
+	var art := String(g.get("art", ""))
+	var h: Dictionary = HALTUNG.get(art, {}).duplicate()
+	h.merge(Werte.tabelle("haltung.art." + art, {}), true)   # nachladbar: Haltung je Waffenart (Nutzer 16.12.)
+	return h
 static var _daten: Dictionary = {}
 static var _ausr: Dictionary = {}   # Gegenstand -> {mann|frau: {teile, verdeckt, haar, bart, platz}} (bauen_ausruestung.py)
 
@@ -125,6 +128,7 @@ static func art_fuer(fig: Dictionary, a: Dictionary, waffe: String = "schwert", 
 	if fig.has(key):
 		return key
 	var w: Dictionary = WAFFEN[waffe].duplicate()
+	w.merge(Werte.tabelle("haltung.start." + waffe, {}), true)   # nachladbar: Haltung der Startwaffe
 	var hl := haltung(String(ausr.get("waffe", "")))
 	if not hl.is_empty():   # Nischenwaffe: eigene Haltung (zweihändig, Buch, Schildbogen)
 		w["ruhe"] = hl["ruhe"]
