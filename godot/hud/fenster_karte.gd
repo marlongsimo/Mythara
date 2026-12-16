@@ -125,7 +125,7 @@ func _zahl(id: String) -> int:
 				n += 1
 		return n
 	var n := 0
-	for s in _daten.symbole:
+	for s in alle_symbole(_daten):
 		if _art_von(s.s).id == id:
 			n += 1
 	return n
@@ -184,7 +184,7 @@ func _zeichnen() -> void:
 	var gruppen: Array = []
 	var rohe: Array = []
 	var R: float = (26.0 if _stufe == 2 else 34.0) * m
-	for q in _daten.symbole:
+	for q in alle_symbole(_daten):
 		var a := _art_von(q.s)
 		if a.ab > _stufe or _aus.has(a.id):
 			continue
@@ -342,7 +342,7 @@ func _eingabe(e: InputEvent) -> void:
 func _tippen(pos: Vector2) -> void:
 	_schild = ""
 	var best := 14.0
-	for q in _daten.symbole:
+	for q in alle_symbole(_daten):
 		var a := _art_von(q.s)
 		if a.ab > _stufe or _aus.has(a.id):
 			continue
@@ -594,3 +594,21 @@ func _suchen(q: String) -> void:
 func stufe_setzen(s: String) -> void:
 	_stufe = clampi(int(s), 0, 2)
 	_neu_bauen()
+
+## Kartensymbole aus karte.json; mit Etappe 1 zeigen freie/gebundene Splittersteine ihr eigenes Symbol
+static var _sym_merk: Array = []
+static var _sym_zeit := -100000
+static func alle_symbole(daten: Dictionary) -> Array:
+	if Time.get_ticks_msec() - _sym_zeit < 2000 and not _sym_merk.is_empty():
+		return _sym_merk   # höchstens alle 2 s neu (die Minikarte zeichnet jedes Bild)
+	_sym_zeit = Time.get_ticks_msec()
+	var aus: Array = (daten.get("symbole", []) as Array).duplicate()
+	if Netz.has_method("splitternetz_an") and Netz.splitternetz_an():
+		for i in aus.size():   # die Steine stehen schon in karte.json (s „splitterstein“, id): freie/gebundene mit eigenem Symbol
+			var q: Dictionary = aus[i]
+			if String(q.get("s", "")) == "splitterstein" and Netz.stein_frei(Netz.splitterstein(String(q.get("id", "")))):
+				var g := q.duplicate()
+				g["s"] = "splitterstein_gebunden"
+				aus[i] = g
+	_sym_merk = aus
+	return aus

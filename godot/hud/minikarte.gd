@@ -154,7 +154,7 @@ func _draw() -> void:
 	# Symbole: nur im Ausschnitt, Doppelte dicht beieinander zusammenfassen
 	var gesehen: Array = []
 	var d := 21.0
-	for q in _daten.symbole:
+	for q in alle_symbole(_daten):
 		var p: Vector2 = m + ((Vector2(q.x, q.y) - mitte) * k).rotated(rz)
 		if p.distance_to(m) > rad + d:
 			continue
@@ -188,3 +188,21 @@ func _draw() -> void:
 	draw_circle(m, 8.0, Color(1, 1, 1, 0.22))   # Leuchten (box-shadow 0 0 8px #fff)
 	draw_arc(m, 7.3, 0, TAU, 28, Color("1a6cff"), 2.2)
 	draw_circle(m, 6.2, Color.WHITE)
+
+## Kartensymbole aus karte.json; mit Etappe 1 zeigen freie/gebundene Splittersteine ihr eigenes Symbol
+static var _sym_merk: Array = []
+static var _sym_zeit := -100000
+static func alle_symbole(daten: Dictionary) -> Array:
+	if Time.get_ticks_msec() - _sym_zeit < 2000 and not _sym_merk.is_empty():
+		return _sym_merk   # höchstens alle 2 s neu (die Minikarte zeichnet jedes Bild)
+	_sym_zeit = Time.get_ticks_msec()
+	var aus: Array = (daten.get("symbole", []) as Array).duplicate()
+	if Netz.has_method("splitternetz_an") and Netz.splitternetz_an():
+		for i in aus.size():   # die Steine stehen schon in karte.json (s „splitterstein“, id): freie/gebundene mit eigenem Symbol
+			var q: Dictionary = aus[i]
+			if String(q.get("s", "")) == "splitterstein" and Netz.stein_frei(Netz.splitterstein(String(q.get("id", "")))):
+				var g := q.duplicate()
+				g["s"] = "splitterstein_gebunden"
+				aus[i] = g
+	_sym_merk = aus
+	return aus
