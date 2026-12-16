@@ -155,6 +155,7 @@ TESTS=(
   stationen-orte
   stationen-neu
   bank-wand
+  laden-kreislauf
   sicherheit-klein
   sicherheit-kampf
   stationen-kollision
