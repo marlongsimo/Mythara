@@ -92,10 +92,6 @@ func _los() -> void:
 
 	# (3) Wenzel neben Odo: Tipp auf Wenzels Körper wählt Wenzel
 	hud.fenster_schliessen()
-	if welt.figuren_verwalter == null:   # offline gibt es keinen Figuren-Verwalter: wie online anlegen
-		welt.figuren_verwalter = load("res://figuren/figuren.gd").new()
-		welt.add_child(welt.figuren_verwalter)
-		welt.figuren_verwalter.starten(welt)
 	if not Spielzustand_().npcs.has("wenzel"):   # offline stehen nur Testfiguren da: die echten Figuren laden
 		for id in Spielzustand_().npcs.keys():
 			Spielzustand_().npc_entfernen(id)
@@ -104,8 +100,22 @@ func _los() -> void:
 	var o: Dictionary = Spielzustand_().npcs.get("odo", {})
 	_pruef(not w.is_empty() and not o.is_empty(), "Wenzel und Odo in den Figuren")
 	var wp: Vector2 = w.get("pos", Vector2.ZERO)
+	# Figuren-Verwalter als Platzhalter: Wurzeln an den echten Stellen (offline baut main keine festen Figuren)
+	var gs := GDScript.new()
+	gs.source_code = "extends Node\nvar knoten := {}\n"
+	gs.reload()
+	var fv: Node = gs.new()
+	welt.add_child(fv)
+	for id in ["wenzel", "odo"]:
+		var p: Vector2 = Spielzustand_().npcs[id]["pos"]
+		var n3 := Node3D.new()
+		welt.add_child(n3)
+		n3.position = Vector3(p.x, welt._h(p.x, p.y), p.y)
+		fv.knoten["Npc_" + id] = {"fg": {"wurzel": n3}}
+	welt.figuren_verwalter = fv
 	welt.held["wurzel"].position = Vector3(wp.x - 4.0, welt._h(wp.x - 4.0, wp.y + 3.0), wp.y + 3.0)
-	await _warte(120)
+	welt._kamera_setzen()
+	await _warte(5)
 	var k: Dictionary = welt.figuren_verwalter.knoten
 	_pruef(k.has("Npc_wenzel") and k.has("Npc_odo"), "Wenzel und Odo stehen in der Welt")
 	if k.has("Npc_wenzel"):
