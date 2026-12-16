@@ -296,5 +296,16 @@ aus.append("/** Lauflängen ausschreiben (eine Zeile) */")
 aus.append("export const laufAus = (l: string): string => l.replace(/(\\d+)([^\\d])/g, (_m, n: string, c: string) => c.repeat(Number(n)));")
 aus.append("for (const z of WELTKAMPF) Object.defineProperty(z, \"zeilen\", { configurable: true, enumerable: false, get() { const v = z.lauf.map(laufAus); Object.defineProperty(z, \"zeilen\", { value: v }); return v; } });")
 aus.append("/** Alle Regionen der Welt (auch die sicheren) – der Server lässt dort die gemeinsame Welt zu (Anwesenheit, Chat) */")
+# Position nur vom Server (16.12.): Türen, Treppen und Höhleneingänge der Weltdaten (Interaktionen mit daten.ziel) – der Server lässt einen Sprung
+# in die Kampfwelt am Ziel zu, wenn der Held an der Tür stand (server/src/welt.ts startStelleErlaubt). [x, y, Radius, Ziel x, Ziel y] in Weltfeldern
+import glob as _glob
+TUEREN = []
+for _p in sorted(_glob.glob(os.path.join(WELT, "*_*.json"))):
+    for _ia in json.load(open(_p)).get("interaktionen", []):
+        _z = (_ia.get("daten") or {}).get("ziel")
+        if isinstance(_z, list) and len(_z) == 2 and all(isinstance(v, (int, float)) for v in _z): TUEREN.append([_ia["x"], _ia["y"], _ia.get("radius", 1.8), _z[0], _z[1]])
+aus.append("/** Türen, Treppen, Höhleneingänge: [x, y, Radius, Ziel x, Ziel y] in Weltfeldern (Position nur vom Server) */")
+aus.append("export const WELT_TUEREN: number[][] = " + json.dumps(TUEREN) + ";")
+print(f"Türen mit Ziel: {len(TUEREN)}")
 aus.append("export const WELTREGIONEN: string[] = " + json.dumps([r for r in welt["regionen"] if r not in FESTLAND]) + ";")
 open(os.environ.get("WELTZONEN_AUS") or os.path.join(WURZEL, "realtime", "shared", "weltzonen.ts"), "w").write("\n".join(aus) + "\n")   # WELTZONEN_AUS: Probe (test/lager-einstellbar)
