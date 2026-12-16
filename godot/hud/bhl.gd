@@ -557,6 +557,7 @@ static func menue(c: Control, pos: Vector2, kopf: String, kopf_farbe: Color, akt
 		var tat: Callable = aktionen[i][1]
 		z.gui_input.connect(func(e):
 			if e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT:
+				FZier.verbraucht()
 				m.queue_free()
 				tat.call())
 

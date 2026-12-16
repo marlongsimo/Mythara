@@ -14,9 +14,9 @@ const rede = async (npc, wo) => { if (wo) { sende(s, { t: "pos", x: 0, y: 0, wx:
 { const d = await rede("odo", [6546.5, 6442.5]);
   check(d && Array.isArray(d.zeilen) && d.zeilen.length > 0 && Array.isArray(d.antworten) && d.antworten.length > 0 && typeof d.name === "string" && d.name.length > 0, `Odo: zeilen, antworten und name stehen oben (${d && d.name}: „${d && d.zeilen && d.zeilen[0].text.slice(0, 50)}…“)`);
   check(d && d.dialog && JSON.stringify(d.dialog.zeilen) === JSON.stringify(d.zeilen), "…und weiter unter „dialog“ (Web)"); }
-/* zu weit weg: wie bisher Chatzeile „Geh näher …“ und Ende (Godot-Spiel 16.12.: so zeigt es die App sicher) */
+/* zu weit weg: auch dann ein kurzes Gespräch (Leitstelle 16.12., Build 114: in JEDEM Fall) */
 { const d = await rede("till", [6448, 6437.5]);
-  check(d && d.ende === true && s.chat.some((t) => /näher/.test(t)), "zu weit weg: Chatzeile „Geh näher …“ und Ende"); }
+  check(d && !d.ende && Array.isArray(d.zeilen) && /näher/.test(d.zeilen[0].text) && d.antworten.length === 1 && !s.chat.length, "zu weit weg: kurzer Satz „Komm ein Stück näher …“ statt Chatzeile"); }
 /* Ersatz-Dialog: „Auf Wiedersehen.“ schließt */
 { const d = await rede("kontor_steinhag_vorsteher"); sende(s, { t: "antwort", npc: "kontor_steinhag_vorsteher", a: "tschuess" }); const e = await warte(s, (m) => m.t === "dialog" && m.npc === "kontor_steinhag_vorsteher" && m !== d, 3000);
   check(d && d.zeilen && e && e.ende === true && !s.chat.length, "„Auf Wiedersehen.“ schließt den Ersatz-Dialog, ohne Chatzeile"); }

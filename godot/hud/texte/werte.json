@@ -1,0 +1,22 @@
+{
+"Werte der Ausrüstung": "Gear stats",
+"+%d %% gegen %s": "+%d %% against %s",
+"%s: %d %% je Treffer": "%s: %d %% per hit",
+"Angriff": "Attack",
+"Geschick": "Dexterity",
+"Stärke": "Strength",
+"Fernkampf": "Ranged",
+"Fern-Stärke": "Ranged strength",
+"Magie": "Magic",
+"Magie-Stärke": "Magic strength",
+"Magie-Schaden": "Magic damage",
+"Abwehr": "Defence",
+"Nahkampf": "Melee",
+"Waffe": "Weapon",
+"Fäuste": "Fists",
+"Tempo": "Speed",
+"%d Ticks": "%d ticks",
+"Reichweite": "Range",
+"Besonderheiten": "Specials",
+"Antippen legt ab · im Rucksack antippen legt an": "Tap to unequip · tap in the backpack to equip"
+}

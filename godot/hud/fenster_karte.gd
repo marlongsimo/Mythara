@@ -422,6 +422,7 @@ func _rund(wurzel: Control, pos: Vector2, zeichen: String, bei: Callable) -> voi
 			b.draw_circle(c, 1.6, g))
 	b.gui_input.connect(func(e: InputEvent):
 		if e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT:
+			FZier.verbraucht()
 			bei.call())
 	wurzel.add_child(b)
 
@@ -507,6 +508,7 @@ func _legende_bauen(wurzel: Control) -> void:
 		hk.draw_string(fo, Vector2(x0 + 14.0, hk.size.y * 0.5 + 4.3), t, HORIZONTAL_ALIGNMENT_LEFT, -1, SCHRIFT_LISTE, Color.WHITE))
 	hk.gui_input.connect(func(e: InputEvent):
 		if e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT:
+			FZier.verbraucht()
 			_hin(_ich))
 	_legende.add_child(hk)
 
@@ -552,6 +554,7 @@ func _legende_zeilen() -> void:
 		var id: String = a.id
 		z.gui_input.connect(func(e: InputEvent):
 			if e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT:
+				FZier.verbraucht()
 				if _aus.has(id):
 					_aus.erase(id)
 				else:
@@ -591,6 +594,7 @@ func _suchen(q: String) -> void:
 		GhHilfe.label(b, Tx.t(String(n.name)), Vector2(6, 3), Stil.schrift_text(), 12, Color("f3e6c4"))
 		b.gui_input.connect(func(e: InputEvent):
 			if e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT:
+				FZier.verbraucht()
 				_hin(Vector2(n.x, n.y))
 				_suche.text = ""
 				_treffer.visible = false)

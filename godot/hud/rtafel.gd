@@ -78,6 +78,7 @@ static func abdunkeln(host: Control, farbe: Color, zu: Callable) -> void:
 	host.mouse_filter = Control.MOUSE_FILTER_STOP
 	host.gui_input.connect(func(e: InputEvent):
 		if e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT:
+			FZier.verbraucht()
 			zu.call())
 	var d := ColorRect.new()
 	d.color = farbe
