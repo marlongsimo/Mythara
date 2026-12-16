@@ -130,9 +130,21 @@ func _bank_oeffnen(ort: Vector2, held: Vector2, kiste := false) -> void:
 	var stand := _stand(ort, held, 2.4, true)
 	if haupt.hud_node != null and Spielzustand.verbindung == "im_spiel":
 		var hn: Control = haupt.hud_node
-		Netz.hingehen(stand, func(): hn.fenster_oeffnen("bank", "bank", {"kiste": true} if kiste else {}))
+		Netz.hingehen(stand, func():
+			# Netz meldet „angekommen“ auch, wenn der Held bis 2,5 Felder vor dem Stehplatz stehen bleibt (der Server führt ihn, Position nur vom Server).
+			# Dann nur öffnen, wenn er nah genug UND ohne Wand dazwischen am Schalter steht – sonst ging die Bank durch die Wand auf (Befund Build 112).
+			if not am_schalter(Spielzustand.held.get("pos", Vector2.INF), ort):
+				_chat("Geh bis an den Schalter, um die Bank zu öffnen. | Walk up to the counter to open the bank.")
+				return
+			hn.fenster_oeffnen("bank", "bank", {"kiste": true} if kiste else {}))
 	else:
 		_chat("Die Bank ist nur mit Anmeldung nutzbar. | The bank needs a login.")
+
+## Steht der Held (Godot-Felder) nah genug und ohne Wand dazwischen am Schalter/an der Kiste ort?
+func am_schalter(held: Vector2, ort: Vector2) -> bool:
+	if held == Vector2.INF or held.distance_to(ort) > 2.6:
+		return false
+	return _sicht(held, ort)
 
 func _chat(text: String) -> void:
 	Spielzustand.chat_hinzufuegen({"von": "", "text": text, "zeit": Time.get_unix_time_from_system() * 1000.0, "kanal": "system", "id": -1})
