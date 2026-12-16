@@ -426,8 +426,14 @@ function standardWert(G: { art: string; seltenheit: string; platz?: string }): n
   if (OHNE_WERT.has(G.art)) return null; if (G.art === "Abfall") return 1; const w = WERT_JE_STUFE[G.seltenheit]; return w ? w * (G.platz ? 4 : 1) : null; }
 /** Was dieser Händler für ein Stück zahlt (Splitter, mindestens 1) – null: kauft er nicht (nicht geführt, kein Grundwert, nicht handelbar: Quest, gebunden, geladen „(s)“, Splitter selbst) */
 export function ankaufPreis(L: Laden, g: string, d?: Daten): number | null { if (g === WAEHRUNG || !handelbar(g, d)) return null;
-  if (L.troedler) { const w = grundwert(g); return w === null ? null : Math.max(1, Math.floor(w * TROEDLER_ANTEIL)); }
-  const w = L.waren.find((x) => x.g === g); return w ? Math.max(1, Math.floor(w.preis * ANKAUF_ANTEIL)) : null; }
+  if (L.troedler) { const w = grundwert(g); return w === null ? null : deckeln(g, Math.max(1, Math.floor(w * TROEDLER_ANTEIL))); }
+  const w = L.waren.find((x) => x.g === g); return w ? deckeln(g, Math.max(1, Math.floor(w.preis * ANKAUF_ANTEIL))) : null; }
+/** Sicherheit 16.12. (Laden-Kreislauf): kein Händler zahlt mehr, als derselbe Gegenstand im billigsten Laden kostet – sonst bringt Kaufen und Verkaufen endlos Splitter */
+let billigst: Map<string, number> | null = null;
+export function billigsterPreis(g: string): number | undefined { if (!billigst) { billigst = new Map();
+  for (const L of Object.values(LAEDEN)) if (!L.troedler) for (const w of L.waren) if (w.preis > 0 && !(billigst.get(w.g)! <= w.preis)) billigst.set(w.g, w.preis); }
+  return billigst.get(g); }
+const deckeln = (g: string, p: number): number => { const b = billigsterPreis(g); return b === undefined ? p : Math.min(p, b); };
 /** So nah muss man stehen, um zu kaufen (Felder vom Händler) */
 export const KAUF_WEIT = 4;
 /* Positionen aus realtime/welt/npc_orte.json (Leitstelle 15.12., Werkstatt): Stelle, Blickrichtung und Kundenstelle je Händler */

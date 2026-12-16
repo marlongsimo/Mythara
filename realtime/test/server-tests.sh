@@ -155,6 +155,11 @@ TESTS=(
   stationen-orte
   stationen-neu
   bank-wand
+  speichern-sicher
+  verbindungen-je-ip
+  bot-markierung
+  laden-kreislauf
+  sicherheit-klein
   sicherheit-kampf
   position-server
   kampf-gebietswechsel
