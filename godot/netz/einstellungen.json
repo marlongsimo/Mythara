@@ -78,5 +78,12 @@
   "zeilenhoehe": 1.35,
   "antwort_rand": 3.5,
   "npc_bild": false
+ },
+ "werte": {
+  "links": 14.0,
+  "breite_max": 460.0,
+  "hoehe_max": 330.0,
+  "feld": 34.0,
+  "zeile": 15.0
  }
 }
