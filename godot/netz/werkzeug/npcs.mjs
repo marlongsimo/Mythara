@@ -25,6 +25,8 @@ for (const [id, k] of Object.entries(orteJ.jagdmeisterinnen || {})) if (k && Num
   const zus = { jagdtafel: k.tafel, vor: Array.isArray(k.vor) ? [k.vor[0] - U, k.vor[1] - U] : null, spruch: k.spruch && k.spruch_en ? `${k.spruch} | ${k.spruch_en}` : k.spruch || "" };
   if (aus[id]) Object.assign(aus[id], zus);
   else aus[id] = { art: k.modell || "npc", name: k.name, ...zus, x: k.x - U, y: k.y - U, blick: blick(k.blick), richtung: k.blick || [0, 1] }; }
+/* Sätze für Figuren ohne eigenen Quest-Dialog (welt/npc_orte.json, Gruppe „sprueche“, Welt 16.12.): „Sprechen bringt immer etwas“ – Spruch als „DE | EN“; ein schon gesetzter Spruch (Kontor, Jagdmeisterin) bleibt */
+for (const [id, k] of Object.entries(orteJ.sprueche || {})) if (aus[id] && k && k.spruch && !aus[id].spruch) aus[id].spruch = k.spruch_en ? `${k.spruch} | ${k.spruch_en}` : k.spruch;
 /* Figuren, die erst der neue App-Build kann (Kontor-Händler, Jagdmeisterinnen, Liam der Grotte): eigene Datei netz/npcs_neu.json, die nur der neue Code liest.
    So zeigt eine ältere App (Build 114) sie nach dem Nachladen nicht – sie könnte mit ihnen nichts anfangen (Leitstelle/Nutzer 16.12.). */
 const NUR_NEU = new Set(["lichterhueter_liam"]);

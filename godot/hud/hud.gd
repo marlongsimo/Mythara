@@ -64,6 +64,9 @@ func _ready() -> void:
 	var gl := Control.new()
 	gl.set_script(load("res://hud/grotte_leiste.gd"))
 	add_child(gl)
+	var ak := Control.new()   # Etappe 2: Knopf für die Berufsphase der Skilling-Bosse
+	ak.set_script(load("res://hud/arbeitknopf.gd"))
+	add_child(ak)
 	resized.connect(func(): if size != _letzte: _neu())
 	_neu()
 
@@ -144,14 +147,17 @@ func _neu() -> void:
 func _rechts(x: float) -> float:
 	return size.x - sicher.size.x - (2000.0 - x)
 
+var baut := false   # true, während _bauen die alten Teile entfernt (Fenster merken sich dann ihren Zustand, z. B. das laufende Gespräch)
 func _bauen() -> void:
 	_geplant = false
 	_letzte = size
+	baut = true
 	for k in get_children():
 		if k.is_in_group("dauer"):
 			continue
 		remove_child(k)
 		k.queue_free()
+	baut = false
 	_bau_chat()
 	_bau_karte()
 	_bau_leiste()
