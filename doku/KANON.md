@@ -883,3 +883,4 @@ Ersetzt die bisherige Beute-Regel für die Skilling-Bosse. Axt und Spitzhacke al
 - **Ankerholm-Quest: Siegelstein berühren** (Nutzer 16.12.): vorgemerkt für nach dem großen Update, siehe doku/uebergabe/offene-punkte-15-12.md.
 - **Wahrzeichen, Lieferung 2** (Nutzer 16.12.): Vogtsburg-Baukasten (Steinhag, Fels über dem See) und Leuchtturm-Mole (Kielmund) vom Nutzer, Einbau jetzt mit dem großen Update.
 - **NPCs sprechen immer** (Nutzer 16.12.): Jeder ansprechbare NPC sagt beim Ansprechen etwas, auch ohne Quest, mindestens einen kurzen Satz. Es darf nie vorkommen, dass man „Sprechen“ tippt und nichts passiert.
+- **Dialogfenster in Godot** (Nutzer 16.12.): NPC-Bilder raus, Schrift kleiner, deutlich mehr Platz für Text. Vorher ein Entwurf als Bild.
