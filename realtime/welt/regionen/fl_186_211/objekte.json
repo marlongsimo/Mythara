@@ -1832,5 +1832,8 @@
  {"id":"hw_unterm_leuchtfeuer_z15","objekt":"dorf_zaun_01","x":244.5,"y":181.65},
  {"id":"hw_unterm_leuchtfeuer_z16","objekt":"dorf_zaun_01","x":255.5,"y":181.65},
  {"id":"hw_unterm_leuchtfeuer_scheuche","objekt":"sueden_vogelscheuche","x":254.5,"y":180.5},
- {"id":"kernbaum_hain_schild","objekt":"welt_wegweiser_01","x":462.5,"y":263.5,"ausbau":"etappe2"}
+ {"id":"kernbaum_hain_schild","objekt":"welt_wegweiser_01","x":462.5,"y":263.5,"ausbau":"etappe2"},
+ {"id":"pz_004","objekt":"palisade_ecke","x":217.5,"y":159.5},
+ {"id":"pz_005","objekt":"palisade_ecke","x":310.5,"y":159.5},
+ {"id":"pz_006","objekt":"palisade_ecke","x":217.5,"y":288.5}
 ]

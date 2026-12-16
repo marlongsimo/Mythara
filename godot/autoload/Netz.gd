@@ -546,6 +546,17 @@ func _jagd(m: Dictionary) -> void:
 		_jagd_stand(m)
 		Spielzustand.jagd_zeigen.emit({"art": "dialog", "tafel": String(m.get("tafel", "")), "kosten": int(m.get("kosten", 5)), "genug": bool(m.get("genug", false))})
 		return
+	if m.get("laden") is Dictionary:   # Jagdmarken-Laden (Nutzer 16.12., Server #600): {tafel, waren:[{id, name, preis}], marken}
+		var L: Dictionary = m.laden
+		Spielzustand.jagd["marken"] = int(L.get("marken", Spielzustand.jagd.get("marken", 0)))
+		Spielzustand.jagd_zeigen.emit({"art": "laden", "tafel": String(L.get("tafel", "")), "waren": L.get("waren", []), "marken": int(L.get("marken", 0))})
+		return
+	if m.get("gekauft") is Dictionary:   # danach kommt der Stand; das offene Laden-Fenster bekommt die neuen Marken
+		var gk: Dictionary = m.gekauft
+		Spielzustand.jagd["marken"] = int(m.get("marken", Spielzustand.jagd.get("marken", 0)))
+		_system("Gekauft: %s (−%d Jagdmarken) | Bought: %s (−%d hunt marks)" % [String(gk.get("name", "")), int(gk.get("preis", 0)), String(gk.get("name", "")), int(gk.get("preis", 0))])
+		Spielzustand.jagd_geaendert.emit()
+		return
 	if m.get("angebote") is Array:
 		if (m.angebote as Array).is_empty():
 			_system("Gerade hat die Jagdmeisterin nichts Passendes für dich. | The huntmaster has nothing suitable for you right now.")
@@ -724,8 +735,34 @@ func bank_bitten(m: Dictionary) -> void:
 
 # ───── Gespräche und Quests (server: rede/antwort → dialog) ─────
 ## Einen NPC ansprechen (id wie in Spielzustand.npcs, z. B. „jori“); mit stand erst hingehen
+## Gesprächswunsch an den Server. Antwortet er nicht mit einem Gespräch („Hier ist niemand.“ = gerade kein Quest-Dialog) oder gar nicht (REDE_WARTEN),
+## sagt die Figur ihren eigenen Spruch (Spielzustand.npc_ersatz → hud/npcrede.gd). Regel des Nutzers 16.12.: „Sprechen“ bringt immer etwas.
+const REDE_WARTEN := 2.5
+var _rede_npc := ""
+var _rede_nr := 0
 func npc_ansprechen(npc: String, stand := Vector2.INF) -> void:
-	hingehen(stand, func(): _senden({"t": "rede", "npc": npc}))
+	hingehen(stand, func():
+		_rede_npc = npc
+		_rede_nr += 1
+		var nr := _rede_nr
+		_senden({"t": "rede", "npc": npc})
+		get_tree().create_timer(Werte.zahl("npc.rede_warten", REDE_WARTEN)).timeout.connect(func():
+			if _rede_nr == nr and _rede_npc == npc:   # keine Antwort gekommen
+				_rede_npc = ""
+				Spielzustand.npc_ersatz.emit(npc)))
+
+## Antwort des Servers auf „rede“: ohne Gespräch („Hier ist niemand.“) spricht die Figur ihren Spruch; true = ersetzt (kein Dialogfenster)
+func _rede_ersatz(m: Dictionary) -> bool:
+	var npc := _rede_npc
+	_rede_npc = ""
+	if npc == "" or m.get("dialog") is Dictionary or m.get("zeilen") is Array or not m.has("fehler"):
+		return false
+	var f := String(m.get("fehler", ""))
+	if f == "Hier ist niemand." or f == "Einen Moment …":
+		Spielzustand.npc_ersatz.emit(npc)
+	else:
+		_system(f)   # z. B. „Geh näher an … heran.“
+	return true
 
 func dialog_antwort(npc: String, id: String) -> void:
 	_pos_melden(true)
@@ -1863,6 +1900,8 @@ func _nachricht(roh: String) -> void:
 			var g := gegenstand(String(m.get("g", "")))
 			_system("Gekauft: %s für %d Splitter. | Bought: %s for %d shards." % [g.get("name", m.get("g", "")), int(m.get("preis", 0)), g.get("name", m.get("g", "")), int(m.get("preis", 0))])
 		"dialog":
+			if _rede_ersatz(m):
+				return
 			Spielzustand.dialog_setzen(m)
 			if String(m.get("oeffne", "")) == "grotte":   # Liam: Fenster der Lichtergrotte (Eintritt, Kiste, Laden)
 				grotte_senden({"tat": "info"})
@@ -2424,6 +2463,11 @@ func _npcs_setzen() -> void:
 	var d = JSON.parse_string(f.get_as_text())
 	if not (d is Dictionary):
 		return
+	# Figuren, die erst dieser Build kann (netz/npcs_neu.json: Kontor-Händler, Jagdmeisterinnen, Liam) – ältere Apps lesen die Datei nicht
+	if FileAccess.file_exists("res://netz/npcs_neu.json"):
+		var dn = JSON.parse_string(FileAccess.get_file_as_string("res://netz/npcs_neu.json"))
+		if dn is Dictionary:
+			d.merge(dn, true)
 	# Händler und Questfigur an derselben Stelle (gleicher Name nah beieinander oder dieselbe Stelle) sind EINE Figur, wie im Web (anStelle):
 	# die Questfigur bleibt, der Laden hängt an ihr (Fehlerliste F12)
 	var weg := {}
@@ -2448,7 +2492,7 @@ func _npcs_setzen() -> void:
 			continue
 		Spielzustand.npc_setzen(id, {"art": n.art, "name": n.name, "pos": Vector2(n.x, n.y), "blick": n.blick,
 			"richtung": Vector2(n.richtung[0], n.richtung[1]), "anim": "ruhe", "laden": n.get("laden", ""), "quest": n.get("quest", ""), "salon": n.get("salon", ""),
-			"kontor": n.get("kontor", ""), "vor": n.get("vor"), "spruch": n.get("spruch", "")})
+			"kontor": n.get("kontor", ""), "vor": n.get("vor"), "spruch": n.get("spruch", ""), "jagdtafel": n.get("jagdtafel", "")})
 
 ## Andere Region betreten: der Welt-Verbindung melden (Boden, Mitspieler, Chat in der Nähe gelten je Region – welt.ts)
 func _region_pruefen(p: Vector2) -> void:

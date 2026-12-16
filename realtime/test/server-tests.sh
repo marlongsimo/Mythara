@@ -169,6 +169,7 @@ TESTS=(
   position-server
   kampf-gebietswechsel
   markt
+  npc-antwort
   stationen-kollision
   lager-einstellbar
   lager-fest

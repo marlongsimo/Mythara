@@ -175,7 +175,7 @@ func _chat(text: String) -> void:
 ## Bankschalter/-kiste unter dem Finger: das Modell ist hoch, der Bodenpunkt unter dem Tipp liegt dahinter – daher auch im Bild prüfen (Fehlerliste B2)
 func _bank_im_bild(bild: Vector2, kamera: Camera3D) -> Dictionary:
 	var best := {}
-	var bd := 70.0
+	var bd := Werte.zahl("tipp.bank", 70.0)
 	for art in ["schalter", "kisten"]:
 		for s in bank.get(art, []):
 			var mz: float = float(s["z"]) - (SCHALTER_VOR if art == "schalter" else 0.0)   # Treffer am Modell, Ziel bleibt der Stehplatz
@@ -195,14 +195,14 @@ func tipp(bild: Vector2, p: Vector3, kamera: Camera3D, held_pos: Vector3) -> boo
 	# Bankmitarbeiter im Bild
 	for i in bankier_da:
 		var sp := kamera.unproject_position((bankier_da[i]["wurzel"] as Node3D).position + Vector3(0, 1.0, 0))
-		if sp.distance_to(bild) < 60.0:
+		if sp.distance_to(bild) < Werte.zahl("tipp.figur", 60.0):
 			var b: Dictionary = bank["bankiers"][i]
 			_bank_oeffnen(bankier_ort(b), held)
 			return true
 	# Kapitän im Bild: hingehen und nach den Zielen fragen (Antwort kommt als Gespräch)
 	for i in kapitaen_da:
 		var sp2 := kamera.unproject_position((kapitaen_da[i]["wurzel"] as Node3D).position + Vector3(0, 1.0, 0))
-		if sp2.distance_to(bild) < 60.0:
+		if sp2.distance_to(bild) < Werte.zahl("tipp.figur", 60.0):
 			if Netz.has_method("schiff_ziele"):
 				var k: Dictionary = schiffe["haefen"][i]["kapitaen"]
 				Netz.schiff_ziele(_stand(Vector2(k["x"], k["z"]), held, 2.4))   # Netz läuft hin und fragt die Ziele (reise_ereignis)
@@ -255,7 +255,7 @@ func kontor_bei(p: Vector3) -> Dictionary:
 	if not Netz.has_method("markt_an") or not Netz.markt_an():
 		return {}
 	for k in Netz.kontore().get("kontore", []):
-		if Vector2(float(k["x"]) - p.x, float(k["y"]) - p.z).length() < KONTOR_TIPP:
+		if Vector2(float(k["x"]) - p.x, float(k["y"]) - p.z).length() < Werte.zahl("tipp.kontor_felder", KONTOR_TIPP):
 			return k
 	return {}
 
@@ -288,6 +288,20 @@ func _kontor_oeffnen(k: Dictionary, held: Vector2) -> void:
 		return
 	Netz.hingehen(_stand(ort, held, minf(2.4, float(Netz.kontore().get("weit", 3.5)) - 0.6), true), tun)
 
+## Feste Figur mit Funktion (Laden, Quest, Salon, Kontor, Jagd) höchstens 3 Felder von p; "" = keine
+func npc_bei(p: Vector2) -> String:
+	var best := ""
+	var bd := 3.0
+	for id in Spielzustand.npcs:
+		var e: Dictionary = Spielzustand.npcs[id]
+		if String(e.get("laden", "")) == "" and String(e.get("quest", "")) == "" and String(e.get("salon", "")) == "" and String(e.get("kontor", "")) == "" and String(e.get("jagdtafel", "")) == "":
+			continue
+		var d := (e.get("pos", Vector2.INF) as Vector2).distance_to(p)
+		if d < bd:
+			bd = d
+			best = String(id)
+	return best
+
 ## Interaktion (Schild, Stein, Eingang, Tür) am Bodenpunkt p; null = keine
 func _interaktion_bei(p: Vector3):
 	var best = null
@@ -298,7 +312,8 @@ func _interaktion_bei(p: Vector3):
 		var d := Vector2(float(ia[2]) - p.x, float(ia[3]) - p.z).length()
 		var tuer: bool = ia.size() > 6 and ia[6] is Dictionary
 		# Lesetexte (Schilder, Haustüren) fangen nur einen Tipp ganz nah am Ding ab; sonst schluckten sie jeden Tipp im Haus ohne Ziel (Fehlerliste B1)
-		var radius := float(ia[4]) + 0.4 if (tuer or String(ia[1]) == "eingang") else minf(float(ia[4]) + 0.4, 1.0)
+		var zu := Werte.zahl("tipp.schild_zusatz", 0.4)
+		var radius := float(ia[4]) + zu if (tuer or String(ia[1]) == "eingang") else minf(float(ia[4]) + zu, Werte.zahl("tipp.schild_max", 1.0))
 		if d <= radius and d < bd:
 			bd = d
 			best = ia
@@ -315,8 +330,10 @@ func _interaktion_tun(ia: Array, held: Vector2) -> void:
 	var text := String(ia[5])
 	var tuer: Dictionary = ia[6] if ia.size() > 6 and ia[6] is Dictionary else {}
 	if tuer.is_empty():
-		if String(ia[1]) == "eingang":
-			text += "  (Dieser Zugang ist in der App noch nicht verfügbar. | This entrance is not available in the app yet.)"
+		# Schild/Eingang an einer Figur (Händler vor der Schmiede, Bäckerin vor der Tür …): mit ihr reden statt nur den Text zu zeigen (Befund Build 114, Osthof)
+		var npc := npc_bei(Vector2(float(ia[2]), float(ia[3])))
+		if npc != "" and haupt != null and haupt.has_method("npc_sprechen") and haupt.npc_sprechen(npc):
+			return
 		_chat(text)
 		return
 	_chat(text)
@@ -366,6 +383,27 @@ func _grotte_tun(ia: Array, held: Vector2) -> bool:
 			Netz.grotte_senden({"tat": "info"})
 			Spielzustand.grotte_zeigen.emit())
 	return true
+
+## Jagdmeisterin angetippt (netz/npcs.json „jagdtafel“): Spruch in den Chat; mit Jagd (Etappe 1) zur Tafel gehen und den Laden öffnen
+func jagdmeisterin(e: Dictionary, held: Vector2) -> void:
+	if String(e.get("spruch", "")) != "":
+		_chat("%s: %s" % [String(e.get("name", "")), String(e["spruch"])])
+	if not Netz.has_method("jagd_an") or not Netz.jagd_an():
+		return
+	var t := String(e.get("jagdtafel", ""))
+	for ia in interaktionen:
+		if String(ia[0]) == t:
+			jagdladen(ia, held)
+			return
+	# Tafel nicht in den Weltdaten: zum Stehplatz „vor“ (Tafel-Stehplatz), sonst an die Meisterin – der Server prüft die Nähe
+	var p: Vector2 = Vector2(float(e["vor"][0]), float(e["vor"][1])) if e.get("vor") is Array else e.get("pos", Vector2.INF)
+	Netz.hingehen(_stand(p, held, 1.6), func(): Netz.jagd_senden({"tat": "laden", "id": t}))
+
+## Jagdmarken-Laden der Jagdmeisterin (Nutzer 16.12., Server #600): hingehen (Tafel + 2 Felder), dann {t:jagd, tat:laden, id}
+func jagdladen(ia: Array, held: Vector2) -> void:
+	var n := String(ia[0])
+	Spielzustand.tat_zeigen(Tx.t("Handeln (Jagdmarken)"))
+	Netz.hingehen(_stand(Vector2(float(ia[2]), float(ia[3])), held, 2.0, true), func(): Netz.jagd_senden({"tat": "laden", "id": n}))
 
 ## Etappe 1, Splitternetz: Interaktion „splitterstein_<id>“ → Stein aus netz/splitternetz.json (nur wenn das Netz an ist), sonst {}
 func _stein_von(ia: Array) -> Dictionary:
@@ -431,7 +469,8 @@ func ziele(bild: Vector2, p: Vector3, kamera: Camera3D, held_pos: Vector3) -> Ar
 			aus.append({"art": "tuer" if ein else "schild", "name": Tx.t("Lichtergrotte") if ein else Tx.t("Lichtkiste"), "farbe": "objekt",
 				"aktionen": [{"text": Tx.t("Hineingehen") if ein else Tx.t("Öffnen"), "sym": "🕯" if ein else "✨", "haupt": true, "tat": func(): _interaktion_tun(iaa, held)}]})
 		elif str(ia[0]).begins_with("jagdtafel_") and Netz.has_method("jagd_an") and Netz.jagd_an():   # Etappe 1: Jagdtafel
-			aus.append({"art": "schild", "name": Tx.t("Jagdtafel"), "farbe": "objekt", "aktionen": [{"text": Tx.t("Jagdaufträge ansehen"), "sym": "🏹", "haupt": true, "tat": func(): _interaktion_tun(iaa, held)}]})
+			aus.append({"art": "schild", "name": Tx.t("Jagdtafel"), "farbe": "objekt", "aktionen": [{"text": Tx.t("Jagdaufträge ansehen"), "sym": "🏹", "haupt": true, "tat": func(): _interaktion_tun(iaa, held)},
+				{"text": Tx.t("Handeln (Jagdmarken)"), "sym": "✦", "tat": func(): jagdladen(iaa, held)}]})
 		elif not st.is_empty():   # Etappe 1: Splitterstein binden (250 Splitter) bzw. schon gebunden
 			var frei: bool = Netz.stein_frei(st)
 			aus.append({"art": "schild", "name": String(st.get("name", "")), "farbe": "objekt",

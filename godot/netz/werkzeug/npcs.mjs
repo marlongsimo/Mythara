@@ -18,5 +18,20 @@ const orte = JSON.parse(fs.readFileSync(path.join(rt, "welt/npc_orte.json"), "ut
 for (const [id, k] of Object.entries(orte.kontor_haendler || {})) if (k && Number.isFinite(k.x) && Number.isFinite(k.y))
   aus["kontor_" + id] = { art: k.modell || "npc", name: k.name, rolle: k.rolle || "", kontor: k.kontor || "", vor: Array.isArray(k.vor) ? [k.vor[0] - U, k.vor[1] - U] : null,
     spruch: k.spruch && k.spruch_en ? `${k.spruch} | ${k.spruch_en}` : k.spruch || "", x: k.x - U, y: k.y - U, blick: blick(k.blick), richtung: k.blick || [0, 1] };
+/* Jagdmeisterinnen neben den Jagdtafeln (welt/npc_orte.json, Gruppe „jagdmeisterinnen“, Welt #602): Kennzeichen „jagdtafel“ (Antippen öffnet den Jagdmarken-Laden).
+   Gibt es die Figur schon aus den Quests (quest_jagd.ts, gleiche Kennung), bekommt sie nur die Felder dazu – keine doppelte Figur. */
+const orteJ = JSON.parse(fs.readFileSync(path.join(rt, "welt/npc_orte.json"), "utf8"));
+for (const [id, k] of Object.entries(orteJ.jagdmeisterinnen || {})) if (k && Number.isFinite(k.x) && Number.isFinite(k.y) && k.tafel && (k.oeffnet || "jagdmarken") === "jagdmarken") {
+  const zus = { jagdtafel: k.tafel, vor: Array.isArray(k.vor) ? [k.vor[0] - U, k.vor[1] - U] : null, spruch: k.spruch && k.spruch_en ? `${k.spruch} | ${k.spruch_en}` : k.spruch || "" };
+  if (aus[id]) Object.assign(aus[id], zus);
+  else aus[id] = { art: k.modell || "npc", name: k.name, ...zus, x: k.x - U, y: k.y - U, blick: blick(k.blick), richtung: k.blick || [0, 1] }; }
+/* Sätze für Figuren ohne eigenen Quest-Dialog (welt/npc_orte.json, Gruppe „sprueche“, Welt 16.12.): „Sprechen bringt immer etwas“ – Spruch als „DE | EN“; ein schon gesetzter Spruch (Kontor, Jagdmeisterin) bleibt */
+for (const [id, k] of Object.entries(orteJ.sprueche || {})) if (aus[id] && k && k.spruch && !aus[id].spruch) aus[id].spruch = k.spruch_en ? `${k.spruch} | ${k.spruch_en}` : k.spruch;
+/* Figuren, die erst der neue App-Build kann (Kontor-Händler, Jagdmeisterinnen, Liam der Grotte): eigene Datei netz/npcs_neu.json, die nur der neue Code liest.
+   So zeigt eine ältere App (Build 114) sie nach dem Nachladen nicht – sie könnte mit ihnen nichts anfangen (Leitstelle/Nutzer 16.12.). */
+const NUR_NEU = new Set(["lichterhueter_liam"]);
+const neu = {};
+for (const [id, n] of Object.entries(aus)) if (n.kontor || n.jagdtafel || NUR_NEU.has(id)) { neu[id] = n; delete aus[id]; }
+fs.writeFileSync(path.join(hier, "../npcs_neu.json"), JSON.stringify(neu));
 fs.writeFileSync(path.join(hier, "../npcs.json"), JSON.stringify(aus));
-console.log("npcs.json:", Object.keys(aus).length, "Figuren,", Object.values(aus).filter((n) => n.bedingt).length, "bedingt");
+console.log("npcs.json:", Object.keys(aus).length, "Figuren, npcs_neu.json:", Object.keys(neu).length, "Figuren,", Object.values(aus).filter((n) => n.bedingt).length, "bedingt");

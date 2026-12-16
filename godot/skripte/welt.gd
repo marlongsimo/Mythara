@@ -472,9 +472,15 @@ func _objekte_bauen(k: Vector2i, wurzel: Node3D) -> void:
 			if senk < waag:
 				ry = PI / 2.0
 		ry -= deg_to_rad(dr)
+		# Feinwerte je Objektart aus netz/einstellungen.json (Nutzer 16.12.: ohne Build nachjustieren): hoehe (Felder), skala, dreh (Grad)
+		var fw: Dictionary = Werte.tabelle("modelle." + typ, {})
+		var fh := float(fw.get("hoehe", 0.0))
+		if not fw.is_empty():
+			sk *= float(fw.get("skala", 1.0))
+			ry -= deg_to_rad(float(fw.get("dreh", 0.0)))
 		var mesh: Mesh = szene.bib_mesh(typ)
 		if mesh != null:
-			var hy: float = (float(p[6]) if p[6] != null else haupt._h(x, z)) - (0.1 if baum else 0.0)
+			var hy: float = (float(p[6]) if p[6] != null else haupt._h(x, z)) - (0.1 if baum else 0.0) + fh
 			if not gruppen.has(typ):
 				gruppen[typ] = []
 			gruppen[typ].append(Transform3D(Basis(Vector3.UP, ry).scaled(Vector3.ONE * sk), Vector3(x, hy, z)))
@@ -487,7 +493,7 @@ func _objekte_bauen(k: Vector2i, wurzel: Node3D) -> void:
 			var gk := "glb:" + pfad
 			if not gruppen.has(gk):
 				gruppen[gk] = []
-			var gxf := Transform3D(Basis(Vector3.UP, ry).scaled(Vector3.ONE * s2), Vector3(x, (float(p[6]) if p[6] != null else haupt._h(x, z)) - float(v["unten"]) * s2, z))
+			var gxf := Transform3D(Basis(Vector3.UP, ry).scaled(Vector3.ONE * s2), Vector3(x, (float(p[6]) if p[6] != null else haupt._h(x, z)) - float(v["unten"]) * s2 + fh, z))
 			gruppen[gk].append(gxf)
 			if v.has("fluegel"):
 				_fluegel_anlegen(wurzel, typ, v, gxf)
