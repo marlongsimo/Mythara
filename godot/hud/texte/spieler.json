@@ -12,5 +12,12 @@
 "möchte dein Freund sein": "wants to be your friend",
 "Noch nie in der Welt": "Never been in the world",
 "Gerade eben online": "Just online",
-"Im Kampf · {1}": "In battle · {1}"
+"Im Kampf · {1}": "In battle · {1}",
+"Anfrage an {1} gesendet.": "Request sent to {1}.",
+"Online · {1}": "Online · {1}",
+"Teleport zu {1}": "Teleport to {1}",
+"Zuletzt online vor {1} Min.": "Last online {1} min ago",
+"Zuletzt online vor {1} Std.": "Last online {1} h ago",
+"Zuletzt online vor {1} Tag": "Last online {1} day ago",
+"Zuletzt online vor {1} Tagen": "Last online {1} days ago"
 }

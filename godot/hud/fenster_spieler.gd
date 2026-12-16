@@ -27,6 +27,7 @@ func _ready() -> void:
 	size = hud.size
 	gui_input.connect(func(e: InputEvent):
 		if e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT:
+			FZier.verbraucht()
 			schliessen.emit())
 	var dunkel := ColorRect.new()
 	dunkel.color = SPIEGEL

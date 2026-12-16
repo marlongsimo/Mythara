@@ -64,16 +64,44 @@ var _bei_wahl = null
 var _bilder: Dictionary = {}
 var _chat_teile: Array = []
 
+## Womit das Fenster startet: übergebene Daten, sonst das laufende Gespräch (Spielzustand.dialog). Das gemerkte Gespräch (_merk, überlebt den
+## Neuaufbau des HUD) gilt nur, wenn es zum selben NPC gehört – sonst kam nach Fenna beim Tipp auf Udo wieder Fennas Gespräch (Build 114, Osthof).
+static func start_daten(gegeben: Dictionary, merk: Dictionary, laufend) -> Dictionary:
+	if not gegeben.is_empty():
+		return gegeben
+	var lf: Dictionary = laufend if laufend is Dictionary else {}
+	if lf.get("ende", false):
+		lf = {}
+	if not merk.is_empty() and (lf.is_empty() or String(lf.get("npc", "")) == String(merk.get("npc", ""))):
+		return merk
+	return lf
+
+func npc() -> String:
+	return _npc
+
+func _exit_tree() -> void:
+	# Fenster zu, ohne dass das HUD neu aufgebaut wird (Tipp in die Welt, anderes Fenster, Laufen): nichts mehr merken
+	if not _hud_neu() and String(_merk.get("npc", "")) == _npc:   # ein schon geöffnetes neues Gespräch (anderer NPC) bleibt gemerkt
+		_merk = {}
+
+func _hud_neu() -> bool:
+	var n := get_parent()
+	while n != null:
+		if "baut" in n:
+			return bool(n.get("baut"))
+		n = n.get_parent()
+	return false
+
 func _ready() -> void:
 	theme = Riftmere.theme()
 	size = groesse()
 	clip_contents = false
-	if daten.is_empty():
-		daten = _merk
-	if daten.is_empty():
-		var d = Spielzustand.get("dialog")
-		if d is Dictionary:
-			daten = d
+	daten = start_daten(daten, _merk, Spielzustand.get("dialog"))
+	if daten.get("dialog") is Dictionary:   # Serverformat {npc, dialog: {zeilen, antworten}} (oben stehen sie erst seit Hotfix #608)
+		daten = daten.duplicate()
+		for k in ["zeilen", "antworten"]:
+			if not daten.has(k) and (daten["dialog"] as Dictionary).has(k):
+				daten[k] = daten["dialog"][k]
 	_merk = daten
 	_npc = String(daten.get("npc", ""))
 	_bilder = daten.get("bilder", {}).duplicate()
@@ -180,6 +208,7 @@ func _waehlen(id: String) -> void:
 
 func _klick(e: InputEvent) -> void:
 	if e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT:
+		FZier.verbraucht()   # sonst landet der Tipp in der Welt
 		if not _zeigt_wahl():
 			_weiter()
 
@@ -307,9 +336,6 @@ func _zeichnen() -> void:
 			return
 		_zeichne_aussage(K)
 	_zu_knopf(K)
-
-func _exit_tree() -> void:
-	pass
 
 func _zu_knopf(K: Rect2) -> void:
 	var px := Control.new()

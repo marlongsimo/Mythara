@@ -47,6 +47,7 @@ func _ready() -> void:
 func _gui_input(ev: InputEvent) -> void:
 	var p := Vector2.INF
 	if ev is InputEventMouseButton and ev.pressed and ev.button_index == MOUSE_BUTTON_LEFT:
+		FZier.verbraucht()
 		p = ev.position
 	if p == Vector2.INF:
 		return

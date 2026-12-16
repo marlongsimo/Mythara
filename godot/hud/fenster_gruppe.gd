@@ -40,6 +40,7 @@ func _ready() -> void:
 	size = hud.size
 	gui_input.connect(func(e: InputEvent):
 		if e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT:
+			FZier.verbraucht()
 			_zu())
 	var dunkel := ColorRect.new()
 	dunkel.color = Color(5.0 / 255.0, 4.0 / 255.0, 9.0 / 255.0, 0.75)

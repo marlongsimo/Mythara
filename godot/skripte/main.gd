@@ -716,7 +716,9 @@ func _skelett_finden(n: Node) -> Skeleton3D:
 			return r
 	return null
 
-func _teil_anhaengen(skel: Skeleton3D, pfad: String, tausch: Texture2D = null) -> void:
+## versatz/dreh: Griffversatz der Waffe (Felder bzw. Grad, in der Lage des Handknochens; aussehen.gd griff_versatz/griff_dreh, nachladbar über
+## netz/einstellungen.json haltung.waffe.<id> / haltung.art.<Art> / haltung.start.<x>). Gilt für an Knochen gehängte Teile; gehäutete Teile bleiben.
+func _teil_anhaengen(skel: Skeleton3D, pfad: String, tausch: Texture2D = null, versatz := Vector3.ZERO, dreh := Vector3.ZERO) -> void:
 	# Teil (Waffe, Schild, Rüstung) aus held5mann_teile (Waffen aus held4): an Knochen gehängte Teile kommen als BoneAttachment3D,
 	# gehäutete Teile als MeshInstance3D mit eigener Haut -> an das Skelett des Helden binden (wie welt3d/teilanhaengen.ts)
 	var ps: PackedScene = load(pfad)
@@ -734,6 +736,7 @@ func _teil_anhaengen(skel: Skeleton3D, pfad: String, tausch: Texture2D = null) -
 				if c is Node3D:
 					var k := (c as Node3D).duplicate()
 					ba.add_child(k)
+					_griff(k, versatz, dreh)
 			continue
 		if n is Node3D and not (n is MeshInstance3D) and skel.find_bone(String(n.name)) >= 0:
 			# starres Teil unter einem Knoten mit Knochennamen (wie three.js: Lage relativ zu diesem Knochen)
@@ -742,7 +745,9 @@ func _teil_anhaengen(skel: Skeleton3D, pfad: String, tausch: Texture2D = null) -
 			skel.add_child(ba2)
 			for c in n.get_children():
 				if c is Node3D:
-					ba2.add_child((c as Node3D).duplicate())
+					var k2 := (c as Node3D).duplicate()
+					ba2.add_child(k2)
+					_griff(k2, versatz, dreh)
 			continue
 		if n is MeshInstance3D and (n as MeshInstance3D).skin != null:
 			var mi := (n as MeshInstance3D).duplicate() as MeshInstance3D
@@ -756,6 +761,12 @@ func _teil_anhaengen(skel: Skeleton3D, pfad: String, tausch: Texture2D = null) -
 		for c in n.get_children():
 			stapel.append(c)
 	t.queue_free()
+
+func _griff(k: Node3D, versatz: Vector3, dreh: Vector3) -> void:
+	if versatz != Vector3.ZERO:
+		k.position += versatz
+	if dreh != Vector3.ZERO:
+		k.rotation_degrees += dreh
 
 ## Modell laden und aufstellen – null, wenn die Datei fehlt oder nicht lesbar ist (ein Aufruf auf null stürzt auf dem Gerät ab)
 func inst_sicher(pfad: String) -> Node3D:
@@ -837,7 +848,10 @@ func _figur_bauen(art: String) -> Dictionary:
 			var tex: Texture2D = null
 			if String(t) == "ruestung.brust.training" and f.has("oberteil_training") and ResourceLoader.exists(String(f["oberteil_training"])):
 				tex = load(String(f["oberteil_training"]))
-			_teil_anhaengen(skel, "res://modelle/figuren/%s/%s.glb" % [f.get("teile_ordner", "held5mann_teile"), t], tex)
+			var waffe := String(t).begins_with("waffe.")
+			_teil_anhaengen(skel, "res://modelle/figuren/%s/%s.glb" % [f.get("teile_ordner", "held5mann_teile"), t], tex,
+				f.get("griff_versatz", Vector3.ZERO) if waffe and f.get("griff_versatz") is Vector3 else Vector3.ZERO,
+				f.get("griff_dreh", Vector3.ZERO) if waffe and f.get("griff_dreh") is Vector3 else Vector3.ZERO)
 	var ap := _ap_finden(inst)
 	var ruhe_n: String = f["ruhe"]
 	var lauf_n: String = f["lauf"]
@@ -1068,6 +1082,14 @@ func _kamera_setzen() -> void:
 func _npc_antippen(pos: Vector2) -> bool:
 	if figuren_verwalter == null or hud_node == null:
 		return false
+	var best := npc_bei_bild(pos)
+	if best == "":
+		return false
+	npc_sprechen(best)
+	return true
+
+## Ansprechbare Figur unter einem Bildpunkt ("" = keine): die Figur, deren Füße, Brust oder Kopf dem Tipp am nächsten sind
+func npc_bei_bild(pos: Vector2) -> String:
 	var best := ""
 	var bd := Werte.zahl("tipp.figur", 60.0)
 	for n in figuren_verwalter.knoten:
@@ -1082,10 +1104,7 @@ func _npc_antippen(pos: Vector2) -> bool:
 			if sp.distance_to(pos) < bd:
 				bd = sp.distance_to(pos)
 				best = String(n).substr(4)
-	if best == "":
-		return false
-	npc_sprechen(best)
-	return true
+	return best
 
 ## Mit einer festen Figur reden (Händler: Gruß und Laden, Quest: Gespräch vom Server, Nia: Salon, Kontor/Jagd: Fenster). Auch von orte.gd (Schild an der Figur)
 func npc_sprechen(best: String) -> bool:
@@ -1131,14 +1150,34 @@ func _npc_ersatz(id: String) -> void:
 func _dialog_zeigen(m: Dictionary) -> void:
 	if hud_node == null:
 		return
-	var offen := false
-	if "_offen" in hud_node and hud_node._offen == "dialog" and hud_node._fenster != null and is_instance_valid(hud_node._fenster):
-		var inh = hud_node._fenster.inhalt.get_child(0) if hud_node._fenster.inhalt.get_child_count() > 0 else null
-		if inh != null and inh.has_method("nachricht"):
-			inh.nachricht(m)
-			offen = true
-	if not offen and not m.get("ende", false):
-		hud_node.fenster_oeffnen("dialog", "dialog")
+	dialog_leiten(hud_node, m)
+
+## Server-Nachricht {t:"dialog", npc, …} ans Gesprächsfenster: offenes Fenster desselben NPC bekommt sie weiter, sonst neues Fenster mit genau dieser Nachricht.
+## Vorher (Build 114): das Gesprächsfenster sitzt als „direktes“ Fenster in hud._fenster_rf, hier wurde nur hud._fenster gefragt – jede weitere Nachricht
+## schaltete das Fenster per fenster_oeffnen zu bzw. auf, und das neue Fenster nahm das gemerkte alte Gespräch (Fenna statt Udo).
+static func dialog_leiten(hud: Node, m: Dictionary) -> void:
+	var inh = dialog_fenster(hud)
+	var npc := String(m.get("npc", ""))
+	if inh != null:
+		if npc == "" or String(inh.call("npc")) == "" or String(inh.call("npc")) == npc:
+			inh.call("nachricht", m)
+			return
+		hud.call("fenster_schliessen")   # anderer NPC: altes Gespräch zu, neues Fenster
+	if not m.get("ende", false):
+		hud.call("fenster_oeffnen", "dialog", "dialog", m)
+
+## das offene Gesprächsfenster im HUD oder null
+static func dialog_fenster(hud: Node):
+	if hud == null or not ("_offen" in hud) or String(hud.get("_offen")) != "dialog":
+		return null
+	for f in [hud.get("_fenster_rf"), hud.get("_fenster")]:
+		if f == null or not is_instance_valid(f):
+			continue
+		if (f as Node).has_method("nachricht") and (f as Node).has_method("npc"):
+			return f
+		if "inhalt" in f and f.inhalt.get_child_count() > 0 and f.inhalt.get_child(0).has_method("nachricht"):
+			return f.inhalt.get_child(0)
+	return null
 
 func _ziel_setzen(pos: Vector2) -> void:
 	if online and float(Spielzustand.herstellen.get("glut_bis", 0)) > float(Time.get_ticks_msec()):
