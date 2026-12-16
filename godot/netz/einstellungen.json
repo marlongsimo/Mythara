@@ -55,7 +55,11 @@
   "waffe": {}
  },
  "modelle": {
-  "_hinweis": "<Objektart>: {hoehe (Felder, z. B. -0.2), skala, dreh (Grad)}"
+  "_hinweis": "<Objektart>: {hoehe (Felder, z. B. -0.2), skala, dreh (Grad)}",
+  "knoten_aus": [
+   "Leuchtfeuer.licht_erwacht"
+  ],
+  "material_deckend": []
  },
  "minikarte": {
   "zoom": [

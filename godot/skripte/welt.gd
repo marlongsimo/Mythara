@@ -292,6 +292,7 @@ func _glb_vorlage(pfad: String) -> Dictionary:
 			var o: Node3D = haupt.inst_sicher(res)
 			if o == null:
 				return r
+			absichern(o)
 			var tl: Array = []
 			var fl: Array = _fluegel_pfad.get(pfad, [])
 			var rd: Dictionary = _raum_pfad.get(pfad, {})
@@ -318,6 +319,46 @@ func _glb_vorlage(pfad: String) -> Dictionary:
 			o.free()
 		glb_teile[pfad] = r
 	return glb_teile[pfad]
+
+## Absicherung für nachgeladene Modelle (Wahrzeichen, 16.12.): netz/einstellungen.json
+##  modelle.knoten_aus: Knotennamen wie im glb („Leuchtfeuer.licht_erwacht“), die nicht gezeichnet werden (Zustände, die erst eine Quest zeigt)
+##  modelle.material_deckend: Materialnamen („Props_Glas“), die deckend statt durchsichtig gezeichnet werden (falls Durchsicht falsch aussieht)
+const KNOTEN_AUS := ["Leuchtfeuer.licht_erwacht"]
+static func absichern(o: Node) -> void:
+	var aus := {}
+	for k in Werte.liste("modelle.knoten_aus", KNOTEN_AUS):
+		aus[_knotenname(String(k))] = true
+	var deckend := {}
+	for m in Werte.liste("modelle.material_deckend", []):
+		deckend[String(m).to_lower()] = true
+	var weg: Array = []
+	var stapel: Array = [o]
+	while stapel.size() > 0:
+		var n: Node = stapel.pop_back()
+		if n != o and aus.has(_knotenname(String(n.name))):
+			weg.append(n)
+			continue
+		for c in n.get_children():
+			stapel.append(c)
+		if not deckend.is_empty() and n is MeshInstance3D and (n as MeshInstance3D).mesh != null:
+			var mi := n as MeshInstance3D
+			var neu: Mesh = null
+			for si in mi.mesh.get_surface_count():
+				var mat := mi.mesh.surface_get_material(si)
+				if mat is BaseMaterial3D and deckend.has(String(mat.resource_name).to_lower()):
+					if neu == null:
+						neu = mi.mesh.duplicate()
+					var m2 := (mat as BaseMaterial3D).duplicate() as BaseMaterial3D
+					m2.transparency = BaseMaterial3D.TRANSPARENCY_DISABLED
+					var c := m2.albedo_color
+					c.a = 1.0
+					m2.albedo_color = c
+					neu.surface_set_material(si, m2)
+			if neu != null:
+				mi.mesh = neu
+	for n in weg:
+		n.get_parent().remove_child(n)
+		n.free()
 
 ## Wie main._meshes_sammeln, aber Teile unter einem Flügelknoten (Name wie im glb, Godot ersetzt „.“ u. a. durch „_“) kommen in ft[i] statt in tl
 static func _knotenname(n: String) -> String:
