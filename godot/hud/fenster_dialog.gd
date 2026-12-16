@@ -74,6 +74,14 @@ func _ready() -> void:
 	if daten.has("bild_du"):
 		_bilder["Du"] = daten["bild_du"]
 	_bei_wahl = daten.get("bei_wahl", null)
+	# Server-Nachricht {npc, dialog: {zeilen, antworten}}: beim ersten Öffnen auspacken (Befund Build 114: das Fenster las nur die oberste Ebene,
+	# öffnete leer und schloss sofort – kein Quest-Gespräch kam an)
+	if daten.get("dialog") is Dictionary:
+		var dd: Dictionary = daten["dialog"]
+		if not daten.has("zeilen"):
+			daten["zeilen"] = dd.get("zeilen", [])
+		if not daten.has("antworten") and not daten.get("ende", false):
+			daten["antworten"] = dd.get("antworten", [])
 	_schlange = daten.get("zeilen", []).duplicate()
 	var a = daten.get("antworten", [])
 	_wahl = a.duplicate() if a is Array and a.size() > 0 else null
