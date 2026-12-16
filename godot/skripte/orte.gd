@@ -253,6 +253,8 @@ func _interaktion_bei(p: Vector3):
 
 ## Text lesen bzw. bei Türen/Treppen/Höhleneingängen: erst hinlaufen, dann (bei Boss-Räumen: Wahlfenster) hineinspringen. Netz.hingehen verwirft die Ankunft bei neuem Ziel.
 func _interaktion_tun(ia: Array, held: Vector2) -> void:
+	if _stein_tun(ia, held):
+		return
 	var text := String(ia[5])
 	var tuer: Dictionary = ia[6] if ia.size() > 6 and ia[6] is Dictionary else {}
 	if tuer.is_empty():
@@ -276,6 +278,32 @@ func _interaktion_tun(ia: Array, held: Vector2) -> void:
 		else:
 			Netz.springen_welt(ziel)
 	Netz.hingehen(stand, tun)
+
+## Etappe 1, Splitternetz: Interaktion „splitterstein_<id>“ → Stein aus netz/splitternetz.json (nur wenn das Netz an ist), sonst {}
+func _stein_von(ia: Array) -> Dictionary:
+	var n := String(ia[0])
+	if not n.begins_with("splitterstein_") or not Netz.has_method("splitternetz_an") or not Netz.splitternetz_an():
+		return {}
+	return Netz.splitterstein(n.substr(14))
+
+## Tipp auf einen Splitterstein: gebunden → Hinweis; sonst hingehen (≤ STEIN_WEIT) und binden. true = verarbeitet
+func _stein_tun(ia: Array, held: Vector2) -> bool:
+	var st := _stein_von(ia)
+	if st.is_empty():
+		return false
+	var name := String(st.get("name", ""))
+	if Netz.stein_frei(st):
+		_chat("%s ist gebunden – dein Wegstein kennt diesen Ort. | %s is bound – your waystone knows this place." % [name, name])
+		return true
+	if st.get("quest") is Dictionary or st.has("spaeter"):
+		_chat(String(st.get("spaeter", st.get("sperre", ""))))
+		return true
+	var ort := Vector2(float(ia[2]), float(ia[3]))
+	Spielzustand.tat_zeigen(Tx.t("Splitterstein binden"))
+	var stand := _stand(ort, held, minf(2.4, float(Netz.splitternetz().get("weit", 3)) - 0.4), true)
+	var sid := String(st["id"])
+	Netz.hingehen(stand, func(): Netz.stein_binden(sid))
+	return true
 
 ## Langdruck-Menü: Einträge für das, was am Bodenpunkt p liegt (Bank, Schilder/Türen, Kapitän); Taten wie beim Tipp (erst hinlaufen)
 func ziele(bild: Vector2, p: Vector3, kamera: Camera3D, held_pos: Vector3) -> Array:
@@ -306,8 +334,14 @@ func ziele(bild: Vector2, p: Vector3, kamera: Camera3D, held_pos: Vector3) -> Ar
 		var tuer: bool = ia.size() > 6 and ia[6] is Dictionary
 		var knopf: String = String(ia[6].get("knopf", "")) if tuer else ""
 		var iaa: Array = ia
-		aus.append({"art": "tuer" if tuer else "schild", "name": str(ia[0]).capitalize().replace("_", " "), "farbe": "objekt",
-			"aktionen": [{"text": knopf if knopf != "" else ("Eintreten" if tuer else "Lesen"), "sym": "🚪" if tuer else "📜", "haupt": true, "tat": func(): _interaktion_tun(iaa, held)}]})
+		var st := _stein_von(ia)
+		if not st.is_empty():   # Etappe 1: Splitterstein binden (250 Splitter) bzw. schon gebunden
+			var frei: bool = Netz.stein_frei(st)
+			aus.append({"art": "schild", "name": String(st.get("name", "")), "farbe": "objekt",
+				"aktionen": [{"text": Tx.t("Gebunden") if frei else (Tx.t("Binden (%d Splitter)") % int(Netz.splitternetz().get("preis", 250))), "sym": "💎", "haupt": true, "tat": func(): _interaktion_tun(iaa, held)}]})
+		else:
+			aus.append({"art": "tuer" if tuer else "schild", "name": str(ia[0]).capitalize().replace("_", " "), "farbe": "objekt",
+				"aktionen": [{"text": knopf if knopf != "" else ("Eintreten" if tuer else "Lesen"), "sym": "🚪" if tuer else "📜", "haupt": true, "tat": func(): _interaktion_tun(iaa, held)}]})
 	return aus
 
 ## Bankschalter und Bankkisten als Modelle (Stationen wie alle anderen, Wunsch des Nutzers 15.12.): bankschalter.glb / bankkiste.glb (bauen_skilling.py -> modelle/bank),

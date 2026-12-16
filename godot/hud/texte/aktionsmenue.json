@@ -107,5 +107,8 @@
 "Bank öffnen": "Open bank",
 "Ablegen/Abheben": "Deposit/Withdraw",
 "Bankschalter": "Bank counter",
-"Bankkiste": "Bank chest"
+"Bankkiste": "Bank chest",
+"Splitterstein binden": "Bind shard stone",
+"Gebunden": "Bound",
+"Binden (%d Splitter)": "Bind (%d shards)"
 }

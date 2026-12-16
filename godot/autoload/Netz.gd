@@ -722,6 +722,70 @@ func _heimteleport_antwort(m: Dictionary) -> void:
 func wegstein_reiben(ziel: String) -> void:
 	_senden({"t": "wegstein", "ziel": ziel})
 
+# ───── Etappe 1: Splitternetz (shared/splitternetz.ts → netz/splitternetz.json) ─────
+var _netz := {}
+func splitternetz() -> Dictionary:
+	if _netz.is_empty():
+		var f := FileAccess.open("res://netz/splitternetz.json", FileAccess.READ)
+		if f:
+			var d = JSON.parse_string(f.get_as_text())
+			if d is Dictionary: _netz = d
+	return _netz
+
+func splitternetz_an() -> bool:
+	return etappe_an(1)
+
+func _merker_hat(m: String) -> bool:
+	var roh = Spielzustand.inventar.get("roh", {})
+	return roh is Dictionary and roh.get("merker") is Array and m in roh["merker"]
+
+func _quest_gilt(qid: String, wenn) -> bool:
+	for q in quests_daten():
+		if String(q.get("id", "")) == qid:
+			return NetzQuestlogik.gilt(q, _stand(qid), wenn)
+	return false
+
+## Ist der Stein frei? Wie shared/splitternetz.ts steinFrei: gesetzt UND (Quest | gebunden (Merker splitterstein_<id>) | altes Wegstein-Ziel war frei)
+func stein_frei(st: Dictionary) -> bool:
+	if not st.has("x") or st.has("spaeter"):
+		return false
+	if st.get("quest") is Dictionary:
+		return _quest_gilt(String(st.quest.id), st.quest.get("wenn"))
+	if _merker_hat("splitterstein_" + String(st.id)):
+		return true
+	var alt := String(st.get("ersetzt", ""))
+	if alt != "":
+		for z in splitternetz().get("alt", []):
+			if String(z.id) == alt:
+				return _quest_gilt(String(z.quest), z.get("wenn"))
+	return false
+
+## Ziele des Wegsteins: mit Splitternetz die freien Steine, sonst die freien alten Ziele (shared/wegstein.ts wegzieleFrei) – [{id, name}]
+func wegziele() -> Array:
+	var aus: Array = []
+	if splitternetz_an():
+		for st in splitternetz().get("steine", []):
+			if stein_frei(st):
+				aus.append({"id": String(st.id), "name": String(st.name)})
+	else:
+		for z in splitternetz().get("alt", []):
+			if _quest_gilt(String(z.quest), z.get("wenn")):
+				aus.append({"id": String(z.id), "name": String(z.name)})
+	return aus
+
+## Splitterstein zum Interaktionsnamen „splitterstein_<id>“ (Weltdaten), {} wenn unbekannt
+func splitterstein(id: String) -> Dictionary:
+	for st in splitternetz().get("steine", []):
+		if String(st.id) == id:
+			return st
+	return {}
+
+## Am Stein binden (250 Splitter, der Server prüft Nähe, Preis, Quest) → Antwort „splitterstein“ als Systemzeile
+func stein_binden(id: String) -> void:
+	_aktiv_zuletzt = Time.get_ticks_msec()
+	_pos_melden(true)
+	_senden({"t": "splitterstein", "id": id})
+
 ## Held an eine neue Stelle (Weltfelder) setzen: Kampfwelt verlassen und dort neu betreten (wie kampfVersetzt im Web)
 ## tor = true: Tür, Treppe, Ausgang in der Welt (wie kampfVersetzt im Web: abreise tp false); sonst Teleport (Wegstein, Fähre …)
 func _versetzen(wx: float, wy: float, tor := false) -> void:
@@ -1576,6 +1640,9 @@ func _nachricht(roh: String) -> void:
 				_system("Du reist nach %s. | You travel to %s." % [m.get("name", ""), m.get("name", "")])
 				_versetzen(float(m.x), float(m.y))
 			elif m.has("text"):
+				_system(String(m.text))
+		"splitterstein":   # Etappe 1: Antwort beim Binden
+			if m.has("text"):
 				_system(String(m.text))
 		"zurueck":
 			if m.has("x") and m.has("y"):
