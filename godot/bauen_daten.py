@@ -114,12 +114,9 @@ for fg in []:
 wache = next(fg for fg in spiel["figuren"] if fg["figur"] == "wache")
 # Rechtecke (x0, z0, x1, z1 einschließlich, Weltfelder minus 6400) aus welt3d/npc3d.ts WANDERER
 WANDERER = [
-    # Nia nicht mehr als Wanderer: sie steht als echte Figur vom Server am Salon (netz/npcs.json salon_nia, #501/#503) – sonst gab es zwei Nias (Befund Build 112)
-    {"datei": "npc_buergermeister_waldmark", "drinnen": [35, 14, 41, 18], "draussen": None},
-    {"datei": "npc_marktfrau", "drinnen": [42, 28, 55, 37], "draussen": None},
-    {"datei": "npc_alter_bauer", "drinnen": [42, 28, 55, 37], "draussen": None},
+    # Keine Wanderer mit dem Modell einer Figur, die der Server stellt (netz/npcs.json): Nia (salon_nia, #501/#503), Bürgermeister Waldmark, Marktfrau,
+    # alter Bauer, Fischer – sonst standen sie doppelt in der Waldmark (Befund Build 112, Test ci/salon_nia_test)
     {"datei": "npc_junger_knecht", "drinnen": [42, 28, 55, 37], "draussen": None},
-    {"datei": "npc_fischer", "drinnen": [42, 28, 55, 37], "draussen": None},
 ]
 json.dump({"sprites": sprites, "wache": {"x": wache["x"], "y": wache["y"], "links": bool(wache.get("links"))}, "wanderer": WANDERER}, open("daten/npcs.json", "w"), indent=1)
 TEILE_ALLE = ["waffe.schwert.ritter.mobil", "schild.rund.mobil", "waffe.bogen.jagd.mobil", "waffe.stab.hirte.mobil"]   # alle drei Startwaffen (Mitspieler wählen frei)

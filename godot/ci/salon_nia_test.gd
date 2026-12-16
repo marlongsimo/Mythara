@@ -12,7 +12,7 @@ func _ready() -> void:
 		if String(Spielzustand.npcs[id].get("salon", "")) != "":
 			haendler += 1
 	print("SALON_NIA Figuren mit salon: ", haendler)
-	# Keine zweite Nia (Befund Build 112): kein Wanderer aus daten/npcs.json mit dem Modell einer Figur, die der Server schon stellt
+	# Keine doppelten Figuren (Befund Build 112): kein Wanderer aus daten/npcs.json mit dem Modell einer Figur, die der Server schon stellt
 	var modelle := {}
 	for id in Spielzustand.npcs:
 		modelle[String(Spielzustand.npcs[id].get("art", "")).replace(".", "_")] = id
@@ -22,5 +22,5 @@ func _ready() -> void:
 		if modelle.has(String(w["datei"])):
 			doppelt.append(String(w["datei"]))
 	print("SALON_NIA doppelte Figuren (Wanderer = Server-Figur): ", doppelt)
-	ok = ok and not doppelt.has("npc_nia")
+	ok = ok and doppelt.is_empty()
 	get_tree().quit(0 if ok else 1)
