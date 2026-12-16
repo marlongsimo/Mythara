@@ -22,6 +22,8 @@
   "sandquell_herberge": {"x":7372,"y":6727.4,"blick":[0,1],"vor":[7372,6728.7]},
   "sandquell_markt": {"x":7378,"y":6753.4,"blick":[0,1],"vor":[7378,6754.7]},
   "sandquell_quelle": {"x":7386,"y":6745,"blick":[0,1],"vor":[7386,6746.3]},
+  "kontor_sandwaage": {"x":7239.09,"y":6636.26,"blick":[-0.707,0.707],"vor":[7237.67,6637.68]},
+  "kontor_steinhag": {"x":6996.91,"y":5996.99,"blick":[0.707,-0.707],"vor":[6998.33,5995.57]},
   "steinhag_taverne": {"x":7010,"y":5879.8,"blick":[0,1],"vor":[7010,5881.1]},
   "steinhag_schmiede": {"x":7006,"y":5917.6,"blick":[0,1],"vor":[7006,5918.900000000001]},
   "steinhag_allerlei": {"x":6982,"y":5897.4,"blick":[0,-1],"vor":[6982,5894.6]},
