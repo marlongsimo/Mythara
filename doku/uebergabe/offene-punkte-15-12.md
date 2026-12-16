@@ -30,3 +30,9 @@ Danach: Figuren-Werkstatt, Rüstungs-Werkstatt, Lore v2 umsetzen (`doku/konzepte
 - **Quest-Pfeil am Boden (Godot-Spiel, nach Build 2.0, Nutzer 15.12.):** Den vorhandenen Zielpfeil am Fuß des Helden (darsteller.gd, fx „pfeil“) für die verfolgte Quest einschalten. Er zeigt zum nächsten Ziel, verschwindet in Zielnähe, ohne verfolgte Quest gibt es keinen Pfeil.
 - **Mehr App-Store-Bilder und Werbezeilen:** siehe Chat „App-Store-Bilder“.
 - **Lore-Film 4–5 Min. (nach Build 2.0, Nutzer 15.12.):** Ein Video über die Lore von Riftmere nach `doku/konzepte/lore-riftmere-v2.md`: Wie Riftmere wurde, was passiert ist, der Weg des Gerufenen. Gemischt aus Szenen aus dem Spiel (Godot-Aufnahmen) und gezeichneten bzw. animierten Szenen, z. B. auf dem Schiff, das in den Splittersturm gerät. Eigener Chat „Video“ nach Build 2.0. Zuerst ein Drehbuch mit Szenenliste und Sprechertext an den Nutzer. Entschieden (Nutzer 15.12.): gezeichnete Szenen als schlichte 2D-Animation per Code; keine Stimme, sondern Texttafeln und Musik (nur CC0 oder vom Nutzer selbst).
+
+## Nächste Phase nach Build 113 (Nutzer 16.12.)
+1. **Etappe 1 in Godot** vollständig (alles, was Etappe 1 im Web freischaltet, auch in der App).
+2. **Etappe 2**: Skilling-Bosse und Lichtergrotte, samt allem, was dafür nötig ist (Server-Stand in PR #315, bisher nur Admin).
+3. **Lagerscheine** in Godot (Konzept doku/konzepte/lagerscheine.md, Regeln vom 30.11.).
+4. **Großmarkt / Handelskontor** in der Wüste: Siedlung „Sandwaage“, Spieler handeln miteinander über Kauf- und Verkaufsaufträge (Konzept doku/konzepte/handelskontor.md, Entscheidungen vom 30.11.: keine Gebühr, 6 Auftragsplätze, Splitterstein 30–40 Felder vor der Siedlung, Meldungen im Chat, anonym).
