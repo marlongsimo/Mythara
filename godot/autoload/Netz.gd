@@ -2463,6 +2463,11 @@ func _npcs_setzen() -> void:
 	var d = JSON.parse_string(f.get_as_text())
 	if not (d is Dictionary):
 		return
+	# Figuren, die erst dieser Build kann (netz/npcs_neu.json: Kontor-Händler, Jagdmeisterinnen, Liam) – ältere Apps lesen die Datei nicht
+	if FileAccess.file_exists("res://netz/npcs_neu.json"):
+		var dn = JSON.parse_string(FileAccess.get_file_as_string("res://netz/npcs_neu.json"))
+		if dn is Dictionary:
+			d.merge(dn, true)
 	# Händler und Questfigur an derselben Stelle (gleicher Name nah beieinander oder dieselbe Stelle) sind EINE Figur, wie im Web (anStelle):
 	# die Questfigur bleibt, der Laden hängt an ihr (Fehlerliste F12)
 	var weg := {}
