@@ -1,0 +1,21 @@
+<!doctype html><html><body style="margin:0;background:transparent"><canvas id=c></canvas>
+<script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js","three/addons/":"/node_modules/three/examples/jsm/"}}</script>
+<script type="module">
+import * as THREE from 'three';
+import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+import {MeshoptDecoder} from 'three/addons/libs/meshopt_decoder.module.js';
+const q=new URLSearchParams(location.search); const files=q.getAll('f'); const cols=+(q.get('cols')||4), cell=+(q.get('cell')||300), bg=q.get('bg')||'0x10161c';
+const rows=Math.ceil(files.length/cols); const c=document.getElementById('c'); c.width=cols*cell; c.height=rows*cell;
+const r=new THREE.WebGLRenderer({canvas:c,antialias:true,alpha:true,preserveDrawingBuffer:true}); r.setSize(cols*cell,rows*cell,false); r.setScissorTest(true); r.setClearColor(0x000000,0);
+const ld=new GLTFLoader(); ld.setMeshoptDecoder(MeshoptDecoder);
+const yaw=(+(q.get('yaw')||35))*Math.PI/180;
+for(let i=0;i<files.length;i++){
+  const g=await new Promise((res,rej)=>ld.load(files[i],res,undefined,rej));
+  const sc=new THREE.Scene();  sc.add(new THREE.HemisphereLight(0x8899aa,0x221a14,+(q.get('amb')||1.2))); const dl=new THREE.DirectionalLight(0xffffff,+(q.get('sun')||1.5)); dl.position.set(2,4,3); sc.add(dl);
+  sc.add(g.scene); const b=new THREE.Box3().setFromObject(g.scene); const ctr=b.getCenter(new THREE.Vector3()), sz=b.getSize(new THREE.Vector3()); const R=Math.max(sz.x,sz.y,sz.z)*1.1;
+  const cam=new THREE.PerspectiveCamera(30,1,0.01,100); const d=R/Math.tan(15*Math.PI/180)*0.9; cam.position.set(ctr.x+Math.sin(yaw)*d,ctr.y+R*0.45,ctr.z+Math.cos(yaw)*d); cam.lookAt(ctr);
+  const x=(i%cols)*cell,y=(rows-1-Math.floor(i/cols))*cell; r.setViewport(x,y,cell,cell); r.setScissor(x,y,cell,cell); r.render(sc,cam);
+  console.log(files[i].split('/').pop(), 'size', sz.x.toFixed(2),sz.y.toFixed(2),sz.z.toFixed(2));
+}
+window.FERTIG=true;
+</script></body></html>

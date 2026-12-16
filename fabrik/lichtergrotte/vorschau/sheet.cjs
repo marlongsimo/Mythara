@@ -1,0 +1,5 @@
+const {chromium}=require('playwright');const http=require('http'),fs=require('fs'),path=require('path');
+const srv=http.createServer((q,s)=>{const u=decodeURIComponent(q.url.split('?')[0]);const f=path.join('/',u.startsWith('/node_modules')||u.endsWith('.html')?'tmp/rend'+u:u);fs.readFile(f,(e,d)=>{if(e){s.writeHead(404);s.end();return}s.writeHead(200,{'content-type':f.endsWith('.html')?'text/html':f.endsWith('.js')||f.endsWith('.mjs')?'text/javascript':'application/octet-stream'});s.end(d)})}).listen(8124,async()=>{
+ const [,, out, ...args]=process.argv; const b=await chromium.launch({args:['--use-gl=swiftshader','--enable-unsafe-swiftshader','--no-sandbox']});const p=await b.newPage({viewport:{width:1300,height:900}});
+ p.on('console',m=>{const t=m.text();if(!/GL Driver/.test(t))console.log(t.slice(0,200))});p.on('pageerror',e=>console.log('err',e.message));
+ await p.goto('http://localhost:8124/sheet.html?'+args.join('&'));await p.waitForFunction('window.FERTIG',{timeout:90000});await p.locator('canvas').screenshot({path:out});await b.close();srv.close();});
