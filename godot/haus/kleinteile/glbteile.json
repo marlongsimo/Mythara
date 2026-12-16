@@ -1,1 +1,884 @@
-[]
+[
+ {
+  "glb": "mauern/palisade_2m.glb",
+  "x": 11.65,
+  "y": 31,
+  "s": 1,
+  "ry": -1.5708
+ },
+ {
+  "glb": "mauern/palisade_2m.glb",
+  "x": 11.65,
+  "y": 29,
+  "s": 1,
+  "ry": -1.5708
+ },
+ {
+  "glb": "mauern/palisade_2m.glb",
+  "x": 11.65,
+  "y": 27,
+  "s": 1,
+  "ry": -1.5708
+ },
+ {
+  "glb": "mauern/palisade_2m.glb",
+  "x": 11.65,
+  "y": 25,
+  "s": 1,
+  "ry": -1.5708
+ },
+ {
+  "glb": "mauern/palisade_2m.glb",
+  "x": 11.65,
+  "y": 23,
+  "s": 1,
+  "ry": -1.5708
+ },
+ {
+  "glb": "mauern/palisade_2m.glb",
+  "x": 11.65,
+  "y": 21,
+  "s": 1,
+  "ry": -1.5708
+ },
+ {
+  "glb": "mauern/palisade_2m.glb",
+  "x": 11.65,
+  "y": 19,
+  "s": 1,
+  "ry": -1.5708
+ },
+ {
+  "glb": "mauern/palisade_2m.glb",
+  "x": 11.65,
+  "y": 17,
+  "s": 1,
+  "ry": -1.5708
+ },
+ {
+  "glb": "mauern/palisade_2m.glb",
+  "x": 11.65,
+  "y": 15,
+  "s": 1,
+  "ry": -1.5708
+ },
+ {
+  "glb": "mauern/palisade_2m.glb",
+  "x": 11.65,
+  "y": 13,
+  "s": 1,
+  "ry": -1.5708
+ },
+ {
+  "glb": "mauern/palisade_2m.glb",
+  "x": 11.65,
+  "y": 11,
+  "s": 1,
+  "ry": -1.5708
+ },
+ {
+  "glb": "mauern/palisade_2m.glb",
+  "x": 11.65,
+  "y": 9,
+  "s": 1,
+  "ry": -1.5708
+ },
+ {
+  "glb": "mauern/palisade_ecke.glb",
+  "x": 11.65,
+  "y": 7.65,
+  "s": 1,
+  "ry": 0.0
+ },
+ {
+  "glb": "mauern/palisade_2m.glb",
+  "x": 13,
+  "y": 7.65,
+  "s": 1,
+  "ry": 0.0
+ },
+ {
+  "glb": "mauern/palisade_2m.glb",
+  "x": 15,
+  "y": 7.65,
+  "s": 1,
+  "ry": 0.0
+ },
+ {
+  "glb": "mauern/palisade_2m.glb",
+  "x": 17,
+  "y": 7.65,
+  "s": 1,
+  "ry": 0.0
+ },
+ {
+  "glb": "mauern/palisade_2m.glb",
+  "x": 19,
+  "y": 7.65,
+  "s": 1,
+  "ry": 0.0
+ },
+ {
+  "glb": "mauern/palisade_2m.glb",
+  "x": 21,
+  "y": 7.65,
+  "s": 1,
+  "ry": 0.0
+ },
+ {
+  "glb": "mauern/palisade_2m.glb",
+  "x": 23,
+  "y": 7.65,
+  "s": 1,
+  "ry": 0.0
+ },
+ {
+  "glb": "mauern/palisade_2m.glb",
+  "x": 25,
+  "y": 7.65,
+  "s": 1,
+  "ry": 0.0
+ },
+ {
+  "glb": "mauern/palisade_2m.glb",
+  "x": 27,
+  "y": 7.65,
+  "s": 1,
+  "ry": 0.0
+ },
+ {
+  "glb": "mauern/palisade_2m.glb",
+  "x": 29,
+  "y": 7.65,
+  "s": 1,
+  "ry": 0.0
+ },
+ {
+  "glb": "mauern/palisade_2m.glb",
+  "x": 31,
+  "y": 7.65,
+  "s": 1,
+  "ry": 0.0
+ },
+ {
+  "glb": "mauern/palisade_2m.glb",
+  "x": 33,
+  "y": 7.65,
+  "s": 1,
+  "ry": 0.0
+ },
+ {
+  "glb": "mauern/palisade_2m.glb",
+  "x": 35,
+  "y": 7.65,
+  "s": 1,
+  "ry": 0.0
+ },
+ {
+  "glb": "mauern/palisade_2m.glb",
+  "x": 37,
+  "y": 7.65,
+  "s": 1,
+  "ry": 0.0
+ },
+ {
+  "glb": "mauern/palisade_2m.glb",
+  "x": 39,
+  "y": 7.65,
+  "s": 1,
+  "ry": 0.0
+ },
+ {
+  "glb": "mauern/palisade_2m.glb",
+  "x": 41,
+  "y": 7.65,
+  "s": 1,
+  "ry": 0.0
+ },
+ {
+  "glb": "mauern/palisade_2m.glb",
+  "x": 43,
+  "y": 7.65,
+  "s": 1,
+  "ry": 0.0
+ },
+ {
+  "glb": "mauern/palisade_2m.glb",
+  "x": 45,
+  "y": 7.65,
+  "s": 1,
+  "ry": 0.0
+ },
+ {
+  "glb": "mauern/palisade_2m.glb",
+  "x": 47,
+  "y": 7.65,
+  "s": 1,
+  "ry": 0.0
+ },
+ {
+  "glb": "mauern/palisade_2m.glb",
+  "x": 49,
+  "y": 7.65,
+  "s": 1,
+  "ry": 0.0
+ },
+ {
+  "glb": "mauern/palisade_2m.glb",
+  "x": 51,
+  "y": 7.65,
+  "s": 1,
+  "ry": 0.0
+ },
+ {
+  "glb": "mauern/palisade_2m.glb",
+  "x": 53,
+  "y": 7.65,
+  "s": 1,
+  "ry": 0.0
+ },
+ {
+  "glb": "mauern/palisade_2m.glb",
+  "x": 55,
+  "y": 7.65,
+  "s": 1,
+  "ry": 0.0
+ },
+ {
+  "glb": "mauern/palisade_2m.glb",
+  "x": 57,
+  "y": 7.65,
+  "s": 1,
+  "ry": 0.0
+ },
+ {
+  "glb": "mauern/palisade_2m.glb",
+  "x": 59,
+  "y": 7.65,
+  "s": 1,
+  "ry": 0.0
+ },
+ {
+  "glb": "mauern/palisade_2m.glb",
+  "x": 61,
+  "y": 7.65,
+  "s": 1,
+  "ry": 0.0
+ },
+ {
+  "glb": "mauern/palisade_2m.glb",
+  "x": 63,
+  "y": 7.65,
+  "s": 1,
+  "ry": 0.0
+ },
+ {
+  "glb": "mauern/palisade_ecke.glb",
+  "x": 90.35,
+  "y": 7.65,
+  "s": 1,
+  "ry": 0.0
+ },
+ {
+  "glb": "mauern/palisade_2m.glb",
+  "x": 90.35,
+  "y": 9,
+  "s": 1,
+  "ry": -1.5708
+ },
+ {
+  "glb": "mauern/palisade_2m.glb",
+  "x": 90.35,
+  "y": 11,
+  "s": 1,
+  "ry": -1.5708
+ },
+ {
+  "glb": "mauern/palisade_2m.glb",
+  "x": 90.35,
+  "y": 13,
+  "s": 1,
+  "ry": -1.5708
+ },
+ {
+  "glb": "mauern/palisade_2m.glb",
+  "x": 90.35,
+  "y": 15,
+  "s": 1,
+  "ry": -1.5708
+ },
+ {
+  "glb": "mauern/palisade_2m.glb",
+  "x": 90.35,
+  "y": 17,
+  "s": 1,
+  "ry": -1.5708
+ },
+ {
+  "glb": "mauern/palisade_2m.glb",
+  "x": 90.35,
+  "y": 19,
+  "s": 1,
+  "ry": -1.5708
+ },
+ {
+  "glb": "mauern/palisade_2m.glb",
+  "x": 90.35,
+  "y": 21,
+  "s": 1,
+  "ry": -1.5708
+ },
+ {
+  "glb": "mauern/palisade_2m.glb",
+  "x": 90.35,
+  "y": 23,
+  "s": 1,
+  "ry": -1.5708
+ },
+ {
+  "glb": "mauern/palisade_2m.glb",
+  "x": 90.35,
+  "y": 25,
+  "s": 1,
+  "ry": -1.5708
+ },
+ {
+  "glb": "mauern/palisade_2m.glb",
+  "x": 90.35,
+  "y": 27,
+  "s": 1,
+  "ry": -1.5708
+ },
+ {
+  "glb": "mauern/palisade_2m.glb",
+  "x": 90.35,
+  "y": 29,
+  "s": 1,
+  "ry": -1.5708
+ },
+ {
+  "glb": "mauern/palisade_2m.glb",
+  "x": 65,
+  "y": 7.65,
+  "s": 1,
+  "ry": 0.0
+ },
+ {
+  "glb": "mauern/palisade_2m.glb",
+  "x": 67,
+  "y": 7.65,
+  "s": 1,
+  "ry": 0.0
+ },
+ {
+  "glb": "mauern/palisade_2m.glb",
+  "x": 69,
+  "y": 7.65,
+  "s": 1,
+  "ry": 0.0
+ },
+ {
+  "glb": "mauern/palisade_2m.glb",
+  "x": 71,
+  "y": 7.65,
+  "s": 1,
+  "ry": 0.0
+ },
+ {
+  "glb": "mauern/palisade_2m.glb",
+  "x": 73,
+  "y": 7.65,
+  "s": 1,
+  "ry": 0.0
+ },
+ {
+  "glb": "mauern/palisade_2m.glb",
+  "x": 75,
+  "y": 7.65,
+  "s": 1,
+  "ry": 0.0
+ },
+ {
+  "glb": "mauern/palisade_2m.glb",
+  "x": 77,
+  "y": 7.65,
+  "s": 1,
+  "ry": 0.0
+ },
+ {
+  "glb": "mauern/palisade_2m.glb",
+  "x": 79,
+  "y": 7.65,
+  "s": 1,
+  "ry": 0.0
+ },
+ {
+  "glb": "mauern/palisade_2m.glb",
+  "x": 81,
+  "y": 7.65,
+  "s": 1,
+  "ry": 0.0
+ },
+ {
+  "glb": "mauern/palisade_2m.glb",
+  "x": 83,
+  "y": 7.65,
+  "s": 1,
+  "ry": 0.0
+ },
+ {
+  "glb": "mauern/palisade_2m.glb",
+  "x": 85,
+  "y": 7.65,
+  "s": 1,
+  "ry": 0.0
+ },
+ {
+  "glb": "mauern/palisade_2m.glb",
+  "x": 87,
+  "y": 7.65,
+  "s": 1,
+  "ry": 0.0
+ },
+ {
+  "glb": "mauern/palisade_2m.glb",
+  "x": 89,
+  "y": 7.65,
+  "s": 1,
+  "ry": 0.0
+ },
+ {
+  "glb": "mauern/palisade_ecke.glb",
+  "x": 11.65,
+  "y": 58.35,
+  "s": 1,
+  "ry": 0.0
+ },
+ {
+  "glb": "mauern/palisade_2m.glb",
+  "x": 13,
+  "y": 58.35,
+  "s": 1,
+  "ry": 0.0
+ },
+ {
+  "glb": "mauern/palisade_2m.glb",
+  "x": 15,
+  "y": 58.35,
+  "s": 1,
+  "ry": 0.0
+ },
+ {
+  "glb": "mauern/palisade_2m.glb",
+  "x": 17,
+  "y": 58.35,
+  "s": 1,
+  "ry": 0.0
+ },
+ {
+  "glb": "mauern/palisade_2m.glb",
+  "x": 19,
+  "y": 58.35,
+  "s": 1,
+  "ry": 0.0
+ },
+ {
+  "glb": "mauern/palisade_2m.glb",
+  "x": 21,
+  "y": 58.35,
+  "s": 1,
+  "ry": 0.0
+ },
+ {
+  "glb": "mauern/palisade_2m.glb",
+  "x": 23,
+  "y": 58.35,
+  "s": 1,
+  "ry": 0.0
+ },
+ {
+  "glb": "mauern/palisade_2m.glb",
+  "x": 25,
+  "y": 58.35,
+  "s": 1,
+  "ry": 0.0
+ },
+ {
+  "glb": "mauern/palisade_2m.glb",
+  "x": 27,
+  "y": 58.35,
+  "s": 1,
+  "ry": 0.0
+ },
+ {
+  "glb": "mauern/palisade_2m.glb",
+  "x": 29,
+  "y": 58.35,
+  "s": 1,
+  "ry": 0.0
+ },
+ {
+  "glb": "mauern/palisade_2m.glb",
+  "x": 31,
+  "y": 58.35,
+  "s": 1,
+  "ry": 0.0
+ },
+ {
+  "glb": "mauern/palisade_2m.glb",
+  "x": 11.65,
+  "y": 57,
+  "s": 1,
+  "ry": -1.5708
+ },
+ {
+  "glb": "mauern/palisade_2m.glb",
+  "x": 11.65,
+  "y": 55,
+  "s": 1,
+  "ry": -1.5708
+ },
+ {
+  "glb": "mauern/palisade_2m.glb",
+  "x": 11.65,
+  "y": 53,
+  "s": 1,
+  "ry": -1.5708
+ },
+ {
+  "glb": "mauern/palisade_2m.glb",
+  "x": 11.65,
+  "y": 51,
+  "s": 1,
+  "ry": -1.5708
+ },
+ {
+  "glb": "mauern/palisade_2m.glb",
+  "x": 11.65,
+  "y": 49,
+  "s": 1,
+  "ry": -1.5708
+ },
+ {
+  "glb": "mauern/palisade_2m.glb",
+  "x": 11.65,
+  "y": 47,
+  "s": 1,
+  "ry": -1.5708
+ },
+ {
+  "glb": "mauern/palisade_2m.glb",
+  "x": 11.65,
+  "y": 45,
+  "s": 1,
+  "ry": -1.5708
+ },
+ {
+  "glb": "mauern/palisade_2m.glb",
+  "x": 11.65,
+  "y": 43,
+  "s": 1,
+  "ry": -1.5708
+ },
+ {
+  "glb": "mauern/palisade_2m.glb",
+  "x": 11.65,
+  "y": 41,
+  "s": 1,
+  "ry": -1.5708
+ },
+ {
+  "glb": "mauern/palisade_2m.glb",
+  "x": 11.65,
+  "y": 39,
+  "s": 1,
+  "ry": -1.5708
+ },
+ {
+  "glb": "mauern/palisade_2m.glb",
+  "x": 11.65,
+  "y": 37,
+  "s": 1,
+  "ry": -1.5708
+ },
+ {
+  "glb": "mauern/palisade_2m.glb",
+  "x": 11.65,
+  "y": 35,
+  "s": 1,
+  "ry": -1.5708
+ },
+ {
+  "glb": "mauern/palisade_2m.glb",
+  "x": 11.65,
+  "y": 33,
+  "s": 1,
+  "ry": -1.5708
+ },
+ {
+  "glb": "mauern/palisade_2m.glb",
+  "x": 53,
+  "y": 58.35,
+  "s": 1,
+  "ry": 0.0
+ },
+ {
+  "glb": "mauern/palisade_2m.glb",
+  "x": 55,
+  "y": 58.35,
+  "s": 1,
+  "ry": 0.0
+ },
+ {
+  "glb": "mauern/palisade_2m.glb",
+  "x": 57,
+  "y": 58.35,
+  "s": 1,
+  "ry": 0.0
+ },
+ {
+  "glb": "mauern/palisade_2m.glb",
+  "x": 59,
+  "y": 58.35,
+  "s": 1,
+  "ry": 0.0
+ },
+ {
+  "glb": "mauern/palisade_2m.glb",
+  "x": 61,
+  "y": 58.35,
+  "s": 1,
+  "ry": 0.0
+ },
+ {
+  "glb": "mauern/palisade_2m.glb",
+  "x": 63,
+  "y": 58.35,
+  "s": 1,
+  "ry": 0.0
+ },
+ {
+  "glb": "mauern/palisade_2m.glb",
+  "x": 33,
+  "y": 58.35,
+  "s": 1,
+  "ry": 0.0
+ },
+ {
+  "glb": "mauern/palisade_2m.glb",
+  "x": 35,
+  "y": 58.35,
+  "s": 1,
+  "ry": 0.0
+ },
+ {
+  "glb": "mauern/palisade_2m.glb",
+  "x": 37,
+  "y": 58.35,
+  "s": 1,
+  "ry": 0.0
+ },
+ {
+  "glb": "mauern/palisade_2m.glb",
+  "x": 39,
+  "y": 58.35,
+  "s": 1,
+  "ry": 0.0
+ },
+ {
+  "glb": "mauern/palisade_2m.glb",
+  "x": 41,
+  "y": 58.35,
+  "s": 1,
+  "ry": 0.0
+ },
+ {
+  "glb": "mauern/palisade_2m.glb",
+  "x": 43,
+  "y": 58.35,
+  "s": 1,
+  "ry": 0.0
+ },
+ {
+  "glb": "mauern/palisade_2m.glb",
+  "x": 65,
+  "y": 58.35,
+  "s": 1,
+  "ry": 0.0
+ },
+ {
+  "glb": "mauern/palisade_2m.glb",
+  "x": 67,
+  "y": 58.35,
+  "s": 1,
+  "ry": 0.0
+ },
+ {
+  "glb": "mauern/palisade_2m.glb",
+  "x": 69,
+  "y": 58.35,
+  "s": 1,
+  "ry": 0.0
+ },
+ {
+  "glb": "mauern/palisade_2m.glb",
+  "x": 71,
+  "y": 58.35,
+  "s": 1,
+  "ry": 0.0
+ },
+ {
+  "glb": "mauern/palisade_2m.glb",
+  "x": 73,
+  "y": 58.35,
+  "s": 1,
+  "ry": 0.0
+ },
+ {
+  "glb": "mauern/palisade_2m.glb",
+  "x": 75,
+  "y": 58.35,
+  "s": 1,
+  "ry": 0.0
+ },
+ {
+  "glb": "mauern/palisade_2m.glb",
+  "x": 77,
+  "y": 58.35,
+  "s": 1,
+  "ry": 0.0
+ },
+ {
+  "glb": "mauern/palisade_2m.glb",
+  "x": 79,
+  "y": 58.35,
+  "s": 1,
+  "ry": 0.0
+ },
+ {
+  "glb": "mauern/palisade_2m.glb",
+  "x": 81,
+  "y": 58.35,
+  "s": 1,
+  "ry": 0.0
+ },
+ {
+  "glb": "mauern/palisade_2m.glb",
+  "x": 83,
+  "y": 58.35,
+  "s": 1,
+  "ry": 0.0
+ },
+ {
+  "glb": "mauern/palisade_2m.glb",
+  "x": 85,
+  "y": 58.35,
+  "s": 1,
+  "ry": 0.0
+ },
+ {
+  "glb": "mauern/palisade_2m.glb",
+  "x": 87,
+  "y": 58.35,
+  "s": 1,
+  "ry": 0.0
+ },
+ {
+  "glb": "mauern/palisade_2m.glb",
+  "x": 89,
+  "y": 58.35,
+  "s": 1,
+  "ry": 0.0
+ },
+ {
+  "glb": "mauern/palisade_ecke.glb",
+  "x": 90.35,
+  "y": 58.35,
+  "s": 1,
+  "ry": 0.0
+ },
+ {
+  "glb": "mauern/palisade_2m.glb",
+  "x": 90.35,
+  "y": 57,
+  "s": 1,
+  "ry": -1.5708
+ },
+ {
+  "glb": "mauern/palisade_2m.glb",
+  "x": 90.35,
+  "y": 55,
+  "s": 1,
+  "ry": -1.5708
+ },
+ {
+  "glb": "mauern/palisade_2m.glb",
+  "x": 90.35,
+  "y": 51,
+  "s": 1,
+  "ry": -1.5708
+ },
+ {
+  "glb": "mauern/palisade_2m.glb",
+  "x": 90.35,
+  "y": 53,
+  "s": 1,
+  "ry": -1.5708
+ },
+ {
+  "glb": "mauern/palisade_2m.glb",
+  "x": 90.35,
+  "y": 35,
+  "s": 1,
+  "ry": -1.5708
+ },
+ {
+  "glb": "mauern/palisade_2m.glb",
+  "x": 90.35,
+  "y": 37,
+  "s": 1,
+  "ry": -1.5708
+ },
+ {
+  "glb": "mauern/palisade_2m.glb",
+  "x": 90.35,
+  "y": 39,
+  "s": 1,
+  "ry": -1.5708
+ },
+ {
+  "glb": "mauern/palisade_2m.glb",
+  "x": 90.35,
+  "y": 41,
+  "s": 1,
+  "ry": -1.5708
+ },
+ {
+  "glb": "mauern/palisade_2m.glb",
+  "x": 90.35,
+  "y": 43,
+  "s": 1,
+  "ry": -1.5708
+ },
+ {
+  "glb": "mauern/palisade_2m.glb",
+  "x": 90.35,
+  "y": 45,
+  "s": 1,
+  "ry": -1.5708
+ },
+ {
+  "glb": "mauern/palisade_2m.glb",
+  "x": 90.35,
+  "y": 47,
+  "s": 1,
+  "ry": -1.5708
+ },
+ {
+  "glb": "mauern/palisade_2m.glb",
+  "x": 90.35,
+  "y": 49,
+  "s": 1,
+  "ry": -1.5708
+ }
+]

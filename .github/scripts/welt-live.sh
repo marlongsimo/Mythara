@@ -71,8 +71,9 @@ r2_pakete() {
   wollen="$({ if [ "$1" = WORKTREE ]; then cat echtzeit/download-liste.json; else git show "$1:echtzeit/download-liste.json"; fi; } 2>/dev/null | python3 -c 'import sys,json; d=json.load(sys.stdin); [print(p[0]) for p in d.get("pakete") or []]' || true)"
   [ -n "$wollen" ] || { echo "R2: Liste nennt keine Pakete"; return 0; }
   da="$(aws s3api list-objects-v2 --bucket "$R2_BUCKET" --prefix echtzeit/pakete/ --endpoint-url "$R2_EP" --query 'Contents[].Key' --output text)" || { echo "::error::R2 nicht erreichbar – nichts gepusht"; exit 1; }
+  local da_liste; da_liste="$(printf '%s\n' $da)"
   while IFS= read -r f; do
-    printf '%s\n' $da | grep -qxF "$f" && continue
+    grep -qxF "$f" <<< "$da_liste" && continue   # Here-String statt Pipe: grep -q beendet früh, printf bekäme SIGPIPE und pipefail meldete „fehlt“ (16.12.)
     [ -f "$f" ] || { echo "::error::R2: Paket $f fehlt (weder in R2 noch gebaut) – nichts gepusht"; exit 1; }
     aws s3 cp "$f" "s3://$R2_BUCKET/$f" --endpoint-url "$R2_EP" --only-show-errors --content-type application/octet-stream --cache-control "public, max-age=31536000, immutable" \
       || { echo "::error::R2: Hochladen von $f fehlgeschlagen – nichts gepusht"; exit 1; }
@@ -218,8 +219,8 @@ STAND="origin/$ZIEL"
 # gemergt (Pull-Requests nach feature/realtime-engine, Regel 8.12.), ist das gebaute Spiel veraltet. Ohne Änderung am Ergebnis gibt es keinen Commit.
 BAUEN=0
 LETZTER="$(git log -1 --format=%H "origin/$ZIEL" -- echtzeit/spiel.js || true)"
-GEAENDERT="$(git diff --name-only "$LETZTER" "origin/$ZIEL" -- realtime/client realtime/shared realtime/welt realtime/wiki realtime/build.mjs || true)"
-echo "Bau-Prüfung: letzter Bau ${LETZTER:0:8}, seither geändert: $(echo "$GEAENDERT" | wc -l) Dateien"   # (nicht über grep -q: pipefail + SIGPIPE ergäbe „nein“)
+GEAENDERT="$(git diff --name-only "$LETZTER" "origin/$ZIEL" -- realtime/client realtime/shared realtime/welt realtime/wiki realtime/build.mjs realtime/werkzeug || true)"   # werkzeug: weltzonen.py erzeugt shared/weltzonen.ts (16.12.: #553 neu, Server-Bau scheiterte)
+echo "Bau-Prüfung: letzter Bau ${LETZTER:0:8}, seither geändert: $(printf '%s' "$GEAENDERT" | grep -c . || true) Dateien"   # (nicht über grep -q: pipefail + SIGPIPE ergäbe „nein“)
 if [ -n "$LETZTER" ] && [ -n "$GEAENDERT" ]; then BAUEN=1; echo "Gebautes Spiel ist älter als der Quelltext – wird neu gebaut"; fi
 if [ "${#NEU[@]}" -gt 0 ] || [ "$BAUEN" = 1 ]; then
   # Arbeitskopie nur mit dem, was zum Bauen nötig ist (die Figuren-Fabrik mit ihren großen Dateien bleibt außen vor)
@@ -256,8 +257,8 @@ server_nachziehen "$STAND" || true
 # Gelöscht wird auf main nur, was in .github/main-loeschen.txt steht (einmalige Freigabe des Nutzers, #157) – nie etwas unter GESCHUETZT.
 MAIN_PFADE="echtzeit img UI wiki schau .github/scripts"   # schau: Filmszenen von Figuren (Nutzer 03.12., noindex, nur aus der Wache verlinkt)
 # Einzeldateien an der Wurzel von main (Quelle=Ziel), siehe seite/LIESMICH.md: die Startseite (#78) und die Weiterleitungen alter Einstiege
-MAIN_DATEIEN="realtime/client/startseite.html=index.html seite/manifest.webmanifest=manifest.webmanifest seite/spiel.html=spiel.html seite/robots.txt=robots.txt seite/sitemap.xml=sitemap.xml seite/bestenliste.html=bestenliste/index.html"
-GESCHUETZT='^(echtzeit/|fonts/|vendor/|supabase/|doku/|realtime/|img/startseite/|img/app/mythara-(180|192|512)|img/app/mythara-maske-512|img/favicon|\.github/|index\.html$|manifest\.webmanifest$|spiel\.html$|CNAME$|robots\.txt$|sitemap\.xml$|verbindung\.js$|UI/mythara-ui\.css$)'
+MAIN_DATEIEN="realtime/client/startseite.html=index.html seite/manifest.webmanifest=manifest.webmanifest seite/spiel.html=spiel.html seite/robots.txt=robots.txt seite/sitemap.xml=sitemap.xml seite/bestenliste.html=bestenliste/index.html seite/nutzungsbedingungen.html=nutzungsbedingungen.html seite/datenschutz.html=datenschutz.html"
+GESCHUETZT='^(echtzeit/|fonts/|vendor/|supabase/|doku/|realtime/|img/startseite/|img/app/mythara-(180|192|512)|img/app/mythara-maske-512|img/favicon|\.github/|index\.html$|manifest\.webmanifest$|spiel\.html$|CNAME$|robots\.txt$|sitemap\.xml$|nutzungsbedingungen\.html$|datenschutz\.html$|verbindung\.js$|UI/mythara-ui\.css$)'
 # Handy-Fassungen (*.mobil.glb, held3d.ts lädt sie bei Grafik „flüssig“ zuerst): liegt auf main eine, die dieser Stand nicht mehr liefert, die volle Fassung aber schon,
 # bleibt die alte liegen (hier wird nichts gelöscht) und Handys zeigen das alte Modell (29.11.: alter Held). Nur warnen – Abhilfe: neu bauen (Figuren) oder main-loeschen.txt.
 ALT_MOBIL="$(comm -23 <(git ls-tree -r --name-only origin/main -- img | grep '\.mobil\.glb$' | sort) <(git ls-tree -r --name-only "$STAND" -- img | grep '\.mobil\.glb$' | sort) \

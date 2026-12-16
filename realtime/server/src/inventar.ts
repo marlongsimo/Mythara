@@ -62,7 +62,7 @@ const dKopie = (d?: Daten): Daten | undefined => (d ? { ...d } : undefined);
 const ohneSchein = (d?: Daten): Daten | undefined => { if (!d || !d.schein) return d; const x: Daten = { ...d }; delete x.schein; return Object.keys(x).length ? x : undefined; };
 /** Ladungen nur an Waffen ab Selten (Phase 5b) – sonst fallen sie weg */
 const datenFuer = (g: string, d?: Daten): Daten | undefined => { if (!d) return undefined; const G = GEGENSTAENDE[g], x: Daten = { ...d }; if (x.ladungen && !(G && G.waffe && WAFFE_LADEN[G.seltenheit])) delete x.ladungen; if (!x.ladungen) delete x.ladungArt; /* #180: die Art geht mit der Ladung */ return Object.keys(x).length ? x : undefined; };
-interface Eintrag { inv: Inv; waffe: Startwaffe; /** Gründer-Pet: wann der Held angelegt wurde, ob er vor diesem Besuch schon in der Welt war (Inventar oder Quests gespeichert) */ heldAm?: string; warInWelt?: boolean; uhr?: ReturnType<typeof setTimeout>; /** laufendes Speichern (inventarFrisch wartet darauf) */ schreibt?: Promise<void>; hoerer: Set<(inv: Inv) => void> }
+interface Eintrag { /** Sicherheit 16.12.: Fehlversuche beim Speichern in Folge (0 = zuletzt gespeichert) */ fehler?: number; inv: Inv; waffe: Startwaffe; /** Gründer-Pet: wann der Held angelegt wurde, ob er vor diesem Besuch schon in der Welt war (Inventar oder Quests gespeichert) */ heldAm?: string; warInWelt?: boolean; uhr?: ReturnType<typeof setTimeout>; /** laufendes Speichern (inventarFrisch wartet darauf) */ schreibt?: Promise<void>; hoerer: Set<(inv: Inv) => void> }
 const je = new Map<string, Eintrag>(), laedt = new Map<string, Promise<Eintrag | null>>();
 const kopie = (i: Inv): Inv => ({ angelegt: { ...i.angelegt }, ...(i.angelegtD ? { angelegtD: Object.fromEntries(Object.entries(i.angelegtD).map(([k, d]) => [k, { ...d }])) } : {}), rucksack: i.rucksack.map((f) => (f === null ? null : typeof f === "string" ? f : f.d ? { ...f, d: { ...f.d } } : { ...f })), v: i.v, ...(i.bank ? { bank: i.bank.map((b) => (b[2] ? [b[0], b[1], { ...b[2] }] : [b[0], b[1]]) as BankFach) } : {}), ...(i.bankTabs ? { bankTabs: { ...i.bankTabs } } : {}), ...(i.bankPlatzhalter ? { bankPlatzhalter: true } : {}), ...(i.berufe ? { berufe: { ...i.berufe } } : {}), ...(i.ladungen ? { ladungen: { ...i.ladungen } } : {}), ...(i.wirkungen ? { wirkungen: i.wirkungen.map((w) => ({ ...w, werte: { ...w.werte } })) } : {}), ...(i.merker ? { merker: [...i.merker] } : {}), ...(i.warten ? { warten: { ...i.warten } } : {}), ...(i.pets ? { pets: [...i.pets] } : {}), ...(i.petAktiv ? { petAktiv: i.petAktiv } : {}), ...(i.jagd ? { jagd: { ...i.jagd } } : {}), ...(i.jagdmarken ? { jagdmarken: i.jagdmarken } : {}) });
 /** Bank aus unbekannter Quelle prüfen: nur bekannte Gegenstände, ganze Mengen 1 … BANK_MAX, jeder Gegenstand einmal, höchstens BANK_PLAETZE */
@@ -142,10 +142,17 @@ export function inventarHoeren(nutzer: string, f: (inv: Inv) => void): () => voi
 function geaendert(sb: Sb, nutzer: string, e: Eintrag) { petPruefen(e); for (const f of e.hoerer) try { f(kopie(e.inv)); } catch (x) { console.error("Inventar-Hörer:", (x as Error).message); } merken(sb, nutzer, e); }
 /** Speichern kurz nach der letzten Änderung (mehrere schnelle Änderungen = ein Speichern) */
 function merken(sb: Sb, nutzer: string, e: Eintrag) { if (e.uhr) clearTimeout(e.uhr); e.uhr = setTimeout(() => { e.uhr = undefined; void speichern(sb, nutzer, e); }, 1500); }
-async function speichern(sb: Sb, nutzer: string, e: Eintrag) { const p = speichernJetzt(sb, nutzer, e); e.schreibt = p; try { await p; } finally { if (e.schreibt === p) e.schreibt = undefined; } }
-async function speichernJetzt(sb: Sb, nutzer: string, e: Eintrag) {
-  try { await sb("/rest/v1/rpc/rpg_held_inventar_setzen", { method: "POST", body: JSON.stringify({ p_user: nutzer, p_inventar: e.inv }) }); }
-  catch (x) { console.error("Inventar nicht gespeichert (Migration 043 eingespielt?):", (x as Error).message); } }
+/** Sicherheit 16.12. (Speichern): Schreibvorgänge eines Kontos laufen der Reihe nach (ein älterer Stand überschreibt nie einen neueren – jeder schreibt den
+ *  Stand, der beim Schreiben im Speicher ist), und ein fehlgeschlagenes Speichern wird mit wachsender Pause wiederholt, bis es klappt (höchstens SPEICHERN_VERSUCHE). */
+export const SPEICHERN_VERSUCHE = 6, SPEICHERN_PAUSE_MS = Number(process.env.SPEICHERN_PAUSE_MS) || 2000;
+async function speichern(sb: Sb, nutzer: string, e: Eintrag) { const vorher = e.schreibt;
+  const p = (async () => { if (vorher) await vorher.catch(() => undefined); return speichernJetzt(sb, nutzer, e); })(); e.schreibt = p.then(() => undefined);
+  const ich = e.schreibt; try { await p; } finally { if (e.schreibt === ich) e.schreibt = undefined; } }
+async function speichernJetzt(sb: Sb, nutzer: string, e: Eintrag): Promise<boolean> {
+  try { await sb("/rest/v1/rpc/rpg_held_inventar_setzen", { method: "POST", body: JSON.stringify({ p_user: nutzer, p_inventar: e.inv }) }); e.fehler = 0; return true; }
+  catch (x) { e.fehler = (e.fehler || 0) + 1; console.error(`Inventar nicht gespeichert (Versuch ${e.fehler}):`, (x as Error).message);
+    if (e.fehler < SPEICHERN_VERSUCHE && !e.uhr) e.uhr = setTimeout(() => { e.uhr = undefined; void speichern(sb, nutzer, e); }, SPEICHERN_PAUSE_MS * 2 ** (e.fehler - 1)); /* erneut versuchen */
+    return false; } }
 /** Jetzt speichern (beim Gehen) */
 /** #209 Update: alle gemerkten Inventare sofort speichern (vor dem Trennen). Zurück: wie viele */
 export async function inventareAlleSichern(sb: Sb): Promise<number> { const offen = [...je.entries()].filter(([, e]) => e.uhr); for (const [, e] of offen) { clearTimeout(e.uhr); e.uhr = undefined; }
@@ -154,7 +161,7 @@ export async function inventareAlleSichern(sb: Sb): Promise<number> { const offe
  *  So kann kein Server mit altem Stand (andere Welt, anderer Prozess) gefallene oder gehandelte Sachen zurückschreiben. Hört hier noch jemand zu (Kampfzone), bleibt der Stand. */
 export async function inventarFrisch(sb: Sb, nutzer: string): Promise<void> { const e = je.get(nutzer); if (!e) return;
   if (e.uhr) { clearTimeout(e.uhr); e.uhr = undefined; await speichern(sb, nutzer, e); } else if (e.schreibt) await e.schreibt.catch(() => undefined);
-  if (je.get(nutzer) === e && !e.hoerer.size && !e.uhr) je.delete(nutzer); }
+  if (je.get(nutzer) === e && !e.hoerer.size && !e.uhr && !e.fehler) je.delete(nutzer); } /* Sicherheit 16.12.: ungespeichert bleibt der Stand im Speicher */
 export function inventarSichern(sb: Sb, nutzer: string): void { const e = je.get(nutzer); if (!e || !e.uhr) return; clearTimeout(e.uhr); e.uhr = undefined; void speichern(sb, nutzer, e); }
 
 /* ───────── Aktionen (Rückgabe: Fehlertext für den Spieler oder null) ───────── */
@@ -170,7 +177,7 @@ export function anlegen(sb: Sb, nutzer: string, i: number): string | null { cons
   R[i] = alt ? alsFach(alt, D[G.platz]) : null;
   if (wegPlatz) { R[R[i] === null ? i : R.indexOf(null)] = alsFach(e.inv.angelegt[wegPlatz]!, D[wegPlatz]); delete e.inv.angelegt[wegPlatz]; delete D[wegPlatz]; }
   e.inv.angelegt[G.platz] = g; if (dNeu) D[G.platz] = { ...dNeu }; else delete D[G.platz]; if (!Object.keys(D).length) delete e.inv.angelegtD; geaendert(sb, nutzer, e); return null; }
-export function ablegen(sb: Sb, nutzer: string, platz: string): string | null { const e = je.get(nutzer); if (!e) return "Kein Inventar."; const g = e.inv.angelegt[platz as Platz]; if (!g) return "Dort ist nichts angelegt.";
+export function ablegen(sb: Sb, nutzer: string, platz: string): string | null { const e = je.get(nutzer); if (!e) return "Kein Inventar."; if (!Object.prototype.hasOwnProperty.call(e.inv.angelegt, platz)) return "Dort ist nichts angelegt."; /* Sicherheit 16.12.: keine Namen wie „constructor“ */ const g = e.inv.angelegt[platz as Platz]; if (!g) return "Dort ist nichts angelegt.";
   const p = e.inv.rucksack.indexOf(null); if (p < 0) return "Der Rucksack ist voll."; const d = e.inv.angelegtD && e.inv.angelegtD[platz as Platz]; delete e.inv.angelegt[platz as Platz];
   if (e.inv.angelegtD) { delete e.inv.angelegtD[platz as Platz]; if (!Object.keys(e.inv.angelegtD).length) delete e.inv.angelegtD; } e.inv.rucksack[p] = d ? { g, n: 1, d } : g; geaendert(sb, nutzer, e); return null; }
 /** Ein ganzes Fach aus dem Rucksack nehmen (zum Fallenlassen; ein Stapel als Ganzes). Zurück: Gegenstand und Anzahl oder null */

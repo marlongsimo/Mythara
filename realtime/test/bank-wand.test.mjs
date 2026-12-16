@@ -1,12 +1,12 @@
 /*
- * Riftmere – Bank nicht durch die Wand (Bugfix des Nutzers 15.12., Befund Godot-Bugs): nahAnBank und nahAnBankkiste (shared/bank.ts) zählten nur den Abstand
+ * Riftmere – Bank nicht durch die Wand (Bugfix des Nutzers 15.12. und Build 112, Befund Godot-Bugs): nahAnBank und nahAnBankkiste (shared/bank.ts) zählten nur den Abstand
  * (≤ BANK_WEIT), auch durch eine Mauer. Jetzt muss der Spieler in wenigen Schritten über freie Felder bis an den Schalter, den Schalter des Bankiers oder die Kiste kommen.
  * Geprüft je Schalter und Kiste: an der Stelle selbst ja; auf jedem freien Feld im Abstand, von dem aus man nur um die Wand herum hinkäme: nein.
  * Aufruf (im Ordner realtime): node test/bank-wand.test.mjs
  */
 import { build } from "esbuild"; import { tmpdir } from "node:os"; import { join } from "node:path"; import { unlinkSync } from "node:fs";
 const datei = join(tmpdir(), `riftmere-bank-wand-${process.pid}.mjs`);
-await build({ stdin: { contents: 'export { BANKSCHALTER, BANKKISTEN, BANKIERS, BANK_WEIT, nahAnBank, nahAnBankkiste } from "./shared/bank"; export { versperrt, werkstattErreichbar } from "./shared/handwerk"; import "./shared/zunft";',
+await build({ stdin: { contents: 'export { BANKSCHALTER, BANKKISTEN, BANKIERS, BANK_WEIT, nahAnBank, nahAnBankkiste, schalterSicht } from "./shared/bank"; export { versperrt, werkstattErreichbar } from "./shared/handwerk"; import "./shared/zunft";',
   resolveDir: new URL("..", import.meta.url).pathname, loader: "ts" }, bundle: true, platform: "node", format: "esm", outfile: datei, logLevel: "error" });
 const M = await import(datei); unlinkSync(datei);
 let f = 0; const check = (ok, t) => { console.log((ok ? "✓ " : "✗ ") + t); if (!ok) f++; };
@@ -28,4 +28,8 @@ const B = M.BANKIERS.find((b) => b.schalter === "bankschalter_links"), S = B && 
 check(B && S && M.nahAnBank(B.ort, S.x, S.y), "beim Bankier (Lorenz, Waldmark) vom Schalter aus: ja");
 const hinten = B && hinterWand(B).filter(([x, y]) => !M.BANKSCHALTER.some((T) => Math.hypot(T.x - x, T.y - y) <= M.BANK_WEIT && M.werkstattErreichbar(x, y, T)));
 check(hinten && hinten.every(([x, y]) => !M.nahAnBank(B.ort, x, y)), `beim Bankier durch die Wand: nein (${hinten ? hinten.length : 0} Felder)`);
+/* Build 112 (Godot-Bugs): vor der Südwand der Waldmark-Bank, neben der Tür – der Weg durch die Tür ist kurz, aber die Mauer steht zwischen Held und Schalter (freie Sicht) */
+check(!M.nahAnBank("waldmark", 6457.5, 6429.5) && !M.nahAnBank("waldmark", 6456.5, 6429.5), "vor der Südwand neben der Tür (Waldmark): nein");
+check(M.nahAnBank("waldmark", 6458.5, 6429.5), "in der offenen Tür der Waldmark-Bank: ja");
+check(M.schalterSicht(6457.5, 6427.5, { x: 6457.6, y: 6427.1 }) && !M.schalterSicht(6457.5, 6429.5, { x: 6457.6, y: 6427.1 }), "freie Sicht: am Stehplatz ja, durch die Mauer nein");
 console.log(f ? `\nBank-Wand: ${f} FEHLER` : "\nBank-Wand: alles in Ordnung"); process.exit(f ? 1 : 0);

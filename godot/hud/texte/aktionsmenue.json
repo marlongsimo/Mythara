@@ -95,5 +95,17 @@
 "Im Kampf – Abmelden in %d s möglich": "In combat – you can log out in %d s",
 "Messanzeige": "Network readout",
 "Messanzeige an": "Readout on",
-"Messanzeige aus": "Readout off"
+"Messanzeige aus": "Readout off",
+"Blockierung aufheben": "Unblock",
+"Beleidigung oder Belästigung": "Insults or harassment",
+"Hassrede oder Drohung": "Hate speech or threats",
+"Anstößige Inhalte": "Offensive content",
+"Spam oder Werbung": "Spam or advertising",
+"Betrug": "Scam",
+"Anstößiger Name": "Offensive name",
+"Sonstiges": "Other",
+"Bank öffnen": "Open bank",
+"Ablegen/Abheben": "Deposit/Withdraw",
+"Bankschalter": "Bank counter",
+"Bankkiste": "Bank chest"
 }

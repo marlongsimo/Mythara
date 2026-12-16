@@ -148,11 +148,22 @@ static func _ersatz() -> Texture2D:   ## wie ERSATZ in rahmen.ts: Kolben
 	return _cache["ersatz"]
 
 ## Mengen: bis 99.999 gelb, ab 100.000 weiß in K, ab 10 Mio. grün in M (bank.ts mengeText)
+## Menge auf einem Fach (Rucksack und Bank, Auftrag des Nutzers 16.12.): bis 99.999 die volle Zahl; ab 100.000 in k ohne Komma („125k“);
+## ab 10 Millionen in M, unter 100M mit einer Nachkommastelle („12,5M“, englisch „12.5M“). Die genaue Menge steht in Untersuchen/Menü.
+## Rückgabe [Text, Farbe] (gelb / weiß ab k / grün ab M wie im Web).
 static func menge_text(n: int) -> Array:
 	if n >= 10_000_000:
-		return [str(n / 1_000_000) + "M", Color("4be06a")]
+		var t: String
+		if n >= 100_000_000:
+			t = str(n / 1_000_000)
+		else:
+			var zehntel: int = n / 100_000          # abgerundet, damit 12.999.999 nicht zu „13M“ wird
+			t = "%d%s%d" % [zehntel / 10, ("." if Einstellungen.sprache == "en" else ","), zehntel % 10]
+			if zehntel % 10 == 0:
+				t = str(zehntel / 10)
+		return [t + "M", Color("4be06a")]
 	if n >= 100_000:
-		return [str(n / 1000) + "K", Color("ffffff")]
+		return [str(n / 1000) + "k", Color("ffffff")]
 	return [str(n), Color("ffe14d")]
 
 static func zahl(n: int) -> String:   ## 12.480 / 12,480 je Sprache

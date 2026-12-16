@@ -7,6 +7,8 @@ const Y0 := 5950.0
 const BILD_PX := 1.2                       ## Bildpunkte je Feld im Kartenbild
 const ZOOM := [1.6, 2.4, 3.6, 5.0]         ## Bildschirmpunkte je Feld
 const GOLD := Color("d9ad55")
+## Godot-Felder → Weltfelder (Netz.URSPRUNG: Spielzustand und 3D-Welt rechnen ab 6400/6400; die Karte in Weltfeldern)
+const URS := Vector2(6400, 6400)
 
 static var _daten: Dictionary = {}
 static var _tex: Texture2D
@@ -61,10 +63,10 @@ func karte_zu_welt(p: Vector2) -> Vector2:
 	var mitte := _angezeigt if _hat else _held_welt()
 	var r := rot
 	if _wk != null and _wk.hat_bild():
-		mitte = _wk.bild_held + Vector2(5952, 4960)
+		mitte = _wk.bild_held + URS
 		r = -PI * 0.5 - atan2(_wk.bild_vor.y, _wk.bild_vor.x)
 	var welt := mitte + (p - m).rotated(-r) / float(ZOOM[_z])
-	return welt - Vector2(5952, 4960)
+	return welt - URS
 
 func _knopf(p: Control, t: String, pos: Vector2, d: int) -> void:
 	var b := Button.new()
@@ -119,8 +121,8 @@ func _held_welt() -> Vector2:
 		ich = Vector2(_daten.ich[0], _daten.ich[1])
 	var hp = Spielzustand.held.get("pos", null)
 	if hp is Vector2:
-		var w: Vector2 = hp + Vector2(5952, 4960)
-		if Rect2(5952, 4960, 2400, 3168).has_point(w) and w.y > 5900:
+		var w: Vector2 = hp + URS
+		if Rect2(5952, 4960, 2400, 3168).has_point(w):
 			return w
 	return ich
 
@@ -142,7 +144,7 @@ func _draw() -> void:
 	var rz := rot
 	if _wk != null and _wk.hat_bild():
 		# Das Kartenbild ist ein Schnappschuss (Lage und Blickrichtung des Augenblicks): Symbole mit genau dieser Lage zeichnen, sonst wandern sie gegen das Bild
-		mitte = _wk.bild_held + Vector2(5952, 4960)
+		mitte = _wk.bild_held + URS
 		rz = -PI * 0.5 - atan2(_wk.bild_vor.y, _wk.bild_vor.x)
 		draw_texture_rect(_wk.tex(), Rect2(Vector2.ZERO, size), false)   # schon mit der Kamera gedreht (oben = Blickrichtung)
 	else:
@@ -176,7 +178,7 @@ func _draw() -> void:
 		for e in gruppe[0].values():
 			if bool(e.get("tot", false)):
 				continue
-			var q: Vector2 = m + (((e.get("pos", Vector2.ZERO) as Vector2) + Vector2(5952, 4960) - mitte) * k).rotated(rz)
+			var q: Vector2 = m + (((e.get("pos", Vector2.ZERO) as Vector2) + URS - mitte) * k).rotated(rz)
 			if q.distance_to(m) < rad - 4.0:
 				var rr: float = gruppe[2]
 				draw_circle(q, rr + 3.0, Color(gruppe[1].r, gruppe[1].g, gruppe[1].b, 0.25))

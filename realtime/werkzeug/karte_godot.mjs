@@ -9,7 +9,7 @@ import { createRequire } from "node:module"; import { readFileSync, writeFileSyn
 const REALTIME = new URL("..", import.meta.url).pathname, ZIEL = join(REALTIME, "../godot/hud/daten/karte.json");
 const { build } = createRequire(join(REALTIME, "package.json"))("esbuild");
 const datei = join(tmpdir(), `riftmere-karte-godot-${process.pid}.mjs`);
-await build({ stdin: { contents: 'export { SPIEL_SYMBOLE, SPIEL_SYMBOL_NAMEN, spielSymboleOhne, ladenArt, buendeln, BANK_BUENDEL, weltSymboleOhneSpiel } from "./shared/kartensymbole"; export { LADEN_LISTE } from "./shared/laeden"; export { BANKGEBAEUDE, BANKSCHALTER } from "./shared/bank";', resolveDir: REALTIME, loader: "ts" },
+await build({ stdin: { contents: 'export { SPLITTERSTEINE, steinGesetzt } from "./shared/splitternetz"; export { SPIEL_SYMBOLE, SPIEL_SYMBOL_NAMEN, spielSymboleOhne, ladenArt, buendeln, BANK_BUENDEL, weltSymboleOhneSpiel } from "./shared/kartensymbole"; export { LADEN_LISTE } from "./shared/laeden"; export { BANKGEBAEUDE, BANKSCHALTER } from "./shared/bank";', resolveDir: REALTIME, loader: "ts" },
   bundle: true, platform: "node", format: "esm", outfile: datei, logLevel: "error" });
 const S = await import(datei); unlinkSync(datei);
 const W = JSON.parse(readFileSync(join(REALTIME, "../echtzeit/welt/welt.json"), "utf8")), HAND = JSON.parse(readFileSync(join(REALTIME, "welt/bibliothek/kartensymbole.json"), "utf8"));
@@ -24,9 +24,14 @@ const nah = (q, l, r) => l.some((v) => v.s === q.s && Math.hypot(v.x - q.x, v.y 
 const spiel = S.spielSymboleOhne(welt).map((q) => ({ s: q.s, x: q.x, y: q.y, ...(q.n ? { n: q.n } : {}) }));
 const laeden = S.LADEN_LISTE.filter((L) => !L.nurReden && Number.isFinite(L.x) && Number.isFinite(L.y)).map((L) => ({ s: S.ladenArt(L), x: L.x, y: L.y, n: L.name })).filter((q) => !nah(q, [...welt, ...spiel], 4));
 const banken = S.buendeln(S.BANKSCHALTER.map((b) => ({ s: "bank", x: b.x, y: b.y, n: b.bank || "Bank" })), S.BANK_BUENDEL).filter((b) => !nah(b, welt, 10)); /* die Bank ist der Schalter; mehrere Schalter eines Hauses (12 Felder) = ein Symbol in ihrer Mitte */
-const symbole = [...welt, ...spiel, ...laeden, ...banken].map((q) => ({ ...q, x: Math.round(q.x * 10) / 10, y: Math.round(q.y * 10) / 10 }));
+/* Etappe 1 Splitternetz (Leitstelle 16.12.: Legende zeigte „Splittersteine 0“): je gesetzter Stein ein Symbol wie im Web (client/src/splitternetz.ts, 2 Felder über dem Stein).
+   Gebunden oder frei ist je Spieler verschieden – die Datei trägt das Grundsymbol und die Kennung; die App kann gebundene als „splitterstein_gebunden“ zeigen. */
+const steine = S.SPLITTERSTEINE.filter(S.steinGesetzt).map((st) => ({ s: "splitterstein", x: st.x, y: st.y - 2, n: st.name, id: st.id }));
+/* Kräuter und Seelenlichter nicht auf Karte und Minikarte der App (Nutzer 16.12., Build 112: erschienen als leere Symbole) */
+const NICHT_IN_APP = new Set(["kraeuter", "seelenlicht"]);
+const symbole = [...welt, ...spiel, ...laeden, ...banken, ...steine].filter((q) => !NICHT_IN_APP.has(q.s)).map((q) => ({ ...q, x: Math.round(q.x * 10) / 10, y: Math.round(q.y * 10) / 10 }));
 const K = JSON.parse(readFileSync(ZIEL, "utf8"));
-const neu = { ...K, symbole, symbolNamen: { ...K.symbolNamen, ...HAND.symbole, ...S.SPIEL_SYMBOL_NAMEN, essenhaendler: "Essen und Vorräte", troedler: "Trödler" } };
+const neu = { ...K, symbole, symbolNamen: { ...K.symbolNamen, splitterstein: "Splitterstein", splitterstein_gebunden: "Splitterstein (gebunden)", ...HAND.symbole, ...S.SPIEL_SYMBOL_NAMEN, essenhaendler: "Essen und Vorräte", troedler: "Trödler" } };
 const text = JSON.stringify(neu);
 if (process.argv.includes("--pruefen")) { if (readFileSync(ZIEL, "utf8").trim() !== text) { console.log("godot/hud/daten/karte.json ist veraltet – node werkzeug/karte_godot.mjs"); process.exit(1); } console.log("godot/hud/daten/karte.json ist aktuell"); }
 else { writeFileSync(ZIEL, text); const z = {}; for (const q of symbole) z[q.s] = (z[q.s] || 0) + 1; console.log(`godot/hud/daten/karte.json: ${symbole.length} Symbole`, JSON.stringify(z)); }

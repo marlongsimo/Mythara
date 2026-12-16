@@ -775,7 +775,8 @@ func ziel_wegstein(bild: Vector2, kamera: Camera3D, held_pos: Vector3) -> Dictio
 		return {}
 	return {"art": "station", "name": "Wegstein", "farbe": "objekt", "aktionen": [{"text": "Wegstein benutzen", "sym": "🧭", "haupt": true, "tat": func(): _wegstein_tun(best, held_pos)}]}
 
-## Standplatz höchstens 2,6 Felder an der Werkstatt, begehbar, dem Helden am nächsten (nicht durch eine Wand: freie Linie zur Werkstatt)
+## Standplatz höchstens 2,6 Felder an der Werkstatt, begehbar, dem Helden am nächsten (nicht durch eine Wand: freie Linie zur Werkstatt UND
+## vom Server aus erreichbar, gel.erreichbar = werkstattErreichbar). Steht die Werkstatt in einem Haus, liegt der Platz drinnen; die Wegsuche des Servers führt durch die Tür.
 func _werk_stand(ort: Vector2, held: Vector2) -> Vector2:
 	var best := Vector2.INF
 	var ri := 3
@@ -784,7 +785,7 @@ func _werk_stand(ort: Vector2, held: Vector2) -> Vector2:
 			var c := Vector2(floor(ort.x) + 0.5 + dx, floor(ort.y) + 0.5 + dz)
 			if c.distance_to(ort) > 2.6 or not _frei(c.x, c.y):
 				continue
-			if not _linie_frei(c, ort):
+			if not _linie_frei(c, ort) or not gel.erreichbar(c, ort):   # gleiche Regel wie der Server (werkstattErreichbar)
 				continue
 			if best == Vector2.INF or c.distance_to(held) < best.distance_to(held):
 				best = c
@@ -794,7 +795,7 @@ func _werk_stand(ort: Vector2, held: Vector2) -> Vector2:
 	for dx in range(-4, 5):
 		for dz in range(-4, 5):
 			var c2 := Vector2(floor(ort.x) + 0.5 + dx, floor(ort.y) + 0.5 + dz)
-			if c2.distance_to(ort) > 3.5 or not _frei(c2.x, c2.y):
+			if c2.distance_to(ort) > 3.5 or not _frei(c2.x, c2.y) or not gel.erreichbar(c2, ort):   # nie draußen hinter der Wand
 				continue
 			if best == Vector2.INF or c2.distance_to(ort) < best.distance_to(ort):
 				best = c2

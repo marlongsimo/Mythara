@@ -7,62 +7,7 @@
  },
  "wanderer": [
   {
-   "datei": "npc_nia",
-   "drinnen": [
-    65,
-    26,
-    67,
-    27
-   ],
-   "draussen": [
-    63,
-    29,
-    68,
-    30
-   ]
-  },
-  {
-   "datei": "npc_buergermeister_waldmark",
-   "drinnen": [
-    35,
-    14,
-    41,
-    18
-   ],
-   "draussen": null
-  },
-  {
-   "datei": "npc_marktfrau",
-   "drinnen": [
-    42,
-    28,
-    55,
-    37
-   ],
-   "draussen": null
-  },
-  {
-   "datei": "npc_alter_bauer",
-   "drinnen": [
-    42,
-    28,
-    55,
-    37
-   ],
-   "draussen": null
-  },
-  {
    "datei": "npc_junger_knecht",
-   "drinnen": [
-    42,
-    28,
-    55,
-    37
-   ],
-   "draussen": null
-  },
-  {
-   "datei": "npc_fischer",
    "drinnen": [
     42,
     28,
