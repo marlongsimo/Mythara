@@ -871,3 +871,4 @@ Ersetzt die bisherige Beute-Regel für die Skilling-Bosse. Axt und Spitzhacke al
 - **Jagdauftrag in Godot** (Nutzer 16.12.): Das Leistensymbol „Jagdauftrag“ ersetzt den Karten-Knopf (wie im Web). Die Weltkarte öffnet sich über die Minikarte oben.
 - **Karawane geliefert** (Nutzer 16.12.): Kamele (stehend, mit Halfter, liegend, beladen), Karawanenwagen, Karawanenkarren und Erzwagen für Steinhag, in doku/uebergabe/eingang/karawane/Karawane.zip. Einbau durch Welt & Werkstatt.
 - **Kontor-Fenster Godot** (Nutzer 16.12.): Entwurf freigegeben. **Spezial-Schnellknopf im HUD:** vorerst nicht.
+- **Heim-Teleport nach dem Kampf** (Nutzer 16.12.): erst möglich, wenn man 15 s aus dem Kampf heraus ist, immer, auch mit Etappe 1. Die 5-min-Pause bleibt. Wegstein, Splitternetz und Schmuck unverändert.
