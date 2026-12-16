@@ -156,6 +156,8 @@ TESTS=(
   stationen-neu
   bank-wand
   verbindungen-je-ip
+  bot-markierung
+  laden-kreislauf
   sicherheit-klein
   sicherheit-kampf
   stationen-kollision

@@ -14,7 +14,7 @@ func _ready() -> void:
 	add_child(k)
 	Spielzustand.held = {"pos": Vector2(60, 40)}
 	k._hat = true
-	k._angezeigt = Vector2(60, 40) + Vector2(5952, 4960)
+	k._angezeigt = Vector2(60, 40) + Vector2(6400, 6400)
 	k.rot = 0.0
 	var m: Vector2 = k.karte_zu_welt(Vector2(100, 100))
 	_ok(m.distance_to(Vector2(60, 40)) < 0.01, "Mitte = Held (%s)" % m)
