@@ -8,6 +8,8 @@ extends Node
 ## Ergebnis immer über Spielzustand.konto / Spielzustand.meldung; Rückgabe true/false für den Aufrufer.
 
 const SB_URL := "https://jxtxatmydlfemzjeupri.supabase.co"
+## Fassung der Nutzungsbedingungen, falls der Server sie vor dem Anlegen nicht nennt (rpg_my_profile.agb_aktuell hat Vorrang)
+const AGB_FASSUNG := "2026-12-16"
 const SB_KEY := "sb_publishable_5n9mj2rEONDIJC4oZXCrdw_FXi6JvJ_"
 const DATEI := "user://sitzung.cfg"
 const NAME_MUSTER := "^[A-Za-z0-9_ÄÖÜäöüß]{3,20}$"
@@ -27,7 +29,10 @@ func _wieder() -> void:
 
 # ───────────── öffentlich ─────────────
 
-func registrieren(name: String, passwort: String) -> bool:
+## zugestimmt: Häkchen Nutzungsbedingungen/Datenschutz/Alter gesetzt – nach dem Anlegen speichert _profil() die aktuelle Fassung
+var _zustimmung_offen := false
+func registrieren(name: String, passwort: String, zugestimmt := false) -> bool:
+	_zustimmung_offen = zugestimmt
 	name = name.strip_edges()
 	if not RegEx.create_from_string(NAME_MUSTER).search(name):
 		Spielzustand.melden("Der Name braucht 3 bis 20 Buchstaben, Ziffern oder _. | Name needs 3–20 letters, digits or _.", "fehler"); return false
@@ -35,7 +40,20 @@ func registrieren(name: String, passwort: String) -> bool:
 		Spielzustand.melden("Das Passwort braucht mindestens 6 Zeichen. | Password needs at least 6 characters.", "fehler"); return false
 	if not await _anonym():
 		return false
-	var p = await _rpc("rpg_set_profile", {"p_handle": name})
+	var p = null
+	if zugestimmt:
+		# neue Datenbank (Migration 065): Profil nur mit Fassung + Alter. Fassung vom Server, sonst die bekannte.
+		var fassung := AGB_FASSUNG
+		var mp = await _rpc("rpg_my_profile", {})
+		if mp is Dictionary and mp.get("agb_aktuell") is String and mp["agb_aktuell"] != "":
+			fassung = mp["agb_aktuell"]
+		p = await _rpc("rpg_set_profile", {"p_handle": name, "p_avatar_key": null, "p_agb": fassung, "p_alter16": true})
+		if p is Dictionary and String(p.get("code", "")) == "PGRST202":   # ältere Datenbank ohne diese Fassung des Aufrufs
+			p = null
+		elif p is Dictionary and p.has("anmeldung"):
+			_zustimmung_offen = false   # schon mit dem Profil gespeichert
+	if p == null:
+		p = await _rpc("rpg_set_profile", {"p_handle": name})
 	if p == null or not (p is Dictionary) or not p.has("anmeldung"):
 		Spielzustand.melden(_fehlertext(p, "Name vergeben oder ungültig. | Name taken or invalid."), "fehler"); return false
 	var r := await _http(HTTPClient.METHOD_PUT, SB_URL + "/auth/v1/user", _kopf(_sitzung.get("access_token", "")), {"email": p["anmeldung"], "password": passwort})
@@ -147,9 +165,27 @@ func _profil() -> bool:
 	if p is Dictionary and p.get("handle") != null:
 		name = String(p["handle"])
 	Spielzustand.konto = {"id": _sitzung.get("user_id", ""), "email": _sitzung.get("email", ""), "name": name}
+	# Nutzungsbedingungen: aktuelle Fassung des Servers (agb_aktuell) gegen die bestätigte (agb_fassung). Fehlen die Felder (älterer Server), wird nichts gefragt.
+	# Fassung ist ein Datum "JJJJ-MM-TT"; agb_ok = aktuelle Fassung und Alter bestätigt (Migration 065).
+	if p is Dictionary and p.get("agb_ok") is bool and p.get("agb_aktuell") is String:
+		var aktuell: String = p["agb_aktuell"]
+		var ok: bool = p["agb_ok"]
+		if _zustimmung_offen and not ok:
+			ok = await agb_akzeptieren(aktuell)
+		if not ok:
+			Spielzustand.konto["agb_offen"] = aktuell   # start.gd zeigt einmal das Fenster hud/zustimmung.gd
+	_zustimmung_offen = false
 	await Netz.helden_laden()
 	if Spielzustand.verbindung == "getrennt":
 		Spielzustand.verbindung = "angemeldet"
+	return true
+
+## Nutzungsbedingungen/Datenschutz/Alter für diese Fassung bestätigen (Supabase rpg_agb_akzeptieren, Server & Systeme). true = gespeichert.
+func agb_akzeptieren(fassung: String) -> bool:
+	var r := await _http(HTTPClient.METHOD_POST, SB_URL + "/rest/v1/rpc/rpg_agb_akzeptieren", _kopf(_sitzung.get("access_token", "")), {"p_fassung": fassung, "p_alter16": true})
+	if r.code < 200 or r.code >= 300 or (r.data is Dictionary and r.data.get("ok") == false):
+		return false
+	Spielzustand.konto.erase("agb_offen")
 	return true
 
 func _anonym() -> bool:
