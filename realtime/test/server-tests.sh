@@ -155,6 +155,7 @@ TESTS=(
   stationen-orte
   stationen-neu
   bank-wand
+  verbindungen-je-ip
   bot-markierung
   laden-kreislauf
   sicherheit-klein
