@@ -1,0 +1,82 @@
+{
+ "wz_leuchtfeuer": {
+  "groesse": [
+   356,
+   660
+  ],
+  "anker": [
+   0.4803,
+   0.8004
+  ]
+ },
+ "wz_stein_der_wacht": {
+  "groesse": [
+   480,
+   311
+  ],
+  "anker": [
+   0.5698,
+   0.6633
+  ]
+ },
+ "wz_splitterkrater_klein": {
+  "groesse": [
+   419,
+   296
+  ],
+  "anker": [
+   0.5,
+   0.4996
+  ]
+ },
+ "wz_splitterkrater_mittel": {
+  "groesse": [
+   835,
+   592
+  ],
+  "anker": [
+   0.5,
+   0.4998
+  ]
+ },
+ "wz_splitterkrater_gross": {
+  "groesse": [
+   1254,
+   887
+  ],
+  "anker": [
+   0.5,
+   0.4999
+  ]
+ },
+ "wz_wachtposten_glut": {
+  "groesse": [
+   720,
+   710
+  ],
+  "anker": [
+   0.4813,
+   0.6503
+  ]
+ },
+ "wz_wachtposten_eis": {
+  "groesse": [
+   720,
+   710
+  ],
+  "anker": [
+   0.4813,
+   0.6503
+  ]
+ },
+ "wz_wachtposten_pass": {
+  "groesse": [
+   682,
+   711
+  ],
+  "anker": [
+   0.4516,
+   0.6501
+  ]
+ }
+}
