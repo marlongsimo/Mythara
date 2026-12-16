@@ -254,5 +254,6 @@
  {"id":"ws_138","objekt":"palisade_2m","x":83,"y":7.65},
  {"id":"ws_139","objekt":"palisade_2m","x":85,"y":7.65},
  {"id":"ws_140","objekt":"palisade_2m","x":87,"y":7.65},
- {"id":"ws_141","objekt":"palisade_2m","x":89,"y":7.65}
+ {"id":"ws_141","objekt":"palisade_2m","x":89,"y":7.65},
+ {"id":"wz_stein_der_wacht","objekt":"wz_stein_der_wacht","x":47.82,"y":36.29}
 ]
