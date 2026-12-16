@@ -1121,6 +1121,12 @@ func _npc_stand(ort: Vector2, held_p: Vector2) -> Vector2:
 				b = c
 	return b
 
+## Figur ohne Quest-Dialog: ihr Spruch als kurzes Gespräch, Sprechblase und Chat-Zeile (Regel des Nutzers 16.12.)
+func _npc_ersatz(id: String) -> void:
+	var text: String = load("res://hud/npcrede.gd").zeigen(hud_node, id)
+	if figuren_verwalter != null and figuren_verwalter.has_method("npc_blase"):
+		figuren_verwalter.npc_blase(id, text)
+
 ## Antwort des Servers im Gespräch: Fenster öffnen bzw. weiterführen
 func _dialog_zeigen(m: Dictionary) -> void:
 	if hud_node == null:
@@ -1352,6 +1358,7 @@ func _oberflaeche_bauen() -> void:
 		hud_node = hud_inst
 		hl.add_child(hud_inst)
 		Spielzustand.dialog_neu.connect(_dialog_zeigen)
+		Spielzustand.npc_ersatz.connect(_npc_ersatz)
 		# Tipp auf eine Werkstatt -> Rezeptfenster des HUD (Rezepte: Netz.rezepte_fuer(station))
 		Spielzustand.werkstatt_gewaehlt.connect(func(station: String, wname: String, stand: Vector2):
 			# Regel: erst hinlaufen, dann das Fenster (bei neuem Ziel/Kampf öffnet sich nichts; Netz.hingehen verwirft die Ankunft dann)

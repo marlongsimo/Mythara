@@ -37,7 +37,17 @@ func _blase(zeile: Dictionary) -> void:
 		wurzel = (knoten["Spieler_%s" % str(sid)]["fg"] as Dictionary)["wurzel"]
 	if wurzel == null or not is_instance_valid(wurzel):
 		return
-	var text := String(zeile.get("text", ""))
+	_blase_an(wurzel, String(zeile.get("text", "")))
+
+## Sprechblase über einer festen Figur (Npc_<id>), z. B. ihr Spruch beim Ansprechen
+func npc_blase(id: String, text: String) -> void:
+	var k = knoten.get("Npc_" + id)
+	if k is Dictionary and k.get("fg") is Dictionary:
+		var w = k["fg"].get("wurzel")
+		if w is Node3D and is_instance_valid(w):
+			_blase_an(w, text)
+
+func _blase_an(wurzel: Node3D, text: String) -> void:
 	text = text.substr(0, 58) + "…" if text.length() > 60 else text
 	if text.strip_edges() == "":
 		return
