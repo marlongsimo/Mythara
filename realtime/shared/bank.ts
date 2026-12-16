@@ -111,7 +111,7 @@ export function schalterSicht(x: number, y: number, z: { x: number; y: number })
 const amSchalter = (x: number, y: number, z: { x: number; y: number }): boolean => erreichbar(x, y, z) && schalterSicht(x, y, z);
 export const nahAnBankkiste = (ort: string, x: number, y: number): boolean => BANKKISTEN.some((k) => k.ort === ort && Math.hypot(k.x - x, k.y - y) <= BANK_WEIT && erreichbar(x, y, k));
 /** Was an einer Bankkiste geht: ablegen (auch alles) und abheben */
-export const KISTE_TATEN = new Set(["ein", "ab", "alles"]);
+export const KISTE_TATEN = new Set(["ein", "ab", "alles", "einloesen"]); /* einloesen: Lagerschein (Etappe 1) */
 
 /** Steht man nah genug an einer Bank? Am Schalter oder beim Bankier (Wort des Nutzers 15.12.: der Schalter ist anklickbar, der Bankier öffnet die Bank über seinen Dialog wie bisher) */
 export function nahAnBank(ort: string, x: number, y: number): boolean {
