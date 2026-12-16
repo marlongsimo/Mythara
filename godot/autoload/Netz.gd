@@ -564,6 +564,21 @@ func markt_senden(m: Dictionary) -> void:
 	n["t"] = "markt"
 	_senden(n)
 
+## Handelskontor an? (Teil des großen Updates, Etappe 1 je Welt wie shared/kontor.ts marktAn)
+func markt_an() -> bool:
+	return etappe_an(1)
+
+## Kontore (netz/kontore.json aus stationen_orte.json „kontore“): {weit, kontore: [{id, name, x, y}]} in Godot-Feldern
+var _kontore = null
+func kontore() -> Dictionary:
+	if _kontore == null:
+		_kontore = {"weit": 3.5, "kontore": []}
+		if FileAccess.file_exists("res://netz/kontore.json"):
+			var d = JSON.parse_string(FileAccess.get_file_as_string("res://netz/kontore.json"))
+			if d is Dictionary:
+				_kontore = d
+	return _kontore
+
 func bank_bitten(m: Dictionary) -> void:
 	_pos_melden(true)
 	var n := m.duplicate()
