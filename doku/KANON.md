@@ -878,3 +878,4 @@ Ersetzt die bisherige Beute-Regel für die Skilling-Bosse. Axt und Spitzhacke al
 - **Kranker Kernbaum** (Nutzer 16.12.): Das vorhandene Modell v003 (aus dem Meshy-Modell des Nutzers) reicht, es kommt kein neues. Ersetzt den Eintrag „liefert der Nutzer selbst“.
 - **Modelle der Chats** (Nutzer 16.12.): Integration & Builds und Welt & Werkstatt laufen auf Sonnet.
 - **Rüstungen der Skilling-Boss-Sets** (Nutzer 16.12.): Der Nutzer liefert neue Rüstungsmodelle für die Helden v5.
+- **Jagdmarken-Laden** (Nutzer 16.12., ersetzt teilweise 03.12.): Die 3 Handschuhe (Stärke, Waldläufer, Magie) gibt es bei den Jagdmeisterinnen gegen Jagdmarken, etwa so viele wie 8–10 Jagdaufträge je Paar. Der Laden ist später erweiterbar. Liams Laden in der Lichtergrotte verkauft nur noch die 3 Schuhe.

@@ -36,7 +36,7 @@ Gefühl: robust, erdig, Arbeitskleidung mit Rüstung.
 
 ---
 
-## 2. Handschuhe und Schuhe aus Liams Laden (Lichtergrotte, T1)
+## 2. Handschuhe (Jagdmarken-Laden) und Schuhe (Liams Laden in der Lichtergrotte), T1
 
 Je ein Paar für Stärke, Fernkampf (Waldläufer) und Magie. Gekauft mit Seelenlicht-Steinen, nicht handelbar.
 
