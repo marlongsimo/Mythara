@@ -111,7 +111,7 @@ func _treffer(bild: Vector2, kamera: Camera3D) -> Dictionary:
 	if not (liste is Dictionary):
 		return {}
 	var best = null
-	var bd := 60.0
+	var bd := Werte.zahl("tipp.bodending", 60.0)
 	for id in da:
 		if not (da[id] as Node3D).visible:
 			continue

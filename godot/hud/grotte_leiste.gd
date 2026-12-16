@@ -27,7 +27,7 @@ static func text(g: Dictionary) -> String:
 
 func _neu() -> void:
 	var g: Dictionary = Spielzustand.grotte
-	var an: bool = bool(g.get("laeuft", false)) and bool(g.get("welt", false))
+	var an: bool = bool(g.get("laeuft", false)) and bool(g.get("welt", false)) and Werte.an("ui.grotte_leiste", true)
 	if not an:
 		if _pille != null:
 			_pille.visible = false
