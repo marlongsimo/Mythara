@@ -70,7 +70,7 @@ func _blase_an(wurzel: Node3D, text: String) -> void:
 	l.position = Vector3(0, 2.7, 0)
 	l.render_priority = 10
 	wurzel.add_child(l)
-	var dauer := minf(9.0, 3.5 + float(text.length()) * 0.06)
+	var dauer := minf(Werte.zahl("npc.blase_max", 9.0), Werte.zahl("npc.blase_grund", 3.5) + float(text.length()) * Werte.zahl("npc.blase_je_zeichen", 0.06))
 	var tw := l.create_tween()
 	tw.tween_interval(dauer)
 	tw.tween_property(l, "modulate:a", 0.0, 0.4)

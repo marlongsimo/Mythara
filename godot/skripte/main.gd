@@ -1069,7 +1069,7 @@ func _npc_antippen(pos: Vector2) -> bool:
 	if figuren_verwalter == null or hud_node == null:
 		return false
 	var best := ""
-	var bd := 60.0
+	var bd := Werte.zahl("tipp.figur", 60.0)
 	for n in figuren_verwalter.knoten:
 		if not String(n).begins_with("Npc_"):
 			continue
@@ -1077,7 +1077,7 @@ func _npc_antippen(pos: Vector2) -> bool:
 		if String(e.get("laden", "")) == "" and String(e.get("quest", "")) == "" and String(e.get("salon", "")) == "" and String(e.get("kontor", "")) == "" and String(e.get("jagdtafel", "")) == "":
 			continue
 		var w3: Node3D = figuren_verwalter.knoten[n]["fg"]["wurzel"]
-		for hoch in [0.3, 1.0, 1.7]:   # ganze Figur (Füße bis Kopf) zählt, nicht nur die Brust (Befund Build 114: Tipp auf die Beine landete beim Schild davor)
+		for hoch in Werte.liste("tipp.figur_hoehen", [0.3, 1.0, 1.7]):   # ganze Figur (Füße bis Kopf) zählt, nicht nur die Brust (Befund Build 114: Tipp auf die Beine landete beim Schild davor)
 			var sp := kamera.unproject_position(w3.position + Vector3(0, hoch, 0))
 			if sp.distance_to(pos) < bd:
 				bd = sp.distance_to(pos)
@@ -1147,7 +1147,7 @@ func _ziel_setzen(pos: Vector2) -> void:
 	if online and figuren_verwalter != null:
 		# Tipp auf einen Gegner = angreifen (nächster Gegner im Bild, höchstens 70 Bildpunkte entfernt)
 		var bester := ""
-		var bd := 70.0
+		var bd := Werte.zahl("tipp.gegner", 70.0)
 		for n in figuren_verwalter.knoten:
 			if String(n).begins_with("Gegner_"):
 				var w3: Node3D = figuren_verwalter.knoten[n]["fg"]["wurzel"]

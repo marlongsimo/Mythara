@@ -45,7 +45,7 @@ static func satz(id: String, e: Dictionary) -> String:
 	var s := eigener_spruch(e)
 	if s != "":
 		return s
-	var liste: Array = SAETZE[art(e)]
+	var liste: Array = Werte.tabelle("npc.saetze", SAETZE).get(art(e), SAETZE[art(e)])
 	return String(liste[absi(hash(id)) % liste.size()])
 
 ## Kurzes Gespräch zeigen (ohne Server), dazu Chat-Zeile und – über main.gd – die Sprechblase

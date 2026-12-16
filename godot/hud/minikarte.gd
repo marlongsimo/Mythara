@@ -50,7 +50,7 @@ func _gui_input(ev: InputEvent) -> void:
 		p = ev.position
 	if p == Vector2.INF:
 		return
-	if 1 in Spielzustand.etappen:   # Etappe 1: der Karten-Knopf ist dem Jagdauftrag gewichen – Antippen der Minikarte öffnet die große Karte
+	if 1 in Spielzustand.etappen and Werte.an("ui.minikarte_oeffnet_karte", true):   # Etappe 1: der Karten-Knopf ist dem Jagdauftrag gewichen – Antippen der Minikarte öffnet die große Karte
 		var hud := GhHilfe.hud_von(self)
 		if hud != null and hud.has_method("fenster_oeffnen"):
 			accept_event()
@@ -144,7 +144,8 @@ func _draw() -> void:
 	draw_rect(Rect2(Vector2.ZERO, size), Color("1d3a18"))
 	if _tex == null or _daten.is_empty():
 		return
-	var z: float = ZOOM[_z]
+	var zl: Array = Werte.liste("minikarte.zoom", ZOOM)
+	var z: float = float(zl[clampi(_z, 0, zl.size() - 1)])
 	var mitte := _angezeigt if _hat else _held_welt()
 	var k := z / 1.0
 	var rz := rot
@@ -160,7 +161,10 @@ func _draw() -> void:
 	# Symbole: nur im Ausschnitt, Doppelte dicht beieinander zusammenfassen
 	var gesehen: Array = []
 	var d := 21.0
+	var ohne: Array = Werte.liste("minikarte.ohne_symbole", [])
 	for q in alle_symbole(_daten):
+		if String(q.s) in ohne:
+			continue
 		var p: Vector2 = m + ((Vector2(q.x, q.y) - mitte) * k).rotated(rz)
 		if p.distance_to(m) > rad + d:
 			continue

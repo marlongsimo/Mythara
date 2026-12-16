@@ -17,7 +17,10 @@ extends Control
 signal schliessen
 signal antwort(npc: String, id: String)
 static func titel() -> String: return "Gespräch"
-static func groesse() -> Vector2: return Vector2(420, 172)   # mehr Platz (Nutzer 16.12.): breiter und höher als der Chat-Kasten, ohne Bildnis
+## Größe in CSS-Punkten: mehr Platz (Nutzer 16.12.), nachladbar (netz/einstellungen.json „dialog.groesse“)
+static func groesse() -> Vector2:
+	var g: Array = Werte.liste("dialog.groesse", [420, 172])
+	return Vector2(float(g[0]), float(g[1])) if g.size() >= 2 else Vector2(420, 172)
 static func direkt() -> bool: return true                      # kein Leder-Fensterrahmen: das HUD setzt das Gespräch an die Stelle des Chats (hud.gd _direkt_oeffnen)
 ## Hinweis: eine Funktion „position“ ginge in einem Control-Skript nicht (Name der Eigenschaft); das Fenster setzt seinen Platz selbst (_ready).
 static func fenster_position(_hud: Vector2) -> Vector2: return Vector2(7, 7)
@@ -30,9 +33,10 @@ const F := 7.0                    # --f der Bildnisrahmen
 const BILD := 84.0
 const GAP := 12.0
 ## Schrift (Nutzer 16.12.: kleiner, auf dem iPhone noch gut lesbar – 12 CSS-Punkte, Zeilenhöhe 1,35)
-const FS := 12
-const LH := 12.0 * 1.35
-const MIT_BILD := false   # Bildnis der Figur (aus, Nutzer 16.12.); der Name steht als Kopfzeile
+## Schrift und Bildnis nachladbar (netz/einstellungen.json „dialog.*“); Standard: Schrift 12, Zeilenhöhe 1,35, ohne Bildnis (Nutzer 16.12.)
+var FS := Werte.ganz("dialog.schrift", 12)
+var LH := float(Werte.ganz("dialog.schrift", 12)) * Werte.zahl("dialog.zeilenhoehe", 1.35)
+var MIT_BILD := Werte.an("dialog.npc_bild", false)
 const C_TEXT := Color("f3e3b5")
 const C_NAME := Color("ffd36a")
 const C_ICH := Color("cdb98a")
@@ -356,9 +360,10 @@ func _zeichne_aussage(K: Rect2) -> void:
 	var mx := inn.position.x if ich else inn.position.x + bild_b
 	var mb := inn.size.x - bild_b + 3.0   # 3 px Luft: der Browser lässt „Korn,“ noch in die Zeile
 	var ausr := HORIZONTAL_ALIGNMENT_RIGHT if ich else HORIZONTAL_ALIGNMENT_LEFT
-	var f_name := FZier.mit_abstand(FZier.cinzel(), 13, 0.04)
-	var nh := f_name.get_height(13)
-	FZier.text(_w, Tx.t("Du") if ich else Tx.t(wer), Vector2(mx, inn.position.y), f_name, 13, C_ICH if ich else C_NAME, mb, ausr).custom_minimum_size.x = mb
+	var fsn := Werte.ganz("dialog.schrift_name", 13)
+	var f_name := FZier.mit_abstand(FZier.cinzel(), fsn, 0.04)
+	var nh := f_name.get_height(fsn)
+	FZier.text(_w, Tx.t("Du") if ich else Tx.t(wer), Vector2(mx, inn.position.y), f_name, fsn, C_ICH if ich else C_NAME, mb, ausr).custom_minimum_size.x = mb
 	var f_text := _f_text()
 	var lh := LH
 	var fuss_h := 14.0
@@ -515,7 +520,7 @@ func _antwort_masse(stufe: int) -> Dictionary:
 	match stufe:
 		1: return {"py": 3.0, "px": 8.0, "fs": 12, "lh": 12.0 * 1.2, "gap": 8.0}
 		2: return {"py": 2.0, "px": 6.0, "fs": 11, "lh": 11.0 * 1.15, "gap": 5.0}
-		_: return {"py": 3.5, "px": 8.0, "fs": FS, "lh": 12.0 * 1.25, "gap": 6.0}   # kompakte Liste (Nutzer 16.12.)
+		_: return {"py": Werte.zahl("dialog.antwort_rand", 3.5), "px": 8.0, "fs": FS, "lh": float(FS) * 1.25, "gap": 6.0}   # kompakte Liste (Nutzer 16.12.)
 
 func _antwort_hoehe(t: String, i: int, breite: float, stufe: int) -> float:
 	var m := _antwort_masse(stufe)

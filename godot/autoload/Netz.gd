@@ -746,7 +746,7 @@ func npc_ansprechen(npc: String, stand := Vector2.INF) -> void:
 		_rede_nr += 1
 		var nr := _rede_nr
 		_senden({"t": "rede", "npc": npc})
-		get_tree().create_timer(REDE_WARTEN).timeout.connect(func():
+		get_tree().create_timer(Werte.zahl("npc.rede_warten", REDE_WARTEN)).timeout.connect(func():
 			if _rede_nr == nr and _rede_npc == npc:   # keine Antwort gekommen
 				_rede_npc = ""
 				Spielzustand.npc_ersatz.emit(npc)))
