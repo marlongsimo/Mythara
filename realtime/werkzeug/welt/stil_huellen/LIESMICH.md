@@ -12,6 +12,8 @@ Das Spiel nimmt sie in den Gebieten aus `img/objekte3d/stil/huellen.json` statt 
 - Inhalt je Datei: Gruppen `huelle` und `dach`, je Muster und Farbe ein Netz; Farbschwankung und Abnutzung der Pipeline stecken in den Farben der Netze.
 - Größe und Lage wie im Bauplan (Körper, Türen, Fenster); Wand 2,6 m, Sockel 0,3 m, Tür 1,0 × 2,05 m. Zeltdächer ab 2 × 2 m, Pultdächer steigen zum Haupthaus.
 - Abschalten: `huellen.json` leeren (`"gebiete": []`) – dann baut das Spiel wie bisher.
+- **Zusatz-Bauteile** (16.12., Sandwaage): `zusatzmodule.py` erzeugt `gemeinsam/Kuppel.glb` (Trommel, Kuppel Ø 10 m, Laterne), `gemeinsam/Arkade_Bogen.glb` (Rundbogen 4 m) und `gemeinsam/Arkade_Pfeiler.glb` im Format der Pipeline-Module (Eckenfarben, Materialnamen `Bau_*`). Im Bauplan: Dachform `kuppel` (Flachdach mit Brüstung, Kuppel gestreckt auf `dach.durchmesser`) und Körper mit `"art": "arkade"` (Bögen an den nicht `offen`en Seiten, Eckpfeiler, Flachdach; im Bauplan als letzter Körper). Werkstatt (`hausbau.gd`) baut beides gleich.
+- Lokal ohne das Paket des Nutzers: die Module aus `img/objekte3d/stil/module/` entpacken (meshopt/Quantisierung entfernen) und als `<ordner>/<Name>_Aussen.glb` unter `pak/gebaeude/module_aussen/` ablegen. **Achtung:** bei diesen entpackten Modulen liegt der Ursprung des Türblatts nicht mehr im Scharnier – die Angeln in `tueren@<stil>.json` dann wie bei den übrigen Hüllen setzen (linke Blattkante: Türmitte − 0,48; Höhe 0,3; 0,15 vor der Wand).
 
 ## Objekte (Bäume, Felsen, Zäune, Mauern, Props, Brücken)
 
