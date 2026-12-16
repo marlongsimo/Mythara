@@ -378,7 +378,8 @@ func jagdmeisterin(e: Dictionary, held: Vector2) -> void:
 		if String(ia[0]) == t:
 			jagdladen(ia, held)
 			return
-	var p: Vector2 = e.get("pos", Vector2.INF)   # Tafel nicht in den Weltdaten: an der Meisterin fragen (der Server prüft die Nähe)
+	# Tafel nicht in den Weltdaten: zum Stehplatz „vor“ (Tafel-Stehplatz), sonst an die Meisterin – der Server prüft die Nähe
+	var p: Vector2 = Vector2(float(e["vor"][0]), float(e["vor"][1])) if e.get("vor") is Array else e.get("pos", Vector2.INF)
 	Netz.hingehen(_stand(p, held, 1.6), func(): Netz.jagd_senden({"tat": "laden", "id": t}))
 
 ## Jagdmarken-Laden der Jagdmeisterin (Nutzer 16.12., Server #600): hingehen (Tafel + 2 Felder), dann {t:jagd, tat:laden, id}

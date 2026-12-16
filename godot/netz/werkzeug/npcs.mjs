@@ -18,10 +18,12 @@ const orte = JSON.parse(fs.readFileSync(path.join(rt, "welt/npc_orte.json"), "ut
 for (const [id, k] of Object.entries(orte.kontor_haendler || {})) if (k && Number.isFinite(k.x) && Number.isFinite(k.y))
   aus["kontor_" + id] = { art: k.modell || "npc", name: k.name, rolle: k.rolle || "", kontor: k.kontor || "", vor: Array.isArray(k.vor) ? [k.vor[0] - U, k.vor[1] - U] : null,
     spruch: k.spruch && k.spruch_en ? `${k.spruch} | ${k.spruch_en}` : k.spruch || "", x: k.x - U, y: k.y - U, blick: blick(k.blick), richtung: k.blick || [0, 1] };
-/* Jagdmeisterinnen neben den Jagdtafeln (welt/npc_orte.json, Gruppe „jagdmeisterinnen“): Kennzeichen „jagdtafel“ (Antippen öffnet den Jagdmarken-Laden) */
+/* Jagdmeisterinnen neben den Jagdtafeln (welt/npc_orte.json, Gruppe „jagdmeisterinnen“, Welt #602): Kennzeichen „jagdtafel“ (Antippen öffnet den Jagdmarken-Laden).
+   Gibt es die Figur schon aus den Quests (quest_jagd.ts, gleiche Kennung), bekommt sie nur die Felder dazu – keine doppelte Figur. */
 const orteJ = JSON.parse(fs.readFileSync(path.join(rt, "welt/npc_orte.json"), "utf8"));
-for (const [id, k] of Object.entries(orteJ.jagdmeisterinnen || {})) if (k && Number.isFinite(k.x) && Number.isFinite(k.y) && k.tafel)
-  aus["jagd_" + id] = { art: k.modell || "npc", name: k.name, jagdtafel: k.tafel, spruch: k.spruch && k.spruch_en ? `${k.spruch} | ${k.spruch_en}` : k.spruch || "",
-    x: k.x - U, y: k.y - U, blick: blick(k.blick), richtung: k.blick || [0, 1] };
+for (const [id, k] of Object.entries(orteJ.jagdmeisterinnen || {})) if (k && Number.isFinite(k.x) && Number.isFinite(k.y) && k.tafel && (k.oeffnet || "jagdmarken") === "jagdmarken") {
+  const zus = { jagdtafel: k.tafel, vor: Array.isArray(k.vor) ? [k.vor[0] - U, k.vor[1] - U] : null, spruch: k.spruch && k.spruch_en ? `${k.spruch} | ${k.spruch_en}` : k.spruch || "" };
+  if (aus[id]) Object.assign(aus[id], zus);
+  else aus[id] = { art: k.modell || "npc", name: k.name, ...zus, x: k.x - U, y: k.y - U, blick: blick(k.blick), richtung: k.blick || [0, 1] }; }
 fs.writeFileSync(path.join(hier, "../npcs.json"), JSON.stringify(aus));
 console.log("npcs.json:", Object.keys(aus).length, "Figuren,", Object.values(aus).filter((n) => n.bedingt).length, "bedingt");
