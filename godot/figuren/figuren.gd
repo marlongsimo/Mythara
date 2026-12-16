@@ -37,7 +37,17 @@ func _blase(zeile: Dictionary) -> void:
 		wurzel = (knoten["Spieler_%s" % str(sid)]["fg"] as Dictionary)["wurzel"]
 	if wurzel == null or not is_instance_valid(wurzel):
 		return
-	var text := String(zeile.get("text", ""))
+	_blase_an(wurzel, String(zeile.get("text", "")))
+
+## Sprechblase über einer festen Figur (Npc_<id>), z. B. ihr Spruch beim Ansprechen
+func npc_blase(id: String, text: String) -> void:
+	var k = knoten.get("Npc_" + id)
+	if k is Dictionary and k.get("fg") is Dictionary:
+		var w = k["fg"].get("wurzel")
+		if w is Node3D and is_instance_valid(w):
+			_blase_an(w, text)
+
+func _blase_an(wurzel: Node3D, text: String) -> void:
 	text = text.substr(0, 58) + "…" if text.length() > 60 else text
 	if text.strip_edges() == "":
 		return
@@ -60,7 +70,7 @@ func _blase(zeile: Dictionary) -> void:
 	l.position = Vector3(0, 2.7, 0)
 	l.render_priority = 10
 	wurzel.add_child(l)
-	var dauer := minf(9.0, 3.5 + float(text.length()) * 0.06)
+	var dauer := minf(Werte.zahl("npc.blase_max", 9.0), Werte.zahl("npc.blase_grund", 3.5) + float(text.length()) * Werte.zahl("npc.blase_je_zeichen", 0.06))
 	var tw := l.create_tween()
 	tw.tween_interval(dauer)
 	tw.tween_property(l, "modulate:a", 0.0, 0.4)

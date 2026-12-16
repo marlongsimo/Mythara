@@ -164,7 +164,7 @@ func antippen(bild: Vector2, kamera: Camera3D) -> bool:
 	if _wische.is_empty() or kamera == null:
 		return false
 	var best := -1
-	var bd := WISCH_TIPP
+	var bd := Werte.zahl("tipp.irrwisch", WISCH_TIPP)
 	for i in _wische.size():
 		var w: Node3D = _wische[i]
 		if not w.visible or kamera.is_position_behind(w.global_position):
