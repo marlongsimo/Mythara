@@ -57,7 +57,7 @@ try {
   await stelle(ben, BAUM[0] + 1.2, BAUM[1]); check(/Försters/.test((await start(ben, "holz", { id: "waldgott_1" })).text || ""), "Ohne Auftrag: Baum des Waldgottes gesperrt");
   await stelle(ben, STEIN[0] + 1.2, STEIN[1]); check(/Förster/.test((await start(ben, "berg", { id: "waldstein_1" })).text || ""), "Ohne Auftrag: Waldstein gesperrt");
   /* Förster: zu weit, dann Gespräch */
-  await stelle(anna, FOERSTER[0] + 9, FOERSTER[1]); sende(anna, { t: "rede", npc: "foerster" }); await schlaf(300); check(anna.chat.some((t) => /näher|weit/i.test(t)), "Zu weit vom Förster: kein Gespräch");
+  await stelle(anna, FOERSTER[0] + 9, FOERSTER[1]); sende(anna, { t: "rede", npc: "foerster" }); { const w = await warte(anna, (m) => m.t === "dialog" && m.npc === "foerster", 3000); check(w && w.zeilen && /näher/.test(w.zeilen[0].text) && w.antworten.length === 1, "Zu weit vom Förster: nur „Komm ein Stück näher …“ (kein Quest-Gespräch)"); sende(anna, { t: "antwort", npc: "foerster", a: "tschuess" }); await schlaf(300); }
   await stelle(anna, FOERSTER[0] + 1, FOERSTER[1]); let d = await rede(anna);
   check(d && d.dialog && d.dialog.name === "Förster Hartwig" && d.dialog.antworten.some((a) => a.id === "annehmen"), "Förster Hartwig bietet den Auftrag an");
   d = await sag(anna, "splitter"); check(d && d.zeilen && d.zeilen.some((z) => /stärker/.test(z.text)) && d.dialog, "Splitter-Gespräch: verändert und stärker, nicht besser");

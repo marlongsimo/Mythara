@@ -57,7 +57,7 @@ try {
   /* Reihenfolge: Fenna und die Wachen wissen noch nichts */
   await hin(anna, "fenna"); d = await rede(anna, "fenna"); check(d && d.dialog && !d.dialog.antworten.some((a) => a.id === "weiter"), "Fenna hat vor dem Auftrag nichts zu sagen");
   /* Abstand */
-  await hin(anna, "jori", 30); d = await rede(anna, "hagan"); check(d && d.ende && anna.chat.some((t) => /näher/.test(t)), "Zu weit weg: „Geh näher heran“");
+  await hin(anna, "jori", 30); d = await rede(anna, "hagan"); check(d && !d.ende && d.zeilen && /näher/.test(d.zeilen[0].text) && d.antworten && d.antworten[0].id === "tschuess", "Zu weit weg: „Komm ein Stück näher …“ als Dialog (Nutzer 16.12.: ein NPC sagt immer etwas)");
   await hin(anna, "hagan"); d = await rede(anna, "hagan"); check(d && d.dialog && d.dialog.name === "Hagan Voss", "Der Bürgermeister erklärt den Auftrag");
   d = await sag(anna, "hagan", "banditen"); check(d && d.dialog, "Nachfrage zu den Banditen"); d = await sag(anna, "hagan", "osthof"); await warte(anna, (m) => m.t === "quests" && (m.b || {}).die_gesperrte_strasse === N("auftrag"), 1500); check(anna.q1 === N("auftrag"), "Stand: zum Osthof");
   d = await sag(anna, "hagan", "osthof"); check(d && d.ende && anna.chat.some((t) => /vorbei/.test(t)), "Antwort ohne offenes Gespräch: abgelehnt");
