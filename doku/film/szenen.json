@@ -1,9 +1,258 @@
 {
-  "roh": [
-    {"name": "traum", "dauer": 12, "text": ["Doch der zerbrochene Stern ruft.", "Über das Endlose Meer, bis in die Träume."]},
-    {"name": "hafen", "dauer": 10, "text": ["Wer den Ruf hört, folgt ihm.", "Man nennt sie Gerufene."]},
-    {"name": "ueberfahrt", "dauer": 12, "text": ["Die Seeschwalbe nahm Kurs auf Riftmere."]},
-    {"name": "sturm", "dauer": 14, "text": ["Ein Sturm aus grünem Licht", "trieb sie auf die Riffe."], "text_ab": 0.8, "text_bis": 5.6},
-    {"name": "leuchtfeuer", "dauer": 10, "text": ["Und zum ersten Mal seit dreißig Jahren", "leuchtete das Feuer grün."], "text_ab": 4.5, "aus": 1.5}
-  ]
+ "roh": [
+  {
+   "name": "traum",
+   "dauer": 12,
+   "text": [
+    "Doch der zerbrochene Stern ruft.",
+    "Über das Endlose Meer, bis in die Träume."
+   ]
+  },
+  {
+   "name": "hafen",
+   "dauer": 10,
+   "text": [
+    "Wer den Ruf hört, folgt ihm.",
+    "Man nennt sie Gerufene."
+   ]
+  },
+  {
+   "name": "ueberfahrt",
+   "dauer": 12,
+   "text": [
+    "Die Seeschwalbe nahm Kurs auf Riftmere."
+   ]
+  },
+  {
+   "name": "sturm",
+   "dauer": 14,
+   "text": [
+    "Ein Sturm aus grünem Licht",
+    "trieb sie auf die Riffe."
+   ],
+   "text_ab": 0.8,
+   "text_bis": 5.6
+  },
+  {
+   "name": "leuchtfeuer",
+   "dauer": 10,
+   "text": [
+    "Und zum ersten Mal seit dreißig Jahren",
+    "leuchtete das Feuer grün."
+   ],
+   "text_ab": 4.5,
+   "aus": 1.5
+  }
+ ],
+ "ganz": [
+  {
+   "name": "stern_auf",
+   "dauer": 10,
+   "text": [
+    "Es gab eine Zeit,",
+    "da hing ein Stern über der Welt."
+   ],
+   "ein": 2.0,
+   "text_ab": 2.5
+  },
+  {
+   "name": "seelenstern",
+   "dauer": 12,
+   "text": [
+    "Der Seelenstern.",
+    "Zu ihm kehrten die Seelen der Toten heim."
+   ]
+  },
+  {
+   "name": "mythara",
+   "dauer": 12,
+   "text": [
+    "Vor tausend Jahren wollten die Magier",
+    "von Mythara seine Kraft."
+   ]
+  },
+  {
+   "name": "magierkrieg",
+   "dauer": 11,
+   "text": [
+    "Ihr Krieg riss den Himmel auf."
+   ],
+   "text_ab": 6.0
+  },
+  {
+   "name": "siegel",
+   "dauer": 13,
+   "text": [
+    "Mit ihren eigenen Steinen verschlossen sie den Riss.",
+    "Aus Zapfsteinen wurden Siegel."
+   ]
+  },
+  {
+   "name": "wacht",
+   "dauer": 12,
+   "text": [
+    "Wer die Siegel hütete, war die Wacht."
+   ]
+  },
+  {
+   "name": "bote",
+   "dauer": 12,
+   "text": [
+    "Ihr Kurier zog von Siegel zu Siegel.",
+    "Man nannte ihn den Boten."
+   ]
+  },
+  {
+   "name": "waldmark",
+   "dauer": 12,
+   "text": [
+    "Jahrhunderte lang hielt die Wacht das Land."
+   ],
+   "art": "spiel",
+   "datei": "/tmp/claude-0/s/547520757073/scratchpad/spiel/waldmark_tag.mp4"
+  },
+  {
+   "name": "sternbruch",
+   "dauer": 14,
+   "text": [
+    "Vor dreißig Jahren riss der Himmel erneut.",
+    "Diesmal ganz."
+   ],
+   "text_ab": 7.0
+  },
+  {
+   "name": "siegel_aus",
+   "dauer": 10,
+   "text": [
+    "Die Siegel verloschen.",
+    "Die Wacht zerfiel."
+   ]
+  },
+  {
+   "name": "bote_nebel",
+   "dauer": 10,
+   "text": [
+    "Der letzte Bote brach auf",
+    "und kam nie an."
+   ]
+  },
+  {
+   "name": "daemmerung",
+   "dauer": 12,
+   "text": [
+    "Seitdem finden die Toten keinen Heimweg."
+   ],
+   "art": "spiel",
+   "datei": "/tmp/claude-0/s/547520757073/scratchpad/spiel/daemmerung.mp4"
+  },
+  {
+   "name": "traum",
+   "dauer": 12,
+   "text": [
+    "Doch der zerbrochene Stern ruft.",
+    "Über das Endlose Meer, bis in die Träume."
+   ]
+  },
+  {
+   "name": "hafen",
+   "dauer": 10,
+   "text": [
+    "Wer den Ruf hört, folgt ihm.",
+    "Man nennt sie Gerufene."
+   ]
+  },
+  {
+   "name": "ueberfahrt",
+   "dauer": 12,
+   "text": [
+    "Die Seeschwalbe nahm Kurs auf Riftmere."
+   ]
+  },
+  {
+   "name": "sturm",
+   "dauer": 14,
+   "text": [
+    "Ein Sturm aus grünem Licht",
+    "trieb sie auf die Riffe."
+   ],
+   "text_ab": 0.8,
+   "text_bis": 5.6
+  },
+  {
+   "name": "leuchtfeuer",
+   "dauer": 10,
+   "text": [
+    "Und zum ersten Mal seit dreißig Jahren",
+    "leuchtete das Feuer grün."
+   ],
+   "text_ab": 4.5
+  },
+  {
+   "name": "ankerholm",
+   "dauer": 12,
+   "text": [
+    "Ankerholm.",
+    "Die Insel der Gestrandeten."
+   ],
+   "art": "spiel",
+   "datei": "/tmp/claude-0/s/547520757073/scratchpad/spiel/ankerholm_strand.mp4"
+  },
+  {
+   "name": "skilling",
+   "dauer": 12,
+   "text": [
+    "Wer gerufen ist, kann Splitterkraft aufnehmen –",
+    "und daran wachsen."
+   ],
+   "art": "spiel",
+   "datei": "/tmp/claude-0/s/547520757073/scratchpad/spiel/skilling.mp4"
+  },
+  {
+   "name": "kampf",
+   "dauer": 10,
+   "text": [
+    "Die Insel prüft jeden, der ankommt."
+   ],
+   "art": "spiel",
+   "datei": "/tmp/claude-0/s/547520757073/scratchpad/spiel/kampf.mp4"
+  },
+  {
+   "name": "leuchtturm",
+   "dauer": 13,
+   "text": [
+    "„Du bist kein Schiffbrüchiger.",
+    "Du bist gerufen worden.“"
+   ],
+   "art": "spiel",
+   "datei": "/tmp/claude-0/s/547520757073/scratchpad/spiel/leuchtturm.mp4"
+  },
+  {
+   "name": "bote_licht",
+   "dauer": 12,
+   "text": [
+    "„Die Wacht hatte einen Namen",
+    "für Leute wie dich: Bote.“"
+   ],
+   "text_ab": 1.0,
+   "text_bis": 8.0
+  },
+  {
+   "name": "festland",
+   "dauer": 12,
+   "text": [
+    "Die Siegel warten."
+   ],
+   "art": "spiel",
+   "datei": "/tmp/claude-0/s/547520757073/scratchpad/spiel/boot_festland.mp4",
+   "text_ab": 3.0
+  },
+  {
+   "name": "titel",
+   "dauer": 12,
+   "art": "bild",
+   "datei": "godot/hud/theme/riftmere-logo.png",
+   "ein": 2.0,
+   "aus": 3.0
+  }
+ ]
 }

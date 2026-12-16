@@ -321,8 +321,9 @@ func baue_schiff(segel_art := 1, mit_vormast := true, mit_laterne := true) -> No
 				s.add_child(stab(Vector3(mx - 1.0 + i, 2.6, seite * 3.9), Vector3(mx, (h - 2.0) if not bricht else 8.0, 0), 0.035, tau))
 	s.add_child(stab(Vector3(12.0, 3.0, 0), Vector3(20.0, 6.0, 0), 0.22, mastmat))
 	if mit_vormast:
-		s.add_child(stab(Vector3(20.0, 6.0, 0), Vector3(6.5, 20.5, 0), 0.04, tau))
-		s.add_child(stab(Vector3(6.5, 20.5, 0), Vector3(-1.5, 23.5, 0), 0.04, tau))
+		for st2 in [stab(Vector3(20.0, 6.0, 0), Vector3(6.5, 20.5, 0), 0.04, tau), stab(Vector3(6.5, 20.5, 0), Vector3(-1.5, 23.5, 0), 0.04, tau)]:
+			st2.add_to_group("stag")
+			s.add_child(st2)
 	s.add_child(stab(Vector3(-1.5, 23.5, 0), Vector3(-12.0, 4.5, 0), 0.04, tau))
 	if mit_laterne:
 		kugel(Vector3(-12.4, 5.2, 0), 0.3, mat(Color(1, 0.8, 0.5), 0.5, Color(1.0, 0.65, 0.3), 8.0), s)
@@ -505,7 +506,7 @@ func teilchen(menge: int, farbe: Color, leucht: float, dicke: float, laenge: flo
 	add_child(p)
 	return p
 
-func spritzer(ort: Vector3, menge := 600) -> GPUParticles3D:
+func spritzer(ort: Vector3, menge := 1500) -> GPUParticles3D:
 	var p := GPUParticles3D.new()
 	p.amount = menge
 	p.lifetime = 2.2
@@ -523,15 +524,25 @@ func spritzer(ort: Vector3, menge := 600) -> GPUParticles3D:
 	pm.initial_velocity_min = 8.0
 	pm.initial_velocity_max = 20.0
 	pm.gravity = Vector3(0, -14, 0)
-	pm.scale_min = 0.5
-	pm.scale_max = 1.6
+	pm.scale_min = 0.8
+	pm.scale_max = 3.0
 	p.process_material = pm
-	var qm := SphereMesh.new()
-	qm.radius = 0.25
-	qm.height = 0.5
-	qm.radial_segments = 6
-	qm.rings = 3
-	qm.material = mat(Color(0.75, 0.82, 0.8), 0.4)
+	var qm := QuadMesh.new()
+	qm.size = Vector2(1.6, 1.6)
+	var sm := StandardMaterial3D.new()
+	sm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	sm.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	sm.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
+	sm.albedo_texture = glanz_textur()
+	sm.albedo_color = Color(0.75, 0.82, 0.82, 0.55)
+	sm.vertex_color_use_as_albedo = true
+	qm.material = sm
+	var fc := Gradient.new()
+	fc.set_color(0, Color(1, 1, 1, 1))
+	fc.set_color(1, Color(1, 1, 1, 0))
+	var ft := GradientTexture1D.new()
+	ft.gradient = fc
+	pm.color_ramp = ft
 	p.draw_pass_1 = qm
 	add_child(p)
 	return p
@@ -539,16 +550,23 @@ func spritzer(ort: Vector3, menge := 600) -> GPUParticles3D:
 func blitz_bauen(von: Vector3, bis: Vector3) -> Node3D:
 	var k := Node3D.new()
 	add_child(k)
-	var m := leuchtmat(Color(0.75, 1.0, 0.9), 12.0)
+	var m := leuchtmat(Color(0.8, 1.0, 0.92), 25.0)
 	var punkte := [von]
-	for i in range(1, 12):
-		var f := i / 12.0
-		punkte.append(von.lerp(bis, f) + Vector3(r.randf_range(-4, 4), 0, r.randf_range(-3, 3)) * (1.0 - f * 0.6))
+	var n := 18
+	for i in range(1, n):
+		var f := float(i) / n
+		punkte.append(von.lerp(bis, f) + Vector3(r.randf_range(-1, 1), r.randf_range(-0.3, 0.3), r.randf_range(-1, 1)) * 9.0 * sin(f * PI))
 	punkte.append(bis)
 	for i in punkte.size() - 1:
-		k.add_child(stab(punkte[i], punkte[i + 1], 0.25, m))
-		if i in [3, 6]:
-			k.add_child(stab(punkte[i], punkte[i] + Vector3(r.randf_range(-12, 12), -10, r.randf_range(-6, 6)), 0.12, m))
+		k.add_child(stab(punkte[i], punkte[i + 1], 0.09, m))
+		if i % 5 == 3:
+			var p: Vector3 = punkte[i]
+			var q := p + Vector3(r.randf_range(-14, 14), r.randf_range(-16, -6), r.randf_range(-8, 8))
+			var mitte := p.lerp(q, 0.5) + Vector3(r.randf_range(-3, 3), 0, r.randf_range(-3, 3))
+			k.add_child(stab(p, mitte, 0.05, m))
+			k.add_child(stab(mitte, q, 0.04, m))
+	for i in range(0, punkte.size(), 3):
+		glanz(punkte[i], 14.0, Color(0.6, 1.0, 0.8), 0.5, k)
 	k.visible = false
 	return k
 
@@ -606,14 +624,15 @@ func lauf_traum() -> void:
 func bau_hafen() -> void:
 	meer_staerke = 0.12
 	himmel_mat.set_shader_parameter("wolken", 0.6)
-	himmel_mat.set_shader_parameter("daemmer", 0.9)
+	himmel_mat.set_shader_parameter("daemmer", 0.7)
 	himmel_mat.set_shader_parameter("daemmer_az", 0.3)
+	himmel_mat.set_shader_parameter("daemmerfarbe", Color(0.75, 0.48, 0.38))
 	himmel_mat.set_shader_parameter("horizont", Color(0.16, 0.15, 0.18))
 	himmel_mat.set_shader_parameter("oben", Color(0.05, 0.08, 0.13))
-	env.fog_light_color = Color(0.16, 0.15, 0.17)
+	env.fog_light_color = Color(0.10, 0.11, 0.14)
 	env.volumetric_fog_density = 0.004
-	env.volumetric_fog_albedo = Color(0.9, 0.75, 0.65)
-	mond.light_color = Color(1.0, 0.7, 0.5)
+	env.volumetric_fog_albedo = Color(0.7, 0.7, 0.75)
+	mond.light_color = Color(1.0, 0.82, 0.68)
 	mond.light_energy = 0.9
 	mond.rotation_degrees = Vector3(-8, 160, 0)
 	schiff = baue_schiff(0)
@@ -696,6 +715,7 @@ func lauf_sturm() -> void:
 	var f := clampf((t - BRUCH) / 1.8, 0.0, 1.0)
 	var fall := f * f * (3.0 - 2.0 * f)
 	vormast.rotation = Vector3(-fall * 1.45, 0, -fall * 0.35)
+	for st2 in get_tree().get_nodes_in_group("stag"): st2.visible = t < BRUCH
 	if t > BRUCH + 1.6 and not gischt.emitting and gischt.get_meta("los", false) == false:
 		var spitze: Vector3 = vormast.global_transform * Vector3(0, 10, 0)
 		gischt.global_position = Vector3(spitze.x, 0.5, spitze.z)
@@ -1102,7 +1122,10 @@ func bau_magierkrieg() -> void:
 		var bl := blitz_bauen(a.position + Vector3(0, 38, 0), b.position + Vector3(0, 36, 0))
 		liste.append(bl)
 	gischt = spritzer(liste2[1].position + Vector3(0, 42, 0), 400)
-	gischt.draw_pass_1.material = mat(Color(0.35, 0.33, 0.3), 0.9)
+	var trumm := BoxMesh.new()
+	trumm.size = Vector3(1.2, 0.8, 1.0)
+	trumm.material = mat(Color(0.35, 0.33, 0.3), 0.9)
+	gischt.draw_pass_1 = trumm
 	gischt.process_material.initial_velocity_max = 25.0
 	blitzstrahl = Node3D.new()
 	add_child(blitzstrahl)
