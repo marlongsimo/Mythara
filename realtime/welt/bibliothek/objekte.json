@@ -53351,144 +53351,327 @@
     1653
    ],
    "anker": [
-    0.4053,
-    0.943
+    0.5143,
+    0.6236
    ],
    "massstab": 1,
    "kollision": {
     "art": "gebaeude",
     "koerper": [
      {
-      "x0": -7,
-      "x1": 7,
-      "y0": -18,
-      "y1": -4,
-      "voll": false
-     },
-     {
-      "x0": -13,
-      "x1": -7,
-      "y0": -12,
-      "y1": -4,
+      "x0": -5.5,
+      "x1": -3.5,
+      "y0": 7.0,
+      "y1": 7.75,
       "voll": true
      },
      {
-      "x0": 7,
-      "x1": 13,
-      "y0": -12,
-      "y1": -4,
+      "x0": 3.5,
+      "x1": 5.5,
+      "y0": 7.0,
+      "y1": 7.75,
       "voll": true
      },
      {
-      "x0": -7.35,
-      "x1": -6.65,
-      "y0": -0.35,
-      "y1": 0.35,
+      "x0": -2.2,
+      "x1": 2.2,
+      "y0": -6.4,
+      "y1": -5.92,
       "voll": true
      },
      {
-      "x0": -7.35,
-      "x1": -6.65,
-      "y0": -4.35,
-      "y1": -3.65,
+      "x0": -0.35,
+      "x1": 0.35,
+      "y0": -5.3,
+      "y1": -4.6,
       "voll": true
      },
      {
-      "x0": -2.683,
-      "x1": -1.983,
-      "y0": -0.35,
-      "y1": 0.35,
+      "x0": -6.4,
+      "x1": -4.55,
+      "y0": 2.95,
+      "y1": 4.8,
       "voll": true
      },
      {
-      "x0": 1.983,
-      "x1": 2.683,
-      "y0": -0.35,
-      "y1": 0.35,
+      "x0": -6.2,
+      "x1": -4.7,
+      "y0": 1.5,
+      "y1": 2.8,
       "voll": true
      },
      {
-      "x0": 6.65,
-      "x1": 7.35,
-      "y0": -0.35,
-      "y1": 0.35,
+      "x0": -6.4,
+      "x1": -5.3,
+      "y0": -4.5,
+      "y1": -2.0,
       "voll": true
      },
      {
-      "x0": 6.65,
-      "x1": 7.35,
-      "y0": -4.35,
-      "y1": -3.65,
+      "x0": -6.35,
+      "x1": -5.35,
+      "y0": -6.1,
+      "y1": -5.1,
+      "voll": true
+     },
+     {
+      "x0": 5.7,
+      "x1": 6.4,
+      "y0": 2.4,
+      "y1": 4.8,
+      "voll": true
+     },
+     {
+      "x0": 11.6,
+      "x1": 12.5,
+      "y0": 0.65,
+      "y1": 3.35,
+      "voll": true
+     },
+     {
+      "x0": 11.65,
+      "x1": 12.5,
+      "y0": -2.6,
+      "y1": -0.7,
+      "voll": true
+     },
+     {
+      "x0": 9.1,
+      "x1": 10.9,
+      "y0": -3.45,
+      "y1": -2.55,
+      "voll": true
+     },
+     {
+      "x0": -3.2,
+      "x1": -2.402,
+      "y0": -6.4,
+      "y1": -5.175,
+      "voll": true
+     },
+     {
+      "x0": -12.5,
+      "x1": -11.6,
+      "y0": 0.65,
+      "y1": 3.35,
+      "voll": true
+     },
+     {
+      "x0": -12.5,
+      "x1": -11.65,
+      "y0": -2.6,
+      "y1": -0.7,
+      "voll": true
+     },
+     {
+      "x0": -10.9,
+      "x1": -9.1,
+      "y0": -3.45,
+      "y1": -2.55,
+      "voll": true
+     },
+     {
+      "x0": -7.0,
+      "x1": 7.0,
+      "y0": -7.0,
+      "y1": -6.4,
+      "voll": true
+     },
+     {
+      "x0": 6.4,
+      "x1": 7.0,
+      "y0": -6.4,
+      "y1": -0.8,
+      "voll": true
+     },
+     {
+      "x0": 6.4,
+      "x1": 7.0,
+      "y0": 0.8,
+      "y1": 7.0,
+      "voll": true
+     },
+     {
+      "x0": -7.0,
+      "x1": -6.4,
+      "y0": -6.4,
+      "y1": -0.8,
+      "voll": true
+     },
+     {
+      "x0": -7.0,
+      "x1": -6.4,
+      "y0": 0.8,
+      "y1": 7.0,
+      "voll": true
+     },
+     {
+      "x0": -6.4,
+      "x1": -1.5,
+      "y0": 6.4,
+      "y1": 7.0,
+      "voll": true
+     },
+     {
+      "x0": 1.5,
+      "x1": 6.4,
+      "y0": 6.4,
+      "y1": 7.0,
+      "voll": true
+     },
+     {
+      "x0": -2.956,
+      "x1": -1.838,
+      "y0": -5.405,
+      "y1": -4.137,
+      "voll": true
+     },
+     {
+      "x0": -7.0,
+      "x1": -6.2,
+      "y0": 10.5,
+      "y1": 11.0,
+      "voll": true
+     },
+     {
+      "x0": -2.467,
+      "x1": -1.867,
+      "y0": 10.5,
+      "y1": 11.0,
+      "voll": true
+     },
+     {
+      "x0": 1.867,
+      "x1": 2.467,
+      "y0": 10.5,
+      "y1": 11.0,
+      "voll": true
+     },
+     {
+      "x0": 6.2,
+      "x1": 7.0,
+      "y0": 10.5,
+      "y1": 11.0,
+      "voll": true
+     },
+     {
+      "x0": 6.5,
+      "x1": 7.0,
+      "y0": 10.3,
+      "y1": 11.0,
+      "voll": true
+     },
+     {
+      "x0": 6.5,
+      "x1": 7.0,
+      "y0": 7.0,
+      "y1": 7.3,
+      "voll": true
+     },
+     {
+      "x0": -7.0,
+      "x1": -6.5,
+      "y0": 10.3,
+      "y1": 11.0,
+      "voll": true
+     },
+     {
+      "x0": -7.0,
+      "x1": -6.5,
+      "y0": 7.0,
+      "y1": 7.3,
+      "voll": true
+     },
+     {
+      "x0": 7.0,
+      "x1": 13.0,
+      "y0": 3.5,
+      "y1": 4.0,
+      "voll": true
+     },
+     {
+      "x0": 7.0,
+      "x1": 13.0,
+      "y0": -4.0,
+      "y1": -3.5,
+      "voll": true
+     },
+     {
+      "x0": -2.263,
+      "x1": -0.995,
+      "y0": -4.562,
+      "y1": -3.444,
+      "voll": true
+     },
+     {
+      "x0": 12.5,
+      "x1": 13.0,
+      "y0": -3.5,
+      "y1": 3.5,
+      "voll": true
+     },
+     {
+      "x0": -13.0,
+      "x1": -7.0,
+      "y0": 3.5,
+      "y1": 4.0,
+      "voll": true
+     },
+     {
+      "x0": -13.0,
+      "x1": -7.0,
+      "y0": -4.0,
+      "y1": -3.5,
+      "voll": true
+     },
+     {
+      "x0": -13.0,
+      "x1": -12.5,
+      "y0": -3.5,
+      "y1": 3.5,
+      "voll": true
+     },
+     {
+      "x0": -1.225,
+      "x1": -0.0,
+      "y0": -3.998,
+      "y1": -3.2,
+      "voll": true
+     },
+     {
+      "x0": -0.0,
+      "x1": 1.225,
+      "y0": -3.998,
+      "y1": -3.2,
+      "voll": true
+     },
+     {
+      "x0": 0.995,
+      "x1": 2.263,
+      "y0": -4.562,
+      "y1": -3.444,
+      "voll": true
+     },
+     {
+      "x0": 1.838,
+      "x1": 2.956,
+      "y0": -5.405,
+      "y1": -4.137,
+      "voll": true
+     },
+     {
+      "x0": 2.402,
+      "x1": 3.2,
+      "y0": -6.4,
+      "y1": -5.175,
       "voll": true
      }
     ],
     "tueren": [
      {
-      "x0": -1.0,
-      "x1": 1.0,
-      "y": -4
-     }
-    ],
-    "moebel": [
-     {
-      "x0": -3.8,
-      "x1": -1.4,
-      "y0": -15.9,
-      "y1": -15.3
-     },
-     {
-      "x0": -1.2,
-      "x1": 1.2,
-      "y0": -15.9,
-      "y1": -15.3
-     },
-     {
-      "x0": 1.4,
-      "x1": 3.8,
-      "y0": -15.9,
-      "y1": -15.3
-     },
-     {
-      "x0": -3.6,
-      "x1": -2.4,
-      "y0": -17.6,
-      "y1": -17.2
-     },
-     {
-      "x0": -0.6,
-      "x1": 0.6,
-      "y0": -17.6,
-      "y1": -17.2
-     },
-     {
-      "x0": 2.4,
-      "x1": 3.6,
-      "y0": -17.6,
-      "y1": -17.2
-     },
-     {
-      "x0": -6.05,
-      "x1": -5.15,
-      "y0": -8.3,
-      "y1": -7.7
-     },
-     {
-      "x0": -6.1,
-      "x1": -5.5,
-      "y0": -10.3,
-      "y1": -9.7
-     },
-     {
-      "x0": -6.05,
-      "x1": -5.15,
-      "y0": -12.3,
-      "y1": -11.7
-     },
-     {
-      "x0": 5.6,
-      "x1": 6.8,
-      "y0": -10.2,
-      "y1": -9.8
+      "x0": -1.5,
+      "x1": 1.5,
+      "y": 7.0
      }
     ]
    },
@@ -53507,7 +53690,7 @@
     {
      "name": "haupt_innen",
      "bild": "img/welt/gebaeude/raeumlich/sandwaage_kontor_01/haupt_innen.webp",
-     "tiefe": -17.98,
+     "tiefe": -6.98,
      "rolle": "innen",
      "versatz": [
       349,
@@ -53518,7 +53701,7 @@
     {
      "name": "haupt_seite",
      "bild": "img/welt/gebaeude/raeumlich/sandwaage_kontor_01/haupt_seite.webp",
-     "tiefe": -17.97,
+     "tiefe": -6.97,
      "rolle": "seite",
      "versatz": [
       1020,
@@ -53529,7 +53712,7 @@
     {
      "name": "haupt_vorn",
      "bild": "img/welt/gebaeude/raeumlich/sandwaage_kontor_01/haupt_vorn.webp",
-     "tiefe": -4,
+     "tiefe": 7.0,
      "rolle": "vorn",
      "versatz": [
       349,
@@ -53540,7 +53723,7 @@
     {
      "name": "tuer0_zu",
      "bild": "img/welt/gebaeude/raeumlich/sandwaage_kontor_01/tuer0_zu.webp",
-     "tiefe": -3.998,
+     "tiefe": 7.002,
      "rolle": "tuer_zu",
      "versatz": [
       630,
@@ -53552,7 +53735,7 @@
     {
      "name": "tuer0_offen",
      "bild": "img/welt/gebaeude/raeumlich/sandwaage_kontor_01/tuer0_offen.webp",
-     "tiefe": -3.998,
+     "tiefe": 7.002,
      "rolle": "tuer_offen",
      "versatz": [
       630,
@@ -53564,7 +53747,7 @@
     {
      "name": "haupt_dach",
      "bild": "img/welt/gebaeude/raeumlich/sandwaage_kontor_01/haupt_dach.webp",
-     "tiefe": -3.65,
+     "tiefe": 7.35,
      "rolle": "dach",
      "versatz": [
       339,
@@ -53575,7 +53758,7 @@
     {
      "name": "fluegel_w_seite",
      "bild": "img/welt/gebaeude/raeumlich/sandwaage_kontor_01/fluegel_w_seite.webp",
-     "tiefe": -11.97,
+     "tiefe": -0.97,
      "rolle": "seite",
      "versatz": [
       348,
@@ -53586,7 +53769,7 @@
     {
      "name": "fluegel_w_vorn",
      "bild": "img/welt/gebaeude/raeumlich/sandwaage_kontor_01/fluegel_w_vorn.webp",
-     "tiefe": -4,
+     "tiefe": 7.0,
      "rolle": "vorn",
      "versatz": [
       61,
@@ -53597,7 +53780,7 @@
     {
      "name": "fluegel_w_dach",
      "bild": "img/welt/gebaeude/raeumlich/sandwaage_kontor_01/fluegel_w_dach.webp",
-     "tiefe": -3.65,
+     "tiefe": 7.35,
      "rolle": "dach",
      "versatz": [
       51,
@@ -53608,7 +53791,7 @@
     {
      "name": "fluegel_o_seite",
      "bild": "img/welt/gebaeude/raeumlich/sandwaage_kontor_01/fluegel_o_seite.webp",
-     "tiefe": -11.97,
+     "tiefe": -0.97,
      "rolle": "seite",
      "versatz": [
       1308,
@@ -53619,7 +53802,7 @@
     {
      "name": "fluegel_o_vorn",
      "bild": "img/welt/gebaeude/raeumlich/sandwaage_kontor_01/fluegel_o_vorn.webp",
-     "tiefe": -4,
+     "tiefe": 7.0,
      "rolle": "vorn",
      "versatz": [
       1021,
@@ -53630,7 +53813,7 @@
     {
      "name": "fluegel_o_dach",
      "bild": "img/welt/gebaeude/raeumlich/sandwaage_kontor_01/fluegel_o_dach.webp",
-     "tiefe": -3.65,
+     "tiefe": 7.35,
      "rolle": "dach",
      "versatz": [
       1011,
@@ -53641,17 +53824,17 @@
    ],
    "raum": [
     {
-     "x0": -6.8,
-     "x1": 6.8,
-     "y0": -17.8,
-     "y1": -4.05,
+     "x0": -6.3,
+     "x1": 6.3,
+     "y0": -6.3,
+     "y1": 6.35,
      "koerper": 0
     }
    ],
    "tueren": [
     {
      "x": 0,
-     "y": -3.4
+     "y": 7.6
     }
    ],
    "sichtbar": [
@@ -53663,10 +53846,140 @@
    "interaktion": {
     "art": "tuer",
     "dx": 0,
-    "dy": -3.4,
-    "radius": 1.4
+    "dy": 7.6,
+    "radius": 1.6
    },
-   "herkunft": "erzeugt von werkzeug/welt/gebaeude.py (Bauplan welt/bibliothek/bauplaene.json) im Malstil, Texturen selbst gerechnet (gebaeude.py) – frei verwendbar"
+   "herkunft": "Gebäude-Pipeline des Nutzers (Handelskontor, Lieferung 16.12., eigenes Werk); 2D-Bild vorläufig aus dem Haus-Generator",
+   "modell3d": {
+    "url": "img/objekte3d/sandwaage/handelskontor.glb",
+    "fern": "img/objekte3d/sandwaage/handelskontor_fern.glb",
+    "fest": true,
+    "wind": 0,
+    "dach": [
+     "Kontor_Dach"
+    ],
+    "innen": [
+     "Kontor_Innen"
+    ],
+    "dreiecke": 23927
+   },
+   "fluegel": [
+    {
+     "knoten": "Handelskontor.fluegel_l",
+     "angel": [
+      -1.5,
+      0,
+      6.848
+     ],
+     "auf": 100
+    },
+    {
+     "knoten": "Handelskontor.fluegel_r",
+     "angel": [
+      1.5,
+      0,
+      6.848
+     ],
+     "auf": -100
+    }
+   ],
+   "oeffnen": {
+    "weit": 3.5
+   },
+   "schalter": [
+    {
+     "kunde": [
+      -2.828,
+      -3.572
+     ],
+     "mitarbeiter": [
+      -1.414,
+      -4.986
+     ]
+    },
+    {
+     "kunde": [
+      -0.0,
+      -2.4
+     ],
+     "mitarbeiter": [
+      -0.0,
+      -4.4
+     ]
+    },
+    {
+     "kunde": [
+      2.828,
+      -3.572
+     ],
+     "mitarbeiter": [
+      1.414,
+      -4.986
+     ]
+    }
+   ],
+   "punkte": {
+    "licht_arkade1": [
+     -2.167,
+     2.73,
+     11.36
+    ],
+    "licht_arkade2": [
+     2.167,
+     2.73,
+     11.36
+    ],
+    "schalter1.kunde": [
+     -2.828,
+     0.12,
+     -3.572
+    ],
+    "schalter1.mitarbeiter": [
+     -1.414,
+     0.12,
+     -4.986
+    ],
+    "schalter2.kunde": [
+     -0.0,
+     0.12,
+     -2.4
+    ],
+    "schalter2.mitarbeiter": [
+     -0.0,
+     0.12,
+     -4.4
+    ],
+    "schalter3.kunde": [
+     2.828,
+     0.12,
+     -3.572
+    ],
+    "schalter3.mitarbeiter": [
+     1.414,
+     0.12,
+     -4.986
+    ],
+    "preisbrett": [
+     6.3,
+     1.95,
+     -3.1
+    ],
+    "lichtsaeule": [
+     0.0,
+     0.12,
+     -0.0
+    ],
+    "licht_laterne": [
+     0.0,
+     10.969,
+     -0.0
+    ],
+    "karte": [
+     0.0,
+     0.12,
+     2.0
+    ]
+   }
   }
  ]
 }

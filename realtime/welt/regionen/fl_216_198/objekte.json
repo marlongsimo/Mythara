@@ -1219,7 +1219,7 @@
  {"id":"hw_seehof_z15","objekt":"dorf_zaun_01","x":184.5,"y":236.65},
  {"id":"hw_seehof_z16","objekt":"dorf_zaun_01","x":195.5,"y":236.65},
  {"id":"hw_seehof_scheuche","objekt":"sueden_vogelscheuche","x":194.5,"y":235.5},
- {"id":"sw_kontor","objekt":"sandwaage_kontor_01","x":328,"y":316},
+ {"id":"sw_kontor","objekt":"sandwaage_kontor_01","x":328.5,"y":305.25},
  {"id":"sw_brunnen","objekt":"ocker_ziehbrunnen","x":328,"y":329},
  {"id":"sw_bank","objekt":"wueste_bank_01","x":311,"y":332,"dreh":270},
  {"id":"sw_gasthaus","objekt":"wueste_taverne_01","x":345.5,"y":331,"dreh":90},
