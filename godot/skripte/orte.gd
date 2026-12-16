@@ -137,7 +137,8 @@ func _bank_oeffnen(ort: Vector2, held: Vector2, kiste := false) -> void:
 	# Schalter: ort IST der Stehplatz des Kunden (Stationsdaten) – genau dorthin laufen; die Wegsuche des Servers führt durch die Tür hinein,
 	# auch wenn man von außen oder hinten tippt (Wunsch des Nutzers). Kiste: ort ist das Feld der Kiste, Stehplatz frei daneben mit Sicht.
 	var stand := ort if not kiste else _stand(ort, held, 2.4, true)
-	Spielzustand.tat_zeigen(Tx.t("Ablegen/Abheben") if kiste else Tx.t("Bank öffnen"))   # Anzeige oben wie „Eiche fällen“ (Wunsch des Nutzers)
+	var einloesen: bool = Netz.has_method("schein_gewaehlt") and Netz.schein_gewaehlt()
+	Spielzustand.tat_zeigen(Tx.t("Lagerschein einlösen") if einloesen else (Tx.t("Ablegen/Abheben") if kiste else Tx.t("Bank öffnen")))   # Anzeige oben wie „Eiche fällen“ (Wunsch des Nutzers)
 	if haupt.hud_node != null and Spielzustand.verbindung == "im_spiel":
 		var hn: Control = haupt.hud_node
 		Netz.hingehen(stand, func():
@@ -145,6 +146,14 @@ func _bank_oeffnen(ort: Vector2, held: Vector2, kiste := false) -> void:
 			# Dann nur öffnen, wenn er nah genug UND ohne Wand dazwischen am Schalter steht – sonst ging die Bank durch die Wand auf (Befund Build 112).
 			if not am_schalter(Spielzustand.held.get("pos", Vector2.INF), ort):   # gleiche Regel wie der Server
 				_chat("Geh bis an den Schalter, um die Bank zu öffnen. | Walk up to the counter to open the bank.")
+				return
+			var sf := Netz.schein_nehmen() if Netz.has_method("schein_nehmen") else -1
+			if sf >= 0:   # Lagerschein „benutzen auf“ die Bank: einlösen statt das Bankfenster zu öffnen
+				for p in Spielzustand.inventar.get("plaetze", []):
+					if int(p.get("platz", -1)) == sf and bool(p.get("schein", false)):
+						load("res://hud/fenster_inventar.gd").einloesen_fragen(sf, String(p.get("id", "")), int(p.get("anzahl", 1)))
+						return
+				_chat("Das ist kein Lagerschein. | That is not a storage ticket.")
 				return
 			hn.fenster_oeffnen("bank", "bank", {"kiste": true} if kiste else {}))
 	else:
