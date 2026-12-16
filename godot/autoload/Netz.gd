@@ -528,6 +528,34 @@ func laden_verkaufen(laden_id: String, platz: int, menge := 1) -> void:
 # ───── Bank (nah an einem Schalter oder Bankmitarbeiter) ─────
 ## m: {tat:"ein"|"ab", g, menge (0 = alle), tab?, fach?} · {tat:"alles", was:"rucksack"|"ausruestung"} · {tat:"platzhalter", platzhalter} · {tat:"tab", g, tab} · {tat:"tauschen", a, b}
 ## Den Stand der Bank liefert das Inventar (Spielzustand.inventar.roh.bank / tabs / platzhalter).
+## Etappe 1, Lagerscheine: sind sie in dieser Welt an? (Etappen-Schalter wie shared/lagerschein.ts lagerscheinAn = teilAn(1))
+func lagerschein_an() -> bool:
+	return etappe_an(1)
+
+## Lagerschein einlösen – NUR an der Bank (Regel des Nutzers 30.11., Server #575): {t:"bank", tat:"einloesen", fach, menge (0 = alle)}.
+## Der Server prüft Nähe, Weg und Sicht wie bei allen Bank-Taten (Schalter, Bankier oder Kiste).
+func schein_einloesen(fach: int, menge: int) -> void:
+	_aktiv_zuletzt = Time.get_ticks_msec()
+	bank_bitten({"tat": "einloesen", "fach": fach, "menge": menge})
+
+## „Benutzen auf“: Schein gewählt, wartet auf einen Bankschalter/Bankier/eine Bankkiste (orte.gd); verfällt nach SCHEIN_WARTEN_MS
+const SCHEIN_WARTEN_MS := 30000
+var _schein_wartet := {}
+func schein_waehlen(fach: int) -> void:
+	_schein_wartet = {"fach": fach, "seit": Time.get_ticks_msec()}
+
+## Gewählter Schein (Fach) oder -1; nimmt ihn dabei heraus
+func schein_nehmen() -> int:
+	if _schein_wartet.is_empty() or Time.get_ticks_msec() - int(_schein_wartet.seit) > SCHEIN_WARTEN_MS:
+		_schein_wartet = {}
+		return -1
+	var f := int(_schein_wartet.fach)
+	_schein_wartet = {}
+	return f
+
+func schein_gewaehlt() -> bool:
+	return not _schein_wartet.is_empty() and Time.get_ticks_msec() - int(_schein_wartet.seit) <= SCHEIN_WARTEN_MS
+
 ## Etappe 1, Reise-Schmuck (shared/schmuck.ts → netz/schmuck.json): {g: {ladungen, ziele: [{id, name}]}}
 var _schmuck := {}
 func reise_schmuck() -> Dictionary:
@@ -2052,13 +2080,18 @@ func _eintrag(alt: Dictionary, pos: Vector2, e: Array, jetzt: float, neu_da: boo
 func _inventar(inv: Dictionary) -> void:
 	var plaetze: Array = []
 	var faecher: Array = inv.get("faecher", []) if inv.get("faecher") is Array else []
+	var daten_fach: Array = inv.get("daten", []) if inv.get("daten") is Array else []
 	for i in faecher.size():
 		var f = faecher[i]
 		if f == null:
 			continue
 		var id := String(f) if f is String else String(f.get("g", ""))
 		var g := gegenstand(id)
-		plaetze.append({"id": id, "anzahl": 1 if f is String else int(f.get("n", 1)), "platz": i, "name": g.get("name", id), "art": g.get("art", "")})
+		var fd = f.get("d") if f is Dictionary else null   # Fach {g, n, d} (shared/gegenstaende.ts Fach)
+		if not (fd is Dictionary) and i < daten_fach.size():
+			fd = daten_fach[i]                               # ältere Form: inv.daten[i]
+		var schein: bool = fd is Dictionary and bool(fd.get("schein", false))   # Etappe 1: Lagerschein (shared/lagerschein.ts)
+		plaetze.append({"id": id, "anzahl": 1 if f is String else int(f.get("n", 1)), "platz": i, "name": g.get("name", id), "art": g.get("art", ""), "schein": schein})
 	_wirkungen(inv.get("wirkungen", []) if inv.get("wirkungen") is Array else [])
 	if inv.get("berufe") is Dictionary and not Spielzustand.held.is_empty():
 		Spielzustand.held["berufe"] = inv.berufe   # Berufe: XP je Beruf
