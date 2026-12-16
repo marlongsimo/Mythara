@@ -108,5 +108,11 @@
 "Ablegen/Abheben": "Deposit/Withdraw",
 "Bankschalter": "Bank counter",
 "Bankkiste": "Bank chest",
-"Siegel brechen (Reise)": "Break the seal (travel)"
+"Siegel brechen (Reise)": "Break the seal (travel)",
+"Hals": "Neck",
+"Ring": "Ring",
+"Hände": "Hands",
+"Füße": "Feet",
+"Ladungen: %d": "Charges: %d",
+"Reiben: %s": "Rub: %s"
 }
