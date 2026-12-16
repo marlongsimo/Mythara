@@ -16,9 +16,13 @@ import { PETS, petAusGegenstand } from "./pets";
 export const SAMMEL_SELTENHEITEN: Seltenheit[] = ["set", "selten", "episch", "legendaer", "mythisch"];
 const ARTEN_OHNE_PLATZ = new Set(["Rohstoff", "Questgegenstand", "Splitterbinden", "Begleiter"]);
 
+/** Etappe 2: die Abwehrschuhe (1 : 200) sind trotz „gewöhnlich“ ein begehrter Drop und stehen im Buch (nur sichtbar, wo ein Gegner sie fallen lässt) */
+const SAMMEL_AUSNAHMEN = new Set(["fuesse_abwehr"]);
+
 /** Zählt dieser Gegenstand als Platz im Sammelbuch? */
 export function sammelwuerdig(g: string): boolean {
   const G = GEGENSTAENDE[g]; if (!G || petAusGegenstand(g)) return false;
+  if (SAMMEL_AUSNAHMEN.has(g)) return true;
   return SAMMEL_SELTENHEITEN.includes(G.seltenheit) && !ARTEN_OHNE_PLATZ.has(G.art) && !!(G.platz || G.art === "Zierde" || G.art === "Fokus");
 }
 

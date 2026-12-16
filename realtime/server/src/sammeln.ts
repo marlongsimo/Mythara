@@ -13,7 +13,7 @@ import { nebenan } from "../../shared/nebenan";
 import { levelAus } from "../../shared/kampfwerte";
 import { GEGENSTAENDE } from "../../shared/gegenstaende";
 import { hiebChance, koederFuer, wanderFaktor, MITTEN_CHANCE, SammelArt, SammelWerkzeug, SPLITTER_CHANCE, SPLITTER_MIN, SPLITTER_MAX } from "../../shared/sammeln";
-import { aufnehmen, abgeben, anzahlVon, berufXp, berufXpDazu, besitzt, freieFaecher, platzFuer, petsVon, petDazu } from "./inventar";
+import { berufVorteil, aufnehmen, abgeben, anzahlVon, berufXp, berufXpDazu, besitzt, freieFaecher, platzFuer, petsVon, petDazu } from "./inventar";
 import { petFuerBeruf, petChance, petAnsage } from "../../shared/pets";
 import { sammelPet } from "./sammelbuch";
 import { weltVonNutzer, WELT_HIER } from "./weltzuordnung";
@@ -103,7 +103,7 @@ export function sammelBeruf(B: SammelBeruf) {
       if (!B.ohneSplitter && wuerfel() < SPLITTER_CHANCE) { const n = SPLITTER_MIN + Math.floor(wuerfel() * (SPLITTER_MAX - SPLITTER_MIN + 1)); if (platzFuer(s.nutzer, "splitter")) splitter += aufnehmen(sb, s.nutzer, "splitter", n); } }
     if (!stuecke) { stop(s, koederFuer(A, (g) => anzahlVon(s.nutzer, g)) === "fehlt" ? "koeder" : "voll"); return false; }
     z.gefangen = (z.gefangen || 0) + stuecke;
-    const vorher = level(s.nutzer), xp = A.xp * stuecke * (moment ? 1.5 : 1); berufXpDazu(sb, s.nutzer, B.beruf, xp); const nachher = level(s.nutzer);
+    const vorher = level(s.nutzer), xp = A.xp * stuecke * (moment ? 1.5 : 1); berufXpDazu(sb, s.nutzer, B.beruf, Math.round(xp * berufVorteil(s.nutzer, B.beruf).xpMal * 100) / 100); /* Etappe 2: Teile der Skilling-Bosse +0,5 % je Teil */ const nachher = level(s.nutzer);
     senden(s, { t: B.t, tat: B.tatErtrag, id: ziel.id, g: A.ertrag, name: G ? G.name : A.ertrag, n: stuecke, xp, splitter, [B.tatMoment]: moment, level: nachher, aufstieg: nachher > vorher ? nachher : 0 });
     { const P = petFuerBeruf(B.beruf); /* #170: Skilling-Pet – je abgebautem Stück ein Wurf, Chance nach der Stufe der Ressource; je Beruf nur eins */
       if (P && !A.quest && !petsVon(s.nutzer).includes(P.id)) for (let i = 0; i < stuecke; i++) if (wuerfel() < (PET_ZWANG >= 0 ? PET_ZWANG : petChance(A.level))) {
@@ -136,7 +136,7 @@ export function sammelBeruf(B: SammelBeruf) {
       const A = B.arten[z.ziel.art]; senden(s, { t: B.t, tat: "hieb", id: z.ziel.id });
       let erfolg = false; /* Entscheidung des Nutzers 02.12.: der Moment kommt nur nach einem erfolgreichen Versuch (sonst machte er bei hohen Stufen bis zu 2/3 der XP aus) */
       { const K = koederFuer(A, (g) => anzahlVon(s.nutzer, g)), bonus = K && K !== "fehlt" ? K.bonus : 0; /* #180: besserer Köder – etwas mehr Fang */
-        if (wuerfel() < Math.min(0.95, hiebChance(level(s.nutzer), A, z.stufe) * (1 + bonus))) { if (!ernten(z, false, jetzt)) continue; erfolg = true; }
+        if (wuerfel() < Math.min(0.95, hiebChance(level(s.nutzer) + berufVorteil(s.nutzer, B.beruf).stufen, A, z.stufe) * (1 + bonus))) { if (!ernten(z, false, jetzt)) continue; erfolg = true; }
         else if (B.wandern && z.gefangen && wuerfel() < MITTEN_CHANCE * FAKTOR) { /* erst nach dem ersten Fang an dieser Stelle */ const w = weltVon(s); weiterziehen(z.ziel.id, jetzt, w); allenMelden(w); continue; } } /* #180-Nachtrag: mitten im Wurf weiter */
       if (erfolg && !z.momentBis && wuerfel() < MOMENT) { z.momentBis = jetzt + B.momentMs; senden(s, { t: B.t, tat: B.tatMoment, id: z.ziel.id, ms: B.momentMs }); }
     }

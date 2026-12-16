@@ -17,7 +17,7 @@ let f = 0; const check = (ok, t) => { console.log((ok ? "✓ " : "✗ ") + t); i
 console.log("\nPlätze");
 { const alle = [...B.SAMMEL_DROPS];
   check(B.SAMMEL_SEITEN.length >= 20 && alle.length >= 50, `${B.SAMMEL_SEITEN.length} Seiten, ${alle.length} Drop-Plätze, ${B.SAMMEL_PETS.length} Pets`);
-  check(alle.every((g) => B.SAMMEL_SELTENHEITEN.includes(GEGENSTAENDE[g].seltenheit)), "nur Set und besser");
+  check(alle.every((g) => g === "fuesse_abwehr" || B.SAMMEL_SELTENHEITEN.includes(GEGENSTAENDE[g].seltenheit)), "nur Set und besser (Ausnahme: Abwehrschuhe, Etappe 2)");
   check(alle.every((g) => !["Rohstoff", "Questgegenstand", "Splitterbinden", "Begleiter"].includes(GEGENSTAENDE[g].art)), "keine Rohstoffe, Questgegenstände, Siegel, Pets");
   check(!B.dropZaehlt("erz_splittereisen") && !B.dropZaehlt("federsiegel") && !B.dropZaehlt("pet_rabenkueken"), "Splittereisen, Federsiegel, Rabenküken-Gegenstand: kein Drop-Platz");
   check(B.SAMMEL_SEITEN.every((s) => MONSTER[s.id] && s.plaetze.every((g) => (MONSTER[s.id].drops || []).some((d) => d.wurf.some((w) => w.g === g)))), "jede Seite = ein Gegner, jeder Platz aus seiner Beutetabelle");
