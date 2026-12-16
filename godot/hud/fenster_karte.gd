@@ -164,12 +164,16 @@ func _wurzel_bauen() -> void:
 	_flaeche.queue_redraw()
 	_kopf.queue_redraw()
 
+## aktueller Maßstab (Bildpunkte je Feld): beim Zwei-Finger-Zoomen fließend, sonst die Stufe
+func _z() -> float:
+	return _z_live if _z_live > 0.0 else float(STUFEN[_stufe])
+
 func _px(f: Vector2) -> Vector2:
-	var z: float = STUFEN[_stufe]
+	var z: float = _z()
 	return Vector2(_w * 0.5, _h * 0.5) + (f - _mitte) * z
 
 func _zeichnen() -> void:
-	var z: float = STUFEN[_stufe]
+	var z: float = _z()
 	var f := _flaeche
 	# Karten-Bilder
 	if _stufe == 0:
@@ -324,7 +328,58 @@ func _name_zeichnen(f: Control, text: String, rang: String, p: Vector2, m: float
 	return rect
 
 # ── Eingabe ─────────────────────────────────────────────────────────────────
+## Zwei Finger (Nutzer 16.12.): auseinander/zusammen zoomt fließend, beim Loslassen rastet die Karte auf die nächste der drei Stufen ein
+var _finger := {}            # Index -> Lage
+var _z_live := 0.0           # fließender Maßstab während des Zwei-Finger-Zooms (0 = keiner)
+var _pinch_ab := 0.0         # Abstand der Finger beim Beginn
+var _pinch_z := 0.0          # Maßstab beim Beginn
+func _finger_ereignis(e: InputEvent) -> bool:
+	if e is InputEventScreenTouch:
+		if e.pressed:
+			_finger[e.index] = e.position
+		else:
+			_finger.erase(e.index)
+		if _finger.size() == 2:
+			var p: Array = _finger.values()
+			_pinch_ab = maxf(1.0, ((p[0] as Vector2) - (p[1] as Vector2)).length())
+			_pinch_z = _z()
+			_drag = false
+			_drag_weg = 99.0   # kein Tipp beim Loslassen
+		elif _finger.size() < 2 and _z_live > 0.0:
+			_einrasten()
+		return true
+	if e is InputEventScreenDrag:
+		_finger[e.index] = e.position
+		if _finger.size() >= 2 and _pinch_ab > 0.0:
+			var p: Array = _finger.values()
+			var a: float = (p[0] - p[1]).length()
+			_z_live = clampf(_pinch_z * a / _pinch_ab, float(STUFEN[0]) * 0.7, float(STUFEN[STUFEN.size() - 1]) * 1.4)
+			_flaeche.queue_redraw()
+			return true
+	return false
+
+## auf die nächste Stufe (im logarithmischen Maß) einrasten
+func _einrasten() -> void:
+	var best := _stufe
+	var bd := INF
+	for i in STUFEN.size():
+		var d := absf(log(_z_live) - log(float(STUFEN[i])))
+		if d < bd:
+			bd = d
+			best = i
+	_z_live = 0.0
+	_pinch_ab = 0.0
+	if best != _stufe:
+		_stufe = best
+		_neu_bauen()
+	else:
+		_flaeche.queue_redraw()
+
 func _eingabe(e: InputEvent) -> void:
+	if _finger_ereignis(e):
+		return
+	if _finger.size() >= 2:
+		return   # zweiter Finger: die nachgebildete Maus nicht als Ziehen/Tipp werten
 	if e is InputEventMouseButton:
 		if e.button_index == MOUSE_BUTTON_LEFT:
 			if e.pressed:
@@ -341,7 +396,7 @@ func _eingabe(e: InputEvent) -> void:
 			_zoom(-1)
 	elif e is InputEventMouseMotion and _drag:
 		_drag_weg += e.relative.length()
-		_mitte -= e.relative / STUFEN[_stufe]
+		_mitte -= e.relative / _z()
 		_flaeche.queue_redraw()
 
 func _tippen(pos: Vector2) -> void:
@@ -360,6 +415,7 @@ func _tippen(pos: Vector2) -> void:
 	_flaeche.queue_redraw()
 
 func _zoom(r: int) -> void:
+	_z_live = 0.0
 	var n := clampi(_stufe + r, 0, 2)
 	if n != _stufe:
 		_stufe = n

@@ -23,7 +23,7 @@ func _ready() -> void:
 	add_child(hud)
 	Netz.reise_schmuck()
 	Netz._schmuck["ring_waage"] = {"ladungen": 5, "ziele": [{"id": "sandwaage", "name": "Sandwaage"}, {"id": "steinhag", "name": "Steinhag"}]}   # bis der Server die Daten liefert
-	Spielzustand.inventar = {"ausgeruestet": {"hals": "amulett_der_wacht", "ring": "ring_waage"}}
+	Spielzustand.inventar = {"ausgeruestet": {"hals": "amulett_der_wacht", "ring": "ring_waage"}, "roh": {"angelegtD": {"hals": {"reise": 2}, "ring": {"frei": true}}}}   # geladen (seit 16.12. ist „ohne Merker“ leer)
 	var hals := _ziele(hud, "hals")
 	_pruef(hals.any(func(t): return t.begins_with("Reiben") or t.begins_with("Rub")), "Hals: Amulett der Wacht zeigt Reiseziele (%s)" % str(hals))
 	var ring := _ziele(hud, "ring")
