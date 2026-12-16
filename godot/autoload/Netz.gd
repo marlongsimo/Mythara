@@ -758,7 +758,7 @@ func _rede_ersatz(m: Dictionary) -> bool:
 	if npc == "" or m.get("dialog") is Dictionary or m.get("zeilen") is Array or not m.has("fehler"):
 		return false
 	var f := String(m.get("fehler", ""))
-	if f == "Hier ist niemand." or f == "Einen Moment …":
+	if f == "Hier ist niemand." or f == "Einen Moment …" or f.begins_with("Aufträge gibt es mit Konto"):
 		Spielzustand.npc_ersatz.emit(npc)
 	else:
 		_system(f)   # z. B. „Geh näher an … heran.“
@@ -1783,6 +1783,8 @@ func _nachricht(roh: String) -> void:
 			_kanal_auf()
 		"chat":
 			var tx = m.get("text", "")
+			if _rede_npc != "" and String(m.get("kanal", "")) == "system" and _rede_ersatz({"fehler": String(tx)}):
+				return   # Antwort auf „rede“ ohne Gespräch: der Server schickt erst die Systemzeile, dann {t:"dialog", ende}; die Figur spricht ihren Spruch
 			Spielzustand.chat_hinzufuegen({"von": String(m.get("von", "")), "text": tx if tx is String else JSON.stringify(tx), "zeit": m.get("zeit", 0),
 				"kanal": String(m.get("kanal", "oeffentlich")), "id": m.get("i", -1)})
 		"bosswahl":   # Antwort auf boss_wahl: {ok, id, wahl, text}

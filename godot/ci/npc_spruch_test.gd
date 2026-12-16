@@ -34,6 +34,13 @@ func _ready() -> void:
 	Netz._rede_npc = "grete"
 	ersatz[0] = ""
 	_pruef(Netz._rede_ersatz({"t": "dialog", "fehler": "Geh näher an Grete Korn heran."}) and ersatz[0] == "" and chat[0].begins_with("Geh näher"), "zu weit weg: Hinweis im Chat")
+	# echtes Serverformat (welt.ts): erst Systemzeile „Hier ist niemand.“, dann {t:"dialog", npc, ende:true} – beides ohne „fehler“-Feld im Dialog (Wenzel, Build 114)
+	Netz._rede_npc = "wenzel"
+	ersatz[0] = ""
+	chat[0] = ""
+	Netz._nachricht(JSON.stringify({"t": "chat", "kanal": "system", "text": "Hier ist niemand.", "zeit": 0}))
+	Netz._nachricht(JSON.stringify({"t": "dialog", "npc": "wenzel", "ende": true}))
+	_pruef(ersatz[0] == "wenzel" and chat[0] != "Hier ist niemand.", "Serverformat Chatzeile + Ende: Figur spricht ihren Spruch statt nichts")
 	# Anzeige: Gespräch mit dem Satz und Chat-Zeile
 	var hud := Control.new()
 	hud.set_script(load("res://ci/menue_attrappe.gd"))
