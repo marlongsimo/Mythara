@@ -266,6 +266,8 @@ func _interaktion_tun(ia: Array, held: Vector2) -> void:
 		return
 	if _tafel_tun(ia, held):
 		return
+	if _grotte_tun(ia, held):
+		return
 	var text := String(ia[5])
 	var tuer: Dictionary = ia[6] if ia.size() > 6 and ia[6] is Dictionary else {}
 	if tuer.is_empty():
@@ -298,6 +300,27 @@ func _tafel_tun(ia: Array, held: Vector2) -> bool:
 	Spielzustand.tat_zeigen(Tx.t("Jagdaufträge ansehen"))
 	var stand := _stand(Vector2(float(ia[2]), float(ia[3])), held, 2.4, true)
 	Netz.hingehen(stand, func(): Netz.jagd_senden({"tat": "tafel", "id": n}))
+	return true
+
+## Etappe 2, Lichtergrotte: Eingang am Grottenmund („lichtergrotte_eingang“) und die Lichtkiste davor. true = verarbeitet.
+## Eingang: hingehen, dann {t:grotte, tat:start, welt:true} – der Server prüft Nähe, Quest und Eintritt und setzt den Helden in den Raum.
+## Lichtkiste: hingehen, dann das Grotten-Fenster (Kiste, Liams Laden).
+func _grotte_tun(ia: Array, held: Vector2) -> bool:
+	var n := String(ia[0])
+	if n != "lichtergrotte_eingang" and n != "lichtergrotte_lichtkiste":
+		return false
+	if not Netz.has_method("grotte_an") or not Netz.grotte_an():
+		_chat("Die Lichtergrotte ist hier noch verschlossen. | The Glimmer Grotto is still sealed here.")
+		return true
+	var ort := Vector2(float(ia[2]), float(ia[3]))
+	if n == "lichtergrotte_eingang":
+		Spielzustand.tat_zeigen(Tx.t("Lichtergrotte betreten"))
+		Netz.hingehen(_stand(ort, held, 1.6), func(): Netz.grotte_senden({"tat": "start", "welt": true}))
+	else:
+		Spielzustand.tat_zeigen(Tx.t("Lichtkiste"))
+		Netz.hingehen(_stand(ort, held, 1.6, true), func():
+			Netz.grotte_senden({"tat": "info"})
+			Spielzustand.grotte_zeigen.emit())
 	return true
 
 ## Etappe 1, Splitternetz: Interaktion „splitterstein_<id>“ → Stein aus netz/splitternetz.json (nur wenn das Netz an ist), sonst {}
@@ -356,7 +379,11 @@ func ziele(bild: Vector2, p: Vector3, kamera: Camera3D, held_pos: Vector3) -> Ar
 		var knopf: String = String(ia[6].get("knopf", "")) if tuer else ""
 		var iaa: Array = ia
 		var st := _stein_von(ia)
-		if str(ia[0]).begins_with("jagdtafel_") and Netz.has_method("jagd_an") and Netz.jagd_an():   # Etappe 1: Jagdtafel
+		if str(ia[0]) == "lichtergrotte_eingang" or str(ia[0]) == "lichtergrotte_lichtkiste":   # Etappe 2: Lichtergrotte
+			var ein: bool = str(ia[0]) == "lichtergrotte_eingang"
+			aus.append({"art": "tuer" if ein else "schild", "name": Tx.t("Lichtergrotte") if ein else Tx.t("Lichtkiste"), "farbe": "objekt",
+				"aktionen": [{"text": Tx.t("Hineingehen") if ein else Tx.t("Öffnen"), "sym": "🕯" if ein else "✨", "haupt": true, "tat": func(): _interaktion_tun(iaa, held)}]})
+		elif str(ia[0]).begins_with("jagdtafel_") and Netz.has_method("jagd_an") and Netz.jagd_an():   # Etappe 1: Jagdtafel
 			aus.append({"art": "schild", "name": Tx.t("Jagdtafel"), "farbe": "objekt", "aktionen": [{"text": Tx.t("Jagdaufträge ansehen"), "sym": "🏹", "haupt": true, "tat": func(): _interaktion_tun(iaa, held)}]})
 		elif not st.is_empty():   # Etappe 1: Splitterstein binden (250 Splitter) bzw. schon gebunden
 			var frei: bool = Netz.stein_frei(st)
