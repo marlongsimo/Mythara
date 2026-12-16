@@ -874,3 +874,4 @@ Ersetzt die bisherige Beute-Regel für die Skilling-Bosse. Axt und Spitzhacke al
 - **Heim-Teleport nach dem Kampf** (Nutzer 16.12.): erst möglich, wenn man 15 s aus dem Kampf heraus ist, immer, auch mit Etappe 1. Die 5-min-Pause bleibt. Wegstein, Splitternetz und Schmuck unverändert.
 - **Händler in den Kontoren** (Nutzer 16.12.): In beiden Kontoren stehen 1–2 Händler hinter dem Tresen. Antippen öffnet das Kontor-Fenster.
 - **Build für das große Update** (Nutzer 16.12.): kein Zwischen-Build, sondern ein gebündelter App-Build, wenn Etappe 1 und 2, Kontor und Lagerscheine komplett sind.
+- **Kontor-Händler** (Nutzer 16.12.): Sandwaage: Idris Qadir (Vorsteher), Samira Hadad (Schreiberin). Steinhag: Bertram Eisenhut (Vorsteher), Wilda Kupfer (Schreiberin).
