@@ -6,6 +6,7 @@ Die Leitstelle koordiniert die Rollen-Chats per `send_message` (claude-code-remo
 | Rolle | ID | Modell-Empfehlung |
 |---|---|---|
 | **Godot-Spiel** (ab 15.12.: Godot-Lead, HUD, Netz, Bugs) | session_01TxcDgDy7R6uYQ9yFDdoUZD | Opus 5.5 |
+| **Godot-Fenster** (ab 16.12.: Fenster-Maße und Texte nachladbar, Hilfe für Godot-Spiel) | session_01TxcDgBbcYKqzUgZP522wLe | Sonnet |
 | **Server & Systeme** (ab 15.12.: Systeme, Quests, Big Update) | session_01TxcDgAm15Qic4uFQpTgAgL | Opus 5.5 |
 | **Welt & Werkstatt** (ab 15.12.: Welt, Werkstatt, Figuren) | session_01TxcDgDYHvz8uWyZE4NXN5Q | Opus 5.5 |
 | **Integration & Builds** (ab 15.12.) | session_01TxcDgFCQu5BYXh5y1zAJiH | Opus 5.5 |
