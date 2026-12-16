@@ -48,9 +48,10 @@
   }
  },
  "haltung": {
-  "_hinweis": "art.<Waffenart> bzw. start.<schwert|bogen|stab>: {ruhe, lauf, angriff} – Namen der Bewegungen des Helden v5 (z. B. ruhe_2h, laufen_2h, zauber_stab)",
+  "_hinweis": "art.<Waffenart> bzw. start.<schwert|bogen|stab> bzw. waffe.<Gegenstand-id> (Vorrang): {ruhe, lauf, angriff} – Namen der Bewegungen des Helden v5 (z. B. ruhe_2h, laufen_2h, zauber_stab); dazu {versatz: [x, y, z] in Feldern, dreh: [x, y, z] in Grad} für den Griff in der Hand (Standard [0, 0, 0]). Jeder Eintrag ist einzeln optional.",
   "art": {},
-  "start": {}
+  "start": {},
+  "waffe": {}
  },
  "modelle": {
   "_hinweis": "<Objektart>: {hoehe (Felder, z. B. -0.2), skala, dreh (Grad)}"
