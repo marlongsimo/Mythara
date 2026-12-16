@@ -482,5 +482,9 @@
  {"id":"wl_weidenhain_161","objekt":"dorf_palisade_01","x":121.5,"y":76.35,"dreh":90},
  {"id":"wl_weidenhain_162","objekt":"dorf_palisade_02","x":121.5,"y":78.35,"dreh":90},
  {"id":"wl_weidenhain_163","objekt":"dorf_palisade_01","x":121.5,"y":80.35,"dreh":90},
- {"id":"haus_holz_65","objekt":"dorf_haus_holz_02","x":85.5,"y":44}
+ {"id":"haus_holz_65","objekt":"dorf_haus_holz_02","x":85.5,"y":44},
+ {"id":"pz_007","objekt":"palisade_ecke","x":5.5,"y":1.5},
+ {"id":"pz_008","objekt":"palisade_ecke","x":121.5,"y":1.5},
+ {"id":"pz_009","objekt":"palisade_ecke","x":5.5,"y":84.5},
+ {"id":"pz_010","objekt":"palisade_2m","x":24.0,"y":84.5}
 ]
