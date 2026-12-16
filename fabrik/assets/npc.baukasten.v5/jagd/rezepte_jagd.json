@@ -44,11 +44,13 @@
     ]
    },
    "haar": {
-    "stile": [],
+    "stile": [
+     "BuzzedFemale"
+    ],
     "farbe": [
-     0.074,
-     0.0415,
-     0.0292
+     0.08,
+     0.045,
+     0.03
     ]
    },
    "oben": [
@@ -96,11 +98,13 @@
     "basis": "Light"
    },
    "haar": {
-    "stile": [],
+    "stile": [
+     "BuzzedFemale"
+    ],
     "farbe": [
-     2.19,
-     2.02,
-     1.69
+     0.16,
+     0.09,
+     0.04
     ]
    },
    "oben": [
