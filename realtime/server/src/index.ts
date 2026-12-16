@@ -9,6 +9,7 @@
  *
  * Geheime Schlüssel gehören ausschließlich in die Umgebung dieses Servers (SUPABASE_SERVICE_KEY), nie in den Browser.
  */
+import { createHash } from "node:crypto";
 import { teilAn } from "../../shared/etappen";
 import { ETAPPE1_GEGNER } from "../../shared/etappe1_gegner";
 import { LP_REGEN_SEK, maxLp, SKILLS, levelAus, heldenlevel } from "../../shared/kampfwerte";
@@ -215,7 +216,7 @@ function namenMelden(Z: Zone) { const m = JSON.stringify({ t: "namen", liste: [.
 const plaetze = new Set<Platz>();
 /* ---------- Koop-Gruppen: nur im Arbeitsspeicher, über einen Code aus sechs Buchstaben. Der Anführer spielt die Kampagne, bis zu zwei Mitspieler kommen in seine Kämpfe. ---------- */
 interface Warter { ws: WebSocket; nutzer: string; name: string; held: string; bereit?: boolean }
-interface Raum { code: string; fuehrer: string; fuehrerName: string; warten: Set<Warter>; kampf: Platz | null; zuletzt: number;
+interface Raum { code: string; fuehrer: string; fuehrerName: string; warten: Set<Warter>; /** Sicherheit 16.12.: alle, die je im Wartebereich waren */ dabei?: Set<string>; kampf: Platz | null; zuletzt: number;
   /* gemeinsames Dorf: wo die Gruppe ist und der Questfortschritt (Merker) des Anführers – Mitspieler sehen und ändern denselben */ ort: string | null; merker: Record<string, true>;
   /* Aufbruchslager: Vor dem gemeinsamen Aufbruch wählt jeder seinen Helden (keiner doppelt) und meldet sich bereit */ lager: string | null }
 const raeume = new Map<string, Raum>();
@@ -456,6 +457,7 @@ function kampfVerbindung(ws: WebSocket, req: { url?: string }): void {
           zoneBetreten(p, karte, ort, typ, Number(ep[typ]) || 0, name, wo); if (ws.readyState === WebSocket.OPEN) los(); return; }
         if (mitglied) { /* Koop-Mitspieler: in den laufenden Kampf des Anführers; der Fortschritt zählt auch für ihn */
           const R = raeume.get(raum), H = R && R.kampf; if (!R || !H || !H.sim || !H.kampf || H.kampf.karte !== karte || H.kampf.ort !== ort || H.kampf.fertig) { console.log("Koop abgelehnt: kein laufender Kampf in", raum); ws.close(4404, "kein gemeinsamer kampf"); return; }
+          if (!nutzer || !(R.dabei && R.dabei.has(nutzer))) { console.log("Koop abgelehnt: nicht in der Gruppe", raum); ws.close(4403, "nicht in der gruppe"); return; } /* Sicherheit 16.12.: nur, wer im Wartebereich war */
           if ((H.mit || new Set()).size >= 2) { ws.close(4409, "gruppe voll"); return; }
           const id = H.sim.uebernehmen(held); if (!id) { ws.close(4409, "kein platz"); return; } const typ = (H.sim.nach(id) as { typ: string }).typ; H.sim.setzeErfahrung(typ, Number(ep[typ]) || 0);
           p.haupt = H; p.heldId = id; p.kampf.team = [typ]; (H.mit = H.mit || new Set()).add(p); Sitz.drin(ws); if (frist) clearTimeout(frist); console.log("Koop: Mitspieler kommt dazu", ort + "/" + karte, typ); if (ws.readyState === WebSocket.OPEN) los(); return; }
@@ -498,7 +500,19 @@ function kampfVerbindung(ws: WebSocket, req: { url?: string }): void {
     if (p.mit) for (const m of p.mit) { void buchen(m, true).finally(() => { if (m.ws.readyState === WebSocket.OPEN) { m.ws.send(JSON.stringify({ t: "koopende" })); m.ws.close(4410, "anfuehrer weg"); } }); }
     if (p.raum) { const R = raeume.get(p.raum); if (R && R.kampf === p) { R.kampf = null; R.zuletzt = Date.now(); gruppeMelden(R); } } }; ws.on("close", weg); ws.on("error", weg);
 }
-wss.on("connection", (ws, req) => kampfVerbindung(ws, req));
+/* Sicherheit 16.12.: Verbindungen je Adresse zählen (Freigabe des Nutzers: zuerst nur protokollieren). Mehr als VERBINDUNGEN_JE_IP offene Verbindungen
+   einer Adresse ergeben eine Zeile im Protokoll (Adresse nur als kurzer Prüfwert). Abgewiesen wird niemand (Nutzer 16.12.: Abweisen später).
+   Adresse: letzter Eintrag von X-Forwarded-For (den hängt der Proxy an; frühere kann der Client fälschen), sonst die Gegenstelle. Riss-Verbindungen (ohne Kampf und Welt) werden eigens gezählt. */
+const IP_MAX = Number(process.env.VERBINDUNGEN_JE_IP) || 30;
+const jeIp = new Map<string, { n: number; riss: number }>();
+export function adresseVon(req: { headers?: Record<string, string | string[] | undefined>; socket?: { remoteAddress?: string } }): string {
+  const f = req.headers && req.headers["x-forwarded-for"], teile = String(Array.isArray(f) ? f[f.length - 1] : f || "").split(","), letzt = teile[teile.length - 1].trim(); return letzt || (req.socket && req.socket.remoteAddress) || "?"; }
+const pruefwert = (ip: string): string => createHash("sha256").update("riftmere:" + ip).digest("hex").slice(0, 10);
+wss.on("connection", (ws, req) => { const ip = adresseVon(req as unknown as Parameters<typeof adresseVon>[0]), u = new URL(req.url || "/", "http://x"), riss = !u.searchParams.get("kampf") && u.searchParams.get("welt") !== "1" && u.searchParams.get("warte") !== "1";
+  const e = jeIp.get(ip) || { n: 0, riss: 0 }; e.n++; if (riss) e.riss++; jeIp.set(ip, e);
+  ws.once("close", () => { const x = jeIp.get(ip); if (!x) return; x.n--; if (riss) x.riss--; if (x.n <= 0) jeIp.delete(ip); });
+  if (e.n > IP_MAX) { if (e.n === IP_MAX + 1 || e.n % 10 === 0) console.log("Viele Verbindungen von einer Adresse:", pruefwert(ip), e.n, "offen, davon Riss", e.riss, "– nur gemeldet");}
+  kampfVerbindung(ws, req); });
 
 /** Wartebereich: erste Nachricht {t:"anmeldung", token, name, held}. Der Anführer gründet die Gruppe (fuehrer=1), andere treten mit dem Code bei. */
 function warten(ws: WebSocket, code: string, fuehrer: boolean) {
@@ -515,7 +529,7 @@ function warten(ws: WebSocket, code: string, fuehrer: boolean) {
     for (const o of [...R.warten]) if (o.nutzer === nutzer) { R.warten.delete(o); try { o.ws.close(1000, "neu verbunden"); } catch { /* schon zu */ } } /* dieselbe Person nur einmal */
     if (new Set([...R.warten].map((o) => o.nutzer).concat(nutzer)).size > 3) { ws.close(4409, "gruppe voll"); return; }
     const vergeben = new Set([...R.warten].map((o) => o.held)); let held2 = held; if (vergeben.has(held2)) held2 = Object.keys(HELDEN).find((k) => !vergeben.has(k)) || held2; /* jeder Held nur einmal */
-    w = { ws, nutzer, name, held: held2 }; R.warten.add(w); R.zuletzt = Date.now(); console.log("Koop: Gruppe", code, fuehrer ? "gegründet" : "beigetreten", "·", R.warten.size, "da"); gruppeMelden(R);
+    w = { ws, nutzer, name, held: held2 }; R.warten.add(w); (R.dabei = R.dabei || new Set()).add(nutzer); R.zuletzt = Date.now(); console.log("Koop: Gruppe", code, fuehrer ? "gegründet" : "beigetreten", "·", R.warten.size, "da"); gruppeMelden(R);
     if (!fuehrer && R.kampf && R.kampf.kampf && !R.kampf.kampf.fertig) ws.send(JSON.stringify({ t: "los", ort: R.kampf.kampf.ort, kampf: R.kampf.kampf.karte })); /* Kampf läuft schon: gleich dazu */
     else if (!fuehrer && R.ort) ws.send(JSON.stringify({ t: "ort", ort: R.ort, merker: R.merker })); /* die Gruppe ist in einem Dorf: mitreisen */ });
   const weg = () => { clearTimeout(frist); if (R && w) { R.warten.delete(w); R.zuletzt = Date.now(); gruppeMelden(R); const m = JSON.stringify({ t: "weg", n: w.name }); for (const o of R.warten) if (o.ws.readyState === WebSocket.OPEN) o.ws.send(m); } }; ws.on("close", weg); ws.on("error", weg);

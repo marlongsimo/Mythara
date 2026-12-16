@@ -53,6 +53,24 @@ jobs:
           T="$HOME/Library/Application Support/Godot/export_templates/${V}.stable"; mkdir -p "$T"
           unzip -q "$RUNNER_TEMP/tpz.zip" -d "$RUNNER_TEMP/t"; cp -R "$RUNNER_TEMP"/t/templates/* "$T/"
           echo "GODOT=$RUNNER_TEMP/g/Godot.app/Contents/MacOS/Godot" >> "$GITHUB_ENV"
+      - name: Riftmere-Symbol einsetzen (statt Godot-Platzhalter, aus app/ios wie bei iOS)
+        working-directory: godot
+        run: |
+          python3 -m pip install --quiet pillow
+          python3 - <<'PY'
+          from PIL import Image
+          q = Image.open("../app/ios/App/App/Assets.xcassets/AppIcon.appiconset/AppIcon-512@2x.png").convert("RGBA")
+          q.save("symbol_riftmere.png")
+          q.resize((256, 256), Image.LANCZOS).save("symbol_riftmere.ico", sizes=[(16, 16), (32, 32), (48, 48), (64, 64), (128, 128), (256, 256)])
+          q.resize((192, 192), Image.LANCZOS).save("symbol_riftmere_192.png")
+          # Android adaptiv: Vordergrund mit Rand (sicherer Bereich), Hintergrund schwarz
+          v = Image.new("RGBA", (432, 432), (0, 0, 0, 0)); v.paste(q.resize((288, 288), Image.LANCZOS), (72, 72)); v.save("symbol_riftmere_vorne.png")
+          Image.new("RGBA", (432, 432), (0, 0, 0, 255)).save("symbol_riftmere_hinten.png")
+          p = open("project.godot", encoding="utf8").read()
+          p = p.replace('config/icon="res://symbol.svg"', 'config/icon="res://symbol_riftmere.png"')
+          open("project.godot", "w", encoding="utf8").write(p)
+          print("Symbol eingesetzt")
+          PY
       - name: Daten und Modelle bauen
         working-directory: godot
         run: bash ci/daten_bauen.sh
@@ -103,6 +121,7 @@ jobs:
           for a, b in (("application/bundle_identifier", '"de.riftmere.spiel"'), ("application/short_version", '"%s"' % v), ("application/version", '"%d"' % lauf)):
               k = setze(k, a, b)
 
+          k = setze(k, "application/icon", '"res://symbol_riftmere.png"')
           teile[ziel] = k
           open("export_presets.cfg", "w", encoding="utf8").write("".join(teile))
           print("Preset macOS angepasst, Version", v)

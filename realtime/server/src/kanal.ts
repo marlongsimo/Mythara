@@ -30,10 +30,15 @@ export class Kanal extends EventEmitter {
 }
 
 /** Kanal-Rahmen einer Welt-Verbindung behandeln. true = es war ein Kanal-Rahmen (die Welt beachtet ihn nicht weiter). */
-export function kanalRahmen(traeger: WebSocket, text: string, stand: { k: Kanal | null }, auf: (k: Kanal, q: string) => void): boolean {
+/** Sicherheit 16.12.: so viele Kanal-Öffnungen je Zeitfenster; mehr werden verzögert (jede Öffnung fragt Supabase ab) */
+export const KANAL_AUF_MAX = 3, KANAL_AUF_FENSTER_MS = 5000;
+export function kanalRahmen(traeger: WebSocket, text: string, stand: { k: Kanal | null; auf?: number[]; spaeter?: { q: string; t: ReturnType<typeof setTimeout> } }, auf: (k: Kanal, q: string) => void): boolean {
   if (text.charCodeAt(0) !== 75 /* K */) return false;
   if (text.charCodeAt(1) === 33 /* ! */) { let m: { t?: string; q?: unknown; code?: unknown; grund?: unknown }; try { m = JSON.parse(text.slice(2)); } catch { return true; }
-    if (m.t === "auf" && typeof m.q === "string" && m.q.length < 400) { if (stand.k) stand.k.weg(1000, "neu"); const k = new Kanal(traeger); stand.k = k; k.once("close", () => { if (stand.k === k) stand.k = null; }); auf(k, m.q); }
+    if (m.t === "auf" && typeof m.q === "string" && m.q.length < 400) { const q = m.q, jetzt = Date.now(), A = (stand.auf = (stand.auf || []).filter((z) => jetzt - z < KANAL_AUF_FENSTER_MS));
+      const oeffnen = () => { stand.spaeter = undefined; (stand.auf = stand.auf || []).push(Date.now()); if (stand.k) stand.k.weg(1000, "neu"); const k = new Kanal(traeger); stand.k = k; k.once("close", () => { if (stand.k === k) stand.k = null; }); auf(k, q); };
+      if (stand.spaeter) clearTimeout(stand.spaeter.t);
+      if (A.length < KANAL_AUF_MAX) oeffnen(); else stand.spaeter = { q, t: setTimeout(() => { if (traeger.readyState === OFFEN) oeffnen(); }, KANAL_AUF_FENSTER_MS - (jetzt - A[0]) + 10) }; }
     else if (m.t === "zu" && stand.k) { const k = stand.k; stand.k = null; k.weg(Number(m.code) || 1000, String(m.grund || "").slice(0, 120)); }
     return true; }
   if (stand.k) stand.k.emit("message", Buffer.from(text.slice(1)));
