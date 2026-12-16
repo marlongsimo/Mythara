@@ -1,0 +1,82 @@
+{
+ "_hinweis": "Nachladbare Einstellwerte (Nutzer 16.12.): ändern ohne App-Build. Fehlt ein Schlüssel, gilt der Standardwert im Code (hud/werte.gd). Felder in CSS-Punkten bzw. Bildpunkten (tipp.*), Feldern (… _felder), Sekunden (npc.*).",
+ "tipp": {
+  "figur": 60.0,
+  "figur_hoehen": [
+   0.3,
+   1.0,
+   1.7
+  ],
+  "gegner": 70.0,
+  "sammelstelle": 60.0,
+  "werkstatt": 70.0,
+  "wegstein": 70.0,
+  "bodending": 60.0,
+  "bank": 70.0,
+  "schild_zusatz": 0.4,
+  "schild_max": 1.0,
+  "kontor_felder": 1.8,
+  "irrwisch": 60.0
+ },
+ "npc": {
+  "rede_warten": 2.5,
+  "blase_grund": 3.5,
+  "blase_je_zeichen": 0.06,
+  "blase_max": 9.0,
+  "saetze": {
+   "wache": [
+    "Alles ruhig hier. Halt die Augen offen, Wanderer. | All quiet here. Keep your eyes open, traveller.",
+    "Die Wacht hält. Geh mit Bedacht. | The Watch holds. Tread carefully.",
+    "Keine Sorge, ich pass schon auf. | Don't worry, I'm keeping watch."
+   ],
+   "haendler": [
+    "Schön, dich zu sehen. Komm ruhig wieder, wenn du etwas brauchst. | Good to see you. Come back whenever you need something.",
+    "Die Geschäfte laufen, danke der Nachfrage. | Business is going well, thanks for asking.",
+    "Heute ist ein guter Tag zum Handeln. | Today is a good day for trading."
+   ],
+   "tier": [
+    "Mäh! | Baa!",
+    "Määääh. | Baaaa.",
+    "*kaut zufrieden weiter* | *keeps chewing contentedly*"
+   ],
+   "bewohner": [
+    "Schöner Tag heute, nicht wahr? | Lovely day today, isn't it?",
+    "Ah, ein Wanderer. Pass auf dich auf da draußen. | Ah, a traveller. Take care out there.",
+    "Ich hab gerade alle Hände voll zu tun. Ein andermal, ja? | My hands are full right now. Another time, all right?",
+    "Man hört so einiges in letzter Zeit … | You hear all sorts of things lately …"
+   ]
+  }
+ },
+ "haltung": {
+  "_hinweis": "art.<Waffenart> bzw. start.<schwert|bogen|stab>: {ruhe, lauf, angriff} – Namen der Bewegungen des Helden v5 (z. B. ruhe_2h, laufen_2h, zauber_stab)",
+  "art": {},
+  "start": {}
+ },
+ "modelle": {
+  "_hinweis": "<Objektart>: {hoehe (Felder, z. B. -0.2), skala, dreh (Grad)}"
+ },
+ "minikarte": {
+  "zoom": [
+   1.6,
+   2.4,
+   3.6,
+   5.0
+  ],
+  "ohne_symbole": []
+ },
+ "ui": {
+  "minikarte_oeffnet_karte": true,
+  "grotte_leiste": true
+ },
+ "dialog": {
+  "groesse": [
+   420,
+   172
+  ],
+  "schrift": 12,
+  "schrift_name": 13,
+  "zeilenhoehe": 1.35,
+  "antwort_rand": 3.5,
+  "npc_bild": false
+ }
+}

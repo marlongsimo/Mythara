@@ -32,5 +32,12 @@ func _ready() -> void:
 	var fig2 := {}
 	var k2: String = Aussehen.art_fuer(fig2, {"g": "mann"}, "schwert", {"waffe": "ritterschwert"})
 	_pruef(String(fig2[k2].ruhe) == "ruhe" and String(fig2[k2].get("angriff", "")) == "", "Ritterschwert: Haltung unverändert")
+	# Stab senkrecht halten (Befund Build 114: mit „ruhe“ steckte die Spitze im Boden)
+	var fig3 := {}
+	var k3: String = Aussehen.art_fuer(fig3, {"g": "frau"}, "stab", {})
+	_pruef(String(fig3[k3].ruhe) == "ruhe_2h" and String(fig3[k3].lauf) == "laufen_2h", "Startstab: Haltung senkrecht (ruhe_2h/laufen_2h)")
+	var fig4 := {}
+	var k4: String = Aussehen.art_fuer(fig4, {"g": "mann"}, "stab", {"waffe": "hirtenstab"})
+	_pruef(String(fig4[k4].ruhe) == "ruhe_2h", "Hirtenstab angelegt: Haltung senkrecht")
 	print("NISCHENWAFFEN: ", "ok" if fehler == 0 else "FEHLER")
 	get_tree().quit(fehler)
