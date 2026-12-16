@@ -29,6 +29,8 @@
   <url><loc>https://riftmere.de/wiki/gegenstand/barren_waldstein.html</loc></url>
   <url><loc>https://riftmere.de/wiki/gegenstand/barsch_salzkruste.html</loc></url>
   <url><loc>https://riftmere.de/wiki/gegenstand/bauerneintopf.html</loc></url>
+  <url><loc>https://riftmere.de/wiki/gegenstand/bergmann_hose.html</loc></url>
+  <url><loc>https://riftmere.de/wiki/gegenstand/bergmann_jacke.html</loc></url>
   <url><loc>https://riftmere.de/wiki/gegenstand/bogensehne.html</loc></url>
   <url><loc>https://riftmere.de/wiki/gegenstand/brot.html</loc></url>
   <url><loc>https://riftmere.de/wiki/gegenstand/brot_verbrannt.html</loc></url>
@@ -125,6 +127,11 @@
   <url><loc>https://riftmere.de/wiki/gegenstand/frostschleier_kapuze.html</loc></url>
   <url><loc>https://riftmere.de/wiki/gegenstand/frostschleier_robe.html</loc></url>
   <url><loc>https://riftmere.de/wiki/gegenstand/frostschleier_rock.html</loc></url>
+  <url><loc>https://riftmere.de/wiki/gegenstand/fuesse_abwehr.html</loc></url>
+  <url><loc>https://riftmere.de/wiki/gegenstand/fuesse_fernkampf.html</loc></url>
+  <url><loc>https://riftmere.de/wiki/gegenstand/fuesse_leichtigkeit.html</loc></url>
+  <url><loc>https://riftmere.de/wiki/gegenstand/fuesse_magie.html</loc></url>
+  <url><loc>https://riftmere.de/wiki/gegenstand/fuesse_staerke.html</loc></url>
   <url><loc>https://riftmere.de/wiki/gegenstand/garn.html</loc></url>
   <url><loc>https://riftmere.de/wiki/gegenstand/geweihter_splitter.html</loc></url>
   <url><loc>https://riftmere.de/wiki/gegenstand/giftdruese.html</loc></url>
@@ -137,6 +144,9 @@
   <url><loc>https://riftmere.de/wiki/gegenstand/grablicht.html</loc></url>
   <url><loc>https://riftmere.de/wiki/gegenstand/grubenstempel.html</loc></url>
   <url><loc>https://riftmere.de/wiki/gegenstand/gruenlicht_kern.html</loc></url>
+  <url><loc>https://riftmere.de/wiki/gegenstand/haende_magie.html</loc></url>
+  <url><loc>https://riftmere.de/wiki/gegenstand/haende_staerke.html</loc></url>
+  <url><loc>https://riftmere.de/wiki/gegenstand/haende_waldlaeufer.html</loc></url>
   <url><loc>https://riftmere.de/wiki/gegenstand/hammeleintopf.html</loc></url>
   <url><loc>https://riftmere.de/wiki/gegenstand/hammelfleisch.html</loc></url>
   <url><loc>https://riftmere.de/wiki/gegenstand/hammer.html</loc></url>
@@ -206,6 +216,9 @@
   <url><loc>https://riftmere.de/wiki/gegenstand/lederpanzer.html</loc></url>
   <url><loc>https://riftmere.de/wiki/gegenstand/leeres_flaeschchen.html</loc></url>
   <url><loc>https://riftmere.de/wiki/gegenstand/leichtfuss_trank.html</loc></url>
+  <url><loc>https://riftmere.de/wiki/gegenstand/lichtfunke.html</loc></url>
+  <url><loc>https://riftmere.de/wiki/gegenstand/lichtmarke.html</loc></url>
+  <url><loc>https://riftmere.de/wiki/gegenstand/lichtschweif.html</loc></url>
   <url><loc>https://riftmere.de/wiki/gegenstand/lindenbluete.html</loc></url>
   <url><loc>https://riftmere.de/wiki/gegenstand/lindenspan.html</loc></url>
   <url><loc>https://riftmere.de/wiki/gegenstand/lindenstab.html</loc></url>
@@ -258,9 +271,11 @@
   <url><loc>https://riftmere.de/wiki/gegenstand/othmars_brief.html</loc></url>
   <url><loc>https://riftmere.de/wiki/gegenstand/panzersud.html</loc></url>
   <url><loc>https://riftmere.de/wiki/gegenstand/pergament.html</loc></url>
+  <url><loc>https://riftmere.de/wiki/gegenstand/pet_kernsetzling.html</loc></url>
   <url><loc>https://riftmere.de/wiki/gegenstand/pet_nagbert.html</loc></url>
   <url><loc>https://riftmere.de/wiki/gegenstand/pet_rabenkueken.html</loc></url>
   <url><loc>https://riftmere.de/wiki/gegenstand/pet_steinbert.html</loc></url>
+  <url><loc>https://riftmere.de/wiki/gegenstand/pet_steinbohrer.html</loc></url>
   <url><loc>https://riftmere.de/wiki/gegenstand/pfannenblech.html</loc></url>
   <url><loc>https://riftmere.de/wiki/gegenstand/quellstein.html</loc></url>
   <url><loc>https://riftmere.de/wiki/gegenstand/quellwasser.html</loc></url>
@@ -318,6 +333,7 @@
   <url><loc>https://riftmere.de/wiki/gegenstand/stamm_moorweide.html</loc></url>
   <url><loc>https://riftmere.de/wiki/gegenstand/stamm_tanne.html</loc></url>
   <url><loc>https://riftmere.de/wiki/gegenstand/stamm_weltenbaum.html</loc></url>
+  <url><loc>https://riftmere.de/wiki/gegenstand/steingolembogen.html</loc></url>
   <url><loc>https://riftmere.de/wiki/gegenstand/steinhaut_schwach.html</loc></url>
   <url><loc>https://riftmere.de/wiki/gegenstand/steinhaut_sehr_stark.html</loc></url>
   <url><loc>https://riftmere.de/wiki/gegenstand/steinhaut_stark.html</loc></url>
@@ -383,6 +399,9 @@
   <url><loc>https://riftmere.de/wiki/gegenstand/wachtsiegel.html</loc></url>
   <url><loc>https://riftmere.de/wiki/gegenstand/wachtstahl.html</loc></url>
   <url><loc>https://riftmere.de/wiki/gegenstand/wachtstein.html</loc></url>
+  <url><loc>https://riftmere.de/wiki/gegenstand/waldgottstab.html</loc></url>
+  <url><loc>https://riftmere.de/wiki/gegenstand/waldmagier_robe.html</loc></url>
+  <url><loc>https://riftmere.de/wiki/gegenstand/waldmagier_rock.html</loc></url>
   <url><loc>https://riftmere.de/wiki/gegenstand/waldsaebel.html</loc></url>
   <url><loc>https://riftmere.de/wiki/gegenstand/wappenabrieb.html</loc></url>
   <url><loc>https://riftmere.de/wiki/gegenstand/wegerich.html</loc></url>
@@ -406,6 +425,7 @@
   <url><loc>https://riftmere.de/wiki/gegner/bandit_schlaeger.html</loc></url>
   <url><loc>https://riftmere.de/wiki/gegner/bandit_spaeher.html</loc></url>
   <url><loc>https://riftmere.de/wiki/gegner/bergtroll.html</loc></url>
+  <url><loc>https://riftmere.de/wiki/gegner/bohrwurm.html</loc></url>
   <url><loc>https://riftmere.de/wiki/gegner/deserteur_armbrust.html</loc></url>
   <url><loc>https://riftmere.de/wiki/gegner/deserteur_schwert.html</loc></url>
   <url><loc>https://riftmere.de/wiki/gegner/drakling.html</loc></url>
@@ -433,6 +453,7 @@
   <url><loc>https://riftmere.de/wiki/gegner/karawanenraeuber_bogen.html</loc></url>
   <url><loc>https://riftmere.de/wiki/gegner/karawanenraeuber_saebel.html</loc></url>
   <url><loc>https://riftmere.de/wiki/gegner/kerkermeister.html</loc></url>
+  <url><loc>https://riftmere.de/wiki/gegner/kernbaum.html</loc></url>
   <url><loc>https://riftmere.de/wiki/gegner/klippenadler.html</loc></url>
   <url><loc>https://riftmere.de/wiki/gegner/knochenwaechter.html</loc></url>
   <url><loc>https://riftmere.de/wiki/gegner/kornsack.html</loc></url>
@@ -644,6 +665,7 @@
   <url><loc>https://riftmere.de/wiki/ort/grenzland.html</loc></url>
   <url><loc>https://riftmere.de/wiki/ort/gruft-des-grauen-hauptmanns.html</loc></url>
   <url><loc>https://riftmere.de/wiki/ort/haferstedt.html</loc></url>
+  <url><loc>https://riftmere.de/wiki/ort/hain-des-kranken-kernbaums.html</loc></url>
   <url><loc>https://riftmere.de/wiki/ort/heidrast.html</loc></url>
   <url><loc>https://riftmere.de/wiki/ort/hochlande.html</loc></url>
   <url><loc>https://riftmere.de/wiki/ort/hoehle-im-roten-tisch.html</loc></url>
@@ -656,11 +678,13 @@
   <url><loc>https://riftmere.de/wiki/ort/kammer-der-sandmutter.html</loc></url>
   <url><loc>https://riftmere.de/wiki/ort/kammer-des-anfuehrers.html</loc></url>
   <url><loc>https://riftmere.de/wiki/ort/kammer-unter-dem-steinkreis.html</loc></url>
+  <url><loc>https://riftmere.de/wiki/ort/kaverne-des-bohrwurms.html</loc></url>
   <url><loc>https://riftmere.de/wiki/ort/kielmund.html</loc></url>
   <url><loc>https://riftmere.de/wiki/ort/klippenhoehlen.html</loc></url>
   <url><loc>https://riftmere.de/wiki/ort/kohlstatt.html</loc></url>
   <url><loc>https://riftmere.de/wiki/ort/kreuzwald.html</loc></url>
   <url><loc>https://riftmere.de/wiki/ort/lehmfurt.html</loc></url>
+  <url><loc>https://riftmere.de/wiki/ort/lichtergrotte.html</loc></url>
   <url><loc>https://riftmere.de/wiki/ort/moewenbucht.html</loc></url>
   <url><loc>https://riftmere.de/wiki/ort/nordsaum.html</loc></url>
   <url><loc>https://riftmere.de/wiki/ort/nordwald.html</loc></url>
@@ -742,6 +766,7 @@
   <url><loc>https://riftmere.de/wiki/quest/pechtann_drei_wildschweine.html</loc></url>
   <url><loc>https://riftmere.de/wiki/quest/rabengrund_der_oberste.html</loc></url>
   <url><loc>https://riftmere.de/wiki/quest/rabenmoor_schwarze_federn.html</loc></url>
+  <url><loc>https://riftmere.de/wiki/quest/rabenmoor_was_die_lichter_wissen.html</loc></url>
   <url><loc>https://riftmere.de/wiki/quest/schilfsee_der_alte_hecht.html</loc></url>
   <url><loc>https://riftmere.de/wiki/quest/steinhag_die_burgwache.html</loc></url>
   <url><loc>https://riftmere.de/wiki/quest/steinhag_eintopf_fuer_die_kumpel.html</loc></url>
