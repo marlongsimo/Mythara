@@ -9,6 +9,7 @@
  *
  * Geheime Schlüssel gehören ausschließlich in die Umgebung dieses Servers (SUPABASE_SERVICE_KEY), nie in den Browser.
  */
+import { createHash } from "node:crypto";
 import { teilAn } from "../../shared/etappen";
 import { ETAPPE1_GEGNER } from "../../shared/etappe1_gegner";
 import { LP_REGEN_SEK, maxLp, SKILLS, levelAus, heldenlevel } from "../../shared/kampfwerte";
@@ -491,7 +492,20 @@ function kampfVerbindung(ws: WebSocket, req: { url?: string }): void {
     if (p.mit) for (const m of p.mit) { void buchen(m, true).finally(() => { if (m.ws.readyState === WebSocket.OPEN) { m.ws.send(JSON.stringify({ t: "koopende" })); m.ws.close(4410, "anfuehrer weg"); } }); }
     if (p.raum) { const R = raeume.get(p.raum); if (R && R.kampf === p) { R.kampf = null; R.zuletzt = Date.now(); gruppeMelden(R); } } }; ws.on("close", weg); ws.on("error", weg);
 }
-wss.on("connection", (ws, req) => kampfVerbindung(ws, req));
+/* Sicherheit 16.12.: Verbindungen je Adresse zählen (Freigabe des Nutzers: zuerst nur protokollieren). Mehr als VERBINDUNGEN_JE_IP offene Verbindungen
+   einer Adresse ergeben eine Zeile im Protokoll (Adresse nur als kurzer Prüfwert); mit VERBINDUNGEN_JE_IP_SCHARF=1 werden weitere abgewiesen (4429).
+   Adresse: letzter Eintrag von X-Forwarded-For (den hängt der Proxy an; frühere kann der Client fälschen), sonst die Gegenstelle. Riss-Verbindungen (ohne Kampf und Welt) werden eigens gezählt. */
+const IP_MAX = Number(process.env.VERBINDUNGEN_JE_IP) || 30, IP_SCHARF = process.env.VERBINDUNGEN_JE_IP_SCHARF === "1";
+const jeIp = new Map<string, { n: number; riss: number }>();
+export function adresseVon(req: { headers?: Record<string, string | string[] | undefined>; socket?: { remoteAddress?: string } }): string {
+  const f = req.headers && req.headers["x-forwarded-for"], teile = String(Array.isArray(f) ? f[f.length - 1] : f || "").split(","), letzt = teile[teile.length - 1].trim(); return letzt || (req.socket && req.socket.remoteAddress) || "?"; }
+const pruefwert = (ip: string): string => createHash("sha256").update("riftmere:" + ip).digest("hex").slice(0, 10);
+wss.on("connection", (ws, req) => { const ip = adresseVon(req as unknown as Parameters<typeof adresseVon>[0]), u = new URL(req.url || "/", "http://x"), riss = !u.searchParams.get("kampf") && u.searchParams.get("welt") !== "1" && u.searchParams.get("warte") !== "1";
+  const e = jeIp.get(ip) || { n: 0, riss: 0 }; e.n++; if (riss) e.riss++; jeIp.set(ip, e);
+  ws.once("close", () => { const x = jeIp.get(ip); if (!x) return; x.n--; if (riss) x.riss--; if (x.n <= 0) jeIp.delete(ip); });
+  if (e.n > IP_MAX) { if (e.n === IP_MAX + 1 || e.n % 10 === 0) console.log("Viele Verbindungen von einer Adresse:", pruefwert(ip), e.n, "offen, davon Riss", e.riss, IP_SCHARF ? "– abgewiesen" : "– nur gemeldet");
+    if (IP_SCHARF) { ws.close(4429, "zu viele verbindungen"); return; } }
+  kampfVerbindung(ws, req); });
 
 /** Wartebereich: erste Nachricht {t:"anmeldung", token, name, held}. Der Anführer gründet die Gruppe (fuehrer=1), andere treten mit dem Code bei. */
 function warten(ws: WebSocket, code: string, fuehrer: boolean) {
