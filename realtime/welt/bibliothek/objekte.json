@@ -55709,6 +55709,697 @@
    }
   },
   {
+   "id": "wz_leuchtfeuer",
+   "name": "Leuchtfeuer der Wacht",
+   "kategorie": "sonderort",
+   "bild": "img/welt/stil/wz_leuchtfeuer.webp",
+   "groesse": [
+    356,
+    660
+   ],
+   "anker": [
+    0.4803,
+    0.8004
+   ],
+   "massstab": 1,
+   "kollision": {
+    "art": "gebaeude",
+    "koerper": [
+     {
+      "x0": -3.163,
+      "x1": -2.132,
+      "y0": 2.893,
+      "y1": 3.883,
+      "voll": true
+     },
+     {
+      "x0": 1.351,
+      "x1": 3.626,
+      "y0": 1.018,
+      "y1": 3.474,
+      "voll": true
+     },
+     {
+      "x0": -3.0,
+      "x1": 3.0,
+      "y0": -3.0,
+      "y1": 3.0,
+      "voll": true
+     }
+    ],
+    "tueren": []
+   },
+   "tiefe": "fuss",
+   "durchscheinend": true,
+   "interaktion": null,
+   "spiegelbar": false,
+   "herkunft": "Wahrzeichen des Nutzers (Lieferung 16.12., img/objekte3d/wahrzeichen/LIESMICH_Wahrzeichen_1.md): Leuchtfeuer von Ankerholm; Knoten licht_oel (Anfang), licht_erwacht (Quest-Ende), siegel; 2D-Bild aus dem Modell gerendert",
+   "modell3d": {
+    "url": "img/objekte3d/wahrzeichen/leuchtfeuer.glb",
+    "fern": "img/objekte3d/wahrzeichen/leuchtfeuer_fern.glb",
+    "wind": 0,
+    "fest": true,
+    "dreiecke": 5247
+   },
+   "punkte": {
+    "licht": [
+     0.0,
+     12.75,
+     -0.0
+    ],
+    "stehplatz": [
+     -3.232,
+     0.0,
+     4.137
+    ],
+    "treppe_oben": [
+     2.594,
+     11.3,
+     -0.914
+    ],
+    "treppe_unten": [
+     1.943,
+     0.0,
+     2.911
+    ],
+    "tuer": [
+     0.0,
+     0.037,
+     3.541
+    ]
+   },
+   "knoten": [
+    "licht_erwacht",
+    "licht_oel",
+    "siegel"
+   ]
+  },
+  {
+   "id": "wz_stein_der_wacht",
+   "name": "Stein der Wacht",
+   "kategorie": "sonderort",
+   "bild": "img/welt/stil/wz_stein_der_wacht.webp",
+   "groesse": [
+    480,
+    311
+   ],
+   "anker": [
+    0.5698,
+    0.6633
+   ],
+   "massstab": 1,
+   "kollision": {
+    "art": "gebaeude",
+    "koerper": [
+     {
+      "x0": -0.82,
+      "x1": 0.774,
+      "y0": -1.427,
+      "y1": -0.292,
+      "voll": true
+     },
+     {
+      "x0": 2.162,
+      "x1": 2.907,
+      "y0": 2.469,
+      "y1": 3.073,
+      "voll": true
+     },
+     {
+      "x0": 3.541,
+      "x1": 4.302,
+      "y0": 0.111,
+      "y1": 0.697,
+      "voll": true
+     },
+     {
+      "x0": 3.103,
+      "x1": 3.881,
+      "y0": -2.572,
+      "y1": -2.013,
+      "voll": true
+     },
+     {
+      "x0": 1.011,
+      "x1": 1.719,
+      "y0": -4.351,
+      "y1": -3.833,
+      "voll": true
+     },
+     {
+      "x0": -1.72,
+      "x1": -0.929,
+      "y0": -4.334,
+      "y1": -3.756,
+      "voll": true
+     },
+     {
+      "x0": -3.835,
+      "x1": -3.065,
+      "y0": -2.537,
+      "y1": -2.068,
+      "voll": true
+     },
+     {
+      "x0": -2.956,
+      "x1": -2.217,
+      "y0": 2.49,
+      "y1": 3.016,
+      "voll": true
+     }
+    ],
+    "tueren": []
+   },
+   "tiefe": "fuss",
+   "durchscheinend": true,
+   "interaktion": null,
+   "spiegelbar": false,
+   "herkunft": "Wahrzeichen des Nutzers (Lieferung 16.12., img/objekte3d/wahrzeichen/LIESMICH_Wahrzeichen_1.md): Erscheinungsort nach dem Tod; Knoten adern, Punkt erscheinen; 2D-Bild aus dem Modell gerendert",
+   "modell3d": {
+    "url": "img/objekte3d/wahrzeichen/stein_der_wacht.glb",
+    "fern": "img/objekte3d/wahrzeichen/stein_der_wacht_fern.glb",
+    "wind": 0,
+    "fest": true,
+    "dreiecke": 2188
+   },
+   "punkte": {
+    "erscheinen": [
+     0.0,
+     0.1,
+     1.1
+    ],
+    "licht": [
+     0.0,
+     2.0,
+     -0.2
+    ]
+   },
+   "knoten": [
+    "adern"
+   ]
+  },
+  {
+   "id": "wz_splitterkrater_klein",
+   "name": "Splitterkrater (klein)",
+   "kategorie": "sonderort",
+   "bild": "img/welt/stil/wz_splitterkrater_klein.webp",
+   "groesse": [
+    419,
+    296
+   ],
+   "anker": [
+    0.5,
+    0.4996
+   ],
+   "massstab": 1,
+   "kollision": {
+    "art": "kreis",
+    "r": 0.68,
+    "dx": -0.06,
+    "dy": 0.11
+   },
+   "tiefe": "fuss",
+   "durchscheinend": true,
+   "interaktion": null,
+   "spiegelbar": false,
+   "herkunft": "Wahrzeichen des Nutzers (Lieferung 16.12., img/objekte3d/wahrzeichen/LIESMICH_Wahrzeichen_1.md): Mulde auf Bodenhöhe, 10–30 cm einsenken; 2D-Bild aus dem Modell gerendert",
+   "modell3d": {
+    "url": "img/objekte3d/wahrzeichen/splitterkrater_klein.glb",
+    "fern": "img/objekte3d/wahrzeichen/splitterkrater_klein_fern.glb",
+    "wind": 0,
+    "fest": true,
+    "dreiecke": 1180
+   },
+   "punkte": {
+    "licht": [
+     0.217,
+     1.021,
+     -0.118
+    ]
+   }
+  },
+  {
+   "id": "wz_splitterkrater_mittel",
+   "name": "Splitterkrater (mittel)",
+   "kategorie": "sonderort",
+   "bild": "img/welt/stil/wz_splitterkrater_mittel.webp",
+   "groesse": [
+    835,
+    592
+   ],
+   "anker": [
+    0.5,
+    0.4998
+   ],
+   "massstab": 1,
+   "kollision": {
+    "art": "kreis",
+    "r": 1.26,
+    "dx": -0.11,
+    "dy": 0.22
+   },
+   "tiefe": "fuss",
+   "durchscheinend": true,
+   "interaktion": null,
+   "spiegelbar": false,
+   "herkunft": "Wahrzeichen des Nutzers (Lieferung 16.12., img/objekte3d/wahrzeichen/LIESMICH_Wahrzeichen_1.md): Mulde auf Bodenhöhe, 10–30 cm einsenken; 2D-Bild aus dem Modell gerendert",
+   "modell3d": {
+    "url": "img/objekte3d/wahrzeichen/splitterkrater_mittel.glb",
+    "fern": "img/objekte3d/wahrzeichen/splitterkrater_mittel_fern.glb",
+    "wind": 0,
+    "fest": true,
+    "dreiecke": 1670
+   },
+   "punkte": {
+    "licht": [
+     0.434,
+     2.058,
+     -0.235
+    ]
+   }
+  },
+  {
+   "id": "wz_splitterkrater_gross",
+   "name": "Splitterkrater (groß)",
+   "kategorie": "sonderort",
+   "bild": "img/welt/stil/wz_splitterkrater_gross.webp",
+   "groesse": [
+    1254,
+    887
+   ],
+   "anker": [
+    0.5,
+    0.4999
+   ],
+   "massstab": 1,
+   "kollision": {
+    "art": "kreis",
+    "r": 1.84,
+    "dx": -0.17,
+    "dy": 0.33
+   },
+   "tiefe": "fuss",
+   "durchscheinend": true,
+   "interaktion": null,
+   "spiegelbar": false,
+   "herkunft": "Wahrzeichen des Nutzers (Lieferung 16.12., img/objekte3d/wahrzeichen/LIESMICH_Wahrzeichen_1.md): Mulde auf Bodenhöhe, 10–30 cm einsenken; 2D-Bild aus dem Modell gerendert",
+   "modell3d": {
+    "url": "img/objekte3d/wahrzeichen/splitterkrater_gross.glb",
+    "fern": "img/objekte3d/wahrzeichen/splitterkrater_gross_fern.glb",
+    "wind": 0,
+    "fest": true,
+    "dreiecke": 1670
+   },
+   "punkte": {
+    "licht": [
+     0.651,
+     3.065,
+     -0.353
+    ]
+   }
+  },
+  {
+   "id": "wz_wachtposten_glut",
+   "name": "Wachtposten-Ruine (Glutwacht)",
+   "kategorie": "sonderort",
+   "bild": "img/welt/stil/wz_wachtposten_glut.webp",
+   "groesse": [
+    720,
+    710
+   ],
+   "anker": [
+    0.4813,
+    0.6503
+   ],
+   "massstab": 1,
+   "kollision": {
+    "art": "gebaeude",
+    "koerper": [
+     {
+      "x0": -6.4,
+      "x1": -1.6,
+      "y0": 5.6,
+      "y1": 6.4,
+      "voll": true
+     },
+     {
+      "x0": 1.6,
+      "x1": 6.4,
+      "y0": 5.6,
+      "y1": 6.4,
+      "voll": true
+     },
+     {
+      "x0": 5.6,
+      "x1": 6.4,
+      "y0": -5.6,
+      "y1": -1.4,
+      "voll": true
+     },
+     {
+      "x0": 5.6,
+      "x1": 6.4,
+      "y0": -0.9,
+      "y1": 0.6,
+      "voll": true
+     },
+     {
+      "x0": 5.6,
+      "x1": 6.4,
+      "y0": 1.6,
+      "y1": 5.6,
+      "voll": true
+     },
+     {
+      "x0": -6.4,
+      "x1": 6.4,
+      "y0": -6.4,
+      "y1": -5.6,
+      "voll": true
+     },
+     {
+      "x0": -6.4,
+      "x1": -5.6,
+      "y0": -2.4,
+      "y1": 5.6,
+      "voll": true
+     },
+     {
+      "x0": -4.4,
+      "x1": -2.4,
+      "y0": -3.2,
+      "y1": -2.4,
+      "voll": true
+     },
+     {
+      "x0": -6.4,
+      "x1": -4.95,
+      "y0": -3.2,
+      "y1": -2.4,
+      "voll": true
+     },
+     {
+      "x0": -3.2,
+      "x1": -2.4,
+      "y0": -5.6,
+      "y1": -3.2,
+      "voll": true
+     },
+     {
+      "x0": -6.4,
+      "x1": -5.6,
+      "y0": -5.6,
+      "y1": -3.2,
+      "voll": true
+     },
+     {
+      "x0": 0.78,
+      "x1": 1.62,
+      "y0": -1.1,
+      "y1": -0.5,
+      "voll": true
+     }
+    ],
+    "tueren": []
+   },
+   "tiefe": "fuss",
+   "durchscheinend": true,
+   "interaktion": null,
+   "spiegelbar": false,
+   "herkunft": "Wahrzeichen des Nutzers (Lieferung 16.12., img/objekte3d/wahrzeichen/LIESMICH_Wahrzeichen_1.md): Sandstein; Knoten siegel, Punkt stehplatz; 2D-Bild aus dem Modell gerendert",
+   "modell3d": {
+    "url": "img/objekte3d/wahrzeichen/wachtposten_glutwacht.glb",
+    "fern": "img/objekte3d/wahrzeichen/wachtposten_glutwacht_fern.glb",
+    "wind": 0,
+    "fest": true,
+    "dreiecke": 6028
+   },
+   "punkte": {
+    "stehplatz": [
+     1.2,
+     0.0,
+     0.15
+    ]
+   },
+   "knoten": [
+    "siegel"
+   ]
+  },
+  {
+   "id": "wz_wachtposten_eis",
+   "name": "Wachtposten-Ruine (Eiswacht)",
+   "kategorie": "sonderort",
+   "bild": "img/welt/stil/wz_wachtposten_eis.webp",
+   "groesse": [
+    720,
+    710
+   ],
+   "anker": [
+    0.4813,
+    0.6503
+   ],
+   "massstab": 1,
+   "kollision": {
+    "art": "gebaeude",
+    "koerper": [
+     {
+      "x0": -6.4,
+      "x1": -1.6,
+      "y0": 5.6,
+      "y1": 6.4,
+      "voll": true
+     },
+     {
+      "x0": 1.6,
+      "x1": 6.4,
+      "y0": 5.6,
+      "y1": 6.4,
+      "voll": true
+     },
+     {
+      "x0": 5.6,
+      "x1": 6.4,
+      "y0": -5.6,
+      "y1": -1.4,
+      "voll": true
+     },
+     {
+      "x0": 5.6,
+      "x1": 6.4,
+      "y0": -0.9,
+      "y1": 0.6,
+      "voll": true
+     },
+     {
+      "x0": 5.6,
+      "x1": 6.4,
+      "y0": 1.6,
+      "y1": 5.6,
+      "voll": true
+     },
+     {
+      "x0": -6.4,
+      "x1": 6.4,
+      "y0": -6.4,
+      "y1": -5.6,
+      "voll": true
+     },
+     {
+      "x0": -6.4,
+      "x1": -5.6,
+      "y0": -2.4,
+      "y1": 5.6,
+      "voll": true
+     },
+     {
+      "x0": -4.4,
+      "x1": -2.4,
+      "y0": -3.2,
+      "y1": -2.4,
+      "voll": true
+     },
+     {
+      "x0": -6.4,
+      "x1": -4.95,
+      "y0": -3.2,
+      "y1": -2.4,
+      "voll": true
+     },
+     {
+      "x0": -3.2,
+      "x1": -2.4,
+      "y0": -5.6,
+      "y1": -3.2,
+      "voll": true
+     },
+     {
+      "x0": -6.4,
+      "x1": -5.6,
+      "y0": -5.6,
+      "y1": -3.2,
+      "voll": true
+     },
+     {
+      "x0": 0.78,
+      "x1": 1.62,
+      "y0": -1.1,
+      "y1": -0.5,
+      "voll": true
+     }
+    ],
+    "tueren": []
+   },
+   "tiefe": "fuss",
+   "durchscheinend": true,
+   "interaktion": null,
+   "spiegelbar": false,
+   "herkunft": "Wahrzeichen des Nutzers (Lieferung 16.12., img/objekte3d/wahrzeichen/LIESMICH_Wahrzeichen_1.md): grauer Stein mit Schnee; Knoten siegel, Punkt stehplatz; 2D-Bild aus dem Modell gerendert",
+   "modell3d": {
+    "url": "img/objekte3d/wahrzeichen/wachtposten_eiswacht.glb",
+    "fern": "img/objekte3d/wahrzeichen/wachtposten_eiswacht_fern.glb",
+    "wind": 0,
+    "fest": true,
+    "dreiecke": 6130
+   },
+   "punkte": {
+    "stehplatz": [
+     1.2,
+     0.0,
+     0.15
+    ]
+   },
+   "knoten": [
+    "siegel"
+   ]
+  },
+  {
+   "id": "wz_wachtposten_pass",
+   "name": "Wachtposten-Ruine (Passwacht)",
+   "kategorie": "sonderort",
+   "bild": "img/welt/stil/wz_wachtposten_pass.webp",
+   "groesse": [
+    682,
+    711
+   ],
+   "anker": [
+    0.4516,
+    0.6501
+   ],
+   "massstab": 1,
+   "kollision": {
+    "art": "gebaeude",
+    "koerper": [
+     {
+      "x0": -6.4,
+      "x1": -1.6,
+      "y0": 5.6,
+      "y1": 6.4,
+      "voll": true
+     },
+     {
+      "x0": 1.6,
+      "x1": 6.4,
+      "y0": 5.6,
+      "y1": 6.4,
+      "voll": true
+     },
+     {
+      "x0": 5.6,
+      "x1": 6.4,
+      "y0": -5.6,
+      "y1": -1.4,
+      "voll": true
+     },
+     {
+      "x0": 5.6,
+      "x1": 6.4,
+      "y0": -0.9,
+      "y1": 0.6,
+      "voll": true
+     },
+     {
+      "x0": 5.6,
+      "x1": 6.4,
+      "y0": 1.6,
+      "y1": 5.6,
+      "voll": true
+     },
+     {
+      "x0": -6.4,
+      "x1": 6.4,
+      "y0": -6.4,
+      "y1": -5.6,
+      "voll": true
+     },
+     {
+      "x0": -6.4,
+      "x1": -5.6,
+      "y0": -2.4,
+      "y1": 5.6,
+      "voll": true
+     },
+     {
+      "x0": -4.4,
+      "x1": -2.4,
+      "y0": -3.2,
+      "y1": -2.4,
+      "voll": true
+     },
+     {
+      "x0": -6.4,
+      "x1": -4.95,
+      "y0": -3.2,
+      "y1": -2.4,
+      "voll": true
+     },
+     {
+      "x0": -3.2,
+      "x1": -2.4,
+      "y0": -5.6,
+      "y1": -3.2,
+      "voll": true
+     },
+     {
+      "x0": -6.4,
+      "x1": -5.6,
+      "y0": -5.6,
+      "y1": -3.2,
+      "voll": true
+     },
+     {
+      "x0": 0.78,
+      "x1": 1.62,
+      "y0": -1.1,
+      "y1": -0.5,
+      "voll": true
+     }
+    ],
+    "tueren": []
+   },
+   "tiefe": "fuss",
+   "durchscheinend": true,
+   "interaktion": null,
+   "spiegelbar": false,
+   "herkunft": "Wahrzeichen des Nutzers (Lieferung 16.12., img/objekte3d/wahrzeichen/LIESMICH_Wahrzeichen_1.md): Granit mit Moos; Knoten siegel, Punkt stehplatz; 2D-Bild aus dem Modell gerendert",
+   "modell3d": {
+    "url": "img/objekte3d/wahrzeichen/wachtposten_passwacht.glb",
+    "fern": "img/objekte3d/wahrzeichen/wachtposten_passwacht_fern.glb",
+    "wind": 0,
+    "fest": true,
+    "dreiecke": 5678
+   },
+   "punkte": {
+    "stehplatz": [
+     1.2,
+     0.0,
+     0.15
+    ]
+   },
+   "knoten": [
+    "siegel"
+   ]
+  },
+  {
    "id": "wz_burg_mauer_10",
    "name": "Vogtsburg – Mauer 10 m",
    "kategorie": "bauteil",

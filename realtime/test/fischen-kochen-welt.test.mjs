@@ -73,7 +73,7 @@ async function sammeln(s, art, id, x, y, g, n, ms = 120000) { await stelle(s, x 
 async function herstellen(s, x, y, rezept, menge = 1) { if (x !== null) await stelle(s, x + 1.2, y); s.handwerk = []; sende(s, { t: "handwerk", tat: "start", rezept, menge });
   const a = (await warte(s, (m) => m.t === "handwerk" && (m.tat === "nein" || m.tat === "start"))) || {}; if (a.tat !== "start") return a.text || "?";
   await (s.handwerk.find((m) => m.tat === "stop") || warte(s, (m) => m.t === "handwerk" && m.tat === "stop", 90000)); await schlaf(300); return "ok"; }
-const FEUER = [6442, 6687.25], BRUNNEN = [6448, 6432.85], KESSEL = [6440, 6440], KESSEL_ZU = [6450, 6462];
+const FEUER = [6442, 6687.25], BRUNNEN = [6448, 6431.85], KESSEL = [6440, 6440], KESSEL_ZU = [6450, 6462];
 const aktiveStelle = (s, grund) => FANGSTELLEN.find((x) => x.grund === grund && !s.ruht.has(x.id));
 /** fischen an einem Grund, bis n Stück dieses Fisches da sind; zieht mit den Fischen um (wandernde Stellen) */
 async function fischen(s, grund, g, n, ms = 150000, strom = false) { const t0 = Date.now(); let z = null; s.fisch = [];
