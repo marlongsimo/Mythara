@@ -116,5 +116,13 @@
  },
  "salons": {
   "nia": {"x":6465.5,"y":6429.6}
+ },
+ "kontore": {
+  "sandwaage_schalter_1": {"x":7237.67,"y":6637.68,"name":"Handelskontor von Sandwaage"},
+  "sandwaage_schalter_2": {"x":7240.5,"y":6638.85,"name":"Handelskontor von Sandwaage"},
+  "sandwaage_schalter_3": {"x":7243.33,"y":6637.68,"name":"Handelskontor von Sandwaage"},
+  "steinhag_schalter_1": {"x":6998.33,"y":5995.57,"name":"Handelskontor von Steinhag"},
+  "steinhag_schalter_2": {"x":6995.5,"y":5994.4,"name":"Handelskontor von Steinhag"},
+  "steinhag_schalter_3": {"x":6992.67,"y":5995.57,"name":"Handelskontor von Steinhag"}
  }
 }
