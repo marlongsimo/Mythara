@@ -17,7 +17,7 @@ var _wurzel: Control
 static var test_spezial := false   # nur Tests/Bilder: Etappe 1 ohne Server
 
 func _init() -> void:
-	elem = Vector2(177.0, 232.5)
+	elem = Vector2(Werte.zahl("fenster.stil.elem_b", 177.0), Werte.zahl("fenster.stil.elem_h", 232.5))
 
 ## Kampfart der angelegten Waffe (kampfartJetzt in skills.ts): ohne Waffe Nahkampf mit den Fäusten
 static func kampfart_von(waffe_id: String) -> String:
@@ -134,10 +134,10 @@ func _zeichnen() -> void:
 	var liste: Array = STILE[art]
 	for i in liste.size():
 		var st: Array = liste[i]
-		var w := 74.3
-		var pos := Vector2(12.4 + (i % 2) * (74.3 + 4.2), 76.8 + (i / 2) * (36.5 + 4.3))
+		var w := Werte.zahl("fenster.stil.feld_b", 74.3)
+		var pos := Vector2(Werte.zahl("fenster.stil.raster_x", 12.4) + (i % 2) * (w + Werte.zahl("fenster.stil.luecke_x", 4.2)), Werte.zahl("fenster.stil.raster_y", 76.8) + (i / 2) * (Werte.zahl("fenster.stil.feld_h", 36.5) + Werte.zahl("fenster.stil.luecke_y", 4.3)))
 		if liste.size() == 3:
-			w = (74.3 * 2.0 + 4.2 - 2.0 * 4.2) / 3.0
+			w = (Werte.zahl("fenster.stil.feld_b", 74.3) * 2.0 + Werte.zahl("fenster.stil.luecke_x", 4.2) - 2.0 * Werte.zahl("fenster.stil.luecke_x", 4.2)) / 3.0
 			pos = Vector2(12.4 + i * (w + 4.2), 76.8)
 		var f := Button.new()
 		var aktiv := i == jetzt

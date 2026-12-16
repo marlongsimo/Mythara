@@ -38,12 +38,12 @@ func _ready() -> void:
 			gruppen.append(g)
 	var cinzel: Font = load("res://hud/schrift/cinzel-latin-600-normal.woff2")
 	# ── Maße in CSS-Punkten (.ez-aktionen: Rand 2 + Innenabstand 5, Zeile 30 hoch, Abstand 3, Kopf 26, folgender Kopf +6) ──
-	var inn := 176.0 - 14.0
+	var inn := Werte.zahl("fenster.aktionsmenue.breite_min", 176.0) - 14.0
 	for g in gruppen:
 		for a in g.get("aktionen", []):
 			var w := 7.0 + 18.0 + 8.0 + cinzel.get_string_size(Tx.t(String(a.get("text", ""))), HORIZONTAL_ALIGNMENT_LEFT, -1, 39).x / CSS + 7.0
 			inn = maxf(inn, w)
-	var breite := minf(inn, 266.0) + 14.0
+	var breite := minf(inn, Werte.zahl("fenster.aktionsmenue.breite_max", 266.0)) + 14.0
 	var y := 7.0
 	var zeilen: Array = []
 	var erster := true
@@ -52,7 +52,7 @@ func _ready() -> void:
 			if not erster:
 				y += 6.0
 			zeilen.append(["kopf", g, y])
-			y += 27.3
+			y += Werte.zahl("fenster.aktionsmenue.kopf_hoehe", 27.3)
 			erster = false
 		elif not erster:
 			zeilen.append(["trenn", g, y + 6.0])

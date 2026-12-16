@@ -6,14 +6,14 @@ extends RFenster
 static func themed() -> bool: return true
 static func titel() -> String: return "Skills"
 const C := 3.0
-const KW := 48.6        ## Kachel in CSS-Punkten
-const KH := 28.6
-const GAP := Vector2(3.5, 3.6)
+static var KW := Werte.zahl("fenster.skills.kw", 48.6)        ## Kachel in CSS-Punkten
+static var KH := Werte.zahl("fenster.skills.kh", 28.6)
+static var GAP := Vector2(Werte.zahl("fenster.skills.gap_x", 3.5), Werte.zahl("fenster.skills.gap_y", 3.6))
 var _wahl := ""
 var _wurzel: Control
 
 func _init() -> void:
-	elem = Vector2(177.0, 232.5)
+	elem = Vector2(Werte.zahl("fenster.skills.elem_b", 177.0), Werte.zahl("fenster.skills.elem_h", 232.5))
 
 func _inhalt_bauen() -> void:
 	var t := Label.new()
