@@ -716,7 +716,9 @@ func _skelett_finden(n: Node) -> Skeleton3D:
 			return r
 	return null
 
-func _teil_anhaengen(skel: Skeleton3D, pfad: String, tausch: Texture2D = null) -> void:
+## versatz/dreh: Griffversatz der Waffe (Felder bzw. Grad, in der Lage des Handknochens; aussehen.gd griff_versatz/griff_dreh, nachladbar über
+## netz/einstellungen.json haltung.waffe.<id> / haltung.art.<Art> / haltung.start.<x>). Gilt für an Knochen gehängte Teile; gehäutete Teile bleiben.
+func _teil_anhaengen(skel: Skeleton3D, pfad: String, tausch: Texture2D = null, versatz := Vector3.ZERO, dreh := Vector3.ZERO) -> void:
 	# Teil (Waffe, Schild, Rüstung) aus held5mann_teile (Waffen aus held4): an Knochen gehängte Teile kommen als BoneAttachment3D,
 	# gehäutete Teile als MeshInstance3D mit eigener Haut -> an das Skelett des Helden binden (wie welt3d/teilanhaengen.ts)
 	var ps: PackedScene = load(pfad)
@@ -734,6 +736,7 @@ func _teil_anhaengen(skel: Skeleton3D, pfad: String, tausch: Texture2D = null) -
 				if c is Node3D:
 					var k := (c as Node3D).duplicate()
 					ba.add_child(k)
+					_griff(k, versatz, dreh)
 			continue
 		if n is Node3D and not (n is MeshInstance3D) and skel.find_bone(String(n.name)) >= 0:
 			# starres Teil unter einem Knoten mit Knochennamen (wie three.js: Lage relativ zu diesem Knochen)
@@ -742,7 +745,9 @@ func _teil_anhaengen(skel: Skeleton3D, pfad: String, tausch: Texture2D = null) -
 			skel.add_child(ba2)
 			for c in n.get_children():
 				if c is Node3D:
-					ba2.add_child((c as Node3D).duplicate())
+					var k2 := (c as Node3D).duplicate()
+					ba2.add_child(k2)
+					_griff(k2, versatz, dreh)
 			continue
 		if n is MeshInstance3D and (n as MeshInstance3D).skin != null:
 			var mi := (n as MeshInstance3D).duplicate() as MeshInstance3D
@@ -756,6 +761,12 @@ func _teil_anhaengen(skel: Skeleton3D, pfad: String, tausch: Texture2D = null) -
 		for c in n.get_children():
 			stapel.append(c)
 	t.queue_free()
+
+func _griff(k: Node3D, versatz: Vector3, dreh: Vector3) -> void:
+	if versatz != Vector3.ZERO:
+		k.position += versatz
+	if dreh != Vector3.ZERO:
+		k.rotation_degrees += dreh
 
 ## Modell laden und aufstellen – null, wenn die Datei fehlt oder nicht lesbar ist (ein Aufruf auf null stürzt auf dem Gerät ab)
 func inst_sicher(pfad: String) -> Node3D:
@@ -837,7 +848,10 @@ func _figur_bauen(art: String) -> Dictionary:
 			var tex: Texture2D = null
 			if String(t) == "ruestung.brust.training" and f.has("oberteil_training") and ResourceLoader.exists(String(f["oberteil_training"])):
 				tex = load(String(f["oberteil_training"]))
-			_teil_anhaengen(skel, "res://modelle/figuren/%s/%s.glb" % [f.get("teile_ordner", "held5mann_teile"), t], tex)
+			var waffe := String(t).begins_with("waffe.")
+			_teil_anhaengen(skel, "res://modelle/figuren/%s/%s.glb" % [f.get("teile_ordner", "held5mann_teile"), t], tex,
+				f.get("griff_versatz", Vector3.ZERO) if waffe and f.get("griff_versatz") is Vector3 else Vector3.ZERO,
+				f.get("griff_dreh", Vector3.ZERO) if waffe and f.get("griff_dreh") is Vector3 else Vector3.ZERO)
 	var ap := _ap_finden(inst)
 	var ruhe_n: String = f["ruhe"]
 	var lauf_n: String = f["lauf"]
