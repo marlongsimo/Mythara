@@ -25,6 +25,7 @@ import web3 from "./en/web3.json";
 import lz1 from "./en/lz1.json";
 import lz2 from "./en/lz2.json";
 import web4 from "./en/web4.json";
+import web5 from "./en/web5.json"; /* Nutzungsbedingungen (16.12.) */
 import laufzeit from "./en/laufzeit.json";
 import neu from "./en/neu.json";
 
@@ -133,4 +134,4 @@ const HAND: Record<string, string> = {
 /** Alle englischen Texte. ui*.json: Oberfläche (Client); weitere Bereiche folgen */
 /** Texte, die erst zur Laufzeit zusammengesetzt werden (nicht im Quelltext zu finden): vom Waisen-Test ausgenommen */
 export const LAUFZEIT: Record<string, string> = laufzeit;
-export const EN: Record<string, string> = { ...ui1, ...ui2, ...ui3, ...ui4, ...dat1, ...dat2, ...dat3, ...dat4, ...dat5, ...q1, ...q2, ...q3, ...q4, ...q5, ...q6, ...q7, ...q8, ...q9, ...s1, ...s2, ...web1, ...web2, ...web3, ...lz1, ...lz2, ...web4, ...LAUFZEIT, ...neu, ...HAND };
+export const EN: Record<string, string> = { ...ui1, ...ui2, ...ui3, ...ui4, ...dat1, ...dat2, ...dat3, ...dat4, ...dat5, ...q1, ...q2, ...q3, ...q4, ...q5, ...q6, ...q7, ...q8, ...q9, ...s1, ...s2, ...web1, ...web2, ...web3, ...lz1, ...lz2, ...web4, ...web5, ...LAUFZEIT, ...neu, ...HAND };

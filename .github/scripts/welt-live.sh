@@ -256,8 +256,8 @@ server_nachziehen "$STAND" || true
 # Gelöscht wird auf main nur, was in .github/main-loeschen.txt steht (einmalige Freigabe des Nutzers, #157) – nie etwas unter GESCHUETZT.
 MAIN_PFADE="echtzeit img UI wiki schau .github/scripts"   # schau: Filmszenen von Figuren (Nutzer 03.12., noindex, nur aus der Wache verlinkt)
 # Einzeldateien an der Wurzel von main (Quelle=Ziel), siehe seite/LIESMICH.md: die Startseite (#78) und die Weiterleitungen alter Einstiege
-MAIN_DATEIEN="realtime/client/startseite.html=index.html seite/manifest.webmanifest=manifest.webmanifest seite/spiel.html=spiel.html seite/robots.txt=robots.txt seite/sitemap.xml=sitemap.xml seite/bestenliste.html=bestenliste/index.html"
-GESCHUETZT='^(echtzeit/|fonts/|vendor/|supabase/|doku/|realtime/|img/startseite/|img/app/mythara-(180|192|512)|img/app/mythara-maske-512|img/favicon|\.github/|index\.html$|manifest\.webmanifest$|spiel\.html$|CNAME$|robots\.txt$|sitemap\.xml$|verbindung\.js$|UI/mythara-ui\.css$)'
+MAIN_DATEIEN="realtime/client/startseite.html=index.html seite/manifest.webmanifest=manifest.webmanifest seite/spiel.html=spiel.html seite/robots.txt=robots.txt seite/sitemap.xml=sitemap.xml seite/bestenliste.html=bestenliste/index.html seite/nutzungsbedingungen.html=nutzungsbedingungen.html seite/datenschutz.html=datenschutz.html"
+GESCHUETZT='^(echtzeit/|fonts/|vendor/|supabase/|doku/|realtime/|img/startseite/|img/app/mythara-(180|192|512)|img/app/mythara-maske-512|img/favicon|\.github/|index\.html$|manifest\.webmanifest$|spiel\.html$|CNAME$|robots\.txt$|sitemap\.xml$|nutzungsbedingungen\.html$|datenschutz\.html$|verbindung\.js$|UI/mythara-ui\.css$)'
 # Handy-Fassungen (*.mobil.glb, held3d.ts lädt sie bei Grafik „flüssig“ zuerst): liegt auf main eine, die dieser Stand nicht mehr liefert, die volle Fassung aber schon,
 # bleibt die alte liegen (hier wird nichts gelöscht) und Handys zeigen das alte Modell (29.11.: alter Held). Nur warnen – Abhilfe: neu bauen (Figuren) oder main-loeschen.txt.
 ALT_MOBIL="$(comm -23 <(git ls-tree -r --name-only origin/main -- img | grep '\.mobil\.glb$' | sort) <(git ls-tree -r --name-only "$STAND" -- img | grep '\.mobil\.glb$' | sort) \

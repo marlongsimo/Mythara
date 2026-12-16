@@ -15,7 +15,8 @@ const titel = (h) => (/<title>([^<]*)<\/title>/.exec(h) || [])[1] || "";
 const canon = (h) => (/<link rel="canonical" href="([^"]*)"/.exec(h) || [])[1] || null;
 
 const OEFFENTLICH = { "realtime/client/startseite.html": "https://riftmere.de/", "realtime/client/download.html": "https://riftmere.de/echtzeit/download.html",
-  "realtime/client/datenschutz.html": "https://riftmere.de/echtzeit/datenschutz.html", "realtime/client/impressum.html": "https://riftmere.de/echtzeit/impressum.html" };
+  "realtime/client/datenschutz.html": "https://riftmere.de/echtzeit/datenschutz.html", "realtime/client/impressum.html": "https://riftmere.de/echtzeit/impressum.html",
+  "realtime/client/nutzungsbedingungen.html": "https://riftmere.de/echtzeit/nutzungsbedingungen.html" };
 for (const [p, url] of Object.entries(OEFFENTLICH)) {
   const h = lies(p), n = p.split("/").pop(), t = titel(h), d = meta(h, "name", "description");
   check(/<html lang="de"/.test(h), `${n}: lang="de"`);
