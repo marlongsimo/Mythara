@@ -15,4 +15,13 @@ for (const L of Object.values(lade("shared/laeden.ts").LAEDEN)) if (L.haendler)
   aus[L.id] = { haendler: L.haendler, gruss: merke(L.gruss), zeilen: (L.zeilen || []).map(merke), tschuess: merke(L.tschuess), ...(L.zu ? { zu: merke(L.zu) } : {}), ...(L.nurReden ? { nurReden: true } : {}) };
 fs.writeFileSync(path.join(hier, "../haendler.json"), JSON.stringify(aus));
 fs.writeFileSync(path.join(hier, "../../hud/texte/haendler.json"), JSON.stringify(texte, null, 1));
+// Ladenliste des Ladenfensters (hud/daten/laeden.json „laeden“): Name, Spruch, Händler, Trödler, Waren je Laden aus shared/laeden.ts (16.12.: fehlten neue Läden wie kontor_sandwaage)
+const LD = path.join(hier, "../../hud/daten/laeden.json"), ld = JSON.parse(fs.readFileSync(LD, "utf8")); let neuL = 0;
+for (const L of Object.values(lade("shared/laeden.ts").LAEDEN)) {
+  if (!L.waren || (!L.waren.length && !ld.laeden[L.id])) continue;   // reine Redefiguren (Wachen, Vögte) ohne Ware: kein Laden
+  const alt = ld.laeden[L.id] || {}; if (!ld.laeden[L.id]) neuL++;
+  ld.laeden[L.id] = { ...alt, name: L.name, spruch: L.spruch || "", haendler: L.haendler || "", troedler: !!L.troedler, waren: L.waren.map((w) => [w.g, w.preis]) };
+}
+fs.writeFileSync(LD, JSON.stringify(ld));
+console.log("laeden.json:", Object.keys(ld.laeden).length, "Läden, neu:", neuL);
 console.log("haendler.json:", Object.keys(aus).length, "Händler,", Object.keys(texte).length, "englische Sätze");

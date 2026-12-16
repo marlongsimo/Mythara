@@ -7,7 +7,7 @@ const hier = path.dirname(url.fileURLToPath(import.meta.url)), rt = RT, req = cr
 const { buildSync } = req("esbuild");
 const lade = (f) => { const o = buildSync({ entryPoints: [path.join(rt, f)], bundle: true, platform: "node", format: "cjs", write: false, logLevel: "silent" }); const m = { exports: {} }; new Function("module", "exports", "require", o.outputFiles[0].text)(m, m.exports, req); return m.exports; };
 const U = 6400, aus = {}, blick = (b) => (Array.isArray(b) ? Math.round(Math.atan2(b[1], b[0]) * 1000) / 1000 : 0);
-for (const L of Object.values(lade("shared/laeden.ts").LAEDEN)) if (L.haendler && Number.isFinite(L.x))
+for (const L of Object.values(lade("shared/laeden.ts").LAEDEN)) if (L.haendler && Number.isFinite(L.x) && !String(L.id).startsWith("kontor_"))   /* Kontor-Läden (Ring der Waage): die Schreiberin steht schon als Kontor-Figur da, Langdruck „Laden ansehen“ (figurenmenue.kontor_laden) */
   aus["laden_" + L.id] = { art: L.modell || "npc", name: L.haendler, laden: L.id, x: L.x - U, y: L.y - U, blick: blick(L.blick), richtung: L.blick || [0, 1] };
 for (const Q of lade("shared/quests.ts").QUESTS) for (const f of Q.figuren || []) if (!aus[f.id] && Number.isFinite(f.x))
   aus[f.id] = { art: f.modell || "npc", name: f.name, quest: Q.id, x: f.x - U, y: f.y - U, blick: blick(f.blick), richtung: f.blick || [0, 1], bedingt: Boolean(f.kommt), wandert: Boolean(f.wandert) };

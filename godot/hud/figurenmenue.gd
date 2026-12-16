@@ -125,6 +125,10 @@ static func _gruppe(haupt: Node, hud: Node, art: String, id: String) -> Dictiona
 			if laden != "":
 				akt.append({"text": Tx.t("Handeln"), "sym": "🛒", "tat": func():
 					Netz.hingehen(stand, func(): hud.fenster_oeffnen("laden", "laden", {"id": laden}))})
+			var kl := kontor_laden(e)
+			if kl != "":   # Kontor-Schreiberin (Samira Hadad, Wilda Kupfer): Ring der Waage (16.12.); Tippen öffnet weiter das Kontor
+				akt.append({"text": Tx.t("Laden ansehen"), "sym": "🛒", "tat": func():
+					Netz.hingehen(stand, func(): hud.fenster_oeffnen("laden", "laden", {"id": kl}))})
 			return {"kopf": name, "farbe": Color("ffd86a"), "aktionen": akt}
 		"spieler":
 			var s: Dictionary = Spielzustand.spieler.get(int(id), Spielzustand.spieler.get(id, {}))
@@ -161,3 +165,10 @@ static func _gruppe(haupt: Node, hud: Node, art: String, id: String) -> Dictiona
 				lv = {"text": "Lvl %d" % int(info["stufe"]), "farbe": info["farbe"]}
 			return {"kopf": Gefahr.anzeigename(a, g), "lv": lv, "farbe": Color("ff8a6a"), "aktionen": akt}
 	return {}
+
+## Laden der Kontor-Schreiberin („kontor_sandwaage“ aus kontor „sandwaage_schalter_1“); "" für andere Figuren oder solange der Schmuck (Etappe 1) aus ist
+static func kontor_laden(e: Dictionary) -> String:
+	var k := String(e.get("kontor", ""))
+	if k == "" or String(e.get("rolle", "")) != "Schreiberin" or not (1 in Spielzustand.etappen):
+		return ""
+	return "kontor_" + k.get_slice("_", 0)
