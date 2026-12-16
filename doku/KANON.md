@@ -866,3 +866,5 @@ Ersetzt die bisherige Beute-Regel für die Skilling-Bosse. Axt und Spitzhacke al
 - **Kontor Steinhag – Platz** (Nutzer 16.12.): Wiese direkt südlich der Stadtmauer von Steinhag (Mitte ca. 6995|5992, Eingang nach Norden). Vorerst kein neues Südtor in der Stadtmauer.
 - **Handelskontor Sandwaage – Modell** (Nutzer 16.12.): Der Nutzer hat es selbst gebaut (doku/uebergabe/eingang/handelskontor/Handelskontor.zip) und gibt es so frei. Welt setzt dieses Modell ein, statt es mit dem Haus-Generator nachzubauen. Über 120 KB ist als Wahrzeichen in Ordnung.
 - **Handelskontor Steinhag – Modell** (Nutzer 16.12.): Der Nutzer hat es geliefert (doku/uebergabe/eingang/handelskontor/Handelskontore.zip, enthält beide Kontore). **In beiden Kontoren gibt es einen Bankier bzw. eine Bankkiste**, damit man direkt dort einzahlen und abheben kann.
+- **Migration 067 eingespielt** (Nutzer 16.12.): Handelskontor-Tabellen (Aufträge, Ablage, Verlauf, Meldungen) mit RLS, nur der Server hat Zugriff. #579 und #576 freigegeben. Bank in den Kontoren bleibt eine Bankkiste.
+- **Karawanenwagen und Kamele** (Nutzer 16.12.): liefert der Nutzer selbst als Modelle.
