@@ -8,7 +8,7 @@ const ZB := 0.59                 ## Zoom, bei dem die Teile gebacken und gemesse
 const TAFEL_B := 365.8           ## Tafelbreite bei ZB (620 CSS-px)
 const PAD := 50.0                ## Rand des gebackenen Rahmens (Schatten, Emblem, Ranken)
 const H_ANMELDEN := 271.0        ## Tafelhöhe bei ZB (ohne Gast-Knopf und „Passwort vergessen?“)
-const H_REGISTRIEREN := 357.5
+const H_REGISTRIEREN := 384.0      ## +26,5 für das Häkchen Nutzungsbedingungen/Datenschutz/Alter
 const X0 := 31.2                 ## linker Innenrand
 const BR := 303.5                ## Innenbreite
 var _registrieren := false
@@ -16,6 +16,7 @@ var _name: LineEdit
 var _pw: LineEdit
 var _pw2: LineEdit
 var _merken := true
+var _zustimmung := false        ## Registrierung: Nutzungsbedingungen, Datenschutz, Alter (nicht vorausgewählt; ohne Häkchen ist „Konto erstellen“ gesperrt)
 var _fehler: Label
 var _senden: Button
 var _name_info: Label
@@ -127,7 +128,7 @@ func _bauen() -> void:
 	_name.text = alt_n
 	_pw.text = alt_p
 	var hy := 183.5 if _registrieren else 174.4
-	var ly := 210.7 if _registrieren else 133.1
+	var ly := 237.2 if _registrieren else 133.1
 	if not _registrieren:
 		_senden = _knopf(c, "LgHaupt", Rect2(X0, ly, BR, 31.9), 16.0, Tx.t("Einloggen"), "LgHauptText")
 	else:
@@ -141,11 +142,12 @@ func _bauen() -> void:
 	c.add_child(hk)
 	c.add_child(_txt("LgHakenText", Tx.t("Angemeldet bleiben"), Rect2(149.0, hy - 0.5, 110.0, 14.2)))
 	if _registrieren:
-		var hin := _txt("LgHinweis", Tx.t("Merke dir dein Passwort gut: Ohne hinterlegte E-Mail kann es nicht zurückgesetzt werden. Das Konto gilt auch für das Würfelspiel."), Rect2(X0, 252.0, BR, 25.5), HORIZONTAL_ALIGNMENT_CENTER, true)
+		var hin := _txt("LgHinweis", Tx.t("Merke dir dein Passwort gut: Ohne hinterlegte E-Mail kann es nicht zurückgesetzt werden. Das Konto gilt auch für das Würfelspiel."), Rect2(X0, 278.5, BR, 25.5), HORIZONTAL_ALIGNMENT_CENTER, true)
 		c.add_child(hin)
-		var w := _knopf(c, "LgDunkel", Rect2(105.9, 290.4, 153.9, 26.0), 8.0, Tx.t("Ich habe schon ein Konto"), "LgDunkelText")
+		var w := _knopf(c, "LgDunkel", Rect2(105.9, 316.9, 153.9, 26.0), 8.0, Tx.t("Ich habe schon ein Konto"), "LgDunkelText")
 		w.pressed.connect(func(): _registrieren = false; _neu())
-		_fehler = _txt("LgMeldung", "", Rect2(X0, 323.4, BR, 13.0), HORIZONTAL_ALIGNMENT_CENTER)
+		_fehler = _txt("LgMeldung", "", Rect2(X0, 349.9, BR, 13.0), HORIZONTAL_ALIGNMENT_CENTER)
+		_zustimmung_bauen(c, 203.5)
 	else:
 		var w := _knopf(c, "LgDunkel", Rect2(139.0, 201.5, 87.8, 26.0), 8.0, Tx.t("Registrieren"), "LgDunkelText")
 		w.pressed.connect(func(): _registrieren = true; _neu())
@@ -237,15 +239,50 @@ func _abschicken() -> void:
 		if _pw2.text != pw:
 			_hinweis(Tx.t("Die beiden Passwörter sind nicht gleich."), "fehler")
 			return
+		if not _zustimmung:
+			_hinweis(Tx.t("Bitte bestätige die Nutzungsbedingungen, die Datenschutzerklärung und dein Alter."), "fehler")
+			return
 	elif n == "" or pw == "":
 		_hinweis(Tx.t("Bitte Benutzername und Passwort eingeben."), "fehler")
 		return
 	_hinweis(Tx.t("Konto wird erstellt …") if _registrieren else Tx.t("Anmeldung …"), "")
 	_senden.disabled = true
 	if _registrieren:
-		Konto.registrieren(n, pw)
+		Konto.registrieren(n, pw, true)   # zugestimmt: Konto speichert die aktuelle Fassung (rpg_agb_akzeptieren)
 	else:
 		Konto.anmelden(n, pw)
+
+## Häkchen „Ich akzeptiere die Nutzungsbedingungen und habe die Datenschutzerklärung gelesen. Ich bin mindestens 16 Jahre alt.“ (Auftrag des Nutzers 16.12.;
+## Alter vorläufig 16). Die beiden Begriffe sind Links. Ohne Häkchen ist „Konto erstellen“ gesperrt. Text auch für hud/zustimmung.gd (neue Fassung).
+const URL_NUTZUNG := "https://riftmere.de/nutzungsbedingungen"
+const URL_DATENSCHUTZ := "https://riftmere.de/datenschutz.html"
+const ZUSTIMMUNG_TEXT := "Ich akzeptiere die [url=nutzung]Nutzungsbedingungen[/url] und habe die [url=datenschutz]Datenschutzerklärung[/url] gelesen. Ich bin mindestens 16 Jahre alt."
+static func zustimmung_label(rich_variante: String, breite: float, hoehe: float) -> RichTextLabel:
+	var rt := RichTextLabel.new()
+	rt.bbcode_enabled = true
+	rt.scroll_active = false
+	rt.fit_content = true
+	rt.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	var th := Riftmere.theme()
+	rt.add_theme_font_override("normal_font", th.get_font("font", rich_variante))
+	rt.add_theme_font_size_override("normal_font_size", th.get_font_size("font_size", rich_variante))
+	rt.add_theme_color_override("default_color", th.get_color("font_color", rich_variante))
+	rt.size = Vector2(breite, hoehe)
+	rt.text = Tx.t(ZUSTIMMUNG_TEXT).replace("[url=", "[color=#e0b860][u][url=").replace("[/url]", "[/url][/u][/color]")
+	rt.meta_clicked.connect(func(m): OS.shell_open(URL_NUTZUNG if String(m) == "nutzung" else URL_DATENSCHUTZ))
+	return rt
+
+func _zustimmung_bauen(c: Control, y: float) -> void:
+	var hk := RTafel.knopf("LgHaken", Rect2(X0 + 2.0, y + 2.0, 14.2, 14.2), 3.0)
+	hk.toggle_mode = true
+	hk.button_pressed = _zustimmung
+	hk.toggled.connect(func(an: bool):
+		_zustimmung = an
+		_zustand())
+	c.add_child(hk)
+	var rt := zustimmung_label("LgNameInfo", (BR - 22.0) * P, 26.0 * P)
+	rt.position = Vector2(X0 + 21.0, y) * P
+	c.add_child(rt)
 
 func _hinweis(text: String, art: String) -> void:
 	if _fehler == null or not is_instance_valid(_fehler):
@@ -260,4 +297,4 @@ func _meldung(m: Dictionary) -> void:
 
 func _zustand() -> void:
 	if _senden and is_instance_valid(_senden):
-		_senden.disabled = Spielzustand.verbindung == "verbindet"
+		_senden.disabled = Spielzustand.verbindung == "verbindet" or (_registrieren and not _zustimmung)

@@ -27,7 +27,10 @@ func _wieder() -> void:
 
 # ───────────── öffentlich ─────────────
 
-func registrieren(name: String, passwort: String) -> bool:
+## zugestimmt: Häkchen Nutzungsbedingungen/Datenschutz/Alter gesetzt – nach dem Anlegen speichert _profil() die aktuelle Fassung
+var _zustimmung_offen := false
+func registrieren(name: String, passwort: String, zugestimmt := false) -> bool:
+	_zustimmung_offen = zugestimmt
 	name = name.strip_edges()
 	if not RegEx.create_from_string(NAME_MUSTER).search(name):
 		Spielzustand.melden("Der Name braucht 3 bis 20 Buchstaben, Ziffern oder _. | Name needs 3–20 letters, digits or _.", "fehler"); return false
@@ -147,9 +150,27 @@ func _profil() -> bool:
 	if p is Dictionary and p.get("handle") != null:
 		name = String(p["handle"])
 	Spielzustand.konto = {"id": _sitzung.get("user_id", ""), "email": _sitzung.get("email", ""), "name": name}
+	# Nutzungsbedingungen: aktuelle Fassung des Servers (agb_aktuell) gegen die bestätigte (agb_fassung). Fehlen die Felder (älterer Server), wird nichts gefragt.
+	if p is Dictionary and p.get("agb_aktuell") != null:
+		var aktuell := int(p["agb_aktuell"])
+		var bestaetigt := int(p["agb_fassung"]) if p.get("agb_fassung") != null else 0
+		if _zustimmung_offen and bestaetigt < aktuell:
+			if await agb_akzeptieren(aktuell):
+				bestaetigt = aktuell
+		if bestaetigt < aktuell:
+			Spielzustand.konto["agb_offen"] = aktuell   # start.gd zeigt einmal das Fenster hud/zustimmung.gd
+	_zustimmung_offen = false
 	await Netz.helden_laden()
 	if Spielzustand.verbindung == "getrennt":
 		Spielzustand.verbindung = "angemeldet"
+	return true
+
+## Nutzungsbedingungen/Datenschutz/Alter für diese Fassung bestätigen (Supabase rpg_agb_akzeptieren, Server & Systeme). true = gespeichert.
+func agb_akzeptieren(fassung: int) -> bool:
+	var r := await _http(HTTPClient.METHOD_POST, SB_URL + "/rest/v1/rpc/rpg_agb_akzeptieren", _kopf(_sitzung.get("access_token", "")), {"p_fassung": fassung})
+	if r.code < 200 or r.code >= 300:   # auch 204 (ohne Rückgabe) zählt als gespeichert
+		return false
+	Spielzustand.konto.erase("agb_offen")
 	return true
 
 func _anonym() -> bool:
