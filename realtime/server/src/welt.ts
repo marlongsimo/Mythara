@@ -52,6 +52,7 @@ import { questDef } from "../../shared/quests";
 import { bossWahlSetzen, adminBossFassungSetzen } from "./bosse";
 import { anzahlVon as invAnzahl, ladungen as invLadungen, ladungAbziehen, reisekarteFrei, reisekarteNutzen , petAktiv, petAktivSetzen } from "./inventar";
 import { aufnehmen, trankWirkungWeg, inventarLaden, inventarHoeren, inventarSichern, inventarVon, anlegen, ablegen, herausnehmen, tauschen, tauschenKompakt, fachAusBefehl, invFuerBrowser, bodenDazu, bodenAufheben, bodenSicht, bodenAufraeumen, FALLEN, kaufen, trankNehmen, wirkungSetzen, bankEinzahlen, bankReiter, bankAbheben, bankAlles, scheinEinloesen, bankTauschen, bankPlatzhalterSetzen, bankPlatzhalterEntfernen } from "./inventar";
+import { marktEinrichten, marktNachricht, marktAnmelden } from "./markt";
 import { nahAnBank, nahAnBankkiste, KISTE_TATEN, BANK_MAX } from "../../shared/bank";
 import { holzEinrichten, holzStart, holzStop, holzKern, holzTakt, holzWeg, gefaellte } from "./holz";
 import { bergEinrichten, bergStart, bergStop, bergRiss, bergTakt, bergWeg, leereAdern } from "./bergbau";
@@ -185,6 +186,7 @@ setInterval(() => { holzTakt(); bergTakt(); pflueckTakt(); lichtTakt(); fischTak
    mit rpg_request_friend / rpg_answer_friend, Migration 003). Fremde Stellen gibt der Server nur an Freunde heraus. */
 let kampfPruefer: (nutzer: string) => boolean = () => false;
 /* #65: der Handel kennt die Spieler der Welt über ihren Namen (nur echte Konten), ihre Stelle und ob sie kämpfen */
+marktEinrichten({ senden: (x, m) => senden(x as Spieler, m), alleVon: (nutzer) => [...spieler].filter((o) => o.nutzer === nutzer), imKampf: (nutzer) => kampfPruefer(nutzer) }); /* Handelskontor (server/src/markt.ts) */
 handelEinrichten({ senden: (x, m) => senden(x as Spieler, m), istDa: (x) => spieler.has(x as Spieler), finde: (name) => { for (const o of spieler) if (!o.gast && o.name === name) return o; return null; }, imKampf: (nutzer) => kampfPruefer(nutzer) });
 /** Heilen (Trank): der Kampfserver kennt die Lebenspunkte (im Kampfgebiet in der Simulation, sonst gemerkt). Zurück: Fehler oder Menge mit anwenden() */
 export type Heilung = { fehler: string } | { n: number; lp: number; max: number; anwenden: () => void };
@@ -301,7 +303,7 @@ export function weltVerbindung(ws: WebSocket, url: URL, H: WeltHilfen): void { w
       senden(s, { t: "weltid", id: s.welt === WELT_ADMIN ? WELT_ADMIN : "beta" }); /* #212: in welcher Welt der Browser wirklich ist */
       senden(s, { t: "etappen", an: etappenIn(s.welt === WELT_ADMIN ? "admin" : "beta") }); /* Etappen je Welt (shared/etappen.ts): welche Etappen in dieser Welt gelten */
       senden(s, aussehenNachricht()); /* Leder-Look für alle: Server-Schalter LEDER=an|aus, Standard an (Nutzer 09.12.) */
-      { const ich = s; void inventarLaden(H.sb, nutzer).then((iv) => { if (!iv || !spieler.has(ich)) return; senden(ich, { t: "inventar", inv: invFuerBrowser(iv.inv) }); if (jagdAn(process.env.JAGD, weltVonKennung(nutzer))) { const j = jagdStand(nutzer); if (j) senden(ich, j); } /* Etappe 1: Jagdauftrag beim Anmelden */ { const wo = gruenderPruefen(H.sb, nutzer); if (wo) { senden(ich, { t: "pet", tat: "fund", id: GRUENDER.pet, wo }); senden(ich, { t: "chat", kanal: "system", text: gruenderText(wo), zeit: Date.now() }); } } /* Gründer-Pet (Schalter GRUENDER) */ void sammelbuchAnmelden(nutzer, inventarVon(nutzer)).catch((e) => console.error("Sammelbuch:", (e as Error).message)); /* Sammelbuch: Stand laden, Altbestand einmal */ ich.invAus = inventarHoeren(nutzer, (inv) => senden(ich, { t: "inventar", inv: invFuerBrowser(inv) })); }); } /* das Inventar gehört dem Server (Migration 043) */
+      { const ich = s; void inventarLaden(H.sb, nutzer).then((iv) => { if (!iv || !spieler.has(ich)) return; senden(ich, { t: "inventar", inv: invFuerBrowser(iv.inv) }); if (jagdAn(process.env.JAGD, weltVonKennung(nutzer))) { const j = jagdStand(nutzer); if (j) senden(ich, j); } /* Etappe 1: Jagdauftrag beim Anmelden */ { const wo = gruenderPruefen(H.sb, nutzer); if (wo) { senden(ich, { t: "pet", tat: "fund", id: GRUENDER.pet, wo }); senden(ich, { t: "chat", kanal: "system", text: gruenderText(wo), zeit: Date.now() }); } } /* Gründer-Pet (Schalter GRUENDER) */ void sammelbuchAnmelden(nutzer, inventarVon(nutzer)).catch((e) => console.error("Sammelbuch:", (e as Error).message)); void marktAnmelden(H.sb, nutzer); /* Handelskontor: Meldungen seit dem letzten Mal */ /* Sammelbuch: Stand laden, Altbestand einmal */ ich.invAus = inventarHoeren(nutzer, (inv) => senden(ich, { t: "inventar", inv: invFuerBrowser(inv) })); }); } /* das Inventar gehört dem Server (Migration 043) */
       senden(s, { t: "baeume", weg: gefaellte(undefined, weltVonNutzer(nutzer)) }); /* Holzfällerei: welche Bäume gerade Stumpf sind – in der eigenen Welt (Weltzustand je Welt, 07.12.) */
       { const l = haufenVon(nutzer); if (l.length) senden(s, { t: "todeshaufen", liste: l }); const m = meldungNehmen(nutzer); if (m) senden(s, { t: "chat", kanal: "system", text: m, zeit: jetzt }); } /* A3: eigene Todeshaufen (Karte) und die Todesmeldung, falls sie beim Neuladen nicht ankam */
       senden(s, { t: "adern", weg: leereAdern(undefined, weltVonNutzer(nutzer)) }); /* Bergbau: welche Adern gerade leer sind */
@@ -426,6 +428,7 @@ export function weltVerbindung(ws: WebSocket, url: URL, H: WeltHilfen): void { w
     else if (e.t === "pet") { /* #170: Skilling-Pet rufen oder wegschicken (shared/pets.ts) */
       if (s.gast) return; const id = (e as { id?: unknown }).id, f = petAktivSetzen(H.sb, s.nutzer, e.tat === "rufen" && typeof id === "string" ? id : null);
       if (f) senden(s, { t: "chat", kanal: "system", text: f, zeit: jetzt }); else s.geaendert = true; }
+    else if (e.t === "markt") { /* Handelskontor (server/src/markt.ts): Nähe, Konto, Kampf prüft markt.ts */ const ich = s; void marktNachricht(H.sb, ich, e as Record<string, unknown>).then((f) => { if (f && spieler.has(ich)) senden(ich, { t: "chat", kanal: "system", text: f, zeit: Date.now() }); }); }
     else if (e.t === "bank") { /* Bank (shared/bank.ts): nur mit Konto, nur nah an einem Schalter oder Bankmitarbeiter; Mengen prüft inventar.ts */
       if (s.gast) { senden(s, { t: "chat", kanal: "system", text: "Eine Bank gibt es mit Konto (Menü → Anmelden).", zeit: jetzt }); return; }
       let fehler: string | null = null; const g = typeof e.g === "string" ? e.g : "", n = Number.isInteger(e.menge) && (e.menge as number) >= 0 && (e.menge as number) <= BANK_MAX ? (e.menge as number) : -1; /* 0 = alle */
