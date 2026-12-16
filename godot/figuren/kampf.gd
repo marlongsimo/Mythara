@@ -91,7 +91,8 @@ func _ereignis(e: Dictionary) -> void:
 			# der Held (oder ein Mitspieler) greift an: Angriffsbewegung des Helden, Treffer beim Gegner
 			if not haupt.held.is_empty():
 				var waffe := String(Spielzustand.held.get("waffe", "schwert"))
-				_bewegung(haupt.held, ANGRIFF_WAFFE.get(waffe, "stich"), 0.6)
+				var eigen := String(haupt.FIG.get(String(haupt.held.get("art", "")), {}).get("angriff", ""))   # Nischenwaffe: eigener Angriff (aussehen.gd HALTUNG)
+				_bewegung(haupt.held, eigen if eigen != "" else ANGRIFF_WAFFE.get(waffe, "stich"), 0.6)
 				# Held und Gegner drehen sich zueinander (wie im Web: Held blickt zum Ziel, das Ziel zum Angreifer)
 				var gp: Vector2 = Spielzustand.gegner[ziel].get("pos", pos)
 				var hp: Vector2 = Spielzustand.held.get("pos", gp)
