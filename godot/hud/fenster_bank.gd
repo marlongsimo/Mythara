@@ -230,8 +230,69 @@ func _neu() -> void:
 		return null,
 		func(e): if int(e.n) > 0: _senden({"tat": "ab", "g": String(e.g), "menge": _stueck()}),
 		func(e): _fach_menue(e))
+	_ziehen_anschliessen(flaeche, fachfelder)
 	# Leiste unten: Mengen links, Platzhalter und „Alles einzahlen“ rechts
 	_leiste_bauen(o)
+
+## Ziehen in der Bank (Befund des Nutzers, wie im Rucksack): Fach auf ein anderes Fach = tauschen ({tat:"tauschen", a, b}), auf einen Reiter oben =
+## in diesen Reiter legen ({tat:"tab", g, tab}). Weil die Bank scrollt, startet das Ziehen erst, wenn der Finger ZIEH_MS auf dem Fach lag und sich dann
+## bewegt; schnelles Wischen scrollt weiter. Langes Drücken ohne Bewegung öffnet weiter das Menü, Tippen hebt ab (RTafel.tippen).
+const ZIEH_MS := 160
+const ZIEH_WEG := 18.0
+var _reiter_ziele: Array = []      ## [Knopf, Reiternummer]
+var _zg := {}                      ## laufendes Ziehen: {e, start, t, an, geist}
+func _ziehen_anschliessen(fl: Control, felder: Array) -> void:
+	var finde := func(pos: Vector2):
+		for t in felder:
+			if (t[0] as Rect2).has_point(pos):
+				return t[1]
+		return null
+	fl.gui_input.connect(func(ev: InputEvent):
+		if ev is InputEventMouseButton and ev.button_index == MOUSE_BUTTON_LEFT:
+			if ev.pressed:
+				var e = finde.call(ev.position)
+				_zg = {"e": e, "start": ev.position, "t": Time.get_ticks_msec(), "an": false, "geist": null} if e != null else {}
+			elif not _zg.is_empty():
+				var z := _zg
+				_zg = {}
+				if z["an"]:
+					if z["geist"] != null and is_instance_valid(z["geist"]):
+						(z["geist"] as Node).queue_free()
+					_ablegen(z["e"], finde.call(ev.position), fl.get_global_transform() * ev.position)
+					fl.accept_event()
+		elif ev is InputEventMouseMotion and not _zg.is_empty():
+			if not _zg["an"]:
+				var weg: float = (ev.position - (_zg["start"] as Vector2)).length()
+				if weg > ZIEH_WEG:
+					if Time.get_ticks_msec() - int(_zg["t"]) >= ZIEH_MS and int(_zg["e"].n) >= 0:
+						_zg["an"] = true
+						var g := TextureRect.new()
+						g.texture = Bhl.ding_tex(String(_zg["e"].g), int(_zg["e"].n) == 0)
+						g.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+						g.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+						g.size = Vector2(28.0, 28.0) * P
+						g.modulate = Color(1, 1, 1, 0.85)
+						g.mouse_filter = Control.MOUSE_FILTER_IGNORE
+						g.z_index = 50
+						_wurzel.add_child(g)
+						_zg["geist"] = g
+					else:
+						_zg = {}   # schnelles Wischen: scrollen wie bisher
+						return
+			if _zg.get("an", false):
+				var g2: Control = _zg["geist"]
+				g2.position = _wurzel.get_global_transform().affine_inverse() * (fl.get_global_transform() * ev.position) - g2.size * 0.5
+				fl.accept_event())   # nicht scrollen, solange gezogen wird
+
+func _ablegen(von: Dictionary, auf, global: Vector2) -> void:
+	for rz in _reiter_ziele:
+		var b: Control = rz[0]
+		if is_instance_valid(b) and b.get_global_rect().has_point(global):
+			if int(von.n) > 0:
+				_senden({"tat": "tab", "g": String(von.g), "tab": int(rz[1])})
+			return
+	if auf != null and int(auf.i) != int(von.i):
+		_senden({"tat": "tauschen", "a": int(von.i), "b": int(auf.i)})
 
 ## Knopf aus dem Theme; r in CSS-Punkten relativ zur Tafel (Element ohne Schatten), das Bild hat 3 CSS-Punkte Rand
 func _knopf(variante: String, r: Rect2, text: String, o: Vector2) -> Button:
@@ -300,6 +361,7 @@ func _breite_ermitteln() -> float:
 	return clampf((rs_links - 8.0 * css - links) / css, 300.0, BREITE)
 
 func _reiter_bauen(bank: Array, tabs: Dictionary, anzahl: int, o: Vector2) -> void:
+	_reiter_ziele = []
 	var erster := func(t: int) -> String:
 		for b in bank:
 			if int(tabs.get(String(b[0]), 0)) == t:
@@ -330,6 +392,7 @@ func _reiter_bauen(bank: Array, tabs: Dictionary, anzahl: int, o: Vector2) -> vo
 			b.pressed.connect(func():
 				_reiter = r
 				_neu())
+		_reiter_ziele.append([b, (anzahl + 1) if r == -1 else r])   # Ziehen auf einen Reiter legt den Gegenstand hinein (∞ = aus dem Reiter nehmen)
 
 func _suchfeld(o: Vector2) -> void:
 	var le := LineEdit.new()
