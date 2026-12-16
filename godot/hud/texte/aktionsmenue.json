@@ -125,5 +125,11 @@
 "%d Jagdmarken": "%d hunt marks",
 "Jagdmeisterin": "Huntmaster",
 "Ja, %d Jagdmarken zahlen": "Yes, pay %d hunt marks",
-"Jagd: %s %d/%d": "Hunt: %s %d/%d"
+"Jagd: %s %d/%d": "Hunt: %s %d/%d",
+"Hals": "Neck",
+"Ring": "Ring",
+"Hände": "Hands",
+"Füße": "Feet",
+"Ladungen: %d": "Charges: %d",
+"Reiben: %s": "Rub: %s"
 }
