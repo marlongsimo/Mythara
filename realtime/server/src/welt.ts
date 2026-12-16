@@ -8,6 +8,7 @@
  * Gemerkte Stelle: Spielerkonten melden mit „pos“ auch Weltfelder (wx, wy); beim Gehen (und alle zwei Minuten) speichert der Server sie
  * (rpg_echtzeit_position, Migration 039) und schickt sie beim nächsten Anmelden mit „ich“ (pos) zurück – auch auf einem anderen Gerät.
  */
+import { botAktion, botSitzung } from "./botmerker";
 import { uebersetzen, istSprache, istVorlage, type Sprache } from "../../shared/sprache";
 import { spielerDeltaVon, sQuelle, type SQuelle, type SEintrag } from "../../shared/spielerdelta";
 import { weltZuordnungSetzen, WELT_HIER, weltVonNutzer } from "./weltzuordnung";
@@ -204,6 +205,8 @@ const sehen = (a: Spieler, b: Spieler): boolean => a.wx !== undefined && a.wy !=
 const nahBei = (a: Spieler) => [...spieler].filter((o) => o === a || sehen(a, o));
 function system(ort: string, text: string, ausser?: Spieler) { for (const s of amOrt(ort)) if (s !== ausser && (!ausser || s.welt === ausser.welt)) senden(s, { t: "chat", kanal: "system", text, zeit: Date.now() }); }
 
+/** Bot-Markierung (16.12.): diese Nachrichten zählen als Aktion (Sammeln, Handwerk) */
+const BOT_TATEN = new Set(["holz", "berg", "kraut", "fisch", "wurm", "licht", "pflanze", "handwerk"]);
 export function weltVerbindung(ws: WebSocket, url: URL, H: WeltHilfen): void {
   if (url.searchParams.get("sd") === "1" && process.env.SPIELERD !== "aus") SD.set(ws, { stand: null });
   if (!holzBereit) { holzBereit = true; holzEinrichten({ sb: H.sb, senden: (x, m) => senden(x as Spieler, m), alle: () => spieler }); bergEinrichten({ sb: H.sb, senden: (x, m) => senden(x as Spieler, m), alle: () => spieler });
@@ -251,7 +254,7 @@ export function weltVerbindung(ws: WebSocket, url: URL, H: WeltHilfen): void {
       const raum = typeof e.raum === "string" && /^[A-Z]{6}$/.test(e.raum) && H.gruppeHat(e.raum, nutzer) ? e.raum : "";
       s = { id: naechste++, ws, nutzer, gast: false, geraet: String(e.geraet || "").slice(0, 40) || undefined, a: eigen || undefined, name: (profil[0] && profil[0].handle) || "Wanderer", held, stufe: eigen && hl ? hl : stufeAusEp(Number((ep as Record<string, number>)[held]) || 0), ort, x: 0, y: 0, b: 0, l: 0, lp: 0, max: 0, raum, chat: [], geaendert: true, zuletzt: jetzt };
       if (weltWahl) { if (adminWelt) { s.welt = WELT_ADMIN; s.admin = true; } else senden(s, { t: "chat", kanal: "system", text: "Riftmere Admin ist nur für Admins – du bist in Riftmere 1.", zeit: jetzt }); } /* #212 */
-      clearTimeout(frist); spieler.add(s); Sitz.drin(ws); if (!istVirtuell(nutzer)) statSitzung(ws, nutzer); /* #217 – Admin-Welt nicht in der Spielerstatistik */ { const u = updateStand(), a = ankuendigung(); if (u) senden(s, u); if (a) senden(s, { t: "chat", kanal: "system", text: a, zeit: jetzt }); } /* #209: läuft der Countdown, gleich mitteilen */ senden(s, { t: "ich", id: s.id, name: s.name, held: s.held, stufe: s.stufe, ort, festerHeld: aktiv !== null, ...(Array.isArray(stelle) && stelle[0] ? { pos: stellePos(stelle[0]) } : {}), jetzt: Date.now() }); /* Position je Konto (Leitstelle 12.12.): mit Zeitpunkt (zeit) und Serveruhr (jetzt) – der Browser nimmt die neuere von Server und Gerät */
+      clearTimeout(frist); spieler.add(s); Sitz.drin(ws); if (!istVirtuell(nutzer)) botSitzung(nutzer, true); /* Bot-Markierung (16.12.) */ if (!istVirtuell(nutzer)) statSitzung(ws, nutzer); /* #217 – Admin-Welt nicht in der Spielerstatistik */ { const u = updateStand(), a = ankuendigung(); if (u) senden(s, u); if (a) senden(s, { t: "chat", kanal: "system", text: a, zeit: jetzt }); } /* #209: läuft der Countdown, gleich mitteilen */ senden(s, { t: "ich", id: s.id, name: s.name, held: s.held, stufe: s.stufe, ort, festerHeld: aktiv !== null, ...(Array.isArray(stelle) && stelle[0] ? { pos: stellePos(stelle[0]) } : {}), jetzt: Date.now() }); /* Position je Konto (Leitstelle 12.12.): mit Zeitpunkt (zeit) und Serveruhr (jetzt) – der Browser nimmt die neuere von Server und Gerät */
       system(ort, `${s.name} ist da.`, s); console.log("Welt:", s.name, "in", ort, "·", spieler.size, "unterwegs");
       { const ich = s; void istAdmin(H.sb, nutzer).then((ja) => { if (!ja || !spieler.has(ich)) return; ich.admin = true; senden(ich, { t: "film", erlaubt: true, ...(ich.welt === WELT_ADMIN ? { studio: true } : {}) }); }); } /* #212 Filmmodus: nur Admins (rpg_admins); in der Admin-Welt gleich an */
       senden(s, { t: "weltid", id: s.welt === WELT_ADMIN ? WELT_ADMIN : "beta" }); /* #212: in welcher Welt der Browser wirklich ist */
@@ -268,6 +271,7 @@ export function weltVerbindung(ws: WebSocket, url: URL, H: WeltHilfen): void {
           teleportZiel(H, nutzer, fx, fy, ANKERHOLM.region); ich.wx = fx; ich.wy = fy; senden(ich, { t: "zurueck", x: fx, y: fy }); }); }); } /* Quests (Migration 045); gesperrte Regionen nur mit Freigabe (QuestDef.freigaben) */
       return; }
     s.zuletzt = jetzt;
+    if (!s.gast && BOT_TATEN.has(String(e.t))) botAktion(s.nutzer, jetzt); /* Bot-Markierung (16.12.): nur Protokoll */
     if (s.welt === WELT_ADMIN && !ADMIN_WELT_ERLAUBT.has(String(e.t)) && !(e.t === "inv" && (e.tat === "anlegen" || e.tat === "ablegen"))) { senden(s, { t: "chat", kanal: "system", text: "In Riftmere Admin geht das nicht – hier wird nur gefilmt, nichts zählt.", zeit: jetzt }); return; } /* #212: Filmstudio – nichts gelangt in die normale Welt */
     if (e.t === "pos") { if (!zahl(e.x) || !zahl(e.y)) return; s.x = Math.round(e.x as number); s.y = Math.round(e.y as number); if (zahl(e.wx, 1e5) && zahl(e.wy, 1e5) && (e.wx as number) >= 0 && (e.wy as number) >= 0) { s.wx = Math.round((e.wx as number) * 100) / 100; s.wy = Math.round((e.wy as number) * 100) / 100; } s.b = zahl(e.b, 10) ? Math.round((e.b as number) * 100) / 100 : 0; s.l = e.l ? 1 : 0; s.w = s.l ? undefined : arbeitPruefen((e as { w?: unknown }).w); s.geaendert = true; /* #67: Arbeit (geprüft), wer läuft, arbeitet nicht */
       if (!s.gast && s.wx !== undefined && s.wy !== undefined) betreten(s.nutzer, s.ort, s.wx, s.wy); /* Quests: Stelle erreicht / Region betreten */ }
@@ -530,7 +534,7 @@ export function weltVerbindung(ws: WebSocket, url: URL, H: WeltHilfen): void {
       try { await H.sb("/rest/v1/rpc/rpg_echtzeit_held_setzen", { method: "POST", body: JSON.stringify({ p_user: s.nutzer, p_held: h }) }); } catch (x) { console.error("Held setzen:", (x as Error).message); }
       const ep = await H.epLesen(s.nutzer).catch(() => ({} as Record<string, number>)); s.held = h; s.stufe = stufeAusEp(Number(ep[h]) || 0); s.geaendert = true; senden(s, { t: "ich", id: s.id, name: s.name, held: s.held, stufe: s.stufe, ort: s.ort }); }
   });
-  const weg = () => { clearTimeout(frist); statSitzungEnde(ws); /* #217: Spielzeit */ if (s) { holzWeg(s); bergWeg(s); pflueckWeg(s); lichtWeg(s); fischWeg(s); wurmWeg(s); krautWeg(s); handwerkWeg(s); handelWeg(s); } if (s && s.invAus) { s.invAus(); s.invAus = undefined; } if (s && s.questAus) { s.questAus(); s.questAus = undefined; } if (s && !s.gast) inventarSichern(H.sb, s.nutzer); if (s && !s.gast && s.wx !== undefined && s.wy !== undefined) void stelleMerken(H, s.nutzer, s.ort, s.wx, s.wy); /* fürs nächste Anmelden */ if (s && spieler.delete(s)) { system(s.ort, `${s.name} ist weitergezogen.`); for (const o of amOrt(s.ort)) senden(o, { t: "fort", id: s.id }); } };
+  const weg = () => { clearTimeout(frist); statSitzungEnde(ws); if (s && !s.gast) botSitzung(s.nutzer, false); /* #217: Spielzeit */ if (s) { holzWeg(s); bergWeg(s); pflueckWeg(s); lichtWeg(s); fischWeg(s); wurmWeg(s); krautWeg(s); handwerkWeg(s); handelWeg(s); } if (s && s.invAus) { s.invAus(); s.invAus = undefined; } if (s && s.questAus) { s.questAus(); s.questAus = undefined; } if (s && !s.gast) inventarSichern(H.sb, s.nutzer); if (s && !s.gast && s.wx !== undefined && s.wy !== undefined) void stelleMerken(H, s.nutzer, s.ort, s.wx, s.wy); /* fürs nächste Anmelden */ if (s && spieler.delete(s)) { system(s.ort, `${s.name} ist weitergezogen.`); for (const o of amOrt(s.ort)) senden(o, { t: "fort", id: s.id }); } };
   ws.on("close", (code: number, grund: Buffer) => { if (kanal.k) kanal.k.weg(code === 1000 ? 1006 : code, String(grund || "")); weg(); }); ws.on("error", () => { if (kanal.k) kanal.k.weg(1006, ""); weg(); });
   /* Herzschlag: alle 15 s ein Ping; bleiben zwei unbeantwortet, ist die Verbindung tot (iOS im Hintergrund) – weg damit, samt Kampfkanal und Gerätesperre */
   let pingsOffen = 0; ws.on("pong", () => { pingsOffen = 0; });
