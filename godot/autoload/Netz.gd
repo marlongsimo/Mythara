@@ -822,6 +822,9 @@ func _heimteleport_antwort(m: Dictionary) -> void:
 		_versetzen(float(m.get("x", HEIM.x)), float(m.get("y", HEIM.y)))   # gestreute Ankunft vom Server, sonst HEIM
 	elif m.has("text") and String(m.get("text", "")) != "":
 		_system(String(m.text))
+	elif bool(m.get("kampf", false)):   # #590: erst 15 s nach dem Kampf ({ok:false, rest, kampf:true}); der Server schickt den Text meist mit
+		var s := maxi(1, int(float(m.get("rest", 0)) / 1000.0 + 0.999))
+		_system("Du bist noch im Kampf – in %d s geht es. | You are still in combat – you can teleport in %d s." % [s, s])
 	else:
 		var rest := int(float(m.get("rest", 0)) / 1000.0 + 0.999)
 		var zeit := ("%d:%02d Minuten" % [rest / 60, rest % 60]) if rest >= 60 else ("%d Sekunden" % maxi(1, rest))
