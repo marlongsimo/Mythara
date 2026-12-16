@@ -110,7 +110,9 @@ func _zeichnen() -> void:
 		if n > 1:
 			var m := Label.new()
 			m.theme_type_variation = "Menge"
-			m.text = str(n)
+			var mt := Bhl.menge_text(n)   # 125k / 12,5M wie in der Bank, damit die Zahl das Bild nicht verdeckt
+			m.text = String(mt[0])
+			m.add_theme_color_override("font_color", mt[1])
 			m.position = Vector2(RAND + 15.0, RAND + 3.0)
 			m.mouse_filter = Control.MOUSE_FILTER_IGNORE
 			fe.add_child(m)
