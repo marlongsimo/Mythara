@@ -556,6 +556,14 @@ func schmuck_reiben(ziel: String, wo: Dictionary) -> void:
 	m.merge(wo)
 	_senden(m)
 
+## Handelskontor: {tat: "stand"} · {tat:"buch", g} · {tat:"einstellen", art, g, menge, preis} · {tat:"zurueck", id} · {tat:"abholen", g, n?, ziel} – nur am Kontor
+func markt_senden(m: Dictionary) -> void:
+	_aktiv_zuletzt = Time.get_ticks_msec()
+	_pos_melden(true)
+	var n := m.duplicate()
+	n["t"] = "markt"
+	_senden(n)
+
 func bank_bitten(m: Dictionary) -> void:
 	_pos_melden(true)
 	var n := m.duplicate()
@@ -1611,6 +1619,13 @@ func _nachricht(roh: String) -> void:
 				_versetzen(float(m.x), float(m.y))
 			elif m.has("text"):
 				_system(String(m.text))
+		"markt":   # Handelskontor (server/src/markt.ts): stand bzw. buch
+			if String(m.get("tat", "")) == "stand":
+				Spielzustand.markt = m
+				Spielzustand.markt_geaendert.emit()
+			elif String(m.get("tat", "")) == "buch":
+				Spielzustand.markt_buch[String(m.get("g", ""))] = m
+				Spielzustand.markt_geaendert.emit()
 		"zurueck":
 			if m.has("x") and m.has("y"):
 				if m.has("text"): _system(String(m.text))

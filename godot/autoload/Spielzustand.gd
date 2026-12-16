@@ -77,6 +77,10 @@ signal pet_fund(id: String, wo: String)
 signal todeshaufen_geaendert()
 ## Tipp auf eine Werkstatt (Feuer, Herd, Werkbank …): das HUD zeigt das Rezeptfenster; stand = Standplatz für Netz.herstellen
 signal werkstatt_gewaehlt(station: String, name: String, stand: Vector2)
+## Handelskontor (Netz „markt“): Stand {kontor, auftraege, ablage, plaetze} und Orderbuch je Gegenstand {verkauf, kauf, richtpreis, verlauf}
+signal markt_geaendert()
+var markt: Dictionary = {}
+var markt_buch: Dictionary = {}
 
 ## "getrennt" | "verbindet" | "angemeldet" | "im_spiel"
 var verbindung := "getrennt":
