@@ -1077,11 +1077,19 @@ func _npc_antippen(pos: Vector2) -> bool:
 		if String(e.get("laden", "")) == "" and String(e.get("quest", "")) == "" and String(e.get("salon", "")) == "" and String(e.get("kontor", "")) == "":
 			continue
 		var w3: Node3D = figuren_verwalter.knoten[n]["fg"]["wurzel"]
-		var sp := kamera.unproject_position(w3.position + Vector3(0, 1.0, 0))
-		if sp.distance_to(pos) < bd:
-			bd = sp.distance_to(pos)
-			best = String(n).substr(4)
+		for hoch in [0.3, 1.0, 1.7]:   # ganze Figur (Füße bis Kopf) zählt, nicht nur die Brust (Befund Build 114: Tipp auf die Beine landete beim Schild davor)
+			var sp := kamera.unproject_position(w3.position + Vector3(0, hoch, 0))
+			if sp.distance_to(pos) < bd:
+				bd = sp.distance_to(pos)
+				best = String(n).substr(4)
 	if best == "":
+		return false
+	npc_sprechen(best)
+	return true
+
+## Mit einer festen Figur reden (Händler: Gruß und Laden, Quest: Gespräch vom Server, Nia: Salon, Kontor/Jagd: Fenster). Auch von orte.gd (Schild an der Figur)
+func npc_sprechen(best: String) -> bool:
+	if not Spielzustand.npcs.has(best) or hud_node == null:
 		return false
 	var e: Dictionary = Spielzustand.npcs[best]
 	Spielzustand.tat_zeigen("Mit %s sprechen" % String(e.get("name", "")).replace("Wachtmann ", "").replace("Wachtfrau ", ""))
