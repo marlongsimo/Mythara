@@ -58,5 +58,31 @@ func _ready() -> void:
 	Spielzustand.etappen = [1]
 	var k1: Array = H.knoepfe().map(func(e): return e[0])
 	_pruef("karte" in k0 and not "jagd" in k0 and "jagd" in k1 and not "karte" in k1 and k1.find("jagd") == k0.find("karte"), "Leiste: Jagd ersetzt Karte an derselben Stelle")
+	# Jagdmarken-Laden (Nutzer 16.12., Server #600)
+	Netz._jagd({"t": "jagd", "laden": {"tafel": "jagdtafel_weidenhain", "marken": 24, "waren": [{"id": "haende_staerke", "name": "Handschuhe der Stärke", "preis": 20}, {"id": "haende_magie", "name": "Handschuhe der Magie", "preis": 30}]}})
+	_pruef(String(gezeigt[0].get("art", "")) == "laden" and (gezeigt[0].waren as Array).size() == 2 and int(Spielzustand.jagd.marken) == 24, "Laden → Fenster mit Waren, Marken übernommen")
+	var lw = load("res://hud/fenster_jagd.gd").new()
+	lw.daten = gezeigt[0].duplicate()
+	hud.add_child(lw)
+	await get_tree().process_frame
+	var wk: Array = lw.find_children("*", "Button", true, false).filter(func(b): return b.has_meta("jagd_ware"))
+	_pruef(wk.size() == 2 and not wk[0].disabled and wk[1].disabled, "Laden: Kaufen nur mit genug Marken (20 ja, 30 nein)")
+	var chat := [""]
+	Spielzustand.chat_neu.connect(func(z): chat[0] = String(z.get("text", "")))
+	Netz._jagd({"t": "jagd", "gekauft": {"id": "haende_staerke", "name": "Handschuhe der Stärke", "preis": 20}, "marken": 4})
+	await get_tree().process_frame
+	wk = lw.find_children("*", "Button", true, false).filter(func(b): return b.has_meta("jagd_ware"))
+	_pruef(chat[0].begins_with("Gekauft: Handschuhe der Stärke (−20 Jagdmarken)") and int(lw.daten.marken) == 4 and wk.size() == 2 and wk[0].disabled, "Gekauft: Meldung, Laden zeigt 4 Marken, Kaufen gesperrt")
+	# Jagdmeisterin als Figur (npc_orte.json „jagdmeisterinnen“): Antippen → zur Tafel, Laden anfragen
+	var o2 = load("res://skripte/orte.gd").new()
+	o2.gel = gel
+	o2.interaktionen = JSON.parse_string(FileAccess.get_file_as_string("res://daten/welt/interaktionen.json"))
+	var ta: Array = o2.interaktionen.filter(func(e): return String(e[0]) == "jagdtafel_weidenhain")[0]
+	Spielzustand.held = {"pos": Vector2(float(ta[2]) + 15.0, float(ta[3]))}
+	Spielzustand.etappen = [1]
+	Netz._ankunft = {}
+	o2.jagdmeisterin({"name": "Jagdmeisterin Runa Eschwald", "jagdtafel": "jagdtafel_weidenhain", "spruch": "Die Tafel ist frisch behängt.", "pos": Vector2(float(ta[2]) + 1.5, float(ta[3]))}, Spielzustand.held.pos)
+	_pruef(not Netz._ankunft.is_empty() and chat[0].begins_with("Jagdmeisterin Runa Eschwald: Die Tafel"), "Jagdmeisterin antippen: Spruch, hinlaufen zum Laden")
+	o2.free()
 	print("JAGD: ", "ok" if fehler == 0 else "FEHLER")
 	get_tree().quit(fehler)

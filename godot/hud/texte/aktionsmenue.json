@@ -136,5 +136,9 @@
 "Hände": "Hands",
 "Füße": "Feet",
 "Ladungen: %d": "Charges: %d",
-"Reiben: %s": "Rub: %s"
+"Reiben: %s": "Rub: %s",
+"Jagdmarken-Laden": "Hunt mark shop",
+"Handeln (Jagdmarken)": "Trade (hunt marks)",
+"Gerade hat die Jagdmeisterin nichts zu verkaufen.": "The huntmaster has nothing for sale right now.",
+"Kaufen": "Buy"
 }
