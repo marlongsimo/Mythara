@@ -523,6 +523,7 @@
   "ocker_lehmhaus_03@ockerlande",
   "ocker_lehmhaus_04@glutsande",
   "ocker_lehmhaus_04@ockerlande",
+  "sandwaage_kontor_01@glutsande",
   "waldmark_bank_01@grenzland",
   "waldmark_bank_01@ockerlande",
   "waldmark_bank_holz_01@grenzland",
@@ -2395,7 +2396,15 @@
     0
    ]
   ],
-  "wueste_schuppen_01@glutsande": []
+  "wueste_schuppen_01@glutsande": [],
+  "sandwaage_kontor_01@glutsande": [
+   [
+    -0.48,
+    0.3,
+    -4.15,
+    0
+   ]
+  ]
  },
  "tuerblatt": {
   "blumeninsel": "tuer/stein.glb",

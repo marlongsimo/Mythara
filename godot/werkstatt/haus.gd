@@ -75,7 +75,7 @@ func plan_aus(werte: Dictionary, id := "vorschau") -> Dictionary:
 			_: k2["x"] = -b2 / 2.0; k2["d"] = vh + T; k2["b"] = mini(b2, B)
 		koerper.append(k2)
 	if vh > 0:
-		koerper.append({"id": "vorhalle", "art": "arkade", "x": -B / 2.0, "d": 0, "b": B, "t": vh, "h": Hausbau.ARK_H, "betretbar": true, "offen": ["nord"]})
+		koerper.append({"id": "vorhalle", "art": "arkade", "x": -B / 2.0, "d": 0, "b": B, "t": vh, "h": Hausbau.ARK_H, "betretbar": false, "offen": ["nord"]})
 	var tuer_ab := maxi(0, (B - 2) / 2)
 	var plan := {"id": id, "name": String(werte["name"]), "koerper": koerper, "tueren": [{"x": -B / 2.0 + tuer_ab + 1, "b": 1, "h": 1.95, "art": "einfach"}], "fenster": []}
 	var moebel := []

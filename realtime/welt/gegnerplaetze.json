@@ -21103,8 +21103,8 @@
    "id": "gp_fl_216_198_1402",
    "region": "fl_216_198",
    "land": "Die Glutsande",
-   "x": 7232.5,
-   "y": 6646.5,
+   "x": 7220.5,
+   "y": 6616.5,
    "gegner": [
     "karawanenraeuber"
    ],
@@ -21118,8 +21118,8 @@
    "id": "gp_fl_216_198_1403",
    "region": "fl_216_198",
    "land": "Die Glutsande",
-   "x": 7264.5,
-   "y": 6642.5,
+   "x": 7279.5,
+   "y": 6630.5,
    "gegner": [
     "ockerhyaene"
    ],
@@ -21523,8 +21523,8 @@
    "id": "gp_fl_216_198_1430",
    "region": "fl_216_198",
    "land": "Die Glutsande",
-   "x": 7252.5,
-   "y": 6680.5,
+   "x": 7271.5,
+   "y": 6705.5,
    "gegner": [
     "glutskorpion"
    ],
@@ -22003,8 +22003,8 @@
    "id": "gp_fl_216_198_1462",
    "region": "fl_216_198",
    "land": "Die Glutsande",
-   "x": 7241.5,
-   "y": 6704.5,
+   "x": 7242.5,
+   "y": 6716.5,
    "gegner": [
     "grabwaechter"
    ],
@@ -45628,8 +45628,8 @@
    "id": "gp_fl_216_198_3044",
    "region": "fl_216_198",
    "land": "Die Glutsande",
-   "x": 7203.5,
-   "y": 6667.5,
+   "x": 7188.5,
+   "y": 6669.5,
    "gegner": [
     "glutgeist"
    ],
@@ -45718,8 +45718,8 @@
    "id": "gp_fl_216_198_3050",
    "region": "fl_216_198",
    "land": "Die Glutsande",
-   "x": 7264.5,
-   "y": 6674.5,
+   "x": 7288.5,
+   "y": 6684.5,
    "gegner": [
     "ockerhyaene"
    ],
@@ -51343,8 +51343,8 @@
    "id": "gp_fl_216_198_3426",
    "region": "fl_216_198",
    "land": "Die Glutsande",
-   "x": 7232.5,
-   "y": 6689.5,
+   "x": 7225.5,
+   "y": 6714.5,
    "gegner": [
     "karawanenraeuber"
    ],
@@ -64393,6 +64393,12 @@
    "y": 7519.0,
    "r": 18,
    "grund": "Gehöft Windhof"
+  },
+  {
+   "x": 7240,
+   "y": 6664,
+   "r": 46,
+   "grund": "Dorf Sandwaage (Großmarkt)"
   }
  ]
 }
