@@ -1373,5 +1373,6 @@
  {"id":"kw_kamel_halfter","objekt":"karawane_kamel_stehend_halfter","x":359.5,"y":323.98},
  {"id":"kw_kamel_liegend_1","objekt":"karawane_kamel_liegend","x":316.5,"y":350,"dreh":90},
  {"id":"kw_kamel_liegend_2","objekt":"karawane_kamel_liegend","x":350.5,"y":356.1,"dreh":270},
- {"id":"kw_kamel_tor","objekt":"karawane_kamel_stehend","x":287,"y":352.5,"dreh":270}
+ {"id":"kw_kamel_tor","objekt":"karawane_kamel_stehend","x":287,"y":352.5,"dreh":270},
+ {"id":"wz_glutwacht","objekt":"wz_wachtposten_glut","x":172.4,"y":282.6}
 ]

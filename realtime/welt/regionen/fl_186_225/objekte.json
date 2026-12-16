@@ -217,15 +217,6 @@
  {"id":"kielmund_mauer_93","objekt":"burg_mauer_quer","x":437,"y":181},
  {"id":"kielmund_mauer_94","objekt":"burg_mauer_quer","x":435,"y":181},
  {"id":"kielmund_tor_bruecke","objekt":"burg_torhaus_tief","x":442.5,"y":101.6},
- {"id":"kielmund_mole_1","objekt":"steg_holz_anfang_o","x":425.44,"y":138.3},
- {"id":"kielmund_mole_2","objekt":"steg_holz_mitte","x":419.04,"y":138.3},
- {"id":"kielmund_mole_3","objekt":"steg_holz_mitte","x":412.64,"y":138.3},
- {"id":"kielmund_mole_4","objekt":"steg_holz_ende_o","x":406.24,"y":138.3},
- {"id":"kielmund_leuchtturm","objekt":"kueste_leuchtturm","x":397,"y":139},
- {"id":"km_fels_gross_1","objekt":"k_fels_gross","x":394,"y":134.81,"s":0.9},
- {"id":"km_fels_breit_2","objekt":"k_fels_breit","x":394.5,"y":140.13,"s":0.8},
- {"id":"km_fels_klein_3","objekt":"k_fels_klein","x":399,"y":132.88,"s":0.8},
- {"id":"km_fels_klein_4","objekt":"k_fels_klein","x":397,"y":140.71,"s":0.7},
  {"id":"kielmund_hafenbank","objekt":"kueste_bank_01","x":462,"y":132},
  {"id":"kielmund_raeucherhuette","objekt":"kueste_raeucherhuette","x":448.5,"y":119},
  {"id":"kielmund_lagerhaus_1","objekt":"kielmund_lagerhaus_01","x":460,"y":172},
@@ -410,5 +401,8 @@
  {"id":"hw_farnhof_z15","objekt":"dorf_zaun_01","x":461.5,"y":19.65},
  {"id":"hw_farnhof_z16","objekt":"dorf_zaun_01","x":472.5,"y":19.65},
  {"id":"hw_farnhof_heu","objekt":"wegrand_heuhaufen","x":471,"y":20.5},
- {"id":"hw_farnhof_ballen","objekt":"dorf_heuballen_01","x":463.5,"y":20.5}
+ {"id":"hw_farnhof_ballen","objekt":"dorf_heuballen_01","x":463.5,"y":20.5},
+ {"id":"kielmund_mole_1","objekt":"wz_mole_anfang","x":422.5,"y":138.3,"dreh":180},
+ {"id":"kielmund_mole_3","objekt":"wz_mole_mitte","x":412.5,"y":138.3,"dreh":180},
+ {"id":"kielmund_leuchtturm","objekt":"wz_mole_ende","x":402.5,"y":138.3,"dreh":180}
 ]

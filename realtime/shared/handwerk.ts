@@ -42,7 +42,7 @@ export const STATIONEN: Record<WeltStation, { id: WeltStation; name: string; x: 
   backofen: { id: "backofen", name: "Backofen", x: 0, y: 0, tun: "Backen" },
   herd: { id: "herd", name: "Herd", x: 0, y: 0, tun: "Kochen" },
   kessel: { id: "kessel", name: "Kessel", x: 0, y: 0, tun: "Kochen" },
-  brunnen: { id: "brunnen", name: "Brunnen", x: 6448, y: 6432.85, tun: "Schöpfen" },
+  brunnen: { id: "brunnen", name: "Brunnen", x: 6448, y: 6431.85, tun: "Schöpfen" },
   /* Phase 10 (#102): Räucherhütte der Möwenbucht – Kochstation mit Wartezeit (Rezept.warten); Standort trägt die Integration in kochstellen.json ein */
   raeucherhuette: { id: "raeucherhuette", name: "Räucherhütte", x: 0, y: 0, tun: "Räuchern" },
 };

@@ -927,5 +927,6 @@
  {"id":"tr_huette","objekt":"hoch_huette_01","x":342,"y":192},
  {"id":"tr_scheune","objekt":"hoch_scheune_01","x":350,"y":192},
  {"id":"tr_haus_4","objekt":"hoch_haus_03","x":360.5,"y":192},
- {"id":"tr_brunnen","objekt":"dorf_brunnen_01","x":355,"y":187.35}
+ {"id":"tr_brunnen","objekt":"dorf_brunnen_01","x":355,"y":187.35},
+ {"id":"wz_krater_fahle_weiten","objekt":"wz_splitterkrater_klein","x":308.56,"y":8.39}
 ]

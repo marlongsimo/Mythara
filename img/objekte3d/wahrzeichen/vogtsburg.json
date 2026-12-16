@@ -1,0 +1,1923 @@
+{
+ "titel": "vogtsburg",
+ "achsen": "Blender: Z oben, vorn = −Y. glTF: +Y oben, vorn = +Z. Ursprung am Boden mittig, 1 Einheit = 1 m.",
+ "materialien": [
+  "Props_Matt",
+  "Props_Metall",
+  "Props_Glut (Leuchtfläche, Farbe = COLOR_0)",
+  "Props_Glas (durchscheinend)"
+ ],
+ "stuecke": {
+  "Burg_Mauer_10m": {
+   "datei": "Burg_Mauer_10m.glb",
+   "kb_roh": 126.7,
+   "kb_meshopt": 21.9,
+   "knoten": [],
+   "punkte_blender": {
+    "Burg_Mauer_10m.wehrgang_links": [
+     -5.0,
+     0.0,
+     8.0
+    ],
+    "Burg_Mauer_10m.wehrgang_rechts": [
+     5.0,
+     0.0,
+     8.0
+    ]
+   },
+   "kollision_blender": [
+    {
+     "knoten": "Burg_Mauer_10m_kol0-convcolonly",
+     "min": [
+      -5.0,
+      -1.25,
+      0.0
+     ],
+     "max": [
+      5.0,
+      1.25,
+      8.0
+     ],
+     "quader": true
+    },
+    {
+     "knoten": "Burg_Mauer_10m_kol1-convcolonly",
+     "min": [
+      -5.0,
+      -1.25,
+      8.0
+     ],
+     "max": [
+      5.0,
+      -0.7,
+      9.65
+     ],
+     "quader": true
+    },
+    {
+     "knoten": "Burg_Mauer_10m_kol2-convcolonly",
+     "min": [
+      -5.0,
+      0.85,
+      8.0
+     ],
+     "max": [
+      5.0,
+      1.25,
+      8.75
+     ],
+     "quader": true
+    }
+   ],
+   "stufe": "nah",
+   "dreiecke": 1652,
+   "budget": 12000,
+   "masse_m": [
+    10.0,
+    2.9,
+    9.65
+   ],
+   "bbox": [
+    [
+     -5.0,
+     -1.65,
+     0.0
+    ],
+    [
+     5.0,
+     1.25,
+     9.65
+    ]
+   ],
+   "info": {
+    "laenge": 10.0,
+    "dicke": 2.5,
+    "wehrgang_z": 8.0
+   },
+   "qa": {
+    "dreiecke": 1652,
+    "dreiecke_je_netz": {
+     "Burg_Mauer_10m_Netz": 1652
+    },
+    "zfighting": 0,
+    "zfighting_beispiele": [],
+    "aussen_strahlen": 3741,
+    "aussen_rueckseite": 0,
+    "aussen_beispiele": [],
+    "min_z": 0.0,
+    "masse": [
+     10.0,
+     2.9,
+     9.65
+    ],
+    "bbox": [
+     [
+      -5.0,
+      -1.65,
+      0.0
+     ],
+     [
+      5.0,
+      1.25,
+      9.65
+     ]
+    ],
+    "boden_ok": true,
+    "budget": 12000,
+    "ok": true
+   }
+  },
+  "Burg_Mauer_10m_Fern": {
+   "datei": "Burg_Mauer_10m_Fern.glb",
+   "kb_roh": 3.1,
+   "kb_meshopt": 2.7,
+   "knoten": [],
+   "punkte_blender": {
+    "Burg_Mauer_10m_Fern.wehrgang_links": [
+     -5.0,
+     0.0,
+     8.0
+    ],
+    "Burg_Mauer_10m_Fern.wehrgang_rechts": [
+     5.0,
+     0.0,
+     8.0
+    ]
+   },
+   "kollision_blender": [],
+   "stufe": "fern",
+   "dreiecke": 24,
+   "budget": 3500,
+   "masse_m": [
+    10.0,
+    2.5,
+    8.9
+   ],
+   "bbox": [
+    [
+     -5.0,
+     -1.25,
+     0.0
+    ],
+    [
+     5.0,
+     1.25,
+     8.9
+    ]
+   ],
+   "info": {
+    "laenge": 10.0,
+    "dicke": 2.5,
+    "wehrgang_z": 8.0
+   },
+   "qa": {
+    "dreiecke": 24,
+    "dreiecke_je_netz": {
+     "Burg_Mauer_10m_Fern_Netz": 24
+    },
+    "zfighting": 0,
+    "zfighting_beispiele": [],
+    "aussen_strahlen": 3790,
+    "aussen_rueckseite": 0,
+    "aussen_beispiele": [],
+    "min_z": 0.0,
+    "masse": [
+     10.0,
+     2.5,
+     8.9
+    ],
+    "bbox": [
+     [
+      -5.0,
+      -1.25,
+      0.0
+     ],
+     [
+      5.0,
+      1.25,
+      8.9
+     ]
+    ],
+    "boden_ok": true,
+    "budget": 3500,
+    "ok": true
+   }
+  },
+  "Burg_Mauer_5m": {
+   "datei": "Burg_Mauer_5m.glb",
+   "kb_roh": 72.9,
+   "kb_meshopt": 14.9,
+   "knoten": [],
+   "punkte_blender": {
+    "Burg_Mauer_5m.wehrgang_links": [
+     -2.5,
+     0.0,
+     8.0
+    ],
+    "Burg_Mauer_5m.wehrgang_rechts": [
+     2.5,
+     0.0,
+     8.0
+    ]
+   },
+   "kollision_blender": [
+    {
+     "knoten": "Burg_Mauer_5m_kol0-convcolonly",
+     "min": [
+      -2.5,
+      -1.25,
+      0.0
+     ],
+     "max": [
+      2.5,
+      1.25,
+      8.0
+     ],
+     "quader": true
+    },
+    {
+     "knoten": "Burg_Mauer_5m_kol1-convcolonly",
+     "min": [
+      -2.5,
+      -1.25,
+      8.0
+     ],
+     "max": [
+      2.5,
+      -0.7,
+      9.65
+     ],
+     "quader": true
+    },
+    {
+     "knoten": "Burg_Mauer_5m_kol2-convcolonly",
+     "min": [
+      -2.5,
+      0.85,
+      8.0
+     ],
+     "max": [
+      2.5,
+      1.25,
+      8.75
+     ],
+     "quader": true
+    }
+   ],
+   "stufe": "nah",
+   "dreiecke": 915,
+   "budget": 12000,
+   "masse_m": [
+    5.0,
+    2.9,
+    9.65
+   ],
+   "bbox": [
+    [
+     -2.5,
+     -1.65,
+     0.0
+    ],
+    [
+     2.5,
+     1.25,
+     9.65
+    ]
+   ],
+   "info": {
+    "laenge": 5.0,
+    "dicke": 2.5,
+    "wehrgang_z": 8.0
+   },
+   "qa": {
+    "dreiecke": 915,
+    "dreiecke_je_netz": {
+     "Burg_Mauer_5m_Netz": 915
+    },
+    "zfighting": 0,
+    "zfighting_beispiele": [],
+    "aussen_strahlen": 3705,
+    "aussen_rueckseite": 0,
+    "aussen_beispiele": [],
+    "min_z": 0.0,
+    "masse": [
+     5.0,
+     2.9,
+     9.65
+    ],
+    "bbox": [
+     [
+      -2.5,
+      -1.65,
+      0.0
+     ],
+     [
+      2.5,
+      1.25,
+      9.65
+     ]
+    ],
+    "boden_ok": true,
+    "budget": 12000,
+    "ok": true
+   }
+  },
+  "Burg_Mauer_5m_Fern": {
+   "datei": "Burg_Mauer_5m_Fern.glb",
+   "kb_roh": 3.1,
+   "kb_meshopt": 2.7,
+   "knoten": [],
+   "punkte_blender": {
+    "Burg_Mauer_5m_Fern.wehrgang_links": [
+     -2.5,
+     0.0,
+     8.0
+    ],
+    "Burg_Mauer_5m_Fern.wehrgang_rechts": [
+     2.5,
+     0.0,
+     8.0
+    ]
+   },
+   "kollision_blender": [],
+   "stufe": "fern",
+   "dreiecke": 24,
+   "budget": 3500,
+   "masse_m": [
+    5.0,
+    2.5,
+    8.9
+   ],
+   "bbox": [
+    [
+     -2.5,
+     -1.25,
+     0.0
+    ],
+    [
+     2.5,
+     1.25,
+     8.9
+    ]
+   ],
+   "info": {
+    "laenge": 5.0,
+    "dicke": 2.5,
+    "wehrgang_z": 8.0
+   },
+   "qa": {
+    "dreiecke": 24,
+    "dreiecke_je_netz": {
+     "Burg_Mauer_5m_Fern_Netz": 24
+    },
+    "zfighting": 0,
+    "zfighting_beispiele": [],
+    "aussen_strahlen": 3780,
+    "aussen_rueckseite": 0,
+    "aussen_beispiele": [],
+    "min_z": 0.0,
+    "masse": [
+     5.0,
+     2.5,
+     8.9
+    ],
+    "bbox": [
+     [
+      -2.5,
+      -1.25,
+      0.0
+     ],
+     [
+      2.5,
+      1.25,
+      8.9
+     ]
+    ],
+    "boden_ok": true,
+    "budget": 3500,
+    "ok": true
+   }
+  },
+  "Burg_Torhaus": {
+   "datei": "Burg_Torhaus.glb",
+   "kb_roh": 243.9,
+   "kb_meshopt": 50.0,
+   "knoten": [
+    {
+     "knoten": "Burg_Torhaus.fallgitter",
+     "drehpunkt_blender": [
+      0.0,
+      -5.0,
+      5.25
+     ]
+    }
+   ],
+   "punkte_blender": {
+    "Burg_Torhaus.durchfahrt_aussen": [
+     0.0,
+     -7.0,
+     0.0
+    ],
+    "Burg_Torhaus.durchfahrt_innen": [
+     0.0,
+     4.0,
+     0.0
+    ],
+    "Burg_Torhaus.fallgitter_oben": [
+     0.0,
+     -5.0,
+     10.55
+    ],
+    "Burg_Torhaus.wehrgang_links": [
+     -6.0,
+     -0.0,
+     8.0
+    ],
+    "Burg_Torhaus.wehrgang_rechts": [
+     6.0,
+     0.0,
+     8.0
+    ]
+   },
+   "kollision_blender": [
+    {
+     "knoten": "Burg_Torhaus_kol0-convcolonly",
+     "min": [
+      2.0,
+      -6.0,
+      0.0
+     ],
+     "max": [
+      6.0,
+      3.0,
+      8.0
+     ],
+     "quader": true
+    },
+    {
+     "knoten": "Burg_Torhaus_kol1-convcolonly",
+     "min": [
+      1.848,
+      -6.0,
+      3.2
+     ],
+     "max": [
+      2.0,
+      3.0,
+      8.0
+     ],
+     "quader": true
+    },
+    {
+     "knoten": "Burg_Torhaus_kol10-convcolonly",
+     "min": [
+      -6.0,
+      -6.0,
+      8.0
+     ],
+     "max": [
+      6.0,
+      -5.45,
+      9.65
+     ],
+     "quader": true
+    },
+    {
+     "knoten": "Burg_Torhaus_kol11-convcolonly",
+     "min": [
+      -6.0,
+      2.45,
+      8.0
+     ],
+     "max": [
+      6.0,
+      3.0,
+      9.65
+     ],
+     "quader": true
+    },
+    {
+     "knoten": "Burg_Torhaus_kol12-convcolonly",
+     "min": [
+      -6.0,
+      -5.45,
+      8.0
+     ],
+     "max": [
+      -5.45,
+      -1.25,
+      9.65
+     ],
+     "quader": true
+    },
+    {
+     "knoten": "Burg_Torhaus_kol13-convcolonly",
+     "min": [
+      5.45,
+      -5.45,
+      8.0
+     ],
+     "max": [
+      6.0,
+      -1.25,
+      9.65
+     ],
+     "quader": true
+    },
+    {
+     "knoten": "Burg_Torhaus_kol14-convcolonly",
+     "min": [
+      -6.0,
+      1.25,
+      8.0
+     ],
+     "max": [
+      -5.45,
+      2.45,
+      9.65
+     ],
+     "quader": true
+    },
+    {
+     "knoten": "Burg_Torhaus_kol15-convcolonly",
+     "min": [
+      5.45,
+      1.25,
+      8.0
+     ],
+     "max": [
+      6.0,
+      2.45,
+      9.65
+     ],
+     "quader": true
+    },
+    {
+     "knoten": "Burg_Torhaus_kol2-convcolonly",
+     "min": [
+      1.414,
+      -6.0,
+      3.965
+     ],
+     "max": [
+      1.848,
+      3.0,
+      8.0
+     ],
+     "quader": true
+    },
+    {
+     "knoten": "Burg_Torhaus_kol3-convcolonly",
+     "min": [
+      0.765,
+      -6.0,
+      4.614
+     ],
+     "max": [
+      1.414,
+      3.0,
+      8.0
+     ],
+     "quader": true
+    },
+    {
+     "knoten": "Burg_Torhaus_kol4-convcolonly",
+     "min": [
+      0.0,
+      -6.0,
+      5.048
+     ],
+     "max": [
+      0.765,
+      3.0,
+      8.0
+     ],
+     "quader": true
+    },
+    {
+     "knoten": "Burg_Torhaus_kol5-convcolonly",
+     "min": [
+      -0.765,
+      -6.0,
+      5.048
+     ],
+     "max": [
+      0.0,
+      3.0,
+      8.0
+     ],
+     "quader": true
+    },
+    {
+     "knoten": "Burg_Torhaus_kol6-convcolonly",
+     "min": [
+      -1.414,
+      -6.0,
+      4.614
+     ],
+     "max": [
+      -0.765,
+      3.0,
+      8.0
+     ],
+     "quader": true
+    },
+    {
+     "knoten": "Burg_Torhaus_kol7-convcolonly",
+     "min": [
+      -1.848,
+      -6.0,
+      3.965
+     ],
+     "max": [
+      -1.414,
+      3.0,
+      8.0
+     ],
+     "quader": true
+    },
+    {
+     "knoten": "Burg_Torhaus_kol8-convcolonly",
+     "min": [
+      -2.0,
+      -6.0,
+      3.2
+     ],
+     "max": [
+      -1.848,
+      3.0,
+      8.0
+     ],
+     "quader": true
+    },
+    {
+     "knoten": "Burg_Torhaus_kol9-convcolonly",
+     "min": [
+      -6.0,
+      -6.0,
+      0.0
+     ],
+     "max": [
+      -2.0,
+      3.0,
+      8.0
+     ],
+     "quader": true
+    }
+   ],
+   "stufe": "nah",
+   "dreiecke": 3006,
+   "budget": 12000,
+   "masse_m": [
+    15.5,
+    10.75,
+    12.7
+   ],
+   "bbox": [
+    [
+     -7.75,
+     -7.75,
+     0.0
+    ],
+    [
+     7.75,
+     3.0,
+     12.7
+    ]
+   ],
+   "info": {
+    "breite": 12.0,
+    "tiefe": 9.0,
+    "hoehe": 8.0,
+    "durchfahrt": {
+     "breite": 4.0,
+     "hoehe": 5.2
+    },
+    "fallgitter_hub": 5.3,
+    "hinweis": "Mauerstücke schließen an x = ±6 an (Flucht y = −1,25 … 1,25), Wehrgang durchgehend auf z = 8."
+   },
+   "qa": {
+    "dreiecke": 3006,
+    "dreiecke_je_netz": {
+     "Burg_Torhaus.fallgitter": 270,
+     "Burg_Torhaus_Netz": 2736
+    },
+    "zfighting": 0,
+    "zfighting_beispiele": [],
+    "aussen_strahlen": 3084,
+    "aussen_rueckseite": 0,
+    "aussen_beispiele": [],
+    "min_z": 0.0,
+    "masse": [
+     15.5,
+     10.75,
+     12.7
+    ],
+    "bbox": [
+     [
+      -7.75,
+      -7.75,
+      0.0
+     ],
+     [
+      7.75,
+      3.0,
+      12.7
+     ]
+    ],
+    "boden_ok": true,
+    "budget": 12000,
+    "ok": true
+   }
+  },
+  "Burg_Torhaus_Fern": {
+   "datei": "Burg_Torhaus_Fern.glb",
+   "kb_roh": 52.6,
+   "kb_meshopt": 14.0,
+   "knoten": [],
+   "punkte_blender": {
+    "Burg_Torhaus_Fern.durchfahrt_aussen": [
+     0.0,
+     -7.0,
+     0.0
+    ],
+    "Burg_Torhaus_Fern.durchfahrt_innen": [
+     0.0,
+     4.0,
+     0.0
+    ],
+    "Burg_Torhaus_Fern.wehrgang_links": [
+     -6.0,
+     -0.0,
+     8.0
+    ],
+    "Burg_Torhaus_Fern.wehrgang_rechts": [
+     6.0,
+     0.0,
+     8.0
+    ]
+   },
+   "kollision_blender": [],
+   "stufe": "fern",
+   "dreiecke": 660,
+   "budget": 3500,
+   "masse_m": [
+    15.5,
+    10.75,
+    12.7
+   ],
+   "bbox": [
+    [
+     -7.75,
+     -7.75,
+     0.0
+    ],
+    [
+     7.75,
+     3.0,
+     12.7
+    ]
+   ],
+   "info": {
+    "breite": 12.0,
+    "tiefe": 9.0,
+    "hoehe": 8.0,
+    "durchfahrt": {
+     "breite": 4.0,
+     "hoehe": 5.2
+    },
+    "fallgitter_hub": 5.3,
+    "hinweis": "Mauerstücke schließen an x = ±6 an (Flucht y = −1,25 … 1,25), Wehrgang durchgehend auf z = 8."
+   },
+   "qa": {
+    "dreiecke": 660,
+    "dreiecke_je_netz": {
+     "Burg_Torhaus_Fern_Netz": 660
+    },
+    "zfighting": 0,
+    "zfighting_beispiele": [],
+    "aussen_strahlen": 2949,
+    "aussen_rueckseite": 0,
+    "aussen_beispiele": [],
+    "min_z": 0.0,
+    "masse": [
+     15.5,
+     10.75,
+     12.7
+    ],
+    "bbox": [
+     [
+      -7.75,
+      -7.75,
+      0.0
+     ],
+     [
+      7.75,
+      3.0,
+      12.7
+     ]
+    ],
+    "boden_ok": true,
+    "budget": 3500,
+    "ok": true
+   }
+  },
+  "Burg_Eckturm": {
+   "datei": "Burg_Eckturm.glb",
+   "kb_roh": 122.1,
+   "kb_meshopt": 31.8,
+   "knoten": [],
+   "punkte_blender": {
+    "Burg_Eckturm.wehrgang_x": [
+     3.6,
+     0.0,
+     8.0
+    ],
+    "Burg_Eckturm.wehrgang_y": [
+     0.0,
+     3.6,
+     8.0
+    ]
+   },
+   "kollision_blender": [
+    {
+     "knoten": "Burg_Eckturm_kol0-convcolonly",
+     "min": [
+      -3.556,
+      -3.556,
+      0.0
+     ],
+     "max": [
+      3.556,
+      3.556,
+      8.0
+     ],
+     "quader": false
+    },
+    {
+     "knoten": "Burg_Eckturm_kol1-convcolonly",
+     "min": [
+      1.3,
+      1.3,
+      8.0
+     ],
+     "max": [
+      3.316,
+      3.316,
+      8.9
+     ],
+     "quader": false
+    },
+    {
+     "knoten": "Burg_Eckturm_kol2-convcolonly",
+     "min": [
+      -2.2,
+      -2.2,
+      8.0
+     ],
+     "max": [
+      2.2,
+      2.2,
+      11.6
+     ],
+     "quader": false
+    }
+   ],
+   "stufe": "nah",
+   "dreiecke": 1557,
+   "budget": 12000,
+   "masse_m": [
+    7.61,
+    7.61,
+    17.0
+   ],
+   "bbox": [
+    [
+     -3.8,
+     -3.8,
+     0.0
+    ],
+    [
+     3.8,
+     3.8,
+     17.0
+    ]
+   ],
+   "info": {
+    "radius": 3.6,
+    "hoehe": 17.0,
+    "anschluss": "Mauer nach +X (Flucht y −1,25…1,25) und nach +Y (x −1,25…1,25), Mauerenden enden im Turm"
+   },
+   "qa": {
+    "dreiecke": 1557,
+    "dreiecke_je_netz": {
+     "Burg_Eckturm_Netz": 1557
+    },
+    "zfighting": 0,
+    "zfighting_beispiele": [],
+    "aussen_strahlen": 2729,
+    "aussen_rueckseite": 0,
+    "aussen_beispiele": [],
+    "min_z": 0.0,
+    "masse": [
+     7.61,
+     7.61,
+     17.0
+    ],
+    "bbox": [
+     [
+      -3.8,
+      -3.8,
+      0.0
+     ],
+     [
+      3.8,
+      3.8,
+      17.0
+     ]
+    ],
+    "boden_ok": true,
+    "budget": 12000,
+    "ok": true
+   }
+  },
+  "Burg_Eckturm_Fern": {
+   "datei": "Burg_Eckturm_Fern.glb",
+   "kb_roh": 18.4,
+   "kb_meshopt": 7.0,
+   "knoten": [],
+   "punkte_blender": {
+    "Burg_Eckturm_Fern.wehrgang_x": [
+     3.6,
+     0.0,
+     8.0
+    ],
+    "Burg_Eckturm_Fern.wehrgang_y": [
+     0.0,
+     3.6,
+     8.0
+    ]
+   },
+   "kollision_blender": [],
+   "stufe": "fern",
+   "dreiecke": 224,
+   "budget": 3500,
+   "masse_m": [
+    7.7,
+    7.32,
+    17.0
+   ],
+   "bbox": [
+    [
+     -3.85,
+     -3.66,
+     0.0
+    ],
+    [
+     3.85,
+     3.66,
+     17.0
+    ]
+   ],
+   "info": {
+    "radius": 3.6,
+    "hoehe": 17.0,
+    "anschluss": "Mauer nach +X (Flucht y −1,25…1,25) und nach +Y (x −1,25…1,25), Mauerenden enden im Turm"
+   },
+   "qa": {
+    "dreiecke": 224,
+    "dreiecke_je_netz": {
+     "Burg_Eckturm_Fern_Netz": 224
+    },
+    "zfighting": 0,
+    "zfighting_beispiele": [],
+    "aussen_strahlen": 2703,
+    "aussen_rueckseite": 0,
+    "aussen_beispiele": [],
+    "min_z": 0.0,
+    "masse": [
+     7.7,
+     7.32,
+     17.0
+    ],
+    "bbox": [
+     [
+      -3.85,
+      -3.66,
+      0.0
+     ],
+     [
+      3.85,
+      3.66,
+      17.0
+     ]
+    ],
+    "boden_ok": true,
+    "budget": 3500,
+    "ok": true
+   }
+  },
+  "Burg_Bergfried": {
+   "datei": "Burg_Bergfried.glb",
+   "kb_roh": 477.9,
+   "kb_meshopt": 78.0,
+   "knoten": [],
+   "punkte_blender": {
+    "Burg_Bergfried.plattform": [
+     0.0,
+     -3.0,
+     16.0
+    ]
+   },
+   "kollision_blender": [
+    {
+     "knoten": "Burg_Bergfried_kol0-convcolonly",
+     "min": [
+      -4.5,
+      -4.5,
+      0.0
+     ],
+     "max": [
+      4.5,
+      -2.5,
+      16.0
+     ],
+     "quader": true
+    },
+    {
+     "knoten": "Burg_Bergfried_kol1-convcolonly",
+     "min": [
+      -4.5,
+      2.5,
+      0.0
+     ],
+     "max": [
+      4.5,
+      4.5,
+      16.0
+     ],
+     "quader": true
+    },
+    {
+     "knoten": "Burg_Bergfried_kol10-convcolonly",
+     "min": [
+      0.354,
+      -2.5,
+      17.891
+     ],
+     "max": [
+      0.462,
+      -1.7,
+      19.2
+     ],
+     "quader": true
+    },
+    {
+     "knoten": "Burg_Bergfried_kol11-convcolonly",
+     "min": [
+      0.191,
+      -2.5,
+      18.053
+     ],
+     "max": [
+      0.354,
+      -1.7,
+      19.2
+     ],
+     "quader": true
+    },
+    {
+     "knoten": "Burg_Bergfried_kol12-convcolonly",
+     "min": [
+      0.0,
+      -2.5,
+      18.162
+     ],
+     "max": [
+      0.191,
+      -1.7,
+      19.2
+     ],
+     "quader": true
+    },
+    {
+     "knoten": "Burg_Bergfried_kol13-convcolonly",
+     "min": [
+      -0.191,
+      -2.5,
+      18.162
+     ],
+     "max": [
+      0.0,
+      -1.7,
+      19.2
+     ],
+     "quader": true
+    },
+    {
+     "knoten": "Burg_Bergfried_kol14-convcolonly",
+     "min": [
+      -0.354,
+      -2.5,
+      18.053
+     ],
+     "max": [
+      -0.191,
+      -1.7,
+      19.2
+     ],
+     "quader": true
+    },
+    {
+     "knoten": "Burg_Bergfried_kol15-convcolonly",
+     "min": [
+      -0.462,
+      -2.5,
+      17.891
+     ],
+     "max": [
+      -0.354,
+      -1.7,
+      19.2
+     ],
+     "quader": true
+    },
+    {
+     "knoten": "Burg_Bergfried_kol16-convcolonly",
+     "min": [
+      -2.5,
+      -2.5,
+      16.0
+     ],
+     "max": [
+      -0.5,
+      -1.7,
+      19.2
+     ],
+     "quader": true
+    },
+    {
+     "knoten": "Burg_Bergfried_kol17-convcolonly",
+     "min": [
+      -2.5,
+      1.7,
+      16.0
+     ],
+     "max": [
+      2.5,
+      2.5,
+      19.2
+     ],
+     "quader": true
+    },
+    {
+     "knoten": "Burg_Bergfried_kol18-convcolonly",
+     "min": [
+      -2.5,
+      -1.7,
+      16.0
+     ],
+     "max": [
+      -1.7,
+      1.7,
+      19.2
+     ],
+     "quader": true
+    },
+    {
+     "knoten": "Burg_Bergfried_kol19-convcolonly",
+     "min": [
+      1.7,
+      -1.7,
+      16.0
+     ],
+     "max": [
+      2.5,
+      1.7,
+      19.2
+     ],
+     "quader": true
+    },
+    {
+     "knoten": "Burg_Bergfried_kol2-convcolonly",
+     "min": [
+      -4.5,
+      -2.5,
+      0.0
+     ],
+     "max": [
+      -2.5,
+      2.5,
+      16.0
+     ],
+     "quader": true
+    },
+    {
+     "knoten": "Burg_Bergfried_kol3-convcolonly",
+     "min": [
+      2.5,
+      -2.5,
+      0.0
+     ],
+     "max": [
+      4.5,
+      2.5,
+      16.0
+     ],
+     "quader": true
+    },
+    {
+     "knoten": "Burg_Bergfried_kol4-convcolonly",
+     "min": [
+      -4.5,
+      -4.5,
+      16.0
+     ],
+     "max": [
+      4.5,
+      -3.95,
+      17.65
+     ],
+     "quader": true
+    },
+    {
+     "knoten": "Burg_Bergfried_kol5-convcolonly",
+     "min": [
+      -4.5,
+      3.95,
+      16.0
+     ],
+     "max": [
+      4.5,
+      4.5,
+      17.65
+     ],
+     "quader": true
+    },
+    {
+     "knoten": "Burg_Bergfried_kol6-convcolonly",
+     "min": [
+      -4.5,
+      -3.95,
+      16.0
+     ],
+     "max": [
+      -3.95,
+      3.95,
+      17.65
+     ],
+     "quader": true
+    },
+    {
+     "knoten": "Burg_Bergfried_kol7-convcolonly",
+     "min": [
+      3.95,
+      -3.95,
+      16.0
+     ],
+     "max": [
+      4.5,
+      3.95,
+      17.65
+     ],
+     "quader": true
+    },
+    {
+     "knoten": "Burg_Bergfried_kol8-convcolonly",
+     "min": [
+      -4.5,
+      -4.5,
+      0.0
+     ],
+     "max": [
+      4.5,
+      4.5,
+      16.0
+     ],
+     "quader": true
+    },
+    {
+     "knoten": "Burg_Bergfried_kol9-convcolonly",
+     "min": [
+      0.5,
+      -2.5,
+      16.0
+     ],
+     "max": [
+      2.5,
+      -1.7,
+      19.2
+     ],
+     "quader": true
+    }
+   ],
+   "stufe": "nah",
+   "dreiecke": 6159,
+   "budget": 12000,
+   "masse_m": [
+    9.16,
+    9.2,
+    24.45
+   ],
+   "bbox": [
+    [
+     -4.58,
+     -4.62,
+     0.0
+    ],
+    [
+     4.58,
+     4.58,
+     24.45
+    ]
+   ],
+   "info": {
+    "grundriss": 9.0,
+    "hoehe": 24.45,
+    "plattform_z": 16.0
+   },
+   "qa": {
+    "dreiecke": 6159,
+    "dreiecke_je_netz": {
+     "Burg_Bergfried_Netz": 6159
+    },
+    "zfighting": 0,
+    "zfighting_beispiele": [],
+    "aussen_strahlen": 3380,
+    "aussen_rueckseite": 0,
+    "aussen_beispiele": [],
+    "min_z": 0.0,
+    "masse": [
+     9.16,
+     9.2,
+     24.45
+    ],
+    "bbox": [
+     [
+      -4.58,
+      -4.62,
+      0.0
+     ],
+     [
+      4.58,
+      4.58,
+      24.45
+     ]
+    ],
+    "boden_ok": true,
+    "budget": 12000,
+    "ok": true
+   }
+  },
+  "Burg_Bergfried_Fern": {
+   "datei": "Burg_Bergfried_Fern.glb",
+   "kb_roh": 17.0,
+   "kb_meshopt": 6.3,
+   "knoten": [],
+   "punkte_blender": {
+    "Burg_Bergfried_Fern.plattform": [
+     0.0,
+     -3.0,
+     16.0
+    ]
+   },
+   "kollision_blender": [],
+   "stufe": "fern",
+   "dreiecke": 200,
+   "budget": 3500,
+   "masse_m": [
+    9.0,
+    9.0,
+    24.45
+   ],
+   "bbox": [
+    [
+     -4.5,
+     -4.5,
+     0.0
+    ],
+    [
+     4.5,
+     4.5,
+     24.45
+    ]
+   ],
+   "info": {
+    "grundriss": 9.0,
+    "hoehe": 24.45,
+    "plattform_z": 16.0
+   },
+   "qa": {
+    "dreiecke": 200,
+    "dreiecke_je_netz": {
+     "Burg_Bergfried_Fern_Netz": 200
+    },
+    "zfighting": 0,
+    "zfighting_beispiele": [],
+    "aussen_strahlen": 3361,
+    "aussen_rueckseite": 0,
+    "aussen_beispiele": [],
+    "min_z": 0.0,
+    "masse": [
+     9.0,
+     9.0,
+     24.45
+    ],
+    "bbox": [
+     [
+      -4.5,
+      -4.5,
+      0.0
+     ],
+     [
+      4.5,
+      4.5,
+      24.45
+     ]
+    ],
+    "boden_ok": true,
+    "budget": 3500,
+    "ok": true
+   }
+  },
+  "Burg_Palas": {
+   "datei": "Burg_Palas.glb",
+   "kb_roh": 825.0,
+   "kb_meshopt": 128.1,
+   "knoten": [
+    {
+     "knoten": "Burg_Palas.dach",
+     "drehpunkt_blender": [
+      0.0,
+      0.0,
+      9.0
+     ]
+    },
+    {
+     "knoten": "Burg_Palas.fluegel_l",
+     "drehpunkt_blender": [
+      1.19,
+      -9.48,
+      0.0
+     ]
+    },
+    {
+     "knoten": "Burg_Palas.fluegel_r",
+     "drehpunkt_blender": [
+      -1.19,
+      -9.48,
+      0.0
+     ]
+    },
+    {
+     "knoten": "Burg_Palas.lichter",
+     "drehpunkt_blender": [
+      0.0,
+      0.0,
+      4.5
+     ]
+    }
+   ],
+   "punkte_blender": {
+    "Burg_Palas.licht_saal": [
+     0.0,
+     0.0,
+     6.0
+    ],
+    "Burg_Palas.thron": [
+     0.0,
+     7.5,
+     1.22
+    ],
+    "Burg_Palas.tuer": [
+     0.0,
+     -11.0,
+     0.0
+    ]
+   },
+   "kollision_blender": [
+    {
+     "knoten": "Burg_Palas_kol0-convcolonly",
+     "min": [
+      1.2,
+      -10.0,
+      0.0
+     ],
+     "max": [
+      5.0,
+      -8.8,
+      9.0
+     ],
+     "quader": true
+    },
+    {
+     "knoten": "Burg_Palas_kol1-convcolonly",
+     "min": [
+      -5.0,
+      -10.0,
+      0.0
+     ],
+     "max": [
+      -1.2,
+      -8.8,
+      9.0
+     ],
+     "quader": true
+    },
+    {
+     "knoten": "Burg_Palas_kol10-convcolonly",
+     "min": [
+      -5.0,
+      -1.2,
+      3.8
+     ],
+     "max": [
+      -3.8,
+      1.2,
+      9.0
+     ],
+     "quader": true
+    },
+    {
+     "knoten": "Burg_Palas_kol11-convcolonly",
+     "min": [
+      3.8,
+      1.2,
+      0.0
+     ],
+     "max": [
+      5.0,
+      8.8,
+      9.0
+     ],
+     "quader": true
+    },
+    {
+     "knoten": "Burg_Palas_kol12-convcolonly",
+     "min": [
+      3.8,
+      -8.8,
+      0.0
+     ],
+     "max": [
+      5.0,
+      -1.2,
+      9.0
+     ],
+     "quader": true
+    },
+    {
+     "knoten": "Burg_Palas_kol13-convcolonly",
+     "min": [
+      3.8,
+      -1.2,
+      3.8
+     ],
+     "max": [
+      5.0,
+      1.2,
+      9.0
+     ],
+     "quader": true
+    },
+    {
+     "knoten": "Burg_Palas_kol14-convcolonly",
+     "min": [
+      -3.8,
+      -10.0,
+      0.0
+     ],
+     "max": [
+      3.8,
+      8.8,
+      0.12
+     ],
+     "quader": true
+    },
+    {
+     "knoten": "Burg_Palas_kol15-convcolonly",
+     "min": [
+      -3.2,
+      5.0,
+      0.12
+     ],
+     "max": [
+      3.2,
+      8.8,
+      0.42
+     ],
+     "quader": true
+    },
+    {
+     "knoten": "Burg_Palas_kol16-convcolonly",
+     "min": [
+      -2.2,
+      6.2,
+      0.42
+     ],
+     "max": [
+      2.2,
+      8.8,
+      0.72
+     ],
+     "quader": true
+    },
+    {
+     "knoten": "Burg_Palas_kol17-convcolonly",
+     "min": [
+      -0.7,
+      7.15,
+      0.72
+     ],
+     "max": [
+      0.7,
+      8.15,
+      2.82
+     ],
+     "quader": true
+    },
+    {
+     "knoten": "Burg_Palas_kol18-convcolonly",
+     "min": [
+      -5.0,
+      -10.0,
+      9.0
+     ],
+     "max": [
+      5.0,
+      10.0,
+      15.0
+     ],
+     "quader": false
+    },
+    {
+     "knoten": "Burg_Palas_kol2-convcolonly",
+     "min": [
+      -1.2,
+      -10.0,
+      3.8
+     ],
+     "max": [
+      1.2,
+      -8.8,
+      9.0
+     ],
+     "quader": true
+    },
+    {
+     "knoten": "Burg_Palas_kol3-convcolonly",
+     "min": [
+      -5.0,
+      -10.0,
+      9.0
+     ],
+     "max": [
+      5.0,
+      -8.8,
+      15.0
+     ],
+     "quader": false
+    },
+    {
+     "knoten": "Burg_Palas_kol4-convcolonly",
+     "min": [
+      -5.0,
+      8.8,
+      0.0
+     ],
+     "max": [
+      -1.2,
+      10.0,
+      9.0
+     ],
+     "quader": true
+    },
+    {
+     "knoten": "Burg_Palas_kol5-convcolonly",
+     "min": [
+      1.2,
+      8.8,
+      0.0
+     ],
+     "max": [
+      5.0,
+      10.0,
+      9.0
+     ],
+     "quader": true
+    },
+    {
+     "knoten": "Burg_Palas_kol6-convcolonly",
+     "min": [
+      -1.2,
+      8.8,
+      3.8
+     ],
+     "max": [
+      1.2,
+      10.0,
+      9.0
+     ],
+     "quader": true
+    },
+    {
+     "knoten": "Burg_Palas_kol7-convcolonly",
+     "min": [
+      -5.0,
+      8.8,
+      9.0
+     ],
+     "max": [
+      5.0,
+      10.0,
+      15.0
+     ],
+     "quader": false
+    },
+    {
+     "knoten": "Burg_Palas_kol8-convcolonly",
+     "min": [
+      -5.0,
+      -8.8,
+      0.0
+     ],
+     "max": [
+      -3.8,
+      -1.2,
+      9.0
+     ],
+     "quader": true
+    },
+    {
+     "knoten": "Burg_Palas_kol9-convcolonly",
+     "min": [
+      -5.0,
+      1.2,
+      0.0
+     ],
+     "max": [
+      -3.8,
+      8.8,
+      9.0
+     ],
+     "quader": true
+    }
+   ],
+   "stufe": "nah",
+   "dreiecke": 10765,
+   "budget": 12000,
+   "masse_m": [
+    11.2,
+    21.1,
+    15.54
+   ],
+   "bbox": [
+    [
+     -5.6,
+     -10.55,
+     0.0
+    ],
+    [
+     5.6,
+     10.55,
+     15.54
+    ]
+   ],
+   "info": {
+    "grundriss": [
+     10.0,
+     20.0
+    ],
+    "traufe": 9.0,
+    "first": 15.0,
+    "hinweis": "Dach ausblenden: Knoten Burg_Palas.dach"
+   },
+   "qa": {
+    "dreiecke": 10765,
+    "dreiecke_je_netz": {
+     "Burg_Palas.dach": 372,
+     "Burg_Palas.fluegel_l": 24,
+     "Burg_Palas.fluegel_r": 24,
+     "Burg_Palas.lichter": 64,
+     "Burg_Palas_Netz": 10281
+    },
+    "zfighting": 0,
+    "zfighting_beispiele": [],
+    "aussen_strahlen": 3575,
+    "aussen_rueckseite": 0,
+    "aussen_beispiele": [],
+    "min_z": 0.0,
+    "masse": [
+     11.2,
+     21.1,
+     15.54
+    ],
+    "bbox": [
+     [
+      -5.6,
+      -10.55,
+      0.0
+     ],
+     [
+      5.6,
+      10.55,
+      15.54
+     ]
+    ],
+    "boden_ok": true,
+    "budget": 12000,
+    "ok": true
+   }
+  },
+  "Burg_Palas_Fern": {
+   "datei": "Burg_Palas_Fern.glb",
+   "kb_roh": 13.0,
+   "kb_meshopt": 5.8,
+   "knoten": [
+    {
+     "knoten": "Burg_Palas_Fern.dach",
+     "drehpunkt_blender": [
+      0.0,
+      0.0,
+      9.0
+     ]
+    }
+   ],
+   "punkte_blender": {
+    "Burg_Palas_Fern.licht_saal": [
+     0.0,
+     0.0,
+     6.0
+    ],
+    "Burg_Palas_Fern.tuer": [
+     0.0,
+     -11.0,
+     0.0
+    ]
+   },
+   "kollision_blender": [],
+   "stufe": "fern",
+   "dreiecke": 156,
+   "budget": 3500,
+   "masse_m": [
+    11.2,
+    21.1,
+    15.54
+   ],
+   "bbox": [
+    [
+     -5.6,
+     -10.55,
+     0.0
+    ],
+    [
+     5.6,
+     10.55,
+     15.54
+    ]
+   ],
+   "info": {
+    "grundriss": [
+     10.0,
+     20.0
+    ],
+    "traufe": 9.0,
+    "first": 15.0,
+    "hinweis": "Dach ausblenden: Knoten Burg_Palas.dach"
+   },
+   "qa": {
+    "dreiecke": 156,
+    "dreiecke_je_netz": {
+     "Burg_Palas_Fern.dach": 40,
+     "Burg_Palas_Fern_Netz": 116
+    },
+    "zfighting": 0,
+    "zfighting_beispiele": [],
+    "aussen_strahlen": 3571,
+    "aussen_rueckseite": 0,
+    "aussen_beispiele": [],
+    "min_z": 0.0,
+    "masse": [
+     11.2,
+     21.1,
+     15.54
+    ],
+    "bbox": [
+     [
+      -5.6,
+      -10.55,
+      0.0
+     ],
+     [
+      5.6,
+      10.55,
+      15.54
+     ]
+    ],
+    "boden_ok": true,
+    "budget": 3500,
+    "ok": true
+   }
+  }
+ }
+}

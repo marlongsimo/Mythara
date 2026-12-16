@@ -797,8 +797,6 @@
  {"id":"vd_fl_201_169_b368","objekt":"stil_birke_01","x":63.5,"y":82.5,"s":0.93},
  {"id":"vd_fl_201_169_b369","objekt":"stil_busch_01","x":62.5,"y":78.5,"s":1.08},
  {"id":"vd_fl_201_169_b370","objekt":"stil_birke_01","x":65.5,"y":79.5,"s":0.9},
- {"id":"vd_fl_201_169_b371","objekt":"stil_birke_01","x":431.5,"y":251.5,"s":1,"spiegeln":true},
- {"id":"vd_fl_201_169_b372","objekt":"stil_busch_02","x":430.5,"y":255.5,"s":1.06,"spiegeln":true},
  {"id":"vd_fl_201_169_b373","objekt":"stil_busch_02","x":9.5,"y":108.5,"s":0.92},
  {"id":"vd_fl_201_169_b374","objekt":"stil_birke_01","x":8.5,"y":104.5,"s":0.99,"spiegeln":true},
  {"id":"vd_fl_201_169_b375","objekt":"stil_busch_01","x":11.5,"y":106,"s":1.12,"spiegeln":true},
@@ -1091,5 +1089,6 @@
  {"id":"steinrast_23","objekt":"kahl_huette_01","x":374,"y":109},
  {"id":"steinrast_31","objekt":"kahl_kate_02","x":357,"y":118},
  {"id":"steinrast_32","objekt":"kahl_scheune_01","x":367,"y":118},
- {"id":"steinrast_33","objekt":"kahl_haus_02","x":375,"y":118}
+ {"id":"steinrast_33","objekt":"kahl_haus_02","x":375,"y":118},
+ {"id":"wz_passwacht","objekt":"wz_wachtposten_pass","x":431.4,"y":251.6}
 ]

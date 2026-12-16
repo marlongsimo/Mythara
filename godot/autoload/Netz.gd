@@ -696,9 +696,21 @@ func reise_rest(g: String, d) -> int:
 	if R.is_empty():
 		return -1
 	var voll := int(R.get("ladungen", 0))
+	# Seit 16.12.: ohne „reise“ ist das Stück LEER (frisch gekauft/erbeutet, am Bindestein aufladen); „frei“ = Altbestand, voll
 	if d is Dictionary and d.get("reise") != null:
 		return clampi(int(d["reise"]), 0, voll)
-	return voll
+	if d is Dictionary and d.get("frei", false):
+		return voll
+	return 0
+
+## Daten eines Rucksack-Fachs (Spielzustand.inventar.roh.faecher[i].d) oder null
+func fach_daten(i: int):
+	var roh = Spielzustand.inventar.get("roh", {})
+	if roh is Dictionary and roh.get("faecher") is Array and i >= 0 and i < (roh["faecher"] as Array).size():
+		var f = roh["faecher"][i]
+		if f is Dictionary:
+			return f.get("d")
+	return null
 
 ## Reise-Schmuck reiben: angelegt (wo = {"platz": "hals"}) oder aus dem Rucksack (wo = {"fach": i}); ziel = id aus reise_schmuck()
 func schmuck_reiben(ziel: String, wo: Dictionary) -> void:
