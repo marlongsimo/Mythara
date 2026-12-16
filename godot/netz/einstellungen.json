@@ -78,5 +78,85 @@
   "zeilenhoehe": 1.35,
   "antwort_rand": 3.5,
   "npc_bild": false
+ },
+ "fenster": {
+  "_hinweis": "Maße der Fenster in CSS-Punkten (1 = 3 Bildpunkte im Rahmenbild), Zeiten in ms, Schriftgrößen in Bildpunkten. Standardwerte = bisheriges Aussehen; fehlt ein Schlüssel, gilt der Wert im Code.",
+  "laden": {
+   "breite": 440.2,
+   "links": 26.0,
+   "kopf_unten": 42.3,
+   "ware_h": 67.3,
+   "luecke": 4.2,
+   "raster_max": 273.0
+  },
+  "bank": {
+   "breite": 539.6,
+   "kopf_unten": 50.4,
+   "fuss": 37.2,
+   "zieh_ms": 160,
+   "zieh_weg": 18.0
+  },
+  "inventar": {
+   "feld_x": 104.0,
+   "feld_y": 85.5,
+   "abstand_x": 12.4,
+   "abstand_y": 10.3,
+   "raster_x": 37.2,
+   "raster_y": 96.6,
+   "elem_b": 177.0,
+   "elem_h": 232.5
+  },
+  "chat": {
+   "lang_ms": 450,
+   "lang_weg": 18.0,
+   "kasten_x": 284.0,
+   "kasten_y": 106.0
+  },
+  "skills": {
+   "kw": 48.6,
+   "kh": 28.6,
+   "gap_x": 3.5,
+   "gap_y": 3.6,
+   "elem_b": 177.0,
+   "elem_h": 232.5
+  },
+  "quests": {
+   "elem_b": 177.0,
+   "elem_h": 232.5,
+   "detail_breite": 539.6,
+   "detail_hoehe_max": 380.0,
+   "filter_x": 12.4,
+   "filter_schritt_x": 78.5,
+   "filter_y": 35.9,
+   "filter_schritt_y": 20.9
+  },
+  "stil": {
+   "elem_b": 177.0,
+   "elem_h": 232.5,
+   "feld_b": 74.3,
+   "raster_x": 12.4,
+   "luecke_x": 4.2,
+   "raster_y": 76.8,
+   "feld_h": 36.5,
+   "luecke_y": 4.3
+  },
+  "einstellungen": {
+   "zp": 32.65,
+   "spalte": 204.9,
+   "tafel_x": 440.2,
+   "tafel_y": 259.1
+  },
+  "karte": {
+   "schrift_ich": 11,
+   "schrift_schild": 13,
+   "schrift_stufe": 10,
+   "schrift_liste": 12,
+   "schrift_zahl": 11
+  },
+  "aktionsmenue": {
+   "breite_min": 176.0,
+   "breite_max": 266.0,
+   "kopf_hoehe": 27.3
+  }
  }
 }

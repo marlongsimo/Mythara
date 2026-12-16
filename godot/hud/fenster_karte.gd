@@ -24,6 +24,11 @@ const ARTEN := [
 	{"id": "rohstoff", "text": "Holz · Erz · Fisch", "ab": 1, "sym": ["holzfaellerei", "mine", "fanggrund"]},
 ]
 const GOLD := Color("d9ad55")
+static var SCHRIFT_ICH := Werte.ganz("fenster.karte.schrift_ich", 11)       ## „Du bist hier“
+static var SCHRIFT_SCHILD := Werte.ganz("fenster.karte.schrift_schild", 13)   ## Ortsschild
+static var SCHRIFT_STUFE := Werte.ganz("fenster.karte.schrift_stufe", 10)     ## Zoomstufen
+static var SCHRIFT_LISTE := Werte.ganz("fenster.karte.schrift_liste", 12)     ## Suche und Trefferliste
+static var SCHRIFT_ZAHL := Werte.ganz("fenster.karte.schrift_zahl", 11)       ## Zahlen in der Trefferliste
 const CS := 923.0 / 393.0                 ## HUD-Einheiten je CSS-Punkt (Handy quer)
 const PT := 1.0 / 3.0                     ## Theme-Bilder: Bildpunkte → CSS-Punkte
 
@@ -249,19 +254,19 @@ func _zeichnen() -> void:
 		f.draw_circle(ip, 7.0, Color("ffd34d"))
 		var t := Tx.t("Du bist hier")
 		var fo := SStil.klein()
-		var tw := fo.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, 11).x
+		var tw := fo.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, SCHRIFT_ICH).x
 		var bw := tw + 12.0
 		var br := Rect2(ip + Vector2(-bw * 0.5, 14), Vector2(bw, 18))
 		f.draw_rect(br, Color(15.0 / 255.0, 30.0 / 255.0, 55.0 / 255.0, 0.85))
 		f.draw_rect(br, Color("4fa3ff"), false, 1.0)
-		f.draw_string(fo, br.position + Vector2(6, 13), t, HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Color.WHITE)
+		f.draw_string(fo, br.position + Vector2(6, 13), t, HORIZONTAL_ALIGNMENT_LEFT, -1, SCHRIFT_ICH, Color.WHITE)
 	if _schild != "":
 		var fo2 := SStil.klein()
-		var tw2 := fo2.get_string_size(_schild, HORIZONTAL_ALIGNMENT_LEFT, -1, 13).x
+		var tw2 := fo2.get_string_size(_schild, HORIZONTAL_ALIGNMENT_LEFT, -1, SCHRIFT_SCHILD).x
 		var r2 := Rect2(_schild_pos + Vector2(-tw2 * 0.5 - 10, -34), Vector2(tw2 + 20, 26))
 		GhHilfe.runde(f, r2.grow(1.0), 9.0, GOLD)
 		GhHilfe.runde(f, r2, 8.0, Color(20.0 / 255.0, 14.0 / 255.0, 8.0 / 255.0, 0.95))
-		f.draw_string(fo2, r2.position + Vector2(10, 18), _schild, HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color("fff3d2"))
+		f.draw_string(fo2, r2.position + Vector2(10, 18), _schild, HORIZONTAL_ALIGNMENT_LEFT, -1, SCHRIFT_SCHILD, Color("fff3d2"))
 
 func _sym_zeichnen(p: Vector2, s: String, d: float, bild: float, ring: Color, ringb: float, badge: String, badge_f: Color, badge_g: float, alpha: float) -> void:
 	var f := _flaeche
@@ -435,8 +440,8 @@ func _knoepfe_bauen(wurzel: Control) -> void:
 			_stufen_ctl.draw_circle(Vector2(22, 6 + i * 12), 4.0, Color("ffd36a") if i == _stufe else Color("4a3a22"))
 		var t := Tx.t(STUFEN_NAME[_stufe])
 		var fo := SStil.klein()
-		var tw := fo.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, 10).x
-		_stufen_ctl.draw_string(fo, Vector2((44 - tw) * 0.5, 48), t, HORIZONTAL_ALIGNMENT_LEFT, -1, 10, Color("c9a24f")))
+		var tw := fo.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, SCHRIFT_STUFE).x
+		_stufen_ctl.draw_string(fo, Vector2((44 - tw) * 0.5, 48), t, HORIZONTAL_ALIGNMENT_LEFT, -1, SCHRIFT_STUFE, Color("c9a24f")))
 	wurzel.add_child(_stufen_ctl)
 	var hilfe := GhHilfe.label(wurzel, Tx.t("Ziehen zum Verschieben · + / − zoomen · M oder Esc schließt"), Vector2(0, 363.4), Stil.schrift_text(), 12.0, Color(0.8, 0.72, 0.54, 0.8), HORIZONTAL_ALIGNMENT_CENTER, _w)
 	hilfe.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -469,7 +474,7 @@ func _legende_bauen(wurzel: Control) -> void:
 	_suche.flat = true
 	_suche.placeholder_text = Tx.t("Ort suchen …")
 	_suche.add_theme_font_override("font", Stil.schrift_text())
-	_suche.add_theme_font_size_override("font_size", 12)
+	_suche.add_theme_font_size_override("font_size", SCHRIFT_LISTE)
 	_suche.add_theme_color_override("font_color", Color("f3e6c4"))
 	_suche.add_theme_color_override("font_placeholder_color", Color(0.45, 0.42, 0.38))
 	var leer := StyleBoxEmpty.new()
@@ -494,12 +499,12 @@ func _legende_bauen(wurzel: Control) -> void:
 		_stil(hk, "WkHier", Rect2(Vector2.ZERO, hk.size), 3.0)
 		var t := Tx.t("Du bist hier")
 		var fo := SStil.klein()
-		var tw := fo.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, 12).x + 14.0
+		var tw := fo.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, SCHRIFT_LISTE).x + 14.0
 		var x0 := (hk.size.x - tw) * 0.5
 		var c := Vector2(x0 + 5.0, hk.size.y * 0.5)
 		hk.draw_arc(c, 4.8, 0, TAU, 20, Color.WHITE, 1.2, true)
 		hk.draw_arc(c, 2.4, 0, TAU, 16, Color.WHITE, 1.2, true)
-		hk.draw_string(fo, Vector2(x0 + 14.0, hk.size.y * 0.5 + 4.3), t, HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color.WHITE))
+		hk.draw_string(fo, Vector2(x0 + 14.0, hk.size.y * 0.5 + 4.3), t, HORIZONTAL_ALIGNMENT_LEFT, -1, SCHRIFT_LISTE, Color.WHITE))
 	hk.gui_input.connect(func(e: InputEvent):
 		if e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT:
 			_hin(_ich))
@@ -508,9 +513,9 @@ func _legende_bauen(wurzel: Control) -> void:
 ## Text auf Breite w (CSS-Punkte) mit „…“ kürzen (wie text-overflow: ellipsis)
 func _kuerzen(t: String, w: float) -> String:
 	var fo := Stil.schrift_text()
-	if fo.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, 12).x <= w:
+	if fo.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, SCHRIFT_LISTE).x <= w:
 		return t
-	while t.length() > 1 and fo.get_string_size(t + "…", HORIZONTAL_ALIGNMENT_LEFT, -1, 12).x > w:
+	while t.length() > 1 and fo.get_string_size(t + "…", HORIZONTAL_ALIGNMENT_LEFT, -1, SCHRIFT_LISTE).x > w:
 		t = t.substr(0, t.length() - 1)
 	return t + "…"
 
@@ -528,7 +533,7 @@ func _legende_zeilen() -> void:
 		z.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 		var aus: bool = _aus.has(a.id) or a.ab > _stufe
 		z.modulate.a = 0.38 if aus else 1.0
-		var zahl := "näher" if a.ab > _stufe else str(_zahl(a.id))
+		var zahl := Tx.t("näher") if a.ab > _stufe else str(_zahl(a.id))
 		z.draw.connect(func():
 			var c := Vector2(13, 14.2)
 			if a.sym.is_empty():
@@ -541,9 +546,9 @@ func _legende_zeilen() -> void:
 				var t := _symbol(String(a.sym[0]))
 				if t != null:
 					z.draw_texture_rect(t, Rect2(c - Vector2(6.75, 6.75), Vector2(13.5, 13.5)), false)
-			var tw := Stil.schrift_text().get_string_size(zahl, HORIZONTAL_ALIGNMENT_LEFT, -1, 11).x
-			z.draw_string(Stil.schrift_text(), Vector2(30, 18.6), _kuerzen(Tx.t(String(a.text)), z.size.x - 30.0 - tw - 8.0), HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color("eadcb6"))
-			z.draw_string(Stil.schrift_text(), Vector2(z.size.x - 3 - tw, 18.2), zahl, HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Color("9c8a66")))
+			var tw := Stil.schrift_text().get_string_size(zahl, HORIZONTAL_ALIGNMENT_LEFT, -1, SCHRIFT_ZAHL).x
+			z.draw_string(Stil.schrift_text(), Vector2(30, 18.6), _kuerzen(Tx.t(String(a.text)), z.size.x - 30.0 - tw - 8.0), HORIZONTAL_ALIGNMENT_LEFT, -1, SCHRIFT_LISTE, Color("eadcb6"))
+			z.draw_string(Stil.schrift_text(), Vector2(z.size.x - 3 - tw, 18.2), zahl, HORIZONTAL_ALIGNMENT_LEFT, -1, SCHRIFT_ZAHL, Color("9c8a66")))
 		var id: String = a.id
 		z.gui_input.connect(func(e: InputEvent):
 			if e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT:

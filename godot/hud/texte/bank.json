@@ -416,5 +416,10 @@
 "Als Lagerschein abheben: alles in EIN Rucksackfach": "Withdraw as storage ticket: everything in ONE backpack slot",
 "%s kann kein Lagerschein werden.": "%s cannot become a storage ticket.",
 "Einlösen: Bankschalter, Bankier oder Bankkiste antippen": "Redeem: tap a bank counter, banker or bank chest",
-"Lagerschein einlösen": "Redeem storage ticket"
+"Lagerschein einlösen": "Redeem storage ticket",
+"Abheben": "Withdraw",
+"Einzahlen": "Deposit",
+"In Reiter {1}": "To tab {1}",
+"In neuen Reiter": "To new tab",
+"Platzhalter entfernen": "Remove placeholder"
 }

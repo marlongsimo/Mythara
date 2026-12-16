@@ -15,9 +15,9 @@ const URL_IMPRESSUM := "https://riftmere.de/impressum.html"
 const DATEI := "user://hud_einstellungen.cfg"
 const P := 3.0                   ## Bildpunkte je CSS-Punkt (Handy quer 852×393)
 const RAND := 14.0
-const TAFEL := Vector2(440.2, 259.1)
-const ZP := 32.65                ## Zeilenabstand (CSS-Punkte)
-const SPALTE := 204.9
+static var TAFEL := Vector2(Werte.zahl("fenster.einstellungen.tafel_x", 440.2), Werte.zahl("fenster.einstellungen.tafel_y", 259.1))
+static var ZP := Werte.zahl("fenster.einstellungen.zp", 32.65)                ## Zeilenabstand (CSS-Punkte)
+static var SPALTE := Werte.zahl("fenster.einstellungen.spalte", 204.9)
 var _wurzel: Control
 
 # ── Einstellungen (zusätzlich zu Einstellungen.*) ──
