@@ -35,8 +35,54 @@ func _zuwenden(fg: Dictionary, von: Vector2, nach: Vector2) -> void:
 	fg["blick_ziel"] = atan2(d.x, d.y)   # Modell blickt bei rotation.y = 0 nach +z
 	fg["blick_bis"] = Time.get_ticks_msec() + 1500
 
+## Spezialangriff (Etappe 1, sim.ts spezialNehmen: {a:"spezial", id: Angreifer, s: SpezialId, anim, z: Ziel}): Bewegung am Angreifer (spezial_*, Held v5),
+## dazu ein farbiger Lichtring am Ziel (Farbe je Spezialangriff)
+const SPEZ_NAME := {"ranken": "Rankengriff", "bruch": "Steinbruch", "wirbelwind": "Wirbelwind", "arkansiegel": "Arkan-Siegel", "eisenschuss": "Eisenschuss"}
+const SPEZ_FARBE := {"ranken": Color("6fcf5a"), "bruch": Color("c9a15a"), "wirbelwind": Color("ffd36a"), "arkansiegel": Color("a98bff"), "eisenschuss": Color("9fd0ff")}
+func _spezial(e: Dictionary) -> void:
+	var wer := int(e.get("ziel_id", -1))   # bei „spezial“ ist id der Angreifer
+	var fg: Dictionary = {}
+	if bool(e.get("ich", false)) and not haupt.held.is_empty():
+		fg = haupt.held
+	else:
+		fg = fig.knoten.get("Spieler_%s" % str(wer), {}).get("fg", {})
+	var anim := String(e.get("anim", ""))
+	if anim != "":
+		_bewegung(fg, anim, 1.2)
+	var z := int(e.get("z", -1))
+	var ziel_pos: Variant = null
+	if Spielzustand.gegner.has(z):
+		ziel_pos = Spielzustand.gegner[z].get("pos")
+	if ziel_pos is Vector2 and haupt.has_method("_h"):
+		_ring(Vector3(ziel_pos.x, haupt._h(ziel_pos.x, ziel_pos.y) + 0.15, ziel_pos.y), SPEZ_FARBE.get(String(e.get("s", "")), Color("ffd36a")))
+
+## kurzer Lichtring am Boden (wächst und verblasst in 0,6 s)
+func _ring(p: Vector3, farbe: Color) -> void:
+	var m := MeshInstance3D.new()
+	var t := TorusMesh.new()
+	t.inner_radius = 0.55
+	t.outer_radius = 0.7
+	m.mesh = t
+	var mat := StandardMaterial3D.new()
+	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	mat.albedo_color = farbe
+	mat.emission_enabled = true
+	mat.emission = farbe
+	m.material_override = mat
+	m.position = p
+	haupt.add_child(m)
+	var tw := m.create_tween()
+	tw.set_parallel(true)
+	tw.tween_property(m, "scale", Vector3(2.2, 1.0, 2.2), 0.6)
+	tw.tween_property(mat, "albedo_color:a", 0.0, 0.6)
+	tw.chain().tween_callback(m.queue_free)
+
 func _ereignis(e: Dictionary) -> void:
 	var art := String(e.get("art", ""))
+	if art == "spezial":
+		_spezial(e)
+		return
 	var ziel := int(e.get("ziel_id", -1))   # JSON-Zahlen sind Floats; Dictionary.has(12.0) trifft den Schlüssel 12 nicht
 	var pos: Vector2 = e.get("pos", Vector2.ZERO)
 	var gegner_ziel := Spielzustand.gegner.has(ziel)
