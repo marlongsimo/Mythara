@@ -891,3 +891,5 @@ Ersetzt die bisherige Beute-Regel für die Skilling-Bosse. Axt und Spitzhacke al
 - **Vogtsburg und Mole** (Nutzer 16.12.): eingebaut (#609) und freigegeben. Der Wegstein von Kielmund zieht auf den Molenkopf, der Burgvogt in den Thronsaal. Treppe auf den Wehrgang und Pflaster im Burghof: vorerst nicht.
 - **NPC-Sätze** (Nutzer 16.12.): 69 Sätze aus #616 freigegeben (DE/EN, je Figur ohne Quest-Dialog).
 - **Jagdmeisterinnen-Modelle** (Nutzer 16.12.): Thora als Ritterin, Runa und Kaja mit Kapuze (#618), freigegeben.
+- **Neue Ringe** (Nutzer 16.12., Etappe 1): Ring der Späherin (Fernangriff +5, Fernstärke +4, ab Fernkampf 40, Sandfürst 1:400), Sternleser-Ring (Genauigkeit +5, Magiestärke +4, ab Magie 40, Turmmeister 1:400), Ring der Waage (Reise zu den Kontoren Sandwaage/Steinhag, am Bindestein aufladbar, beim Kontor-Händler für 2.500 Splitter). Reise-Schmuck wird angelegt oder im Rucksack per Gedrückt-Halten benutzt.
+- **Rüstungsmodelle Held v5** (Nutzer 16.12.): Hände, Füße und Skilling-Sets geliefert (Mann und Frau), Einbau durch Godot-Spiel.
