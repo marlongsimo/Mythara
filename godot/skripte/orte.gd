@@ -233,6 +233,11 @@ func tipp(bild: Vector2, p: Vector3, kamera: Camera3D, held_pos: Vector3) -> boo
 		if Vector2(k["x"] - p.x, k["z"] - p.z).length() < 1.2:
 			_bank_oeffnen(Vector2(k["x"], k["z"]), held, true)
 			return true
+	# Handelskontor (Tresen; Etappe 1): hingehen, dann das Kontor-Fenster
+	var ko := kontor_bei(p)
+	if not ko.is_empty():
+		_kontor_oeffnen(ko, held)
+		return true
 	# Schilder, Wegweiser, Steine, Eingänge, Türen
 	var best = _interaktion_bei(p)
 	if best != null:
@@ -243,6 +248,28 @@ func tipp(bild: Vector2, p: Vector3, kamera: Camera3D, held_pos: Vector3) -> boo
 		_interaktion_tun(best, held)
 		return true
 	return false
+
+## Handelskontor am Bodenpunkt p (Stehplatz am Tresen, Tippweite KONTOR_TIPP); {} = keins oder der Markt ist hier aus
+const KONTOR_TIPP := 1.8
+func kontor_bei(p: Vector3) -> Dictionary:
+	if not Netz.has_method("markt_an") or not Netz.markt_an():
+		return {}
+	for k in Netz.kontore().get("kontore", []):
+		if Vector2(float(k["x"]) - p.x, float(k["y"]) - p.z).length() < KONTOR_TIPP:
+			return k
+	return {}
+
+## Zum Tresen gehen (Abstand, Weg und Sicht wie an der Bank; der Server prüft dasselbe, shared/kontor.ts) und das Kontor-Fenster öffnen
+func _kontor_oeffnen(k: Dictionary, held: Vector2) -> void:
+	var ort := Vector2(float(k["x"]), float(k["y"]))
+	Spielzustand.tat_zeigen(Tx.t("Handelskontor öffnen"))
+	var tun := func():
+		if haupt != null and haupt.hud_node != null:
+			haupt.hud_node.fenster_oeffnen("kontor", "kontor", {})
+	if am_schalter(held, ort):
+		tun.call()
+		return
+	Netz.hingehen(_stand(ort, held, minf(2.4, float(Netz.kontore().get("weit", 3.5)) - 0.6), true), tun)
 
 ## Interaktion (Schild, Stein, Eingang, Tür) am Bodenpunkt p; null = keine
 func _interaktion_bei(p: Vector3):
@@ -350,6 +377,9 @@ func ziele(bild: Vector2, p: Vector3, kamera: Camera3D, held_pos: Vector3) -> Ar
 			var ko := Vector2(k2["x"], k2["z"])
 			aus.append({"art": "bank", "name": Tx.t("Bankkiste"), "farbe": "objekt", "aktionen": [{"text": Tx.t("Ablegen/Abheben"), "sym": "📦", "haupt": true, "tat": func(): _bank_oeffnen(ko, held, true)}]})
 			break
+	var ko := kontor_bei(p)
+	if not ko.is_empty():
+		aus.append({"art": "bank", "name": String(ko.get("name", Tx.t("Handelskontor"))), "farbe": "objekt", "aktionen": [{"text": Tx.t("Handelskontor öffnen"), "sym": "⚖", "haupt": true, "tat": func(): _kontor_oeffnen(ko, held)}]})
 	var ia = _interaktion_bei(p)
 	if ia != null and not str(ia[0]).contains("wegstein"):
 		var tuer: bool = ia.size() > 6 and ia[6] is Dictionary
