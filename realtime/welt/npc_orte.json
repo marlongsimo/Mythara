@@ -1,5 +1,5 @@
 {
- "hinweis": "Positionen der Händler (laeden: Stelle x/y, Blickrichtung blick, Kundenstelle vor) und Quest-Figuren (figuren: Stelle x/y, Blickrichtung blick) in Weltfeldern. Quelle für laeden.ts und quests.ts (Leitstelle 15.12.: Werkstatt verschiebt NPCs). Trödler stehen in troedler_standorte.json. Prüfung: test/npc-orte.test.mjs.",
+ "hinweis": "Positionen der Händler (laeden: Stelle x/y, Blickrichtung blick, Kundenstelle vor) und Quest-Figuren (figuren: Stelle x/y, Blickrichtung blick) in Weltfeldern. Quelle für laeden.ts und quests.ts (Leitstelle 15.12.: Werkstatt verschiebt NPCs). Trödler stehen in troedler_standorte.json. Prüfung: test/npc-orte.test.mjs. kontor_haendler (16.12., Nutzer-Wunsch): Händler hinter dem Tresen der Handelskontore – x/y Platz hinter dem Schalter, blick zum Kunden-Stehplatz (vor), kontor = Schalter in stationen_orte.json (Gruppe kontore); Antippen öffnet das Kontor-Fenster wie der Tresen. Nur Daten: Anzeige Godot, Antippen Server.",
  "laeden": {
   "waffen": {"x":6439.2,"y":6439.2,"blick":[0,-1],"vor":[6439.5,6436.5]},
   "ruestung": {"x":6443.6,"y":6442.2,"blick":[0,-1],"vor":[6443.5,6439.5]},
@@ -221,5 +221,11 @@
   "merle_haff": {"x":12248,"y":9702.5,"blick":[0,-1]},
   "hauke_morn": {"x":12247,"y":9633,"blick":[0,1]},
   "jagdmeisterin_runa": {"x":6458.5,"y":6690.5,"blick":[0,1]}
+ },
+ "kontor_haendler": {
+  "sandwaage_vorsteher": {"ort":"sandwaage","x":7240.5,"y":6636.85,"blick":[0,1],"vor":[7240.5,6638.85],"modell":"npc.haendler_sued","name":"Idris Qadir","rolle":"Kontorvorsteher","kontor":"sandwaage_schalter_2","spruch":"Wer hier verkauft, verkauft an alle Karawanen zugleich. Nenn mir Ware und Preis.","spruch_en":"Whoever sells here sells to every caravan at once. Name your goods and your price."},
+  "sandwaage_schreiberin": {"ort":"sandwaage","x":7239.09,"y":6636.26,"blick":[-0.707,0.707],"vor":[7237.67,6637.68],"modell":"npc.glutbrunn_frau","name":"Samira Hadad","rolle":"Schreiberin","kontor":"sandwaage_schalter_1","spruch":"Ich führe die Bücher. Deine Aufträge sind bei mir sicher, bis du sie abholst.","spruch_en":"I keep the ledgers. Your orders are safe with me until you collect them."},
+  "steinhag_vorsteher": {"ort":"steinhag","x":6995.5,"y":5996.4,"blick":[0,-1],"vor":[6995.5,5994.4],"modell":"npc.bergmann","name":"Bertram Eisenhut","rolle":"Kontorvorsteher","kontor":"steinhag_schalter_2","spruch":"Erz, Kohle, Pelz – alles geht über diesen Tresen, auch für die Karawanen im Süden.","spruch_en":"Ore, coal, pelts – everything crosses this counter, even for the caravans in the south."},
+  "steinhag_schreiberin": {"ort":"steinhag","x":6996.91,"y":5996.99,"blick":[0.707,-0.707],"vor":[6998.33,5995.57],"modell":"npc.bergfrau","name":"Wilda Kupfer","rolle":"Schreiberin","kontor":"steinhag_schalter_1","spruch":"Hier steht jeder Auftrag mit Siegel im Buch. Der Markt ist derselbe wie im Sand.","spruch_en":"Every order is entered in the book with a seal. The market is the same as in the sands."}
  }
 }
