@@ -581,6 +581,62 @@ func _jagd_stand(m: Dictionary) -> void:
 func jagd_an() -> bool:
 	return etappe_an(1)
 
+# ───── Etappe 2: Lichtergrotte (server/src/grotte.ts, shared/lichtergrotte*.ts; Web: client/src/grotte.ts, welt3d/grotteimraum.ts) ─────
+## m ohne t: {tat:"start", welt:true} (am Grottenmund) · {tat:"tippe", i} (Irrwisch) · {tat:"ende"} · {tat:"info"} · {tat:"kiste", bank?:true} · {tat:"kaufen", id}
+func grotte_senden(m: Dictionary) -> void:
+	_aktiv_zuletzt = Time.get_ticks_msec()
+	var n := m.duplicate()
+	n["t"] = "grotte"
+	if String(n.get("tat", "")) == "start":
+		_pos_melden(true)   # der Server prüft die Nähe zum Grottenmund an der Server-Stelle
+	_senden(n)
+
+func grotte_an() -> bool:
+	return etappe_an(2)
+
+## Läuft gerade ein Durchgang in der Grotte (Raum in der Welt)?
+func grotte_laeuft() -> bool:
+	return bool(Spielzustand.grotte.get("laeuft", false))
+
+func _grotte(m: Dictionary) -> void:
+	var g: Dictionary = Spielzustand.grotte
+	match String(m.get("tat", "")):
+		"start":
+			g["karte"] = m.get("karte", {}) if m.get("karte") is Dictionary else {}
+			g["welt"] = bool(g["karte"].get("welt", false))
+			g["laeuft"] = true
+			g["stand"] = {}
+			g["ende"] = {}
+			g["fehler"] = ""
+			_system("Lichtergrotte: der erste Durchgang ist frei. | Glimmer Grotto: your first run is free." if bool(m.get("erster", false)) else "Lichtergrotte: Eintritt bezahlt. | Glimmer Grotto: entry paid.")
+		"stand":
+			g["stand"] = m
+			var ev: Array = m.get("ev", []) if m.get("ev") is Array else []
+			if "laterne_aus" in ev:
+				_system("Eine Laterne ist erloschen. Bring ihr drei Kristalle. | A lantern has gone out. Bring it three crystals.")
+		"ende":
+			g["laeuft"] = false
+			g["stand"] = {}
+			g["ende"] = m
+			g["kiste"] = {}
+			grotte_senden({"tat": "info"})   # Marken und Funken nach dem Durchgang
+			Spielzustand.grotte = g
+			Spielzustand.grotte_geaendert.emit()
+			Spielzustand.grotte_zeigen.emit()
+			return
+		"info":
+			g["info"] = m
+		"kiste":
+			g["kiste"] = m
+		"nein":
+			g["fehler"] = String(m.get("text", ""))
+			_system(String(m.get("text", "")))
+		"text":
+			g["meldung"] = String(m.get("text", ""))
+			_system(String(m.get("text", "")))
+	Spielzustand.grotte = g
+	Spielzustand.grotte_geaendert.emit()
+
 ## Etappe 1, Lagerscheine: sind sie in dieser Welt an? (Etappen-Schalter wie shared/lagerschein.ts lagerscheinAn = teilAn(1))
 func lagerschein_an() -> bool:
 	return etappe_an(1)
@@ -1781,6 +1837,8 @@ func _nachricht(roh: String) -> void:
 				_system(String(m.text))
 		"jagd":
 			_jagd(m)
+		"grotte":   # Etappe 2: Lichtergrotte
+			_grotte(m)
 		"splitterstein":   # Etappe 1: Antwort beim Binden
 			if m.has("text"):
 				_system(String(m.text))
@@ -1806,6 +1864,9 @@ func _nachricht(roh: String) -> void:
 			_system("Gekauft: %s für %d Splitter. | Bought: %s for %d shards." % [g.get("name", m.get("g", "")), int(m.get("preis", 0)), g.get("name", m.get("g", "")), int(m.get("preis", 0))])
 		"dialog":
 			Spielzustand.dialog_setzen(m)
+			if String(m.get("oeffne", "")) == "grotte":   # Liam: Fenster der Lichtergrotte (Eintritt, Kiste, Laden)
+				grotte_senden({"tat": "info"})
+				Spielzustand.grotte_zeigen.emit()
 		"quests":
 			_quest_roh = m.get("b", {}) if m.get("b") is Dictionary else {}
 			Spielzustand.questpunkte = int(m.get("punkte", 0))

@@ -87,6 +87,12 @@ signal jagd_geaendert()
 ## Jagd-Fenster zeigen: {art: "angebote", angebote} | {art: "dialog", tafel, kosten, genug}
 signal jagd_zeigen(daten: Dictionary)
 var jagd: Dictionary = {}
+## Etappe 2, Lichtergrotte (Netz „grotte“): {laeuft, welt, karte, stand, ende, info, kiste, fehler, meldung}
+## karte: {ox, oy, b, h, laternen, steine, dauer, …} · stand: {s, held:{x,y,l,k}, lichter:[{i,a,x,y,r,g}], laternen:[{h,aus}], stein, vorlauf, wische:[{l}], punkte, xp, ev}
+signal grotte_geaendert()
+## Grotten-Fenster zeigen (Liam, Lichtkiste, Ende eines Durchgangs)
+signal grotte_zeigen()
+var grotte: Dictionary = {}
 
 ## "getrennt" | "verbindet" | "angemeldet" | "im_spiel"
 var verbindung := "getrennt":

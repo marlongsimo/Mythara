@@ -59,6 +59,11 @@ func _ready() -> void:
 	# Etappe 1, Jagdaufträge: Tafel/Meisterin → Fenster; der laufende Auftrag über das Leistensymbol „Jagdauftrag“
 	Spielzustand.jagd_zeigen.connect(func(d: Dictionary): fenster_oeffnen("jagd", "jagd", d))
 	Spielzustand.etappen_geaendert.connect(func(): _neu())   # Etappe 1: Jagd-Symbol statt Karte in der Leiste
+	# Etappe 2, Lichtergrotte: Fenster (Liam, Lichtkiste, Ende eines Durchgangs) und die Leiste oben während eines Durchgangs
+	Spielzustand.grotte_zeigen.connect(func(): fenster_oeffnen("grotte", "grotte", {}))
+	var gl := Control.new()
+	gl.set_script(load("res://hud/grotte_leiste.gd"))
+	add_child(gl)
 	resized.connect(func(): if size != _letzte: _neu())
 	_neu()
 
