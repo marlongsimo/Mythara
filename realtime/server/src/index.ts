@@ -24,7 +24,7 @@ import { TICK, ZUSTAND_JE, PROTOKOLL, taktSetzen, SPIEL_TICK, HELDEN, MONSTER, K
 import { Sim, Eingabe, angriffVerzoegern } from "../../shared/sim";
 import { setzeKarte, karteNehmen, GRUNDKARTE } from "../../shared/karte";
 import { KARTEN, FEIN, darfKaempfen, ORTSTUFE, STRECKEN, WELTZONEN, WELTZONE, WELTGEBIETE, weltRegionBei } from "../../shared/karten";
-import { anNutzer, weltAnAlle, weltChatAnAlle, weltAlleTrennen, stufeVon, adminInWelt, weltVon } from "./welt";
+import { anNutzer, weltAnAlle, weltChatAnAlle, weltAlleTrennen, stufeVon, adminInWelt, weltVon, reiseZielOffen } from "./welt";
 import { planLaden, planSetzen, planSpeichern, planVon, updateStand, updateTakt, zeitpunktAus, instanzenGesperrt } from "./update";
 import { handelAlleAbbrechen } from "./handel";
 import { inventareAlleSichern, aufnehmen as invAufnehmen } from "./inventar";
@@ -211,7 +211,7 @@ function namenMelden(Z: Zone) { const m = JSON.stringify({ t: "namen", liste: [.
 const plaetze = new Set<Platz>();
 /* ---------- Koop-Gruppen: nur im Arbeitsspeicher, über einen Code aus sechs Buchstaben. Der Anführer spielt die Kampagne, bis zu zwei Mitspieler kommen in seine Kämpfe. ---------- */
 interface Warter { ws: WebSocket; nutzer: string; name: string; held: string; bereit?: boolean }
-interface Raum { code: string; fuehrer: string; fuehrerName: string; warten: Set<Warter>; kampf: Platz | null; zuletzt: number;
+interface Raum { code: string; fuehrer: string; fuehrerName: string; warten: Set<Warter>; /** Sicherheit 16.12.: alle, die je im Wartebereich waren */ dabei?: Set<string>; kampf: Platz | null; zuletzt: number;
   /* gemeinsames Dorf: wo die Gruppe ist und der Questfortschritt (Merker) des Anführers – Mitspieler sehen und ändern denselben */ ort: string | null; merker: Record<string, true>;
   /* Aufbruchslager: Vor dem gemeinsamen Aufbruch wählt jeder seinen Helden (keiner doppelt) und meldet sich bereit */ lager: string | null }
 const raeume = new Map<string, Raum>();
@@ -452,6 +452,7 @@ function kampfVerbindung(ws: WebSocket, req: { url?: string }): void {
           zoneBetreten(p, karte, ort, typ, Number(ep[typ]) || 0, name, wo); if (ws.readyState === WebSocket.OPEN) los(); return; }
         if (mitglied) { /* Koop-Mitspieler: in den laufenden Kampf des Anführers; der Fortschritt zählt auch für ihn */
           const R = raeume.get(raum), H = R && R.kampf; if (!R || !H || !H.sim || !H.kampf || H.kampf.karte !== karte || H.kampf.ort !== ort || H.kampf.fertig) { console.log("Koop abgelehnt: kein laufender Kampf in", raum); ws.close(4404, "kein gemeinsamer kampf"); return; }
+          if (!nutzer || !(R.dabei && R.dabei.has(nutzer))) { console.log("Koop abgelehnt: nicht in der Gruppe", raum); ws.close(4403, "nicht in der gruppe"); return; } /* Sicherheit 16.12.: nur, wer im Wartebereich war */
           if ((H.mit || new Set()).size >= 2) { ws.close(4409, "gruppe voll"); return; }
           const id = H.sim.uebernehmen(held); if (!id) { ws.close(4409, "kein platz"); return; } const typ = (H.sim.nach(id) as { typ: string }).typ; H.sim.setzeErfahrung(typ, Number(ep[typ]) || 0);
           p.haupt = H; p.heldId = id; p.kampf.team = [typ]; (H.mit = H.mit || new Set()).add(p); Sitz.drin(ws); if (frist) clearTimeout(frist); console.log("Koop: Mitspieler kommt dazu", ort + "/" + karte, typ); if (ws.readyState === WebSocket.OPEN) los(); return; }
@@ -476,7 +477,9 @@ function kampfVerbindung(ws: WebSocket, req: { url?: string }): void {
       const m = e as { art?: unknown; anzahl?: unknown }, ids = p.zone.sim.statisten(String(m.art || ""), { x: h.x, y: h.y }, Number(m.anzahl) || 1); console.log("Film: Statisten", String(m.art), ids.length); return; }
     if ((e as { t: string }).t === "da") return; /* Lebenszeichen des Browsers (es gab Eingaben, etwa im Chat): zählt gegen die Inaktivität */
     if ((e as { t: string }).t === "verlassen") { void buchen(p, true); return; }
-    if ((e as { t: string }).t === "abreise") { if (p.zone && p.heldId && !p.zoneWeg) { p.abreise = (e as { tp?: unknown }).tp === false ? "tor" : "tp"; zoneVerlassen(p); } return; } /* Teleport: Held sofort aus der Kampfwelt, neu beginnt er in der Waldmark */
+    if ((e as { t: string }).t === "abreise") { if (p.zone && p.heldId && !p.zoneWeg) { const nu = p.kampf && p.kampf.nutzer, h = p.zone.sim.nach(p.heldId);
+      if (nu && h && !h.tot && Date.now() - (p.kampfZ || 0) < KAMPF_RUHE_MS && !reiseZielOffen(nu)) { console.log("Welt:", p.name || "?", "abreise im Kampf abgelehnt"); return; } /* Sicherheit 16.12.: kein Entkommen kurz vor dem Tod; Reisen, die der Server erlaubt hat, gehen */
+      p.abreise = (e as { tp?: unknown }).tp === false ? "tor" : "tp"; zoneVerlassen(p); } return; } /* Teleport: Held sofort aus der Kampfwelt, neu beginnt er in der Waldmark */
     if ((e as { t: string }).t === "stil") { /* v3: Angriffsstil gewählt (Index der Kampfart, 1 = Standard) – Kampfwerte neu */
       if (p.v1) { p.v1.stil = stilPruefen((e as { stil?: unknown }).stil); if (p.zone && p.heldId) p.zone.sim.kampfwerteSetzen(p.heldId, kampfwerteVon(p.v1)); } else p.stilVorab = (e as { stil?: unknown }).stil; /* Held lädt noch: merken */ return; }
     if ((e as { t: string }).t === "ausruestung") { /* v1: anderes angelegt – Kampfwerte neu (nur eigene Gegenstände, siehe kampfv1.ts) */
@@ -521,7 +524,7 @@ function warten(ws: WebSocket, code: string, fuehrer: boolean) {
     for (const o of [...R.warten]) if (o.nutzer === nutzer) { R.warten.delete(o); try { o.ws.close(1000, "neu verbunden"); } catch { /* schon zu */ } } /* dieselbe Person nur einmal */
     if (new Set([...R.warten].map((o) => o.nutzer).concat(nutzer)).size > 3) { ws.close(4409, "gruppe voll"); return; }
     const vergeben = new Set([...R.warten].map((o) => o.held)); let held2 = held; if (vergeben.has(held2)) held2 = Object.keys(HELDEN).find((k) => !vergeben.has(k)) || held2; /* jeder Held nur einmal */
-    w = { ws, nutzer, name, held: held2 }; R.warten.add(w); R.zuletzt = Date.now(); console.log("Koop: Gruppe", code, fuehrer ? "gegründet" : "beigetreten", "·", R.warten.size, "da"); gruppeMelden(R);
+    w = { ws, nutzer, name, held: held2 }; R.warten.add(w); (R.dabei = R.dabei || new Set()).add(nutzer); R.zuletzt = Date.now(); console.log("Koop: Gruppe", code, fuehrer ? "gegründet" : "beigetreten", "·", R.warten.size, "da"); gruppeMelden(R);
     if (!fuehrer && R.kampf && R.kampf.kampf && !R.kampf.kampf.fertig) ws.send(JSON.stringify({ t: "los", ort: R.kampf.kampf.ort, kampf: R.kampf.kampf.karte })); /* Kampf läuft schon: gleich dazu */
     else if (!fuehrer && R.ort) ws.send(JSON.stringify({ t: "ort", ort: R.ort, merker: R.merker })); /* die Gruppe ist in einem Dorf: mitreisen */ });
   const weg = () => { clearTimeout(frist); if (R && w) { R.warten.delete(w); R.zuletzt = Date.now(); gruppeMelden(R); const m = JSON.stringify({ t: "weg", n: w.name }); for (const o of R.warten) if (o.ws.readyState === WebSocket.OPEN) o.ws.send(m); } }; ws.on("close", weg); ws.on("error", weg);

@@ -98,6 +98,8 @@ export interface Zustand { tick: number; phase: "lauf" | "sieg"; zeit: number; s
   w: Array<[number, number, string, number, number, number, number, number, number, number, number, number, number]>; // id, held, typ, team, x, y, blick, lp, max, bits, tot, schutz, modus
   g: Array<[number, number, number, string]>; b?: Array<[number, number, number, number]>; /* Beute am Boden: id, x, y, Anzahl */ ev: Ereignis[]; st?: Record<string, [number, number]>; sl?: [number, number, number, number]; pr?: number; /* Herausforderung: 0 läuft, 1 geschafft, 2 verfehlt */ /* Schleuse: x, y, offen (1/0), Fortschritt beim Schließen 0–1 */ /* Stufe und Erfahrung je Held im Team */ ich: { id: number; cdQ: number; cdE: number; cdR: number; zielId: number; wieder: number; modus: number; stufe?: number; ep?: number; /** Kampfregeln v2: Skill-XP gesamt und Angriffsstil (0, 1 = Normal, 2) */ xp?: SkillXp; stil?: number; /** Sprint: Ausdauer in Prozent, an (1/0) */ ausdauer?: [number, number]; /** Etappe 2: Spezialenergie (0–100), nächster Angriff markiert (1), Waffe kann Spezial (1) */ spez?: [number, number, number] } }
 
+/** Sicherheit 16.12.: so weit (Felder) darf ein Laufziel höchstens vom Helden entfernt sein */
+export const LAUF_WEIT_MAX = 200;
 export class Sim {
   /** Takt dieser Simulation (s je Schritt): beim Anlegen der globale (config DT); Kampagnenkämpfe auf dem Server behalten 1/20 auch im Spieltakt der Welt */
   dt = DT;
@@ -327,7 +329,7 @@ export class Sim {
     if (h.tot || (this.phase !== "lauf" && !STAERKE.beute)) return;
     const zahl = (v: unknown) => typeof v === "number" && Number.isFinite(v);
     if (e.t === "richtung") { if (!zahl(e.x) || !zahl(e.y)) return; const l = Math.hypot(e.x, e.y); if (l < 0.05) { h.rx = 0; h.ry = 0; } else { const k = Math.min(1, l) / l; h.rx = e.x * k; h.ry = e.y * k; h.pfad = this.felder ? h.pfad.slice(0, 1) : []; } }
-    else if (e.t === "lauf") { if (!zahl(e.x) || !zahl(e.y)) return; h.zielId = 0; h.rx = 0; h.ry = 0; h.pfad = this.wegZu(h, { x: e.x, y: e.y }); }
+    else if (e.t === "lauf") { if (!zahl(e.x) || !zahl(e.y) || Math.hypot(e.x - h.x, e.y - h.y) > LAUF_WEIT_MAX) return; /* Sicherheit 16.12.: kein Weg quer über die ganze Welt */ h.zielId = 0; h.rx = 0; h.ry = 0; h.pfad = this.wegZu(h, { x: e.x, y: e.y }); }
     else if (e.t === "ziel") { if (e.id === 0) { h.zielId = 0; return; } const z = this.nach(e.id); if (!z || z.tot || !this.gleich(h, z) || this.verborgen(h, z)) return; if (this.weltZeit && !this.darf(h, z)) { this.ev.push({ a: "text", id: z.id, t: "Kämpft schon mit jemand anderem" }); return; } const heilt = this.waffe(h).art === "heil"; if (z.team !== h.team ? !heilt : heilt) h.zielId = z.id; }
     else if (e.t === "modus") { if (!h.kw) this.wechsel(h); } /* v1: nur Angreifen – kein Waffenwechsel */
     else if (e.t === "auto") { h.auto = e.an !== false; }
