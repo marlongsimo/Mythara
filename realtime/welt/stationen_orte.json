@@ -95,6 +95,8 @@
   "rotbucht_bankschalter": {"x":7849.6,"y":7381.1}
  },
  "bankkisten": {
+  "ws_steinhag_kontor_bankkiste": {"x":7005.0,"y":5992.5},
+  "ws_sandwaage_kontor_bankkiste": {"x":7230.5,"y":6640.75},
   "rabenmoor_bankkiste": {"x":6312.5,"y":6705.15},
   "moewenbucht_bankkiste": {"x":6223.5,"y":7156.8},
   "bergwerk_bankkiste": {"x":7118.5,"y":5821.8},
@@ -114,5 +116,13 @@
  },
  "salons": {
   "nia": {"x":6465.5,"y":6429.6}
+ },
+ "kontore": {
+  "sandwaage_schalter_1": {"x":7237.67,"y":6637.68,"name":"Handelskontor von Sandwaage"},
+  "sandwaage_schalter_2": {"x":7240.5,"y":6638.85,"name":"Handelskontor von Sandwaage"},
+  "sandwaage_schalter_3": {"x":7243.33,"y":6637.68,"name":"Handelskontor von Sandwaage"},
+  "steinhag_schalter_1": {"x":6998.33,"y":5995.57,"name":"Handelskontor von Steinhag"},
+  "steinhag_schalter_2": {"x":6995.5,"y":5994.4,"name":"Handelskontor von Steinhag"},
+  "steinhag_schalter_3": {"x":6992.67,"y":5995.57,"name":"Handelskontor von Steinhag"}
  }
 }

@@ -60,9 +60,15 @@ func stil_typ(typ: String) -> String:
 			return k
 	return ""
 
+## werk (werkstatt.gd): weiter unten bei den Brücken deklariert
+var plaene := {}  ## Haus-Generator: Bauplan-id -> Bauplan (neue Häuser ohne fertiges Modell, gebaut aus den Bauteilen)
+var _hausbau
+
 func art(typ: String) -> String:
 	if haus_datei(typ) != "":
 		return "gebaeude"
+	if plaene.has(typ):
+		return "plan"
 	if stil_typ(typ) != "":
 		return "glb"
 	if ResourceLoader.exists("res://haus/kleinteile/%s.glb" % typ):
@@ -132,6 +138,17 @@ func bauen(typ: String) -> Node3D:
 				_mi(wurzel, t[0], t[1], klar)
 			for t in v["dach"]:
 				_mi(dach, t[0], t[1], klar)
+		"plan":
+			if _hausbau == null:
+				_hausbau = preload("res://werkstatt/hausbau.gd").new()
+			var st: Array = werk.hausgen.stil_an_name(stil_jetzt) if werk != null else ["holz", "ziegel"]
+			_hausbau.wand = st[0]
+			_hausbau.deckung = st[1]
+			var h: Node3D = _hausbau.bauen(plaene[typ])
+			var dach := Node3D.new()
+			dach.name = "dach"
+			wurzel.add_child(dach)
+			wurzel.add_child(h)
 		"klein":
 			_mi(wurzel, welt._klein_mesh(typ), Transform3D.IDENTITY, haupt._klar_material())
 		"bib":
