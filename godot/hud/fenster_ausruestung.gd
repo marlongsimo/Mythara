@@ -14,10 +14,8 @@ static var test_etappen: Array = []   # nur Tests/Bilder: Etappen ohne Server
 static func plaetze_offen() -> Array:
 	var da := ["kopf", "waffe", "brust", "nebenhand", "beine"]
 	var et: Array = test_etappen if not test_etappen.is_empty() else Spielzustand.etappen
-	if 1 in et:
-		da.append_array(["hals", "ring"])
-	if 2 in et:
-		da.append_array(["haende", "fuesse"])
+	if 1 in et or 2 in et:   # Hände und Füße mit Etappe 1 (Jagdmarken-Laden, Nutzer 16.12.); Etappe 2 bringt Liams Schuhe
+		da.append_array(["hals", "ring", "haende", "fuesse"])
 	return da
 ## [Platz, Spalte, Zeile] der sichtbaren Plätze (Zeilen ohne Platz fallen weg)
 static func plaetze() -> Array:

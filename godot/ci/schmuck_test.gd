@@ -15,9 +15,9 @@ func _ready() -> void:
 	_pruef(A.plaetze().size() == 5 and A.zeilen() == 3, "ohne Etappe: 5 Plätze, 3 Zeilen")
 	A.test_etappen = [1]
 	var p1: Array = A.plaetze().map(func(p): return p[0])
-	_pruef(p1.size() == 7 and "hals" in p1 and "ring" in p1 and A.zeilen() == 4, "Etappe 1: + Hals und Ring, 4 Zeilen %s" % str(A.plaetze()))
+	_pruef(p1.size() == 9 and "hals" in p1 and "ring" in p1 and "haende" in p1 and "fuesse" in p1 and A.zeilen() == 5, "Etappe 1: + Hals, Ring, Hände, Füße (Jagdmarken-Laden, Nutzer 16.12.), 5 Zeilen %s" % str(A.plaetze()))
 	A.test_etappen = [1, 2]
-	_pruef(A.plaetze().size() == 9 and A.zeilen() == 5, "Etappe 2: + Hände und Füße, 5 Zeilen")
+	_pruef(A.plaetze().size() == 9 and A.zeilen() == 5, "Etappe 2: dieselben 9 Plätze, 5 Zeilen")
 	A.test_etappen = [1]
 	_pruef(Netz.reise_rest("amulett_der_wacht", null) == 5, "Amulett ohne Merker: voll (5)")
 	_pruef(Netz.reise_rest("amulett_der_wacht", {"reise": 2}) == 2, "Amulett mit reise 2: 2")
