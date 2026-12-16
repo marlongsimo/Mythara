@@ -110,5 +110,11 @@
 "Bankkiste": "Bank chest",
 "Splitterstein binden": "Bind shard stone",
 "Gebunden": "Bound",
-"Binden (%d Splitter)": "Bind (%d shards)"
+"Binden (%d Splitter)": "Bind (%d shards)",
+"Hals": "Neck",
+"Ring": "Ring",
+"Hände": "Hands",
+"Füße": "Feet",
+"Ladungen: %d": "Charges: %d",
+"Reiben: %s": "Rub: %s"
 }

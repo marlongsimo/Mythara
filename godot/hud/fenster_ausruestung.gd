@@ -6,22 +6,55 @@ extends RFenster
 ## Nur Theme (hud/riftmere.tres). Besitzer: HUD.
 static func themed() -> bool: return true
 static func titel() -> String: return "Ausrüstung"
-## Platz → [Spalte, Zeile]; Reihenfolge wie PLAETZE in shared/gegenstaende.ts
-const PLAETZE := [["kopf", 1, 0], ["waffe", 0, 1], ["brust", 1, 1], ["nebenhand", 2, 1], ["beine", 1, 2]]
-const PLATZ_NAME := {"kopf": "Kopf", "waffe": "Waffe", "brust": "Brust", "nebenhand": "Nebenhand", "beine": "Beine"}
+## Ausrüstungskreuz 3 × 5 wie im Web (client/src/rahmen.ts KREUZ, Nutzer 02.12.): Reihen ohne sichtbaren Platz fallen weg.
+## Hals und Ring erst mit Etappe 1, Hände und Füße mit Etappe 2 (Etappen-Schalter der Welt; shared/gegenstaende.ts PLAETZE).
+const KREUZ := [[".", "kopf", "."], ["umhang", "hals", "."], ["waffe", "brust", "nebenhand"], ["haende", "beine", "ring"], [".", "fuesse", "."]]
+const PLATZ_NAME := {"kopf": "Kopf", "waffe": "Waffe", "brust": "Brust", "nebenhand": "Nebenhand", "beine": "Beine", "hals": "Hals", "ring": "Ring", "haende": "Hände", "fuesse": "Füße"}
+static var test_etappen: Array = []   # nur Tests/Bilder: Etappen ohne Server
+static func plaetze_offen() -> Array:
+	var da := ["kopf", "waffe", "brust", "nebenhand", "beine"]
+	var et: Array = test_etappen if not test_etappen.is_empty() else Spielzustand.etappen
+	if 1 in et:
+		da.append_array(["hals", "ring"])
+	if 2 in et:
+		da.append_array(["haende", "fuesse"])
+	return da
+## [Platz, Spalte, Zeile] der sichtbaren Plätze (Zeilen ohne Platz fallen weg)
+static func plaetze() -> Array:
+	var da := plaetze_offen()
+	var aus: Array = []
+	var zeile := 0
+	for r in KREUZ:
+		var hat := false
+		for sp in 3:
+			if String(r[sp]) in da:
+				aus.append([String(r[sp]), sp, zeile])
+				hat = true
+		if hat:
+			zeile += 1
+	return aus
+static func zeilen() -> int:
+	var z := 0
+	for p in plaetze():
+		z = maxi(z, int(p[2]) + 1)
+	return z
 const PLATZBILD := {
 	"kopf": '<path d="M5 14c0-5 3-9 7-9s7 4 7 9v5h-4l-1-5h-4l-1 5H5z"/><path d="M9 10h6"/>',
 	"beine": '<path d="M7 3h10l1 7-2 11h-3l-1-9-1 9H8L6 10z"/>',
 	"waffe": '<path d="M5 19 15.5 8.5M14 5l5 5M12.5 6.5l5 5M6.5 15.5l2 2M4 20l2-2"/>',
 	"brust": '<path d="M8 4 4 7l2 4 2-1v10h8V10l2 1 2-4-4-3c-1 1.5-2.4 2-4 2s-3-.5-4-2z"/>',
 	"nebenhand": '<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="2.5"/>',
+	"hals": '<path d="M6 4c0 6 3 9 6 9s6-3 6-9"/><circle cx="12" cy="16.5" r="3"/>',
+	"ring": '<circle cx="12" cy="14" r="5.5"/><path d="M10 6.5 12 4l2 2.5"/>',
+	"haende": '<path d="M8 20v-8l-2-3 1-2 3 3V5h2v6h1V4h2v7h1V6h2v9l-2 5z"/>',
+	"fuesse": '<path d="M8 4h4v9l6 3v3H6z"/>',
 }
 const SLOT := 48.1       ## CSS-Punkte
 const LUECKE := 4.2
 var _wurzel: Control
 
 func _init() -> void:
-	elem = Vector2(177.0, 232.5)
+	elem = Vector2(177.0, 232.5 + maxi(0, zeilen() - 3) * (SLOT + LUECKE))   # je Zeile über drei ein Feld höher
 
 func _inhalt_bauen() -> void:
 	# Knopf „i“ (Werte der Ausrüstung): 21,3 × 21,3 CSS-Punkte links im Kopf, Stil wie der Umschalter im Rucksack
@@ -49,7 +82,10 @@ func _zeichnen() -> void:
 		aus = inv["ausgeruestet"]
 	var C := 3.0
 	var hoch := 0.0
-	for p in PLAETZE:
+	var ad: Dictionary = {}
+	if inv is Dictionary and inv.get("roh") is Dictionary and inv["roh"].get("angelegtD") is Dictionary:
+		ad = inv["roh"]["angelegtD"]
+	for p in plaetze():
 		var id := String(aus.get(p[0], ""))
 		var f := Button.new()
 		f.theme_type_variation = "Ifeld"
@@ -79,6 +115,16 @@ func _zeichnen() -> void:
 			bild.texture = GhBau.svg_tex("platz_" + pl, GhBau.strich_svg(PLATZBILD.get(pl, "")), roundi(k), Color("cdb98a"))
 			bild.modulate = Color(1, 1, 1, 0.35)
 		f.add_child(bild)
+		var rest := Netz.reise_rest(id, ad.get(pl)) if id != "" else -1
+		if rest >= 0:   # Reise-Schmuck: übrige Ladungen oben links (wie die Menge im Rucksack)
+			var m := Label.new()
+			m.theme_type_variation = "Menge"
+			m.text = str(rest)
+			m.add_theme_color_override("font_color", Color("8fe3ff") if rest > 0 else Color("d06a5a"))
+			m.position = Vector2(RAND + 15.0, RAND + 3.0)
+			m.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			f.add_child(m)
+			f.tooltip_text += "\n" + (Tx.t("Ladungen: %d") % rest)
 
 
 ## Kurz/lang wie im Rucksack: 0,5 s halten öffnet das Menü, sonst legt Loslassen ab
@@ -106,7 +152,12 @@ func _menue(pl: String) -> void:
 	var h := Bhl.hud_von(self)
 	if id == "" or h == null or not h.has_method("fenster_oeffnen"):
 		return
-	var akt: Array = [{"text": Tx.t("Ablegen"), "sym": "⬇️", "tat": func(): Netz.inventar_ausziehen(pl), "haupt": true}]
+	var akt: Array = []
+	var R: Dictionary = Netz.reise_schmuck().get(id, {})
+	for z in R.get("ziele", []):   # Reise-Schmuck (Amulett der Wacht): reiben → Ziel wählen (eine Ladung)
+		var zid := String(z["id"])
+		akt.append({"text": Tx.t("Reiben: %s") % String(z["name"]), "sym": "✨", "tat": func(): Netz.schmuck_reiben(zid, {"platz": pl})})
+	akt.insert(0, {"text": Tx.t("Ablegen"), "sym": "⬇️", "tat": func(): Netz.inventar_ausziehen(pl), "haupt": true})
 	var p: Vector2 = h.get_local_mouse_position()
 	h.fenster_oeffnen("aktionsmenue", "aktionsmenue", {"x": p.x, "y": p.y, "gruppen": [{"kopf": Bhl.name_von(id), "farbe": Bhl.name_farbe(Bhl.seltenheit(id)), "aktionen": akt}]})
 
