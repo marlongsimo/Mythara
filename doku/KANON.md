@@ -868,3 +868,4 @@ Ersetzt die bisherige Beute-Regel für die Skilling-Bosse. Axt und Spitzhacke al
 - **Handelskontor Steinhag – Modell** (Nutzer 16.12.): Der Nutzer hat es geliefert (doku/uebergabe/eingang/handelskontor/Handelskontore.zip, enthält beide Kontore). **In beiden Kontoren gibt es einen Bankier bzw. eine Bankkiste**, damit man direkt dort einzahlen und abheben kann.
 - **Migration 067 eingespielt** (Nutzer 16.12.): Handelskontor-Tabellen (Aufträge, Ablage, Verlauf, Meldungen) mit RLS, nur der Server hat Zugriff. #579 und #576 freigegeben. Bank in den Kontoren bleibt eine Bankkiste.
 - **Karawanenwagen und Kamele** (Nutzer 16.12.): liefert der Nutzer selbst als Modelle.
+- **Jagdauftrag in Godot** (Nutzer 16.12.): Das Leistensymbol „Jagdauftrag“ ersetzt den Karten-Knopf (wie im Web). Die Weltkarte öffnet sich über die Minikarte oben.
