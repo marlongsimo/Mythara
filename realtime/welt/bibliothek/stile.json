@@ -81,7 +81,8 @@
   "wueste": "glutsande",
   "lehm": "ockerlande",
   "ocker": "ockerlande",
-  "blume": "blumeninsel"
+  "blume": "blumeninsel",
+  "sandwaage": "glutsande"
  },
  "objekte": {
   "stil_eiche_01": "nat:Laubbaum_1_Sommer",

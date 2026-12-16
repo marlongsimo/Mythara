@@ -21104,7 +21104,7 @@
    "region": "fl_216_198",
    "land": "Die Glutsande",
    "x": 7220.5,
-   "y": 6616.5,
+   "y": 6618.5,
    "gegner": [
     "karawanenraeuber"
    ],
@@ -21118,8 +21118,8 @@
    "id": "gp_fl_216_198_1403",
    "region": "fl_216_198",
    "land": "Die Glutsande",
-   "x": 7279.5,
-   "y": 6630.5,
+   "x": 7243.5,
+   "y": 6614.5,
    "gegner": [
     "ockerhyaene"
    ],
@@ -21523,8 +21523,8 @@
    "id": "gp_fl_216_198_1430",
    "region": "fl_216_198",
    "land": "Die Glutsande",
-   "x": 7271.5,
-   "y": 6705.5,
+   "x": 7270.5,
+   "y": 6704.5,
    "gegner": [
     "glutskorpion"
    ],
@@ -22003,8 +22003,8 @@
    "id": "gp_fl_216_198_1462",
    "region": "fl_216_198",
    "land": "Die Glutsande",
-   "x": 7242.5,
-   "y": 6716.5,
+   "x": 7267.5,
+   "y": 6706.5,
    "gegner": [
     "grabwaechter"
    ],
@@ -45628,7 +45628,7 @@
    "id": "gp_fl_216_198_3044",
    "region": "fl_216_198",
    "land": "Die Glutsande",
-   "x": 7188.5,
+   "x": 7190.5,
    "y": 6669.5,
    "gegner": [
     "glutgeist"
@@ -45718,8 +45718,8 @@
    "id": "gp_fl_216_198_3050",
    "region": "fl_216_198",
    "land": "Die Glutsande",
-   "x": 7288.5,
-   "y": 6684.5,
+   "x": 7290.5,
+   "y": 6658.5,
    "gegner": [
     "ockerhyaene"
    ],
@@ -51343,8 +51343,8 @@
    "id": "gp_fl_216_198_3426",
    "region": "fl_216_198",
    "land": "Die Glutsande",
-   "x": 7225.5,
-   "y": 6714.5,
+   "x": 7252.5,
+   "y": 6713.5,
    "gegner": [
     "karawanenraeuber"
    ],

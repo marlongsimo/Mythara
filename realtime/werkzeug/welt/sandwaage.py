@@ -117,12 +117,30 @@ def main():
     if not any(NAME in str(q.get('grund')) for q in G['ausnahmen']):
         add = ',\n  {\n   "x": %s,\n   "y": %s,\n   "r": %d,\n   "grund": "Dorf %s (Großmarkt)"\n  }' % (MITTE[0], MITTE[1], RUHE_R, NAME)
         i = s.rindex('  }\n ]'); s = s[:i + 3] + add + s[i + 3:]; G = json.loads(s)
-    # Gegnerplätze im Ruhekreis nach außen schieben
+    # Gegnerplätze im Ruhekreis nach außen schieben: auf festen Sand/Fels, nicht in den Kreisen anderer Orte, ≥ 3 Felder neben Wegen
+    kreise = [(a['x'], a['y'], a['r']) for a in G['ausnahmen'] if 'x' in a and not str(a.get('grund', '')).startswith('Questkampf')]
+    def zeichen(x, y):
+        lx, ly = int(x - OX), int(y - OY)
+        return g[ly][lx] if 0 <= ly < len(g) and 0 <= lx < len(g[ly]) else None
+    def frei_gp(x, y):
+        if any(math.hypot(x - a, y - b) <= r + 1.5 for a, b, r in kreise): return False
+        if zeichen(x, y) not in set('uy.,g'): return False
+        return not any(zeichen(x + dx, y + dy) in set('ekp') for dx in range(-3, 4) for dy in range(-3, 4))
+    def suche(x, y, gut):
+        w0 = math.atan2(y - MITTE[1], x - MITTE[0])
+        for rad in range(0, 40, 2):
+            for k in range(0, 24):
+                w = w0 + (k // 2 + 1) * (math.pi / 12) * (1 if k % 2 else -1) if k else w0
+                nx = round(MITTE[0] + (RUHE_R + 4 + rad) * math.cos(w)) + 0.5; ny = round(MITTE[1] + (RUHE_R + 4 + rad) * math.sin(w)) + 0.5
+                if gut(nx, ny): return nx, ny
+        return None
     n = 0
     for q in G['plaetze']:
         d = math.hypot(q['x'] - MITTE[0], q['y'] - MITTE[1])
         if d > RUHE_R + 2: continue
-        f = (RUHE_R + 6) / max(d, 1); nx, ny = round(MITTE[0] + (q['x'] - MITTE[0]) * f) + 0.5, round(MITTE[1] + (q['y'] - MITTE[1]) * f) + 0.5
+        z = suche(q['x'], q['y'], frei_gp)
+        if not z: print('  kein freier Platz für', q['id']); continue
+        nx, ny = z
         i = s.index('"' + q['id'] + '"'); j = s.index('}', i); blk = s[i:j]
         b2 = re.sub(r'("x":\s*)[0-9.]+', lambda m: m.group(1) + str(nx), blk, count=1); b2 = re.sub(r'("y":\s*)[0-9.]+', lambda m: m.group(1) + str(ny), b2, count=1)
         s = s[:i] + b2 + s[j:]; n += 1; print(f"  Gegnerplatz {q['id']} {q['x']}|{q['y']} -> {nx}|{ny}")
@@ -133,10 +151,21 @@ def main():
         d = math.hypot(t['x'] - MITTE[0], t['y'] - MITTE[1])
         if d <= RUHE_R + 4:
             f = (RUHE_R + 8) / max(d, 1); t['x'], t['y'] = int(MITTE[0] + (t['x'] - MITTE[0]) * f), int(MITTE[1] + (t['y'] - MITTE[1]) * f); m += 1
-    if m: open(p, 'w').write(json.dumps(L, ensure_ascii=False, indent=0))
+    # Lager: ≥ 60 Felder von jedem Ort (Stadt, Dorf, Gehöft; Test welt-lager) und ≥ 12 vom Wall – zu nahe Lager rücken vom Ort weg
+    O = json.load(open(os.path.join(W, 'ortsnamen.json')))
+    orte = [(o['x'], o['y']) for o in O['orte'] if o['art'] in ('Stadt', 'Dorf')] + [tuple(gb['schrift']) for gb in O.get('gebiete', []) if gb.get('art') in ('Stadt', 'Dorf', 'Gehöft')]
+    def frei_lager(x, y):
+        if any(math.hypot(x - a, y - b) < 64 for a, b in orte): return False
+        if x0 - 12 <= x <= x1 + 12 and y0 - 12 <= y <= y1 + 12: return False
+        return zeichen(x, y) in set('uy.,g') and not any(zeichen(x + dx, y + dy) in set('ekp') for dx in range(-4, 5, 2) for dy in range(-4, 5, 2))
     for l in L['lager']:
         if 'x' in l and math.hypot(l['x'] - MITTE[0], l['y'] - MITTE[1]) < 62:
-            print(f"  ACHTUNG Lager {l.get('name')} {l['x']}|{l['y']} nur {math.hypot(l['x'] - MITTE[0], l['y'] - MITTE[1]):.0f} Felder entfernt")
+            z = suche(l['x'], l['y'], lambda a, b: frei_lager(a, b) and math.hypot(a - MITTE[0], b - MITTE[1]) >= 64)
+            if z:
+                print(f"  Lager {l['nr']} {l.get('name')} {l['x']}|{l['y']} -> {int(z[0])}|{int(z[1])}"); l['x'], l['y'] = int(z[0]), int(z[1]); m += 1
+            else:
+                print(f"  ACHTUNG Lager {l.get('name')} {l['x']}|{l['y']} nur {math.hypot(l['x'] - MITTE[0], l['y'] - MITTE[1]):.0f} Felder entfernt, kein freier Platz")
+    if m: open(p, 'w').write(json.dumps(L, ensure_ascii=False, indent=0))
     print(f'Sandwaage: {len(OBJEKTE)} Objekte gesetzt, {geraeumt} Büsche/Steine geräumt, Boden eben auf {ziel / 100:.2f}, {n} Gegnerplätze abgerückt')
 
 
