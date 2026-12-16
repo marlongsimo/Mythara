@@ -85,5 +85,10 @@
   "hoehe_max": 330.0,
   "feld": 34.0,
   "zeile": 15.0
+ },
+ "boss": {
+  "arbeit_takt": 1.5,
+  "arbeit_unten": 150.0,
+  "arbeit_dauer": true
  }
 }
