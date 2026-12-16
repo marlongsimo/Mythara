@@ -11,6 +11,7 @@ const SAETZE := {
 	"haendler": ["Schön, dich zu sehen. Komm ruhig wieder, wenn du etwas brauchst. | Good to see you. Come back whenever you need something.",
 		"Die Geschäfte laufen, danke der Nachfrage. | Business is going well, thanks for asking.",
 		"Heute ist ein guter Tag zum Handeln. | Today is a good day for trading."],
+	"tier": ["Mäh! | Baa!", "Määääh. | Baaaa.", "*kaut zufrieden weiter* | *keeps chewing contentedly*"],
 	"bewohner": ["Schöner Tag heute, nicht wahr? | Lovely day today, isn't it?",
 		"Ah, ein Wanderer. Pass auf dich auf da draußen. | Ah, a traveller. Take care out there.",
 		"Ich hab gerade alle Hände voll zu tun. Ein andermal, ja? | My hands are full right now. Another time, all right?",
@@ -20,6 +21,8 @@ const SAETZE := {
 ## Art der Figur für die allgemeinen Sätze
 static func art(e: Dictionary) -> String:
 	var n := String(e.get("name", "")) + " " + String(e.get("rolle", ""))
+	if n.begins_with("Schaf") or n.begins_with("Ziege"):
+		return "tier"
 	if n.contains("Wacht") or n.contains("Wache") or String(e.get("art", "")).contains("wache"):
 		return "wache"
 	if String(e.get("laden", "")) != "" or String(e.get("kontor", "")) != "" or n.contains("Händler") or n.contains("Kontor"):

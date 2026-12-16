@@ -43,5 +43,6 @@ func _ready() -> void:
 	_pruef(t != "" and z.size() == 1 and String(z[0].text) == t and chat[0].ends_with(t), "Gespräch und Chat zeigen den Satz (%s)" % t)
 	var fremd := {"name": "Wachtmann Test", "quest": "x"}
 	_pruef(Npcrede.art(fremd) == "wache" and Npcrede.satz("x", fremd).contains("|"), "ohne Spruch: allgemeiner Satz je Art (Wache)")
+	_pruef(Npcrede.art({"name": "Schaf (Berta)"}) == "tier", "Schafe und Ziegen: Tierlaute statt Sätze")
 	print("NPC_SPRUCH: ", "ok" if fehler == 0 else "FEHLER")
 	get_tree().quit(fehler)
