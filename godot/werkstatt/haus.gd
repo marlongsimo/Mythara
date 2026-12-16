@@ -8,14 +8,15 @@ extends Node3D
 const Hausbau := preload("res://werkstatt/hausbau.gd")
 const BAUPLAENE := "realtime/welt/bibliothek/bauplaene.json"
 const OBJEKTE := "realtime/welt/bibliothek/objekte.json"
-const DAECHER := [["sattel", "Satteldach"], ["walm", "Walmdach"], ["pult", "Pultdach"], ["zelt", "Zeltdach"], ["flach", "Flachdach"]]
-const ANBAUTEN := [["", "kein Anbau"], ["links", "Anbau links"], ["rechts", "Anbau rechts"], ["hinten", "Anbau hinten"]]
+const DAECHER := [["sattel", "Satteldach"], ["walm", "Walmdach"], ["pult", "Pultdach"], ["zelt", "Zeltdach"], ["flach", "Flachdach"], ["kuppel", "Kuppel"]]
+const ANBAUTEN := [["", "kein Anbau"], ["links", "Anbau links"], ["rechts", "Anbau rechts"], ["hinten", "Anbau hinten"], ["beide", "Anbau links und rechts"]]
+const VORHALLEN := [["", "keine Vorhalle"], ["3", "Vorhalle mit Bögen, 3 m"], ["4", "Vorhalle mit Bögen, 4 m"]]
 const ARTEN := [["wohnhaus", "Wohnhaus"], ["lager", "Lager / Scheune"], ["werkstatt", "Werkstatt"]]
 const MOEBEL := {"wohnhaus": [["tisch", 0.3, 0.45], ["bett", -0.3, 0.7], ["regal", 0.3, 0.85]], "lager": [["fass", -0.3, 0.4], ["saecke", 0.3, 0.5], ["heu", -0.2, 0.75]], "werkstatt": [["tisch", 0.0, 0.45], ["fass", -0.35, 0.8], ["regal", 0.3, 0.85]]}
 
 var w
 var hb := Hausbau.new()
-var p := {"breite": 6, "tiefe": 5, "geschosse": 1, "dach": "sattel", "first": "x", "anbau": "", "anbau_b": 3, "anbau_t": 3, "art": "wohnhaus", "name": "Neues Haus"}
+var p := {"breite": 6, "tiefe": 5, "geschosse": 1, "dach": "sattel", "first": "x", "anbau": "", "anbau_b": 3, "anbau_t": 3, "vorhalle": "", "art": "wohnhaus", "name": "Neues Haus"}
 var _vorschau: Node3D
 var _an := false
 var _ui := {}
@@ -53,19 +54,28 @@ func plan_aus(werte: Dictionary, id := "vorschau") -> Dictionary:
 	var B: int = werte["breite"]
 	var T: int = werte["tiefe"]
 	var gs: int = werte["geschosse"]
-	var haupt := {"id": "haupt", "x": -B / 2.0, "d": 0, "b": B, "t": T, "h": snappedf(gs * Hausbau.WH, 0.01), "wand": "bretter", "betretbar": true,
+	var vh: int = int(String(werte.get("vorhalle", ""))) if String(werte.get("vorhalle", "")) != "" else 0
+	var haupt := {"id": "haupt", "x": -B / 2.0, "d": vh, "b": B, "t": T, "h": snappedf(gs * Hausbau.WH, 0.01), "wand": "bretter", "betretbar": true,
 		"dach": {"form": werte["dach"], "hoehe": 1.7, "first": werte["first"], "ueber": 0.4, "deckung": "ziegel"}}
 	var koerper := [haupt]
 	var ab: String = werte["anbau"]
 	if ab != "":
 		var b2: int = werte["anbau_b"]
 		var t2: int = mini(werte["anbau_t"], T)
-		var k2 := {"id": "anbau", "b": b2, "t": t2, "h": Hausbau.WH, "wand": "bretter", "betretbar": false, "dach": {"form": "pult", "hoehe": 0.8, "first": "x", "ueber": 0.25, "deckung": "ziegel"}}
+		var flach: bool = werte["dach"] in ["flach", "kuppel"]
+		var k2 := {"id": "anbau", "b": b2, "t": t2, "h": Hausbau.WH, "wand": "bretter", "betretbar": false, "dach": {"form": "flach" if flach else "pult", "hoehe": 0.8, "first": "x", "ueber": 0.25, "deckung": "ziegel"}}
 		match ab:
-			"links": k2["x"] = -B / 2.0 - b2; k2["d"] = 0
-			"rechts": k2["x"] = B / 2.0; k2["d"] = 0
-			_: k2["x"] = -b2 / 2.0; k2["d"] = T; k2["b"] = mini(b2, B)
+			"links": k2["x"] = -B / 2.0 - b2; k2["d"] = vh
+			"rechts": k2["x"] = B / 2.0; k2["d"] = vh
+			"beide":
+				k2["x"] = -B / 2.0 - b2; k2["d"] = vh; k2["id"] = "anbau_w"
+				var k3: Dictionary = k2.duplicate(true)
+				k3["x"] = B / 2.0; k3["id"] = "anbau_o"
+				koerper.append(k3)
+			_: k2["x"] = -b2 / 2.0; k2["d"] = vh + T; k2["b"] = mini(b2, B)
 		koerper.append(k2)
+	if vh > 0:
+		koerper.append({"id": "vorhalle", "art": "arkade", "x": -B / 2.0, "d": 0, "b": B, "t": vh, "h": Hausbau.ARK_H, "betretbar": true, "offen": ["nord"]})
 	var tuer_ab := maxi(0, (B - 2) / 2)
 	var plan := {"id": id, "name": String(werte["name"]), "koerper": koerper, "tueren": [{"x": -B / 2.0 + tuer_ab + 1, "b": 1, "h": 1.95, "art": "einfach"}], "fenster": []}
 	var moebel := []
@@ -113,8 +123,8 @@ func vorlage(id: String) -> void:
 		if String(pl["id"]) != id:
 			continue
 		var k: Dictionary = pl["koerper"][0]
-		p["breite"] = clampi(int(round(float(k["b"]))), 3, 12)
-		p["tiefe"] = clampi(int(round(float(k["t"]))), 3, 9)
+		p["breite"] = clampi(int(round(float(k["b"]))), 3, 16)
+		p["tiefe"] = clampi(int(round(float(k["t"]))), 3, 14)
 		p["geschosse"] = clampi(int(round(float(k.get("h", 2.6)) / Hausbau.WH)), 1, 3)
 		var dach: Dictionary = k.get("dach", {}) if k.get("dach") is Dictionary else {}
 		p["dach"] = String(dach.get("form", "sattel"))
@@ -123,8 +133,8 @@ func vorlage(id: String) -> void:
 		if (pl["koerper"] as Array).size() > 1:
 			var k2: Dictionary = pl["koerper"][1]
 			p["anbau"] = "hinten" if float(k2.get("d", 0)) >= float(k["t"]) - 0.1 else ("links" if float(k2.get("x", 0)) < float(k.get("x", 0)) else "rechts")
-			p["anbau_b"] = clampi(int(round(float(k2["b"]))), 1, 4)
-			p["anbau_t"] = clampi(int(round(float(k2["t"]))), 1, 4)
+			p["anbau_b"] = clampi(int(round(float(k2["b"]))), 1, 8)
+			p["anbau_t"] = clampi(int(round(float(k2["t"]))), 1, 8)
 		p["name"] = String(pl.get("name", "Haus")) + " (neu)"
 		break
 	_regler_setzen()
@@ -167,15 +177,19 @@ static func eintrag(plan: Dictionary) -> Dictionary:
 	var raum := []
 	var i := 0
 	for k in plan["koerper"]:
+		if String(k.get("art", "")) == "arkade":   ## Vorhalle: offen, nur Pfeiler – kein Wandkörper und kein Innenraum
+			i += 1
+			continue
 		kk.append({"x0": k["x"], "x1": float(k["x"]) + float(k["b"]), "y0": -(float(k["d"]) + float(k["t"])), "y1": -float(k["d"]), "voll": not k.get("betretbar", false)})
 		if k.get("betretbar", false):
 			raum.append({"x0": snappedf(float(k["x"]) + 0.2, 0.01), "x1": snappedf(float(k["x"]) + float(k["b"]) - 0.2, 0.01), "y0": snappedf(-(float(k["d"]) + float(k["t"])) + 0.2, 0.01), "y1": snappedf(-float(k["d"]) - 0.05, 0.01), "koerper": i})
 		i += 1
 	var tt := []
 	var tp := []
+	var vd := float((plan["koerper"][0] as Dictionary).get("d", 0))   ## Vorhalle: Tür sitzt um ihre Tiefe weiter hinten
 	for t in plan.get("tueren", []):
-		tt.append({"x0": float(t["x"]) - float(t["b"]) / 2, "x1": float(t["x"]) + float(t["b"]) / 2, "y": 0})
-		tp.append({"x": t["x"], "y": 0.6})
+		tt.append({"x0": float(t["x"]) - float(t["b"]) / 2, "x1": float(t["x"]) + float(t["b"]) / 2, "y": -vd})
+		tp.append({"x": t["x"], "y": snappedf(0.6 - vd, 0.01)})
 	var mass := {"tisch": [1.2, 0.8], "bett": [1.0, 2.0], "regal": [1.2, 0.4], "fass": [0.6, 0.6], "heu": [1.2, 1.0], "saecke": [0.9, 0.6]}
 	var mm := []
 	for m in plan.get("innen", {}).get("moebel", []):
@@ -216,14 +230,15 @@ func ui_bauen(c: VBoxContainer) -> void:
 	var g := GridContainer.new()
 	g.columns = 2
 	c.add_child(g)
-	_zahl(g, "Breite (m)", "breite", 3, 12)
-	_zahl(g, "Tiefe (m)", "tiefe", 3, 9)
+	_zahl(g, "Breite (m)", "breite", 3, 16)
+	_zahl(g, "Tiefe (m)", "tiefe", 3, 14)
 	_zahl(g, "Geschosse", "geschosse", 1, 3)
 	_wahl(g, "Dach", "dach", DAECHER)
 	_wahl(g, "First", "first", [["x", "längs"], ["z", "quer"]])
 	_wahl(g, "Anbau", "anbau", ANBAUTEN)
-	_zahl(g, "Anbau Breite", "anbau_b", 1, 4)
-	_zahl(g, "Anbau Tiefe", "anbau_t", 1, 4)
+	_zahl(g, "Anbau Breite", "anbau_b", 1, 8)
+	_zahl(g, "Anbau Tiefe", "anbau_t", 1, 8)
+	_wahl(g, "Vorhalle", "vorhalle", VORHALLEN)
 	_wahl(g, "Art", "art", ARTEN)
 	var nl := Label.new()
 	nl.text = "Name"

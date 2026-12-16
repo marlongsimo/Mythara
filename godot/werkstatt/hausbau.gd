@@ -33,12 +33,13 @@ func _w(n: String) -> PackedScene: return _laden("wand_" + wand, _wn() + "_" + n
 func _d(n: String) -> PackedScene: return _laden("dach_" + deckung, _dn() + "_" + n)
 func _g(n: String) -> PackedScene: return _laden("gemeinsam", n)
 
-func _setz(eltern: Node3D, ps: PackedScene, x: float, y: float, z: float, ry: float) -> void:
+func _setz(eltern: Node3D, ps: PackedScene, x: float, y: float, z: float, ry: float, sk := Vector3.ONE) -> void:
 	if ps == null:
 		return
 	var c: Node3D = ps.instantiate()
 	c.position = Vector3(x, y, z)
 	c.rotation.y = ry
+	c.scale = sk
 	eltern.add_child(c)
 
 static func _nr_k(plan: Dictionary, r) -> int:
@@ -75,7 +76,62 @@ static func stuecke(l: float, tuer_ab = null) -> Array:
 		teil.call(int(tuer_ab) + 2, lr - int(tuer_ab) - 2)
 	return segs
 
+## Arkade (Vorhalle, 16.12.): Rundbögen gemeinsam/Arkade_Bogen (4 m) an den freien Seiten, Eckpfeiler, Flachdach mit Brüstung – wie arkade() in huelle.html
+const ARK_H := 4.9
+func _arkade(g: Node3D, k: Dictionary) -> void:
+	var B := float(k["b"])
+	var T := float(k["t"])
+	var kg := Node3D.new()
+	kg.position = Vector3(float(k.get("x", 0.0)), 0, -float(k.get("d", 0.0)))
+	g.add_child(kg)
+	var offen: Array = k.get("offen", ["nord"])
+	var S := [{"id": "sued", "p": Vector2(0, 0), "d": Vector2(1, 0), "ry": 0.0, "L": B},
+		{"id": "ost", "p": Vector2(B, 0), "d": Vector2(0, -1), "ry": PI / 2, "L": T},
+		{"id": "nord", "p": Vector2(B, -T), "d": Vector2(-1, 0), "ry": PI, "L": B},
+		{"id": "west", "p": Vector2(0, -T), "d": Vector2(0, 1), "ry": -PI / 2, "L": T}]
+	for s in S:
+		if s["id"] in offen:
+			continue
+		var n := maxi(1, int(round(s["L"] / 4.5)))
+		var w: float = s["L"] / n
+		for i in n:
+			var c := (i + 0.5) * w
+			_setz(kg, _g("Arkade_Bogen"), s["p"].x + s["d"].x * c, 0, s["p"].y + s["d"].y * c, s["ry"], Vector3(w / 4.0, 1, 1))
+	for e in [Vector2(0, 0), Vector2(B, 0), Vector2(B, -T), Vector2(0, -T)]:
+		_setz(kg, _g("Arkade_Pfeiler"), e.x, 0, e.y, 0)
+	var dg := Node3D.new()
+	dg.name = "dach"
+	kg.add_child(dg)
+	var bq := maxi(1, int(round(B)))
+	var tq := maxi(1, int(round(T)))
+	var fg := Node3D.new()
+	fg.scale = Vector3(B / bq, 1, T / tq)
+	dg.add_child(fg)
+	for x in range(0, bq, 2):
+		for z in range(0, tq, 2):
+			var lx := mini(2, bq - x)
+			var lz := mini(2, tq - z)
+			_setz(fg, _g("Flach_%dx%d" % [lx, lz]), x + lx / 2.0, ARK_H, -(z + lz / 2.0), 0)
+	for s in S:
+		if s["id"] in offen:
+			continue
+		var L := int(round(s["L"]))
+		var q: float = s["L"] / L
+		var t := 0.0
+		for sg in stuecke(L):
+			var c: float = (t + sg["l"] / 2.0) * q
+			_setz(dg, _g("Bruestung_%dm" % sg["l"]), s["p"].x + s["d"].x * c, ARK_H, s["p"].y + s["d"].y * c, s["ry"], Vector3(q, 1, 1))
+			t += sg["l"]
+
+## Kuppel (16.12.): Durchmesser aus dach.durchmesser, sonst 72 % der kürzeren Seite, 3–12 m (wie kuppelD in huelle.html)
+static func kuppel_d(k: Dictionary) -> float:
+	var dach: Dictionary = k.get("dach", {}) if k.get("dach") is Dictionary else {}
+	return clampf(float(dach.get("durchmesser", minf(float(k["b"]), float(k["t"])) * 0.72)), 3.0, 12.0)
+
 func _koerper(g: Node3D, plan: Dictionary, ki: int) -> void:
+	if String(plan["koerper"][ki].get("art", "")) == "arkade":
+		_arkade(g, plan["koerper"][ki])
+		return
 	var k: Dictionary = plan["koerper"][ki]
 	var B: int = maxi(1, int(round(float(k["b"]))))
 	var T: int = maxi(1, int(round(float(k["t"]))))
@@ -154,7 +210,14 @@ func _koerper(g: Node3D, plan: Dictionary, ki: int) -> void:
 	var dg := Node3D.new()
 	dg.name = "dach"
 	kg.add_child(dg)
-	if form == "flach":
+	if form == "kuppel":
+		var kd := kuppel_d(k) / 10.0
+		var kk := Node3D.new()
+		kk.scale = Vector3(1.0 / sx, 1, 1.0 / sz)
+		kk.position = Vector3(B / 2.0, zr, -T / 2.0)
+		dg.add_child(kk)
+		_setz(kk, _g("Kuppel"), 0, 0, 0, 0, Vector3(kd, kd, kd))
+	if form == "flach" or form == "kuppel":
 		for x in range(0, B, 2):
 			for z in range(0, T, 2):
 				var lx := mini(2, B - x)

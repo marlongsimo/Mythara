@@ -1197,6 +1197,9 @@ func _selbsttest() -> void:
 		await _warten(20)
 		ui.modus_setzen("haus")
 		hausgen.p.merge({"breite": 8, "tiefe": 5, "geschosse": 2, "dach": "walm", "anbau": "rechts", "anbau_b": 3, "anbau_t": 3, "name": "Probehaus"}, true)
+		if "kontor" in OS.get_cmdline_user_args():   # Kuppel, Vorhalle mit Bögen, Anbauten links und rechts (Sandwaage, 16.12.)
+			kamera.zu(Vector3(ox + 30.0, 0, oz + 44.0), 40.0)
+			hausgen.p.merge({"breite": 14, "tiefe": 14, "geschosse": 2, "dach": "kuppel", "anbau": "beide", "anbau_b": 6, "anbau_t": 8, "vorhalle": "4", "name": "Probekontor"}, true)
 		hausgen._regler_setzen()
 		hausgen._neu_bauen = true
 		await _warten(20)
