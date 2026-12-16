@@ -44,9 +44,9 @@ func registrieren(name: String, passwort: String, zugestimmt := false) -> bool:
 	if zugestimmt:
 		# neue Datenbank (Migration 065): Profil nur mit Fassung + Alter. Fassung vom Server, sonst die bekannte.
 		var fassung := AGB_FASSUNG
-		var mp = await _rpc("rpg_my_profile", {})
-		if mp is Dictionary and mp.get("agb_aktuell") is String and mp["agb_aktuell"] != "":
-			fassung = mp["agb_aktuell"]
+		var fa = await _rpc("rpg_agb_aktuell", {})   # geht auch für die anonyme Sitzung; alte Datenbank: Fehler → Konstante
+		if fa is String and fa != "":
+			fassung = fa
 		p = await _rpc("rpg_set_profile", {"p_handle": name, "p_avatar_key": null, "p_agb": fassung, "p_alter16": true})
 		if p is Dictionary and String(p.get("code", "")) == "PGRST202":   # ältere Datenbank ohne diese Fassung des Aufrufs
 			p = null
