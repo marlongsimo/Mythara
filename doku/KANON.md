@@ -875,3 +875,5 @@ Ersetzt die bisherige Beute-Regel für die Skilling-Bosse. Axt und Spitzhacke al
 - **Händler in den Kontoren** (Nutzer 16.12.): In beiden Kontoren stehen 1–2 Händler hinter dem Tresen. Antippen öffnet das Kontor-Fenster.
 - **Build für das große Update** (Nutzer 16.12.): kein Zwischen-Build, sondern ein gebündelter App-Build, wenn Etappe 1 und 2, Kontor und Lagerscheine komplett sind.
 - **Kontor-Händler** (Nutzer 16.12.): Sandwaage: Idris Qadir (Vorsteher), Samira Hadad (Schreiberin). Steinhag: Bertram Eisenhut (Vorsteher), Wilda Kupfer (Schreiberin).
+- **Kranker Kernbaum** (Nutzer 16.12.): Das vorhandene Modell v003 (aus dem Meshy-Modell des Nutzers) reicht, es kommt kein neues. Ersetzt den Eintrag „liefert der Nutzer selbst“.
+- **Modelle der Chats** (Nutzer 16.12.): Integration & Builds und Welt & Werkstatt laufen auf Sonnet.
