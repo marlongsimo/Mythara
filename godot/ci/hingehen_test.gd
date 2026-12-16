@@ -29,5 +29,13 @@ func _ready() -> void:
 	Spielzustand.held = {"pos": Vector2(146.5, 44.0)}
 	Netz.hingehen(stand, func(): los[0] += 1, wenzel, 3.5)
 	_pruef(los[0] == 1, "schon in Reichweite: sofort reden")
+	# nie still verwerfen: stehen geblieben ohne anzukommen → aufgeben und trotzdem tun (Laden, Bank, Station, Gespräch)
+	var j := Time.get_ticks_msec()
+	_pruef(not Netz.ankunft_aufgeben({"stand": stand, "seit": j - 1000}, {}, false, j), "kurz stehen: noch warten")
+	_pruef(Netz.ankunft_aufgeben({"stand": stand, "seit": j - 3000}, {}, false, j), "Laden/Bank: 3 s stehen, nicht angekommen → trotzdem öffnen")
+	_pruef(not Netz.ankunft_aufgeben({"stand": stand, "seit": j - 3000}, {}, true, j), "läuft noch: warten")
+	_pruef(not Netz.ankunft_aufgeben({"stand": stand, "seit": j - 3000, "ziel": wenzel}, {}, false, j), "Figur: erst einmal nachlaufen")
+	_pruef(Netz.ankunft_aufgeben({"stand": stand, "seit": j - 3000, "ziel": wenzel, "nach": true}, {}, false, j), "Figur nach dem Nachlaufen: trotzdem reden")
+	_pruef(Netz.ankunft_aufgeben({"stand": stand, "seit": j - 31000}, {}, true, j), "30 s um: immer tun")
 	print("HINGEHEN: ", "ok" if fehler == 0 else "FEHLER")
 	get_tree().quit(fehler)
