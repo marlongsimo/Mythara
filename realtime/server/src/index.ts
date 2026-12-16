@@ -24,7 +24,7 @@ import { TICK, ZUSTAND_JE, PROTOKOLL, taktSetzen, SPIEL_TICK, HELDEN, MONSTER, K
 import { Sim, Eingabe, angriffVerzoegern } from "../../shared/sim";
 import { setzeKarte, karteNehmen, GRUNDKARTE } from "../../shared/karte";
 import { KARTEN, FEIN, darfKaempfen, ORTSTUFE, STRECKEN, WELTZONEN, WELTZONE, WELTGEBIETE, weltRegionBei } from "../../shared/karten";
-import { anNutzer, weltAnAlle, weltChatAnAlle, weltAlleTrennen, stufeVon, adminInWelt, weltVon, reiseZielOffen } from "./welt";
+import { anNutzer, weltAnAlle, weltChatAnAlle, weltAlleTrennen, stufeVon, adminInWelt, weltVon, reiseZielOffen, stelleAusSimMit, heldImTakt, startStelleErlaubt, serverStelleVon, nahAnTuer } from "./welt";
 import { planLaden, planSetzen, planSpeichern, planVon, updateStand, updateTakt, zeitpunktAus, instanzenGesperrt } from "./update";
 import { handelAlleAbbrechen } from "./handel";
 import { inventareAlleSichern, aufnehmen as invAufnehmen } from "./inventar";
@@ -107,6 +107,8 @@ const ausdauerJe = new Map<string, { wert: number; zeit: number }>();
 const SPEZIAL_ENV = process.env.SPEZIAL; /* an/aus übersteuert für alle Welten, sonst gilt Etappe 1 je Welt */
 const spezJe = new Map<string, { wert: number; zeit: number }>();
 /** Kämpft dieses Konto gerade? (Freunde-Teleport): im Einzelkampf gebunden oder ein lebender Gegner hat den Helden im Ziel */
+stelleAusSimMit((nutzer) => { for (const Z of zonen.values()) { const U = KARTEN[Z.karte] && KARTEN[Z.karte].ursprung; if (!U) continue; for (const p of Z.spieler) {
+  if (!p.kampf || p.kampf.nutzer !== nutzer || !p.heldId || p.zoneWeg) continue; const h = Z.sim.nach(p.heldId); if (h && !h.tot) return { x: U[0] + h.x, y: U[1] + h.y }; } } return null; }); /* Position nur vom Server (16.12.) */
 imKampfPruefer((nutzer) => { for (const Z of zonen.values()) for (const p of Z.spieler) { if (!p.kampf || p.kampf.nutzer !== nutzer || !p.heldId) continue; const h = Z.sim.nach(p.heldId); if (!h || h.tot) continue;
   if ((h.kampfMit && (h.kampfBis || 0) > Z.sim.zeit) || Z.sim.wesen.some((w) => !w.held && !w.tot && w.zielId === h.id)) return true; } return false; });
 /** Trank trinken (welt.ts „inv“ trinken): im Kampfgebiet heilt der Held in der Simulation, sonst die gemerkten Lebenspunkte (lebenJe bzw. Migration 046).
@@ -165,6 +167,9 @@ function zoneBetreten(p: Platz, karte: string, ort: string, typ: string, epWert:
      ist der eigene Wechsel ins Nachbargebiet (die alte Verbindung schließt gleich selbst), jede andere offene ist ein anderes Gerät und wird abgemeldet. */
   /* Wegstein (welt.ts): der Server hat das Ziel gesetzt – der alte Held geht (kein Übernehmen samt alter Stelle), der neue beginnt am Ziel */
   const weg = nutzer ? wegsteinZielNehmen(nutzer) : null;
+  /* Position nur vom Server (16.12.): eine Stelle der App gilt nur nah an der letzten Serverstelle oder am Ziel einer Tür, an der der Held stand – sonst die Serverstelle */
+  { const K = KARTEN[karte]; if (!weg && wo && nutzer && K && K.ursprung && !startStelleErlaubt(nutzer, K.ursprung[0] + wo.x, K.ursprung[1] + wo.y)) { const P = serverStelleVon(nutzer);
+      console.log("Welt:", name || "?", "Startpunkt der App verworfen", P ? "– Serverstelle" : "– Startplatz"); wo = P ? { x: P.x - K.ursprung[0], y: P.y - K.ursprung[1] } : undefined; } }
   if (nutzer) for (const Z2 of zonen.values()) for (const q of [...Z2.spieler]) { if (q === p || !q.kampf || q.kampf.nutzer !== nutzer) continue;
     const offen = q.ws.readyState === WebSocket.OPEN, h = q.heldId ? Z2.sim.nach(q.heldId) : undefined;
     if (Z2 === Z && h && !h.tot && !q.zoneWeg && !weg) { uebernehmen(q, p, Z, typ, name); return; }
@@ -478,7 +483,7 @@ function kampfVerbindung(ws: WebSocket, req: { url?: string }): void {
     if ((e as { t: string }).t === "da") return; /* Lebenszeichen des Browsers (es gab Eingaben, etwa im Chat): zählt gegen die Inaktivität */
     if ((e as { t: string }).t === "verlassen") { void buchen(p, true); return; }
     if ((e as { t: string }).t === "abreise") { if (p.zone && p.heldId && !p.zoneWeg) { const nu = p.kampf && p.kampf.nutzer, h = p.zone.sim.nach(p.heldId);
-      if (nu && h && !h.tot && Date.now() - (p.kampfZ || 0) < KAMPF_RUHE_MS && !reiseZielOffen(nu)) { console.log("Welt:", p.name || "?", "abreise im Kampf abgelehnt"); return; } /* Sicherheit 16.12.: kein Entkommen kurz vor dem Tod; Reisen, die der Server erlaubt hat, gehen */
+      if (nu && h && !h.tot && Date.now() - (p.kampfZ || 0) < KAMPF_RUHE_MS && !reiseZielOffen(nu) && !((e as { tp?: unknown }).tp === false && nahAnTuer(nu))) { console.log("Welt:", p.name || "?", "abreise im Kampf abgelehnt"); return; } /* an einer Tür: hindurch */ /* Sicherheit 16.12.: kein Entkommen kurz vor dem Tod; Reisen, die der Server erlaubt hat, gehen */
       p.abreise = (e as { tp?: unknown }).tp === false ? "tor" : "tp"; zoneVerlassen(p); } return; } /* Teleport: Held sofort aus der Kampfwelt, neu beginnt er in der Waldmark */
     if ((e as { t: string }).t === "stil") { /* v3: Angriffsstil gewählt (Index der Kampfart, 1 = Standard) – Kampfwerte neu */
       if (p.v1) { p.v1.stil = stilPruefen((e as { stil?: unknown }).stil); if (p.zone && p.heldId) p.zone.sim.kampfwerteSetzen(p.heldId, kampfwerteVon(p.v1)); } else p.stilVorab = (e as { stil?: unknown }).stil; /* Held lädt noch: merken */ return; }
@@ -592,6 +597,7 @@ setInterval(() => {
         { const Iw = inventarVon(q.kampf.nutzer); h.tempoMal = Iw ? tempoMal(Iw.wirkungen) : 1; } /* #180 Leichtfuß: schneller laufen */
         if (VERKLEIDUNG.size) { const I = inventarVon(q.kampf.nutzer); h.angelegt = I ? Object.values(I.angelegt).filter((g): g is string => Boolean(g) && VERKLEIDUNG.has(g!)) : []; } } } /* Verkleidung (#49): was der Held angelegt hat (nur, was Gegner kennen) */ /* Zielscheibe und Gegner-Schalter (#81): alle 1 s nach dem Queststand */
       if (n % HALBE_SEK === 0 && q.heldId && q.kampf && q.kampf.nutzer && !q.zoneWeg) { const h = Z.sim.nach(q.heldId), K0 = KARTEN[Z.karte], nu = q.kampf.nutzer; /* Instanzen und Türen je Spieler (shared/boss.ts) nach seinem Queststand */
+        if (h && !h.tot && K0 && K0.ursprung) heldImTakt(nu, K0.ursprung[0] + h.x, K0.ursprung[1] + h.y); /* Position nur vom Server: Stelle merken, gesperrte Regionen */
         if (h && !h.tot && K0 && K0.ursprung) for (const A of angriffeHolen(nu)) Z.sim.angreifer(A.art, { x: A.x - K0.ursprung[0], y: A.y - K0.ursprung[1] }, q.heldId); /* Folge.angriff (E3): die Figur wird Gegner */
         if (h && !h.tot && K0 && K0.ursprung) { const t = weltJeSpieler(Z.sim, q.heldId, nu, K0.ursprung[0] + h.x, K0.ursprung[1] + h.y, (s) => schalter(nu, s) /* Admin-Welt: bossSchalter in bosse.ts */, { hat: (g) => invHat(nu, g), abgeben: (g) => abgeben(sb, nu, g), beruf: (b) => levelVon(berufXp(nu, b)) }); if (t) systemAn(nu, t); } } /* #167: Zunft-Türen nach Berufsstufe */
       if (q.ws.readyState === WebSocket.CLOSING || q.ws.readyState === WebSocket.CLOSED) { /* Sicherheitsnetz: keine Helden ohne Verbindung – außer im Kampf, dann bis 10 s Ruhe, höchstens 60 s */

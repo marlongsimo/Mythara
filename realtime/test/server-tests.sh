@@ -161,6 +161,7 @@ TESTS=(
   laden-kreislauf
   sicherheit-klein
   sicherheit-kampf
+  position-server
   stationen-kollision
   lager-einstellbar
   lager-fest

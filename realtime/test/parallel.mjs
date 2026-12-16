@@ -59,7 +59,7 @@ process.on("exit", () => { for (const p of [...gruppen]) gruppeWeg(p); });
 
 const einmal = (x) => new Promise((fertig) => { let aus = "";
   /* Gerätesprache Deutsch: die Oberfläche folgt navigator.language (shared/sprache), die Tests erwarten deutsche Texte */
-  const k = spawn(process.execPath, [`test/${datei(x.t)}`], { stdio: ["ignore", "pipe", "pipe"], detached: true, env: { ...process.env, LANGUAGE: process.env.LANGUAGE || "de" } }); gruppen.add(k.pid);
+  const k = spawn(process.execPath, [`test/${datei(x.t)}`], { stdio: ["ignore", "pipe", "pipe"], detached: true, env: { ...process.env, LANGUAGE: process.env.LANGUAGE || "de", POSITION_APP: process.env.POSITION_APP ?? "1" /* die Welt-Tests stellen Spieler per „pos“ an Orte (Position nur vom Server: eigener Test position-server) */ } }); gruppen.add(k.pid);
   k.stdout.on("data", (d) => (aus += d)); k.stderr.on("data", (d) => (aus += d));
   const uhr = setTimeout(() => gruppeWeg(k.pid), 600000);
   k.on("close", (code) => { clearTimeout(uhr); gruppeWeg(k.pid); fertig({ code, aus }); }); });
