@@ -165,6 +165,7 @@ static func schliess_knopf(parent: Control, pos: Vector2, bei: Callable) -> Cont
 		b.draw_line(c + Vector2(6, -6.5), c + Vector2(-6, 5.5), w, 3.0, true))
 	b.gui_input.connect(func(e: InputEvent):
 		if e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT:
+			FZier.verbraucht()
 			bei.call())
 	parent.add_child(b)
 	return b
@@ -270,6 +271,7 @@ static func aktionsmenue(kopf_text: String, farbe: Color, eintraege: Array, zu: 
 			runde(b, Rect2(Vector2.ONE, b.size - Vector2(2, 2)), 5.0, Color("3a3022"), Color("241c12")))
 		b.gui_input.connect(func(ev: InputEvent):
 			if ev is InputEventMouseButton and ev.pressed and ev.button_index == MOUSE_BUTTON_LEFT:
+				FZier.verbraucht()
 				zu.call()
 				(e[2] as Callable).call())
 		m.add_child(b)

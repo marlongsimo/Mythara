@@ -24,7 +24,16 @@ static func haltung(waffe_id: String) -> Dictionary:
 	var art := String(g.get("art", ""))
 	var h: Dictionary = HALTUNG.get(art, {}).duplicate()
 	h.merge(Werte.tabelle("haltung.art." + art, {}), true)   # nachladbar: Haltung je Waffenart (Nutzer 16.12.)
+	h.merge(Werte.tabelle("haltung.waffe." + waffe_id, {}), true)   # nachladbar: Haltung/Griff einer einzelnen Waffe (Vorrang vor der Art)
 	return h
+
+## Griff in der Hand (nachladbar): Versatz in Feldern (x, y, z) und Drehung in Grad (x, y, z) aus „versatz“/„dreh“ der Haltung; Standard 0 = unverändert.
+## Wird mit „griff_versatz“/„griff_dreh“ in den Figureneintrag geschrieben; angewendet beim Anhängen der Waffenteile (skripte/main.gd).
+static func _vektor(h: Dictionary, schluessel: String) -> Vector3:
+	var l = h.get(schluessel, [])
+	if l is Array and (l as Array).size() >= 3:
+		return Vector3(float(l[0]), float(l[1]), float(l[2]))
+	return Vector3.ZERO
 static var _daten: Dictionary = {}
 static var _ausr: Dictionary = {}   # Gegenstand -> {mann|frau: {teile, verdeckt, haar, bart, platz}} (bauen_ausruestung.py)
 
@@ -131,8 +140,8 @@ static func art_fuer(fig: Dictionary, a: Dictionary, waffe: String = "schwert", 
 	w.merge(Werte.tabelle("haltung.start." + waffe, {}), true)   # nachladbar: Haltung der Startwaffe
 	var hl := haltung(String(ausr.get("waffe", "")))
 	if not hl.is_empty():   # Nischenwaffe: eigene Haltung (zweihändig, Buch, Schildbogen)
-		w["ruhe"] = hl["ruhe"]
-		w["lauf"] = hl["lauf"]
+		w["ruhe"] = hl.get("ruhe", w["ruhe"])   # nur Versatz/Drehung in der Datei: Grundhaltung bleibt
+		w["lauf"] = hl.get("lauf", w["lauf"])
 	var sicht: Array = []
 	var gebaut := [143, 144, 141]   # v5: graue Baufarbe der Haar-/Bartnetze
 	var bart_gebaut := [143, 144, 141]
@@ -145,6 +154,7 @@ static func art_fuer(fig: Dictionary, a: Dictionary, waffe: String = "schwert", 
 		bart_gebaut = D["baerte"][bt][1]
 	var c: Array = HAAR[hf]
 	fig[key] = {"pfad": "res://modelle/figuren/held5%s.glb" % g, "h": 2.0, "tempo": 5.0, "ruhe": w["ruhe"], "lauf": w["lauf"], "angriff": String(hl.get("angriff", "")),
+		"griff_versatz": _vektor(hl if hl.has("versatz") else w, "versatz"), "griff_dreh": _vektor(hl if hl.has("dreh") else w, "dreh"),
 		"aus": ["kopf.haar.", "kopf.bart."], "sicht": sicht,
 		"haar": Color8(c[0], c[1], c[2]), "haar_gebaut": Color8(gebaut[0], gebaut[1], gebaut[2]), "bart_gebaut": Color8(bart_gebaut[0], bart_gebaut[1], bart_gebaut[2]),
 		"teile": teile_x if not ids.is_empty() else w["teile"], "verdeckt": verdeckt, "teile_ordner": "held5%s_teile" % g,
