@@ -2101,8 +2101,8 @@
 "nr": 146,
 "name": "Staubebene",
 "reg": "Glutsande",
-"x": 7257,
-"y": 6714,
+"x": 7261,
+"y": 6725,
 "g": {
 "steppenwolf": 7,
 "glutskorpion": 5
@@ -3541,8 +3541,8 @@
 "art": "kuh"
 },
 {
-"x": 7255,
-"y": 6621,
+"x": 7257,
+"y": 6613,
 "art": "fuchs"
 },
 {

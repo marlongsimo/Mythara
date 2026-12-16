@@ -1,0 +1,565 @@
+{
+ "achsen": "glTF: +Y oben, vorn = +Z (Blender −Y); Ursprung am Boden mittig; 1 Einheit = 1 m",
+ "materialien": [
+  "Props_Matt",
+  "Props_Metall"
+ ],
+ "farbe": "COLOR_0",
+ "props": {
+  "Kamel_Stehend": {
+   "datei": "Kamel_Stehend.glb",
+   "familie": "deko_gross",
+   "dreiecke": 1540,
+   "budget": 1800,
+   "kb_roh": 42.6,
+   "kb_meshopt": 13.8,
+   "masse_m": [
+    0.78,
+    3.34,
+    2.41
+   ],
+   "kollision_blender": [
+    {
+     "knoten": "Kamel_Stehend_kol0-convcolonly",
+     "min": [
+      -0.42,
+      -0.95,
+      0.95
+     ],
+     "max": [
+      0.42,
+      1.1,
+      2.25
+     ]
+    },
+    {
+     "knoten": "Kamel_Stehend_kol1-convcolonly",
+     "min": [
+      -0.32,
+      -0.75,
+      0.0
+     ],
+     "max": [
+      0.32,
+      1.0,
+      0.95
+     ]
+    },
+    {
+     "knoten": "Kamel_Stehend_kol2-convcolonly",
+     "min": [
+      -0.2,
+      -2.15,
+      1.2
+     ],
+     "max": [
+      0.2,
+      -0.8,
+      2.45
+     ]
+    }
+   ],
+   "qa": {
+    "dreiecke": 1540,
+    "min_z": 0.0,
+    "masse": [
+     0.78,
+     3.34,
+     2.41
+    ],
+    "bbox": [
+     [
+      -0.39,
+      -2.2,
+      0.0
+     ],
+     [
+      0.39,
+      1.14,
+      2.41
+     ]
+    ],
+    "aussen_strahlen": 2142,
+    "aussen_rueckseite": 0,
+    "aussen_beispiele": [],
+    "boden_ok": true,
+    "zfighting": 0,
+    "zfighting_beispiele": [],
+    "budget": 1800,
+    "ok": true
+   }
+  },
+  "Kamel_Stehend_Halfter": {
+   "datei": "Kamel_Stehend_Halfter.glb",
+   "familie": "deko_gross",
+   "dreiecke": 1724,
+   "budget": 1800,
+   "kb_roh": 56.4,
+   "kb_meshopt": 16.1,
+   "masse_m": [
+    0.78,
+    3.34,
+    2.41
+   ],
+   "kollision_blender": [
+    {
+     "knoten": "Kamel_Stehend_Halfter_kol0-convcolonly",
+     "min": [
+      -0.42,
+      -0.95,
+      0.95
+     ],
+     "max": [
+      0.42,
+      1.1,
+      2.25
+     ]
+    },
+    {
+     "knoten": "Kamel_Stehend_Halfter_kol1-convcolonly",
+     "min": [
+      -0.32,
+      -0.75,
+      0.0
+     ],
+     "max": [
+      0.32,
+      1.0,
+      0.95
+     ]
+    },
+    {
+     "knoten": "Kamel_Stehend_Halfter_kol2-convcolonly",
+     "min": [
+      -0.2,
+      -2.15,
+      1.2
+     ],
+     "max": [
+      0.2,
+      -0.8,
+      2.45
+     ]
+    }
+   ],
+   "qa": {
+    "dreiecke": 1724,
+    "min_z": 0.0,
+    "masse": [
+     0.78,
+     3.34,
+     2.41
+    ],
+    "bbox": [
+     [
+      -0.39,
+      -2.2,
+      0.0
+     ],
+     [
+      0.39,
+      1.14,
+      2.41
+     ]
+    ],
+    "aussen_strahlen": 2146,
+    "aussen_rueckseite": 0,
+    "aussen_beispiele": [],
+    "boden_ok": true,
+    "zfighting": 0,
+    "zfighting_beispiele": [],
+    "budget": 1800,
+    "ok": true
+   }
+  },
+  "Kamel_Liegend": {
+   "datei": "Kamel_Liegend.glb",
+   "familie": "deko_gross",
+   "dreiecke": 1724,
+   "budget": 1800,
+   "kb_roh": 55.2,
+   "kb_meshopt": 15.5,
+   "masse_m": [
+    1.11,
+    3.06,
+    2.04
+   ],
+   "kollision_blender": [
+    {
+     "knoten": "Kamel_Liegend_kol0-convcolonly",
+     "min": [
+      -0.48,
+      -0.95,
+      0.0
+     ],
+     "max": [
+      0.48,
+      1.05,
+      1.3
+     ]
+    },
+    {
+     "knoten": "Kamel_Liegend_kol1-convcolonly",
+     "min": [
+      -0.2,
+      -1.85,
+      0.4
+     ],
+     "max": [
+      0.2,
+      -0.8,
+      2.0
+     ]
+    }
+   ],
+   "qa": {
+    "dreiecke": 1724,
+    "min_z": 0.0,
+    "masse": [
+     1.11,
+     3.06,
+     2.04
+    ],
+    "bbox": [
+     [
+      -0.56,
+      -1.86,
+      0.0
+     ],
+     [
+      0.55,
+      1.2,
+      2.04
+     ]
+    ],
+    "aussen_strahlen": 2166,
+    "aussen_rueckseite": 0,
+    "aussen_beispiele": [],
+    "boden_ok": true,
+    "zfighting": 0,
+    "zfighting_beispiele": [],
+    "budget": 1800,
+    "ok": true
+   }
+  },
+  "Kamel_Beladen": {
+   "datei": "Kamel_Beladen.glb",
+   "familie": "deko_gross",
+   "dreiecke": 2314,
+   "budget": 2600,
+   "kb_roh": 93.4,
+   "kb_meshopt": 22.9,
+   "masse_m": [
+    1.35,
+    3.34,
+    2.41
+   ],
+   "kollision_blender": [
+    {
+     "knoten": "Kamel_Beladen_kol0-convcolonly",
+     "min": [
+      -0.75,
+      -0.95,
+      0.95
+     ],
+     "max": [
+      0.75,
+      1.1,
+      2.5
+     ]
+    },
+    {
+     "knoten": "Kamel_Beladen_kol1-convcolonly",
+     "min": [
+      -0.32,
+      -0.75,
+      0.0
+     ],
+     "max": [
+      0.32,
+      1.0,
+      0.95
+     ]
+    },
+    {
+     "knoten": "Kamel_Beladen_kol2-convcolonly",
+     "min": [
+      -0.2,
+      -2.15,
+      1.2
+     ],
+     "max": [
+      0.2,
+      -0.8,
+      2.45
+     ]
+    }
+   ],
+   "qa": {
+    "dreiecke": 2314,
+    "min_z": 0.0,
+    "masse": [
+     1.35,
+     3.34,
+     2.41
+    ],
+    "bbox": [
+     [
+      -0.68,
+      -2.2,
+      0.0
+     ],
+     [
+      0.68,
+      1.14,
+      2.41
+     ]
+    ],
+    "aussen_strahlen": 2142,
+    "aussen_rueckseite": 0,
+    "aussen_beispiele": [],
+    "boden_ok": true,
+    "zfighting": 0,
+    "zfighting_beispiele": [],
+    "budget": 2600,
+    "ok": true
+   }
+  },
+  "Karawanenwagen": {
+   "datei": "Karawanenwagen.glb",
+   "familie": "deko_gross",
+   "dreiecke": 2460,
+   "budget": 2600,
+   "kb_roh": 167.1,
+   "kb_meshopt": 34.3,
+   "masse_m": [
+    2.26,
+    5.09,
+    2.42
+   ],
+   "kollision_blender": [
+    {
+     "knoten": "Karawanenwagen_kol0-convcolonly",
+     "min": [
+      -0.85,
+      -1.9,
+      0.4
+     ],
+     "max": [
+      0.85,
+      1.7,
+      2.44
+     ]
+    },
+    {
+     "knoten": "Karawanenwagen_kol1-convcolonly",
+     "min": [
+      -1.08,
+      -1.3,
+      0.0
+     ],
+     "max": [
+      1.08,
+      1.3,
+      1.1
+     ]
+    },
+    {
+     "knoten": "Karawanenwagen_kol2-convcolonly",
+     "min": [
+      -0.15,
+      -3.4,
+      0.0
+     ],
+     "max": [
+      0.15,
+      -1.9,
+      0.7
+     ]
+    }
+   ],
+   "qa": {
+    "dreiecke": 2460,
+    "min_z": 0.0,
+    "masse": [
+     2.26,
+     5.09,
+     2.42
+    ],
+    "bbox": [
+     [
+      -1.13,
+      -3.4,
+      0.0
+     ],
+     [
+      1.13,
+      1.69,
+      2.42
+     ]
+    ],
+    "aussen_strahlen": 3217,
+    "aussen_rueckseite": 0,
+    "aussen_beispiele": [],
+    "boden_ok": true,
+    "zfighting": 0,
+    "zfighting_beispiele": [],
+    "budget": 2600,
+    "ok": true
+   }
+  },
+  "Karawanenkarren": {
+   "datei": "Karawanenkarren.glb",
+   "familie": "deko_gross",
+   "dreiecke": 1528,
+   "budget": 1800,
+   "kb_roh": 96.8,
+   "kb_meshopt": 22.2,
+   "masse_m": [
+    2.31,
+    4.19,
+    1.74
+   ],
+   "kollision_blender": [
+    {
+     "knoten": "Karawanenkarren_kol0-convcolonly",
+     "min": [
+      -0.8,
+      -1.05,
+      0.5
+     ],
+     "max": [
+      0.8,
+      1.2,
+      1.86
+     ]
+    },
+    {
+     "knoten": "Karawanenkarren_kol1-convcolonly",
+     "min": [
+      -1.1,
+      -0.75,
+      0.0
+     ],
+     "max": [
+      1.1,
+      0.75,
+      1.45
+     ]
+    },
+    {
+     "knoten": "Karawanenkarren_kol2-convcolonly",
+     "min": [
+      -0.6,
+      -3.05,
+      0.0
+     ],
+     "max": [
+      0.6,
+      -1.0,
+      0.8
+     ]
+    }
+   ],
+   "qa": {
+    "dreiecke": 1528,
+    "min_z": 0.0,
+    "masse": [
+     2.31,
+     4.19,
+     1.74
+    ],
+    "bbox": [
+     [
+      -1.15,
+      -3.0,
+      0.0
+     ],
+     [
+      1.15,
+      1.19,
+      1.74
+     ]
+    ],
+    "aussen_strahlen": 2166,
+    "aussen_rueckseite": 0,
+    "aussen_beispiele": [],
+    "boden_ok": true,
+    "zfighting": 0,
+    "zfighting_beispiele": [],
+    "budget": 1800,
+    "ok": true
+   }
+  },
+  "Erzwagen": {
+   "datei": "Erzwagen.glb",
+   "familie": "deko_gross",
+   "dreiecke": 1162,
+   "budget": 1800,
+   "kb_roh": 87.8,
+   "kb_meshopt": 19.6,
+   "masse_m": [
+    1.88,
+    3.54,
+    1.61
+   ],
+   "kollision_blender": [
+    {
+     "knoten": "Erzwagen_kol0-convcolonly",
+     "min": [
+      -0.92,
+      -1.2,
+      0.0
+     ],
+     "max": [
+      0.92,
+      1.2,
+      1.63
+     ]
+    },
+    {
+     "knoten": "Erzwagen_kol1-convcolonly",
+     "min": [
+      -0.4,
+      -2.35,
+      0.0
+     ],
+     "max": [
+      0.4,
+      -1.2,
+      0.7
+     ]
+    }
+   ],
+   "qa": {
+    "dreiecke": 1162,
+    "min_z": 0.0,
+    "masse": [
+     1.88,
+     3.54,
+     1.61
+    ],
+    "bbox": [
+     [
+      -0.94,
+      -2.35,
+      0.0
+     ],
+     [
+      0.94,
+      1.19,
+      1.61
+     ]
+    ],
+    "aussen_strahlen": 3272,
+    "aussen_rueckseite": 0,
+    "aussen_beispiele": [],
+    "boden_ok": true,
+    "zfighting": 0,
+    "zfighting_beispiele": [],
+    "budget": 1800,
+    "ok": true
+   }
+  }
+ }
+}

@@ -167,6 +167,9 @@ func neu_zeichnen() -> void:
 		if String(z.get("kanal", "")) == "system":
 			_liste.append_text("[i]%s%s[/i]\n" % [zeit, text])
 			_zeilen.append(null)
+		elif String(z.get("kanal", "")) == "markt":   # Handelskontor: Handel geschlossen (server/src/markt.ts, Kanal „markt“)
+			_liste.append_text("%s[color=#ffd36a]◆ %s[/color]\n" % [zeit, text])
+			_zeilen.append(null)
 		elif von != "":
 			_liste.append_text("%s[b][url=name:%s]%s[/url]:[/b] %s\n" % [zeit, von, _esc(von), text])
 			_zeilen.append(z)

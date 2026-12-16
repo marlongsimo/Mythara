@@ -39,7 +39,27 @@ const nrK = (plan, r) => (typeof r === 'string' ? Math.max(0, plan.koerper.findI
 /* Seite in Stücke 2 m / 1 m zerlegen; Tür (2 m) an fester Stelle */
 function stuecke(L, tuerAb) { const segs = []; const teil = (a, l) => { let n2 = Math.floor(l / 2), e = l - 2 * n2; const s = Array(n2).fill(2); if (e >= 0.5) s.splice(Math.floor(s.length / 2), 0, 1); let t = a; for (const w of s) { segs.push({ a: t, l: w }); t += w; } };
   if (tuerAb == null) teil(0, Math.round(L)); else { teil(0, tuerAb); segs.push({ a: tuerAb, l: 2, tuer: true }); teil(tuerAb + 2, Math.round(L) - tuerAb - 2); } return segs; }
+/* Arkade (Vorhalle, Welt & Werkstatt 16.12.): Rundbögen (gemeinsam/Arkade_Bogen, 4 m) an den freien Seiten, Eckpfeiler, Flachdach mit Brüstung.
+   Die Seite zum Körper, an dem sie hängt (Nord bei einer Vorhalle vor der Südwand), bleibt offen. */
+const ARK_H = 4.9;
+async function arkade(g, plan, ki) {
+  const k = plan.koerper[ki]; const B = k.b, T = k.t;
+  const kg = new THREE.Group(); kg.position.set(k.x, 0, -(k.d || 0)); g.add(kg);
+  const offen = k.offen || ['nord'];
+  const S = [{ id: 'sued', p: [0, 0], d: [1, 0], ry: 0, L: B }, { id: 'ost', p: [B, 0], d: [0, -1], ry: Math.PI / 2, L: T }, { id: 'nord', p: [B, -T], d: [-1, 0], ry: Math.PI, L: B }, { id: 'west', p: [0, -T], d: [0, 1], ry: -Math.PI / 2, L: T }];
+  for (const s of S) { if (offen.includes(s.id)) continue; const n = Math.max(1, Math.round(s.L / 4.5)), w = s.L / n;
+    for (let i = 0; i < n; i++) { const c = (i + 0.5) * w; await setz(kg, G_('Arkade_Bogen'), s.p[0] + s.d[0] * c, 0, s.p[1] + s.d[1] * c, s.ry, w / 4, 1, 1); } }
+  for (const [cx, cz] of [[0, 0], [B, 0], [B, -T], [0, -T]]) await setz(kg, G_('Arkade_Pfeiler'), cx, 0, cz, 0);
+  const dg = new THREE.Group(); dg.userData.dachGruppe = true; kg.add(dg); const Bq = Math.max(1, Math.round(B)), Tq = Math.max(1, Math.round(T));
+  const fg = new THREE.Group(); fg.scale.set(B / Bq, 1, T / Tq); dg.add(fg);
+  for (let x = 0; x < Bq; x += 2) for (let z = 0; z < Tq; z += 2) { const lx = Math.min(2, Bq - x), lz = Math.min(2, Tq - z); await setz(fg, G_(`Flach_${lx}x${lz}`), x + lx / 2, ARK_H, -(z + lz / 2), 0); }
+  for (const s of S) { if (offen.includes(s.id)) continue; const L = Math.round(s.L), q = s.L / L; let t = 0; for (const sg of stuecke(L, null)) { const c = (t + sg.l / 2) * q; await setz(dg, G_('Bruestung_' + sg.l + 'm'), s.p[0] + s.d[0] * c, ARK_H, s.p[1] + s.d[1] * c, s.ry, q, 1, 1); t += sg.l; } }
+}
+/* Kuppel (Welt & Werkstatt 16.12.): Flachdach mit Brüstung, darauf gemeinsam/Kuppel (Trommel, Kuppel Ø 10 m, Laterne), gestreckt auf
+   dach.durchmesser (sonst 72 % der kürzeren Seite, 3–12 m). */
+const kuppelD = (k) => Math.max(3, Math.min(12, (k.dach && k.dach.durchmesser) || Math.min(k.b, k.t) * 0.72));
 async function koerper(g, plan, ki) {
+  if (plan.koerper[ki].art === 'arkade') return arkade(g, plan, ki);
   const k = plan.koerper[ki]; const B = Math.max(1, Math.round(k.b)), T = Math.max(1, Math.round(k.t)), sx = k.b / B, sz = k.t / T;
   const geschosse = Math.max(1, Math.min(3, Math.round(k.h / WH)));
   const kg = new THREE.Group(); kg.position.set(k.x, 0, -(k.d || 0)); kg.scale.set(sx, 1, sz); g.add(kg);
@@ -62,7 +82,8 @@ async function koerper(g, plan, ki) {
   /* Dach */
   const zr = SO + geschosse * WH, form = (k.dach && k.dach.form) || 'sattel';
   const dg = new THREE.Group(); dg.userData.dachGruppe = true; kg.add(dg);
-  if (form === 'flach') { for (let x = 0; x < B; x += 2) for (let z = 0; z < T; z += 2) { const lx = Math.min(2, B - x), lz = Math.min(2, T - z); await setz(dg, G_(`Flach_${lx}x${lz}`), x + lx / 2, zr, -(z + lz / 2), 0); }
+  if (form === 'flach' || form === 'kuppel') { if (form === 'kuppel') { const kd = kuppelD(k) / 10; const kk = new THREE.Group(); kk.scale.set(1 / sx, 1, 1 / sz); kk.position.set(B / 2, zr, -T / 2); dg.add(kk); await setz(kk, G_('Kuppel'), 0, 0, 0, 0, kd, kd, kd); }
+    for (let x = 0; x < B; x += 2) for (let z = 0; z < T; z += 2) { const lx = Math.min(2, B - x), lz = Math.min(2, T - z); await setz(dg, G_(`Flach_${lx}x${lz}`), x + lx / 2, zr, -(z + lz / 2), 0); }
     for (const s of S) for (const q of stuecke(s.L, null)) { const c = q.a + q.l / 2; await setz(dg, G_('Bruestung_' + q.l + 'm'), s.p[0] + s.d[0] * c, zr, s.p[1] + s.d[1] * c, s.ry); }
     for (const [cx, cz, r] of [[0, 0, 0], [B, 0, Math.PI / 2], [B, -T, Math.PI], [0, -T, -Math.PI / 2]]) await setz(dg, G_('Bruestung_Ecke'), cx, zr, cz, r); return; }
   const Bq = Math.round(k.b), Tq = Math.round(k.t);

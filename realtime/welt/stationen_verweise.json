@@ -146,6 +146,8 @@
   "werkbank_saegemuehle": {"region":"fl_186_211","id":"saegemuehle_werkbank","objekt":"hand_werkbank_01"},
   "werkbank_steinhag": {"region":"fl_216_183","id":"steinhag_werkbank","objekt":"hand_werkbank_01"},
   "werkbank_weidenhain": {"region":"weidenhain","id":"ort_schuppen_werkbank","objekt":"hand_werkbank_01"},
+  "ws_sandwaage_kontor_bankkiste": {"region":"fl_216_198","id":"sw_bankkiste","objekt":"steinhag_bankkiste"},
+  "ws_steinhag_kontor_bankkiste": {"region":"fl_216_183","id":"sk_bankkiste","objekt":"steinhag_bankkiste"},
   "zunftstollen_bankkiste": {"region":"steinhag_zunftstollen","id":"zunftstollen_bankkiste","objekt":"steinhag_bankkiste"}
  },
  "geloescht": []
