@@ -51,5 +51,12 @@ func _ready() -> void:
 	Spielzustand.etappen = []
 	_pruef(not o._tafel_tun(ia, Spielzustand.held.pos), "ohne Etappe: Tafel bleibt ein Schild")
 	o.free()
+	# Leiste: mit Etappe 1 ersetzt „Jagdauftrag“ den Karten-Knopf (wie im Web)
+	var H = load("res://hud/hud.gd")
+	Spielzustand.etappen = []
+	var k0: Array = H.knoepfe().map(func(e): return e[0])
+	Spielzustand.etappen = [1]
+	var k1: Array = H.knoepfe().map(func(e): return e[0])
+	_pruef("karte" in k0 and not "jagd" in k0 and "jagd" in k1 and not "karte" in k1 and k1.find("jagd") == k0.find("karte"), "Leiste: Jagd ersetzt Karte an derselben Stelle")
 	print("JAGD: ", "ok" if fehler == 0 else "FEHLER")
 	get_tree().quit(fehler)

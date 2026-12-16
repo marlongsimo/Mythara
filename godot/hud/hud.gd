@@ -56,9 +56,9 @@ func _ready() -> void:
 		Spielzustand.connect("menge_fragen", func(d: Dictionary): fenster_oeffnen("menge", "menge", d))
 	Spielzustand.quests_geaendert.connect(func(): _fenster_neu("quests"))
 	Spielzustand.quests_geaendert.connect(_abschluss_pruefen)
-	# Etappe 1, Jagdaufträge: Tafel/Meisterin → Fenster; laufender Auftrag als Zeile unter der Minikarte
+	# Etappe 1, Jagdaufträge: Tafel/Meisterin → Fenster; der laufende Auftrag über das Leistensymbol „Jagdauftrag“
 	Spielzustand.jagd_zeigen.connect(func(d: Dictionary): fenster_oeffnen("jagd", "jagd", d))
-	Spielzustand.jagd_geaendert.connect(_jagd_zeile_neu)
+	Spielzustand.etappen_geaendert.connect(func(): _neu())   # Etappe 1: Jagd-Symbol statt Karte in der Leiste
 	resized.connect(func(): if size != _letzte: _neu())
 	_neu()
 
@@ -183,37 +183,10 @@ func _bau_chat() -> void:
 	_chatbox.anfragen = _handel_anfragen
 
 # ── Minikarte, Röhren (Container: Ursprung rechts oben im nutzbaren Bereich) ──
-## Etappe 1: laufender Jagdauftrag unter der Minikarte („Jagd: Wolf 5/12“), Antippen öffnet den Auftrag (fenster_jagd „stand“)
-var _jagd_zeile: Button
-func _jagd_zeile_neu() -> void:
-	if _kc_ref == null or not is_instance_valid(_kc_ref):
-		return
-	var A = Spielzustand.jagd.get("auftrag")
-	var an: bool = Netz.has_method("jagd_an") and Netz.jagd_an() and A is Dictionary
-	if not an:
-		if _jagd_zeile and is_instance_valid(_jagd_zeile):
-			_jagd_zeile.queue_free()
-		_jagd_zeile = null
-		return
-	if _jagd_zeile == null or not is_instance_valid(_jagd_zeile):
-		_jagd_zeile = Button.new()
-		_jagd_zeile.theme_type_variation = "BwNein"
-		_jagd_zeile.focus_mode = Control.FOCUS_NONE
-		_jagd_zeile.size = Vector2(150.0, 22.0)
-		_jagd_zeile.position = Vector2(-113.9 - 75.0, 200.0)
-		_jagd_zeile.add_theme_font_size_override("font_size", 13)
-		_jagd_zeile.add_theme_color_override("font_color", Color("ffd36a"))
-		_jagd_zeile.clip_text = true
-		_jagd_zeile.pressed.connect(func(): fenster_oeffnen("jagd", "jagd", {"art": "stand"}))
-		_kc_ref.add_child(_jagd_zeile)
-	_jagd_zeile.text = Tx.t("Jagd: %s %d/%d") % [String(A.get("name", "")), int(A.get("ist", 0)), int(A.get("soll", 0))]
-
 func _bau_karte() -> void:
 	var _kc := Control.new()
 	_kc.name = "Minikarte"
 	_kc_ref = _kc
-	_jagd_zeile = null
-	_jagd_zeile_neu.call_deferred()   # Jagdauftrag-Zeile hängt am Minikarten-Container
 	_kc.position = Vector2(size.x - sicher.size.x, sicher.position.y)
 	_kc.scale = Vector2(S_CSS, S_CSS)
 	_kc.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -413,7 +386,7 @@ func _bau_leiste() -> void:
 		_leiste_c.add_child(pill)
 		var cx := pill.position.x + pw * 0.5
 		for z in 5:
-			var e: Array = KNOEPFE[z * 2 + spalte]
+			var e: Array = knoepfe()[z * 2 + spalte]
 			var cy := pt + 7.7 + 21.2 + z * 46.3
 			var d := 42.3     # Knopf 29,8 Punkte
 			var kr := ColorRect.new()   # Lederkreis mit Ringen 2 dunkel / 2 braun, Naht gestrichelt (outline-offset -5)
@@ -517,7 +490,13 @@ func _process(dt: float) -> void:
 
 # ── Fenster: jedes liegt in hud/fenster_<name>.gd (Control) mit statischen Funktionen titel(), groesse() -> Vector2 (Entwurfseinheiten),
 #    optional position(hud_groesse: Vector2) -> Vector2 und Signal `zaehler(text)`. Knopf-Namen → Dateinamen siehe FENSTER_DATEI.
-const FENSTER_DATEI := {"rucksack": "inventar", "stil": "stil", "karte": "karte", "quests": "quests", "teleport": "teleport", "ausruestung": "ausruestung", "spieler": "spieler", "skills": "skills", "einstellungen": "einstellungen"}
+## Leistenknöpfe: mit Etappe 1 ersetzt „Jagdauftrag“ (Fadenkreuz) den Karten-Knopf wie im Web (rahmen.ts); die Karte öffnet dann die Minikarte
+static func knoepfe() -> Array:
+	if not (1 in Spielzustand.etappen):
+		return KNOEPFE
+	return KNOEPFE.map(func(e): return ["jagd", "Jagdauftrag", ""] if e[0] == "karte" else e)
+
+const FENSTER_DATEI := {"rucksack": "inventar", "stil": "stil", "karte": "karte", "quests": "quests", "teleport": "teleport", "ausruestung": "ausruestung", "spieler": "spieler", "skills": "skills", "einstellungen": "einstellungen", "jagd": "jagd"}
 
 var _kopfanzeige: Control
 ## Aktionsklick auf einen Gegner (Angreifen/Ansprechen): oben „Angreifen: Wolf“ + „Lv N“ in Gefahrenfarbe – wie live (tatZeigen mit lv, #98).
