@@ -869,3 +869,5 @@ Ersetzt die bisherige Beute-Regel für die Skilling-Bosse. Axt und Spitzhacke al
 - **Migration 067 eingespielt** (Nutzer 16.12.): Handelskontor-Tabellen (Aufträge, Ablage, Verlauf, Meldungen) mit RLS, nur der Server hat Zugriff. #579 und #576 freigegeben. Bank in den Kontoren bleibt eine Bankkiste.
 - **Karawanenwagen und Kamele** (Nutzer 16.12.): liefert der Nutzer selbst als Modelle.
 - **Jagdauftrag in Godot** (Nutzer 16.12.): Das Leistensymbol „Jagdauftrag“ ersetzt den Karten-Knopf (wie im Web). Die Weltkarte öffnet sich über die Minikarte oben.
+- **Karawane geliefert** (Nutzer 16.12.): Kamele (stehend, mit Halfter, liegend, beladen), Karawanenwagen, Karawanenkarren und Erzwagen für Steinhag, in doku/uebergabe/eingang/karawane/Karawane.zip. Einbau durch Welt & Werkstatt.
+- **Kontor-Fenster Godot** (Nutzer 16.12.): Entwurf freigegeben. **Spezial-Schnellknopf im HUD:** vorerst nicht.
