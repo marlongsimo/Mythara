@@ -677,6 +677,16 @@ GEGENSTAENDE.federamulett = { id: "federamulett", name: "Federamulett", platz: "
 GEGENSTAENDE.soeldnerring = { id: "soeldnerring", name: "Söldnerring", platz: "ring", art: "Ring", seltenheit: "mythisch", bild: "img/objekte3d/schmuck/symbole/ring_soeldner.webp",
   anforderung: { skill: "geschick", level: 40 }, bonus: { geschick: 5, staerke: 5 },
   text: "Ein schwerer Siegelring mit eingeritztem Schwert, Tjark Söldes Zeichen. Wer ihn trägt, schlägt sicherer und fester zu – für wen auch immer gerade zahlt." };
+/* Etappe 1 (Auftrag des Nutzers 16.12., über die Leitstelle): drei neue Ringe. Späherin und Sternleser: mythische Boss-Drops 1 : 400 (Sandfürst bzw. Turmmeister, config.ts),
+   Ring der Waage: Reise-Schmuck zu den Handelskontoren (shared/schmuck.ts), zu kaufen bei den Kontor-Schreiberinnen (laeden.ts) für 2.500 Splitter. */
+GEGENSTAENDE.ring_spaeherin = { id: "ring_spaeherin", name: "Ring der Späherin", platz: "ring", art: "Ring", seltenheit: "mythisch", bild: "img/objekte3d/schmuck/symbole/ring_spaeherin.webp",
+  anforderung: { skill: "fernkampf", level: 40 }, bonus: { fernAngriff: 5, fernStaerke: 4 },
+  text: "Ein schmaler Ring aus dunklem Horn, eingefasst in Sandgold. Der Sandfürst nahm ihn einer Späherin ab, die zu nah an sein Lager kam. Der Pfeil fliegt damit ruhiger und trifft härter." };
+GEGENSTAENDE.ring_sternleser = { id: "ring_sternleser", name: "Sternleser-Ring", platz: "ring", art: "Ring", seltenheit: "mythisch", bild: "img/objekte3d/schmuck/symbole/ring_sternleser.webp",
+  anforderung: { skill: "magie", level: 40 }, bonus: { genau: 5, magieStaerke: 4 },
+  text: "Ein silberner Ring mit einem winzigen Stern aus Glas. Der Turmmeister las mit ihm die Nächte über dem Turm. Zauber finden ihr Ziel genauer und schlagen fester ein." };
+GEGENSTAENDE.ring_waage = { id: "ring_waage", name: "Ring der Waage", platz: "ring", art: "Ring", seltenheit: "selten", bild: "img/objekte3d/schmuck/symbole/ring_waage.webp",
+  text: "Ein Messingring mit zwei winzigen Waagschalen. Reibt man ihn, steht man vor einem Handelskontor – in Sandwaage oder in Steinhag. Am Bindestein lädt er sich wieder auf." };
 /* #178: seltener Drop des Obersten Rabenpriesters (Rabenfokus, Modell von Figuren 3d4383bac), nur in der starken Fassung, etwa 1 : 100 je Sieg (config.ts).
    Die übrigen Boss-Drops (Umhänge, Federamulett, Söldnerring, Kompass) warten auf die Plätze Hals/Ring/Umhang (A6). */
 GEGENSTAENDE.rabenfokus = { id: "rabenfokus", name: "Rabenfokus", platz: "nebenhand", art: "Fokus", seltenheit: "selten", ebenen: ["waffe.rabenfokus"],

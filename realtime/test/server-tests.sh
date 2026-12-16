@@ -175,6 +175,7 @@ TESTS=(
   lager-fest
   reihe-drehung
   schmuck
+  ringe
   lagerschein
   splitternetz
   splitternetz-modell
