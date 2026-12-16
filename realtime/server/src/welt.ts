@@ -111,7 +111,7 @@ for (const t of ["aufheben", "berg", "fisch", "holz", "kraut", "licht", "pflanze
 weltZuordnungSetzen((nutzer) => { for (const s of spieler) if (s.nutzer === nutzer) return s.welt === WELT_ADMIN ? "admin" : WELT_HIER; return undefined; }); /* Tod und Weltzustand je Welt (weltzuordnung.ts) */
 export function weltVon(nutzer: string): "admin" | "" { for (const s of spieler) if (s.nutzer === nutzer && s.welt === WELT_ADMIN) return WELT_ADMIN; return ""; }
 /** #212: Ist dieses Konto gerade als Admin in der Welt angemeldet (Freigabe beim Anmelden geprüft)? Für Film-Befehle über den Kampfkanal */
-export function adminInWelt(nutzer: string): boolean { for (const s of spieler) if (s.nutzer === nutzer && s.admin) return true; return false; }
+export function adminInWelt(nutzer: string): boolean { for (const s of spieler) if (s.nutzer === nutzer && s.admin && s.welt === WELT_ADMIN) return true; return false; } /* Sicherheit 16.12.: Filmbefehle (unverwundbar, Spezial, Statisten) nur in der Admin-Welt, nicht in Riftmere 1 */
 /** #212: Ist dieses Konto Admin (Tabelle rpg_admins, wie rpg_ist_admin)? Einmal je Anmeldung; bei Fehlern nein */
 export async function istAdmin(sb: WeltHilfen["sb"], nutzer: string): Promise<boolean> { nutzer = echt(nutzer); /* auch für die Kennung der Admin-Welt */ if (!/^[0-9a-f-]{36}$/i.test(nutzer)) return false;
   const r = await sb("/rest/v1/rpg_admins?select=user_id&user_id=eq." + nutzer).catch(() => null); return Array.isArray(r) && r.length > 0; }
@@ -124,6 +124,8 @@ export const wegsteinPause = (nutzer?: string): number => reisePauseMs(process.e
 /** Teleport-Streuung (Schutz gegen Bots, Nutzer 02.12.): Wegstein/Splitternetz, Reise-Schmuck, Heim, Wachtsiegel und Freund landen zufällig im Bereich 4 × 6 um die Ankunft
  *  (shared/sim.ts ankunftStreuen über den Spielserver, streuenMit). Fähre, Schiffe und Quest-Ankünfte landen genau. Server-Umgebung TELEPORT_STREUEN=aus schaltet es ab. */
 const STREUEN = process.env.TELEPORT_STREUEN !== "aus";
+/** Sicherheit 16.12.: wer gerade isst oder trinkt (die Heilung wartet auf die Datenbank) */
+const trinktGerade = new Set<string>();
 const wegsteinZiele = new Map<string, { x: number; y: number; region: string; bis: number }>();
 /** Ziel eines Teleports (Wegstein, Freund, Heim) setzen: die Kampfwelt setzt den Helden dorthin, die Stelle ist gemerkt */
 /** #190 Ankerholm: läuft die Insel-Quest noch (neue Figur mit Merker, Lohn noch nicht abgeholt)? Dann kein Teleport, Wegstein, „zu Freund“, und beim Anmelden ans Feuer */
@@ -138,6 +140,8 @@ function teleportZiel(H: Pick<WeltHilfen, "sb">, nutzer: string, x0: number, y0:
 let streuung: ((x: number, y: number) => { x: number; y: number }) | null = null;
 export function streuenMit(f: typeof streuung): void { streuung = f; }
 /** Teleport-Ziel dieses Kontos abholen (einmal, höchstens 2 min alt) */
+/** Hat der Server gerade ein Reiseziel für dieses Konto gesetzt (Wegstein, Heim, Freund …)? Nur nachsehen, nicht abholen (index.ts: abreise im Kampf) */
+export function reiseZielOffen(nutzer: string): boolean { const z = wegsteinZiele.get(nutzer); return Boolean(z && z.bis > Date.now()); }
 export function wegsteinZielNehmen(nutzer: string): { x: number; y: number; region: string } | null { const z = wegsteinZiele.get(nutzer); wegsteinZiele.delete(nutzer); return z && z.bis > Date.now() ? z : null; }
 setInterval(() => { holzTakt(); bergTakt(); pflueckTakt(); lichtTakt(); fischTakt(); wurmTakt(); krautTakt(); handwerkTakt(); }, 100); /* Holzfällerei und Bergbau: Schläge im Takt, nachwachsende Bäume und Adern */
 /* ---------- Freunde (Migration 047: rpg_freunde_von – nur der Server) ----------
@@ -278,7 +282,8 @@ export function weltVerbindung(ws: WebSocket, url: URL, H: WeltHilfen): void {
         const inv = inventarVon(s.nutzer), f = inv && fach >= 0 ? inv.rucksack[fach] : null, G = f ? GEGENSTAENDE[fachG(f)] : undefined;
         if (G && G.anforderung) { const r = ((await H.sb(`/rest/v1/rpg_held?user_id=eq.${s.nutzer}&select=*`).catch(() => [])) as Record<string, unknown>[])[0] || {};
           const xp = skillXpPruefen({ geschick: r.skill_geschick, staerke: r.skill_staerke, fernkampf: r.skill_fernkampf, magie: r.skill_magie, lp: r.skill_lp, defense: r.skill_defense });
-          fehler = anforderungFehlt(G, (k) => levelAus(xp[k] || 0, k)); }
+          fehler = anforderungFehlt(G, (k) => levelAus(xp[k] || 0, k));
+          if (!fehler && inventarVon(s.nutzer)?.rucksack[fach] !== f) fehler = "Der Gegenstand liegt nicht mehr dort."; } /* Sicherheit 16.12.: während des Wartens getauscht – sonst würde ungeprüft angelegt */
         if (!fehler) fehler = anlegen(H.sb, s.nutzer, fach); }
       else if (e.tat === "ablegen" && typeof e.platz === "string") fehler = ablegen(H.sb, s.nutzer, e.platz);
       else if (e.tat === "tauschen") fehler = e.fach !== undefined ? tauschen(H.sb, s.nutzer, Number(e.fach), Number(e.nach)) /* #220: Fach fach ↔ Fach nach (leer: verschieben) */ : tauschenKompakt(H.sb, s.nutzer, Number(e.i), Number(e.j));
@@ -297,9 +302,10 @@ export function weltVerbindung(ws: WebSocket, url: URL, H: WeltHilfen): void {
         const inv = inventarVon(s.nutzer), f0 = inv && fach >= 0 ? inv.rucksack[fach] : null, f = f0 && !istSchein(fachD(f0)) ? f0 : null /* Etappe 1: Lagerscheine sind nicht benutzbar */, G = f ? GEGENSTAENDE[fachG(f)] : undefined, V = G && G.trank ? VERBRAUCH[G.trank] : undefined;
         const essen = Boolean(V && V.art === "Essen"), bissen = bissenZuletzt.get(s.nutzer) || 0;
         if (!G || !V) fehler = "Das kann man nicht trinken.";
+        else if (trinktGerade.has(s.nutzer)) fehler = essen ? "Du kaust noch." : "Du trinkst noch."; /* Sicherheit 16.12.: zwei Bissen im selben Moment heilten zusammen */
         else if (essen && jetzt - bissen < BISSEN_MS) fehler = "Du kaust noch."; /* Essen: kleine Abklingzeit je Bissen (3 Ticks) */
         else if (!essen && kampfPruefer(s.nutzer) && jetzt - (trankZuletzt.get(s.nutzer) || 0) < TRANK_MS) fehler = "Du trinkst noch."; /* Trank im Kampf: eigene Sperre (3 Ticks) */
-        else { const r0 = !V.heilt.fest && !V.heilt.anteil ? null : await heiler(s.nutzer, V); /* #133: Tränke ohne Heilung (Atemtrank, Moorfeuer …) gehen auch mit vollem Leben */
+        else { trinktGerade.add(s.nutzer); let r0: Awaited<ReturnType<typeof heiler>> | null; try { r0 = !V.heilt.fest && !V.heilt.anteil ? null : await heiler(s.nutzer, V); } finally { trinktGerade.delete(s.nutzer); } /* #133: Tränke ohne Heilung (Atemtrank, Moorfeuer …) gehen auch mit vollem Leben */
           /* Essen mit Wirkung (Fischsuppe …): auch mit vollem Leben – dann nur die Wirkung */
           const r = r0 && "fehler" in r0 && (V.wirkung || V.ausdauer || V.nebenAuf) && r0.fehler === VOLLES_LEBEN ? null : r0;
           if (r && "fehler" in r) fehler = r.fehler;
@@ -346,6 +352,7 @@ export function weltVerbindung(ws: WebSocket, url: URL, H: WeltHilfen): void {
       else senden(s, { t: "gekauft", laden: L.id, g: w!.g, preis: w!.preis }); }
     else if (e.t === "verkaufen") { /* #87/#88: an einen Händler verkaufen – nur was er führt (80 %) bzw. beim Trödler alles Handelbare (50 % des Grundwerts) */
       if (s.gast) { senden(s, { t: "chat", kanal: "system", text: "Verkaufen geht mit Konto (Menü → Anmelden).", zeit: jetzt }); return; } const nutzerK = s.nutzer;
+      if (kampfPruefer(s.nutzer)) { senden(s, { t: "chat", kanal: "system", text: "Mitten im Kampf geht das nicht.", zeit: jetzt }); return; } /* Sicherheit 16.12. */
       const r = ladenVerkauf(H.sb, s.nutzer, e.laden, fachAusBefehl(s.nutzer, e as { fach?: unknown; i?: unknown }) /* #220 */, (e as { n?: unknown }).n, s.wx, s.wy, (id) => questStand(nutzerK, id), (x) => schalter(nutzerK, x));
       if ("fehler" in r) senden(s, { t: "chat", kanal: "system", text: r.fehler, zeit: jetzt }); else { senden(s, { t: "verkauft", ...r }); senden(s, { t: "chat", kanal: "system", text: `Verkauft: ${r.n > 1 ? r.n + " × " : ""}${r.name} für ${r.splitter} Splitter.`, zeit: jetzt }); } }
     else if (e.t === "holz") { /* Holzfällerei (holz.ts): fällen, Kernschlag, aufhören */
@@ -383,6 +390,7 @@ export function weltVerbindung(ws: WebSocket, url: URL, H: WeltHilfen): void {
       let fehler: string | null = null; const g = typeof e.g === "string" ? e.g : "", n = Number.isInteger(e.menge) && (e.menge as number) >= 0 && (e.menge as number) <= BANK_MAX ? (e.menge as number) : -1; /* 0 = alle */
       const kiste = s.wx !== undefined && s.wy !== undefined && !nahAnBank(s.ort, s.wx, s.wy) && nahAnBankkiste(s.ort, s.wx, s.wy); /* #167: Bankkiste der Zunft */
       if (s.wx === undefined || s.wy === undefined || (!nahAnBank(s.ort, s.wx, s.wy) && !kiste)) fehler = "Geh näher an einen Bankschalter.";
+      else if (kampfPruefer(s.nutzer)) fehler = "Mitten im Kampf geht das nicht."; /* Sicherheit 16.12.: sonst alles einzahlen kurz vor dem Tod */
       else if (kiste && !KISTE_TATEN.has(String(e.tat))) fehler = "An der Bankkiste kannst du nur ablegen und abheben.";
       else if (e.tat === "ein" && g && n >= 0) fehler = bankEinzahlen(H.sb, s.nutzer, g, n, Number(e.tab) || 0);
       else if (e.tat === "tab" && g) fehler = bankReiter(H.sb, s.nutzer, g, Number(e.tab));
@@ -415,6 +423,7 @@ export function weltVerbindung(ws: WebSocket, url: URL, H: WeltHilfen): void {
     else if (e.t === "teleport") { /* fragt vor dem Teleport: erlaubt (und ab jetzt 5 Minuten Pause) oder die Restzeit */
       if (s.gast) { senden(s, { t: "teleport", ok: true, gast: true }); return; }
       if (ankerholmLaeuft(s.nutzer)) { senden(s, { t: "teleport", ok: false, rest: 0, text: INSEL_TEXT }); return; } /* #190 */
+      if (reiseKampfGesperrt(process.env.REISE_OHNE_PAUSE, weltVonKennung(s.nutzer)) && kampfPruefer(s.nutzer)) { senden(s, { t: "teleport", ok: false, rest: 0, text: "Mitten im Kampf geht das nicht." }); return; } /* Sicherheit 16.12.: wie Wegstein und Schmuck */
       const rest = (teleportZuletzt.get(s.nutzer) || 0) + TELEPORT_PAUSE_MS - jetzt; if (rest > 0) { senden(s, { t: "teleport", ok: false, rest }); return; }
       alleStop(s); const q = teleportZiel(H, s.nutzer, HEIM.x, HEIM.y, HEIM.region, true); teleportZuletzt.set(s.nutzer, Date.now()); /* die Pause läuft ab dem Sprung (das erste Würfeln kann die Kampfwelt eröffnen) */ /* der Server setzt die Position, nicht der Browser */ senden(s, { t: "teleport", ok: true, x: q.x, y: q.y }); }
     else if (e.t === "dialogzu") gespraechEnde(s.nutzer);
