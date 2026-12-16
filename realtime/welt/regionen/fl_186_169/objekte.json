@@ -580,5 +580,8 @@
  {"id":"hw_schwarzhof_z15","objekt":"dorf_zaun_01","x":427.5,"y":381.65},
  {"id":"hw_schwarzhof_z16","objekt":"dorf_zaun_01","x":438.5,"y":381.65},
  {"id":"hw_schwarzhof_heu","objekt":"wegrand_heuhaufen","x":437,"y":382.5},
- {"id":"hw_schwarzhof_ballen","objekt":"dorf_heuballen_01","x":429.5,"y":382.5}
+ {"id":"hw_schwarzhof_ballen","objekt":"dorf_heuballen_01","x":429.5,"y":382.5},
+ {"id":"pz_001","objekt":"palisade_ecke","x":187.5,"y":342.5},
+ {"id":"pz_002","objekt":"palisade_ecke","x":252.5,"y":342.5},
+ {"id":"pz_003","objekt":"palisade_ecke","x":187.5,"y":412.5}
 ]

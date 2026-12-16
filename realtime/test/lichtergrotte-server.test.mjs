@@ -87,10 +87,12 @@ G.grotteNachricht(sp, { tat: "kiste" }); check(aus.anna.at(-1).tat === "nein" ||
   G.grotteNachricht(sc, { tat: "kiste" }); const kc = letzte("carl", "kiste"), c = bk("carl");
   check(kc && kc.beute.length && kc.beute.every((x) => (c[x.g] || 0) + I.anzahlVon("carl", x.g) >= x.n) && kc.beute.every((x) => GEGENSTAENDE[x.g].stapel || x.bank === x.n), "Rucksack voll: Nicht-Stapelbares geht in die Bank statt verloren (" + (kc ? kc.beute.map((x) => x.n + "× " + x.g + (x.bank ? " Bank" : "")).join(", ") : "") + ")"); }
 // Laden
-G.grotteNachricht(sp, { tat: "kaufen", id: "haende_magie" }); check(!I.besitzt("anna").includes("haende_magie") || I.anzahlVon("anna", "lichtmarke") >= 0, "zu wenig Marken: kein Kauf");
-const m0 = I.anzahlVon("anna", "lichtmarke"); I.aufnehmen(sb, "anna", "lichtmarke", 200, false); G.grotteNachricht(sp, { tat: "kaufen", id: "haende_magie" });
-check(I.anzahlVon("anna", "haende_magie") === 1 && I.anzahlVon("anna", "lichtmarke") === m0, "Laden: 200 Marken gegen Magie-Handschuhe");
-G.grotteNachricht(sp, { tat: "kaufen", id: "lichtfunke" }); check(I.anzahlVon("anna", "lichtfunke") === 0, "nur die sechs Teile stehen im Laden");
+G.grotteNachricht(sp, { tat: "kaufen", id: "fuesse_magie" }); check(!I.besitzt("anna").includes("fuesse_magie") || I.anzahlVon("anna", "lichtmarke") >= 0, "zu wenig Marken: kein Kauf");
+const m0 = I.anzahlVon("anna", "lichtmarke"); I.aufnehmen(sb, "anna", "lichtmarke", 200, false); G.grotteNachricht(sp, { tat: "kaufen", id: "fuesse_magie" });
+check(I.anzahlVon("anna", "fuesse_magie") === 1 && I.anzahlVon("anna", "lichtmarke") === m0, "Laden: 200 Marken gegen Magie-Schnabelschuhe");
+I.aufnehmen(sb, "anna", "lichtmarke", 200, false); G.grotteNachricht(sp, { tat: "kaufen", id: "haende_magie" });
+check(I.anzahlVon("anna", "haende_magie") === 0 && G.LADEN.length === 3 && G.LADEN.every((l) => l.id.startsWith("fuesse_")), "Liams Laden hat nur noch die 3 Schuhe (Handschuhe: Jagdmeisterinnen, Nutzer 16.12.)");
+G.grotteNachricht(sp, { tat: "kaufen", id: "lichtfunke" }); check(I.anzahlVon("anna", "lichtfunke") === 0, "nur die drei Schuhe stehen im Laden");
 // Quest-Sperre: ohne „Was die Lichter wissen“ kein Zutritt (GROTTE_QUEST=aus hebt das auf, wie oben im Test)
 { process.env.GROTTE_QUEST = "an"; const b = await held("bert"); G.grotteNachricht(b, { tat: "start" }); const n = letzte("bert", "nein"); check(n && /Agnes/.test(n.text) && !G.grotteAktiv(b), "ohne die Einführungsquest bleibt die Grotte zu (Hinweis auf Agnes)"); process.env.GROTTE_QUEST = "aus"; }
 // Verteilung der Kiste

@@ -17,12 +17,18 @@ for m in re.finditer(r'\b([a-z_0-9]+):\s*\{\s*datei:\s*"([^"]+)"([^}]*)\}', held
     ms = re.search(r'\bmass:\s*(\d+(?:\.\d+)?)', rest); mh = re.search(r'\bmodellHoehe:\s*(\d+(?:\.\d+)?)', rest)
     einzel[m.group(1)]["mass"] = float(ms.group(1)) if ms else None
     einzel[m.group(1)]["modellHoehe"] = float(mh.group(1)) if mh else None
+# Bosse ohne Eintrag in held3d.ts (Web zeigt sie nur 2D): Godot nimmt die fertigen Modelle aus img/figuren-echt3d (Etappe 2, Skilling-Bosse)
+# Modellhöhe im Bild gemessen (Godot, Maßstab 1 neben 1,8-m-Kapsel): Kernbaum ca. 8 m, Steinbohrer ca. 4,7 m; Zielhöhe aus MONSTER.hoehe (3,5 m bzw. 3,3 m)
+for _t, (_d, _mh) in {"kernbaum": ("kranker_kernbaum3d", 8.0), "bohrwurm": ("steinbohrer3d", 4.7)}.items():
+    if _t not in modelle:
+        modelle[_t] = _d; einzel[_t] = {"angriff": "angriff", "variante": "", "teile": [], "mass": None, "modellHoehe": _mh}
 # alle Gegnerarten des Servers (MONSTER in config.ts) plus die der Plätze: auch Tiere (Kuh, Schaf …), die der Server überall aufstellen kann
 monster = set(re.findall(r'\n  ([a-z_0-9]+): \{ name:', cfg))
+monster |= set(re.findall(r"\n\s*MONSTER\.([a-z_0-9]+) = \{ name:", cfg))
 typen = sorted({a for p in g["plaetze"] for a in p["gegner"]} | (monster & set(modelle)))
 aus = {}; fehlt = []
 for t in typen:
-    m = re.search(r'\n\s*' + re.escape(t) + r':\s*\{[^\n]*?hoehe:\s*(\d+(?:\.\d+)?)[^\n]*?tempo:\s*(\d+(?:\.\d+)?)', cfg)
+    m = re.search(r'\n\s*(?:MONSTER\.)?' + re.escape(t) + r'(?::|\s*=)\s*\{[^\n]*?hoehe:\s*(\d+(?:\.\d+)?)[^\n]*?tempo:\s*(\d+(?:\.\d+)?)', cfg)
     hoehe, tempo = (float(m.group(1)), float(m.group(2))) if m else (96.0, 3.0)
     datei = modelle.get(t)
     quelle = os.path.join(W, "img/figuren-echt3d", (datei or "") + ".mobil.glb")

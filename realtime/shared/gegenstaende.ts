@@ -677,6 +677,16 @@ GEGENSTAENDE.federamulett = { id: "federamulett", name: "Federamulett", platz: "
 GEGENSTAENDE.soeldnerring = { id: "soeldnerring", name: "Söldnerring", platz: "ring", art: "Ring", seltenheit: "mythisch", bild: "img/objekte3d/schmuck/symbole/ring_soeldner.webp",
   anforderung: { skill: "geschick", level: 40 }, bonus: { geschick: 5, staerke: 5 },
   text: "Ein schwerer Siegelring mit eingeritztem Schwert, Tjark Söldes Zeichen. Wer ihn trägt, schlägt sicherer und fester zu – für wen auch immer gerade zahlt." };
+/* Etappe 1 (Auftrag des Nutzers 16.12., über die Leitstelle): drei neue Ringe. Späherin und Sternleser: mythische Boss-Drops 1 : 400 (Sandfürst bzw. Turmmeister, config.ts),
+   Ring der Waage: Reise-Schmuck zu den Handelskontoren (shared/schmuck.ts), zu kaufen bei den Kontor-Schreiberinnen (laeden.ts) für 2.500 Splitter. */
+GEGENSTAENDE.ring_spaeherin = { id: "ring_spaeherin", name: "Ring der Späherin", platz: "ring", art: "Ring", seltenheit: "mythisch", bild: "img/objekte3d/schmuck/symbole/ring_spaeherin.webp",
+  anforderung: { skill: "fernkampf", level: 40 }, bonus: { fernAngriff: 5, fernStaerke: 4 },
+  text: "Ein schmaler Ring aus dunklem Horn, eingefasst in Sandgold. Der Sandfürst nahm ihn einer Späherin ab, die zu nah an sein Lager kam. Der Pfeil fliegt damit ruhiger und trifft härter." };
+GEGENSTAENDE.ring_sternleser = { id: "ring_sternleser", name: "Sternleser-Ring", platz: "ring", art: "Ring", seltenheit: "mythisch", bild: "img/objekte3d/schmuck/symbole/ring_sternleser.webp",
+  anforderung: { skill: "magie", level: 40 }, bonus: { genau: 5, magieStaerke: 4 },
+  text: "Ein silberner Ring mit einem winzigen Stern aus Glas. Der Turmmeister las mit ihm die Nächte über dem Turm. Zauber finden ihr Ziel genauer und schlagen fester ein." };
+GEGENSTAENDE.ring_waage = { id: "ring_waage", name: "Ring der Waage", platz: "ring", art: "Ring", seltenheit: "selten", bild: "img/objekte3d/schmuck/symbole/ring_waage.webp",
+  text: "Ein Messingring mit zwei winzigen Waagschalen. Reibt man ihn, steht man vor einem Handelskontor – in Sandwaage oder in Steinhag. Am Bindestein lädt er sich wieder auf." };
 /* #178: seltener Drop des Obersten Rabenpriesters (Rabenfokus, Modell von Figuren 3d4383bac), nur in der starken Fassung, etwa 1 : 100 je Sieg (config.ts).
    Die übrigen Boss-Drops (Umhänge, Federamulett, Söldnerring, Kompass) warten auf die Plätze Hals/Ring/Umhang (A6). */
 GEGENSTAENDE.rabenfokus = { id: "rabenfokus", name: "Rabenfokus", platz: "nebenhand", art: "Fokus", seltenheit: "selten", ebenen: ["waffe.rabenfokus"],
@@ -1011,7 +1021,7 @@ GEGENSTAENDE.schiffsbeschlaege = { id: "schiffsbeschlaege", name: "Schiffsbeschl
    die Daten stehen immer da, damit der Browser sie kennt. Lichtmarken: stapelbar, nicht tauschbar, nicht auf den Boden. Teile: Voraussetzung Defense 10, Modelle von Figuren (Ebenen ruestung.haende.* / ruestung.fuesse.*). */
 {
   GEGENSTAENDE.lichtmarke = { id: "lichtmarke", name: "Lichtmarke", art: "Questgegenstand", seltenheit: "selten", untauschbar: true, stapel: 100000, bild: "img/objekte3d/symbole/lichtmarke.webp", modell3d: "img/objekte3d/lichtergrotte/lichtmarke.glb",
-    text: "Ein kleiner, warmer Stein aus gebundenem Seelenlicht. Liam der Weise tauscht ihn in der Lichtergrotte gegen Handschuhe und Schuhe. Nicht handelbar." };
+    text: "Ein kleiner, warmer Stein aus gebundenem Seelenlicht. Liam der Weise tauscht ihn in der Lichtergrotte gegen Schuhe. Nicht handelbar." };
   GEGENSTAENDE.lichtfunke = { id: "lichtfunke", name: "Lichtfunke", art: "Questgegenstand", seltenheit: "gewoehnlich", untauschbar: true, stapel: 10, bild: "img/objekte3d/symbole/lichtfunke.webp",
     text: "Das bekommst du für einen geschafften Durchgang in der Lichtergrotte. An der Lichtkiste löst du ihn ein. Höchstens 10 auf Vorrat." };
   GEGENSTAENDE.lichtschweif = { id: "lichtschweif", name: "Lichtschweif", art: "Questgegenstand", seltenheit: "legendaer", untauschbar: true, stapel: 1, bild: "img/objekte3d/symbole/lichtmarke.webp", modell3d: "img/objekte3d/lichtergrotte/lichtschweif.glb",
@@ -1019,11 +1029,11 @@ GEGENSTAENDE.schiffsbeschlaege = { id: "schiffsbeschlaege", name: "Schiffsbeschl
   const L = (id: string, name: string, platz: "haende" | "fuesse", ebene: string, ab: [number, number, number], bonus: Gegenstand["bonus"], text: string) => {
     GEGENSTAENDE[id] = { id, name, platz, art: ab[2] > 0 && ab[0] === 0 ? "Stoffrüstung" : "Leichte Rüstung", seltenheit: "gewoehnlich", untauschbar: true, ebenen: [ebene], anforderung: { skill: "defense", level: 10 },
       abwehr: { nah: ab[0], fern: ab[1], magie: ab[2] }, bonus, text, bild: `img/objekte3d/ausruestung/lichtergrotte/${id}.webp` }; };
-  L("haende_staerke", "Handschuhe der Stärke", "haende", "ruestung.haende.staerke", [3, 3, 0], { geschick: 2, staerke: 2 }, "Feste Handschuhe, die den Griff stärken. Aus dem Laden der Lichtergrotte.");
+  L("haende_staerke", "Handschuhe der Stärke", "haende", "ruestung.haende.staerke", [3, 3, 0], { geschick: 2, staerke: 2 }, "Feste Handschuhe, die den Griff stärken. Bei den Jagdmeisterinnen gegen Jagdmarken.");
   L("fuesse_staerke", "Stiefel der Stärke", "fuesse", "ruestung.fuesse.staerke", [4, 4, -1], { staerke: 2 }, "Schwere Stiefel für einen sicheren Stand. Aus dem Laden der Lichtergrotte.");
-  L("haende_waldlaeufer", "Waldläufer-Handschuhe", "haende", "ruestung.haende.waldlaeufer", [2, 2, 1], { fernAngriff: 3, fernStaerke: 1 }, "Weiche Handschuhe für eine ruhige Sehne. Aus dem Laden der Lichtergrotte.");
+  L("haende_waldlaeufer", "Waldläufer-Handschuhe", "haende", "ruestung.haende.waldlaeufer", [2, 2, 1], { fernAngriff: 3, fernStaerke: 1 }, "Weiche Handschuhe für eine ruhige Sehne. Bei den Jagdmeisterinnen gegen Jagdmarken.");
   L("fuesse_fernkampf", "Waldläufer-Schuhe", "fuesse", "ruestung.fuesse.fernkampf", [2, 2, 1], { fernAngriff: 2, fernStaerke: 1 }, "Leise Schuhe für Schützen. Aus dem Laden der Lichtergrotte.");
-  L("haende_magie", "Magie-Handschuhe", "haende", "ruestung.haende.magie", [0, 0, 2], { genau: 3 }, "Dünne Handschuhe, durch die die Magie leichter fließt. Aus dem Laden der Lichtergrotte.");
+  L("haende_magie", "Magie-Handschuhe", "haende", "ruestung.haende.magie", [0, 0, 2], { genau: 3 }, "Dünne Handschuhe, durch die die Magie leichter fließt. Bei den Jagdmeisterinnen gegen Jagdmarken.");
   L("fuesse_magie", "Magie-Schnabelschuhe", "fuesse", "ruestung.fuesse.magie", [0, 0, 2], { genau: 2, magieSchaden: 1 }, "Spitze Schuhe mit leisem Leuchten. Aus dem Laden der Lichtergrotte.");
   /* Die zwei übrigen Schuhe (KANON 03.12.): Abwehrschuhe als Drop vom Wiedergänger (1 : 200), Schuhe der Leichtigkeit als Lohn der Kielmund-Quest „Der Brief des Ratsherrn“.
      Bild: vorläufig das der Stärke-Stiefel, bis Figuren eigene Symbole liefert */
@@ -1045,10 +1055,13 @@ GEGENSTAENDE.schiffsbeschlaege = { id: "schiffsbeschlaege", name: "Schiffsbeschl
     text: "Ein schwerer Bogen aus Golemstein und Eibe. Weiter und härter als ein Langbogen, aber einen Tick langsamer. Spezialangriff Steinbruch: senkt alle Verteidigungen des Ziels 10 Sekunden lang um 15 %." };
   const T = (id: string, name: string, platz: "brust" | "beine", art: string, ebene: string, ab: [number, number, number], bonus: Gegenstand["bonus"], beruf: string, text: string) => {
     GEGENSTAENDE[id] = { id, name, platz, art, seltenheit: "episch", ebenen: [ebene], anforderung: { skill: "defense", level: 55 }, abwehr: { nah: ab[0], fern: ab[1], magie: ab[2] }, bonus, berufXp: { beruf, anteil: 0.005 }, text, bild: B2 + "magierrobe.webp" }; };
-  T("waldmagier_robe", "Waldmagier-Robe", "brust", "Stoffrüstung", "ruestung.brust.magier", [8, 8, 24], { genau: 28, magieSchaden: 1 }, "holzfaellerei", "Eine Robe aus Bast und grünem Stoff, die nach Harz riecht. Viel Zauberkraft, kaum Schutz. Je Teil +0,5 % Holzfällerei-XP.");
-  T("waldmagier_rock", "Waldmagier-Rock", "beine", "Stoffrüstung", "ruestung.beine.magierrock", [6, 6, 18], { genau: 22 }, "holzfaellerei", "Ein Rock aus Bast und Blättern. Mit der Robe zusammen: +3 unsichtbare Stufen Holzfällerei. Je Teil +0,5 % Holzfällerei-XP.");
-  T("bergmann_jacke", "Bergmann-Jacke", "brust", "Leichte Rüstung", "ruestung.brust.jaeger", [55, 48, 30], { fernAngriff: 18, genau: -15 }, "bergbau", "Zähes Leder mit Erzplättchen. Viel Schutz im Nahkampf, wenig Angriff. Je Teil +0,5 % Bergbau-XP.");
-  T("bergmann_hose", "Bergmann-Hose", "beine", "Leichte Rüstung", "ruestung.beine.jaeger", [30, 24, 15], { fernAngriff: 11, genau: -10 }, "bergbau", "Eine Lederhose mit Knieplatten aus Erz. Mit der Jacke zusammen: +3 unsichtbare Stufen Bergbau. Je Teil +0,5 % Bergbau-XP.");
+  T("waldmagier_robe", "Waldmagier-Robe", "brust", "Stoffrüstung", "ruestung.brust.waldmagier", [8, 8, 24], { genau: 28, magieSchaden: 1 }, "holzfaellerei", "Eine Robe aus Bast und grünem Stoff, die nach Harz riecht. Viel Zauberkraft, kaum Schutz. Je Teil +0,5 % Holzfällerei-XP.");
+  T("waldmagier_rock", "Waldmagier-Rock", "beine", "Stoffrüstung", "ruestung.beine.waldmagier", [6, 6, 18], { genau: 22 }, "holzfaellerei", "Ein Rock aus Bast und Blättern. Mit der Robe zusammen: +3 unsichtbare Stufen Holzfällerei. Je Teil +0,5 % Holzfällerei-XP.");
+  T("bergmann_jacke", "Bergmann-Jacke", "brust", "Leichte Rüstung", "ruestung.brust.bergmann", [55, 48, 30], { fernAngriff: 18, genau: -15 }, "bergbau", "Zähes Leder mit Erzplättchen. Viel Schutz im Nahkampf, wenig Angriff. Je Teil +0,5 % Bergbau-XP.");
+  T("bergmann_hose", "Bergmann-Hose", "beine", "Leichte Rüstung", "ruestung.beine.bergmann", [30, 24, 15], { fernAngriff: 11, genau: -10 }, "bergbau", "Eine Lederhose mit Knieplatten aus Erz. Mit der Jacke zusammen: +3 unsichtbare Stufen Bergbau. Je Teil +0,5 % Bergbau-XP.");
+  /* Symbolbilder der neuen Modelle des Nutzers (Godot-Spiel #625, 16.12.): Mann-Fassung je Ebene, für alle 12 Teile (Hände, Füße, Waldmagier, Bergmann) */
+  for (const id of ["haende_staerke", "haende_waldlaeufer", "haende_magie", "fuesse_staerke", "fuesse_fernkampf", "fuesse_magie", "fuesse_abwehr", "fuesse_leichtigkeit", "waldmagier_robe", "waldmagier_rock", "bergmann_jacke", "bergmann_hose"]) {
+    const G = GEGENSTAENDE[id]; if (G && G.ebenen && G.ebenen[0]) G.bild = `img/figuren-echt3d/held5/held5mann.teile/${G.ebenen[0]}.symbol.webp`; }
   SETS.waldmagier = { id: "waldmagier", name: "Waldmagier", teile: ["waldmagier_robe", "waldmagier_rock"], berufStufen: { beruf: "holzfaellerei", plus: 3 }, text: "Robe und Rock angelegt: +3 unsichtbare Stufen Holzfällerei, die Schläge gelingen öfter." };
   SETS.bergmann = { id: "bergmann", name: "Bergmann", teile: ["bergmann_jacke", "bergmann_hose"], berufStufen: { beruf: "bergbau", plus: 3 }, text: "Jacke und Hose angelegt: +3 unsichtbare Stufen Bergbau, die Schläge gelingen öfter." };
 }

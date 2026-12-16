@@ -54,7 +54,88 @@ func _spezial(e: Dictionary) -> void:
 	if Spielzustand.gegner.has(z):
 		ziel_pos = Spielzustand.gegner[z].get("pos")
 	if ziel_pos is Vector2 and haupt.has_method("_h"):
-		_ring(Vector3(ziel_pos.x, haupt._h(ziel_pos.x, ziel_pos.y) + 0.15, ziel_pos.y), SPEZ_FARBE.get(String(e.get("s", "")), Color("ffd36a")))
+		var p := Vector3(ziel_pos.x, haupt._h(ziel_pos.x, ziel_pos.y) + 0.15, ziel_pos.y)
+		var s := String(e.get("s", ""))
+		_ring(p, SPEZ_FARBE.get(s, Color("ffd36a")))
+		if s == "ranken":
+			_ranken(p)
+		elif s == "bruch":
+			_bruch(p)
+
+## Etappe 2, Waldgottstab (Rankengriff, wie Web spezialfx.ts ranken): grüne Ranken wachsen in Spiralen am Ziel hoch und welken nach 2,4 s
+func _ranken(p: Vector3) -> void:
+	var tl := _teilchen(p, 90, Color("2fae3c"), 0.13, 2.4)
+	tl.emission_shape = CPUParticles3D.EMISSION_SHAPE_RING
+	tl.emission_ring_axis = Vector3.UP
+	tl.emission_ring_radius = 0.6
+	tl.emission_ring_inner_radius = 0.4
+	tl.emission_ring_height = 0.0
+	tl.direction = Vector3.UP
+	tl.spread = 8.0
+	tl.initial_velocity_min = 0.5
+	tl.initial_velocity_max = 0.9
+	tl.orbit_velocity_min = 0.25   # Spirale um das Ziel
+	tl.orbit_velocity_max = 0.4
+	tl.gravity = Vector3.ZERO
+	tl.explosiveness = 0.6
+	var bl := _teilchen(p + Vector3(0, 0.6, 0), 24, Color("7ddc5a"), 0.09, 2.4)
+	bl.emission_shape = CPUParticles3D.EMISSION_SHAPE_SPHERE
+	bl.emission_sphere_radius = 0.8
+	bl.gravity = Vector3(0, -0.15, 0)
+	bl.initial_velocity_max = 0.2
+
+## Etappe 2, Steingolembogen (Steinbruch, wie Web spezialfx.ts bruch): Steine fallen auf das Ziel, dann sprühen Funken
+func _bruch(p: Vector3) -> void:
+	var st := _teilchen(p + Vector3(0, 2.4, 0), 50, Color("7a6a55"), 0.16, 1.2)
+	st.emission_shape = CPUParticles3D.EMISSION_SHAPE_SPHERE
+	st.emission_sphere_radius = 0.8
+	st.gravity = Vector3(0, -6.0, 0)
+	st.initial_velocity_max = 0.3
+	st.explosiveness = 0.8
+	var fu := _teilchen(p + Vector3(0, 0.15, 0), 36, Color("ff7a1a"), 0.08, 0.9)
+	fu.direction = Vector3.UP
+	fu.spread = 70.0
+	fu.initial_velocity_min = 1.5
+	fu.initial_velocity_max = 3.0
+	fu.gravity = Vector3(0, -5.0, 0)
+	fu.explosiveness = 0.9
+	_nachher(0.45, func(): if is_instance_valid(fu): fu.emitting = true)
+	fu.emitting = false
+
+func _nachher(s: float, f: Callable) -> void:
+	haupt.get_tree().create_timer(s).timeout.connect(f)
+
+## einmaliger Teilchenstoß (würfelige Teilchen wie im Low-Poly-Stil); räumt sich nach der Lebensdauer selbst weg
+func _teilchen(p: Vector3, n: int, farbe: Color, gr: float, dauer: float) -> CPUParticles3D:
+	var t := CPUParticles3D.new()
+	var bm := BoxMesh.new()
+	bm.size = Vector3(gr, gr, gr)
+	var mat := StandardMaterial3D.new()
+	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	mat.albedo_color = farbe
+	mat.vertex_color_use_as_albedo = true
+	bm.material = mat
+	t.mesh = bm
+	t.amount = n
+	t.lifetime = dauer
+	t.one_shot = true
+	t.explosiveness = 0.5
+	t.scale_amount_curve = _welken()
+	t.position = p
+	haupt.add_child(t)
+	t.emitting = true
+	_nachher(dauer + 1.2, func(): if is_instance_valid(t): t.queue_free())
+	return t
+
+var _welk_kurve: Curve
+func _welken() -> Curve:
+	if _welk_kurve == null:
+		_welk_kurve = Curve.new()
+		_welk_kurve.add_point(Vector2(0, 0.3))
+		_welk_kurve.add_point(Vector2(0.2, 1.0))
+		_welk_kurve.add_point(Vector2(0.75, 1.0))
+		_welk_kurve.add_point(Vector2(1, 0.0))
+	return _welk_kurve
 
 ## kurzer Lichtring am Boden (wächst und verblasst in 0,6 s)
 func _ring(p: Vector3, farbe: Color) -> void:

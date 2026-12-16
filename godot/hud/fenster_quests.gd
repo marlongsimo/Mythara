@@ -24,7 +24,7 @@ var _hud: Control
 var _lang_t := 0.0
 
 func _init() -> void:
-	elem = Vector2(177.0, 232.5)
+	elem = Vector2(Werte.zahl("fenster.quests.elem_b", 177.0), Werte.zahl("fenster.quests.elem_h", 232.5))
 	_filter = _filter_merk
 	_sort = _sort_merk
 
@@ -117,8 +117,8 @@ func _zeichnen() -> void:
 	# Filter-Reiter 2 × 2
 	for i in FILTER.size():
 		var f: String = FILTER[i][0]
-		var x := 12.4 + (i % 2) * 78.5
-		var y := 35.9 + (i / 2) * 20.9
+		var x := Werte.zahl("fenster.quests.filter_x", 12.4) + (i % 2) * Werte.zahl("fenster.quests.filter_schritt_x", 78.5)
+		var y := Werte.zahl("fenster.quests.filter_y", 35.9) + (i / 2) * Werte.zahl("fenster.quests.filter_schritt_y", 20.9)
 		var an := f == _filter
 		var b := Button.new()
 		b.theme_type_variation = "QReiterAn" if an else "QReiter"
@@ -292,8 +292,8 @@ func _detail_zeigen(id: String) -> void:
 class QuestDetail extends Control:
 	const P := 3.0
 	const RAND := 14.0
-	const BREITE := 539.6
-	const MAXH := 380.0
+	static var BREITE := Werte.zahl("fenster.quests.detail_breite", 539.6)
+	static var MAXH := Werte.zahl("fenster.quests.detail_hoehe_max", 380.0)
 	var _q: Dictionary
 	var _art: String
 	var _zu: Callable
@@ -312,6 +312,7 @@ class QuestDetail extends Control:
 		mouse_filter = Control.MOUSE_FILTER_STOP
 		gui_input.connect(func(e: InputEvent):
 			if e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT:
+				FZier.verbraucht()
 				_zu.call())
 		var dunkel := ColorRect.new()
 		dunkel.color = Color(5.0 / 255.0, 4.0 / 255.0, 9.0 / 255.0, 0.75)

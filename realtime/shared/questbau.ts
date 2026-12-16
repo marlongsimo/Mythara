@@ -28,7 +28,7 @@ export type Text = string | Zeile;
 /** Höchster Quest-Lohn je Kampfskill und Beruf (Migration 051, rpg_held_quest_abschluss_v2) und Questpunkte je Quest – mehr ist im Prüfer ein Fehler */
 export const LOHN_JE_SKILL = 50000, PUNKTE_JE_QUEST = 10;
 /** So nah muss man stehen, um zu reden (Felder) */
-export const REDE_WEIT = 3.5;
+export const REDE_WEIT = 4.5; /* 16.12.: 3,5 → 4,5 (Build 114 hielt bis 2,5 vor dem Stehplatz, wenn eine andere Figur im Weg stand) */
 /** Eine Figur der Quest (Weltfelder) */
 export interface QuestFigur { id: string; name: string; modell: string; x: number; y: number; blick: [number, number];
   /** Gesprächsweite (Felder), sonst REDE_WEIT */ weit?: number; /** geht umher (Modell des Wanderers in der Welt, z. B. der Bürgermeister im Rathaus) */ wandert?: string;

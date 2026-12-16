@@ -17,7 +17,10 @@ extends Control
 signal schliessen
 signal antwort(npc: String, id: String)
 static func titel() -> String: return "Gespräch"
-static func groesse() -> Vector2: return Vector2(284, 130)   # Handy: genau so groß wie der aufgeklappte Chat (Original: Kasten 278 × 124 bei 7,1 / 7,1)
+## Größe in CSS-Punkten: mehr Platz (Nutzer 16.12.), nachladbar (netz/einstellungen.json „dialog.groesse“)
+static func groesse() -> Vector2:
+	var g: Array = Werte.liste("dialog.groesse", [420, 172])
+	return Vector2(float(g[0]), float(g[1])) if g.size() >= 2 else Vector2(420, 172)
 static func direkt() -> bool: return true                      # kein Leder-Fensterrahmen: das HUD setzt das Gespräch an die Stelle des Chats (hud.gd _direkt_oeffnen)
 ## Hinweis: eine Funktion „position“ ginge in einem Control-Skript nicht (Name der Eigenschaft); das Fenster setzt seinen Platz selbst (_ready).
 static func fenster_position(_hud: Vector2) -> Vector2: return Vector2(7, 7)
@@ -25,10 +28,15 @@ static func fenster_position(_hud: Vector2) -> Vector2: return Vector2(7, 7)
 const RAND := 3.0                 # Abstand Abschnitt → Kasten (CSS-Punkte)
 const PAD_O := 10.0               # .kasten padding: oben/unten 10, links 12, rechts 40
 const PAD_L := 12.0
-const PAD_R := 40.0
+const PAD_R := 34.0
 const F := 7.0                    # --f der Bildnisrahmen
 const BILD := 84.0
 const GAP := 12.0
+## Schrift (Nutzer 16.12.: kleiner, auf dem iPhone noch gut lesbar – 12 CSS-Punkte, Zeilenhöhe 1,35)
+## Schrift und Bildnis nachladbar (netz/einstellungen.json „dialog.*“); Standard: Schrift 12, Zeilenhöhe 1,35, ohne Bildnis (Nutzer 16.12.)
+var FS := Werte.ganz("dialog.schrift", 12)
+var LH := float(Werte.ganz("dialog.schrift", 12)) * Werte.zahl("dialog.zeilenhoehe", 1.35)
+var MIT_BILD := Werte.an("dialog.npc_bild", false)
 const C_TEXT := Color("f3e3b5")
 const C_NAME := Color("ffd36a")
 const C_ICH := Color("cdb98a")
@@ -56,16 +64,44 @@ var _bei_wahl = null
 var _bilder: Dictionary = {}
 var _chat_teile: Array = []
 
+## Womit das Fenster startet: übergebene Daten, sonst das laufende Gespräch (Spielzustand.dialog). Das gemerkte Gespräch (_merk, überlebt den
+## Neuaufbau des HUD) gilt nur, wenn es zum selben NPC gehört – sonst kam nach Fenna beim Tipp auf Udo wieder Fennas Gespräch (Build 114, Osthof).
+static func start_daten(gegeben: Dictionary, merk: Dictionary, laufend) -> Dictionary:
+	if not gegeben.is_empty():
+		return gegeben
+	var lf: Dictionary = laufend if laufend is Dictionary else {}
+	if lf.get("ende", false):
+		lf = {}
+	if not merk.is_empty() and (lf.is_empty() or String(lf.get("npc", "")) == String(merk.get("npc", ""))):
+		return merk
+	return lf
+
+func npc() -> String:
+	return _npc
+
+func _exit_tree() -> void:
+	# Fenster zu, ohne dass das HUD neu aufgebaut wird (Tipp in die Welt, anderes Fenster, Laufen): nichts mehr merken
+	if not _hud_neu() and String(_merk.get("npc", "")) == _npc:   # ein schon geöffnetes neues Gespräch (anderer NPC) bleibt gemerkt
+		_merk = {}
+
+func _hud_neu() -> bool:
+	var n := get_parent()
+	while n != null:
+		if "baut" in n:
+			return bool(n.get("baut"))
+		n = n.get_parent()
+	return false
+
 func _ready() -> void:
 	theme = Riftmere.theme()
 	size = groesse()
 	clip_contents = false
-	if daten.is_empty():
-		daten = _merk
-	if daten.is_empty():
-		var d = Spielzustand.get("dialog")
-		if d is Dictionary:
-			daten = d
+	daten = start_daten(daten, _merk, Spielzustand.get("dialog"))
+	if daten.get("dialog") is Dictionary:   # Serverformat {npc, dialog: {zeilen, antworten}} (oben stehen sie erst seit Hotfix #608)
+		daten = daten.duplicate()
+		for k in ["zeilen", "antworten"]:
+			if not daten.has(k) and (daten["dialog"] as Dictionary).has(k):
+				daten[k] = daten["dialog"][k]
 	_merk = daten
 	_npc = String(daten.get("npc", ""))
 	_bilder = daten.get("bilder", {}).duplicate()
@@ -172,6 +208,7 @@ func _waehlen(id: String) -> void:
 
 func _klick(e: InputEvent) -> void:
 	if e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT:
+		FZier.verbraucht()   # sonst landet der Tipp in der Welt
 		if not _zeigt_wahl():
 			_weiter()
 
@@ -300,9 +337,6 @@ func _zeichnen() -> void:
 		_zeichne_aussage(K)
 	_zu_knopf(K)
 
-func _exit_tree() -> void:
-	pass
-
 func _zu_knopf(K: Rect2) -> void:
 	var px := Control.new()
 	px.scale = Vector2(1.0 / 3.0, 1.0 / 3.0)
@@ -323,12 +357,14 @@ func _zeichne_aussage(K: Rect2) -> void:
 	var wer := String(z.get("wer", ""))
 	var ich := wer == "Du"
 	var inn := Rect2(K.position.x + PAD_L, K.position.y + PAD_O, K.size.x - PAD_L - PAD_R, K.size.y - 2 * PAD_O)
-	# Bildnis (84×84, Fase 7, Gold #8a6a3a, innen radial #3a2c16 → #120d08)
+	# Bildnis (84×84, Fase 7, Gold #8a6a3a, innen radial #3a2c16 → #120d08) – nur mit MIT_BILD
+	var bild_b := BILD + GAP if MIT_BILD else 0.0
 	var bx := inn.end.x - BILD if ich else inn.position.x
 	var by := inn.position.y + (inn.size.y - BILD) * 0.5
 	var pxb := Control.new()
 	pxb.scale = Vector2(1.0 / 3.0, 1.0 / 3.0)
 	pxb.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	pxb.visible = MIT_BILD
 	_w.add_child(pxb)
 	var bp := Panel.new()
 	bp.theme_type_variation = "DlgBild"
@@ -336,7 +372,7 @@ func _zeichne_aussage(K: Rect2) -> void:
 	bp.size = Vector2(BILD + 6.0, BILD + 6.0) * 3.0
 	bp.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	pxb.add_child(bp)
-	var tex := _bildnis(wer)
+	var tex := _bildnis(wer) if MIT_BILD else null
 	if tex:
 		var r := TextureRect.new()
 		r.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
@@ -347,18 +383,19 @@ func _zeichne_aussage(K: Rect2) -> void:
 		r.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		_w.add_child(r)
 	# Mitte: Name, Text, Fuß
-	var mx := inn.position.x if ich else inn.position.x + BILD + GAP
-	var mb := inn.size.x - BILD - GAP + 3.0   # 3 px Luft: der Browser lässt „Korn,“ noch in die Zeile
+	var mx := inn.position.x if ich else inn.position.x + bild_b
+	var mb := inn.size.x - bild_b + 3.0   # 3 px Luft: der Browser lässt „Korn,“ noch in die Zeile
 	var ausr := HORIZONTAL_ALIGNMENT_RIGHT if ich else HORIZONTAL_ALIGNMENT_LEFT
-	var f_name := FZier.mit_abstand(FZier.cinzel(), 14, 0.04)
-	var nh := f_name.get_height(14)
-	FZier.text(_w, Tx.t("Du") if ich else Tx.t(wer), Vector2(mx, inn.position.y), f_name, 14, C_ICH if ich else C_NAME, mb, ausr).custom_minimum_size.x = mb
+	var fsn := Werte.ganz("dialog.schrift_name", 13)
+	var f_name := FZier.mit_abstand(FZier.cinzel(), fsn, 0.04)
+	var nh := f_name.get_height(fsn)
+	FZier.text(_w, Tx.t("Du") if ich else Tx.t(wer), Vector2(mx, inn.position.y), f_name, fsn, C_ICH if ich else C_NAME, mb, ausr).custom_minimum_size.x = mb
 	var f_text := _f_text()
-	var lh := 14.0 * 1.4
-	var fuss_h := 15.0
-	var ty := inn.position.y + nh + 4.0
+	var lh := LH
+	var fuss_h := 14.0
+	var ty := inn.position.y + nh + 2.0
 	var th := inn.end.y - (fuss_h + 2.0) - 4.0 - ty
-	_text_l = FZier.text(_w, "", Vector2(mx, ty), f_text, 14, C_TEXT, mb, ausr, lh)
+	_text_l = FZier.text(_w, "", Vector2(mx, ty), f_text, FS, C_TEXT, mb, ausr, lh)
 	_text_l.size = Vector2(mb, th)
 	_text_l.clip_text = false
 	_text_l.vertical_alignment = VERTICAL_ALIGNMENT_TOP
@@ -402,7 +439,7 @@ func _seite_zeigen() -> void:
 
 ## Langer Text: in Seiten teilen, an Satzgrenzen (passt ein Satz allein nicht, an Wortgrenzen); gemessen mit der echten Schrift
 func _paginieren(text: String, f: Font, breite: float, hoehe: float, lh: float) -> Array:
-	var passt := func(x: String) -> bool: return FZier.zeilen(x, f, 14, breite) * lh <= hoehe + 1.0
+	var passt := func(x: String) -> bool: return FZier.zeilen(x, f, FS, breite) * lh <= hoehe + 1.0
 	if passt.call(text):
 		return [text]
 	var rx := RegEx.create_from_string("[^.!?…]+[.!?…]+[\"“”»«)]*\\s*|[^.!?…]+$")
@@ -509,7 +546,7 @@ func _antwort_masse(stufe: int) -> Dictionary:
 	match stufe:
 		1: return {"py": 3.0, "px": 8.0, "fs": 12, "lh": 12.0 * 1.2, "gap": 8.0}
 		2: return {"py": 2.0, "px": 6.0, "fs": 11, "lh": 11.0 * 1.15, "gap": 5.0}
-		_: return {"py": 6.0, "px": 10.0, "fs": 14, "lh": 0.0, "gap": 8.0}
+		_: return {"py": Werte.zahl("dialog.antwort_rand", 3.5), "px": 8.0, "fs": FS, "lh": float(FS) * 1.25, "gap": 6.0}   # kompakte Liste (Nutzer 16.12.)
 
 func _antwort_hoehe(t: String, i: int, breite: float, stufe: int) -> float:
 	var m := _antwort_masse(stufe)

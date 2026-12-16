@@ -3,7 +3,7 @@
  "werkstaetten": {
   "esse": {"station":"esse","x":6474.4,"y":6426.8},
   "amboss": {"station":"amboss","x":6477.4,"y":6426.6},
-  "werkbank_osthof": {"station":"werkbank","x":6522.5,"y":6425.5},
+  "werkbank_osthof": {"station":"werkbank","x":6522.5,"y":6424.5},
   "schneidertisch_osthof": {"station":"schneidertisch","x":6538.5,"y":6424.5},
   "schneidertisch_waldmark": {"station":"schneidertisch","x":6415.5,"y":6436.5},
   "bindestein_linde": {"station":"bindestein","x":6453.2,"y":6679.4},

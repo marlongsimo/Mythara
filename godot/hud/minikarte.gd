@@ -13,7 +13,7 @@ const URS := Vector2(6400, 6400)
 static var _daten: Dictionary = {}
 static var _tex: Texture2D
 static var _sym: Dictionary = {}
-var _z := 2   # feste Zoomstufe (Live: nicht zoombar)
+var _z := 2   # Zoomstufe (Index in minikarte.zoom); Zwei-Finger-Zoom oder Mausrad
 var _label: Label
 var _angezeigt := Vector2.ZERO
 var _hat := false
@@ -44,13 +44,57 @@ func _ready() -> void:
 	add_child(_wk)
 
 ## Klick/Tipp auf die Karte: Weltpunkt unter dem Finger (Drehung und Zoom zurückgerechnet) → dorthin laufen (wie im Web: karteKlick)
+## Zwei Finger (Nutzer 16.12.): auseinander = eine Zoomstufe näher, zusammen = weiter weg. Ein Tipp zählt darum erst beim Loslassen,
+## und nur, wenn dabei kein zweiter Finger kam.
+var _finger := {}
+var _pinch_ab := 0.0
+var _pinch_war := false
+var _druck := false
 func _gui_input(ev: InputEvent) -> void:
+	if ev is InputEventScreenTouch:
+		if ev.pressed:
+			_finger[ev.index] = ev.position
+		else:
+			_finger.erase(ev.index)
+		if _finger.size() == 2:
+			var q: Array = _finger.values()
+			_pinch_ab = maxf(1.0, ((q[0] as Vector2) - (q[1] as Vector2)).length())
+			_pinch_war = true
+		elif _finger.is_empty():
+			_pinch_ab = 0.0
+		accept_event()
+		return
+	if ev is InputEventScreenDrag:
+		_finger[ev.index] = ev.position
+		if _finger.size() >= 2 and _pinch_ab > 0.0:
+			var q: Array = _finger.values()
+			var a: float = ((q[0] as Vector2) - (q[1] as Vector2)).length()
+			var r := a / _pinch_ab
+			if r > 1.3 or r < 0.77:
+				zoom_stufe(1 if r > 1.0 else -1)
+				_pinch_ab = a
+		accept_event()
+		return
 	var p := Vector2.INF
-	if ev is InputEventMouseButton and ev.pressed and ev.button_index == MOUSE_BUTTON_LEFT:
+	if ev is InputEventMouseButton and ev.button_index == MOUSE_BUTTON_LEFT:
+		FZier.verbraucht()
+		if ev.pressed:
+			_druck = true
+			if _finger.size() < 2:
+				_pinch_war = false
+			return
+		if not _druck or _pinch_war or _finger.size() >= 2:
+			_druck = false
+			return
+		_druck = false
 		p = ev.position
+	elif ev is InputEventMouseButton and ev.pressed and (ev.button_index == MOUSE_BUTTON_WHEEL_UP or ev.button_index == MOUSE_BUTTON_WHEEL_DOWN):
+		zoom_stufe(1 if ev.button_index == MOUSE_BUTTON_WHEEL_UP else -1)
+		accept_event()
+		return
 	if p == Vector2.INF:
 		return
-	if 1 in Spielzustand.etappen:   # Etappe 1: der Karten-Knopf ist dem Jagdauftrag gewichen – Antippen der Minikarte öffnet die große Karte
+	if 1 in Spielzustand.etappen and Werte.an("ui.minikarte_oeffnet_karte", true):   # Etappe 1: der Karten-Knopf ist dem Jagdauftrag gewichen – Antippen der Minikarte öffnet die große Karte
 		var hud := GhHilfe.hud_von(self)
 		if hud != null and hud.has_method("fenster_oeffnen"):
 			accept_event()
@@ -60,6 +104,16 @@ func _gui_input(ev: InputEvent) -> void:
 	if w != Vector2.INF:
 		accept_event()
 		Netz.gehe_zu(w)
+
+## Zoomstufe der Minikarte ändern (+1 näher, −1 weiter; Stufen aus minikarte.zoom)
+func zoom_stufe(r: int) -> void:
+	var n := Werte.liste("minikarte.zoom", ZOOM).size()
+	_z = clampi(_z + r, 0, n - 1)
+	queue_redraw()
+
+func _zoom_wert() -> float:
+	var zl: Array = Werte.liste("minikarte.zoom", ZOOM)
+	return float(zl[clampi(_z, 0, zl.size() - 1)])
 
 ## Bildpunkt in der Karte (lokal) → Godot-Welt (Felder, wie Spielzustand.held.pos); INF = außerhalb des Kreises
 func karte_zu_welt(p: Vector2) -> Vector2:
@@ -71,7 +125,8 @@ func karte_zu_welt(p: Vector2) -> Vector2:
 	if _wk != null and _wk.hat_bild():
 		mitte = _wk.bild_held + URS
 		r = -PI * 0.5 - atan2(_wk.bild_vor.y, _wk.bild_vor.x)
-	var welt := mitte + (p - m).rotated(-r) / float(ZOOM[_z])
+	var zl: Array = Werte.liste("minikarte.zoom", ZOOM)
+	var welt := mitte + (p - m).rotated(-r) / float(zl[clampi(_z, 0, zl.size() - 1)])
 	return welt - URS
 
 func _knopf(p: Control, t: String, pos: Vector2, d: int) -> void:
@@ -81,9 +136,7 @@ func _knopf(p: Control, t: String, pos: Vector2, d: int) -> void:
 	b.size = Vector2(24, 24)
 	b.position = pos
 	b.theme_type_variation = "KarteKnopf"
-	b.pressed.connect(func():
-		_z = clampi(_z + d, 0, ZOOM.size() - 1)
-		queue_redraw())
+	b.pressed.connect(func(): zoom_stufe(d))
 	p.add_child(b)
 
 func _process(dt: float) -> void:
@@ -118,7 +171,7 @@ func _process(dt: float) -> void:
 		rot = lerp_angle(rot, ziel_rot, minf(1.0, dt * 14.0))
 	if _wk != null and is_instance_valid(_wk) and _wk.get("_cam") != null:
 		var px := int(size.x * xf.get_scale().x)
-		_wk.aktiv_setzen(get_viewport().get_camera_3d() != null, size.x / ZOOM[_z], px)
+		_wk.aktiv_setzen(get_viewport().get_camera_3d() != null, size.x / _zoom_wert(), px)
 	queue_redraw()
 
 func _held_welt() -> Vector2:
@@ -144,7 +197,8 @@ func _draw() -> void:
 	draw_rect(Rect2(Vector2.ZERO, size), Color("1d3a18"))
 	if _tex == null or _daten.is_empty():
 		return
-	var z: float = ZOOM[_z]
+	var zl: Array = Werte.liste("minikarte.zoom", ZOOM)
+	var z: float = float(zl[clampi(_z, 0, zl.size() - 1)])
 	var mitte := _angezeigt if _hat else _held_welt()
 	var k := z / 1.0
 	var rz := rot
@@ -160,7 +214,10 @@ func _draw() -> void:
 	# Symbole: nur im Ausschnitt, Doppelte dicht beieinander zusammenfassen
 	var gesehen: Array = []
 	var d := 21.0
+	var ohne: Array = Werte.liste("minikarte.ohne_symbole", [])
 	for q in alle_symbole(_daten):
+		if String(q.s) in ohne:
+			continue
 		var p: Vector2 = m + ((Vector2(q.x, q.y) - mitte) * k).rotated(rz)
 		if p.distance_to(m) > rad + d:
 			continue

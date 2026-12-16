@@ -65,6 +65,10 @@ func _inhalt_bauen() -> void:
 	info.size = Vector2(63.4, 63.4)
 	info.focus_mode = Control.FOCUS_NONE
 	info.tooltip_text = Tx.t("Werte der Ausrüstung")
+	info.pressed.connect(func():   # Werte der Ausrüstung mit dem Rucksack daneben (Wunsch des Nutzers 16.12.)
+		var h := Bhl.hud_von(self)
+		if h != null and h.has_method("fenster_oeffnen"):
+			h.fenster_oeffnen("werte", "werte", {}))
 	inhalt.add_child(info)
 	if Spielzustand.has_signal("inventar_geaendert"):
 		Spielzustand.inventar_geaendert.connect(_zeichnen)
@@ -154,9 +158,13 @@ func _menue(pl: String) -> void:
 		return
 	var akt: Array = []
 	var R: Dictionary = Netz.reise_schmuck().get(id, {})
-	for z in R.get("ziele", []):   # Reise-Schmuck (Amulett der Wacht): reiben → Ziel wählen (eine Ladung)
-		var zid := String(z["id"])
-		akt.append({"text": Tx.t("Reiben: %s") % String(z["name"]), "sym": "✨", "tat": func(): Netz.schmuck_reiben(zid, {"platz": pl})})
+	var ad = Spielzustand.inventar.get("roh", {}).get("angelegtD", {}) if Spielzustand.inventar.get("roh") is Dictionary else {}
+	if not R.is_empty() and Netz.reise_rest(id, ad.get(pl) if ad is Dictionary else null) <= 0:
+		akt.append({"text": Tx.t("Leer – am Bindestein aufladen"), "sym": "🔋", "tat": func(): pass})
+	else:
+		for z in R.get("ziele", []):   # Reise-Schmuck (Amulett der Wacht): reiben → Ziel wählen (eine Ladung)
+			var zid := String(z["id"])
+			akt.append({"text": Tx.t("Reiben: %s") % String(z["name"]), "sym": "✨", "tat": func(): Netz.schmuck_reiben(zid, {"platz": pl})})
 	akt.insert(0, {"text": Tx.t("Ablegen"), "sym": "⬇️", "tat": func(): Netz.inventar_ausziehen(pl), "haupt": true})
 	var p: Vector2 = h.get_local_mouse_position()
 	h.fenster_oeffnen("aktionsmenue", "aktionsmenue", {"x": p.x, "y": p.y, "gruppen": [{"kopf": Bhl.name_von(id), "farbe": Bhl.name_farbe(Bhl.seltenheit(id)), "aktionen": akt}]})

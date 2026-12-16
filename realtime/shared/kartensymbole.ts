@@ -16,7 +16,7 @@ import { SEELENLICHTER } from "./splitterbinden";
 export interface KartenSymbol { s: string; x: number; y: number; region: string }
 const mitte = (f: [number, number][]) => [f.reduce((s, p) => s + p[0], 0) / f.length, f.reduce((s, p) => s + p[1], 0) / f.length];
 /** Station → Kartensymbol (img/karte/symbole/<s>.webp); Schneidertisch hat noch kein Bild */
-export const STATION_SYMBOL: Partial<Record<string, string>> = { amboss: "amboss", esse: "ofen", werkbank: "werkbank", feuer: "kochstelle", herd: "kochstelle", backofen: "kochstelle", kessel: "kochstelle", raeucherhuette: "kochstelle" };
+export const STATION_SYMBOL: Partial<Record<string, string>> = { amboss: "amboss", esse: "ofen", werkbank: "werkbank", schneidertisch: "schneidertisch", feuer: "kochstelle", herd: "kochstelle", backofen: "kochstelle", kessel: "kochstelle", raeucherhuette: "kochstelle" };
 const KOCH_LISTE = (KOCHSTELLEN as unknown as { stellen: { id: string; station: string; x: number; y: number; ort: string }[] }).stellen, KOCH_IDS = new Set(KOCH_LISTE.map((k) => k.id));
 const KOCH_SYMBOLE: KartenSymbol[] = KOCH_LISTE.filter((k) => k.station !== "brunnen").map((k) => ({ s: "kochstelle", x: k.x, y: k.y, region: k.ort }));
 /** Umkreis (Felder), in dem gleiche Stationen ein Symbol teilen; Banken (Schalter eines Hauses) 12 */

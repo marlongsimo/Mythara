@@ -567,6 +567,198 @@
    "dreiecke": 6107,
    "set": "training",
    "datei": "held5frau.teile/ruestung.brust.training.glb"
+  },
+  "ruestung.haende.staerke": {
+   "art": "huelle",
+   "platz": "haende",
+   "verdeckt": [
+    "haende"
+   ],
+   "haar": true,
+   "bart": true,
+   "stufen": null,
+   "fassungen": {
+    "-": "staerke"
+   },
+   "dreiecke": 1200,
+   "set": "staerke",
+   "datei": "held5frau.teile/ruestung.haende.staerke.glb"
+  },
+  "ruestung.haende.waldlaeufer": {
+   "art": "huelle",
+   "platz": "haende",
+   "verdeckt": [
+    "haende"
+   ],
+   "haar": true,
+   "bart": true,
+   "stufen": null,
+   "fassungen": {
+    "-": "waldlaeufer"
+   },
+   "dreiecke": 1374,
+   "set": "waldlaeufer",
+   "datei": "held5frau.teile/ruestung.haende.waldlaeufer.glb"
+  },
+  "ruestung.haende.magie": {
+   "art": "huelle",
+   "platz": "haende",
+   "verdeckt": [
+    "haende"
+   ],
+   "haar": true,
+   "bart": true,
+   "stufen": null,
+   "fassungen": {
+    "-": "magie"
+   },
+   "dreiecke": 1250,
+   "set": "magie",
+   "datei": "held5frau.teile/ruestung.haende.magie.glb"
+  },
+  "ruestung.fuesse.staerke": {
+   "art": "huelle",
+   "platz": "fuesse",
+   "verdeckt": [
+    "fuesse"
+   ],
+   "haar": true,
+   "bart": true,
+   "stufen": null,
+   "fassungen": {
+    "-": "staerke"
+   },
+   "dreiecke": 1450,
+   "set": "staerke",
+   "datei": "held5frau.teile/ruestung.fuesse.staerke.glb"
+  },
+  "ruestung.fuesse.fernkampf": {
+   "art": "huelle",
+   "platz": "fuesse",
+   "verdeckt": [
+    "fuesse"
+   ],
+   "haar": true,
+   "bart": true,
+   "stufen": null,
+   "fassungen": {
+    "-": "fernkampf"
+   },
+   "dreiecke": 1300,
+   "set": "fernkampf",
+   "datei": "held5frau.teile/ruestung.fuesse.fernkampf.glb"
+  },
+  "ruestung.fuesse.magie": {
+   "art": "huelle",
+   "platz": "fuesse",
+   "verdeckt": [
+    "fuesse"
+   ],
+   "haar": true,
+   "bart": true,
+   "stufen": null,
+   "fassungen": {
+    "-": "magie"
+   },
+   "dreiecke": 1350,
+   "set": "magie",
+   "datei": "held5frau.teile/ruestung.fuesse.magie.glb"
+  },
+  "ruestung.fuesse.abwehr": {
+   "art": "huelle",
+   "platz": "fuesse",
+   "verdeckt": [
+    "fuesse"
+   ],
+   "haar": true,
+   "bart": true,
+   "stufen": null,
+   "fassungen": {
+    "-": "abwehr"
+   },
+   "dreiecke": 1500,
+   "set": "abwehr",
+   "datei": "held5frau.teile/ruestung.fuesse.abwehr.glb"
+  },
+  "ruestung.fuesse.leichtigkeit": {
+   "art": "huelle",
+   "platz": "fuesse",
+   "verdeckt": [
+    "fuesse"
+   ],
+   "haar": true,
+   "bart": true,
+   "stufen": null,
+   "fassungen": {
+    "-": "leichtigkeit"
+   },
+   "dreiecke": 1350,
+   "set": "leichtigkeit",
+   "datei": "held5frau.teile/ruestung.fuesse.leichtigkeit.glb"
+  },
+  "ruestung.brust.waldmagier": {
+   "art": "huelle",
+   "platz": "brust",
+   "verdeckt": [
+    "rumpf"
+   ],
+   "haar": true,
+   "bart": true,
+   "stufen": null,
+   "fassungen": {
+    "-": "waldmagier"
+   },
+   "dreiecke": 6000,
+   "set": "waldmagier",
+   "datei": "held5frau.teile/ruestung.brust.waldmagier.glb"
+  },
+  "ruestung.beine.waldmagier": {
+   "art": "huelle",
+   "platz": "beine",
+   "verdeckt": [
+    "hose"
+   ],
+   "haar": true,
+   "bart": true,
+   "stufen": null,
+   "fassungen": {
+    "-": "waldmagier"
+   },
+   "dreiecke": 5709,
+   "set": "waldmagier",
+   "datei": "held5frau.teile/ruestung.beine.waldmagier.glb"
+  },
+  "ruestung.brust.bergmann": {
+   "art": "huelle",
+   "platz": "brust",
+   "verdeckt": [
+    "rumpf"
+   ],
+   "haar": true,
+   "bart": true,
+   "stufen": null,
+   "fassungen": {
+    "-": "bergmann"
+   },
+   "dreiecke": 5999,
+   "set": "bergmann",
+   "datei": "held5frau.teile/ruestung.brust.bergmann.glb"
+  },
+  "ruestung.beine.bergmann": {
+   "art": "huelle",
+   "platz": "beine",
+   "verdeckt": [
+    "hose"
+   ],
+   "haar": true,
+   "bart": true,
+   "stufen": null,
+   "fassungen": {
+    "-": "bergmann"
+   },
+   "dreiecke": 3900,
+   "set": "bergmann",
+   "datei": "held5frau.teile/ruestung.beine.bergmann.glb"
   }
  },
  "waffen_aus": "held4frau.teile",
@@ -1159,7 +1351,19 @@
    "ruestung.brust.pirscher.mythisch": 3052,
    "ruestung.brust.pirscher.selten": 3052,
    "ruestung.brust.rabenmoor": 3664,
-   "ruestung.brust.training": 3053
+   "ruestung.brust.training": 3053,
+   "ruestung.haende.staerke": 1016,
+   "ruestung.haende.waldlaeufer": 962,
+   "ruestung.haende.magie": 874,
+   "ruestung.fuesse.staerke": 1228,
+   "ruestung.fuesse.fernkampf": 910,
+   "ruestung.fuesse.magie": 944,
+   "ruestung.fuesse.abwehr": 1500,
+   "ruestung.fuesse.leichtigkeit": 944,
+   "ruestung.brust.waldmagier": 6000,
+   "ruestung.beine.waldmagier": 5709,
+   "ruestung.brust.bergmann": 5268,
+   "ruestung.beine.bergmann": 2339
   }
  }
 }

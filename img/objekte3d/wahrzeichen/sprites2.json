@@ -1,0 +1,92 @@
+{
+ "wz_burg_mauer_10": {
+  "groesse": [
+   480,
+   396
+  ],
+  "anker": [
+   0.5,
+   0.8572
+  ]
+ },
+ "wz_burg_mauer_5": {
+  "groesse": [
+   240,
+   396
+  ],
+  "anker": [
+   0.5,
+   0.8572
+  ]
+ },
+ "wz_burg_torhaus": {
+  "groesse": [
+   744,
+   634
+  ],
+  "anker": [
+   0.5,
+   0.6783
+  ]
+ },
+ "wz_burg_eckturm": {
+  "groesse": [
+   365,
+   708
+  ],
+  "anker": [
+   0.5,
+   0.8178
+  ]
+ },
+ "wz_burg_bergfried": {
+  "groesse": [
+   441,
+   989
+  ],
+  "anker": [
+   0.5,
+   0.841
+  ]
+ },
+ "wz_burg_palas": {
+  "groesse": [
+   538,
+   1226
+  ],
+  "anker": [
+   0.5,
+   0.7229
+  ]
+ },
+ "wz_mole_anfang": {
+  "groesse": [
+   486,
+   483
+  ],
+  "anker": [
+   0.5,
+   0.409
+  ]
+ },
+ "wz_mole_mitte": {
+  "groesse": [
+   486,
+   416
+  ],
+  "anker": [
+   0.5,
+   0.3999
+  ]
+ },
+ "wz_mole_ende": {
+  "groesse": [
+   836,
+   970
+  ],
+  "anker": [
+   0.2907,
+   0.6375
+  ]
+ }
+}

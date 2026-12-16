@@ -24,6 +24,11 @@ const ARTEN := [
 	{"id": "rohstoff", "text": "Holz · Erz · Fisch", "ab": 1, "sym": ["holzfaellerei", "mine", "fanggrund"]},
 ]
 const GOLD := Color("d9ad55")
+static var SCHRIFT_ICH := Werte.ganz("fenster.karte.schrift_ich", 11)       ## „Du bist hier“
+static var SCHRIFT_SCHILD := Werte.ganz("fenster.karte.schrift_schild", 13)   ## Ortsschild
+static var SCHRIFT_STUFE := Werte.ganz("fenster.karte.schrift_stufe", 10)     ## Zoomstufen
+static var SCHRIFT_LISTE := Werte.ganz("fenster.karte.schrift_liste", 12)     ## Suche und Trefferliste
+static var SCHRIFT_ZAHL := Werte.ganz("fenster.karte.schrift_zahl", 11)       ## Zahlen in der Trefferliste
 const CS := 923.0 / 393.0                 ## HUD-Einheiten je CSS-Punkt (Handy quer)
 const PT := 1.0 / 3.0                     ## Theme-Bilder: Bildpunkte → CSS-Punkte
 
@@ -159,12 +164,16 @@ func _wurzel_bauen() -> void:
 	_flaeche.queue_redraw()
 	_kopf.queue_redraw()
 
+## aktueller Maßstab (Bildpunkte je Feld): beim Zwei-Finger-Zoomen fließend, sonst die Stufe
+func _z() -> float:
+	return _z_live if _z_live > 0.0 else float(STUFEN[_stufe])
+
 func _px(f: Vector2) -> Vector2:
-	var z: float = STUFEN[_stufe]
+	var z: float = _z()
 	return Vector2(_w * 0.5, _h * 0.5) + (f - _mitte) * z
 
 func _zeichnen() -> void:
-	var z: float = STUFEN[_stufe]
+	var z: float = _z()
 	var f := _flaeche
 	# Karten-Bilder
 	if _stufe == 0:
@@ -249,19 +258,19 @@ func _zeichnen() -> void:
 		f.draw_circle(ip, 7.0, Color("ffd34d"))
 		var t := Tx.t("Du bist hier")
 		var fo := SStil.klein()
-		var tw := fo.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, 11).x
+		var tw := fo.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, SCHRIFT_ICH).x
 		var bw := tw + 12.0
 		var br := Rect2(ip + Vector2(-bw * 0.5, 14), Vector2(bw, 18))
 		f.draw_rect(br, Color(15.0 / 255.0, 30.0 / 255.0, 55.0 / 255.0, 0.85))
 		f.draw_rect(br, Color("4fa3ff"), false, 1.0)
-		f.draw_string(fo, br.position + Vector2(6, 13), t, HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Color.WHITE)
+		f.draw_string(fo, br.position + Vector2(6, 13), t, HORIZONTAL_ALIGNMENT_LEFT, -1, SCHRIFT_ICH, Color.WHITE)
 	if _schild != "":
 		var fo2 := SStil.klein()
-		var tw2 := fo2.get_string_size(_schild, HORIZONTAL_ALIGNMENT_LEFT, -1, 13).x
+		var tw2 := fo2.get_string_size(_schild, HORIZONTAL_ALIGNMENT_LEFT, -1, SCHRIFT_SCHILD).x
 		var r2 := Rect2(_schild_pos + Vector2(-tw2 * 0.5 - 10, -34), Vector2(tw2 + 20, 26))
 		GhHilfe.runde(f, r2.grow(1.0), 9.0, GOLD)
 		GhHilfe.runde(f, r2, 8.0, Color(20.0 / 255.0, 14.0 / 255.0, 8.0 / 255.0, 0.95))
-		f.draw_string(fo2, r2.position + Vector2(10, 18), _schild, HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color("fff3d2"))
+		f.draw_string(fo2, r2.position + Vector2(10, 18), _schild, HORIZONTAL_ALIGNMENT_LEFT, -1, SCHRIFT_SCHILD, Color("fff3d2"))
 
 func _sym_zeichnen(p: Vector2, s: String, d: float, bild: float, ring: Color, ringb: float, badge: String, badge_f: Color, badge_g: float, alpha: float) -> void:
 	var f := _flaeche
@@ -319,7 +328,58 @@ func _name_zeichnen(f: Control, text: String, rang: String, p: Vector2, m: float
 	return rect
 
 # ── Eingabe ─────────────────────────────────────────────────────────────────
+## Zwei Finger (Nutzer 16.12.): auseinander/zusammen zoomt fließend, beim Loslassen rastet die Karte auf die nächste der drei Stufen ein
+var _finger := {}            # Index -> Lage
+var _z_live := 0.0           # fließender Maßstab während des Zwei-Finger-Zooms (0 = keiner)
+var _pinch_ab := 0.0         # Abstand der Finger beim Beginn
+var _pinch_z := 0.0          # Maßstab beim Beginn
+func _finger_ereignis(e: InputEvent) -> bool:
+	if e is InputEventScreenTouch:
+		if e.pressed:
+			_finger[e.index] = e.position
+		else:
+			_finger.erase(e.index)
+		if _finger.size() == 2:
+			var p: Array = _finger.values()
+			_pinch_ab = maxf(1.0, ((p[0] as Vector2) - (p[1] as Vector2)).length())
+			_pinch_z = _z()
+			_drag = false
+			_drag_weg = 99.0   # kein Tipp beim Loslassen
+		elif _finger.size() < 2 and _z_live > 0.0:
+			_einrasten()
+		return true
+	if e is InputEventScreenDrag:
+		_finger[e.index] = e.position
+		if _finger.size() >= 2 and _pinch_ab > 0.0:
+			var p: Array = _finger.values()
+			var a: float = (p[0] - p[1]).length()
+			_z_live = clampf(_pinch_z * a / _pinch_ab, float(STUFEN[0]) * 0.7, float(STUFEN[STUFEN.size() - 1]) * 1.4)
+			_flaeche.queue_redraw()
+			return true
+	return false
+
+## auf die nächste Stufe (im logarithmischen Maß) einrasten
+func _einrasten() -> void:
+	var best := _stufe
+	var bd := INF
+	for i in STUFEN.size():
+		var d := absf(log(_z_live) - log(float(STUFEN[i])))
+		if d < bd:
+			bd = d
+			best = i
+	_z_live = 0.0
+	_pinch_ab = 0.0
+	if best != _stufe:
+		_stufe = best
+		_neu_bauen()
+	else:
+		_flaeche.queue_redraw()
+
 func _eingabe(e: InputEvent) -> void:
+	if _finger_ereignis(e):
+		return
+	if _finger.size() >= 2:
+		return   # zweiter Finger: die nachgebildete Maus nicht als Ziehen/Tipp werten
 	if e is InputEventMouseButton:
 		if e.button_index == MOUSE_BUTTON_LEFT:
 			if e.pressed:
@@ -336,7 +396,7 @@ func _eingabe(e: InputEvent) -> void:
 			_zoom(-1)
 	elif e is InputEventMouseMotion and _drag:
 		_drag_weg += e.relative.length()
-		_mitte -= e.relative / STUFEN[_stufe]
+		_mitte -= e.relative / _z()
 		_flaeche.queue_redraw()
 
 func _tippen(pos: Vector2) -> void:
@@ -355,6 +415,7 @@ func _tippen(pos: Vector2) -> void:
 	_flaeche.queue_redraw()
 
 func _zoom(r: int) -> void:
+	_z_live = 0.0
 	var n := clampi(_stufe + r, 0, 2)
 	if n != _stufe:
 		_stufe = n
@@ -417,6 +478,7 @@ func _rund(wurzel: Control, pos: Vector2, zeichen: String, bei: Callable) -> voi
 			b.draw_circle(c, 1.6, g))
 	b.gui_input.connect(func(e: InputEvent):
 		if e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT:
+			FZier.verbraucht()
 			bei.call())
 	wurzel.add_child(b)
 
@@ -435,8 +497,8 @@ func _knoepfe_bauen(wurzel: Control) -> void:
 			_stufen_ctl.draw_circle(Vector2(22, 6 + i * 12), 4.0, Color("ffd36a") if i == _stufe else Color("4a3a22"))
 		var t := Tx.t(STUFEN_NAME[_stufe])
 		var fo := SStil.klein()
-		var tw := fo.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, 10).x
-		_stufen_ctl.draw_string(fo, Vector2((44 - tw) * 0.5, 48), t, HORIZONTAL_ALIGNMENT_LEFT, -1, 10, Color("c9a24f")))
+		var tw := fo.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, SCHRIFT_STUFE).x
+		_stufen_ctl.draw_string(fo, Vector2((44 - tw) * 0.5, 48), t, HORIZONTAL_ALIGNMENT_LEFT, -1, SCHRIFT_STUFE, Color("c9a24f")))
 	wurzel.add_child(_stufen_ctl)
 	var hilfe := GhHilfe.label(wurzel, Tx.t("Ziehen zum Verschieben · + / − zoomen · M oder Esc schließt"), Vector2(0, 363.4), Stil.schrift_text(), 12.0, Color(0.8, 0.72, 0.54, 0.8), HORIZONTAL_ALIGNMENT_CENTER, _w)
 	hilfe.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -469,7 +531,7 @@ func _legende_bauen(wurzel: Control) -> void:
 	_suche.flat = true
 	_suche.placeholder_text = Tx.t("Ort suchen …")
 	_suche.add_theme_font_override("font", Stil.schrift_text())
-	_suche.add_theme_font_size_override("font_size", 12)
+	_suche.add_theme_font_size_override("font_size", SCHRIFT_LISTE)
 	_suche.add_theme_color_override("font_color", Color("f3e6c4"))
 	_suche.add_theme_color_override("font_placeholder_color", Color(0.45, 0.42, 0.38))
 	var leer := StyleBoxEmpty.new()
@@ -494,23 +556,24 @@ func _legende_bauen(wurzel: Control) -> void:
 		_stil(hk, "WkHier", Rect2(Vector2.ZERO, hk.size), 3.0)
 		var t := Tx.t("Du bist hier")
 		var fo := SStil.klein()
-		var tw := fo.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, 12).x + 14.0
+		var tw := fo.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, SCHRIFT_LISTE).x + 14.0
 		var x0 := (hk.size.x - tw) * 0.5
 		var c := Vector2(x0 + 5.0, hk.size.y * 0.5)
 		hk.draw_arc(c, 4.8, 0, TAU, 20, Color.WHITE, 1.2, true)
 		hk.draw_arc(c, 2.4, 0, TAU, 16, Color.WHITE, 1.2, true)
-		hk.draw_string(fo, Vector2(x0 + 14.0, hk.size.y * 0.5 + 4.3), t, HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color.WHITE))
+		hk.draw_string(fo, Vector2(x0 + 14.0, hk.size.y * 0.5 + 4.3), t, HORIZONTAL_ALIGNMENT_LEFT, -1, SCHRIFT_LISTE, Color.WHITE))
 	hk.gui_input.connect(func(e: InputEvent):
 		if e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT:
+			FZier.verbraucht()
 			_hin(_ich))
 	_legende.add_child(hk)
 
 ## Text auf Breite w (CSS-Punkte) mit „…“ kürzen (wie text-overflow: ellipsis)
 func _kuerzen(t: String, w: float) -> String:
 	var fo := Stil.schrift_text()
-	if fo.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, 12).x <= w:
+	if fo.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, SCHRIFT_LISTE).x <= w:
 		return t
-	while t.length() > 1 and fo.get_string_size(t + "…", HORIZONTAL_ALIGNMENT_LEFT, -1, 12).x > w:
+	while t.length() > 1 and fo.get_string_size(t + "…", HORIZONTAL_ALIGNMENT_LEFT, -1, SCHRIFT_LISTE).x > w:
 		t = t.substr(0, t.length() - 1)
 	return t + "…"
 
@@ -528,7 +591,7 @@ func _legende_zeilen() -> void:
 		z.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 		var aus: bool = _aus.has(a.id) or a.ab > _stufe
 		z.modulate.a = 0.38 if aus else 1.0
-		var zahl := "näher" if a.ab > _stufe else str(_zahl(a.id))
+		var zahl := Tx.t("näher") if a.ab > _stufe else str(_zahl(a.id))
 		z.draw.connect(func():
 			var c := Vector2(13, 14.2)
 			if a.sym.is_empty():
@@ -541,12 +604,13 @@ func _legende_zeilen() -> void:
 				var t := _symbol(String(a.sym[0]))
 				if t != null:
 					z.draw_texture_rect(t, Rect2(c - Vector2(6.75, 6.75), Vector2(13.5, 13.5)), false)
-			var tw := Stil.schrift_text().get_string_size(zahl, HORIZONTAL_ALIGNMENT_LEFT, -1, 11).x
-			z.draw_string(Stil.schrift_text(), Vector2(30, 18.6), _kuerzen(Tx.t(String(a.text)), z.size.x - 30.0 - tw - 8.0), HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color("eadcb6"))
-			z.draw_string(Stil.schrift_text(), Vector2(z.size.x - 3 - tw, 18.2), zahl, HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Color("9c8a66")))
+			var tw := Stil.schrift_text().get_string_size(zahl, HORIZONTAL_ALIGNMENT_LEFT, -1, SCHRIFT_ZAHL).x
+			z.draw_string(Stil.schrift_text(), Vector2(30, 18.6), _kuerzen(Tx.t(String(a.text)), z.size.x - 30.0 - tw - 8.0), HORIZONTAL_ALIGNMENT_LEFT, -1, SCHRIFT_LISTE, Color("eadcb6"))
+			z.draw_string(Stil.schrift_text(), Vector2(z.size.x - 3 - tw, 18.2), zahl, HORIZONTAL_ALIGNMENT_LEFT, -1, SCHRIFT_ZAHL, Color("9c8a66")))
 		var id: String = a.id
 		z.gui_input.connect(func(e: InputEvent):
 			if e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT:
+				FZier.verbraucht()
 				if _aus.has(id):
 					_aus.erase(id)
 				else:
@@ -586,6 +650,7 @@ func _suchen(q: String) -> void:
 		GhHilfe.label(b, Tx.t(String(n.name)), Vector2(6, 3), Stil.schrift_text(), 12, Color("f3e6c4"))
 		b.gui_input.connect(func(e: InputEvent):
 			if e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT:
+				FZier.verbraucht()
 				_hin(Vector2(n.x, n.y))
 				_suche.text = ""
 				_treffer.visible = false)

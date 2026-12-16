@@ -1,0 +1,444 @@
+{
+ "size": 1,
+ "teile": {
+  "Female_Knight_Acc_Pauldrons_Round": {
+   "quelle": "Female_Knight_Cloth",
+   "geschlecht": "w",
+   "slot": "zubehoer",
+   "outfit": "Knight"
+  },
+  "Female_Knight_Acc_Pauldrons_Spike": {
+   "quelle": "Female_Knight_Cloth",
+   "geschlecht": "w",
+   "slot": "zubehoer",
+   "outfit": "Knight"
+  },
+  "Female_Knight_Acc_Scarf": {
+   "quelle": "Female_Knight",
+   "geschlecht": "w",
+   "slot": "zubehoer",
+   "outfit": "Knight"
+  },
+  "Female_Knight_Arms": {
+   "quelle": "Female_Knight_Cloth",
+   "geschlecht": "w",
+   "slot": "arme",
+   "outfit": "Knight"
+  },
+  "Female_Knight_Body_Armor": {
+   "quelle": "Female_Knight",
+   "geschlecht": "w",
+   "slot": "oberkoerper",
+   "outfit": "Knight"
+  },
+  "Female_Knight_Feet_Armor": {
+   "quelle": "Female_Knight_Cloth",
+   "geschlecht": "w",
+   "slot": "fuesse",
+   "outfit": "Knight"
+  },
+  "Female_Knight_Head_Armet": {
+   "quelle": "Female_Knight",
+   "geschlecht": "w",
+   "slot": "kopf",
+   "outfit": "Knight"
+  },
+  "Female_Knight_Legs_Armor": {
+   "quelle": "Female_Knight_Cloth",
+   "geschlecht": "w",
+   "slot": "beine",
+   "outfit": "Knight"
+  },
+  "Female_Knight_Body_Cloth": {
+   "quelle": "Female_Knight_Cloth",
+   "geschlecht": "w",
+   "slot": "oberkoerper",
+   "outfit": "Knight"
+  },
+  "Female_Knight_Head_Horns": {
+   "quelle": "Female_Knight_Cloth",
+   "geschlecht": "w",
+   "slot": "kopf",
+   "outfit": "Knight"
+  },
+  "Female_Noble_Acc_Gorget": {
+   "quelle": "Female_Noble",
+   "geschlecht": "w",
+   "slot": "zubehoer",
+   "outfit": "Noble"
+  },
+  "Female_Noble_Acc_Pauldron": {
+   "quelle": "Female_Noble",
+   "geschlecht": "w",
+   "slot": "zubehoer",
+   "outfit": "Noble"
+  },
+  "Female_Noble_Acc_Pauldron_Lion": {
+   "quelle": "Female_Noble",
+   "geschlecht": "w",
+   "slot": "zubehoer",
+   "outfit": "Noble"
+  },
+  "Female_Noble_Arms": {
+   "quelle": "Female_Noble",
+   "geschlecht": "w",
+   "slot": "arme",
+   "outfit": "Noble"
+  },
+  "Female_Noble_Body": {
+   "quelle": "Female_Noble",
+   "geschlecht": "w",
+   "slot": "oberkoerper",
+   "outfit": "Noble"
+  },
+  "Female_Noble_Feet": {
+   "quelle": "Female_Noble",
+   "geschlecht": "w",
+   "slot": "fuesse",
+   "outfit": "Noble"
+  },
+  "Female_Noble_Head_Crown": {
+   "quelle": "Female_Noble",
+   "geschlecht": "w",
+   "slot": "kopf",
+   "outfit": "Noble"
+  },
+  "Female_Noble_Legs": {
+   "quelle": "Female_Noble",
+   "geschlecht": "w",
+   "slot": "beine",
+   "outfit": "Noble"
+  },
+  "Female_Peasant_Arms": {
+   "quelle": "Female_Peasant",
+   "geschlecht": "w",
+   "slot": "arme",
+   "outfit": "Peasant"
+  },
+  "Female_Peasant_Body": {
+   "quelle": "Female_Peasant",
+   "geschlecht": "w",
+   "slot": "oberkoerper",
+   "outfit": "Peasant"
+  },
+  "Female_Peasant_Feet": {
+   "quelle": "Female_Peasant",
+   "geschlecht": "w",
+   "slot": "fuesse",
+   "outfit": "Peasant"
+  },
+  "Female_Peasant_Legs": {
+   "quelle": "Female_Peasant",
+   "geschlecht": "w",
+   "slot": "beine",
+   "outfit": "Peasant"
+  },
+  "Female_Ranger_Acc_Pauldrons": {
+   "quelle": "Female_Ranger",
+   "geschlecht": "w",
+   "slot": "zubehoer",
+   "outfit": "Ranger"
+  },
+  "Female_Ranger_Arms": {
+   "quelle": "Female_Ranger",
+   "geschlecht": "w",
+   "slot": "arme",
+   "outfit": "Ranger"
+  },
+  "Female_Ranger_Arms_Bracer": {
+   "quelle": "Female_Ranger",
+   "geschlecht": "w",
+   "slot": "arme_zusatz",
+   "outfit": "Ranger"
+  },
+  "Female_Ranger_Body": {
+   "quelle": "Female_Ranger",
+   "geschlecht": "w",
+   "slot": "oberkoerper",
+   "outfit": "Ranger"
+  },
+  "Female_Ranger_Body_Belts": {
+   "quelle": "Female_Ranger",
+   "geschlecht": "w",
+   "slot": "oberkoerper_zusatz",
+   "outfit": "Ranger"
+  },
+  "Female_Ranger_Feet": {
+   "quelle": "Female_Ranger",
+   "geschlecht": "w",
+   "slot": "fuesse",
+   "outfit": "Ranger"
+  },
+  "Female_Ranger_Feet_Kneepads": {
+   "quelle": "Female_Ranger",
+   "geschlecht": "w",
+   "slot": "fuesse_zusatz",
+   "outfit": "Ranger"
+  },
+  "Female_Ranger_Head_Hood": {
+   "quelle": "Female_Ranger",
+   "geschlecht": "w",
+   "slot": "kopf",
+   "outfit": "Ranger"
+  },
+  "Female_Ranger_Legs": {
+   "quelle": "Female_Ranger",
+   "geschlecht": "w",
+   "slot": "beine",
+   "outfit": "Ranger"
+  },
+  "Female_Wizard_Arms": {
+   "quelle": "Female_Wizard",
+   "geschlecht": "w",
+   "slot": "arme",
+   "outfit": "Wizard"
+  },
+  "Female_Wizard_Body": {
+   "quelle": "Female_Wizard",
+   "geschlecht": "w",
+   "slot": "oberkoerper",
+   "outfit": "Wizard"
+  },
+  "Female_Wizard_Body_Belt": {
+   "quelle": "Female_Wizard",
+   "geschlecht": "w",
+   "slot": "oberkoerper_zusatz",
+   "outfit": "Wizard"
+  },
+  "Female_Wizard_Feet": {
+   "quelle": "Female_Wizard",
+   "geschlecht": "w",
+   "slot": "fuesse",
+   "outfit": "Wizard"
+  },
+  "Female_Wizard_Legs": {
+   "quelle": "Female_Wizard",
+   "geschlecht": "w",
+   "slot": "beine",
+   "outfit": "Wizard"
+  },
+  "Male_Knight_Acc_Pauldron_Round": {
+   "quelle": "Male_Knight_Cloth",
+   "geschlecht": "m",
+   "slot": "zubehoer",
+   "outfit": "Knight"
+  },
+  "Male_Knight_Acc_Pauldron_Spike": {
+   "quelle": "Male_Knight_Cloth",
+   "geschlecht": "m",
+   "slot": "zubehoer",
+   "outfit": "Knight"
+  },
+  "Male_Knight_Acc_Scarf": {
+   "quelle": "Male_Knight",
+   "geschlecht": "m",
+   "slot": "zubehoer",
+   "outfit": "Knight"
+  },
+  "Male_Knight_Arms": {
+   "quelle": "Male_Knight_Cloth",
+   "geschlecht": "m",
+   "slot": "arme",
+   "outfit": "Knight"
+  },
+  "Male_Knight_Body_Armor": {
+   "quelle": "Male_Knight",
+   "geschlecht": "m",
+   "slot": "oberkoerper",
+   "outfit": "Knight"
+  },
+  "Male_Knight_Feet_Armor": {
+   "quelle": "Male_Knight_Cloth",
+   "geschlecht": "m",
+   "slot": "fuesse",
+   "outfit": "Knight"
+  },
+  "Male_Knight_Head_Armet": {
+   "quelle": "Male_Knight",
+   "geschlecht": "m",
+   "slot": "kopf",
+   "outfit": "Knight"
+  },
+  "Male_Knight_Legs_Armor": {
+   "quelle": "Male_Knight_Cloth",
+   "geschlecht": "m",
+   "slot": "beine",
+   "outfit": "Knight"
+  },
+  "Male_Knight_Body_Cloth": {
+   "quelle": "Male_Knight_Cloth",
+   "geschlecht": "m",
+   "slot": "oberkoerper",
+   "outfit": "Knight"
+  },
+  "Male_Knight_Head_Horns": {
+   "quelle": "Male_Knight_Cloth",
+   "geschlecht": "m",
+   "slot": "kopf",
+   "outfit": "Knight"
+  },
+  "Male_Noble_Acc_Gorget": {
+   "quelle": "Male_Noble",
+   "geschlecht": "m",
+   "slot": "zubehoer",
+   "outfit": "Noble"
+  },
+  "Male_Noble_Acc_Pauldron": {
+   "quelle": "Male_Noble",
+   "geschlecht": "m",
+   "slot": "zubehoer",
+   "outfit": "Noble"
+  },
+  "Male_Noble_Acc_Pauldron_Lion": {
+   "quelle": "Male_Noble",
+   "geschlecht": "m",
+   "slot": "zubehoer",
+   "outfit": "Noble"
+  },
+  "Male_Noble_Arms": {
+   "quelle": "Male_Noble",
+   "geschlecht": "m",
+   "slot": "arme",
+   "outfit": "Noble"
+  },
+  "Male_Noble_Arms_Guards": {
+   "quelle": "Male_Noble",
+   "geschlecht": "m",
+   "slot": "arme_zusatz",
+   "outfit": "Noble"
+  },
+  "Male_Noble_Body": {
+   "quelle": "Male_Noble",
+   "geschlecht": "m",
+   "slot": "oberkoerper",
+   "outfit": "Noble"
+  },
+  "Male_Noble_Feet": {
+   "quelle": "Male_Noble",
+   "geschlecht": "m",
+   "slot": "fuesse",
+   "outfit": "Noble"
+  },
+  "Male_Noble_Head_Crown": {
+   "quelle": "Male_Noble",
+   "geschlecht": "m",
+   "slot": "kopf",
+   "outfit": "Noble"
+  },
+  "Male_Noble_Legs": {
+   "quelle": "Male_Noble",
+   "geschlecht": "m",
+   "slot": "beine",
+   "outfit": "Noble"
+  },
+  "Male_Peasant_Arms": {
+   "quelle": "Male_Peasant",
+   "geschlecht": "m",
+   "slot": "arme",
+   "outfit": "Peasant",
+   "fix": "stulpe_3cm"
+  },
+  "Male_Peasant_Body": {
+   "quelle": "Male_Peasant",
+   "geschlecht": "m",
+   "slot": "oberkoerper",
+   "outfit": "Peasant"
+  },
+  "Male_Peasant_Feet": {
+   "quelle": "Male_Peasant",
+   "geschlecht": "m",
+   "slot": "fuesse",
+   "outfit": "Peasant"
+  },
+  "Male_Peasant_Legs": {
+   "quelle": "Male_Peasant",
+   "geschlecht": "m",
+   "slot": "beine",
+   "outfit": "Peasant"
+  },
+  "Male_Ranger_Acc_Pauldron": {
+   "quelle": "Male_Ranger",
+   "geschlecht": "m",
+   "slot": "zubehoer",
+   "outfit": "Ranger"
+  },
+  "Male_Ranger_Arms": {
+   "quelle": "Male_Ranger",
+   "geschlecht": "m",
+   "slot": "arme",
+   "outfit": "Ranger"
+  },
+  "Male_Ranger_Arms_Bracer": {
+   "quelle": "Male_Ranger",
+   "geschlecht": "m",
+   "slot": "arme_zusatz",
+   "outfit": "Ranger"
+  },
+  "Male_Ranger_Body": {
+   "quelle": "Male_Ranger",
+   "geschlecht": "m",
+   "slot": "oberkoerper",
+   "outfit": "Ranger"
+  },
+  "Male_Ranger_Body_Belts": {
+   "quelle": "Male_Ranger",
+   "geschlecht": "m",
+   "slot": "oberkoerper_zusatz",
+   "outfit": "Ranger"
+  },
+  "Male_Ranger_Feet_Boots": {
+   "quelle": "Male_Ranger",
+   "geschlecht": "m",
+   "slot": "fuesse",
+   "outfit": "Ranger"
+  },
+  "Male_Ranger_Feet_KneePads": {
+   "quelle": "Male_Ranger",
+   "geschlecht": "m",
+   "slot": "fuesse_zusatz",
+   "outfit": "Ranger"
+  },
+  "Male_Ranger_Head_Hood": {
+   "quelle": "Male_Ranger",
+   "geschlecht": "m",
+   "slot": "kopf",
+   "outfit": "Ranger"
+  },
+  "Male_Ranger_Legs": {
+   "quelle": "Male_Ranger",
+   "geschlecht": "m",
+   "slot": "beine",
+   "outfit": "Ranger"
+  },
+  "Male_Wizard_Arms": {
+   "quelle": "Male_Wizard",
+   "geschlecht": "m",
+   "slot": "arme",
+   "outfit": "Wizard"
+  },
+  "Male_Wizard_Body": {
+   "quelle": "Male_Wizard",
+   "geschlecht": "m",
+   "slot": "oberkoerper",
+   "outfit": "Wizard"
+  },
+  "Male_Wizard_Body_Belt": {
+   "quelle": "Male_Wizard",
+   "geschlecht": "m",
+   "slot": "oberkoerper_zusatz",
+   "outfit": "Wizard"
+  },
+  "Male_Wizard_Feet": {
+   "quelle": "Male_Wizard",
+   "geschlecht": "m",
+   "slot": "fuesse",
+   "outfit": "Wizard"
+  },
+  "Male_Wizard_Legs": {
+   "quelle": "Male_Wizard",
+   "geschlecht": "m",
+   "slot": "beine",
+   "outfit": "Wizard"
+  }
+ }
+}

@@ -8,7 +8,7 @@ signal handel_annehmen(von: String)
 signal name_angetippt(name: String)
 const C := 3.0
 const PAD := 36.0               ## 12 CSS-Punkte Rand im Rahmenbild
-const KASTEN := Vector2(284.0, 106.0)    ## offener Kasten in CSS-Punkten (zu: 18,3 hoch)
+static var KASTEN := Vector2(Werte.zahl("fenster.chat.kasten_x", 284.0), Werte.zahl("fenster.chat.kasten_y", 106.0))    ## offener Kasten in CSS-Punkten (zu: 18,3 hoch)
 const NAMEN := {"alle": "Alle", "oeffentlich": "Öffentlich", "gruppe": "Gruppe", "system": "System"}
 var offen := false              ## Handy: standardmäßig eingeklappt
 var kanal := "alle"
@@ -18,8 +18,8 @@ var _eingabe: LineEdit
 var _wahl: OptionButton
 var _fluester := ""
 ## Melden/Blockieren an einer Chatzeile (Auftrag des Nutzers 16.12., Apple): lang drücken (ab LANG_MS) oder Rechtsklick auf die Zeile eines anderen Spielers
-const LANG_MS := 450
-const LANG_WEG := 18.0           ## so weit darf der Finger wandern, sonst ist es Schieben
+static var LANG_MS := Werte.ganz("fenster.chat.lang_ms", 450)
+static var LANG_WEG := Werte.zahl("fenster.chat.lang_weg", 18.0)           ## so weit darf der Finger wandern, sonst ist es Schieben
 var _zeilen: Array = []          ## je Absatz der Liste die Chatzeile (Dictionary) oder null (System, Handel, leer)
 var _runter_zeit := 0
 var _runter_pos := Vector2.ZERO

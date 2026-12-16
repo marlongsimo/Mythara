@@ -72,15 +72,15 @@
    "id": "werkbank_osthof",
    "station": "werkbank",
    "x": 6522.5,
-   "y": 6425.5,
+   "y": 6424.5,
    "quelle": "welt/stationen_orte.json",
    "innen": true,
    "gebaeude": "fachwerk_1",
-   "bauplan": "weidenhain_haus_holz_03",
+   "bauplan": "weidenhain_haus_holz_03w",
    "region": "osthof",
    "innenraum": [
     6519,
-    6424,
+    6423,
     6524,
     6428
    ],
@@ -89,8 +89,8 @@
     6428
    ],
    "stehplatz": [
-    6521.8,
-    6425.55
+    6522.8,
+    6425.05
    ],
    "von_aussen_in_greifweite": [
     6524.15,
@@ -128,7 +128,7 @@
    "id": "brunnen_waldmark",
    "station": "brunnen",
    "x": 6448,
-   "y": 6432.85,
+   "y": 6431.85,
    "quelle": "shared/kochstellen.json",
    "innen": false,
    "region": "waldmark"
@@ -636,15 +636,15 @@
    "id": "fachwerk_1_ofen",
    "station": "backofen",
    "x": 6520.3,
-   "y": 6424.8,
-   "quelle": "Bauplan weidenhain_haus_holz_03 (osthof)",
+   "y": 6423.8,
+   "quelle": "Bauplan weidenhain_haus_holz_03w (osthof)",
    "innen": true,
    "gebaeude": "fachwerk_1",
-   "bauplan": "weidenhain_haus_holz_03",
+   "bauplan": "weidenhain_haus_holz_03w",
    "region": "osthof",
    "innenraum": [
     6519,
-    6424,
+    6423,
     6524,
     6428
    ],
@@ -654,11 +654,11 @@
    ],
    "stehplatz": [
     6520.8,
-    6425.3
+    6424.3
    ],
    "von_aussen_in_greifweite": [
     6518.95,
-    6426.95
+    6425.95
    ]
   },
   {

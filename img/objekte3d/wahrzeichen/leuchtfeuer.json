@@ -1,0 +1,609 @@
+{
+ "titel": "Leuchtfeuer von Ankerholm",
+ "achsen": "Blender: Z oben, vorn = −Y. glTF: +Y oben, vorn = +Z. Ursprung am Boden mittig, 1 Einheit = 1 m.",
+ "materialien": [
+  "Props_Matt",
+  "Props_Metall",
+  "Props_Glut (Leuchtfläche, Farbe = COLOR_0)",
+  "Props_Glas (durchscheinend)"
+ ],
+ "stuecke": {
+  "Leuchtfeuer": {
+   "datei": "Leuchtfeuer.glb",
+   "kb_roh": 441.7,
+   "kb_meshopt": 124.6,
+   "knoten": [
+    {
+     "knoten": "Leuchtfeuer.licht_erwacht",
+     "drehpunkt_blender": [
+      0.0,
+      0.0,
+      12.62
+     ]
+    },
+    {
+     "knoten": "Leuchtfeuer.licht_oel",
+     "drehpunkt_blender": [
+      0.0,
+      0.0,
+      12.7
+     ]
+    },
+    {
+     "knoten": "Leuchtfeuer.siegel",
+     "drehpunkt_blender": [
+      -2.647,
+      -3.388,
+      0.0
+     ]
+    }
+   ],
+   "punkte_blender": {
+    "Leuchtfeuer.licht": [
+     0.0,
+     0.0,
+     12.75
+    ],
+    "Leuchtfeuer.stehplatz": [
+     -3.232,
+     -4.137,
+     0.0
+    ],
+    "Leuchtfeuer.treppe_oben": [
+     2.594,
+     0.914,
+     11.3
+    ],
+    "Leuchtfeuer.treppe_unten": [
+     1.943,
+     -2.911,
+     0.0
+    ],
+    "Leuchtfeuer.tuer": [
+     0.0,
+     -3.541,
+     0.037
+    ]
+   },
+   "kollision_blender": [
+    {
+     "knoten": "Leuchtfeuer_kol0-convcolonly",
+     "min": [
+      -3.163,
+      -3.883,
+      0.0
+     ],
+     "max": [
+      -2.132,
+      -2.893,
+      1.0
+     ],
+     "quader": true
+    },
+    {
+     "knoten": "Leuchtfeuer_kol1-convcolonly",
+     "min": [
+      1.351,
+      -3.474,
+      0.07
+     ],
+     "max": [
+      3.626,
+      -1.018,
+      1.0
+     ],
+     "quader": false
+    },
+    {
+     "knoten": "Leuchtfeuer_kol10-convcolonly",
+     "min": [
+      1.367,
+      -2.713,
+      9.07
+     ],
+     "max": [
+      3.23,
+      -0.507,
+      10.0
+     ],
+     "quader": false
+    },
+    {
+     "knoten": "Leuchtfeuer_kol11-convcolonly",
+     "min": [
+      1.948,
+      -0.737,
+      10.07
+     ],
+     "max": [
+      3.294,
+      1.526,
+      11.0
+     ],
+     "quader": false
+    },
+    {
+     "knoten": "Leuchtfeuer_kol12-convcolonly",
+     "min": [
+      -3.0,
+      -3.0,
+      0.0
+     ],
+     "max": [
+      3.0,
+      3.0,
+      11.0
+     ],
+     "quader": false
+    },
+    {
+     "knoten": "Leuchtfeuer_kol13-convcolonly",
+     "min": [
+      0.0,
+      0.0,
+      11.0
+     ],
+     "max": [
+      2.814,
+      2.263,
+      11.3
+     ],
+     "quader": false
+    },
+    {
+     "knoten": "Leuchtfeuer_kol14-convcolonly",
+     "min": [
+      2.046,
+      1.365,
+      11.3
+     ],
+     "max": [
+      2.784,
+      2.219,
+      12.3
+     ],
+     "quader": false
+    },
+    {
+     "knoten": "Leuchtfeuer_kol15-convcolonly",
+     "min": [
+      0.0,
+      0.0,
+      11.0
+     ],
+     "max": [
+      2.263,
+      3.2,
+      11.3
+     ],
+     "quader": false
+    },
+    {
+     "knoten": "Leuchtfeuer_kol16-convcolonly",
+     "min": [
+      0.0,
+      2.046,
+      11.3
+     ],
+     "max": [
+      2.219,
+      3.139,
+      12.3
+     ],
+     "quader": false
+    },
+    {
+     "knoten": "Leuchtfeuer_kol17-convcolonly",
+     "min": [
+      -2.263,
+      0.0,
+      11.0
+     ],
+     "max": [
+      0.0,
+      3.2,
+      11.3
+     ],
+     "quader": false
+    },
+    {
+     "knoten": "Leuchtfeuer_kol18-convcolonly",
+     "min": [
+      -2.219,
+      2.046,
+      11.3
+     ],
+     "max": [
+      0.0,
+      3.139,
+      12.3
+     ],
+     "quader": false
+    },
+    {
+     "knoten": "Leuchtfeuer_kol19-convcolonly",
+     "min": [
+      -3.2,
+      0.0,
+      11.0
+     ],
+     "max": [
+      0.0,
+      2.263,
+      11.3
+     ],
+     "quader": false
+    },
+    {
+     "knoten": "Leuchtfeuer_kol2-convcolonly",
+     "min": [
+      2.604,
+      -1.393,
+      1.07
+     ],
+     "max": [
+      3.854,
+      1.296,
+      2.0
+     ],
+     "quader": false
+    },
+    {
+     "knoten": "Leuchtfeuer_kol20-convcolonly",
+     "min": [
+      -3.139,
+      0.0,
+      11.3
+     ],
+     "max": [
+      -2.046,
+      2.219,
+      12.3
+     ],
+     "quader": false
+    },
+    {
+     "knoten": "Leuchtfeuer_kol21-convcolonly",
+     "min": [
+      -3.2,
+      -2.263,
+      11.0
+     ],
+     "max": [
+      0.0,
+      0.0,
+      11.3
+     ],
+     "quader": false
+    },
+    {
+     "knoten": "Leuchtfeuer_kol22-convcolonly",
+     "min": [
+      -3.139,
+      -2.219,
+      11.3
+     ],
+     "max": [
+      -2.046,
+      0.0,
+      12.3
+     ],
+     "quader": false
+    },
+    {
+     "knoten": "Leuchtfeuer_kol23-convcolonly",
+     "min": [
+      -2.263,
+      -3.2,
+      11.0
+     ],
+     "max": [
+      0.0,
+      0.0,
+      11.3
+     ],
+     "quader": false
+    },
+    {
+     "knoten": "Leuchtfeuer_kol24-convcolonly",
+     "min": [
+      -2.219,
+      -3.139,
+      11.3
+     ],
+     "max": [
+      -0.0,
+      -2.046,
+      12.3
+     ],
+     "quader": false
+    },
+    {
+     "knoten": "Leuchtfeuer_kol25-convcolonly",
+     "min": [
+      -0.0,
+      -3.2,
+      11.0
+     ],
+     "max": [
+      1.648,
+      0.0,
+      11.3
+     ],
+     "quader": false
+    },
+    {
+     "knoten": "Leuchtfeuer_kol26-convcolonly",
+     "min": [
+      -0.0,
+      -3.139,
+      11.3
+     ],
+     "max": [
+      1.638,
+      -2.506,
+      12.3
+     ],
+     "quader": false
+    },
+    {
+     "knoten": "Leuchtfeuer_kol27-convcolonly",
+     "min": [
+      0.0,
+      -1.636,
+      11.0
+     ],
+     "max": [
+      2.31,
+      0.0,
+      11.3
+     ],
+     "quader": false
+    },
+    {
+     "knoten": "Leuchtfeuer_kol28-convcolonly",
+     "min": [
+      -1.85,
+      -1.85,
+      11.3
+     ],
+     "max": [
+      1.85,
+      1.85,
+      14.3
+     ],
+     "quader": false
+    },
+    {
+     "knoten": "Leuchtfeuer_kol3-convcolonly",
+     "min": [
+      1.323,
+      0.933,
+      2.07
+     ],
+     "max": [
+      3.581,
+      3.279,
+      3.0
+     ],
+     "quader": false
+    },
+    {
+     "knoten": "Leuchtfeuer_kol4-convcolonly",
+     "min": [
+      -0.745,
+      2.346,
+      3.07
+     ],
+     "max": [
+      1.83,
+      3.71,
+      4.0
+     ],
+     "quader": false
+    },
+    {
+     "knoten": "Leuchtfeuer_kol5-convcolonly",
+     "min": [
+      -2.883,
+      1.569,
+      4.07
+     ],
+     "max": [
+      -0.53,
+      3.604,
+      5.0
+     ],
+     "quader": false
+    },
+    {
+     "knoten": "Leuchtfeuer_kol6-convcolonly",
+     "min": [
+      -3.562,
+      -0.215,
+      5.07
+     ],
+     "max": [
+      -2.036,
+      2.199,
+      6.0
+     ],
+     "quader": false
+    },
+    {
+     "knoten": "Leuchtfeuer_kol7-convcolonly",
+     "min": [
+      -3.546,
+      -2.45,
+      6.07
+     ],
+     "max": [
+      -1.755,
+      -0.151,
+      7.0
+     ],
+     "quader": false
+    },
+    {
+     "knoten": "Leuchtfeuer_kol8-convcolonly",
+     "min": [
+      -2.494,
+      -3.429,
+      7.07
+     ],
+     "max": [
+      -0.197,
+      -1.706,
+      8.0
+     ],
+     "quader": false
+    },
+    {
+     "knoten": "Leuchtfeuer_kol9-convcolonly",
+     "min": [
+      -0.282,
+      -3.413,
+      8.07
+     ],
+     "max": [
+      1.994,
+      -1.881,
+      9.0
+     ],
+     "quader": false
+    }
+   ],
+   "stufe": "nah",
+   "dreiecke": 5247,
+   "budget": 12000,
+   "masse_m": [
+    7.42,
+    7.59,
+    15.1
+   ],
+   "qa": {
+    "dreiecke": 5247,
+    "dreiecke_je_netz": {
+     "Leuchtfeuer.licht_erwacht": 88,
+     "Leuchtfeuer.licht_oel": 64,
+     "Leuchtfeuer.siegel": 150,
+     "Leuchtfeuer_Netz": 4945
+    },
+    "zfighting": 0,
+    "zfighting_beispiele": [],
+    "aussen_strahlen": 2770,
+    "aussen_rueckseite": 0,
+    "aussen_beispiele": [],
+    "min_z": 0.0,
+    "masse": [
+     7.42,
+     7.59,
+     15.1
+    ],
+    "bbox": [
+     [
+      -3.56,
+      -3.88,
+      0.0
+     ],
+     [
+      3.85,
+      3.71,
+      15.1
+     ]
+    ],
+    "boden_ok": true,
+    "budget": 12000,
+    "ok": true
+   }
+  },
+  "Leuchtfeuer_Fern": {
+   "datei": "Leuchtfeuer_Fern.glb",
+   "kb_roh": 92.6,
+   "kb_meshopt": 24.5,
+   "knoten": [
+    {
+     "knoten": "Leuchtfeuer_Fern.licht_erwacht",
+     "drehpunkt_blender": [
+      0.0,
+      0.0,
+      12.62
+     ]
+    },
+    {
+     "knoten": "Leuchtfeuer_Fern.licht_oel",
+     "drehpunkt_blender": [
+      0.0,
+      0.0,
+      12.7
+     ]
+    }
+   ],
+   "punkte_blender": {
+    "Leuchtfeuer_Fern.licht": [
+     0.0,
+     0.0,
+     12.75
+    ],
+    "Leuchtfeuer_Fern.treppe_oben": [
+     2.594,
+     0.914,
+     11.3
+    ],
+    "Leuchtfeuer_Fern.treppe_unten": [
+     1.943,
+     -2.911,
+     0.0
+    ],
+    "Leuchtfeuer_Fern.tuer": [
+     0.0,
+     -3.541,
+     0.037
+    ]
+   },
+   "kollision_blender": [],
+   "stufe": "fern",
+   "dreiecke": 1278,
+   "budget": 3500,
+   "masse_m": [
+    7.42,
+    7.18,
+    14.4
+   ],
+   "qa": {
+    "dreiecke": 1278,
+    "dreiecke_je_netz": {
+     "Leuchtfeuer_Fern.licht_erwacht": 88,
+     "Leuchtfeuer_Fern.licht_oel": 64,
+     "Leuchtfeuer_Fern_Netz": 1126
+    },
+    "zfighting": 0,
+    "zfighting_beispiele": [],
+    "aussen_strahlen": 2879,
+    "aussen_rueckseite": 0,
+    "aussen_beispiele": [],
+    "min_z": 0.0,
+    "masse": [
+     7.42,
+     7.18,
+     14.4
+    ],
+    "bbox": [
+     [
+      -3.56,
+      -3.47,
+      0.0
+     ],
+     [
+      3.85,
+      3.71,
+      14.4
+     ]
+    ],
+    "boden_ok": true,
+    "budget": 3500,
+    "ok": true
+   }
+  }
+ }
+}

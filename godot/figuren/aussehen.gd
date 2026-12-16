@@ -21,7 +21,19 @@ static func haltung(waffe_id: String) -> Dictionary:
 	if waffe_id == "":
 		return {}
 	var g: Dictionary = Netz.gegenstand(waffe_id)
-	return HALTUNG.get(String(g.get("art", "")), {})
+	var art := String(g.get("art", ""))
+	var h: Dictionary = HALTUNG.get(art, {}).duplicate()
+	h.merge(Werte.tabelle("haltung.art." + art, {}), true)   # nachladbar: Haltung je Waffenart (Nutzer 16.12.)
+	h.merge(Werte.tabelle("haltung.waffe." + waffe_id, {}), true)   # nachladbar: Haltung/Griff einer einzelnen Waffe (Vorrang vor der Art)
+	return h
+
+## Griff in der Hand (nachladbar): Versatz in Feldern (x, y, z) und Drehung in Grad (x, y, z) aus „versatz“/„dreh“ der Haltung; Standard 0 = unverändert.
+## Wird mit „griff_versatz“/„griff_dreh“ in den Figureneintrag geschrieben; angewendet beim Anhängen der Waffenteile (skripte/main.gd).
+static func _vektor(h: Dictionary, schluessel: String) -> Vector3:
+	var l = h.get(schluessel, [])
+	if l is Array and (l as Array).size() >= 3:
+		return Vector3(float(l[0]), float(l[1]), float(l[2]))
+	return Vector3.ZERO
 static var _daten: Dictionary = {}
 static var _ausr: Dictionary = {}   # Gegenstand -> {mann|frau: {teile, verdeckt, haar, bart, platz}} (bauen_ausruestung.py)
 
@@ -102,6 +114,7 @@ static func art_fuer(fig: Dictionary, a: Dictionary, waffe: String = "schwert", 
 		hautf = "mittel"
 	# Angelegtes: Teile je Gegenstand (Rüstung, Helm, Waffe, Schild); verdeckte Körperstellen und Haar/Bart entfallen unter Helm und Rüstung
 	var teile_x: Array = []
+	var amulett := ""
 	var verdeckt: Array = []
 	var haar_an := true
 	var bart_an := true
@@ -109,6 +122,9 @@ static func art_fuer(fig: Dictionary, a: Dictionary, waffe: String = "schwert", 
 	for platz in ausr:
 		var gid := String(ausr[platz])
 		if _ausr.has(gid) and (_ausr[gid] as Dictionary).has(g):
+			if String((_ausr[gid][g] as Dictionary).get("amulett", "")) != "":
+				amulett = "res://modelle/schmuck/%s.glb" % String(_ausr[gid][g]["amulett"])   # #234: sichtbar getragen (figuren/amulett.gd); zählt nicht als Teil
+				continue
 			ids.append(gid)
 	ids.sort()
 	for gid in ids:
@@ -121,14 +137,15 @@ static func art_fuer(fig: Dictionary, a: Dictionary, waffe: String = "schwert", 
 				verdeckt.append(v)
 		haar_an = haar_an and bool(E["haar"])
 		bart_an = bart_an and bool(E["bart"])
-	var key := "held_%s_%s_%s_%s_%s_%s_%s_%s" % [g, fr, bt, hf, waffe, hautf, ob, ",".join(ids)]
+	var key := "held_%s_%s_%s_%s_%s_%s_%s_%s" % [g, fr, bt, hf, waffe, hautf, ob, ",".join(ids)] + ("_" + amulett.get_file().get_basename() if amulett != "" else "")
 	if fig.has(key):
 		return key
 	var w: Dictionary = WAFFEN[waffe].duplicate()
+	w.merge(Werte.tabelle("haltung.start." + waffe, {}), true)   # nachladbar: Haltung der Startwaffe
 	var hl := haltung(String(ausr.get("waffe", "")))
 	if not hl.is_empty():   # Nischenwaffe: eigene Haltung (zweihändig, Buch, Schildbogen)
-		w["ruhe"] = hl["ruhe"]
-		w["lauf"] = hl["lauf"]
+		w["ruhe"] = hl.get("ruhe", w["ruhe"])   # nur Versatz/Drehung in der Datei: Grundhaltung bleibt
+		w["lauf"] = hl.get("lauf", w["lauf"])
 	var sicht: Array = []
 	var gebaut := [143, 144, 141]   # v5: graue Baufarbe der Haar-/Bartnetze
 	var bart_gebaut := [143, 144, 141]
@@ -141,8 +158,10 @@ static func art_fuer(fig: Dictionary, a: Dictionary, waffe: String = "schwert", 
 		bart_gebaut = D["baerte"][bt][1]
 	var c: Array = HAAR[hf]
 	fig[key] = {"pfad": "res://modelle/figuren/held5%s.glb" % g, "h": 2.0, "tempo": 5.0, "ruhe": w["ruhe"], "lauf": w["lauf"], "angriff": String(hl.get("angriff", "")),
+		"griff_versatz": _vektor(hl if hl.has("versatz") else w, "versatz"), "griff_dreh": _vektor(hl if hl.has("dreh") else w, "dreh"),
 		"aus": ["kopf.haar.", "kopf.bart."], "sicht": sicht,
 		"haar": Color8(c[0], c[1], c[2]), "haar_gebaut": Color8(gebaut[0], gebaut[1], gebaut[2]), "bart_gebaut": Color8(bart_gebaut[0], bart_gebaut[1], bart_gebaut[2]),
+		"amulett": amulett,
 		"teile": teile_x if not ids.is_empty() else w["teile"], "verdeckt": verdeckt, "teile_ordner": "held5%s_teile" % g,
 		"haut": "res://modelle/figuren/held5%s.haut.%s.webp" % [g, hautf],
 		"oberteil_grund": "res://modelle/figuren/held5%s.oberteil.grund.%s.webp" % [g, ob],

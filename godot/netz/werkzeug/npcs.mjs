@@ -7,7 +7,7 @@ const hier = path.dirname(url.fileURLToPath(import.meta.url)), rt = RT, req = cr
 const { buildSync } = req("esbuild");
 const lade = (f) => { const o = buildSync({ entryPoints: [path.join(rt, f)], bundle: true, platform: "node", format: "cjs", write: false, logLevel: "silent" }); const m = { exports: {} }; new Function("module", "exports", "require", o.outputFiles[0].text)(m, m.exports, req); return m.exports; };
 const U = 6400, aus = {}, blick = (b) => (Array.isArray(b) ? Math.round(Math.atan2(b[1], b[0]) * 1000) / 1000 : 0);
-for (const L of Object.values(lade("shared/laeden.ts").LAEDEN)) if (L.haendler && Number.isFinite(L.x))
+for (const L of Object.values(lade("shared/laeden.ts").LAEDEN)) if (L.haendler && Number.isFinite(L.x) && !String(L.id).startsWith("kontor_"))   /* Kontor-Läden (Ring der Waage): die Schreiberin steht schon als Kontor-Figur da, Langdruck „Laden ansehen“ (figurenmenue.kontor_laden) */
   aus["laden_" + L.id] = { art: L.modell || "npc", name: L.haendler, laden: L.id, x: L.x - U, y: L.y - U, blick: blick(L.blick), richtung: L.blick || [0, 1] };
 for (const Q of lade("shared/quests.ts").QUESTS) for (const f of Q.figuren || []) if (!aus[f.id] && Number.isFinite(f.x))
   aus[f.id] = { art: f.modell || "npc", name: f.name, quest: Q.id, x: f.x - U, y: f.y - U, blick: blick(f.blick), richtung: f.blick || [0, 1], bedingt: Boolean(f.kommt), wandert: Boolean(f.wandert) };
@@ -25,6 +25,8 @@ for (const [id, k] of Object.entries(orteJ.jagdmeisterinnen || {})) if (k && Num
   const zus = { jagdtafel: k.tafel, vor: Array.isArray(k.vor) ? [k.vor[0] - U, k.vor[1] - U] : null, spruch: k.spruch && k.spruch_en ? `${k.spruch} | ${k.spruch_en}` : k.spruch || "" };
   if (aus[id]) Object.assign(aus[id], zus);
   else aus[id] = { art: k.modell || "npc", name: k.name, ...zus, x: k.x - U, y: k.y - U, blick: blick(k.blick), richtung: k.blick || [0, 1] }; }
+/* Sätze für Figuren ohne eigenen Quest-Dialog (welt/npc_orte.json, Gruppe „sprueche“, Welt 16.12.): „Sprechen bringt immer etwas“ – Spruch als „DE | EN“; ein schon gesetzter Spruch (Kontor, Jagdmeisterin) bleibt */
+for (const [id, k] of Object.entries(orteJ.sprueche || {})) if (aus[id] && k && k.spruch && !aus[id].spruch) aus[id].spruch = k.spruch_en ? `${k.spruch} | ${k.spruch_en}` : k.spruch;
 /* Figuren, die erst der neue App-Build kann (Kontor-Händler, Jagdmeisterinnen, Liam der Grotte): eigene Datei netz/npcs_neu.json, die nur der neue Code liest.
    So zeigt eine ältere App (Build 114) sie nach dem Nachladen nicht – sie könnte mit ihnen nichts anfangen (Leitstelle/Nutzer 16.12.). */
 const NUR_NEU = new Set(["lichterhueter_liam"]);

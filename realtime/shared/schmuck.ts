@@ -17,6 +17,7 @@ export interface ReiseSchmuck { /** Höchstzahl Ladungen */ ladungen: number; zi
 /* Ankünfte im Ort von Welt (02.12.), begehbar und außer Reichweite von Gegnern */
 export const AMULETT_DER_WACHT = "amulett_der_wacht";
 export const HAFENANHAENGER = "hafenanhaenger";
+export const RING_DER_WAAGE = "ring_waage";
 export const REISE_SCHMUCK: Record<string, ReiseSchmuck> = {
   /* Aufladen: 2 Splitter oder 1 Seelenlicht je Ladung (Rezepte: Integration) */
   [AMULETT_DER_WACHT]: { ladungen: 5, ziele: [
@@ -26,6 +27,11 @@ export const REISE_SCHMUCK: Record<string, ReiseSchmuck> = {
   ] },
   /* Hafenanhänger (Leitstelle 02.12.): nach Kielmund, 5 Ladungen, keine Werte. Ankunft am Fischmarkt (Welt 02.12.: Pflaster südlich der Stände, Streubereich frei) */
   [HAFENANHAENGER]: { ladungen: 5, ziele: [{ id: "kielmund", name: "Kielmund", x: 6425.5, y: 7326.5, region: "fl_186_225" }] },
+  /* Ring der Waage (Nutzer 16.12.): zu den Handelskontoren, 5 Ladungen, keine Werte. Ankunft auf dem Platz vor dem mittleren Schalter (shared/kontor.ts, stationen_orte.json „kontore“) */
+  [RING_DER_WAAGE]: { ladungen: 5, ziele: [
+    { id: "kontor_sandwaage", name: "Handelskontor von Sandwaage", x: 7240.5, y: 6641.5, region: "fl_216_198" },
+    { id: "kontor_steinhag", name: "Handelskontor von Steinhag", x: 6995.5, y: 5991.5, region: "fl_216_183" },
+  ] },
 };
 /** Ankunft für diesen Spieler: mit Ausbaustufe die Stelle im ausgebauten Ort, sonst die Grundstelle. an: Stadtstufen-Schalter des Spielers */
 export function reiseStelle(z: ReiseZiel, an: (schalter: string) => boolean): { x: number; y: number; region: string } {

@@ -449,11 +449,15 @@ func _handwerk_nachricht(m: Dictionary) -> void:
 
 ## ───── Hingehen, dann etwas tun (Laden, Bank, Gespräch – der Server prüft jeweils die Nähe) ─────
 ## stand: Standplatz in Godot-Feldern (die Welt wählt ihn); INF = gleich
-func hingehen(stand: Vector2, tun: Callable) -> void:
+## ziel/weit (optional): Stelle der Figur und Reichweite des Servers (Gespräch: questbau REDE_WEIT 3,5). Dann zählt „angekommen“ erst
+## in Reichweite der Figur; bleibt der Held vorher stehen (Figur im Weg), läuft er einmal direkt zur Figur nach. Vorher (Build 114, Wenzel neben Odo):
+## Held blieb bis 2,5 vor dem Stehplatz stehen, der schon 2 neben der Figur lag → Server: „Geh näher …“.
+func hingehen(stand: Vector2, tun: Callable, ziel := Vector2.INF, weit := 0.0) -> void:
 	_aktiv_zuletzt = Time.get_ticks_msec()
-	if stand != Vector2.INF and Spielzustand.held.has("pos") and Spielzustand.held.pos.distance_to(stand) > 0.6:
-		_kanal({"t": "lauf", "x": snappedf(stand.x - (float(_zone.x0) - URSPRUNG), 0.01), "y": snappedf(stand.y - (float(_zone.y0) - URSPRUNG), 0.01)})
-		_ankunft = {"stand": stand, "tun": tun, "seit": Time.get_ticks_msec()}
+	var nah: bool = ziel == Vector2.INF or not Spielzustand.held.has("pos") or Spielzustand.held.pos.distance_to(ziel) <= weit - 0.5
+	if stand != Vector2.INF and Spielzustand.held.has("pos") and (Spielzustand.held.pos.distance_to(stand) > 0.6 and not (ziel != Vector2.INF and nah)):
+		_lauf_nach(stand)
+		_ankunft = {"stand": stand, "tun": tun, "seit": Time.get_ticks_msec(), "ziel": ziel, "weit": weit}
 		return
 	_ankunft = {}
 	_pos_melden(true)
@@ -692,9 +696,21 @@ func reise_rest(g: String, d) -> int:
 	if R.is_empty():
 		return -1
 	var voll := int(R.get("ladungen", 0))
+	# Seit 16.12.: ohne „reise“ ist das Stück LEER (frisch gekauft/erbeutet, am Bindestein aufladen); „frei“ = Altbestand, voll
 	if d is Dictionary and d.get("reise") != null:
 		return clampi(int(d["reise"]), 0, voll)
-	return voll
+	if d is Dictionary and d.get("frei", false):
+		return voll
+	return 0
+
+## Daten eines Rucksack-Fachs (Spielzustand.inventar.roh.faecher[i].d) oder null
+func fach_daten(i: int):
+	var roh = Spielzustand.inventar.get("roh", {})
+	if roh is Dictionary and roh.get("faecher") is Array and i >= 0 and i < (roh["faecher"] as Array).size():
+		var f = roh["faecher"][i]
+		if f is Dictionary:
+			return f.get("d")
+	return null
 
 ## Reise-Schmuck reiben: angelegt (wo = {"platz": "hals"}) oder aus dem Rucksack (wo = {"fach": i}); ziel = id aus reise_schmuck()
 func schmuck_reiben(ziel: String, wo: Dictionary) -> void:
@@ -735,8 +751,36 @@ func bank_bitten(m: Dictionary) -> void:
 
 # ───── Gespräche und Quests (server: rede/antwort → dialog) ─────
 ## Einen NPC ansprechen (id wie in Spielzustand.npcs, z. B. „jori“); mit stand erst hingehen
+## Gesprächswunsch an den Server. Antwortet er nicht mit einem Gespräch („Hier ist niemand.“ = gerade kein Quest-Dialog) oder gar nicht (REDE_WARTEN),
+## sagt die Figur ihren eigenen Spruch (Spielzustand.npc_ersatz → hud/npcrede.gd). Regel des Nutzers 16.12.: „Sprechen“ bringt immer etwas.
+const REDE_WARTEN := 2.5
+var _rede_npc := ""
+var _rede_nr := 0
 func npc_ansprechen(npc: String, stand := Vector2.INF) -> void:
-	hingehen(stand, func(): _senden({"t": "rede", "npc": npc}))
+	hingehen(stand, func():
+		_rede_npc = npc
+		_rede_nr += 1
+		var nr := _rede_nr
+		_senden({"t": "rede", "npc": npc})
+		get_tree().create_timer(Werte.zahl("npc.rede_warten", REDE_WARTEN)).timeout.connect(func():
+			if _rede_nr == nr and _rede_npc == npc:   # keine Antwort gekommen
+				_rede_npc = ""
+				Spielzustand.npc_ersatz.emit(npc)),
+		Spielzustand.npcs.get(npc, {}).get("pos", Vector2.INF) if Spielzustand.npcs.get(npc, {}).get("pos") is Vector2 else Vector2.INF,
+		Werte.zahl("npc.rede_weit", 3.5))   # Reichweite wie questbau.ts REDE_WEIT
+
+## Antwort des Servers auf „rede“: ohne Gespräch („Hier ist niemand.“) spricht die Figur ihren Spruch; true = ersetzt (kein Dialogfenster)
+func _rede_ersatz(m: Dictionary) -> bool:
+	var npc := _rede_npc
+	_rede_npc = ""
+	if npc == "" or m.get("dialog") is Dictionary or m.get("zeilen") is Array or not m.has("fehler"):
+		return false
+	var f := String(m.get("fehler", ""))
+	if f == "Hier ist niemand." or f == "Einen Moment …" or f.begins_with("Aufträge gibt es mit Konto"):
+		Spielzustand.npc_ersatz.emit(npc)
+	else:
+		_system(f)   # z. B. „Geh näher an … heran.“
+	return true
 
 func dialog_antwort(npc: String, id: String) -> void:
 	_pos_melden(true)
@@ -1112,6 +1156,11 @@ func rennen(an: bool) -> void:
 	if an and float(Spielzustand.held.get("ausdauer", 100.0)) < 3.0:
 		Spielzustand.melden("Zu erschöpft zum Rennen. | Too exhausted to run.", "info"); return
 	_kanal({"t": "sprint", "an": an})
+
+## Etappe 2, Skilling-Bosse: ein Schlag für die Berufsphase (beruf: holzfaellerei | bergbau); Werkzeug und Level prüft der Server
+func arbeiten(beruf: String) -> void:
+	_aktiv_zuletzt = Time.get_ticks_msec()
+	_kanal({"t": "arbeit", "beruf": beruf})
 
 func angreifen(ziel_id) -> void:
 	_aktiv_zuletzt = Time.get_ticks_msec()
@@ -1757,6 +1806,8 @@ func _nachricht(roh: String) -> void:
 			_kanal_auf()
 		"chat":
 			var tx = m.get("text", "")
+			if _rede_npc != "" and String(m.get("kanal", "")) == "system" and _rede_ersatz({"fehler": String(tx)}):
+				return   # Antwort auf „rede“ ohne Gespräch: der Server schickt erst die Systemzeile, dann {t:"dialog", ende}; die Figur spricht ihren Spruch
 			Spielzustand.chat_hinzufuegen({"von": String(m.get("von", "")), "text": tx if tx is String else JSON.stringify(tx), "zeit": m.get("zeit", 0),
 				"kanal": String(m.get("kanal", "oeffentlich")), "id": m.get("i", -1)})
 		"bosswahl":   # Antwort auf boss_wahl: {ok, id, wahl, text}
@@ -1874,6 +1925,8 @@ func _nachricht(roh: String) -> void:
 			var g := gegenstand(String(m.get("g", "")))
 			_system("Gekauft: %s für %d Splitter. | Bought: %s for %d shards." % [g.get("name", m.get("g", "")), int(m.get("preis", 0)), g.get("name", m.get("g", "")), int(m.get("preis", 0))])
 		"dialog":
+			if _rede_ersatz(m):
+				return
 			Spielzustand.dialog_setzen(m)
 			if String(m.get("oeffne", "")) == "grotte":   # Liam: Fenster der Lichtergrotte (Eintritt, Kiste, Laden)
 				grotte_senden({"tat": "info"})
@@ -2268,20 +2321,20 @@ func _zustand(z: Dictionary) -> void:
 				_ankunft = {}
 				_pos_melden(true)
 				(an.tun as Callable).call()
-			elif Time.get_ticks_msec() - int(an.seit) > 30000:
+			elif ankunft_aufgeben(an, Spielzustand.held, laeuft(Spielzustand.held), Time.get_ticks_msec()):
+				# Held kommt nicht hin (Figur im Weg, Weg versperrt) oder es dauert zu lange: trotzdem tun – der Server antwortet
+				# (Gespräch „Komm ein Stück näher …“, Laden/Bank/Station mit Hinweis). Nie still verwerfen (Wenzel, Build 114).
 				_ankunft = {}
+				_pos_melden(true)
+				(an.tun as Callable).call()
 		if not _herstell_wartet.is_empty():
 			var hw := _herstell_wartet
-			if _angekommen(hw):
-				_herstell_beginnen(hw.rezept, hw.menge)
-			elif Time.get_ticks_msec() - int(hw.seit) > 30000:
-				_herstell_wartet = {}
+			if _angekommen(hw) or ankunft_aufgeben(hw, Spielzustand.held, laeuft(Spielzustand.held), Time.get_ticks_msec()):
+				_herstell_beginnen(hw.rezept, hw.menge)   # auch ohne Ankunft: der Server sagt, was fehlt (nie still verwerfen)
 		if not _sammel_wartet.is_empty():
 			var sw := _sammel_wartet
-			if _angekommen(sw):
-				_sammel_beginnen(sw.beruf, sw.id)
-			elif Time.get_ticks_msec() - int(sw.seit) > 30000:
-				_sammel_wartet = {}
+			if _angekommen(sw) or ankunft_aufgeben(sw, Spielzustand.held, laeuft(Spielzustand.held), Time.get_ticks_msec()):
+				_sammel_beginnen(sw.beruf, sw.id)   # auch ohne Ankunft: der Server sagt „Geh näher …“ (nie still verwerfen)
 		_kampfart_pruefen(Spielzustand.held.pos)
 		_pos_melden()
 
@@ -2475,8 +2528,30 @@ func _region_pruefen(p: Vector2) -> void:
 
 ## Am Standplatz angekommen? Genau dort – oder der Held steht still (der Server hat ihn wegen eines gesperrten Felds daneben geführt)
 ## und ist höchstens 2,5 Felder entfernt: dann beginnen, die Nähe prüft der Server.
+## Aufgeben und trotzdem tun: Held steht seit 2,5 s, ohne anzukommen (bei einer Figur erst nach dem Nachlaufen), oder 30 s sind um
+static func ankunft_aufgeben(an: Dictionary, h: Dictionary, laeuft_jetzt: bool, jetzt: int) -> bool:
+	var seit := jetzt - int(an.get("seit", jetzt))
+	if seit > 30000:
+		return true
+	if laeuft_jetzt or seit < 2500:
+		return false
+	return an.get("ziel", Vector2.INF) == Vector2.INF or an.get("nach", false)
+
+func _lauf_nach(p: Vector2) -> void:
+	_kanal({"t": "lauf", "x": snappedf(p.x - (float(_zone.x0) - URSPRUNG), 0.01), "y": snappedf(p.y - (float(_zone.y0) - URSPRUNG), 0.01)})
+
 func _angekommen(w: Dictionary) -> bool:
 	var h: Dictionary = Spielzustand.held
+	var zl: Vector2 = w.get("ziel", Vector2.INF)
+	if zl != Vector2.INF:
+		var dz: float = h.pos.distance_to(zl)
+		if dz <= float(w.get("weit", 3.5)) - 0.5:
+			return true
+		if Time.get_ticks_msec() - int(w.seit) > 1200 and not laeuft(h) and not w.get("nach", false):
+			w["nach"] = true   # stehen geblieben, zu weit: direkt auf die Figur zu (der Server hält vor ihr an)
+			w["seit"] = Time.get_ticks_msec()
+			_lauf_nach(zl + (h.pos - zl).normalized() * 1.2)
+		return false
 	var d: float = h.pos.distance_to(w.stand)
 	if d < 0.6:
 		return true

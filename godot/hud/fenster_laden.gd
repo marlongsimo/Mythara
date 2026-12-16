@@ -13,13 +13,13 @@ static func frei() -> bool: return true
 static func titel() -> String: return "Laden"
 
 const P := 3.0
-const BREITE := 440.2             ## Tafel höchstens so breit (CSS-Punkte), sonst Platz neben dem Rucksack
+static var BREITE := Werte.zahl("fenster.laden.breite", 440.2)             ## Tafel höchstens so breit (CSS-Punkte), sonst Platz neben dem Rucksack
 const RAND := 14.0
-const LINKS := 26.0               ## linker Rand der Tafel in CSS-Punkten (Original 14; auf Wunsch etwas weiter rechts)
-const KOPF_UNTEN := 42.3          ## Raster beginnt hier (ab Tafel-Oberkante)
-const WARE_H := 67.3
-const LUECKE := 4.2
-const RASTER_MAX := 273.0
+static var LINKS := Werte.zahl("fenster.laden.links", 26.0)               ## linker Rand der Tafel in CSS-Punkten (Original 14; auf Wunsch etwas weiter rechts)
+static var KOPF_UNTEN := Werte.zahl("fenster.laden.kopf_unten", 42.3)          ## Raster beginnt hier (ab Tafel-Oberkante)
+static var WARE_H := Werte.zahl("fenster.laden.ware_h", 67.3)
+static var LUECKE := Werte.zahl("fenster.laden.luecke", 4.2)
+static var RASTER_MAX := Werte.zahl("fenster.laden.raster_max", 273.0)
 
 var daten = null
 var _gewaehlt := -1
