@@ -156,6 +156,11 @@ TESTS=(
   stationen-neu
   bank-wand
   speichern-sicher
+  verbindungen-je-ip
+  bot-markierung
+  laden-kreislauf
+  sicherheit-klein
+  sicherheit-kampf
   stationen-kollision
   lager-einstellbar
   lager-fest

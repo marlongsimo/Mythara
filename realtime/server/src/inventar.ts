@@ -177,7 +177,7 @@ export function anlegen(sb: Sb, nutzer: string, i: number): string | null { cons
   R[i] = alt ? alsFach(alt, D[G.platz]) : null;
   if (wegPlatz) { R[R[i] === null ? i : R.indexOf(null)] = alsFach(e.inv.angelegt[wegPlatz]!, D[wegPlatz]); delete e.inv.angelegt[wegPlatz]; delete D[wegPlatz]; }
   e.inv.angelegt[G.platz] = g; if (dNeu) D[G.platz] = { ...dNeu }; else delete D[G.platz]; if (!Object.keys(D).length) delete e.inv.angelegtD; geaendert(sb, nutzer, e); return null; }
-export function ablegen(sb: Sb, nutzer: string, platz: string): string | null { const e = je.get(nutzer); if (!e) return "Kein Inventar."; const g = e.inv.angelegt[platz as Platz]; if (!g) return "Dort ist nichts angelegt.";
+export function ablegen(sb: Sb, nutzer: string, platz: string): string | null { const e = je.get(nutzer); if (!e) return "Kein Inventar."; if (!Object.prototype.hasOwnProperty.call(e.inv.angelegt, platz)) return "Dort ist nichts angelegt."; /* Sicherheit 16.12.: keine Namen wie „constructor“ */ const g = e.inv.angelegt[platz as Platz]; if (!g) return "Dort ist nichts angelegt.";
   const p = e.inv.rucksack.indexOf(null); if (p < 0) return "Der Rucksack ist voll."; const d = e.inv.angelegtD && e.inv.angelegtD[platz as Platz]; delete e.inv.angelegt[platz as Platz];
   if (e.inv.angelegtD) { delete e.inv.angelegtD[platz as Platz]; if (!Object.keys(e.inv.angelegtD).length) delete e.inv.angelegtD; } e.inv.rucksack[p] = d ? { g, n: 1, d } : g; geaendert(sb, nutzer, e); return null; }
 /** Ein ganzes Fach aus dem Rucksack nehmen (zum Fallenlassen; ein Stapel als Ganzes). Zurück: Gegenstand und Anzahl oder null */

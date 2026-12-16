@@ -1181,22 +1181,31 @@ func blockieren(name: String, an := true) -> void:
 const MELDE_GRUENDE := ["Beleidigung oder Belästigung", "Hassrede oder Drohung", "Anstößige Inhalte", "Spam oder Werbung", "Betrug", "Anstößiger Name", "Sonstiges"]
 
 ## Spieler melden (wie meldenFenster): Grund (einer aus MELDE_GRUENDE), eigene Worte (freiwillig), auch_blockieren; die letzten 20 Chatzeilen von ihm gehen mit.
-## rueckruf(ok: bool, text: String)
-func spieler_melden(name: String, grund: String, text := "", auch_blockieren := true, rueckruf := Callable()) -> void:
+## rueckruf(ok: bool, text: String); zeile: die gemeldete Chatzeile (lang drücken im Chat, hud/chat.gd), geht als „zeile“ mit
+func spieler_melden(name: String, grund: String, text := "", auch_blockieren := true, rueckruf := Callable(), zeile := {}) -> void:
 	var zeilen: Array = []
 	for z in Spielzustand.chat:
 		if String(z.get("von", "")) == name and String(z.get("kanal", "")) != "system":
-			zeilen.append({"zeit": Time.get_datetime_string_from_unix_time(int(float(z.get("zeit", 0)) / 1000.0)), "kanal": String(z.get("kanal", "")), "text": String(z.get("text", ""))})
+			zeilen.append(_melde_zeile(z))
 	zeilen = zeilen.slice(maxi(0, zeilen.size() - 20))
 	var eigen := text.strip_edges().substr(0, 500)
 	var r = await Konto.db_aufruf("rpg_feedback_send", {"p_art": "feedback", "p_text": "Spielermeldung: %s – %s%s" % [name, grund, (": " + eigen) if eigen != "" else ""],
-		"p_kontext": {"meldung": true, "gemeldet": name, "grund": grund, "ort": _region, "chat": zeilen}})
+		"p_kontext": _melde_kontext(name, grund, zeilen, zeile)})
 	var ok: bool = not (r == null or (r is Dictionary and r.has("message")))
 	if ok:
 		if auch_blockieren and not ist_blockiert(name): blockieren(name, true)
 		_system("Danke – deine Meldung über %s ist eingegangen. | Thanks – your report about %s was received." % [name, name])
 	if rueckruf.is_valid():
 		rueckruf.call(ok, "" if ok else (String(r.get("message")) if r is Dictionary else "Senden hat nicht geklappt. Versuch es gleich noch einmal. | Could not send. Please try again."))
+
+static func _melde_zeile(z: Dictionary) -> Dictionary:
+	return {"zeit": Time.get_datetime_string_from_unix_time(int(float(z.get("zeit", 0)) / 1000.0)), "kanal": String(z.get("kanal", "")), "text": String(z.get("text", ""))}
+
+func _melde_kontext(name: String, grund: String, zeilen: Array, zeile: Dictionary) -> Dictionary:
+	var k := {"meldung": true, "gemeldet": name, "grund": grund, "ort": _region, "chat": zeilen}
+	if not zeile.is_empty():
+		k["zeile"] = _melde_zeile(zeile)
+	return k
 
 ## Fehler melden (wie fehlermelden.ts, rpg_feedback_send art „bug“, Ort, Gerät und Stand gehen automatisch mit). rueckruf(ok: bool, text: String)
 func fehler_melden(text: String, rueckruf := Callable()) -> void:
