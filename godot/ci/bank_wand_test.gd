@@ -38,7 +38,9 @@ func _ready() -> void:
 	var draussen := Vector2(55.5, 25.5)   # draußen an der Westwand, 2,6 Felder vom Stehplatz, weit von der Tür
 	_pruef(o.am_schalter(drinnen, ort), "drinnen am Schalter: Bank geht auf")
 	_pruef(not o.am_schalter(draussen, ort), "draußen hinter der Westwand (2,6 Felder): Bank geht nicht auf")
-	_pruef(o.am_schalter(Vector2(58.5, 29.5), ort), "direkt vor der Tür (2 Schritte): ja – wie der Server")
+	_pruef(o.am_schalter(Vector2(58.5, 29.5), ort), "in der offenen Tür (58,5/29,5): ja – wie der Server (#572)")
+	_pruef(not o.am_schalter(Vector2(57.5, 29.5), ort), "vor der Südwand (57,5/29,5), Mauer dazwischen: nein – wie der Server (#572)")
+	_pruef(not o.am_schalter(Vector2(56.5, 29.5), ort), "schräg vor der Tür, Mauer dazwischen: nein")
 	_pruef(not o.am_schalter(Vector2(57.5, 31.5), ort), "zu weit weg: nein")
 	_pruef(not o.am_schalter(Vector2.INF, ort), "ohne Heldenlage: nein")
 

@@ -150,7 +150,7 @@ func _bank_oeffnen(ort: Vector2, held: Vector2, kiste := false) -> void:
 	else:
 		_chat("Die Bank ist nur mit Anmeldung nutzbar. | The bank needs a login.")
 
-## Steht der Held (Godot-Felder) an der Bank? Genau wie der Server (shared/bank.ts nahAnBank → shared/handwerk.ts werkstattErreichbar):
+## Steht der Held (Godot-Felder) an der Bank? Genau wie der Server (shared/bank.ts nahAnBank → shared/handwerk.ts werkstattErreichbar, seit #572 auch freie Sicht):
 ## höchstens BANK_WEIT Felder Luftlinie UND vom Feld des Helden in höchstens WERKSTATT_SCHRITTE Schritten über freie Felder (8 Richtungen,
 ## keine Ecke durch eine Wand schneiden) bis neben das Feld der Stelle – durch eine Mauer geht das nicht. Godot-Felder = Weltfelder − 6400 (ganzzahlig, gleiche Felder).
 const BANK_WEIT := 3.5
@@ -158,7 +158,7 @@ const WERKSTATT_SCHRITTE := 4
 func am_schalter(held: Vector2, ort: Vector2) -> bool:
 	if held == Vector2.INF or held.distance_to(ort) > BANK_WEIT:
 		return false
-	return gel.erreichbar(held, ort, WERKSTATT_SCHRITTE)
+	return gel.erreichbar(held, ort, WERKSTATT_SCHRITTE) and _sicht(held, ort)   # + freie Sicht wie der Server seit #572
 
 func _chat(text: String) -> void:
 	Spielzustand.chat_hinzufuegen({"von": "", "text": text, "zeit": Time.get_unix_time_from_system() * 1000.0, "kanal": "system", "id": -1})
