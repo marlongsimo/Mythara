@@ -123,7 +123,7 @@ export async function istAdmin(sb: WeltHilfen["sb"], nutzer: string): Promise<bo
   const r = await sb("/rest/v1/rpg_admins?select=user_id&user_id=eq." + nutzer).catch(() => null); return Array.isArray(r) && r.length > 0; }
 export function systemAn(nutzer: string, text: string): number { let n = 0; for (const s of spieler) if (s.nutzer === nutzer) { senden(s, { t: "chat", kanal: "system", text, zeit: Date.now() }); n++; } return n; }
 /* Regel des Nutzers (16.12., Build 114: Osthof-NPCs antworteten nicht): wer „Sprechen“ zeigt, bekommt IMMER eine Antwort. Lehnt der Questmotor ab
-   (zu weit weg, keine Questfigur, noch nicht geladen), kommt statt nur einer Chatzeile ein kurzer Dialog mit „Auf Wiedersehen.“ – im Format der Quest-Dialoge */
+   (keine Questfigur, noch nicht geladen), kommt statt nur einer Chatzeile ein kurzer Dialog mit „Auf Wiedersehen.“ – im Format der Quest-Dialoge. „Geh näher …“ bleibt Chatzeile + Ende */
 const NOT_TSCHUESS = "tschuess";
 const NOT_SAETZE = ["Schön, dich zu sehen. Pass gut auf dich auf da draußen.", "Ein ruhiger Tag heute. Möge es so bleiben.", "Grüß dich, Wanderer. Viel los in Riftmere in letzter Zeit."];
 function figurName(id: string): string { for (const q of QUESTS) for (const f of q.figuren || []) if (f.id === id) return f.name;
@@ -134,7 +134,7 @@ function dialogOben(d: unknown): Record<string, unknown> { if (!d || typeof d !=
   for (const k of ["zeilen", "antworten", "name"]) if (D[k] !== undefined) o[k] = D[k]; return o; }
 function notDialog(npc: string, fehler: string): { npc: string; name: string; zeilen: { wer: string; text: string }[]; antworten: { id: string; text: string }[] } {
   const name = figurName(npc), h = [...npc].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 7);
-  const text = /^Geh näher/.test(fehler) ? "Komm ein Stück näher, dann können wir reden." : NOT_SAETZE[h % NOT_SAETZE.length];
+  void fehler; const text = NOT_SAETZE[h % NOT_SAETZE.length];
   return { npc, name, zeilen: [{ wer: name, text }], antworten: [{ id: NOT_TSCHUESS, text: "Auf Wiedersehen." }] }; }
 export const TELEPORT_PAUSE_MS = Number(process.env.TELEPORT_PAUSE_MS || 5 * 60 * 1000); const teleportZuletzt = new Map<string, number>();
 /** Entscheidung des Nutzers 16.12.: Heim-Teleport erst HEIM_KAMPF_RUHE_MS nach dem letzten Kampf – immer, unabhängig von Etappe 1 (Wegstein, Splitternetz, Schmuck: wie bisher) */
@@ -481,7 +481,7 @@ export function weltVerbindung(ws: WebSocket, url: URL, H: WeltHilfen): void { w
     else if (e.t === "rede" || e.t === "antwort") { /* Quests: Gespräche nur mit dem, der spricht */
       if (s.gast) { senden(s, { t: "chat", kanal: "system", text: "Aufträge gibt es mit Konto (Menü → Anmelden).", zeit: jetzt }); return; }
       const npc = String(e.npc || "").slice(0, KENNUNG_MAX), aw = e.t === "rede" ? reden(s.nutzer, npc, s.wx, s.wy) : await antworten(H.sb, s.nutzer, npc, String(e.a || ""), { x: s.wx, y: s.wy });
-      if (aw.fehler && e.t === "rede") { const d = notDialog(npc, aw.fehler); senden(s, { t: "dialog", npc, dialog: d, ...dialogOben(d) }); return; } /* Regel des Nutzers 16.12.: jeder ansprechbare NPC sagt IMMER etwas */
+      if (aw.fehler && e.t === "rede" && !/^Geh näher/.test(aw.fehler)) { const d = notDialog(npc, aw.fehler); /* „Geh näher …“ bleibt Chatzeile + Ende (Godot-Spiel 16.12.) */ senden(s, { t: "dialog", npc, dialog: d, ...dialogOben(d) }); return; } /* Regel des Nutzers 16.12.: jeder ansprechbare NPC sagt IMMER etwas */
       if (aw.fehler && e.t === "antwort" && String(e.a || "") === NOT_TSCHUESS) { senden(s, { t: "dialog", npc, ende: true }); return; } /* „Auf Wiedersehen.“ im Ersatz-Dialog */
       if (aw.fehler) { senden(s, { t: "chat", kanal: "system", text: aw.fehler, zeit: jetzt }); senden(s, { t: "dialog", npc, ende: true }); return; }
       senden(s, { t: "dialog", npc, ...dialogOben((aw as { dialog?: unknown }).dialog), ...aw }); } /* Hotfix Build 114: zeilen/antworten/name auch oben (die App liest sie dort) */
