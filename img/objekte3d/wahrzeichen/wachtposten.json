@@ -1,0 +1,4131 @@
+{
+ "titel": "wachtposten",
+ "achsen": "Blender: Z oben, vorn = −Y. glTF: +Y oben, vorn = +Z. Ursprung am Boden mittig, 1 Einheit = 1 m.",
+ "materialien": [
+  "Props_Matt",
+  "Props_Metall",
+  "Props_Glut (Leuchtfläche, Farbe = COLOR_0)",
+  "Props_Glas (durchscheinend)"
+ ],
+ "stuecke": {
+  "Wachtposten_Glutwacht": {
+   "datei": "Wachtposten_Glutwacht.glb",
+   "kb_roh": 544.9,
+   "kb_meshopt": 138.2,
+   "knoten": [
+    {
+     "knoten": "Wachtposten_Glutwacht.siegel",
+     "drehpunkt_blender": [
+      1.2,
+      0.8,
+      0.0
+     ]
+    }
+   ],
+   "punkte_blender": {
+    "Wachtposten_Glutwacht.stehplatz": [
+     1.2,
+     -0.15,
+     0.0
+    ]
+   },
+   "kollision_blender": [
+    {
+     "knoten": "Wachtposten_Glutwacht_kol0-convcolonly",
+     "min": [
+      -2.292,
+      -6.4,
+      0.0
+     ],
+     "max": [
+      -1.6,
+      -5.6,
+      2.7
+     ],
+     "quader": true
+    },
+    {
+     "knoten": "Wachtposten_Glutwacht_kol1-convcolonly",
+     "min": [
+      -2.73,
+      -6.4,
+      0.0
+     ],
+     "max": [
+      -2.292,
+      -5.6,
+      2.7
+     ],
+     "quader": true
+    },
+    {
+     "knoten": "Wachtposten_Glutwacht_kol10-convcolonly",
+     "min": [
+      4.913,
+      -6.4,
+      0.0
+     ],
+     "max": [
+      5.438,
+      -5.6,
+      1.8
+     ],
+     "quader": true
+    },
+    {
+     "knoten": "Wachtposten_Glutwacht_kol11-convcolonly",
+     "min": [
+      4.558,
+      -6.4,
+      0.0
+     ],
+     "max": [
+      4.913,
+      -5.6,
+      1.8
+     ],
+     "quader": true
+    },
+    {
+     "knoten": "Wachtposten_Glutwacht_kol12-convcolonly",
+     "min": [
+      3.712,
+      -6.4,
+      0.0
+     ],
+     "max": [
+      4.558,
+      -5.6,
+      1.8
+     ],
+     "quader": true
+    },
+    {
+     "knoten": "Wachtposten_Glutwacht_kol13-convcolonly",
+     "min": [
+      3.145,
+      -6.4,
+      0.0
+     ],
+     "max": [
+      3.712,
+      -5.6,
+      1.35
+     ],
+     "quader": true
+    },
+    {
+     "knoten": "Wachtposten_Glutwacht_kol14-convcolonly",
+     "min": [
+      2.235,
+      -6.4,
+      0.0
+     ],
+     "max": [
+      3.145,
+      -5.6,
+      1.8
+     ],
+     "quader": true
+    },
+    {
+     "knoten": "Wachtposten_Glutwacht_kol15-convcolonly",
+     "min": [
+      1.6,
+      -6.4,
+      0.0
+     ],
+     "max": [
+      2.235,
+      -5.6,
+      1.8
+     ],
+     "quader": true
+    },
+    {
+     "knoten": "Wachtposten_Glutwacht_kol16-convcolonly",
+     "min": [
+      5.6,
+      5.11,
+      0.0
+     ],
+     "max": [
+      6.4,
+      5.6,
+      1.8
+     ],
+     "quader": true
+    },
+    {
+     "knoten": "Wachtposten_Glutwacht_kol17-convcolonly",
+     "min": [
+      5.6,
+      4.122,
+      0.0
+     ],
+     "max": [
+      6.4,
+      5.11,
+      0.9
+     ],
+     "quader": true
+    },
+    {
+     "knoten": "Wachtposten_Glutwacht_kol18-convcolonly",
+     "min": [
+      5.6,
+      3.528,
+      0.0
+     ],
+     "max": [
+      6.4,
+      4.122,
+      1.35
+     ],
+     "quader": true
+    },
+    {
+     "knoten": "Wachtposten_Glutwacht_kol19-convcolonly",
+     "min": [
+      5.6,
+      2.671,
+      0.0
+     ],
+     "max": [
+      6.4,
+      3.528,
+      1.35
+     ],
+     "quader": true
+    },
+    {
+     "knoten": "Wachtposten_Glutwacht_kol2-convcolonly",
+     "min": [
+      -3.383,
+      -6.4,
+      0.0
+     ],
+     "max": [
+      -2.73,
+      -5.6,
+      2.7
+     ],
+     "quader": true
+    },
+    {
+     "knoten": "Wachtposten_Glutwacht_kol20-convcolonly",
+     "min": [
+      5.6,
+      1.778,
+      0.0
+     ],
+     "max": [
+      6.4,
+      2.671,
+      1.35
+     ],
+     "quader": true
+    },
+    {
+     "knoten": "Wachtposten_Glutwacht_kol21-convcolonly",
+     "min": [
+      5.6,
+      1.527,
+      0.0
+     ],
+     "max": [
+      6.4,
+      1.778,
+      1.35
+     ],
+     "quader": true
+    },
+    {
+     "knoten": "Wachtposten_Glutwacht_kol22-convcolonly",
+     "min": [
+      5.6,
+      1.4,
+      0.0
+     ],
+     "max": [
+      6.4,
+      1.527,
+      1.35
+     ],
+     "quader": true
+    },
+    {
+     "knoten": "Wachtposten_Glutwacht_kol23-convcolonly",
+     "min": [
+      5.6,
+      0.9,
+      0.0
+     ],
+     "max": [
+      6.4,
+      1.4,
+      0.45
+     ],
+     "quader": true
+    },
+    {
+     "knoten": "Wachtposten_Glutwacht_kol24-convcolonly",
+     "min": [
+      5.6,
+      0.4,
+      0.0
+     ],
+     "max": [
+      6.4,
+      0.9,
+      0.9
+     ],
+     "quader": true
+    },
+    {
+     "knoten": "Wachtposten_Glutwacht_kol25-convcolonly",
+     "min": [
+      5.6,
+      -0.6,
+      0.0
+     ],
+     "max": [
+      6.4,
+      0.4,
+      0.9
+     ],
+     "quader": true
+    },
+    {
+     "knoten": "Wachtposten_Glutwacht_kol26-convcolonly",
+     "min": [
+      5.6,
+      -1.6,
+      0.0
+     ],
+     "max": [
+      6.4,
+      -0.6,
+      0.45
+     ],
+     "quader": true
+    },
+    {
+     "knoten": "Wachtposten_Glutwacht_kol27-convcolonly",
+     "min": [
+      5.6,
+      -1.663,
+      0.0
+     ],
+     "max": [
+      6.4,
+      -1.6,
+      0.9
+     ],
+     "quader": true
+    },
+    {
+     "knoten": "Wachtposten_Glutwacht_kol28-convcolonly",
+     "min": [
+      5.6,
+      -2.2,
+      0.0
+     ],
+     "max": [
+      6.4,
+      -1.663,
+      0.9
+     ],
+     "quader": true
+    },
+    {
+     "knoten": "Wachtposten_Glutwacht_kol29-convcolonly",
+     "min": [
+      5.6,
+      -2.784,
+      0.0
+     ],
+     "max": [
+      6.4,
+      -2.2,
+      1.35
+     ],
+     "quader": true
+    },
+    {
+     "knoten": "Wachtposten_Glutwacht_kol3-convcolonly",
+     "min": [
+      -3.804,
+      -6.4,
+      0.0
+     ],
+     "max": [
+      -3.383,
+      -5.6,
+      1.35
+     ],
+     "quader": true
+    },
+    {
+     "knoten": "Wachtposten_Glutwacht_kol30-convcolonly",
+     "min": [
+      5.6,
+      -3.355,
+      0.0
+     ],
+     "max": [
+      6.4,
+      -2.784,
+      1.8
+     ],
+     "quader": true
+    },
+    {
+     "knoten": "Wachtposten_Glutwacht_kol31-convcolonly",
+     "min": [
+      5.6,
+      -4.313,
+      0.0
+     ],
+     "max": [
+      6.4,
+      -3.355,
+      1.8
+     ],
+     "quader": true
+    },
+    {
+     "knoten": "Wachtposten_Glutwacht_kol32-convcolonly",
+     "min": [
+      5.6,
+      -4.65,
+      0.0
+     ],
+     "max": [
+      6.4,
+      -4.313,
+      1.8
+     ],
+     "quader": true
+    },
+    {
+     "knoten": "Wachtposten_Glutwacht_kol33-convcolonly",
+     "min": [
+      5.6,
+      -5.246,
+      0.0
+     ],
+     "max": [
+      6.4,
+      -4.65,
+      1.35
+     ],
+     "quader": true
+    },
+    {
+     "knoten": "Wachtposten_Glutwacht_kol34-convcolonly",
+     "min": [
+      5.6,
+      -5.6,
+      0.0
+     ],
+     "max": [
+      6.4,
+      -5.246,
+      1.35
+     ],
+     "quader": true
+    },
+    {
+     "knoten": "Wachtposten_Glutwacht_kol35-convcolonly",
+     "min": [
+      -2.4,
+      5.6,
+      0.0
+     ],
+     "max": [
+      -2.034,
+      6.4,
+      0.9
+     ],
+     "quader": true
+    },
+    {
+     "knoten": "Wachtposten_Glutwacht_kol36-convcolonly",
+     "min": [
+      -2.034,
+      5.6,
+      0.0
+     ],
+     "max": [
+      -1.261,
+      6.4,
+      1.35
+     ],
+     "quader": true
+    },
+    {
+     "knoten": "Wachtposten_Glutwacht_kol37-convcolonly",
+     "min": [
+      -1.261,
+      5.6,
+      0.0
+     ],
+     "max": [
+      -0.936,
+      6.4,
+      2.25
+     ],
+     "quader": true
+    },
+    {
+     "knoten": "Wachtposten_Glutwacht_kol38-convcolonly",
+     "min": [
+      -0.936,
+      5.6,
+      0.0
+     ],
+     "max": [
+      -0.387,
+      6.4,
+      2.25
+     ],
+     "quader": true
+    },
+    {
+     "knoten": "Wachtposten_Glutwacht_kol39-convcolonly",
+     "min": [
+      -0.387,
+      5.6,
+      0.0
+     ],
+     "max": [
+      0.463,
+      6.4,
+      2.7
+     ],
+     "quader": true
+    },
+    {
+     "knoten": "Wachtposten_Glutwacht_kol4-convcolonly",
+     "min": [
+      -4.361,
+      -6.4,
+      0.0
+     ],
+     "max": [
+      -3.804,
+      -5.6,
+      1.35
+     ],
+     "quader": true
+    },
+    {
+     "knoten": "Wachtposten_Glutwacht_kol40-convcolonly",
+     "min": [
+      0.463,
+      5.6,
+      0.0
+     ],
+     "max": [
+      0.815,
+      6.4,
+      2.7
+     ],
+     "quader": true
+    },
+    {
+     "knoten": "Wachtposten_Glutwacht_kol41-convcolonly",
+     "min": [
+      0.815,
+      5.6,
+      0.0
+     ],
+     "max": [
+      1.2,
+      6.4,
+      2.7
+     ],
+     "quader": true
+    },
+    {
+     "knoten": "Wachtposten_Glutwacht_kol42-convcolonly",
+     "min": [
+      1.2,
+      5.6,
+      0.0
+     ],
+     "max": [
+      1.899,
+      6.4,
+      2.25
+     ],
+     "quader": true
+    },
+    {
+     "knoten": "Wachtposten_Glutwacht_kol43-convcolonly",
+     "min": [
+      1.899,
+      5.6,
+      0.0
+     ],
+     "max": [
+      2.579,
+      6.4,
+      2.25
+     ],
+     "quader": true
+    },
+    {
+     "knoten": "Wachtposten_Glutwacht_kol44-convcolonly",
+     "min": [
+      2.579,
+      5.6,
+      0.0
+     ],
+     "max": [
+      3.559,
+      6.4,
+      1.8
+     ],
+     "quader": true
+    },
+    {
+     "knoten": "Wachtposten_Glutwacht_kol45-convcolonly",
+     "min": [
+      3.559,
+      5.6,
+      0.0
+     ],
+     "max": [
+      4.23,
+      6.4,
+      1.8
+     ],
+     "quader": true
+    },
+    {
+     "knoten": "Wachtposten_Glutwacht_kol46-convcolonly",
+     "min": [
+      4.23,
+      5.6,
+      0.0
+     ],
+     "max": [
+      4.734,
+      6.4,
+      2.25
+     ],
+     "quader": true
+    },
+    {
+     "knoten": "Wachtposten_Glutwacht_kol47-convcolonly",
+     "min": [
+      4.734,
+      5.6,
+      0.0
+     ],
+     "max": [
+      5.558,
+      6.4,
+      1.8
+     ],
+     "quader": true
+    },
+    {
+     "knoten": "Wachtposten_Glutwacht_kol48-convcolonly",
+     "min": [
+      5.558,
+      5.6,
+      0.0
+     ],
+     "max": [
+      5.983,
+      6.4,
+      2.7
+     ],
+     "quader": true
+    },
+    {
+     "knoten": "Wachtposten_Glutwacht_kol49-convcolonly",
+     "min": [
+      5.983,
+      5.6,
+      0.0
+     ],
+     "max": [
+      6.4,
+      6.4,
+      2.7
+     ],
+     "quader": true
+    },
+    {
+     "knoten": "Wachtposten_Glutwacht_kol5-convcolonly",
+     "min": [
+      -4.951,
+      -6.4,
+      0.0
+     ],
+     "max": [
+      -4.361,
+      -5.6,
+      1.8
+     ],
+     "quader": true
+    },
+    {
+     "knoten": "Wachtposten_Glutwacht_kol50-convcolonly",
+     "min": [
+      -6.4,
+      -5.6,
+      0.0
+     ],
+     "max": [
+      -5.6,
+      -4.72,
+      1.8
+     ],
+     "quader": true
+    },
+    {
+     "knoten": "Wachtposten_Glutwacht_kol51-convcolonly",
+     "min": [
+      -6.4,
+      -4.72,
+      0.0
+     ],
+     "max": [
+      -5.6,
+      -3.889,
+      2.7
+     ],
+     "quader": true
+    },
+    {
+     "knoten": "Wachtposten_Glutwacht_kol52-convcolonly",
+     "min": [
+      -6.4,
+      -3.889,
+      0.0
+     ],
+     "max": [
+      -5.6,
+      -3.273,
+      2.7
+     ],
+     "quader": true
+    },
+    {
+     "knoten": "Wachtposten_Glutwacht_kol53-convcolonly",
+     "min": [
+      -6.4,
+      -3.273,
+      0.0
+     ],
+     "max": [
+      -5.6,
+      -2.45,
+      2.7
+     ],
+     "quader": true
+    },
+    {
+     "knoten": "Wachtposten_Glutwacht_kol54-convcolonly",
+     "min": [
+      -6.4,
+      -2.45,
+      0.0
+     ],
+     "max": [
+      -5.6,
+      -1.742,
+      1.8
+     ],
+     "quader": true
+    },
+    {
+     "knoten": "Wachtposten_Glutwacht_kol55-convcolonly",
+     "min": [
+      -6.4,
+      -1.742,
+      0.0
+     ],
+     "max": [
+      -5.6,
+      -1.293,
+      1.8
+     ],
+     "quader": true
+    },
+    {
+     "knoten": "Wachtposten_Glutwacht_kol56-convcolonly",
+     "min": [
+      -6.4,
+      -1.293,
+      0.0
+     ],
+     "max": [
+      -5.6,
+      -0.424,
+      1.8
+     ],
+     "quader": true
+    },
+    {
+     "knoten": "Wachtposten_Glutwacht_kol57-convcolonly",
+     "min": [
+      -6.4,
+      -0.424,
+      0.0
+     ],
+     "max": [
+      -5.6,
+      -0.105,
+      0.9
+     ],
+     "quader": true
+    },
+    {
+     "knoten": "Wachtposten_Glutwacht_kol58-convcolonly",
+     "min": [
+      -6.4,
+      -0.105,
+      0.0
+     ],
+     "max": [
+      -5.6,
+      0.612,
+      1.8
+     ],
+     "quader": true
+    },
+    {
+     "knoten": "Wachtposten_Glutwacht_kol59-convcolonly",
+     "min": [
+      -6.4,
+      0.612,
+      0.0
+     ],
+     "max": [
+      -5.6,
+      1.6,
+      1.8
+     ],
+     "quader": true
+    },
+    {
+     "knoten": "Wachtposten_Glutwacht_kol6-convcolonly",
+     "min": [
+      -5.944,
+      -6.4,
+      0.0
+     ],
+     "max": [
+      -4.951,
+      -5.6,
+      2.25
+     ],
+     "quader": true
+    },
+    {
+     "knoten": "Wachtposten_Glutwacht_kol60-convcolonly",
+     "min": [
+      -6.4,
+      1.6,
+      0.0
+     ],
+     "max": [
+      -5.6,
+      2.292,
+      2.25
+     ],
+     "quader": true
+    },
+    {
+     "knoten": "Wachtposten_Glutwacht_kol61-convcolonly",
+     "min": [
+      -6.4,
+      2.292,
+      0.0
+     ],
+     "max": [
+      -5.6,
+      2.4,
+      2.25
+     ],
+     "quader": true
+    },
+    {
+     "knoten": "Wachtposten_Glutwacht_kol62-convcolonly",
+     "min": [
+      -3.067,
+      2.4,
+      0.0
+     ],
+     "max": [
+      -2.4,
+      3.2,
+      5.4
+     ],
+     "quader": true
+    },
+    {
+     "knoten": "Wachtposten_Glutwacht_kol63-convcolonly",
+     "min": [
+      -3.733,
+      2.4,
+      0.0
+     ],
+     "max": [
+      -3.067,
+      3.2,
+      5.4
+     ],
+     "quader": true
+    },
+    {
+     "knoten": "Wachtposten_Glutwacht_kol64-convcolonly",
+     "min": [
+      -3.85,
+      2.4,
+      0.0
+     ],
+     "max": [
+      -3.733,
+      3.2,
+      5.4
+     ],
+     "quader": true
+    },
+    {
+     "knoten": "Wachtposten_Glutwacht_kol65-convcolonly",
+     "min": [
+      -4.4,
+      2.4,
+      0.0
+     ],
+     "max": [
+      -3.85,
+      3.2,
+      5.4
+     ],
+     "quader": true
+    },
+    {
+     "knoten": "Wachtposten_Glutwacht_kol66-convcolonly",
+     "min": [
+      -4.95,
+      2.4,
+      2.1
+     ],
+     "max": [
+      -4.4,
+      3.2,
+      5.85
+     ],
+     "quader": true
+    },
+    {
+     "knoten": "Wachtposten_Glutwacht_kol67-convcolonly",
+     "min": [
+      -5.067,
+      2.4,
+      0.0
+     ],
+     "max": [
+      -4.95,
+      3.2,
+      6.3
+     ],
+     "quader": true
+    },
+    {
+     "knoten": "Wachtposten_Glutwacht_kol68-convcolonly",
+     "min": [
+      -5.733,
+      2.4,
+      0.0
+     ],
+     "max": [
+      -5.067,
+      3.2,
+      6.3
+     ],
+     "quader": true
+    },
+    {
+     "knoten": "Wachtposten_Glutwacht_kol69-convcolonly",
+     "min": [
+      -6.4,
+      2.4,
+      0.0
+     ],
+     "max": [
+      -5.733,
+      3.2,
+      6.3
+     ],
+     "quader": true
+    },
+    {
+     "knoten": "Wachtposten_Glutwacht_kol7-convcolonly",
+     "min": [
+      -6.4,
+      -6.4,
+      0.0
+     ],
+     "max": [
+      -5.944,
+      -5.6,
+      1.8
+     ],
+     "quader": true
+    },
+    {
+     "knoten": "Wachtposten_Glutwacht_kol70-convcolonly",
+     "min": [
+      -3.2,
+      5.2,
+      0.0
+     ],
+     "max": [
+      -2.4,
+      5.6,
+      4.05
+     ],
+     "quader": true
+    },
+    {
+     "knoten": "Wachtposten_Glutwacht_kol71-convcolonly",
+     "min": [
+      -3.2,
+      4.8,
+      0.0
+     ],
+     "max": [
+      -2.4,
+      5.2,
+      4.95
+     ],
+     "quader": true
+    },
+    {
+     "knoten": "Wachtposten_Glutwacht_kol72-convcolonly",
+     "min": [
+      -3.2,
+      4.4,
+      0.0
+     ],
+     "max": [
+      -2.4,
+      4.8,
+      4.95
+     ],
+     "quader": true
+    },
+    {
+     "knoten": "Wachtposten_Glutwacht_kol73-convcolonly",
+     "min": [
+      -3.2,
+      4.0,
+      0.0
+     ],
+     "max": [
+      -2.4,
+      4.4,
+      5.85
+     ],
+     "quader": true
+    },
+    {
+     "knoten": "Wachtposten_Glutwacht_kol74-convcolonly",
+     "min": [
+      -3.2,
+      3.6,
+      0.0
+     ],
+     "max": [
+      -2.4,
+      4.0,
+      5.85
+     ],
+     "quader": true
+    },
+    {
+     "knoten": "Wachtposten_Glutwacht_kol75-convcolonly",
+     "min": [
+      -3.2,
+      3.2,
+      0.0
+     ],
+     "max": [
+      -2.4,
+      3.6,
+      5.85
+     ],
+     "quader": true
+    },
+    {
+     "knoten": "Wachtposten_Glutwacht_kol76-convcolonly",
+     "min": [
+      -6.4,
+      5.6,
+      0.0
+     ],
+     "max": [
+      -5.733,
+      6.4,
+      7.2
+     ],
+     "quader": true
+    },
+    {
+     "knoten": "Wachtposten_Glutwacht_kol77-convcolonly",
+     "min": [
+      -5.733,
+      5.6,
+      0.0
+     ],
+     "max": [
+      -5.067,
+      6.4,
+      7.2
+     ],
+     "quader": true
+    },
+    {
+     "knoten": "Wachtposten_Glutwacht_kol78-convcolonly",
+     "min": [
+      -5.067,
+      5.6,
+      0.0
+     ],
+     "max": [
+      -4.4,
+      6.4,
+      7.2
+     ],
+     "quader": true
+    },
+    {
+     "knoten": "Wachtposten_Glutwacht_kol79-convcolonly",
+     "min": [
+      -4.4,
+      5.6,
+      0.0
+     ],
+     "max": [
+      -3.733,
+      6.4,
+      6.75
+     ],
+     "quader": true
+    },
+    {
+     "knoten": "Wachtposten_Glutwacht_kol8-convcolonly",
+     "min": [
+      5.973,
+      -6.4,
+      0.0
+     ],
+     "max": [
+      6.4,
+      -5.6,
+      1.8
+     ],
+     "quader": true
+    },
+    {
+     "knoten": "Wachtposten_Glutwacht_kol80-convcolonly",
+     "min": [
+      -3.733,
+      5.6,
+      0.0
+     ],
+     "max": [
+      -3.067,
+      6.4,
+      6.75
+     ],
+     "quader": true
+    },
+    {
+     "knoten": "Wachtposten_Glutwacht_kol81-convcolonly",
+     "min": [
+      -3.067,
+      5.6,
+      0.0
+     ],
+     "max": [
+      -2.4,
+      6.4,
+      6.75
+     ],
+     "quader": true
+    },
+    {
+     "knoten": "Wachtposten_Glutwacht_kol82-convcolonly",
+     "min": [
+      -6.4,
+      3.2,
+      0.0
+     ],
+     "max": [
+      -5.6,
+      3.6,
+      6.3
+     ],
+     "quader": true
+    },
+    {
+     "knoten": "Wachtposten_Glutwacht_kol83-convcolonly",
+     "min": [
+      -6.4,
+      3.6,
+      0.0
+     ],
+     "max": [
+      -5.6,
+      4.0,
+      7.2
+     ],
+     "quader": true
+    },
+    {
+     "knoten": "Wachtposten_Glutwacht_kol84-convcolonly",
+     "min": [
+      -6.4,
+      4.0,
+      0.0
+     ],
+     "max": [
+      -5.6,
+      4.4,
+      7.2
+     ],
+     "quader": true
+    },
+    {
+     "knoten": "Wachtposten_Glutwacht_kol85-convcolonly",
+     "min": [
+      -6.4,
+      4.4,
+      0.0
+     ],
+     "max": [
+      -5.6,
+      4.8,
+      7.2
+     ],
+     "quader": true
+    },
+    {
+     "knoten": "Wachtposten_Glutwacht_kol86-convcolonly",
+     "min": [
+      -6.4,
+      4.8,
+      0.0
+     ],
+     "max": [
+      -5.6,
+      5.2,
+      7.2
+     ],
+     "quader": true
+    },
+    {
+     "knoten": "Wachtposten_Glutwacht_kol87-convcolonly",
+     "min": [
+      -6.4,
+      5.2,
+      0.0
+     ],
+     "max": [
+      -5.6,
+      5.6,
+      7.2
+     ],
+     "quader": true
+    },
+    {
+     "knoten": "Wachtposten_Glutwacht_kol88-convcolonly",
+     "min": [
+      -5.6,
+      -6.4,
+      0.0
+     ],
+     "max": [
+      5.6,
+      5.6,
+      0.07
+     ],
+     "quader": true
+    },
+    {
+     "knoten": "Wachtposten_Glutwacht_kol89-convcolonly",
+     "min": [
+      0.78,
+      0.5,
+      0.0
+     ],
+     "max": [
+      1.62,
+      1.1,
+      0.95
+     ],
+     "quader": true
+    },
+    {
+     "knoten": "Wachtposten_Glutwacht_kol9-convcolonly",
+     "min": [
+      5.438,
+      -6.4,
+      0.0
+     ],
+     "max": [
+      5.973,
+      -5.6,
+      1.8
+     ],
+     "quader": true
+    }
+   ],
+   "stufe": "nah",
+   "dreiecke": 6028,
+   "budget": 12000,
+   "masse_m": [
+    14.99,
+    13.82,
+    7.2
+   ],
+   "qa": {
+    "dreiecke": 6028,
+    "dreiecke_je_netz": {
+     "Wachtposten_Glutwacht.siegel": 178,
+     "Wachtposten_Glutwacht_Netz": 5850
+    },
+    "zfighting": 0,
+    "zfighting_beispiele": [],
+    "aussen_strahlen": 1974,
+    "aussen_rueckseite": 0,
+    "aussen_beispiele": [],
+    "min_z": 0.0,
+    "masse": [
+     14.99,
+     13.82,
+     7.2
+    ],
+    "bbox": [
+     [
+      -7.21,
+      -7.34,
+      0.0
+     ],
+     [
+      7.78,
+      6.48,
+      7.2
+     ]
+    ],
+    "boden_ok": true,
+    "budget": 12000,
+    "ok": true
+   }
+  },
+  "Wachtposten_Glutwacht_Fern": {
+   "datei": "Wachtposten_Glutwacht_Fern.glb",
+   "kb_roh": 36.8,
+   "kb_meshopt": 7.9,
+   "knoten": [],
+   "punkte_blender": {},
+   "kollision_blender": [],
+   "stufe": "fern",
+   "dreiecke": 606,
+   "budget": 3500,
+   "masse_m": [
+    12.8,
+    12.8,
+    7.2
+   ],
+   "qa": {
+    "dreiecke": 606,
+    "dreiecke_je_netz": {
+     "Wachtposten_Glutwacht_Fern_Netz": 606
+    },
+    "zfighting": 0,
+    "zfighting_beispiele": [],
+    "aussen_strahlen": 2185,
+    "aussen_rueckseite": 0,
+    "aussen_beispiele": [],
+    "min_z": 0.0,
+    "masse": [
+     12.8,
+     12.8,
+     7.2
+    ],
+    "bbox": [
+     [
+      -6.4,
+      -6.4,
+      0.0
+     ],
+     [
+      6.4,
+      6.4,
+      7.2
+     ]
+    ],
+    "boden_ok": true,
+    "budget": 3500,
+    "ok": true
+   }
+  },
+  "Wachtposten_Eiswacht": {
+   "datei": "Wachtposten_Eiswacht.glb",
+   "kb_roh": 551.6,
+   "kb_meshopt": 143.9,
+   "knoten": [
+    {
+     "knoten": "Wachtposten_Eiswacht.siegel",
+     "drehpunkt_blender": [
+      1.2,
+      0.8,
+      0.0
+     ]
+    }
+   ],
+   "punkte_blender": {
+    "Wachtposten_Eiswacht.stehplatz": [
+     1.2,
+     -0.15,
+     0.0
+    ]
+   },
+   "kollision_blender": [
+    {
+     "knoten": "Wachtposten_Eiswacht_kol0-convcolonly",
+     "min": [
+      -2.292,
+      -6.4,
+      0.0
+     ],
+     "max": [
+      -1.6,
+      -5.6,
+      2.7
+     ],
+     "quader": true
+    },
+    {
+     "knoten": "Wachtposten_Eiswacht_kol1-convcolonly",
+     "min": [
+      -2.73,
+      -6.4,
+      0.0
+     ],
+     "max": [
+      -2.292,
+      -5.6,
+      2.7
+     ],
+     "quader": true
+    },
+    {
+     "knoten": "Wachtposten_Eiswacht_kol10-convcolonly",
+     "min": [
+      4.913,
+      -6.4,
+      0.0
+     ],
+     "max": [
+      5.438,
+      -5.6,
+      1.8
+     ],
+     "quader": true
+    },
+    {
+     "knoten": "Wachtposten_Eiswacht_kol11-convcolonly",
+     "min": [
+      4.558,
+      -6.4,
+      0.0
+     ],
+     "max": [
+      4.913,
+      -5.6,
+      1.8
+     ],
+     "quader": true
+    },
+    {
+     "knoten": "Wachtposten_Eiswacht_kol12-convcolonly",
+     "min": [
+      3.712,
+      -6.4,
+      0.0
+     ],
+     "max": [
+      4.558,
+      -5.6,
+      1.8
+     ],
+     "quader": true
+    },
+    {
+     "knoten": "Wachtposten_Eiswacht_kol13-convcolonly",
+     "min": [
+      3.145,
+      -6.4,
+      0.0
+     ],
+     "max": [
+      3.712,
+      -5.6,
+      1.35
+     ],
+     "quader": true
+    },
+    {
+     "knoten": "Wachtposten_Eiswacht_kol14-convcolonly",
+     "min": [
+      2.235,
+      -6.4,
+      0.0
+     ],
+     "max": [
+      3.145,
+      -5.6,
+      1.8
+     ],
+     "quader": true
+    },
+    {
+     "knoten": "Wachtposten_Eiswacht_kol15-convcolonly",
+     "min": [
+      1.6,
+      -6.4,
+      0.0
+     ],
+     "max": [
+      2.235,
+      -5.6,
+      1.8
+     ],
+     "quader": true
+    },
+    {
+     "knoten": "Wachtposten_Eiswacht_kol16-convcolonly",
+     "min": [
+      5.6,
+      5.11,
+      0.0
+     ],
+     "max": [
+      6.4,
+      5.6,
+      1.8
+     ],
+     "quader": true
+    },
+    {
+     "knoten": "Wachtposten_Eiswacht_kol17-convcolonly",
+     "min": [
+      5.6,
+      4.122,
+      0.0
+     ],
+     "max": [
+      6.4,
+      5.11,
+      0.9
+     ],
+     "quader": true
+    },
+    {
+     "knoten": "Wachtposten_Eiswacht_kol18-convcolonly",
+     "min": [
+      5.6,
+      3.528,
+      0.0
+     ],
+     "max": [
+      6.4,
+      4.122,
+      1.35
+     ],
+     "quader": true
+    },
+    {
+     "knoten": "Wachtposten_Eiswacht_kol19-convcolonly",
+     "min": [
+      5.6,
+      2.671,
+      0.0
+     ],
+     "max": [
+      6.4,
+      3.528,
+      1.35
+     ],
+     "quader": true
+    },
+    {
+     "knoten": "Wachtposten_Eiswacht_kol2-convcolonly",
+     "min": [
+      -3.383,
+      -6.4,
+      0.0
+     ],
+     "max": [
+      -2.73,
+      -5.6,
+      2.7
+     ],
+     "quader": true
+    },
+    {
+     "knoten": "Wachtposten_Eiswacht_kol20-convcolonly",
+     "min": [
+      5.6,
+      1.778,
+      0.0
+     ],
+     "max": [
+      6.4,
+      2.671,
+      1.35
+     ],
+     "quader": true
+    },
+    {
+     "knoten": "Wachtposten_Eiswacht_kol21-convcolonly",
+     "min": [
+      5.6,
+      1.527,
+      0.0
+     ],
+     "max": [
+      6.4,
+      1.778,
+      1.35
+     ],
+     "quader": true
+    },
+    {
+     "knoten": "Wachtposten_Eiswacht_kol22-convcolonly",
+     "min": [
+      5.6,
+      1.4,
+      0.0
+     ],
+     "max": [
+      6.4,
+      1.527,
+      1.35
+     ],
+     "quader": true
+    },
+    {
+     "knoten": "Wachtposten_Eiswacht_kol23-convcolonly",
+     "min": [
+      5.6,
+      0.9,
+      0.0
+     ],
+     "max": [
+      6.4,
+      1.4,
+      0.45
+     ],
+     "quader": true
+    },
+    {
+     "knoten": "Wachtposten_Eiswacht_kol24-convcolonly",
+     "min": [
+      5.6,
+      0.4,
+      0.0
+     ],
+     "max": [
+      6.4,
+      0.9,
+      0.9
+     ],
+     "quader": true
+    },
+    {
+     "knoten": "Wachtposten_Eiswacht_kol25-convcolonly",
+     "min": [
+      5.6,
+      -0.6,
+      0.0
+     ],
+     "max": [
+      6.4,
+      0.4,
+      0.9
+     ],
+     "quader": true
+    },
+    {
+     "knoten": "Wachtposten_Eiswacht_kol26-convcolonly",
+     "min": [
+      5.6,
+      -1.6,
+      0.0
+     ],
+     "max": [
+      6.4,
+      -0.6,
+      0.45
+     ],
+     "quader": true
+    },
+    {
+     "knoten": "Wachtposten_Eiswacht_kol27-convcolonly",
+     "min": [
+      5.6,
+      -1.663,
+      0.0
+     ],
+     "max": [
+      6.4,
+      -1.6,
+      0.9
+     ],
+     "quader": true
+    },
+    {
+     "knoten": "Wachtposten_Eiswacht_kol28-convcolonly",
+     "min": [
+      5.6,
+      -2.2,
+      0.0
+     ],
+     "max": [
+      6.4,
+      -1.663,
+      0.9
+     ],
+     "quader": true
+    },
+    {
+     "knoten": "Wachtposten_Eiswacht_kol29-convcolonly",
+     "min": [
+      5.6,
+      -2.784,
+      0.0
+     ],
+     "max": [
+      6.4,
+      -2.2,
+      1.35
+     ],
+     "quader": true
+    },
+    {
+     "knoten": "Wachtposten_Eiswacht_kol3-convcolonly",
+     "min": [
+      -3.804,
+      -6.4,
+      0.0
+     ],
+     "max": [
+      -3.383,
+      -5.6,
+      1.35
+     ],
+     "quader": true
+    },
+    {
+     "knoten": "Wachtposten_Eiswacht_kol30-convcolonly",
+     "min": [
+      5.6,
+      -3.355,
+      0.0
+     ],
+     "max": [
+      6.4,
+      -2.784,
+      1.8
+     ],
+     "quader": true
+    },
+    {
+     "knoten": "Wachtposten_Eiswacht_kol31-convcolonly",
+     "min": [
+      5.6,
+      -4.313,
+      0.0
+     ],
+     "max": [
+      6.4,
+      -3.355,
+      1.8
+     ],
+     "quader": true
+    },
+    {
+     "knoten": "Wachtposten_Eiswacht_kol32-convcolonly",
+     "min": [
+      5.6,
+      -4.65,
+      0.0
+     ],
+     "max": [
+      6.4,
+      -4.313,
+      1.8
+     ],
+     "quader": true
+    },
+    {
+     "knoten": "Wachtposten_Eiswacht_kol33-convcolonly",
+     "min": [
+      5.6,
+      -5.246,
+      0.0
+     ],
+     "max": [
+      6.4,
+      -4.65,
+      1.35
+     ],
+     "quader": true
+    },
+    {
+     "knoten": "Wachtposten_Eiswacht_kol34-convcolonly",
+     "min": [
+      5.6,
+      -5.6,
+      0.0
+     ],
+     "max": [
+      6.4,
+      -5.246,
+      1.35
+     ],
+     "quader": true
+    },
+    {
+     "knoten": "Wachtposten_Eiswacht_kol35-convcolonly",
+     "min": [
+      -2.4,
+      5.6,
+      0.0
+     ],
+     "max": [
+      -2.034,
+      6.4,
+      0.9
+     ],
+     "quader": true
+    },
+    {
+     "knoten": "Wachtposten_Eiswacht_kol36-convcolonly",
+     "min": [
+      -2.034,
+      5.6,
+      0.0
+     ],
+     "max": [
+      -1.261,
+      6.4,
+      1.35
+     ],
+     "quader": true
+    },
+    {
+     "knoten": "Wachtposten_Eiswacht_kol37-convcolonly",
+     "min": [
+      -1.261,
+      5.6,
+      0.0
+     ],
+     "max": [
+      -0.936,
+      6.4,
+      2.25
+     ],
+     "quader": true
+    },
+    {
+     "knoten": "Wachtposten_Eiswacht_kol38-convcolonly",
+     "min": [
+      -0.936,
+      5.6,
+      0.0
+     ],
+     "max": [
+      -0.387,
+      6.4,
+      2.25
+     ],
+     "quader": true
+    },
+    {
+     "knoten": "Wachtposten_Eiswacht_kol39-convcolonly",
+     "min": [
+      -0.387,
+      5.6,
+      0.0
+     ],
+     "max": [
+      0.463,
+      6.4,
+      2.7
+     ],
+     "quader": true
+    },
+    {
+     "knoten": "Wachtposten_Eiswacht_kol4-convcolonly",
+     "min": [
+      -4.361,
+      -6.4,
+      0.0
+     ],
+     "max": [
+      -3.804,
+      -5.6,
+      1.35
+     ],
+     "quader": true
+    },
+    {
+     "knoten": "Wachtposten_Eiswacht_kol40-convcolonly",
+     "min": [
+      0.463,
+      5.6,
+      0.0
+     ],
+     "max": [
+      0.815,
+      6.4,
+      2.7
+     ],
+     "quader": true
+    },
+    {
+     "knoten": "Wachtposten_Eiswacht_kol41-convcolonly",
+     "min": [
+      0.815,
+      5.6,
+      0.0
+     ],
+     "max": [
+      1.2,
+      6.4,
+      2.7
+     ],
+     "quader": true
+    },
+    {
+     "knoten": "Wachtposten_Eiswacht_kol42-convcolonly",
+     "min": [
+      1.2,
+      5.6,
+      0.0
+     ],
+     "max": [
+      1.899,
+      6.4,
+      2.25
+     ],
+     "quader": true
+    },
+    {
+     "knoten": "Wachtposten_Eiswacht_kol43-convcolonly",
+     "min": [
+      1.899,
+      5.6,
+      0.0
+     ],
+     "max": [
+      2.579,
+      6.4,
+      2.25
+     ],
+     "quader": true
+    },
+    {
+     "knoten": "Wachtposten_Eiswacht_kol44-convcolonly",
+     "min": [
+      2.579,
+      5.6,
+      0.0
+     ],
+     "max": [
+      3.559,
+      6.4,
+      1.8
+     ],
+     "quader": true
+    },
+    {
+     "knoten": "Wachtposten_Eiswacht_kol45-convcolonly",
+     "min": [
+      3.559,
+      5.6,
+      0.0
+     ],
+     "max": [
+      4.23,
+      6.4,
+      1.8
+     ],
+     "quader": true
+    },
+    {
+     "knoten": "Wachtposten_Eiswacht_kol46-convcolonly",
+     "min": [
+      4.23,
+      5.6,
+      0.0
+     ],
+     "max": [
+      4.734,
+      6.4,
+      2.25
+     ],
+     "quader": true
+    },
+    {
+     "knoten": "Wachtposten_Eiswacht_kol47-convcolonly",
+     "min": [
+      4.734,
+      5.6,
+      0.0
+     ],
+     "max": [
+      5.558,
+      6.4,
+      1.8
+     ],
+     "quader": true
+    },
+    {
+     "knoten": "Wachtposten_Eiswacht_kol48-convcolonly",
+     "min": [
+      5.558,
+      5.6,
+      0.0
+     ],
+     "max": [
+      5.983,
+      6.4,
+      2.7
+     ],
+     "quader": true
+    },
+    {
+     "knoten": "Wachtposten_Eiswacht_kol49-convcolonly",
+     "min": [
+      5.983,
+      5.6,
+      0.0
+     ],
+     "max": [
+      6.4,
+      6.4,
+      2.7
+     ],
+     "quader": true
+    },
+    {
+     "knoten": "Wachtposten_Eiswacht_kol5-convcolonly",
+     "min": [
+      -4.951,
+      -6.4,
+      0.0
+     ],
+     "max": [
+      -4.361,
+      -5.6,
+      1.8
+     ],
+     "quader": true
+    },
+    {
+     "knoten": "Wachtposten_Eiswacht_kol50-convcolonly",
+     "min": [
+      -6.4,
+      -5.6,
+      0.0
+     ],
+     "max": [
+      -5.6,
+      -4.72,
+      1.8
+     ],
+     "quader": true
+    },
+    {
+     "knoten": "Wachtposten_Eiswacht_kol51-convcolonly",
+     "min": [
+      -6.4,
+      -4.72,
+      0.0
+     ],
+     "max": [
+      -5.6,
+      -3.889,
+      2.7
+     ],
+     "quader": true
+    },
+    {
+     "knoten": "Wachtposten_Eiswacht_kol52-convcolonly",
+     "min": [
+      -6.4,
+      -3.889,
+      0.0
+     ],
+     "max": [
+      -5.6,
+      -3.273,
+      2.7
+     ],
+     "quader": true
+    },
+    {
+     "knoten": "Wachtposten_Eiswacht_kol53-convcolonly",
+     "min": [
+      -6.4,
+      -3.273,
+      0.0
+     ],
+     "max": [
+      -5.6,
+      -2.45,
+      2.7
+     ],
+     "quader": true
+    },
+    {
+     "knoten": "Wachtposten_Eiswacht_kol54-convcolonly",
+     "min": [
+      -6.4,
+      -2.45,
+      0.0
+     ],
+     "max": [
+      -5.6,
+      -1.742,
+      1.8
+     ],
+     "quader": true
+    },
+    {
+     "knoten": "Wachtposten_Eiswacht_kol55-convcolonly",
+     "min": [
+      -6.4,
+      -1.742,
+      0.0
+     ],
+     "max": [
+      -5.6,
+      -1.293,
+      1.8
+     ],
+     "quader": true
+    },
+    {
+     "knoten": "Wachtposten_Eiswacht_kol56-convcolonly",
+     "min": [
+      -6.4,
+      -1.293,
+      0.0
+     ],
+     "max": [
+      -5.6,
+      -0.424,
+      1.8
+     ],
+     "quader": true
+    },
+    {
+     "knoten": "Wachtposten_Eiswacht_kol57-convcolonly",
+     "min": [
+      -6.4,
+      -0.424,
+      0.0
+     ],
+     "max": [
+      -5.6,
+      -0.105,
+      0.9
+     ],
+     "quader": true
+    },
+    {
+     "knoten": "Wachtposten_Eiswacht_kol58-convcolonly",
+     "min": [
+      -6.4,
+      -0.105,
+      0.0
+     ],
+     "max": [
+      -5.6,
+      0.612,
+      1.8
+     ],
+     "quader": true
+    },
+    {
+     "knoten": "Wachtposten_Eiswacht_kol59-convcolonly",
+     "min": [
+      -6.4,
+      0.612,
+      0.0
+     ],
+     "max": [
+      -5.6,
+      1.6,
+      1.8
+     ],
+     "quader": true
+    },
+    {
+     "knoten": "Wachtposten_Eiswacht_kol6-convcolonly",
+     "min": [
+      -5.944,
+      -6.4,
+      0.0
+     ],
+     "max": [
+      -4.951,
+      -5.6,
+      2.25
+     ],
+     "quader": true
+    },
+    {
+     "knoten": "Wachtposten_Eiswacht_kol60-convcolonly",
+     "min": [
+      -6.4,
+      1.6,
+      0.0
+     ],
+     "max": [
+      -5.6,
+      2.292,
+      2.25
+     ],
+     "quader": true
+    },
+    {
+     "knoten": "Wachtposten_Eiswacht_kol61-convcolonly",
+     "min": [
+      -6.4,
+      2.292,
+      0.0
+     ],
+     "max": [
+      -5.6,
+      2.4,
+      2.25
+     ],
+     "quader": true
+    },
+    {
+     "knoten": "Wachtposten_Eiswacht_kol62-convcolonly",
+     "min": [
+      -3.067,
+      2.4,
+      0.0
+     ],
+     "max": [
+      -2.4,
+      3.2,
+      5.4
+     ],
+     "quader": true
+    },
+    {
+     "knoten": "Wachtposten_Eiswacht_kol63-convcolonly",
+     "min": [
+      -3.733,
+      2.4,
+      0.0
+     ],
+     "max": [
+      -3.067,
+      3.2,
+      5.4
+     ],
+     "quader": true
+    },
+    {
+     "knoten": "Wachtposten_Eiswacht_kol64-convcolonly",
+     "min": [
+      -3.85,
+      2.4,
+      0.0
+     ],
+     "max": [
+      -3.733,
+      3.2,
+      5.4
+     ],
+     "quader": true
+    },
+    {
+     "knoten": "Wachtposten_Eiswacht_kol65-convcolonly",
+     "min": [
+      -4.4,
+      2.4,
+      0.0
+     ],
+     "max": [
+      -3.85,
+      3.2,
+      5.4
+     ],
+     "quader": true
+    },
+    {
+     "knoten": "Wachtposten_Eiswacht_kol66-convcolonly",
+     "min": [
+      -4.95,
+      2.4,
+      2.1
+     ],
+     "max": [
+      -4.4,
+      3.2,
+      5.85
+     ],
+     "quader": true
+    },
+    {
+     "knoten": "Wachtposten_Eiswacht_kol67-convcolonly",
+     "min": [
+      -5.067,
+      2.4,
+      0.0
+     ],
+     "max": [
+      -4.95,
+      3.2,
+      6.3
+     ],
+     "quader": true
+    },
+    {
+     "knoten": "Wachtposten_Eiswacht_kol68-convcolonly",
+     "min": [
+      -5.733,
+      2.4,
+      0.0
+     ],
+     "max": [
+      -5.067,
+      3.2,
+      6.3
+     ],
+     "quader": true
+    },
+    {
+     "knoten": "Wachtposten_Eiswacht_kol69-convcolonly",
+     "min": [
+      -6.4,
+      2.4,
+      0.0
+     ],
+     "max": [
+      -5.733,
+      3.2,
+      6.3
+     ],
+     "quader": true
+    },
+    {
+     "knoten": "Wachtposten_Eiswacht_kol7-convcolonly",
+     "min": [
+      -6.4,
+      -6.4,
+      0.0
+     ],
+     "max": [
+      -5.944,
+      -5.6,
+      1.8
+     ],
+     "quader": true
+    },
+    {
+     "knoten": "Wachtposten_Eiswacht_kol70-convcolonly",
+     "min": [
+      -3.2,
+      5.2,
+      0.0
+     ],
+     "max": [
+      -2.4,
+      5.6,
+      4.05
+     ],
+     "quader": true
+    },
+    {
+     "knoten": "Wachtposten_Eiswacht_kol71-convcolonly",
+     "min": [
+      -3.2,
+      4.8,
+      0.0
+     ],
+     "max": [
+      -2.4,
+      5.2,
+      4.95
+     ],
+     "quader": true
+    },
+    {
+     "knoten": "Wachtposten_Eiswacht_kol72-convcolonly",
+     "min": [
+      -3.2,
+      4.4,
+      0.0
+     ],
+     "max": [
+      -2.4,
+      4.8,
+      4.95
+     ],
+     "quader": true
+    },
+    {
+     "knoten": "Wachtposten_Eiswacht_kol73-convcolonly",
+     "min": [
+      -3.2,
+      4.0,
+      0.0
+     ],
+     "max": [
+      -2.4,
+      4.4,
+      5.85
+     ],
+     "quader": true
+    },
+    {
+     "knoten": "Wachtposten_Eiswacht_kol74-convcolonly",
+     "min": [
+      -3.2,
+      3.6,
+      0.0
+     ],
+     "max": [
+      -2.4,
+      4.0,
+      5.85
+     ],
+     "quader": true
+    },
+    {
+     "knoten": "Wachtposten_Eiswacht_kol75-convcolonly",
+     "min": [
+      -3.2,
+      3.2,
+      0.0
+     ],
+     "max": [
+      -2.4,
+      3.6,
+      5.85
+     ],
+     "quader": true
+    },
+    {
+     "knoten": "Wachtposten_Eiswacht_kol76-convcolonly",
+     "min": [
+      -6.4,
+      5.6,
+      0.0
+     ],
+     "max": [
+      -5.733,
+      6.4,
+      7.2
+     ],
+     "quader": true
+    },
+    {
+     "knoten": "Wachtposten_Eiswacht_kol77-convcolonly",
+     "min": [
+      -5.733,
+      5.6,
+      0.0
+     ],
+     "max": [
+      -5.067,
+      6.4,
+      7.2
+     ],
+     "quader": true
+    },
+    {
+     "knoten": "Wachtposten_Eiswacht_kol78-convcolonly",
+     "min": [
+      -5.067,
+      5.6,
+      0.0
+     ],
+     "max": [
+      -4.4,
+      6.4,
+      7.2
+     ],
+     "quader": true
+    },
+    {
+     "knoten": "Wachtposten_Eiswacht_kol79-convcolonly",
+     "min": [
+      -4.4,
+      5.6,
+      0.0
+     ],
+     "max": [
+      -3.733,
+      6.4,
+      6.75
+     ],
+     "quader": true
+    },
+    {
+     "knoten": "Wachtposten_Eiswacht_kol8-convcolonly",
+     "min": [
+      5.973,
+      -6.4,
+      0.0
+     ],
+     "max": [
+      6.4,
+      -5.6,
+      1.8
+     ],
+     "quader": true
+    },
+    {
+     "knoten": "Wachtposten_Eiswacht_kol80-convcolonly",
+     "min": [
+      -3.733,
+      5.6,
+      0.0
+     ],
+     "max": [
+      -3.067,
+      6.4,
+      6.75
+     ],
+     "quader": true
+    },
+    {
+     "knoten": "Wachtposten_Eiswacht_kol81-convcolonly",
+     "min": [
+      -3.067,
+      5.6,
+      0.0
+     ],
+     "max": [
+      -2.4,
+      6.4,
+      6.75
+     ],
+     "quader": true
+    },
+    {
+     "knoten": "Wachtposten_Eiswacht_kol82-convcolonly",
+     "min": [
+      -6.4,
+      3.2,
+      0.0
+     ],
+     "max": [
+      -5.6,
+      3.6,
+      6.3
+     ],
+     "quader": true
+    },
+    {
+     "knoten": "Wachtposten_Eiswacht_kol83-convcolonly",
+     "min": [
+      -6.4,
+      3.6,
+      0.0
+     ],
+     "max": [
+      -5.6,
+      4.0,
+      7.2
+     ],
+     "quader": true
+    },
+    {
+     "knoten": "Wachtposten_Eiswacht_kol84-convcolonly",
+     "min": [
+      -6.4,
+      4.0,
+      0.0
+     ],
+     "max": [
+      -5.6,
+      4.4,
+      7.2
+     ],
+     "quader": true
+    },
+    {
+     "knoten": "Wachtposten_Eiswacht_kol85-convcolonly",
+     "min": [
+      -6.4,
+      4.4,
+      0.0
+     ],
+     "max": [
+      -5.6,
+      4.8,
+      7.2
+     ],
+     "quader": true
+    },
+    {
+     "knoten": "Wachtposten_Eiswacht_kol86-convcolonly",
+     "min": [
+      -6.4,
+      4.8,
+      0.0
+     ],
+     "max": [
+      -5.6,
+      5.2,
+      7.2
+     ],
+     "quader": true
+    },
+    {
+     "knoten": "Wachtposten_Eiswacht_kol87-convcolonly",
+     "min": [
+      -6.4,
+      5.2,
+      0.0
+     ],
+     "max": [
+      -5.6,
+      5.6,
+      7.2
+     ],
+     "quader": true
+    },
+    {
+     "knoten": "Wachtposten_Eiswacht_kol88-convcolonly",
+     "min": [
+      -5.6,
+      -6.4,
+      0.0
+     ],
+     "max": [
+      5.6,
+      5.6,
+      0.07
+     ],
+     "quader": true
+    },
+    {
+     "knoten": "Wachtposten_Eiswacht_kol89-convcolonly",
+     "min": [
+      0.78,
+      0.5,
+      0.0
+     ],
+     "max": [
+      1.62,
+      1.1,
+      0.95
+     ],
+     "quader": true
+    },
+    {
+     "knoten": "Wachtposten_Eiswacht_kol9-convcolonly",
+     "min": [
+      5.438,
+      -6.4,
+      0.0
+     ],
+     "max": [
+      5.973,
+      -5.6,
+      1.8
+     ],
+     "quader": true
+    }
+   ],
+   "stufe": "nah",
+   "dreiecke": 6130,
+   "budget": 12000,
+   "masse_m": [
+    14.99,
+    13.82,
+    7.2
+   ],
+   "qa": {
+    "dreiecke": 6130,
+    "dreiecke_je_netz": {
+     "Wachtposten_Eiswacht.siegel": 178,
+     "Wachtposten_Eiswacht_Netz": 5952
+    },
+    "zfighting": 0,
+    "zfighting_beispiele": [],
+    "aussen_strahlen": 1982,
+    "aussen_rueckseite": 0,
+    "aussen_beispiele": [],
+    "min_z": 0.0,
+    "masse": [
+     14.99,
+     13.82,
+     7.2
+    ],
+    "bbox": [
+     [
+      -7.21,
+      -7.34,
+      0.0
+     ],
+     [
+      7.78,
+      6.48,
+      7.2
+     ]
+    ],
+    "boden_ok": true,
+    "budget": 12000,
+    "ok": true
+   }
+  },
+  "Wachtposten_Eiswacht_Fern": {
+   "datei": "Wachtposten_Eiswacht_Fern.glb",
+   "kb_roh": 36.8,
+   "kb_meshopt": 8.0,
+   "knoten": [],
+   "punkte_blender": {},
+   "kollision_blender": [],
+   "stufe": "fern",
+   "dreiecke": 606,
+   "budget": 3500,
+   "masse_m": [
+    12.8,
+    12.8,
+    7.2
+   ],
+   "qa": {
+    "dreiecke": 606,
+    "dreiecke_je_netz": {
+     "Wachtposten_Eiswacht_Fern_Netz": 606
+    },
+    "zfighting": 0,
+    "zfighting_beispiele": [],
+    "aussen_strahlen": 2185,
+    "aussen_rueckseite": 0,
+    "aussen_beispiele": [],
+    "min_z": 0.0,
+    "masse": [
+     12.8,
+     12.8,
+     7.2
+    ],
+    "bbox": [
+     [
+      -6.4,
+      -6.4,
+      0.0
+     ],
+     [
+      6.4,
+      6.4,
+      7.2
+     ]
+    ],
+    "boden_ok": true,
+    "budget": 3500,
+    "ok": true
+   }
+  },
+  "Wachtposten_Passwacht": {
+   "datei": "Wachtposten_Passwacht.glb",
+   "kb_roh": 535.1,
+   "kb_meshopt": 134.3,
+   "knoten": [
+    {
+     "knoten": "Wachtposten_Passwacht.siegel",
+     "drehpunkt_blender": [
+      1.2,
+      0.8,
+      0.0
+     ]
+    }
+   ],
+   "punkte_blender": {
+    "Wachtposten_Passwacht.stehplatz": [
+     1.2,
+     -0.15,
+     0.0
+    ]
+   },
+   "kollision_blender": [
+    {
+     "knoten": "Wachtposten_Passwacht_kol0-convcolonly",
+     "min": [
+      -2.292,
+      -6.4,
+      0.0
+     ],
+     "max": [
+      -1.6,
+      -5.6,
+      2.7
+     ],
+     "quader": true
+    },
+    {
+     "knoten": "Wachtposten_Passwacht_kol1-convcolonly",
+     "min": [
+      -2.73,
+      -6.4,
+      0.0
+     ],
+     "max": [
+      -2.292,
+      -5.6,
+      2.7
+     ],
+     "quader": true
+    },
+    {
+     "knoten": "Wachtposten_Passwacht_kol10-convcolonly",
+     "min": [
+      4.913,
+      -6.4,
+      0.0
+     ],
+     "max": [
+      5.438,
+      -5.6,
+      1.8
+     ],
+     "quader": true
+    },
+    {
+     "knoten": "Wachtposten_Passwacht_kol11-convcolonly",
+     "min": [
+      4.558,
+      -6.4,
+      0.0
+     ],
+     "max": [
+      4.913,
+      -5.6,
+      1.8
+     ],
+     "quader": true
+    },
+    {
+     "knoten": "Wachtposten_Passwacht_kol12-convcolonly",
+     "min": [
+      3.712,
+      -6.4,
+      0.0
+     ],
+     "max": [
+      4.558,
+      -5.6,
+      1.8
+     ],
+     "quader": true
+    },
+    {
+     "knoten": "Wachtposten_Passwacht_kol13-convcolonly",
+     "min": [
+      3.145,
+      -6.4,
+      0.0
+     ],
+     "max": [
+      3.712,
+      -5.6,
+      1.35
+     ],
+     "quader": true
+    },
+    {
+     "knoten": "Wachtposten_Passwacht_kol14-convcolonly",
+     "min": [
+      2.235,
+      -6.4,
+      0.0
+     ],
+     "max": [
+      3.145,
+      -5.6,
+      1.8
+     ],
+     "quader": true
+    },
+    {
+     "knoten": "Wachtposten_Passwacht_kol15-convcolonly",
+     "min": [
+      1.6,
+      -6.4,
+      0.0
+     ],
+     "max": [
+      2.235,
+      -5.6,
+      1.8
+     ],
+     "quader": true
+    },
+    {
+     "knoten": "Wachtposten_Passwacht_kol16-convcolonly",
+     "min": [
+      5.6,
+      5.11,
+      0.0
+     ],
+     "max": [
+      6.4,
+      5.6,
+      1.8
+     ],
+     "quader": true
+    },
+    {
+     "knoten": "Wachtposten_Passwacht_kol17-convcolonly",
+     "min": [
+      5.6,
+      4.122,
+      0.0
+     ],
+     "max": [
+      6.4,
+      5.11,
+      0.9
+     ],
+     "quader": true
+    },
+    {
+     "knoten": "Wachtposten_Passwacht_kol18-convcolonly",
+     "min": [
+      5.6,
+      3.528,
+      0.0
+     ],
+     "max": [
+      6.4,
+      4.122,
+      1.35
+     ],
+     "quader": true
+    },
+    {
+     "knoten": "Wachtposten_Passwacht_kol19-convcolonly",
+     "min": [
+      5.6,
+      2.671,
+      0.0
+     ],
+     "max": [
+      6.4,
+      3.528,
+      1.35
+     ],
+     "quader": true
+    },
+    {
+     "knoten": "Wachtposten_Passwacht_kol2-convcolonly",
+     "min": [
+      -3.383,
+      -6.4,
+      0.0
+     ],
+     "max": [
+      -2.73,
+      -5.6,
+      2.7
+     ],
+     "quader": true
+    },
+    {
+     "knoten": "Wachtposten_Passwacht_kol20-convcolonly",
+     "min": [
+      5.6,
+      1.778,
+      0.0
+     ],
+     "max": [
+      6.4,
+      2.671,
+      1.35
+     ],
+     "quader": true
+    },
+    {
+     "knoten": "Wachtposten_Passwacht_kol21-convcolonly",
+     "min": [
+      5.6,
+      1.527,
+      0.0
+     ],
+     "max": [
+      6.4,
+      1.778,
+      1.35
+     ],
+     "quader": true
+    },
+    {
+     "knoten": "Wachtposten_Passwacht_kol22-convcolonly",
+     "min": [
+      5.6,
+      1.4,
+      0.0
+     ],
+     "max": [
+      6.4,
+      1.527,
+      1.35
+     ],
+     "quader": true
+    },
+    {
+     "knoten": "Wachtposten_Passwacht_kol23-convcolonly",
+     "min": [
+      5.6,
+      0.9,
+      0.0
+     ],
+     "max": [
+      6.4,
+      1.4,
+      0.45
+     ],
+     "quader": true
+    },
+    {
+     "knoten": "Wachtposten_Passwacht_kol24-convcolonly",
+     "min": [
+      5.6,
+      0.4,
+      0.0
+     ],
+     "max": [
+      6.4,
+      0.9,
+      0.9
+     ],
+     "quader": true
+    },
+    {
+     "knoten": "Wachtposten_Passwacht_kol25-convcolonly",
+     "min": [
+      5.6,
+      -0.6,
+      0.0
+     ],
+     "max": [
+      6.4,
+      0.4,
+      0.9
+     ],
+     "quader": true
+    },
+    {
+     "knoten": "Wachtposten_Passwacht_kol26-convcolonly",
+     "min": [
+      5.6,
+      -1.6,
+      0.0
+     ],
+     "max": [
+      6.4,
+      -0.6,
+      0.45
+     ],
+     "quader": true
+    },
+    {
+     "knoten": "Wachtposten_Passwacht_kol27-convcolonly",
+     "min": [
+      5.6,
+      -1.663,
+      0.0
+     ],
+     "max": [
+      6.4,
+      -1.6,
+      0.9
+     ],
+     "quader": true
+    },
+    {
+     "knoten": "Wachtposten_Passwacht_kol28-convcolonly",
+     "min": [
+      5.6,
+      -2.2,
+      0.0
+     ],
+     "max": [
+      6.4,
+      -1.663,
+      0.9
+     ],
+     "quader": true
+    },
+    {
+     "knoten": "Wachtposten_Passwacht_kol29-convcolonly",
+     "min": [
+      5.6,
+      -2.784,
+      0.0
+     ],
+     "max": [
+      6.4,
+      -2.2,
+      1.35
+     ],
+     "quader": true
+    },
+    {
+     "knoten": "Wachtposten_Passwacht_kol3-convcolonly",
+     "min": [
+      -3.804,
+      -6.4,
+      0.0
+     ],
+     "max": [
+      -3.383,
+      -5.6,
+      1.35
+     ],
+     "quader": true
+    },
+    {
+     "knoten": "Wachtposten_Passwacht_kol30-convcolonly",
+     "min": [
+      5.6,
+      -3.355,
+      0.0
+     ],
+     "max": [
+      6.4,
+      -2.784,
+      1.8
+     ],
+     "quader": true
+    },
+    {
+     "knoten": "Wachtposten_Passwacht_kol31-convcolonly",
+     "min": [
+      5.6,
+      -4.313,
+      0.0
+     ],
+     "max": [
+      6.4,
+      -3.355,
+      1.8
+     ],
+     "quader": true
+    },
+    {
+     "knoten": "Wachtposten_Passwacht_kol32-convcolonly",
+     "min": [
+      5.6,
+      -4.65,
+      0.0
+     ],
+     "max": [
+      6.4,
+      -4.313,
+      1.8
+     ],
+     "quader": true
+    },
+    {
+     "knoten": "Wachtposten_Passwacht_kol33-convcolonly",
+     "min": [
+      5.6,
+      -5.246,
+      0.0
+     ],
+     "max": [
+      6.4,
+      -4.65,
+      1.35
+     ],
+     "quader": true
+    },
+    {
+     "knoten": "Wachtposten_Passwacht_kol34-convcolonly",
+     "min": [
+      5.6,
+      -5.6,
+      0.0
+     ],
+     "max": [
+      6.4,
+      -5.246,
+      1.35
+     ],
+     "quader": true
+    },
+    {
+     "knoten": "Wachtposten_Passwacht_kol35-convcolonly",
+     "min": [
+      -2.4,
+      5.6,
+      0.0
+     ],
+     "max": [
+      -2.034,
+      6.4,
+      0.9
+     ],
+     "quader": true
+    },
+    {
+     "knoten": "Wachtposten_Passwacht_kol36-convcolonly",
+     "min": [
+      -2.034,
+      5.6,
+      0.0
+     ],
+     "max": [
+      -1.261,
+      6.4,
+      1.35
+     ],
+     "quader": true
+    },
+    {
+     "knoten": "Wachtposten_Passwacht_kol37-convcolonly",
+     "min": [
+      -1.261,
+      5.6,
+      0.0
+     ],
+     "max": [
+      -0.936,
+      6.4,
+      2.25
+     ],
+     "quader": true
+    },
+    {
+     "knoten": "Wachtposten_Passwacht_kol38-convcolonly",
+     "min": [
+      -0.936,
+      5.6,
+      0.0
+     ],
+     "max": [
+      -0.387,
+      6.4,
+      2.25
+     ],
+     "quader": true
+    },
+    {
+     "knoten": "Wachtposten_Passwacht_kol39-convcolonly",
+     "min": [
+      -0.387,
+      5.6,
+      0.0
+     ],
+     "max": [
+      0.463,
+      6.4,
+      2.7
+     ],
+     "quader": true
+    },
+    {
+     "knoten": "Wachtposten_Passwacht_kol4-convcolonly",
+     "min": [
+      -4.361,
+      -6.4,
+      0.0
+     ],
+     "max": [
+      -3.804,
+      -5.6,
+      1.35
+     ],
+     "quader": true
+    },
+    {
+     "knoten": "Wachtposten_Passwacht_kol40-convcolonly",
+     "min": [
+      0.463,
+      5.6,
+      0.0
+     ],
+     "max": [
+      0.815,
+      6.4,
+      2.7
+     ],
+     "quader": true
+    },
+    {
+     "knoten": "Wachtposten_Passwacht_kol41-convcolonly",
+     "min": [
+      0.815,
+      5.6,
+      0.0
+     ],
+     "max": [
+      1.2,
+      6.4,
+      2.7
+     ],
+     "quader": true
+    },
+    {
+     "knoten": "Wachtposten_Passwacht_kol42-convcolonly",
+     "min": [
+      1.2,
+      5.6,
+      0.0
+     ],
+     "max": [
+      1.899,
+      6.4,
+      2.25
+     ],
+     "quader": true
+    },
+    {
+     "knoten": "Wachtposten_Passwacht_kol43-convcolonly",
+     "min": [
+      1.899,
+      5.6,
+      0.0
+     ],
+     "max": [
+      2.579,
+      6.4,
+      2.25
+     ],
+     "quader": true
+    },
+    {
+     "knoten": "Wachtposten_Passwacht_kol44-convcolonly",
+     "min": [
+      2.579,
+      5.6,
+      0.0
+     ],
+     "max": [
+      3.559,
+      6.4,
+      1.8
+     ],
+     "quader": true
+    },
+    {
+     "knoten": "Wachtposten_Passwacht_kol45-convcolonly",
+     "min": [
+      3.559,
+      5.6,
+      0.0
+     ],
+     "max": [
+      4.23,
+      6.4,
+      1.8
+     ],
+     "quader": true
+    },
+    {
+     "knoten": "Wachtposten_Passwacht_kol46-convcolonly",
+     "min": [
+      4.23,
+      5.6,
+      0.0
+     ],
+     "max": [
+      4.734,
+      6.4,
+      2.25
+     ],
+     "quader": true
+    },
+    {
+     "knoten": "Wachtposten_Passwacht_kol47-convcolonly",
+     "min": [
+      4.734,
+      5.6,
+      0.0
+     ],
+     "max": [
+      5.558,
+      6.4,
+      1.8
+     ],
+     "quader": true
+    },
+    {
+     "knoten": "Wachtposten_Passwacht_kol48-convcolonly",
+     "min": [
+      5.558,
+      5.6,
+      0.0
+     ],
+     "max": [
+      5.983,
+      6.4,
+      2.7
+     ],
+     "quader": true
+    },
+    {
+     "knoten": "Wachtposten_Passwacht_kol49-convcolonly",
+     "min": [
+      5.983,
+      5.6,
+      0.0
+     ],
+     "max": [
+      6.4,
+      6.4,
+      2.7
+     ],
+     "quader": true
+    },
+    {
+     "knoten": "Wachtposten_Passwacht_kol5-convcolonly",
+     "min": [
+      -4.951,
+      -6.4,
+      0.0
+     ],
+     "max": [
+      -4.361,
+      -5.6,
+      1.8
+     ],
+     "quader": true
+    },
+    {
+     "knoten": "Wachtposten_Passwacht_kol50-convcolonly",
+     "min": [
+      -6.4,
+      -5.6,
+      0.0
+     ],
+     "max": [
+      -5.6,
+      -4.72,
+      1.8
+     ],
+     "quader": true
+    },
+    {
+     "knoten": "Wachtposten_Passwacht_kol51-convcolonly",
+     "min": [
+      -6.4,
+      -4.72,
+      0.0
+     ],
+     "max": [
+      -5.6,
+      -3.889,
+      2.7
+     ],
+     "quader": true
+    },
+    {
+     "knoten": "Wachtposten_Passwacht_kol52-convcolonly",
+     "min": [
+      -6.4,
+      -3.889,
+      0.0
+     ],
+     "max": [
+      -5.6,
+      -3.273,
+      2.7
+     ],
+     "quader": true
+    },
+    {
+     "knoten": "Wachtposten_Passwacht_kol53-convcolonly",
+     "min": [
+      -6.4,
+      -3.273,
+      0.0
+     ],
+     "max": [
+      -5.6,
+      -2.45,
+      2.7
+     ],
+     "quader": true
+    },
+    {
+     "knoten": "Wachtposten_Passwacht_kol54-convcolonly",
+     "min": [
+      -6.4,
+      -2.45,
+      0.0
+     ],
+     "max": [
+      -5.6,
+      -1.742,
+      1.8
+     ],
+     "quader": true
+    },
+    {
+     "knoten": "Wachtposten_Passwacht_kol55-convcolonly",
+     "min": [
+      -6.4,
+      -1.742,
+      0.0
+     ],
+     "max": [
+      -5.6,
+      -1.293,
+      1.8
+     ],
+     "quader": true
+    },
+    {
+     "knoten": "Wachtposten_Passwacht_kol56-convcolonly",
+     "min": [
+      -6.4,
+      -1.293,
+      0.0
+     ],
+     "max": [
+      -5.6,
+      -0.424,
+      1.8
+     ],
+     "quader": true
+    },
+    {
+     "knoten": "Wachtposten_Passwacht_kol57-convcolonly",
+     "min": [
+      -6.4,
+      -0.424,
+      0.0
+     ],
+     "max": [
+      -5.6,
+      -0.105,
+      0.9
+     ],
+     "quader": true
+    },
+    {
+     "knoten": "Wachtposten_Passwacht_kol58-convcolonly",
+     "min": [
+      -6.4,
+      -0.105,
+      0.0
+     ],
+     "max": [
+      -5.6,
+      0.612,
+      1.8
+     ],
+     "quader": true
+    },
+    {
+     "knoten": "Wachtposten_Passwacht_kol59-convcolonly",
+     "min": [
+      -6.4,
+      0.612,
+      0.0
+     ],
+     "max": [
+      -5.6,
+      1.6,
+      1.8
+     ],
+     "quader": true
+    },
+    {
+     "knoten": "Wachtposten_Passwacht_kol6-convcolonly",
+     "min": [
+      -5.944,
+      -6.4,
+      0.0
+     ],
+     "max": [
+      -4.951,
+      -5.6,
+      2.25
+     ],
+     "quader": true
+    },
+    {
+     "knoten": "Wachtposten_Passwacht_kol60-convcolonly",
+     "min": [
+      -6.4,
+      1.6,
+      0.0
+     ],
+     "max": [
+      -5.6,
+      2.292,
+      2.25
+     ],
+     "quader": true
+    },
+    {
+     "knoten": "Wachtposten_Passwacht_kol61-convcolonly",
+     "min": [
+      -6.4,
+      2.292,
+      0.0
+     ],
+     "max": [
+      -5.6,
+      2.4,
+      2.25
+     ],
+     "quader": true
+    },
+    {
+     "knoten": "Wachtposten_Passwacht_kol62-convcolonly",
+     "min": [
+      -3.067,
+      2.4,
+      0.0
+     ],
+     "max": [
+      -2.4,
+      3.2,
+      5.4
+     ],
+     "quader": true
+    },
+    {
+     "knoten": "Wachtposten_Passwacht_kol63-convcolonly",
+     "min": [
+      -3.733,
+      2.4,
+      0.0
+     ],
+     "max": [
+      -3.067,
+      3.2,
+      5.4
+     ],
+     "quader": true
+    },
+    {
+     "knoten": "Wachtposten_Passwacht_kol64-convcolonly",
+     "min": [
+      -3.85,
+      2.4,
+      0.0
+     ],
+     "max": [
+      -3.733,
+      3.2,
+      5.4
+     ],
+     "quader": true
+    },
+    {
+     "knoten": "Wachtposten_Passwacht_kol65-convcolonly",
+     "min": [
+      -4.4,
+      2.4,
+      0.0
+     ],
+     "max": [
+      -3.85,
+      3.2,
+      5.4
+     ],
+     "quader": true
+    },
+    {
+     "knoten": "Wachtposten_Passwacht_kol66-convcolonly",
+     "min": [
+      -4.95,
+      2.4,
+      2.1
+     ],
+     "max": [
+      -4.4,
+      3.2,
+      5.85
+     ],
+     "quader": true
+    },
+    {
+     "knoten": "Wachtposten_Passwacht_kol67-convcolonly",
+     "min": [
+      -5.067,
+      2.4,
+      0.0
+     ],
+     "max": [
+      -4.95,
+      3.2,
+      6.3
+     ],
+     "quader": true
+    },
+    {
+     "knoten": "Wachtposten_Passwacht_kol68-convcolonly",
+     "min": [
+      -5.733,
+      2.4,
+      0.0
+     ],
+     "max": [
+      -5.067,
+      3.2,
+      6.3
+     ],
+     "quader": true
+    },
+    {
+     "knoten": "Wachtposten_Passwacht_kol69-convcolonly",
+     "min": [
+      -6.4,
+      2.4,
+      0.0
+     ],
+     "max": [
+      -5.733,
+      3.2,
+      6.3
+     ],
+     "quader": true
+    },
+    {
+     "knoten": "Wachtposten_Passwacht_kol7-convcolonly",
+     "min": [
+      -6.4,
+      -6.4,
+      0.0
+     ],
+     "max": [
+      -5.944,
+      -5.6,
+      1.8
+     ],
+     "quader": true
+    },
+    {
+     "knoten": "Wachtposten_Passwacht_kol70-convcolonly",
+     "min": [
+      -3.2,
+      5.2,
+      0.0
+     ],
+     "max": [
+      -2.4,
+      5.6,
+      4.05
+     ],
+     "quader": true
+    },
+    {
+     "knoten": "Wachtposten_Passwacht_kol71-convcolonly",
+     "min": [
+      -3.2,
+      4.8,
+      0.0
+     ],
+     "max": [
+      -2.4,
+      5.2,
+      4.95
+     ],
+     "quader": true
+    },
+    {
+     "knoten": "Wachtposten_Passwacht_kol72-convcolonly",
+     "min": [
+      -3.2,
+      4.4,
+      0.0
+     ],
+     "max": [
+      -2.4,
+      4.8,
+      4.95
+     ],
+     "quader": true
+    },
+    {
+     "knoten": "Wachtposten_Passwacht_kol73-convcolonly",
+     "min": [
+      -3.2,
+      4.0,
+      0.0
+     ],
+     "max": [
+      -2.4,
+      4.4,
+      5.85
+     ],
+     "quader": true
+    },
+    {
+     "knoten": "Wachtposten_Passwacht_kol74-convcolonly",
+     "min": [
+      -3.2,
+      3.6,
+      0.0
+     ],
+     "max": [
+      -2.4,
+      4.0,
+      5.85
+     ],
+     "quader": true
+    },
+    {
+     "knoten": "Wachtposten_Passwacht_kol75-convcolonly",
+     "min": [
+      -3.2,
+      3.2,
+      0.0
+     ],
+     "max": [
+      -2.4,
+      3.6,
+      5.85
+     ],
+     "quader": true
+    },
+    {
+     "knoten": "Wachtposten_Passwacht_kol76-convcolonly",
+     "min": [
+      -6.4,
+      5.6,
+      0.0
+     ],
+     "max": [
+      -5.733,
+      6.4,
+      7.2
+     ],
+     "quader": true
+    },
+    {
+     "knoten": "Wachtposten_Passwacht_kol77-convcolonly",
+     "min": [
+      -5.733,
+      5.6,
+      0.0
+     ],
+     "max": [
+      -5.067,
+      6.4,
+      7.2
+     ],
+     "quader": true
+    },
+    {
+     "knoten": "Wachtposten_Passwacht_kol78-convcolonly",
+     "min": [
+      -5.067,
+      5.6,
+      0.0
+     ],
+     "max": [
+      -4.4,
+      6.4,
+      7.2
+     ],
+     "quader": true
+    },
+    {
+     "knoten": "Wachtposten_Passwacht_kol79-convcolonly",
+     "min": [
+      -4.4,
+      5.6,
+      0.0
+     ],
+     "max": [
+      -3.733,
+      6.4,
+      6.75
+     ],
+     "quader": true
+    },
+    {
+     "knoten": "Wachtposten_Passwacht_kol8-convcolonly",
+     "min": [
+      5.973,
+      -6.4,
+      0.0
+     ],
+     "max": [
+      6.4,
+      -5.6,
+      1.8
+     ],
+     "quader": true
+    },
+    {
+     "knoten": "Wachtposten_Passwacht_kol80-convcolonly",
+     "min": [
+      -3.733,
+      5.6,
+      0.0
+     ],
+     "max": [
+      -3.067,
+      6.4,
+      6.75
+     ],
+     "quader": true
+    },
+    {
+     "knoten": "Wachtposten_Passwacht_kol81-convcolonly",
+     "min": [
+      -3.067,
+      5.6,
+      0.0
+     ],
+     "max": [
+      -2.4,
+      6.4,
+      6.75
+     ],
+     "quader": true
+    },
+    {
+     "knoten": "Wachtposten_Passwacht_kol82-convcolonly",
+     "min": [
+      -6.4,
+      3.2,
+      0.0
+     ],
+     "max": [
+      -5.6,
+      3.6,
+      6.3
+     ],
+     "quader": true
+    },
+    {
+     "knoten": "Wachtposten_Passwacht_kol83-convcolonly",
+     "min": [
+      -6.4,
+      3.6,
+      0.0
+     ],
+     "max": [
+      -5.6,
+      4.0,
+      7.2
+     ],
+     "quader": true
+    },
+    {
+     "knoten": "Wachtposten_Passwacht_kol84-convcolonly",
+     "min": [
+      -6.4,
+      4.0,
+      0.0
+     ],
+     "max": [
+      -5.6,
+      4.4,
+      7.2
+     ],
+     "quader": true
+    },
+    {
+     "knoten": "Wachtposten_Passwacht_kol85-convcolonly",
+     "min": [
+      -6.4,
+      4.4,
+      0.0
+     ],
+     "max": [
+      -5.6,
+      4.8,
+      7.2
+     ],
+     "quader": true
+    },
+    {
+     "knoten": "Wachtposten_Passwacht_kol86-convcolonly",
+     "min": [
+      -6.4,
+      4.8,
+      0.0
+     ],
+     "max": [
+      -5.6,
+      5.2,
+      7.2
+     ],
+     "quader": true
+    },
+    {
+     "knoten": "Wachtposten_Passwacht_kol87-convcolonly",
+     "min": [
+      -6.4,
+      5.2,
+      0.0
+     ],
+     "max": [
+      -5.6,
+      5.6,
+      7.2
+     ],
+     "quader": true
+    },
+    {
+     "knoten": "Wachtposten_Passwacht_kol88-convcolonly",
+     "min": [
+      -5.6,
+      -6.4,
+      0.0
+     ],
+     "max": [
+      5.6,
+      5.6,
+      0.07
+     ],
+     "quader": true
+    },
+    {
+     "knoten": "Wachtposten_Passwacht_kol89-convcolonly",
+     "min": [
+      0.78,
+      0.5,
+      0.0
+     ],
+     "max": [
+      1.62,
+      1.1,
+      0.95
+     ],
+     "quader": true
+    },
+    {
+     "knoten": "Wachtposten_Passwacht_kol9-convcolonly",
+     "min": [
+      5.438,
+      -6.4,
+      0.0
+     ],
+     "max": [
+      5.973,
+      -5.6,
+      1.8
+     ],
+     "quader": true
+    }
+   ],
+   "stufe": "nah",
+   "dreiecke": 5678,
+   "budget": 12000,
+   "masse_m": [
+    14.18,
+    13.74,
+    7.2
+   ],
+   "qa": {
+    "dreiecke": 5678,
+    "dreiecke_je_netz": {
+     "Wachtposten_Passwacht.siegel": 178,
+     "Wachtposten_Passwacht_Netz": 5500
+    },
+    "zfighting": 0,
+    "zfighting_beispiele": [],
+    "aussen_strahlen": 1939,
+    "aussen_rueckseite": 0,
+    "aussen_beispiele": [],
+    "min_z": 0.0,
+    "masse": [
+     14.18,
+     13.74,
+     7.2
+    ],
+    "bbox": [
+     [
+      -6.4,
+      -7.34,
+      0.0
+     ],
+     [
+      7.78,
+      6.4,
+      7.2
+     ]
+    ],
+    "boden_ok": true,
+    "budget": 12000,
+    "ok": true
+   }
+  },
+  "Wachtposten_Passwacht_Fern": {
+   "datei": "Wachtposten_Passwacht_Fern.glb",
+   "kb_roh": 36.8,
+   "kb_meshopt": 7.5,
+   "knoten": [],
+   "punkte_blender": {},
+   "kollision_blender": [],
+   "stufe": "fern",
+   "dreiecke": 606,
+   "budget": 3500,
+   "masse_m": [
+    12.8,
+    12.8,
+    7.2
+   ],
+   "qa": {
+    "dreiecke": 606,
+    "dreiecke_je_netz": {
+     "Wachtposten_Passwacht_Fern_Netz": 606
+    },
+    "zfighting": 0,
+    "zfighting_beispiele": [],
+    "aussen_strahlen": 2185,
+    "aussen_rueckseite": 0,
+    "aussen_beispiele": [],
+    "min_z": 0.0,
+    "masse": [
+     12.8,
+     12.8,
+     7.2
+    ],
+    "bbox": [
+     [
+      -6.4,
+      -6.4,
+      0.0
+     ],
+     [
+      6.4,
+      6.4,
+      7.2
+     ]
+    ],
+    "boden_ok": true,
+    "budget": 3500,
+    "ok": true
+   }
+  }
+ }
+}

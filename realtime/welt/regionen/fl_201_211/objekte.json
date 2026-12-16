@@ -2320,5 +2320,6 @@
  {"id":"dr_kate_3","objekt":"wueste_kate_01","x":353,"y":321},
  {"id":"dr_langhaus","objekt":"wueste_langhaus_01","x":360.5,"y":321},
  {"id":"dr_haus_3","objekt":"wueste_haus_02","x":368,"y":321},
- {"id":"dr_brunnen","objekt":"dorf_brunnen_01","x":358,"y":317.35}
+ {"id":"dr_brunnen","objekt":"dorf_brunnen_01","x":358,"y":317.35},
+ {"id":"wz_krater_glutsande","objekt":"wz_splitterkrater_gross","x":256,"y":438}
 ]

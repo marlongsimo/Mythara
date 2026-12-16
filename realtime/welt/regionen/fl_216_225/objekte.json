@@ -707,7 +707,6 @@
  {"id":"vd_fl_216_225_b410","objekt":"stil_laub_gold","x":92.5,"y":341.5,"s":0.87},
  {"id":"vd_fl_216_225_b411","objekt":"stil_busch_02","x":197.5,"y":341.5,"s":0.98},
  {"id":"vd_fl_216_225_b412","objekt":"stil_busch_02","x":52.5,"y":412.5,"s":0.9},
- {"id":"vd_fl_216_225_b413","objekt":"ocker_akazie","x":415.5,"y":269.5,"s":0.98},
  {"id":"vd_fl_216_225_b414","objekt":"stil_busch_02","x":411.5,"y":270.5,"s":0.97,"spiegeln":true},
  {"id":"vd_fl_216_225_b415","objekt":"stil_busch_02","x":431.5,"y":162.5,"s":0.94},
  {"id":"vd_fl_216_225_b416","objekt":"ocker_akazie","x":438.5,"y":163.5,"s":0.98,"spiegeln":true},
@@ -1615,5 +1614,6 @@
  {"id":"hw_windhof_z15","objekt":"dorf_zaun_01","x":423.5,"y":331.65},
  {"id":"hw_windhof_z16","objekt":"dorf_zaun_01","x":434.5,"y":331.65},
  {"id":"hw_windhof_heu","objekt":"wegrand_heuhaufen","x":433,"y":332.5},
- {"id":"hw_windhof_ballen","objekt":"dorf_heuballen_01","x":425.5,"y":332.5}
+ {"id":"hw_windhof_ballen","objekt":"dorf_heuballen_01","x":425.5,"y":332.5},
+ {"id":"wz_krater_ockerlande","objekt":"wz_splitterkrater_mittel","x":423.11,"y":273.78}
 ]

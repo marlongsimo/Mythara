@@ -114,6 +114,7 @@ static func art_fuer(fig: Dictionary, a: Dictionary, waffe: String = "schwert", 
 		hautf = "mittel"
 	# Angelegtes: Teile je Gegenstand (Rüstung, Helm, Waffe, Schild); verdeckte Körperstellen und Haar/Bart entfallen unter Helm und Rüstung
 	var teile_x: Array = []
+	var amulett := ""
 	var verdeckt: Array = []
 	var haar_an := true
 	var bart_an := true
@@ -121,6 +122,9 @@ static func art_fuer(fig: Dictionary, a: Dictionary, waffe: String = "schwert", 
 	for platz in ausr:
 		var gid := String(ausr[platz])
 		if _ausr.has(gid) and (_ausr[gid] as Dictionary).has(g):
+			if String((_ausr[gid][g] as Dictionary).get("amulett", "")) != "":
+				amulett = "res://modelle/schmuck/%s.glb" % String(_ausr[gid][g]["amulett"])   # #234: sichtbar getragen (figuren/amulett.gd); zählt nicht als Teil
+				continue
 			ids.append(gid)
 	ids.sort()
 	for gid in ids:
@@ -133,7 +137,7 @@ static func art_fuer(fig: Dictionary, a: Dictionary, waffe: String = "schwert", 
 				verdeckt.append(v)
 		haar_an = haar_an and bool(E["haar"])
 		bart_an = bart_an and bool(E["bart"])
-	var key := "held_%s_%s_%s_%s_%s_%s_%s_%s" % [g, fr, bt, hf, waffe, hautf, ob, ",".join(ids)]
+	var key := "held_%s_%s_%s_%s_%s_%s_%s_%s" % [g, fr, bt, hf, waffe, hautf, ob, ",".join(ids)] + ("_" + amulett.get_file().get_basename() if amulett != "" else "")
 	if fig.has(key):
 		return key
 	var w: Dictionary = WAFFEN[waffe].duplicate()
@@ -157,6 +161,7 @@ static func art_fuer(fig: Dictionary, a: Dictionary, waffe: String = "schwert", 
 		"griff_versatz": _vektor(hl if hl.has("versatz") else w, "versatz"), "griff_dreh": _vektor(hl if hl.has("dreh") else w, "dreh"),
 		"aus": ["kopf.haar.", "kopf.bart."], "sicht": sicht,
 		"haar": Color8(c[0], c[1], c[2]), "haar_gebaut": Color8(gebaut[0], gebaut[1], gebaut[2]), "bart_gebaut": Color8(bart_gebaut[0], bart_gebaut[1], bart_gebaut[2]),
+		"amulett": amulett,
 		"teile": teile_x if not ids.is_empty() else w["teile"], "verdeckt": verdeckt, "teile_ordner": "held5%s_teile" % g,
 		"haut": "res://modelle/figuren/held5%s.haut.%s.webp" % [g, hautf],
 		"oberteil_grund": "res://modelle/figuren/held5%s.oberteil.grund.%s.webp" % [g, ob],
