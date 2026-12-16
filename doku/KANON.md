@@ -863,3 +863,4 @@ Ersetzt die bisherige Beute-Regel für die Skilling-Bosse. Axt und Spitzhacke al
 - **Startsignal großes Update** (Nutzer 16.12.: „direkt loslegen“); Sandwaage bleibt am Platz nordöstlich (ca. 7240|6668), auch nahe am Räuberlager („passt so“).
 - **Zweites Handelskontor** (Nutzer 16.12.): neben **Steinhag, Richtung Süden**, gleich groß wie Sandwaage, im Stil der Hochlande (Beschreibung doku/konzepte/handelskontor-steinhag.md). Beide Kontore teilen denselben Markt. Das Gebäude baut der Nutzer mit seiner Gebäude-Pipeline.
 - **Nicht im großen Update** (Nutzer 16.12.): Seelenschnitter, Steingolem-Kriegshammer und Donnerrad kommen nicht mit. Im Update sind von den Nischenwaffen nur Mondsichel, Wüstenwind, Arkanum und Eisenwacht-Schildbogen, dazu Waldgottstab und Steingolembogen.
+- **Kontor Steinhag – Platz** (Nutzer 16.12.): Wiese direkt südlich der Stadtmauer von Steinhag (Mitte ca. 6995|5992, Eingang nach Norden). Vorerst kein neues Südtor in der Stadtmauer.
