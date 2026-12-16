@@ -156,6 +156,7 @@ TESTS=(
   stationen-neu
   bank-wand
   sicherheit-klein
+  sicherheit-kampf
   stationen-kollision
   lager-einstellbar
   lager-fest

@@ -23,7 +23,7 @@ import { TICK, ZUSTAND_JE, PROTOKOLL, taktSetzen, SPIEL_TICK, HELDEN, MONSTER, K
 import { Sim, Eingabe, angriffVerzoegern } from "../../shared/sim";
 import { setzeKarte, karteNehmen, GRUNDKARTE } from "../../shared/karte";
 import { KARTEN, FEIN, darfKaempfen, ORTSTUFE, STRECKEN, WELTZONEN, WELTZONE, WELTGEBIETE, weltRegionBei } from "../../shared/karten";
-import { anNutzer, weltAnAlle, weltChatAnAlle, weltAlleTrennen, stufeVon, adminInWelt, weltVon } from "./welt";
+import { anNutzer, weltAnAlle, weltChatAnAlle, weltAlleTrennen, stufeVon, adminInWelt, weltVon, reiseZielOffen } from "./welt";
 import { planLaden, planSetzen, planSpeichern, planVon, updateStand, updateTakt, zeitpunktAus, instanzenGesperrt } from "./update";
 import { handelAlleAbbrechen } from "./handel";
 import { inventareAlleSichern, aufnehmen as invAufnehmen } from "./inventar";
@@ -476,7 +476,9 @@ function kampfVerbindung(ws: WebSocket, req: { url?: string }): void {
       const m = e as { art?: unknown; anzahl?: unknown }, ids = p.zone.sim.statisten(String(m.art || ""), { x: h.x, y: h.y }, Number(m.anzahl) || 1); console.log("Film: Statisten", String(m.art), ids.length); return; }
     if ((e as { t: string }).t === "da") return; /* Lebenszeichen des Browsers (es gab Eingaben, etwa im Chat): zählt gegen die Inaktivität */
     if ((e as { t: string }).t === "verlassen") { void buchen(p, true); return; }
-    if ((e as { t: string }).t === "abreise") { if (p.zone && p.heldId && !p.zoneWeg) { p.abreise = (e as { tp?: unknown }).tp === false ? "tor" : "tp"; zoneVerlassen(p); } return; } /* Teleport: Held sofort aus der Kampfwelt, neu beginnt er in der Waldmark */
+    if ((e as { t: string }).t === "abreise") { if (p.zone && p.heldId && !p.zoneWeg) { const nu = p.kampf && p.kampf.nutzer, h = p.zone.sim.nach(p.heldId);
+      if (nu && h && !h.tot && Date.now() - (p.kampfZ || 0) < KAMPF_RUHE_MS && !reiseZielOffen(nu)) { console.log("Welt:", p.name || "?", "abreise im Kampf abgelehnt"); return; } /* Sicherheit 16.12.: kein Entkommen kurz vor dem Tod; Reisen, die der Server erlaubt hat, gehen */
+      p.abreise = (e as { tp?: unknown }).tp === false ? "tor" : "tp"; zoneVerlassen(p); } return; } /* Teleport: Held sofort aus der Kampfwelt, neu beginnt er in der Waldmark */
     if ((e as { t: string }).t === "stil") { /* v3: Angriffsstil gewählt (Index der Kampfart, 1 = Standard) – Kampfwerte neu */
       if (p.v1) { p.v1.stil = stilPruefen((e as { stil?: unknown }).stil); if (p.zone && p.heldId) p.zone.sim.kampfwerteSetzen(p.heldId, kampfwerteVon(p.v1)); } else p.stilVorab = (e as { stil?: unknown }).stil; /* Held lädt noch: merken */ return; }
     if ((e as { t: string }).t === "ausruestung") { /* v1: anderes angelegt – Kampfwerte neu (nur eigene Gegenstände, siehe kampfv1.ts) */

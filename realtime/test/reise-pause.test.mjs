@@ -20,5 +20,5 @@ check(W.reiseKampfGesperrt() === !E.ETAPPE1_AN && W.reiseKampfGesperrt("aus") ==
 const src = readFileSync(new URL("../server/src/welt.ts", import.meta.url), "utf8");
 check((src.match(/\+ wegsteinPause\(s\.nutzer\) - jetzt/g) || []).length === 2, "Wegstein/Splitternetz und Schmuck lesen die Pause je Anfrage (Etappen je Welt: für die Welt des Spielers)");
 check(/TELEPORT_PAUSE_MS = Number\(process\.env\.TELEPORT_PAUSE_MS \|\| 5 \* 60 \* 1000\)/.test(src), "Heim-Teleport behält 5 min (Nutzer 02.12.)");
-check((src.match(/reiseKampfGesperrt\(process\.env\.REISE_OHNE_PAUSE, weltVonKennung\(s\.nutzer\)\) && kampfPruefer\(s\.nutzer\)/g) || []).length === 2, "Wegstein/Splitternetz und Schmuck prüfen den Kampf nur mit Schalter aus (je Welt)");
+check((src.match(/reiseKampfGesperrt\(process\.env\.REISE_OHNE_PAUSE, weltVonKennung\(s\.nutzer\)\) && kampfPruefer\(s\.nutzer\)/g) || []).length === 3, "Wegstein/Splitternetz, Schmuck und Heim-Teleport (Sicherheit 16.12.) prüfen den Kampf nur mit Schalter aus (je Welt)");
 console.log(f ? `\n${f} Fehler` : "\nAlles grün"); process.exit(f ? 1 : 0);
