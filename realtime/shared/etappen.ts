@@ -8,11 +8,12 @@
  * Daten, die beim Laden feststehen (Drop-Tabellen, Plätze, Quests), richten sich nach etappeIrgendwo(n) und werden bei der Nutzung je Welt geprüft.
  */
 import { ETAPPE1_AN } from "./etappe1";
+import { ETAPPE2_AN } from "./etappe2";
 
 export type EtappenWelt = "beta" | "admin";
 export type EtappenModus = "alle" | "admin" | "aus";
 /** Standard je Etappe (Konstanten der Ausgabe) */
-const STANDARD: Record<number, EtappenModus> = { 1: ETAPPE1_AN ? "alle" : "aus" }; /* Etappe 2 (shared/etappe2.ts, nach dem 14.12.) trägt sich hier ein */
+const STANDARD: Record<number, EtappenModus> = { 1: ETAPPE1_AN ? "alle" : "aus", 2: ETAPPE2_AN ? "alle" : "admin" }; /* Etappe 2 (Ziel 30.12.): zuerst nur in der Admin-Welt; live (alle) erst auf das Wort des Nutzers – ETAPPE2_AN bzw. ETAPPE2_WELTEN */
 const istModus = (v: unknown): v is EtappenModus => v === "alle" || v === "admin" || v === "aus";
 /** Modi aus einer Umgebung lesen (ETAPPE<n>_WELTEN); Unbekanntes bleibt beim Standard */
 export function etappenAusUmgebung(env: Record<string, string | undefined> | undefined): Record<number, EtappenModus> {

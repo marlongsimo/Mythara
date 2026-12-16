@@ -58,6 +58,7 @@ export const STILE: Record<Art, Stil[]> = {
 };
 
 export interface Kampfwerte {
+  /** Etappe 2: Anteil weniger Sprint-Verbrauch durch angelegte Teile (Schuhe der Leichtigkeit) */ sprintSpar?: number;
   /** Trefferwert je Angriffsart (nur die der Waffe zählt) und Verteidigung je Angriffsart */ angriff: Record<Art, number>; abwehr: Record<Art, number>;
   /** schaden: Wurfbereich 1 … Max Hit; plus (Magie): Endschaden = Wurf + plus, gerundet; bonus: seit v3 immer 0 (bleibt für alte Aufrufer); takt in Sekunden = ticks × TICK */
   waffe: { art: Art; schaden: [number, number]; plus: number; bonus: number; ticks: number; takt: number; reich: number; flug?: number; /** mehr Max Hit gegen eine Gegnerfamilie */ gegen?: Record<string, number>; /** Fernkampf: was fliegt (Armbrust: Bolzen, sonst Pfeil) – für die Darstellung bei allen Spielern */ geschoss?: "pfeil" | "bolzen"; /** Etappe 2: Spezialangriff der Waffe (shared/spezial.ts) */ spezial?: SpezialId };
@@ -135,6 +136,7 @@ export function kampfwerte(x: SkillXp, angelegt: Partial<Record<Platz, string>>,
   else if (W.art === "fern") { angriff.fern = wurfWert(lv.fernkampf + p("fernkampf") + 8, aus.fernAngriff); schaden = [1, maxHit(lv.fernkampf, p("fernkampf"), aus.fernStaerke)]; }
   else { angriff.magie = wurfWert(lv.magie + p("magie") + 8, aus.genau); schaden = [1, Math.round(maxHitMagie(lv.magie, p("magie"), aus.magieStaerke) * (1 + magieSchaden / 100))]; /* #160: % Magieschaden auf den Max Hit (gerundet, damit +2 % schon ab Max Hit 25 zählen) */ }
   return { angriff, abwehr, waffe: { art: W.art, schaden, plus, bonus: 0, ticks, takt: ticks * TICK, reich, ...(W.flug ? { flug: W.flug } : {}), ...(W.gegen ? { gegen: { ...W.gegen } } : {}), ...(W.art === "fern" ? { geschoss: angelegt.waffe && GEGENSTAENDE[angelegt.waffe] && GEGENSTAENDE[angelegt.waffe].art === "Armbrust" ? "bolzen" as const : "pfeil" as const } : {}), ...(WG && WG.spezial ? { spezial: WG.spezial } : {}) }, stil: s, max: maxLp(x.lp), heldenlevel: hl, skills: { ...NULL_XP, ...x },
+    ...(() => { const sp = ALLE_PLAETZE.reduce((a, pl) => a + ((angelegt[pl] && GEGENSTAENDE[angelegt[pl]!] && GEGENSTAENDE[angelegt[pl]!].sprintSpar) || 0), 0); return sp ? { sprintSpar: sp } : {}; })(),
     ...(sonderVon(angelegt).wut ? { wut: sonderVon(angelegt).wut } : {}), /* Etappe 1: Schmuck mit Sonderwirkung */
     ...(lade > 1 || passiv ? { geladen: true } : {}), ...(passiv ? { passiv } : {}), ...(extra.geladen && extra.gruen ? { gruen: { ...GRUENE_LADUNG } } : {}), ...(extra.bemerken !== undefined && extra.bemerken !== 1 ? { bemerken: extra.bemerken } : {}), ...(() => { const S0 = sets.find((s) => s.heilung); return S0 ? { set: { ...S0.heilung! } } : {}; })() };
 }

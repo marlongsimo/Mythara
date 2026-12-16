@@ -135,5 +135,8 @@
 "{1} ist für dich noch nicht freigeschaltet – der Weg ist noch gesperrt.": "{1} is not unlocked for you yet – the way is still barred.",
 "{1} ist gerade im Kampf – versuch es gleich noch einmal.": "{1} is in a fight right now – try again in a moment.",
 "Dieser Spieler ist nicht mehr da.": "That player is no longer here.",
-"{1} ist weitergezogen.": "{1} has moved on."
+"{1} ist weitergezogen.": "{1} has moved on.",
+"Rucksack und Bank sind voll. Mach Platz und versuch es noch einmal.": "Backpack and Bank are full. Make room and try again.",
+"Nicht alles passte in den Rucksack – der Rest liegt in deiner Bank.": "Not everything fit in the Backpack – the rest is in your Bank.",
+"Rucksack und Bank waren zu voll – ein Teil der Beute ist verloren.": "Backpack and Bank were too full – part of the loot is lost."
 }
