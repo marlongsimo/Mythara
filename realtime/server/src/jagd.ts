@@ -3,14 +3,17 @@
  * Nachrichten (welt.ts): {t:"jagd", tat:"tafel", id} → Angebote, oder mit offenem Auftrag der Dialog der Jagdmeisterin; {t:"jagd", tat:"tauschen", id} (im Dialog bestätigt:
  * abbrechen gegen Marken bzw. kostenlos nach 1 h, dann Angebote); {t:"jagd", tat:"waehlen", nr}; {t:"jagd", tat:"abbrechen"}; {t:"jagd", tat:"stand"}.
  * Antworten: {t:"jagd", angebote, tafel} · {t:"jagd", dialog:"schonAuftrag", tafel, auftrag, kosten, abbruchFrei, marken, genug} · {t:"jagd", auftrag, marken} (Stand)
+ * Laden der Jagdmeisterin (Nutzer 16.12.): {t:"jagd", tat:"laden", id:<Tafel>} → {t:"jagd", laden:{tafel, waren:[{id, name, preis}], marken}};
+ *   {t:"jagd", tat:"kaufen", id:<Tafel>, ware} → {t:"jagd", gekauft:{id, name, preis}, marken} (danach der Stand) oder {t:"jagd", fehler}.
  * · {t:"jagd", abschuss:{typ, ist, soll}} · {t:"jagd", fertig:{typ, n, lohn}} · {t:"jagd", abgebrochen, kosten} · {t:"jagd", fehler}.
  * Kampf-XP ×1,5 je Treffer am Auftragsgegner rechnet die Simulation (jagdTyp am Helden; index.ts setzt ihn über auftrag()).
  * Abschüsse meldet index.ts (jeder Held mit Schaden am Gegner, auch in der Gruppe).
  */
 type Sb = (pfad: string, init?: RequestInit) => Promise<unknown>;
-import { weltVonKennung } from "../../shared/etappen";
-import { jagdVon, jagdSetzen, jagdmarkenDazu, aufnehmen, bodenDazu, QUESTLOHN } from "./inventar";
-import { jagdAn, jagdtafel, jagdAngebote, jagdLohn, abbruchPruefen, TAFEL_WEIT, ABBRUCH_MARKEN, ABBRUCH_FREI_MS, type JagdAngebot, type JagdLohn } from "../../shared/jagd";
+import { weltVonKennung, etappeFuer } from "../../shared/etappen";
+import { GEGENSTAENDE } from "../../shared/gegenstaende";
+import { jagdVon, jagdSetzen, jagdmarkenDazu, aufnehmen, bodenDazu, platzFuer, QUESTLOHN } from "./inventar";
+import { jagdAn, jagdtafel, jagdAngebote, jagdLohn, abbruchPruefen, JAGD_LADEN, JAGD_LADEN_WEIT, TAFEL_WEIT, ABBRUCH_MARKEN, ABBRUCH_FREI_MS, type JagdAngebot, type JagdLohn } from "../../shared/jagd";
 import { MONSTER } from "../../shared/config";
 import { weltRegionBei } from "../../shared/karten";
 
@@ -73,3 +76,21 @@ export function jagdAbschuss(nutzer: string, typ: string, wo?: { x: number; y: n
 export function jagdTypVon(nutzer: string): string | undefined { if (!an(nutzer)) return undefined; const j = jagdVon(nutzer); return j && j.stand ? j.stand.typ : undefined; }
 /** Nur für Tests */
 export function jagdVergessen(): void { angebote.clear(); }
+
+/* ───────── Laden der Jagdmeisterin (Jagdmarken, shared/jagd.ts JAGD_LADEN) ───────── */
+const waren = (nutzer: string) => JAGD_LADEN.filter((w) => GEGENSTAENDE[w.id] && (!w.etappe || etappeFuer(w.etappe, nutzer)));
+function amLaden(nutzer: string, id: string, wo: { x?: number; y?: number }): string | null {
+  if (!an(nutzer)) return "Die Jagdmeisterin hat noch nichts für dich."; const T = jagdtafel(id); if (!T) return "Diese Tafel gibt es nicht.";
+  if (wo.x === undefined || wo.y === undefined || Math.hypot(wo.x - T.x, wo.y - T.y) > JAGD_LADEN_WEIT) return "Geh näher an die Jagdmeisterin."; return null; }
+/** Waren und Marken zeigen. Zurück: Fehlertext oder null */
+export function jagdLaden(nutzer: string, id: string, wo: { x?: number; y?: number }): string | null { if (!H) return "Die Jagd ist nicht eingerichtet.";
+  const f = amLaden(nutzer, id, wo); if (f) return fehler(nutzer, f); const j = jagdVon(nutzer); if (!j) return fehler(nutzer, "Kein Inventar.");
+  H.senden(nutzer, { t: "jagd", laden: { tafel: id, waren: waren(nutzer).map((w) => ({ id: w.id, name: GEGENSTAENDE[w.id].name, preis: w.preis })), marken: j.marken } }); return null; }
+/** Eine Ware gegen Jagdmarken kaufen. Zurück: Fehlertext oder null */
+export function jagdKaufen(nutzer: string, id: string, ware: string, wo: { x?: number; y?: number }): string | null { if (!H) return "Die Jagd ist nicht eingerichtet.";
+  const f = amLaden(nutzer, id, wo); if (f) return fehler(nutzer, f); const W = waren(nutzer).find((w) => w.id === ware); if (!W) return fehler(nutzer, "Das hat die Jagdmeisterin nicht.");
+  const j = jagdVon(nutzer); if (!j) return fehler(nutzer, "Kein Inventar."); if (j.marken < W.preis) return fehler(nutzer, `Dafür brauchst du ${W.preis} Jagdmarken – du hast ${j.marken}.`);
+  if (!platzFuer(nutzer, W.id)) return fehler(nutzer, "Dein Rucksack ist voll.");
+  if (jagdmarkenDazu(H.sb, nutzer, -W.preis) < 0) return fehler(nutzer, "Dafür hast du nicht genug Jagdmarken.");
+  if (!aufnehmen(H.sb, nutzer, W.id, 1)) { jagdmarkenDazu(H.sb, nutzer, W.preis); return fehler(nutzer, "Dein Rucksack ist voll."); }
+  H.senden(nutzer, { t: "jagd", gekauft: { id: W.id, name: GEGENSTAENDE[W.id].name, preis: W.preis }, marken: j.marken - W.preis }); stand(nutzer); return null; }

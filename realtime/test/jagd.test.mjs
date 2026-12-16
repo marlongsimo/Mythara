@@ -10,7 +10,7 @@
  *  – Simulation: jeder Held mit Schaden am Gegner meldet den Abschuss („beteiligt“), auch in der Gruppe
  * Aufruf: node test/jagd.test.mjs
  */
-process.env.JAGD = "an"; process.env.ANKERHOLM = "0";
+process.env.JAGD = "an"; process.env.ANKERHOLM = "0"; process.env.ETAPPE2_WELTEN = "alle"; /* Laden der Jagdmeisterin: Handschuhe brauchen Etappe 2 */
 import { build } from "esbuild"; import { tmpdir } from "node:os"; import { join } from "node:path"; import { unlinkSync } from "node:fs";
 const datei = join(tmpdir(), `riftmere-jagd-${process.pid}.mjs`);
 await build({ stdin: { contents: 'export * as J from "./shared/jagd"; export * as S from "./server/src/jagd"; export * as I from "./server/src/inventar"; export * as QB from "./shared/questbau"; export { MONSTER } from "./shared/config"; export { heldenlevel } from "./shared/kampfwerte"; export { Sim } from "./shared/sim"; export { KARTEN } from "./shared/karten"; export { kampfwerte, NULL_XP } from "./shared/kampfwerte"; export { startAusruestung } from "./shared/gegenstaende";',
@@ -89,4 +89,16 @@ console.log("\nKampf-XP ×1,5 am Auftragsgegner");
   const xpVon = (ziel, n) => { const vor = Object.values(h.xpNeu).reduce((a, b) => a + b, 0); s["abziehen"](ziel, n, h); return Object.values(h.xpNeu).reduce((a, b) => a + b, 0) - vor; };
   const ohne = xpVon(g[0], 6); s.jagdSetzen(id, g[0].typ); const mit = xpVon(g[0], 6), andere = g.find((w) => w.typ !== g[0].typ), fremd = andere ? xpVon(andere, 6) : ohne;
   check(Math.abs(mit - 1.5 * ohne) <= 1 && Math.abs(fremd - ohne) <= 1, `6 Schaden: ohne Auftrag ${ohne} XP, am Auftragsgegner ${mit} XP (×1,5), an anderen ${fremd} XP`); }
+console.log("\nLaden der Jagdmeisterin (Nutzer 16.12.)");
+{ process.env.JAGD = "an"; await laden("ladi", { jagdmarken: 25 }); msg.length = 0;
+  S.jagdLaden("ladi", "test_tafel", { x: 160, y: 160 }); check(/näher/.test((letzte("ladi", "fehler") || {}).fehler || ""), "zu weit von der Jagdmeisterin: abgelehnt");
+  S.jagdLaden("ladi", "test_tafel", { x: 104, y: 100 }); const L = letzte("ladi", "laden");
+  const mitE2 = J.JAGD_LADEN.every((w) => w.etappe === 2), soll = L && L.laden.waren;
+  check(J.JAGD_LADEN.length === 3 && J.JAGD_LADEN.every((w) => w.id.startsWith("haende_") && w.preis === J.JAGD_PREIS_HANDSCHUHE) && J.JAGD_PREIS_HANDSCHUHE === 20 && mitE2, "Laden: die 3 Handschuhe zu je 20 Jagdmarken, nur wo Etappe 2 an ist (Platz „haende“)");
+  check(L && L.laden.marken === 25 && Array.isArray(soll), `Laden zeigt Waren (${soll ? soll.map((w) => w.name + " " + w.preis).join(", ") || "keine – Etappe 2 aus" : "-"}) und 25 Marken`);
+  if (soll && soll.length) { S.jagdKaufen("ladi", "test_tafel", "haende_magie", { x: 104, y: 100 });
+    check(I.anzahlVon("ladi", "haende_magie") === 1 && I.jagdVon("ladi").marken === 5 && letzte("ladi", "gekauft"), "Kauf: Magie-Handschuhe im Rucksack, 20 Marken weg (5 bleiben)");
+    S.jagdKaufen("ladi", "test_tafel", "haende_staerke", { x: 104, y: 100 }); check(/brauchst du 20 Jagdmarken – du hast 5/.test((letzte("ladi", "fehler") || {}).fehler || "") && I.anzahlVon("ladi", "haende_staerke") === 0 && I.jagdVon("ladi").marken === 5, "zu wenig Marken: kein Kauf, Marken bleiben");
+    S.jagdKaufen("ladi", "test_tafel", "splitter", { x: 104, y: 100 }); check(/nicht/.test((letzte("ladi", "fehler") || {}).fehler || ""), "was nicht im Laden steht: abgelehnt"); } }
+
 console.log(f ? `\nJagdaufträge: ${f} FEHLER` : "\nJagdaufträge: alles in Ordnung"); process.exit(f ? 1 : 0);

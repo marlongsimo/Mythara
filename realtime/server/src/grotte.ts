@@ -3,7 +3,7 @@
  *   · „grotte“/„start“: Etappe 2 in dieser Welt, Eintritt (erster Durchgang frei, sonst 15 Splitter), eigene Kopie je Spieler.
  *   · „gehe“ (Ziel), „tippe“ (Irrwisch), „ende“ (aufgeben). Alle 0,5 s ein Schritt (shared/lichtergrotte.ts), danach der Stand an den Browser.
  *   · XP je Aktion sofort (Beruf Splitterbinden); nach Erfolg Bonus-XP, Lichtmarken und ein Lichtfunke (Lootchance, höchstens 10 auf Vorrat).
- *   · „kiste“: ein Lichtfunke → 1–3 Würfe (50/35/15 %) aus der Tabelle des Konzepts. „kaufen“: Liams Laden, 6 Teile je 200 Lichtmarken.
+ *   · „kiste“: ein Lichtfunke → 1–3 Würfe (50/35/15 %) aus der Tabelle des Konzepts. „kaufen“: Liams Laden, die 3 Schuhe je 200 Lichtmarken (die Handschuhe gibt es seit 16.12. bei den Jagdmeisterinnen, shared/jagd.ts JAGD_LADEN).
  * Raum in der Welt (Plan doku/konzepte/lichtergrotte-raum.md): die Grotte ist die Region „lichtergrotte“ (Weltfelder 12320|9600…); der Held läuft mit der normalen Steuerung, der Server rechnet
  * Weltstelle minus Ursprung. „start“ mit welt:true gilt am Grottenmund (Rabenmoor) und setzt den Helden in den Raum; verlässt er ihn, endet der Durchgang.
  * Ohne welt:true läuft die Grotte im eigenen Fenster (Rückfall, Spielerstelle = Fensterfeld).
@@ -23,7 +23,7 @@ type Sb = (pfad: string, init?: RequestInit) => Promise<unknown>;
 export interface GrotteSpieler { nutzer: string; gast: boolean; wx?: number; wy?: number }
 export const BERUF_GROTTE = "splitterbinden", ERSTER_FREI = "grotte_erster_durchgang";
 export const TICK_MS = process.env.GROTTE_TICK_MS !== undefined ? Number(process.env.GROTTE_TICK_MS) : 500;
-export const LADEN: { id: string; preis: number }[] = ["haende_staerke", "fuesse_staerke", "haende_waldlaeufer", "fuesse_fernkampf", "haende_magie", "fuesse_magie"].map((id) => ({ id, preis: 200 }));
+export const LADEN: { id: string; preis: number }[] = ["fuesse_staerke", "fuesse_fernkampf", "fuesse_magie"].map((id) => ({ id, preis: 200 }));
 /* welt: der Held ist der eigene Held in der Spielwelt (Raum in der Welt); sonst Fenster mit eigener Steuerung (Rückfall). draussen: Takte, seit denen der Held nicht im Raum war */
 interface Sitz { welt: boolean; draussen: number; s: GrotteSpieler; z: GrotteZustand; ziel: [number, number] | null; antippen?: number; gutgeschrieben: number; r: () => number }
 const sitze = new Map<GrotteSpieler, Sitz>();
