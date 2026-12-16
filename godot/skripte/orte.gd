@@ -175,7 +175,7 @@ func _chat(text: String) -> void:
 ## Bankschalter/-kiste unter dem Finger: das Modell ist hoch, der Bodenpunkt unter dem Tipp liegt dahinter – daher auch im Bild prüfen (Fehlerliste B2)
 func _bank_im_bild(bild: Vector2, kamera: Camera3D) -> Dictionary:
 	var best := {}
-	var bd := 70.0
+	var bd := Werte.zahl("tipp.bank", 70.0)
 	for art in ["schalter", "kisten"]:
 		for s in bank.get(art, []):
 			var mz: float = float(s["z"]) - (SCHALTER_VOR if art == "schalter" else 0.0)   # Treffer am Modell, Ziel bleibt der Stehplatz
@@ -195,14 +195,14 @@ func tipp(bild: Vector2, p: Vector3, kamera: Camera3D, held_pos: Vector3) -> boo
 	# Bankmitarbeiter im Bild
 	for i in bankier_da:
 		var sp := kamera.unproject_position((bankier_da[i]["wurzel"] as Node3D).position + Vector3(0, 1.0, 0))
-		if sp.distance_to(bild) < 60.0:
+		if sp.distance_to(bild) < Werte.zahl("tipp.figur", 60.0):
 			var b: Dictionary = bank["bankiers"][i]
 			_bank_oeffnen(bankier_ort(b), held)
 			return true
 	# Kapitän im Bild: hingehen und nach den Zielen fragen (Antwort kommt als Gespräch)
 	for i in kapitaen_da:
 		var sp2 := kamera.unproject_position((kapitaen_da[i]["wurzel"] as Node3D).position + Vector3(0, 1.0, 0))
-		if sp2.distance_to(bild) < 60.0:
+		if sp2.distance_to(bild) < Werte.zahl("tipp.figur", 60.0):
 			if Netz.has_method("schiff_ziele"):
 				var k: Dictionary = schiffe["haefen"][i]["kapitaen"]
 				Netz.schiff_ziele(_stand(Vector2(k["x"], k["z"]), held, 2.4))   # Netz läuft hin und fragt die Ziele (reise_ereignis)
@@ -255,7 +255,7 @@ func kontor_bei(p: Vector3) -> Dictionary:
 	if not Netz.has_method("markt_an") or not Netz.markt_an():
 		return {}
 	for k in Netz.kontore().get("kontore", []):
-		if Vector2(float(k["x"]) - p.x, float(k["y"]) - p.z).length() < KONTOR_TIPP:
+		if Vector2(float(k["x"]) - p.x, float(k["y"]) - p.z).length() < Werte.zahl("tipp.kontor_felder", KONTOR_TIPP):
 			return k
 	return {}
 
@@ -312,7 +312,8 @@ func _interaktion_bei(p: Vector3):
 		var d := Vector2(float(ia[2]) - p.x, float(ia[3]) - p.z).length()
 		var tuer: bool = ia.size() > 6 and ia[6] is Dictionary
 		# Lesetexte (Schilder, Haustüren) fangen nur einen Tipp ganz nah am Ding ab; sonst schluckten sie jeden Tipp im Haus ohne Ziel (Fehlerliste B1)
-		var radius := float(ia[4]) + 0.4 if (tuer or String(ia[1]) == "eingang") else minf(float(ia[4]) + 0.4, 1.0)
+		var zu := Werte.zahl("tipp.schild_zusatz", 0.4)
+		var radius := float(ia[4]) + zu if (tuer or String(ia[1]) == "eingang") else minf(float(ia[4]) + zu, Werte.zahl("tipp.schild_max", 1.0))
 		if d <= radius and d < bd:
 			bd = d
 			best = ia

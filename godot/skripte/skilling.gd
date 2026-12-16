@@ -602,7 +602,7 @@ func antippen(bild: Vector2, kamera: Camera3D, held_pos: Vector3) -> bool:
 ## Index der Sammelstelle unter dem Bildpunkt (−1 = keine)
 func _stelle_finden(bild: Vector2, kamera: Camera3D) -> int:
 	var best := -1
-	var bd := 60.0
+	var bd := Werte.zahl("tipp.sammelstelle", 60.0)
 	for i in da:
 		var o: Array = objekte[i]
 		if (da[i] as Node3D).visible == false:
@@ -700,7 +700,7 @@ func werkstatt_antippen(bild: Vector2, kamera: Camera3D, held_pos: Vector3) -> b
 
 func _werkstatt_finden(bild: Vector2, kamera: Camera3D, held_pos: Vector3) -> Dictionary:
 	var best: Dictionary = {}
-	var bd := 70.0
+	var bd := Werte.zahl("tipp.werkstatt", 70.0)
 	for w in Netz.handwerk().get("werkstaetten", []):
 		var wx: float = w["x"]
 		var wz: float = w["y"]
@@ -752,7 +752,7 @@ func _wegstein_finden(bild: Vector2, kamera: Camera3D, held_pos: Vector3) -> Dic
 	if not _wegsteine_geladen:
 		_wegsteine_laden()
 	var best: Dictionary = {}
-	var bd := 70.0
+	var bd := Werte.zahl("tipp.wegstein", 70.0)
 	for w in _wegsteine:
 		if Vector2(w["x"] - held_pos.x, w["z"] - held_pos.z).length() > RADIUS:
 			continue
