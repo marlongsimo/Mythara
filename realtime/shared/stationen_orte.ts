@@ -9,7 +9,7 @@ export interface StationOrt { x: number; y: number }
 /* Neu setzen und löschen (Wort des Nutzers 15.12.): Schlüssel mit „ws_“ (von der Werkstatt) legen neue Stationen an; null löscht eine Station des Codes;
    ein fehlender Schlüssel behält die Stelle aus dem Code (Schutz vor versehentlichem Verlust). welt/stationen_verweise.json listet, welche Kennungen Quests und Tests brauchen. */
 type Tabelle<T> = Record<string, (StationOrt & T) | null>;
-export const STATIONEN_ORTE = ORTE as unknown as { werkstaetten: Tabelle<{ station?: string }>; bankschalter: Tabelle<object>; /** entfallen (15.12.: die Bank ist der Schalter) */ bankgebaeude?: Tabelle<object>; bankkisten: Tabelle<object>; salons?: Tabelle<object> };
+export const STATIONEN_ORTE = ORTE as unknown as { werkstaetten: Tabelle<{ station?: string }>; bankschalter: Tabelle<object>; /** entfallen (15.12.: die Bank ist der Schalter) */ bankgebaeude?: Tabelle<object>; bankkisten: Tabelle<object>; /** Handelskontore (Großmarkt, Leitstelle 16.12.: mehrere, ein Markt) */ kontore?: Tabelle<{ name?: string }>; salons?: Tabelle<object> };
 /** Kennungen, die die Werkstatt neu anlegt */
 export const NEU_PRAEFIX = "ws_";
 /** In der Datei gelöscht (null)? */
