@@ -155,6 +155,7 @@ TESTS=(
   stationen-orte
   stationen-neu
   bank-wand
+  bot-markierung
   laden-kreislauf
   sicherheit-klein
   sicherheit-kampf
