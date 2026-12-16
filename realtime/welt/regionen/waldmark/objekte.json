@@ -22,7 +22,7 @@
  {"id":"taverne_bank","objekt":"dorf_bank_01","x":39.5,"y":28.68},
  {"id":"bank","objekt":"waldmark_bank_holz_01","x":59,"y":29},
  {"id":"schmiede_kiste","objekt":"dorf_kiste_01","x":79.5,"y":30.77},
- {"id":"brunnen","objekt":"dorf_brunnen_01","x":48,"y":32.85},
+ {"id":"brunnen","objekt":"dorf_brunnen_01","x":48,"y":31.85},
  {"id":"b0144","objekt":"stil_eiche_01","x":5.5,"y":38.5,"s":1.02},
  {"id":"stand_1","objekt":"dorf_marktstand_01","x":39.5,"y":39},
  {"id":"markt_kiste_1","objekt":"dorf_kiste_01","x":41.5,"y":38.78},
