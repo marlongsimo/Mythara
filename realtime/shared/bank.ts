@@ -9,7 +9,7 @@
 
 /** So viele verschiedene Gegenstände fasst ein Bankkonto */
 import { STATIONEN_ORTE, stellenAbgleichen } from "./stationen_orte";
-import { werkstattErreichbar } from "./handwerk";
+import { werkstattErreichbar, versperrt } from "./handwerk";
 import { weltFelderSperren } from "./karten";
 import { stationsFelder } from "./stationen_kollision";
 export const BANK_PLAETZE = 200;
@@ -102,14 +102,21 @@ export const istBankkiste = (id: string): boolean => BANKKISTEN.some((k) => k.id
 /** Bugfix des Nutzers 15.12.: die Bank ging durch die Wand auf (nur der Abstand zählte). Jetzt zusätzlich wie bei den Werkstätten (#57):
     vom Feld des Spielers in wenigen Schritten über freie Felder bis neben die Stelle – durch eine Mauer geht das nicht */
 const erreichbar = (x: number, y: number, z: { x: number; y: number }): boolean => werkstattErreichbar(x, y, z);
+/** Bugfix Build 112 (Bank der Waldmark von außen vor der Südwand): am Schalter zusätzlich freie Sicht im Gehraster – die Strecke Held → Stehplatz kreuzt kein
+    versperrtes Feld (das letzte 1,0 Feld vor dem Stehplatz ausgenommen, wie die App: godot orte.gd _sicht). Durch die offene Tür geht es, durch die Mauer daneben nicht. */
+export function schalterSicht(x: number, y: number, z: { x: number; y: number }): boolean {
+  const d = Math.hypot(z.x - x, z.y - y); if (d <= 1) return true;
+  for (let t = 0; t <= d - 1; t += 0.1) { const i = Math.floor(x + ((z.x - x) * t) / d), j = Math.floor(y + ((z.y - y) * t) / d); if (versperrt(i, j)) return false; }
+  return true; }
+const amSchalter = (x: number, y: number, z: { x: number; y: number }): boolean => erreichbar(x, y, z) && schalterSicht(x, y, z);
 export const nahAnBankkiste = (ort: string, x: number, y: number): boolean => BANKKISTEN.some((k) => k.ort === ort && Math.hypot(k.x - x, k.y - y) <= BANK_WEIT && erreichbar(x, y, k));
 /** Was an einer Bankkiste geht: ablegen (auch alles) und abheben */
 export const KISTE_TATEN = new Set(["ein", "ab", "alles"]);
 
 /** Steht man nah genug an einer Bank? Am Schalter oder beim Bankier (Wort des Nutzers 15.12.: der Schalter ist anklickbar, der Bankier öffnet die Bank über seinen Dialog wie bisher) */
 export function nahAnBank(ort: string, x: number, y: number): boolean {
-  return BANKSCHALTER.some((b) => b.ort === ort && Math.hypot(b.x - x, b.y - y) <= BANK_WEIT && erreichbar(x, y, b))
-    || BANKIERS.some((b) => { if (b.ort !== ort || Math.hypot(b.x - x, b.y - y) > BANK_WEIT) return false; const S = BANKSCHALTER.find((s) => s.id === b.schalter); return erreichbar(x, y, S || b); }); /* Bankier hinter dem Tresen: man muss an seinen Schalter kommen */
+  return BANKSCHALTER.some((b) => b.ort === ort && Math.hypot(b.x - x, b.y - y) <= BANK_WEIT && amSchalter(x, y, b))
+    || BANKIERS.some((b) => { if (b.ort !== ort || Math.hypot(b.x - x, b.y - y) > BANK_WEIT) return false; const S = BANKSCHALTER.find((s) => s.id === b.schalter); return S ? amSchalter(x, y, S) : erreichbar(x, y, b); }); /* Bankier hinter dem Tresen: man muss an seinen Schalter kommen */
 }
 /* Kollision an Stationen (Nutzer, nach Build 104): unter Bankschaltern und Bankkisten sind die Felder gesperrt – dieselben Stellen wie in der App
    (godot/export/bank_dump.mjs: BANKSCHALTER und BANKKISTEN dieser Datei), dieselben Maße (shared/stationen_kollision.ts). Schalter: x/y ist der Stehplatz des Kunden,
