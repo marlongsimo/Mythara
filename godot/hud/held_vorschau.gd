@@ -52,6 +52,7 @@ func _ready() -> void:
 	_wurzel = _figur_bauen()
 	vp.add_child(_wurzel)
 	_ruhe_starten()
+	_erst_zeigen()
 	_wurzel.rotation_degrees.y = (float(_richtung) - 2.0) * 45.0
 	var k := Camera3D.new()
 	k.fov = 30.0
@@ -123,6 +124,15 @@ func _figur_bauen() -> Node3D:
 			_ap = ap
 			_ruhe = ruhe
 	return wurzel
+
+## Erst sichtbar, wenn die Ruhe-Pose im Skelett angekommen ist (zwei Bilder): ein frischer Aufbau zeigt sonst ein Bild lang die T-Pose
+func _erst_zeigen() -> void:
+	modulate.a = 0.0
+	for i in 2:
+		await get_tree().process_frame
+		if not is_inside_tree():
+			return
+	modulate.a = 1.0
 
 ## Ruhe-Animation starten, sobald die Figur im Baum hängt, und die Pose sofort anwenden – sonst zeigt der erste Frame nach jedem Neuaufbau die T-Pose
 func _ruhe_starten() -> void:

@@ -15,6 +15,7 @@ func _ready() -> void:
 	var held: Dictionary = Spielzustand.held
 	var al: Dictionary = held.get("aussehen", {}) if held.get("aussehen") is Dictionary else {}
 	salon["alt"] = al.duplicate()
+	_held_aussehen_alt = al.duplicate()
 	_a = al.duplicate() if not al.is_empty() else _a
 	for k in ["g", "frisur", "bart", "haar", "haut", "oberteil"]:
 		if not _a.has(k):
@@ -24,7 +25,19 @@ func _ready() -> void:
 		Spielzustand.connect("salon_ergebnis", _ergebnis)
 	super._ready()
 	if Spielzustand.has_signal("held_geaendert"):
-		Spielzustand.held_geaendert.connect(func(): if not _grussmodus: _neu())
+		Spielzustand.held_geaendert.connect(_held_geaendert)
+
+## held_geaendert kommt mit jedem Spieltakt (zweimal je Sekunde: Lage, Waffe, Berufe …). Neu aufbauen nur, wenn sich das Aussehen
+## wirklich geändert hat – sonst entstand die Vorschau zweimal je Sekunde neu und zeigte dabei kurz die T-Pose (Befund Build 112).
+var _held_aussehen_alt := {}
+func _held_geaendert() -> void:
+	var al = Spielzustand.held.get("aussehen", {})
+	var neu: Dictionary = al if al is Dictionary else {}
+	if neu.hash() == _held_aussehen_alt.hash():
+		return
+	_held_aussehen_alt = neu.duplicate()
+	if not _grussmodus:
+		_neu()
 
 ## Das HUD ist selbst eine Skala (Entwurfshöhe 923): hier nicht noch einmal skalieren, sondern die Größe des HUD übernehmen
 func _anpassen() -> void:
