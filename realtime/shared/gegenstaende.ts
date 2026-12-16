@@ -1049,6 +1049,9 @@ GEGENSTAENDE.schiffsbeschlaege = { id: "schiffsbeschlaege", name: "Schiffsbeschl
   T("waldmagier_rock", "Waldmagier-Rock", "beine", "Stoffrüstung", "ruestung.beine.waldmagier", [6, 6, 18], { genau: 22 }, "holzfaellerei", "Ein Rock aus Bast und Blättern. Mit der Robe zusammen: +3 unsichtbare Stufen Holzfällerei. Je Teil +0,5 % Holzfällerei-XP.");
   T("bergmann_jacke", "Bergmann-Jacke", "brust", "Leichte Rüstung", "ruestung.brust.bergmann", [55, 48, 30], { fernAngriff: 18, genau: -15 }, "bergbau", "Zähes Leder mit Erzplättchen. Viel Schutz im Nahkampf, wenig Angriff. Je Teil +0,5 % Bergbau-XP.");
   T("bergmann_hose", "Bergmann-Hose", "beine", "Leichte Rüstung", "ruestung.beine.bergmann", [30, 24, 15], { fernAngriff: 11, genau: -10 }, "bergbau", "Eine Lederhose mit Knieplatten aus Erz. Mit der Jacke zusammen: +3 unsichtbare Stufen Bergbau. Je Teil +0,5 % Bergbau-XP.");
+  /* Symbolbilder der neuen Modelle des Nutzers (Godot-Spiel #625, 16.12.): Mann-Fassung je Ebene, für alle 12 Teile (Hände, Füße, Waldmagier, Bergmann) */
+  for (const id of ["haende_staerke", "haende_waldlaeufer", "haende_magie", "fuesse_staerke", "fuesse_fernkampf", "fuesse_magie", "fuesse_abwehr", "fuesse_leichtigkeit", "waldmagier_robe", "waldmagier_rock", "bergmann_jacke", "bergmann_hose"]) {
+    const G = GEGENSTAENDE[id]; if (G && G.ebenen && G.ebenen[0]) G.bild = `img/figuren-echt3d/held5/held5mann.teile/${G.ebenen[0]}.symbol.webp`; }
   SETS.waldmagier = { id: "waldmagier", name: "Waldmagier", teile: ["waldmagier_robe", "waldmagier_rock"], berufStufen: { beruf: "holzfaellerei", plus: 3 }, text: "Robe und Rock angelegt: +3 unsichtbare Stufen Holzfällerei, die Schläge gelingen öfter." };
   SETS.bergmann = { id: "bergmann", name: "Bergmann", teile: ["bergmann_jacke", "bergmann_hose"], berufStufen: { beruf: "bergbau", plus: 3 }, text: "Jacke und Hose angelegt: +3 unsichtbare Stufen Bergbau, die Schläge gelingen öfter." };
 }
