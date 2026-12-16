@@ -121,6 +121,14 @@ export async function istAdmin(sb: WeltHilfen["sb"], nutzer: string): Promise<bo
   const r = await sb("/rest/v1/rpg_admins?select=user_id&user_id=eq." + nutzer).catch(() => null); return Array.isArray(r) && r.length > 0; }
 export function systemAn(nutzer: string, text: string): number { let n = 0; for (const s of spieler) if (s.nutzer === nutzer) { senden(s, { t: "chat", kanal: "system", text, zeit: Date.now() }); n++; } return n; }
 export const TELEPORT_PAUSE_MS = Number(process.env.TELEPORT_PAUSE_MS || 5 * 60 * 1000); const teleportZuletzt = new Map<string, number>();
+/** Entscheidung des Nutzers 16.12.: Heim-Teleport erst HEIM_KAMPF_RUHE_MS nach dem letzten Kampf – immer, unabhängig von Etappe 1 (Wegstein, Splitternetz, Schmuck: wie bisher) */
+export const HEIM_KAMPF_RUHE_MS = Number(process.env.HEIM_KAMPF_RUHE_MS || 15_000); const kampfZuletzt = new Map<string, number>();
+/** Wann war dieses Konto zuletzt im Kampf? (alle 0,5 s nachgesehen, dazu bei jeder Teleport-Frage) */
+function kampfMerken(nutzer: string, jetzt = Date.now()): void { if (kampfPruefer(nutzer)) kampfZuletzt.set(nutzer, jetzt); }
+setInterval(() => { const jetzt = Date.now(); for (const s of spieler) if (!s.gast && s.nutzer) kampfMerken(s.nutzer, jetzt);
+  for (const [n, t] of kampfZuletzt) if (jetzt - t > HEIM_KAMPF_RUHE_MS * 4) kampfZuletzt.delete(n); }, 500).unref();
+/** Restzeit bis zum Heim-Teleport wegen Kampf (ms, 0 = frei) */
+export function heimKampfRest(nutzer: string, jetzt = Date.now()): number { kampfMerken(nutzer, jetzt); const t = kampfZuletzt.get(nutzer); return t === undefined ? 0 : Math.max(0, t + HEIM_KAMPF_RUHE_MS - jetzt); }
 /* Wegstein (shared/wegstein.ts, Phase 3a): eigene Abklingzeit; das Ziel merkt sich der Server 2 min lang (bis die neue Kampfverbindung steht) – die Kampfwelt (index.ts zoneBetreten) setzt den Helden dorthin,
    nicht an die Stelle, die der Browser meldet */
 /** Abklingzeit von Wegstein, Splitternetz und Schmuck – je Anfrage gelesen, damit der Schalter REISE_OHNE_PAUSE ohne Neustart der Logik greift */
@@ -468,7 +476,7 @@ export function weltVerbindung(ws: WebSocket, url: URL, H: WeltHilfen): void { w
     else if (e.t === "teleport") { /* fragt vor dem Teleport: erlaubt (und ab jetzt 5 Minuten Pause) oder die Restzeit */
       if (s.gast) { senden(s, { t: "teleport", ok: true, gast: true }); return; }
       if (ankerholmLaeuft(s.nutzer)) { senden(s, { t: "teleport", ok: false, rest: 0, text: INSEL_TEXT }); return; } /* #190 */
-      if (reiseKampfGesperrt(process.env.REISE_OHNE_PAUSE, weltVonKennung(s.nutzer)) && kampfPruefer(s.nutzer)) { senden(s, { t: "teleport", ok: false, rest: 0, text: "Mitten im Kampf geht das nicht." }); return; } /* Sicherheit 16.12.: wie Wegstein und Schmuck */
+      { const rk = heimKampfRest(s.nutzer, jetzt); if (rk > 0) { senden(s, { t: "teleport", ok: false, rest: rk, kampf: true, text: `Du bist noch im Kampf – in ${Math.ceil(rk / 1000)} s geht es.` }); return; } } /* Nutzer 16.12.: erst 15 s nach dem Kampf, immer (auch mit Etappe 1) */
       const rest = (teleportZuletzt.get(s.nutzer) || 0) + TELEPORT_PAUSE_MS - jetzt; if (rest > 0) { senden(s, { t: "teleport", ok: false, rest }); return; }
       alleStop(s); const q = teleportZiel(H, s.nutzer, HEIM.x, HEIM.y, HEIM.region, true); teleportZuletzt.set(s.nutzer, Date.now()); /* die Pause läuft ab dem Sprung (das erste Würfeln kann die Kampfwelt eröffnen) */ /* der Server setzt die Position, nicht der Browser */ senden(s, { t: "teleport", ok: true, x: q.x, y: q.y }); }
     else if (e.t === "dialogzu") gespraechEnde(s.nutzer);
