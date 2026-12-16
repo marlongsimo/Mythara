@@ -7,21 +7,6 @@
  },
  "wanderer": [
   {
-   "datei": "npc_nia",
-   "drinnen": [
-    65,
-    26,
-    67,
-    27
-   ],
-   "draussen": [
-    63,
-    29,
-    68,
-    30
-   ]
-  },
-  {
    "datei": "npc_buergermeister_waldmark",
    "drinnen": [
     35,

@@ -114,7 +114,7 @@ for fg in []:
 wache = next(fg for fg in spiel["figuren"] if fg["figur"] == "wache")
 # Rechtecke (x0, z0, x1, z1 einschließlich, Weltfelder minus 6400) aus welt3d/npc3d.ts WANDERER
 WANDERER = [
-    {"datei": "npc_nia", "drinnen": [65, 26, 67, 27], "draussen": [63, 29, 68, 30]},
+    # Nia nicht mehr als Wanderer: sie steht als echte Figur vom Server am Salon (netz/npcs.json salon_nia, #501/#503) – sonst gab es zwei Nias (Befund Build 112)
     {"datei": "npc_buergermeister_waldmark", "drinnen": [35, 14, 41, 18], "draussen": None},
     {"datei": "npc_marktfrau", "drinnen": [42, 28, 55, 37], "draussen": None},
     {"datei": "npc_alter_bauer", "drinnen": [42, 28, 55, 37], "draussen": None},
