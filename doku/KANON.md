@@ -872,3 +872,5 @@ Ersetzt die bisherige Beute-Regel für die Skilling-Bosse. Axt und Spitzhacke al
 - **Karawane geliefert** (Nutzer 16.12.): Kamele (stehend, mit Halfter, liegend, beladen), Karawanenwagen, Karawanenkarren und Erzwagen für Steinhag, in doku/uebergabe/eingang/karawane/Karawane.zip. Einbau durch Welt & Werkstatt.
 - **Kontor-Fenster Godot** (Nutzer 16.12.): Entwurf freigegeben. **Spezial-Schnellknopf im HUD:** vorerst nicht.
 - **Heim-Teleport nach dem Kampf** (Nutzer 16.12.): erst möglich, wenn man 15 s aus dem Kampf heraus ist, immer, auch mit Etappe 1. Die 5-min-Pause bleibt. Wegstein, Splitternetz und Schmuck unverändert.
+- **Händler in den Kontoren** (Nutzer 16.12.): In beiden Kontoren stehen 1–2 Händler hinter dem Tresen. Antippen öffnet das Kontor-Fenster.
+- **Build für das große Update** (Nutzer 16.12.): kein Zwischen-Build, sondern ein gebündelter App-Build, wenn Etappe 1 und 2, Kontor und Lagerscheine komplett sind.
