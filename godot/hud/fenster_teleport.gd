@@ -19,6 +19,8 @@ func _oeffnen() -> void:
 		schliessen.emit()
 		return
 	var ziele = GhHilfe.zustand("wegziele")
+	if ziele == null and Netz.has_method("wegziele") and not Netz.splitternetz().is_empty():
+		ziele = Netz.wegziele()   # freie Ziele: Splitternetz (Etappe 1) bzw. die freigeschalteten alten Wegstein-Ziele
 	var liste: Array = []
 	if ziele is Array:
 		for z in ziele:

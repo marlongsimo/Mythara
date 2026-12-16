@@ -138,5 +138,7 @@
 "{1} ist weitergezogen.": "{1} has moved on.",
 "Rucksack und Bank sind voll. Mach Platz und versuch es noch einmal.": "Backpack and Bank are full. Make room and try again.",
 "Nicht alles passte in den Rucksack – der Rest liegt in deiner Bank.": "Not everything fit in the Backpack – the rest is in your Bank.",
-"Rucksack und Bank waren zu voll – ein Teil der Beute ist verloren.": "Backpack and Bank were too full – part of the loot is lost."
+"Rucksack und Bank waren zu voll – ein Teil der Beute ist verloren.": "Backpack and Bank were too full – part of the loot is lost.",
+"Das ist kein Lagerschein.": "That is not a storage note.",
+"Nur {n} umgewandelt – zu wenig Platz im Rucksack. Der Rest bleibt Lagerschein.": "Only {n} converted – not enough room in the Backpack. The rest stays a storage note."
 }

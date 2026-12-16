@@ -409,6 +409,18 @@ export function beuteLegen(sb: Sb, nutzer: string, g: string, n: number, inBank 
   let b = 0; if (r < n) { const B = bankVon(e), fach = B.find((x) => x[0] === g && !x[2]), platz = fach ? -1 : B.findIndex((x) => x[0] === g && x[1] === 0);
     if (fach || platz >= 0 || B.length < BANK_PLAETZE) { b = Math.min(n - r, BANK_MAX - (fach ? fach[1] : 0)); if (b > 0) { if (fach) fach[1] += b; else if (platz >= 0) B[platz] = [g, b]; else B.push([g, b]); } else b = 0; } }
   if (r || b) geaendert(sb, nutzer, e); return { rucksack: r, bank: b }; }
+/** Etappe 1, Lagerschein einlösen (lagerscheine.md, Nutzer 30.11.): „benutzen auf“ Bankschalter, Bankkiste oder Bankmitarbeiter → „Wie viele umwandeln?“.
+ *  n Stück (≤ 0 = alle) des Scheins im Fach werden echte Gegenstände im Rucksack; reicht der Platz nicht, wird umgewandelt, was passt, der Rest bleibt Schein.
+ *  Zurück: { k: umgewandelt, text: Fehler-/Hinweistext oder null } */
+export function scheinEinloesen(sb: Sb, nutzer: string, fach: number, n: number): { k: number; text: string | null } { const e = je.get(nutzer); if (!e) return { k: 0, text: "Kein Inventar." };
+  const R = e.inv.rucksack, f = istFach(fach) ? R[fach] : null; if (!f || !istSchein(fachD(f))) return { k: 0, text: "Das ist kein Lagerschein." };
+  const g = fachG(f), n0 = fachN(f), d = ohneSchein(fachD(f)), will = Math.min(n > 0 ? n : n0, n0), vorher = R.map((x) => (x && typeof x !== "string" ? { ...x, ...(x.d ? { d: { ...x.d } } : {}) } : x));
+  let k = 0;
+  if (will >= n0) { R[fach] = null; k = einlegen(e, g, will, d); if (k < will) { e.inv.rucksack = vorher.slice(); k = 0; } } /* alles: das Fach des Scheins wird frei; passt nicht alles, zurück und nur einen Teil */
+  if (!k) { const R2 = e.inv.rucksack, S2 = R2[fach] as { g: string; n: number }, m = Math.min(will, fachN(S2) - 1); if (m > 0) { S2.n -= m; k = einlegen(e, g, m, d); S2.n += m - k; } }
+  if (!k) return { k: 0, text: "Dein Rucksack ist voll." };
+  geaendert(sb, nutzer, e); /* wie Abheben: kein „aufgenommen“ für Quests */
+  return { k, text: k < will ? `Nur ${k} umgewandelt – zu wenig Platz im Rucksack. Der Rest bleibt Lagerschein.` : null }; }
 /** Alles einzahlen: den ganzen Rucksack oder die ganze angelegte Ausrüstung. Zurück: Fehler-/Hinweistext oder null */
 export function bankAlles(sb: Sb, nutzer: string, was: "rucksack" | "ausruestung"): string | null { const e = je.get(nutzer); if (!e) return "Kein Inventar."; let fehler: string | null = null, etwas = false;
   if (was === "rucksack") { for (const g of [...new Set(kompakt(e.inv.rucksack).map(fachG))]) { const r = einzahlen(e, g, 0); if (r) fehler = r; else etwas = true; } if (!etwas && !fehler) return "Dein Rucksack ist leer."; }
