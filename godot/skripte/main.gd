@@ -1068,6 +1068,14 @@ func _kamera_setzen() -> void:
 func _npc_antippen(pos: Vector2) -> bool:
 	if figuren_verwalter == null or hud_node == null:
 		return false
+	var best := npc_bei_bild(pos)
+	if best == "":
+		return false
+	npc_sprechen(best)
+	return true
+
+## Ansprechbare Figur unter einem Bildpunkt ("" = keine): die Figur, deren Füße, Brust oder Kopf dem Tipp am nächsten sind
+func npc_bei_bild(pos: Vector2) -> String:
 	var best := ""
 	var bd := Werte.zahl("tipp.figur", 60.0)
 	for n in figuren_verwalter.knoten:
@@ -1082,10 +1090,7 @@ func _npc_antippen(pos: Vector2) -> bool:
 			if sp.distance_to(pos) < bd:
 				bd = sp.distance_to(pos)
 				best = String(n).substr(4)
-	if best == "":
-		return false
-	npc_sprechen(best)
-	return true
+	return best
 
 ## Mit einer festen Figur reden (Händler: Gruß und Laden, Quest: Gespräch vom Server, Nia: Salon, Kontor/Jagd: Fenster). Auch von orte.gd (Schild an der Figur)
 func npc_sprechen(best: String) -> bool:
@@ -1131,14 +1136,34 @@ func _npc_ersatz(id: String) -> void:
 func _dialog_zeigen(m: Dictionary) -> void:
 	if hud_node == null:
 		return
-	var offen := false
-	if "_offen" in hud_node and hud_node._offen == "dialog" and hud_node._fenster != null and is_instance_valid(hud_node._fenster):
-		var inh = hud_node._fenster.inhalt.get_child(0) if hud_node._fenster.inhalt.get_child_count() > 0 else null
-		if inh != null and inh.has_method("nachricht"):
-			inh.nachricht(m)
-			offen = true
-	if not offen and not m.get("ende", false):
-		hud_node.fenster_oeffnen("dialog", "dialog")
+	dialog_leiten(hud_node, m)
+
+## Server-Nachricht {t:"dialog", npc, …} ans Gesprächsfenster: offenes Fenster desselben NPC bekommt sie weiter, sonst neues Fenster mit genau dieser Nachricht.
+## Vorher (Build 114): das Gesprächsfenster sitzt als „direktes“ Fenster in hud._fenster_rf, hier wurde nur hud._fenster gefragt – jede weitere Nachricht
+## schaltete das Fenster per fenster_oeffnen zu bzw. auf, und das neue Fenster nahm das gemerkte alte Gespräch (Fenna statt Udo).
+static func dialog_leiten(hud: Node, m: Dictionary) -> void:
+	var inh = dialog_fenster(hud)
+	var npc := String(m.get("npc", ""))
+	if inh != null:
+		if npc == "" or String(inh.call("npc")) == "" or String(inh.call("npc")) == npc:
+			inh.call("nachricht", m)
+			return
+		hud.call("fenster_schliessen")   # anderer NPC: altes Gespräch zu, neues Fenster
+	if not m.get("ende", false):
+		hud.call("fenster_oeffnen", "dialog", "dialog", m)
+
+## das offene Gesprächsfenster im HUD oder null
+static func dialog_fenster(hud: Node):
+	if hud == null or not ("_offen" in hud) or String(hud.get("_offen")) != "dialog":
+		return null
+	for f in [hud.get("_fenster_rf"), hud.get("_fenster")]:
+		if f == null or not is_instance_valid(f):
+			continue
+		if (f as Node).has_method("nachricht") and (f as Node).has_method("npc"):
+			return f
+		if "inhalt" in f and f.inhalt.get_child_count() > 0 and f.inhalt.get_child(0).has_method("nachricht"):
+			return f.inhalt.get_child(0)
+	return null
 
 func _ziel_setzen(pos: Vector2) -> void:
 	if online and float(Spielzustand.herstellen.get("glut_bis", 0)) > float(Time.get_ticks_msec()):

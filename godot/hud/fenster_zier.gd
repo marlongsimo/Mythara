@@ -295,9 +295,17 @@ static func tex_aus(v) -> Texture2D:
 			return load(p)
 	return null
 
+## Tipp gilt als erledigt (kein Lauf-Tipp in die Welt). Muss VOR einer Tat stehen, die die getippte Fläche abbaut: Godot gibt ein Ereignis,
+## dessen Control während gui_input verschwindet, sonst an _unhandled_input weiter (main.gd: Held lief zur Stelle hinter dem Fenster, Build 114).
+static func verbraucht() -> void:
+	var b := Engine.get_main_loop() as SceneTree
+	if b != null and b.root != null:
+		b.root.set_input_as_handled()
+
 ## Antippen/Klick einer Fläche (linke Maustaste, Loslassen)
 static func klickbar(c: Control, tat: Callable) -> void:
 	c.mouse_filter = Control.MOUSE_FILTER_STOP
 	c.gui_input.connect(func(e: InputEvent):
 		if e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT:
+			verbraucht()   # VOR der Tat: baut die Tat die Fläche ab (Antworten neu, Fenster zu), gäbe Godot den Tipp sonst an die Welt weiter – der Held lief los (Build 114)
 			tat.call())
