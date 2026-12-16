@@ -126,25 +126,39 @@ func _stand(ort: Vector2, held: Vector2, r: float, sicht := false) -> Vector2:
 			break
 	return best
 
+## Bankier hinter dem Tresen: die Bank öffnet an seinem Schalter (Stehplatz des Kunden), wie der Server (nahAnBank: S || b)
+func bankier_ort(b: Dictionary) -> Vector2:
+	for sc in bank["schalter"]:
+		if String(sc["id"]) == String(b.get("schalter", "")):
+			return Vector2(float(sc["x"]), float(sc["z"]))
+	return Vector2(float(b["x"]), float(b["z"]))
+
 func _bank_oeffnen(ort: Vector2, held: Vector2, kiste := false) -> void:
-	var stand := _stand(ort, held, 2.4, true)
+	# Schalter: ort IST der Stehplatz des Kunden (Stationsdaten) – genau dorthin laufen; die Wegsuche des Servers führt durch die Tür hinein,
+	# auch wenn man von außen oder hinten tippt (Wunsch des Nutzers). Kiste: ort ist das Feld der Kiste, Stehplatz frei daneben mit Sicht.
+	var stand := ort if not kiste else _stand(ort, held, 2.4, true)
+	Spielzustand.tat_zeigen(Tx.t("Ablegen/Abheben") if kiste else Tx.t("Bank öffnen"))   # Anzeige oben wie „Eiche fällen“ (Wunsch des Nutzers)
 	if haupt.hud_node != null and Spielzustand.verbindung == "im_spiel":
 		var hn: Control = haupt.hud_node
 		Netz.hingehen(stand, func():
 			# Netz meldet „angekommen“ auch, wenn der Held bis 2,5 Felder vor dem Stehplatz stehen bleibt (der Server führt ihn, Position nur vom Server).
 			# Dann nur öffnen, wenn er nah genug UND ohne Wand dazwischen am Schalter steht – sonst ging die Bank durch die Wand auf (Befund Build 112).
-			if not am_schalter(Spielzustand.held.get("pos", Vector2.INF), ort):
+			if not am_schalter(Spielzustand.held.get("pos", Vector2.INF), ort):   # gleiche Regel wie der Server
 				_chat("Geh bis an den Schalter, um die Bank zu öffnen. | Walk up to the counter to open the bank.")
 				return
 			hn.fenster_oeffnen("bank", "bank", {"kiste": true} if kiste else {}))
 	else:
 		_chat("Die Bank ist nur mit Anmeldung nutzbar. | The bank needs a login.")
 
-## Steht der Held (Godot-Felder) nah genug und ohne Wand dazwischen am Schalter/an der Kiste ort?
+## Steht der Held (Godot-Felder) an der Bank? Genau wie der Server (shared/bank.ts nahAnBank → shared/handwerk.ts werkstattErreichbar):
+## höchstens BANK_WEIT Felder Luftlinie UND vom Feld des Helden in höchstens WERKSTATT_SCHRITTE Schritten über freie Felder (8 Richtungen,
+## keine Ecke durch eine Wand schneiden) bis neben das Feld der Stelle – durch eine Mauer geht das nicht. Godot-Felder = Weltfelder − 6400 (ganzzahlig, gleiche Felder).
+const BANK_WEIT := 3.5
+const WERKSTATT_SCHRITTE := 4
 func am_schalter(held: Vector2, ort: Vector2) -> bool:
-	if held == Vector2.INF or held.distance_to(ort) > 2.6:
+	if held == Vector2.INF or held.distance_to(ort) > BANK_WEIT:
 		return false
-	return _sicht(held, ort)
+	return gel.erreichbar(held, ort, WERKSTATT_SCHRITTE)
 
 func _chat(text: String) -> void:
 	Spielzustand.chat_hinzufuegen({"von": "", "text": text, "zeit": Time.get_unix_time_from_system() * 1000.0, "kanal": "system", "id": -1})
@@ -174,7 +188,7 @@ func tipp(bild: Vector2, p: Vector3, kamera: Camera3D, held_pos: Vector3) -> boo
 		var sp := kamera.unproject_position((bankier_da[i]["wurzel"] as Node3D).position + Vector3(0, 1.0, 0))
 		if sp.distance_to(bild) < 60.0:
 			var b: Dictionary = bank["bankiers"][i]
-			_bank_oeffnen(Vector2(b["x"], b["z"]), held)
+			_bank_oeffnen(bankier_ort(b), held)
 			return true
 	# Kapitän im Bild: hingehen und nach den Zielen fragen (Antwort kommt als Gespräch)
 	for i in kapitaen_da:
@@ -267,31 +281,25 @@ func _interaktion_tun(ia: Array, held: Vector2) -> void:
 func ziele(bild: Vector2, p: Vector3, kamera: Camera3D, held_pos: Vector3) -> Array:
 	var aus: Array = []
 	var held := Vector2(held_pos.x, held_pos.z)
-	for i in bankier_da:
-		var sp := kamera.unproject_position((bankier_da[i]["wurzel"] as Node3D).position + Vector3(0, 1.0, 0))
-		if sp.distance_to(bild) < 60.0:
-			var b: Dictionary = bank["bankiers"][i]
-			var ort := Vector2(b["x"], b["z"])
-			aus.append({"art": "bank", "name": "Bank", "farbe": "npc", "aktionen": [{"text": "Bank öffnen", "sym": "🏦", "haupt": true, "tat": func(): _bank_oeffnen(ort, held)}]})
-			break
+	# Bankmitarbeiter: Block kommt aus FigurenMenue (finden_alle); hier nur Schalter und Kisten
 	var bt := _bank_im_bild(bild, kamera)
 	if not bt.is_empty():
 		var bo: Vector2 = bt["ort"]
 		var bk: bool = bt["kiste"]
-		aus.append({"art": "bank", "name": "Bankkiste" if bk else "Bankschalter", "farbe": "objekt", "aktionen": [{"text": "Ablegen/Abheben" if bk else "Bank öffnen", "sym": "📦" if bk else "🏦", "haupt": true, "tat": func(): _bank_oeffnen(bo, held, bk)}]})
+		aus.append({"art": "bank", "name": Tx.t("Bankkiste") if bk else Tx.t("Bankschalter"), "farbe": "objekt", "aktionen": [{"text": Tx.t("Ablegen/Abheben") if bk else Tx.t("Bank öffnen"), "sym": "📦" if bk else "🏦", "haupt": true, "tat": func(): _bank_oeffnen(bo, held, bk)}]})
 	for sch in bank["schalter"]:
 		if not bt.is_empty():
 			break
 		if Vector2(sch["x"] - p.x, sch["z"] - p.z).length() < 0.9:
 			var ort2 := Vector2(sch["x"], sch["z"])
-			aus.append({"art": "bank", "name": "Bankschalter", "farbe": "objekt", "aktionen": [{"text": "Bank öffnen", "sym": "🏦", "haupt": true, "tat": func(): _bank_oeffnen(ort2, held)}]})
+			aus.append({"art": "bank", "name": Tx.t("Bankschalter"), "farbe": "objekt", "aktionen": [{"text": Tx.t("Bank öffnen"), "sym": "🏦", "haupt": true, "tat": func(): _bank_oeffnen(ort2, held)}]})
 			break
 	for k2 in bank.get("kisten", []):
 		if not bt.is_empty():
 			break
 		if Vector2(k2["x"] - p.x, k2["z"] - p.z).length() < 1.2:
 			var ko := Vector2(k2["x"], k2["z"])
-			aus.append({"art": "bank", "name": "Bankkiste", "farbe": "objekt", "aktionen": [{"text": "Ablegen/Abheben", "sym": "📦", "haupt": true, "tat": func(): _bank_oeffnen(ko, held, true)}]})
+			aus.append({"art": "bank", "name": Tx.t("Bankkiste"), "farbe": "objekt", "aktionen": [{"text": Tx.t("Ablegen/Abheben"), "sym": "📦", "haupt": true, "tat": func(): _bank_oeffnen(ko, held, true)}]})
 			break
 	var ia = _interaktion_bei(p)
 	if ia != null and not str(ia[0]).contains("wegstein"):
