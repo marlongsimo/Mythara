@@ -29,7 +29,7 @@ import { Startwaffe } from "../../shared/aussehen";
 import { BANK_PLAETZE, BANK_MAX, BANK_REITER } from "../../shared/bank";
 import { REISEKARTE, reiseTag, reiseMerker } from "../../shared/wegstein";
 import { lagerscheinAn, SCHEIN_MAX, istSchein, scheinMoeglich } from "../../shared/lagerschein";
-import { REISE_SCHMUCK, reiseRest, reiseDaten, reiseErlaubt } from "../../shared/schmuck";
+import { REISE_SCHMUCK, reiseRest, reiseDaten, reiseErlaubt, reiseAltDaten, UMSTELLUNG_REISE } from "../../shared/schmuck";
 import { jagdStandPruefen, type JagdStand } from "../../shared/jagd";
 /** Etappe 1: Plätze, die man belegen darf – die sichtbaren, dazu Hals und Ring mit dem Schalter (Server-Umgebung SCHMUCK=an zum Testen); Hände und Füße noch nicht */
 const platzOffen = (p: Platz, nutzer: string): boolean => (p === "hals" || p === "ring" ? teilAn(1, process.env.SCHMUCK, weltVonKennung(nutzer)) : p === "haende" || p === "fuesse" ? etappeFuer(2, nutzer) : PLAETZE.some((x) => x.id === p)); /* Etappen je Welt */ /* Etappe 1: Hals und Ring nach dem Schalter (Server-Umgebung SCHMUCK=an/aus schlägt ETAPPE1_AN) */
@@ -78,7 +78,7 @@ function bankPruefen(roh: unknown): BankFach[] { const b: BankFach[] = []; if (!
 export function invPruefen(roh: unknown, waffe: Startwaffe): Inv {
   try { roh = robeUmstellen(roh, RUCKSACK_PLAETZE, BANK_PLAETZE); } catch (x) { console.error("Trainingshose umstellen:", (x as Error).message); } /* 14.12.: Trainingsrobe → Trainingshose (umstellung_robe.ts); ein Fehler verhindert den Login nicht */
   const o = (roh && typeof roh === "object" ? roh : null) as { angelegt?: Record<string, unknown>; rucksack?: unknown[] } | null;
-  if (!o || !o.angelegt || !Array.isArray(o.rucksack)) return { angelegt: startAusruestung(waffe), rucksack: leererRucksack(), v: INV_STAND, merker: [UMSTELLUNG_SCHMIEDEN, UMSTELLUNG_HANDWERKSTEILUNG] }; /* neuer Held: nichts umzustellen */
+  if (!o || !o.angelegt || !Array.isArray(o.rucksack)) return { angelegt: startAusruestung(waffe), rucksack: leererRucksack(), v: INV_STAND, merker: [UMSTELLUNG_SCHMIEDEN, UMSTELLUNG_HANDWERKSTEILUNG, UMSTELLUNG_REISE] }; /* neuer Held: nichts umzustellen */
   const angelegt: Partial<Record<Platz, string>> = {}, angelegtD: Partial<Record<Platz, Daten>> = {}, rohD = ((o as { angelegtD?: unknown }).angelegtD || {}) as Record<string, unknown>;
   for (const id of ALLE_PLAETZE) { const g = o.angelegt[id]; if (typeof g === "string" && GEGENSTAENDE[g] && GEGENSTAENDE[g].platz === id) { /* Etappe 1: auch Hals und Ring bleiben erhalten, wenn der Schalter wieder aus ist */ angelegt[id] = g; const d = datenFuer(g, datenPruefen(rohD[id])); if (d) angelegtD[id] = d; } }
   const fachAus = (f: unknown): Fach | null => { const g = typeof f === "string" ? f : f && typeof f === "object" ? String((f as { g?: unknown }).g) : "", G = GEGENSTAENDE[g]; if (!G) return null;
@@ -107,6 +107,12 @@ export function invPruefen(roh: unknown, waffe: Startwaffe): Inv {
   /* Einmalige Umstellung der Berufe (shared/berufe.ts): Schmieden startet mit dem Stand des Handwerks – mit Merker, damit es nur einmal geschieht */
   { const m = (o as { merker?: unknown }).merker, merker = Array.isArray(m) ? m.filter((x): x is string => typeof x === "string" && /^[a-z0-9_]{1,30}$/.test(x)).slice(0, 50) : [];
     const u = berufeUmstellen(inv.berufe || {}, merker); if (Object.keys(u.berufe).length) inv.berufe = u.berufe; inv.merker = u.merker; }
+  /* Nutzer 16.12.: Reise-Schmuck ohne Merker ist ab jetzt leer – alte Stücke einmal auf voll mit Bestandsschutz (shared/schmuck.ts UMSTELLUNG_REISE) */
+  if (!(inv.merker || []).includes(UMSTELLUNG_REISE)) {
+    inv.rucksack = inv.rucksack.map((f) => { if (!f) return f; const g = fachG(f); if (!REISE_SCHMUCK[g]) return f; const d = reiseAltDaten(g, fachD(f)); return d === fachD(f) ? f : { g, n: fachN(f), d: d! }; });
+    for (const [p, g] of Object.entries(inv.angelegt) as [Platz, string][]) if (g && REISE_SCHMUCK[g]) { const D = inv.angelegtD || {}, d = reiseAltDaten(g, D[p]); if (d !== D[p]) inv.angelegtD = { ...D, [p]: d! }; }
+    if (inv.bank) inv.bank = inv.bank.map((b) => { if (!REISE_SCHMUCK[b[0]] || b[1] === 0) return b; const d = reiseAltDaten(b[0], b[2]); return d === b[2] ? b : [b[0], b[1], d!]; });
+    inv.merker = [...(inv.merker || []), UMSTELLUNG_REISE]; }
   if (v0 < 2) { /* Startausrüstung erweitert (Rüstung zu Bogen und Stab): einmal nachreichen, wenn der Platz frei ist und sie nirgends liegt – nur für Stände vor v2 (v2 → v3 ändert nur die Fächer) */
     for (const [platz, g] of Object.entries(startAusruestung(waffe)) as [Platz, string][]) if (!inv.angelegt[platz] && !inv.rucksack.some((f) => gVon(f) === g)) inv.angelegt[platz] = g; }
   inv.v = INV_STAND;
@@ -129,7 +135,7 @@ export function inventarLaden(sb: Sb, nutzer: string): Promise<Eintrag | null> {
     const r = z && z[0]; if (!r || !["schwert", "bogen", "stab"].includes(String(r.waffe))) return null; const waffe = r.waffe as Startwaffe;
     const e: Eintrag = { inv: invPruefen(r.inventar, waffe), waffe, hoerer: new Set(), heldAm: typeof r.created_at === "string" ? r.created_at : undefined,
       warInWelt: Boolean(r.inventar) || Boolean(r.quests && typeof r.quests === "object" && Object.keys(r.quests as object).length) };
-    if (!r.inventar && ankerholmAn() && ganzNeu(r)) e.inv = { angelegt: {}, rucksack: leererRucksack(), v: INV_STAND, merker: [UMSTELLUNG_SCHMIEDEN, UMSTELLUNG_HANDWERKSTEILUNG, ANKERHOLM.merker] }; /* #190: neue Figur – Start auf Ankerholm, ohne Waffe */ je.set(nutzer, e); if (petNachreichen(e)) merken(sb, nutzer, e); else { let robe = false; try { robe = hatRobe(r.inventar); } catch { /* egal */ } if (robe) merken(sb, nutzer, e); } /* 14.12.: umgestelltes Inventar gleich sichern */ /* #170: früher gefundene Pets als Gegenstand */ if (!r.inventar || (Number((r.inventar as { v?: unknown }).v) || 1) < INV_STAND) merken(sb, nutzer, e); return e; })
+    if (!r.inventar && ankerholmAn() && ganzNeu(r)) e.inv = { angelegt: {}, rucksack: leererRucksack(), v: INV_STAND, merker: [UMSTELLUNG_SCHMIEDEN, UMSTELLUNG_HANDWERKSTEILUNG, ANKERHOLM.merker, UMSTELLUNG_REISE] }; /* #190: neue Figur – Start auf Ankerholm, ohne Waffe */ je.set(nutzer, e); if (petNachreichen(e)) merken(sb, nutzer, e); else { let robe = false; try { robe = hatRobe(r.inventar); } catch { /* egal */ } if (robe) merken(sb, nutzer, e); } /* 14.12.: umgestelltes Inventar gleich sichern */ /* #170: früher gefundene Pets als Gegenstand */ if (!r.inventar || (Number((r.inventar as { v?: unknown }).v) || 1) < INV_STAND) merken(sb, nutzer, e); return e; })
     .catch((x) => { console.error("Inventar laden:", (x as Error).message); return null; }).finally(() => laedt.delete(nutzer));
   laedt.set(nutzer, p); return p; }
 /** Gründer-Pet: Angaben zum Helden aus dem Laden (oder null) */
@@ -250,7 +256,7 @@ export function kaufen(sb: Sb, nutzer: string, g: string, preis: number, waehrun
   let rest = preis; for (let i = e.inv.rucksack.length - 1; i >= 0 && rest > 0; i--) { const f = e.inv.rucksack[i]; if (!f || fachG(f) !== waehrung || istSchein(fachD(f))) continue; const n = fachN(f), k = Math.min(n, rest); rest -= k;
     if (k >= n) e.inv.rucksack[i] = null; else (f as { g: string; n: number }).n = n - k; }
   if (!platzFuer(nutzer, g)) { aufnehmen(sb, nutzer, waehrung, preis, false); return "Der Rucksack ist voll."; } /* Geld zurück (es lag eben noch drin, also passt es) */
-  aufnehmen(sb, nutzer, g, 1, false); geaendert(sb, nutzer, e); return null; }
+  aufnehmen(sb, nutzer, g, 1, false); geaendert(sb, nutzer, e); return null; } /* Reise-Schmuck kommt leer an: ohne Merker (Nutzer 16.12.) */
 /** An einen Händler verkaufen (#87/#88): n Stück aus Fach i für preis Splitter je Stück – alles oder nichts. Zurück: Fehlertext oder { n, splitter, g } */
 export function verkaufen(sb: Sb, nutzer: string, i: number, n: number, preis: (g: string, d?: Daten) => number | null): string | { g: string; n: number; splitter: number } {
   const e = je.get(nutzer); if (!e) return "Kein Inventar."; const f = istFach(i) ? e.inv.rucksack[i] : null; if (!f) return "Diesen Gegenstand gibt es im Rucksack nicht.";
@@ -535,6 +541,17 @@ export function reiseLaden(sb: Sb, nutzer: string, g: string): number { const e 
   for (let i = 0; i < e.inv.rucksack.length; i++) { const f = e.inv.rucksack[i]; if (!f || fachG(f) !== g || istSchein(fachD(f))) continue; const rest = reiseRest(g, fachD(f)); if (rest >= R.ladungen) continue;
     const d = reiseDaten(g, fachD(f), rest + 1); e.inv.rucksack[i] = d ? { g, n: 1, d } : g; geaendert(sb, nutzer, e); return rest + 1; }
   return -1; }
+
+/** Hat der Spieler ein Stück g mit Ladung (angelegt oder im Rucksack)? Für „entladen“ am Bindestein (Nutzer 16.12.) */
+export function reiseHatLadung(nutzer: string, g: string): boolean { const e = je.get(nutzer); if (!e || !REISE_SCHMUCK[g]) return false;
+  return ALLE_PLAETZE.some((p) => e.inv.angelegt[p] === g && reiseRest(g, (e.inv.angelegtD || {})[p]) > 0) || e.inv.rucksack.some((f) => f && fachG(f) === g && !istSchein(fachD(f)) && reiseRest(g, fachD(f)) > 0); }
+/** Entladen: zuerst das angelegte Stück, sonst das erste geladene im Rucksack – Ladungen auf 0 (dann handelbar). Zurück: true, wenn eins entladen wurde */
+export function reiseEntladen(sb: Sb, nutzer: string, g: string): boolean { const e = je.get(nutzer); if (!e || !REISE_SCHMUCK[g]) return false;
+  for (const p of ALLE_PLAETZE) if (e.inv.angelegt[p] === g) { const D = e.inv.angelegtD || {}; if (reiseRest(g, D[p]) <= 0) continue;
+    (e.inv.angelegtD = { ...D })[p] = reiseDaten(g, D[p], 0)!; geaendert(sb, nutzer, e); return true; }
+  for (let i = 0; i < e.inv.rucksack.length; i++) { const f = e.inv.rucksack[i]; if (!f || fachG(f) !== g || istSchein(fachD(f)) || reiseRest(g, fachD(f)) <= 0) continue;
+    e.inv.rucksack[i] = { g, n: 1, d: reiseDaten(g, fachD(f), 0)! }; geaendert(sb, nutzer, e); return true; }
+  return false; }
 
 /* ───────── Etappe 1: Jagdaufträge (shared/jagd.ts, server/src/jagd.ts) ───────── */
 export function jagdVon(nutzer: string): { stand?: JagdStand; marken: number } | null { const e = je.get(nutzer); return e ? { stand: e.inv.jagd ? { ...e.inv.jagd } : undefined, marken: e.inv.jagdmarken || 0 } : null; }

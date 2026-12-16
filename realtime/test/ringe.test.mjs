@@ -10,9 +10,9 @@ import { build } from "esbuild"; import { fileURLToPath } from "node:url"; impor
 const HIER = path.dirname(fileURLToPath(import.meta.url)), AUS = path.join(HIER, "ringe.gebaut.mjs");
 await build({ stdin: { contents: `export { GEGENSTAENDE } from "../shared/gegenstaende.ts"; export { MONSTER } from "../shared/config.ts"; export * as SM from "../shared/schmuck.ts";
   export { REZEPTE } from "../shared/handwerk.ts"; export { LAEDEN, ladenOffen } from "../shared/laeden.ts"; export { schalter } from "../server/src/quests.ts";
-  export { versperrt } from "../shared/handwerk.ts";`, resolveDir: HIER, loader: "ts" },
+  export { versperrt } from "../shared/handwerk.ts"; export { kampfwerte, NULL_XP } from "../shared/kampfwerte.ts"; export { JAGD_LADEN, JAGD_PREIS_TAPFER } from "../shared/jagd.ts";`, resolveDir: HIER, loader: "ts" },
   bundle: true, platform: "node", format: "esm", outfile: AUS, logLevel: "error" });
-const { GEGENSTAENDE: G, MONSTER, SM, REZEPTE, LAEDEN, ladenOffen, schalter, versperrt } = await import(AUS + "?" + Date.now()); fs.unlinkSync(AUS);
+const { GEGENSTAENDE: G, MONSTER, SM, REZEPTE, LAEDEN, ladenOffen, schalter, versperrt, kampfwerte, NULL_XP, JAGD_LADEN, JAGD_PREIS_TAPFER } = await import(AUS + "?" + Date.now()); fs.unlinkSync(AUS);
 let f = 0; const check = (ok, t) => { console.log((ok ? "  ✓ " : "  ✗ ") + t); if (!ok) f++; return ok; };
 console.log("\nDrei neue Ringe (Nutzer 16.12.)");
 const sp = G.ring_spaeherin, st = G.ring_sternleser, wa = G.ring_waage;
@@ -29,4 +29,12 @@ for (const id of ["kontor_sandwaage", "kontor_steinhag"]) { const L = LAEDEN[id]
   check(L && L.waren.some((w) => w.g === "ring_waage" && w.preis === 2500) && L.figurInWelt && L.schalter === "etappe1_schmuck", `${id}: Ring der Waage für 2.500 Splitter, nur mit Schmuck`); }
 check(ladenOffen(LAEDEN.kontor_sandwaage, () => "", (id) => schalter("kai", id)), "Schmuck an: Kontor-Laden offen");
 process.env.SCHMUCK = "aus"; check(!ladenOffen(LAEDEN.kontor_sandwaage, () => "", (id) => schalter("kai", id)), "Schmuck aus: Kontor-Laden zu"); process.env.SCHMUCK = "an";
+console.log("\nAmulett des Tapferen (Nutzer 16.12.)");
+{ const A = G.amulett_tapfer; check(A && A.platz === "hals" && A.seltenheit === "selten" && JSON.stringify(A.abwehr) === JSON.stringify({ nah: 4, fern: 4, magie: 4 }) && !A.bonus && A.anforderung.skill === "defense" && A.anforderung.level === 40 && A.ebenen[0] === "amulett.amulett_schwarzeisen",
+    "Hals, selten, Abwehr +4/+4/+4, kein Angriff, ab Abwehr 40, Modell Schwarzeisen");
+  check(JAGD_LADEN.some((w) => w.id === "amulett_tapfer" && w.preis === JAGD_PREIS_TAPFER && JAGD_PREIS_TAPFER === 40 && w.etappe === 1), "im Jagdmarken-Laden für 40 Marken (Etappe 1)");
+  check(!SM.reiseErlaubt("amulett_tapfer", A) && Object.values(MONSTER).every((M) => !(M.drops || []).some((d) => d.wurf.some((w) => w.g === "amulett_tapfer"))), "kein Reise-Schmuck, kein Drop");
+  const X = { ...NULL_XP, defense: 13_000_000 }, ohne = kampfwerte(X, { waffe: "schwert" }), mit = kampfwerte(X, { waffe: "schwert", hals: "amulett_tapfer" });
+  check(["nah", "fern", "magie"].every((k) => mit.abwehr[k] > ohne.abwehr[k]) && mit.angriff.nah === ohne.angriff.nah, `im Kampf: Abwehr nah ${ohne.abwehr.nah} → ${mit.abwehr.nah}, Angriff unverändert`); }
+check(SM.reiseRest("ring_waage", undefined) === 0, "Ring der Waage: gekauft (ohne Merker) ist er leer (Nutzer 16.12.)");
 console.log(f ? `\nRinge: ${f} FEHLER` : "\nRinge: alles in Ordnung"); process.exit(f ? 1 : 0);

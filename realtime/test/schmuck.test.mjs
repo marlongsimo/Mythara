@@ -11,10 +11,10 @@
 process.env.ANKERHOLM = "0"; process.env.HANDWERK_TICK_MS = "10"; process.env.HANDWERK_GLUT = "0"; process.env.SCHMUCK = "an";
 import { build } from "esbuild"; import { fileURLToPath } from "node:url"; import path from "node:path"; import fs from "node:fs";
 const HIER = path.dirname(fileURLToPath(import.meta.url)), AUS = path.join(HIER, "schmuck.gebaut.mjs");
-await build({ stdin: { contents: `export * as H from "../server/src/handwerk.ts"; export * as I from "../server/src/inventar.ts"; export { GEGENSTAENDE, PLAETZE, ALLE_PLAETZE } from "../shared/gegenstaende.ts";
+await build({ stdin: { contents: `export * as H from "../server/src/handwerk.ts"; export * as I from "../server/src/inventar.ts"; export { GEGENSTAENDE, PLAETZE, ALLE_PLAETZE, handelbar as HANDELBAR } from "../shared/gegenstaende.ts";
   export { REZEPTE, STATIONEN } from "../shared/handwerk.ts"; export { kampfwerte } from "../shared/kampfwerte.ts"; export { NULL_XP } from "../shared/kampfwerte.ts"; export * as SM from "../shared/schmuck.ts"; export { ETAPPE1_AN } from "../shared/etappe1.ts"; export { Sim } from "../shared/sim.ts"; export { KARTEN } from "../shared/karten.ts"; export { startAusruestung } from "../shared/gegenstaende.ts";`, resolveDir: HIER, loader: "ts" },
   bundle: true, platform: "node", format: "esm", outfile: AUS, logLevel: "error" });
-const { H, I, GEGENSTAENDE, PLAETZE, ALLE_PLAETZE, REZEPTE, STATIONEN, kampfwerte, NULL_XP, SM, ETAPPE1_AN, Sim, KARTEN, startAusruestung } = await import(AUS + "?" + Date.now()); fs.unlinkSync(AUS);
+const { H, I, GEGENSTAENDE, PLAETZE, ALLE_PLAETZE, HANDELBAR, REZEPTE, STATIONEN, kampfwerte, NULL_XP, SM, ETAPPE1_AN, Sim, KARTEN, startAusruestung } = await import(AUS + "?" + Date.now()); fs.unlinkSync(AUS);
 let f = 0; const check = (ok, t) => { console.log((ok ? "  ✓ " : "  ✗ ") + t); if (!ok) f++; return ok; };
 /* Prüfstücke (die echten trägt die Integration ein) */
 GEGENSTAENDE.test_amulett = { id: "test_amulett", name: "Schwarzeisen-Amulett", platz: "hals", art: "Amulett", seltenheit: "selten", bonus: { geschick: 5, fernAngriff: 5, genau: 5 }, text: "" };
@@ -29,6 +29,7 @@ const nachrichten = []; H.handwerkEinrichten({ sb, senden: (s, m) => nachrichten
 const laden = async (u, inventar) => { DB[u] = { waffe: "schwert", quests: { x: 1 }, inventar: { angelegt: {}, rucksack: [], v: 3, berufe: { splitterbinden: 400_000, schmieden: 400_000 }, ...inventar } }; return I.inventarLaden(sb, u); };
 let uhr = Date.now() + 1000; const takt = (n = 1) => { for (let k = 0; k < n; k++) { uhr += 1000; H.handwerkTakt(uhr); } };
 const R = (u) => I.inventarVon(u).rucksack;
+const GH = (g, d) => HANDELBAR(g, d), fd = (f) => (f && typeof f === "object" ? f.d : undefined);
 
 console.log("\nPlätze");
 check(PLAETZE.some((p) => p.id === "hals") === ETAPPE1_AN && PLAETZE.some((p) => p.id === "ring") === ETAPPE1_AN, `Ausrüstungsfenster: Hals und Ring genau dann, wenn ETAPPE1_AN (jetzt ${ETAPPE1_AN ? "an" : "aus"})`);
@@ -58,18 +59,34 @@ console.log("\nAmulett der Wacht");
     check(gw.ausgebaut && gw.ausgebaut.stufe === "burg" && vor.x === gw.x && vor.y === gw.y && burg.x === gw.ausgebaut.x && burg.y === gw.ausgebaut.y && SM.reiseStelle(gw, (x) => x === "grauwacht_abtei").y === gw.y,
       "Grauwacht: Ankunft vor dem Tor, bis die Burg ausgebaut ist (Abtei allein reicht nicht)"); }
   await laden("c", { rucksack: [W, { g: "splitter", n: 7 }] });
-  check(SM.reiseRest(W, undefined) === 5 && typeof I.reiseNehmen(sb, "c", { fach: 0 }) === "object" && SM.reiseRest(W, R("c")[0].d) === 4, "neues Amulett ist voll; reiben aus dem Rucksack: 4 übrig");
+  check(SM.reiseRest(W, undefined) === 0 && SM.reiseRest(W, R("c")[0].d) === 5 && R("c")[0].d.frei === true, "ohne Merker leer (16.12.); altes Stück: beim Laden einmal voll mit Bestandsschutz");
+  check(typeof I.reiseNehmen(sb, "c", { fach: 0 }) === "object" && SM.reiseRest(W, R("c")[0].d) === 4 && !R("c")[0].d.frei, "reiben aus dem Rucksack: 4 übrig, der Bestandsschutz endet");
   check(I.anlegen(sb, "c", 0) === null && I.inventarVon("c").angelegt.hals === W && I.inventarVon("c").angelegtD.hals.reise === 4, "angelegt: die Ladungen gehen mit");
   for (let k = 0; k < 4; k++) I.reiseNehmen(sb, "c", { platz: "hals" });
-  check(/leer/.test(I.reiseNehmen(sb, "c", { platz: "hals" })) && I.inventarVon("c").angelegtD.hals.reise === 0, "leer: reiben geht nicht, das Amulett bleibt");
+  check(/leer/.test(I.reiseNehmen(sb, "c", { platz: "hals" })) && I.inventarVon("c").angelegt.hals === W && SM.reiseRest(W, (I.inventarVon("c").angelegtD || {}).hals) === 0, "leer: reiben geht nicht, das Amulett bleibt");
   const s = { nutzer: "c", gast: false, wx: STATIONEN.bindestein.x + 1, wy: STATIONEN.bindestein.y };
   check(H.handwerkStart(s, "test_wacht_laden", 10) === null, "am Bindestein aufladen: 10 gewünscht, 7 Splitter dabei"); takt(6);
   check(I.inventarVon("c").angelegtD.hals.reise === 3 && I.anzahlVon("c", "splitter") === 1, "drei Ladungen (je 2 Splitter), dann sind die Splitter alle – keiner zu viel genommen");
   await laden("d", { rucksack: [W, { g: "splitter", n: 20 }] }); const t = { nutzer: "d", gast: false, wx: s.wx, wy: s.wy };
   check(/voll/.test(H.handwerkStart(t, "test_wacht_laden", 3) || "") && I.anzahlVon("d", "splitter") === 20, "volles Amulett: Aufladen abgelehnt, keine Splitter weg");
   I.reiseNehmen(sb, "d", { fach: 0 }); I.reiseNehmen(sb, "d", { fach: 0 }); check(H.handwerkStart(t, "test_wacht_laden", 9) === null, "zwei verbraucht, 9 Ladungen gewünscht"); takt(5);
-  check(SM.reiseRest(W, R("d")[0] && R("d")[0].d) === 5 && !R("d")[0].d && I.anzahlVon("d", "splitter") === 16, "nach zwei Ladungen voll: Schluss, nur 4 Splitter verbraucht (voll = ohne Merker)");
+  check(SM.reiseRest(W, R("d")[0] && R("d")[0].d) === 5 && !R("d")[0].d.frei && I.anzahlVon("d", "splitter") === 16, "nach zwei Ladungen voll: Schluss, nur 4 Splitter verbraucht");
   process.env.SCHMUCK = "aus"; check(H.handwerkStart(t, "test_wacht_laden", 1) !== null, "Schalter aus: kein Aufladen"); process.env.SCHMUCK = "an"; }
+
+console.log("\nReise-Schmuck: leer fallen, geladen nicht handelbar, entladen (Nutzer 16.12.)");
+{ const W = SM.AMULETT_DER_WACHT, B = STATIONEN.bindestein;
+  check(SM.reiseRest(W, undefined) === 0 && GH(W, undefined), "neues Stück (Beute, Kauf, Markt: ohne Merker) ist leer und handelbar");
+  await laden("rs1", { rucksack: [{ g: W, n: 1, d: { reise: 0 } }, { g: "splitter", n: 10 }], merker: ["reise_leer"] });
+  check(SM.reiseRest(W, R("rs1")[0] && R("rs1")[0].d) === 0 && GH(W, R("rs1")[0].d) && I.marktVorrat("rs1", W) === 1, "leer: handelbar, der Markt nimmt es");
+  const s = { nutzer: "rs1", gast: false, wx: B.x + 1, wy: B.y };
+  check(H.handwerkStart(s, "test_wacht_laden", 1) === null, "am Bindestein eine Ladung"); takt(3);
+  check(SM.reiseRest(W, R("rs1")[0].d) === 1 && !GH(W, R("rs1")[0].d) && I.marktVorrat("rs1", W) === 0 && !I.marktEntnehmen(sb, "rs1", W, 1), "geladen: nicht handelbar, der Markt lehnt ab");
+  check(/nicht handelbar/.test(I.angebotPruefen("rs1", [{ g: W, n: 1, d: R("rs1")[0].d }], 0) || ""), "geladen: kein Handel mit Spielern");
+  check(H.handwerkStart(s, "wacht_entladen", 1) === null, "entladen am Bindestein"); takt(3);
+  check(SM.reiseRest(W, fd(R("rs1")[0])) === 0 && GH(W, fd(R("rs1")[0])) && I.marktVorrat("rs1", W) === 1, "entladen: leer und wieder handelbar");
+  check(/nicht geladen/.test(H.handwerkStart(s, "wacht_entladen", 1) || ""), "leer: nichts zu entladen");
+  await laden("rs2", { rucksack: [W] }); check(GH(W, R("rs2")[0].d) && SM.reiseRest(W, R("rs2")[0].d) === 5, "Bestandsschutz: altes Stück voll und handelbar");
+  await laden("rs2", { rucksack: [{ g: W, n: 1, d: { reise: 5, frei: true } }], merker: ["reise_leer"] }); check(R("rs2")[0].d.frei === true, "der Bestandsschutz übersteht Speichern und Laden (einmalige Umstellung)"); }
 
 console.log("\nRegel: Teleport ODER Boni, nie beides (Nutzer 02.12.)");
 { const echte = Object.fromEntries(Object.entries(GEGENSTAENDE).filter(([id]) => !id.startsWith("test_")));
