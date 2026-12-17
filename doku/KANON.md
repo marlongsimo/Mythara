@@ -905,3 +905,4 @@ Ersetzt die bisherige Beute-Regel für die Skilling-Bosse. Axt und Spitzhacke al
 - **Fenster schließen beim Weglaufen** (Nutzer 17.12.): Dialog, Laden, Bank, Kontor, Jagdmarken-Laden, Grotte und Stationen schließen sich bei mehr als 3 Feldern Entfernung (nachladbar). Eigene Fenster bleiben offen.
 - **Weltenwechsel** (Nutzer 17.12.): führt direkt in die neue Welt, nicht ins Willkommensfenster.
 - **Karten-Knopf und Jagdfenster** (Nutzer 17.12.): runder Karten-Knopf direkt an der Minikarte, unten am Ring. Das Jagdauftrag-Fenster öffnet sich wie der Rucksack als Seitenfenster und wird über das Jagdsymbol in der Leiste auf- und zugemacht.
+- **Test-Builds** (Nutzer 17.12.): 2.1 wird noch nicht bei Apple eingereicht. Weitere Test-Builds bleiben Version 2.1 mit höherer Build-Nummer, nur für die interne TestFlight-Gruppe. Eingereicht wird erst auf das Wort des Nutzers.
