@@ -636,6 +636,7 @@ func _stil_setzen(_modern: bool) -> void:
 		we.environment.adjustment_saturation = l["sat"] + 0.3
 		we.environment.adjustment_contrast = 1.12
 		we.environment.tonemap_exposure = 0.52
+	load("res://skripte/bild.gd").anwenden(we.environment)   # nachladbare Farbwirkung (netz/einstellungen.json „bild“), Standard = unverändert
 	modern_obj.gras_knoten.visible = true
 	szene_obj.muster(true)
 	for h in neue_haeuser:
@@ -1676,6 +1677,7 @@ func _untergrund_bauen() -> void:
 	env_unter.fog_enabled = true
 	env_unter.fog_light_color = Color("0b0a0e")
 	env_unter.fog_density = 0.012
+	load("res://skripte/bild.gd").anwenden(env_unter)
 	fackel = OmniLight3D.new()
 	fackel.light_color = Color("ffb870")
 	fackel.light_energy = 2.2
