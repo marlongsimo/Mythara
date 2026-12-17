@@ -36,11 +36,20 @@ export const REISE_SCHMUCK: Record<string, ReiseSchmuck> = {
 /** Ankunft für diesen Spieler: mit Ausbaustufe die Stelle im ausgebauten Ort, sonst die Grundstelle. an: Stadtstufen-Schalter des Spielers */
 export function reiseStelle(z: ReiseZiel, an: (schalter: string) => boolean): { x: number; y: number; region: string } {
   return z.ausgebaut && ausbauDa(z.ausgebaut.stufe, undefined, an) ? { x: z.ausgebaut.x, y: z.ausgebaut.y, region: z.region } : { x: z.x, y: z.y, region: z.region }; }
-/** Übrige Ladungen eines Exemplars (fehlt der Wert: voll); 0 für Gegenstände, die kein Reise-Schmuck sind */
-export const reiseRest = (g: string, d?: Daten): number => { const R = REISE_SCHMUCK[g]; if (!R) return 0; return d && d.reise !== undefined ? Math.max(0, Math.min(R.ladungen, d.reise)) : R.ladungen; };
+/** Übrige Ladungen eines Exemplars (Nutzer 16.12.: fehlt der Wert, ist es LEER – alte Stücke hat die Umstellung beim Laden auf voll gesetzt, inventar.ts); 0 für anderes */
+export const reiseRest = (g: string, d?: Daten): number => { const R = REISE_SCHMUCK[g]; if (!R) return 0; return d && typeof d.reise === "number" ? Math.max(0, Math.min(R.ladungen, d.reise)) : 0; };
 /** Daten nach einer Änderung der Ladungen (voll: ohne Merker, damit volle Stücke gleich aussehen) */
 export function reiseDaten(g: string, d: Daten | undefined, rest: number): Daten | undefined { const R = REISE_SCHMUCK[g], x: Daten = { ...(d || {}) };
-  if (!R || rest >= R.ladungen) delete x.reise; else x.reise = Math.max(0, rest); return Object.keys(x).length ? x : undefined; }
+  const r = Math.max(0, Math.min(R ? R.ladungen : 0, rest)); if (r > 0) x.reise = r; else delete x.reise; delete x.frei; return Object.keys(x).length ? x : undefined; }
+/* Entscheidung des Nutzers 16.12.: Reise-Schmuck fällt und wird gekauft UNAUFGELADEN – leer heißt: ohne Merker (so bleibt er es auch über Markt, Bank und Lagerschein).
+   Geladen (reise ≥ 1) ist er nicht handelbar (gegenstaende.ts handelbar), am Bindestein lässt er sich entladen („reiseleer:<g>“).
+   Bestandsschutz: alte Stücke (vor dem 16.12. ohne Merker = voll) setzt die einmalige Umstellung UMSTELLUNG_REISE beim Laden auf { reise: voll, frei: true } –
+   sie behalten ihren Stand und bleiben handelbar, bis sie das erste Mal geladen, benutzt oder entladen werden (reiseDaten streicht „frei“). */
+export const UMSTELLUNG_REISE = "reise_leer";
+/** Daten eines alten Stücks nach der Umstellung (nur für Reise-Schmuck ohne Ladungszahl) */
+export function reiseAltDaten(g: string, d: Daten | undefined): Daten | undefined { const R = REISE_SCHMUCK[g]; if (!R || (d && (typeof d.reise === "number" || d.schein))) return d; return { ...(d || {}), reise: R.ladungen, frei: true }; }
+/** Rezept-Ergebnis „reiseleer:<gegenstand>“: am Bindestein entladen (die Ladungen verfallen) */
+export const reiseLeerZiel = (ergebnis: string): string | null => (ergebnis.startsWith("reiseleer:") ? ergebnis.slice(10) : null);
 /** Rezept-Ergebnis „reise:<gegenstand>“: am Bindestein eine Ladung auf den Reise-Schmuck */
 export const reiseZiel = (ergebnis: string): string | null => (ergebnis.startsWith("reise:") ? ergebnis.slice(6) : null);
 
@@ -50,7 +59,7 @@ export const istSchmuck = (G: { platz?: string } | undefined): boolean => Boolea
 export const SCHMUCK_HERSTELLBAR = false;
 /** Rezepte, die Schmuck ergeben, solange er nicht herstellbar ist (leer = in Ordnung; Aufladen „reise:…“ zählt nicht) */
 export function schmuckRezeptFehler(rezepte: { id: string; ergebnis: string }[], gegenstaende: Record<string, { platz?: string } | undefined>): string[] {
-  return SCHMUCK_HERSTELLBAR ? [] : rezepte.filter((r) => !reiseZiel(r.ergebnis) && istSchmuck(gegenstaende[r.ergebnis])).map((r) => `Rezept ${r.id}: ergibt Schmuck (${r.ergebnis}) – Schmuck gibt es vorerst nur als Beute.`); }
+  return SCHMUCK_HERSTELLBAR ? [] : rezepte.filter((r) => !reiseZiel(r.ergebnis) && !reiseLeerZiel(r.ergebnis) && istSchmuck(gegenstaende[r.ergebnis])).map((r) => `Rezept ${r.id}: ergibt Schmuck (${r.ergebnis}) – Schmuck gibt es vorerst nur als Beute.`); }
 
 /* Sonderwirkungen von Schmuck (Leitstelle 02.12., freigegeben) – zählen als Werte (also nie Reise-Schmuck).
  *  Berserker-Amulett: unter 30 % Leben +15 % Schaden; solange getragen heilt Essen 20 % weniger. */

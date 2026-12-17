@@ -497,7 +497,7 @@ export function startAusruestung(w: Startwaffe): Partial<Record<Platz, string>> 
 }
 export const RUCKSACK_PLAETZE = 24;
 /** Daten je Exemplar (Phase 5a): ladungen = Ladungen einer Waffe (Splitterbinden, Phase 5b); gebunden = Questlohn, gehört dem Spieler (nicht handelbar, #65) */
-export interface Daten { /** Etappe 1: Reise-Schmuck (Amulett der Wacht) – übrige Ladungen; fehlt = voll (shared/schmuck.ts) */ reise?: number; ladungen?: number; gebunden?: boolean; /** Etappe 1 (Entwurf, shared/lagerschein.ts): ein Lagerschein – stapelt in einem Fach, ist nicht benutzbar, an der Bank einzulösen */ schein?: boolean; /** #180: Art der Ladung (fehlt: Splitter; „gruen“: Treffer heilen selten 1 LP) – geht mit der letzten Ladung */ ladungArt?: LadungArt }
+export interface Daten { /** Etappe 1: Reise-Schmuck (Amulett der Wacht) – übrige Ladungen; fehlt = voll (shared/schmuck.ts) */ reise?: number; /** 16.12.: fehlt = leer, ab 1 Ladung nicht handelbar; frei: altes Stück mit Bestandsschutz (handelbar, bis es geladen oder benutzt wird) */ frei?: boolean; ladungen?: number; gebunden?: boolean; /** Etappe 1 (Entwurf, shared/lagerschein.ts): ein Lagerschein – stapelt in einem Fach, ist nicht benutzbar, an der Bank einzulösen */ schein?: boolean; /** #180: Art der Ladung (fehlt: Splitter; „gruen“: Treffer heilen selten 1 LP) – geht mit der letzten Ladung */ ladungArt?: LadungArt }
 /** #180: Arten der Waffenladung außer der gewöhnlichen (Splitter) */
 export type LadungArt = "gruen";
 /** #180 Grüne Ladung: so oft heilt ein Treffer, und so viel */
@@ -509,13 +509,13 @@ export const fachN = (f: Fach): number => (typeof f === "string" ? 1 : f.n);
 export const fachD = (f: Fach): Daten | undefined => (typeof f === "string" ? undefined : f.d);
 /** Daten aus unbekannter Quelle prüfen (Speicherstand, Bank, Boden): nur bekannte Felder, Ladungen 1 … 1000; leer = undefined */
 export function datenPruefen(roh: unknown): Daten | undefined { if (!roh || typeof roh !== "object") return undefined; const o = roh as Record<string, unknown>, d: Daten = {};
-  const l = Math.floor(Number(o.ladungen)); if (l > 0) { d.ladungen = Math.min(1000, l); if (o.ladungArt === "gruen") d.ladungArt = "gruen"; /* #180 */ } if (o.gebunden === true) d.gebunden = true; if (o.schein === true) d.schein = true; { const r = Math.floor(Number(o.reise)); if (Number.isFinite(r) && r >= 0 && r < 1000) d.reise = r; } return Object.keys(d).length ? d : undefined; }
+  const l = Math.floor(Number(o.ladungen)); if (l > 0) { d.ladungen = Math.min(1000, l); if (o.ladungArt === "gruen") d.ladungArt = "gruen"; /* #180 */ } if (o.gebunden === true) d.gebunden = true; if (o.schein === true) d.schein = true; { const r = Math.floor(Number(o.reise)); if (Number.isFinite(r) && r >= 1 && r < 1000) d.reise = r; if (o.frei === true && d.reise) d.frei = true; } /* 16.12.: 0 Ladungen = ohne Merker (leer) */ return Object.keys(d).length ? d : undefined; }
 /** Gleiche Daten (beide ohne = gleich) */
-export const datenGleich = (a?: Daten, b?: Daten): boolean => (a?.ladungen || 0) === (b?.ladungen || 0) && Boolean(a?.gebunden) === Boolean(b?.gebunden) && (a?.ladungArt || "") === (b?.ladungArt || "") && Boolean(a?.schein) === Boolean(b?.schein) && a?.reise === b?.reise;
+export const datenGleich = (a?: Daten, b?: Daten): boolean => (a?.ladungen || 0) === (b?.ladungen || 0) && Boolean(a?.gebunden) === Boolean(b?.gebunden) && (a?.ladungArt || "") === (b?.ladungArt || "") && Boolean(a?.schein) === Boolean(b?.schein) && a?.reise === b?.reise && Boolean(a?.frei) === Boolean(b?.frei);
 /** Geladen (Splitterbinden): Ladungen > 0 */
 export const geladen = (d?: Daten): boolean => Boolean(d && d.ladungen && d.ladungen > 0);
 /** Darf das gehandelt werden? Nicht: Questgegenstände (untauschbar), gebundener Questlohn, geladene Waffen */
-export const handelbar = (g: string, d?: Daten): boolean => Boolean(GEGENSTAENDE[g]) && !GEGENSTAENDE[g].untauschbar && !(d && (d.gebunden || geladen(d)));
+export const handelbar = (g: string, d?: Daten): boolean => Boolean(GEGENSTAENDE[g]) && !GEGENSTAENDE[g].untauschbar && !(d && (d.gebunden || geladen(d) || (typeof d.reise === "number" && d.reise > 0 && !d.frei))); /* Reise-Schmuck geladen: nicht handelbar (Nutzer 16.12.; „frei“: altes Stück mit Bestandsschutz) */
 /** Darf das auf den Boden? Geladene Waffen nicht (Kanon) */
 export const ablegbar = (_g: string, d?: Daten): boolean => !geladen(d);
 /** Name zum Anzeigen: geladene Waffen heißen „… (s)“ */
@@ -677,6 +677,11 @@ GEGENSTAENDE.federamulett = { id: "federamulett", name: "Federamulett", platz: "
 GEGENSTAENDE.soeldnerring = { id: "soeldnerring", name: "Söldnerring", platz: "ring", art: "Ring", seltenheit: "mythisch", bild: "img/objekte3d/schmuck/symbole/ring_soeldner.webp",
   anforderung: { skill: "geschick", level: 40 }, bonus: { geschick: 5, staerke: 5 },
   text: "Ein schwerer Siegelring mit eingeritztem Schwert, Tjark Söldes Zeichen. Wer ihn trägt, schlägt sicherer und fester zu – für wen auch immer gerade zahlt." };
+/* Etappe 1 (Nutzer 16.12., über die Leitstelle): Amulett des Tapferen – bewusste AUSNAHME von „Schmuck nur Angriff“: nur Abwehr, kein Angriffsbonus.
+   Kein Drop, nur im Jagdmarken-Laden (shared/jagd.ts, JAGD_PREIS_TAPFER). Getragenes Modell: Schwarzeisen-Amulett. */
+GEGENSTAENDE.amulett_tapfer = { id: "amulett_tapfer", name: "Amulett des Tapferen", platz: "hals", art: "Amulett", seltenheit: "selten", ebenen: ["amulett.amulett_schwarzeisen"],
+  bild: "img/objekte3d/schmuck/symbole/amulett_schwarzeisen.webp", anforderung: { skill: "defense", level: 40 }, abwehr: { nah: 4, fern: 4, magie: 4 },
+  text: "Schwarzes Eisen um einen roten Stein. Die Jäger der Wacht tragen es, wenn sie zu den großen Tieren hinausgehen. Es stärkt den Mut nicht – aber es hält, was ihn trifft." };
 /* Etappe 1 (Auftrag des Nutzers 16.12., über die Leitstelle): drei neue Ringe. Späherin und Sternleser: mythische Boss-Drops 1 : 400 (Sandfürst bzw. Turmmeister, config.ts),
    Ring der Waage: Reise-Schmuck zu den Handelskontoren (shared/schmuck.ts), zu kaufen bei den Kontor-Schreiberinnen (laeden.ts) für 2.500 Splitter. */
 GEGENSTAENDE.ring_spaeherin = { id: "ring_spaeherin", name: "Ring der Späherin", platz: "ring", art: "Ring", seltenheit: "mythisch", bild: "img/objekte3d/schmuck/symbole/ring_spaeherin.webp",

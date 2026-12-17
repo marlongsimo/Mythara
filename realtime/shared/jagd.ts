@@ -43,7 +43,9 @@ export const jagdtafel = (id: string): Jagdtafel | undefined => JAGD_TAFELN.find
  *  8–10 Aufträgen verdient – Aufträge passend zum Level der Handschuhe (Gegner Stufe 20–39) bringen je 2 Marken (jagdLohn), also 20. */
 export interface JagdWare { id: string; preis: number; etappe?: number }
 export const JAGD_PREIS_HANDSCHUHE = 20;
-export const JAGD_LADEN: JagdWare[] = ["haende_staerke", "haende_waldlaeufer", "haende_magie"].map((id) => ({ id, preis: JAGD_PREIS_HANDSCHUHE, etappe: 2 }));
+/** Amulett des Tapferen (Nutzer 16.12.): doppelter Handschuh-Preis, Etappe 1 */
+export const JAGD_PREIS_TAPFER = 40;
+export const JAGD_LADEN: JagdWare[] = [...["haende_staerke", "haende_waldlaeufer", "haende_magie"].map((id) => ({ id, preis: JAGD_PREIS_HANDSCHUHE, etappe: 2 })), { id: "amulett_tapfer", preis: JAGD_PREIS_TAPFER, etappe: 1 }];
 /** So nah muss man an der Tafel stehen, um bei der Jagdmeisterin daneben zu kaufen (Felder) */
 export const JAGD_LADEN_WEIT = TAFEL_WEIT + 2;
 /** Der laufende Auftrag (im Inventar) */
