@@ -164,14 +164,24 @@ func _kasten(c: Control, r: Rect2, icon: String, titel: String, breite: float) -
 	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	c.add_child(l)
 
-func _neuigkeiten(c: Control) -> void:
-	var f := FileAccess.open("res://hud/daten/neuigkeiten.json", FileAccess.READ)
-	if f == null:
+var _neu_liste: Control = null
+var _neu_geladen := false
+## Neuigkeiten: zuletzt geladene bzw. eingebaute sofort, dann im Hintergrund von riftmere.de neu (hud/neuigkeiten.gd) und bei neuer Fassung neu zeichnen
+func _neuigkeiten(c: Control, d: Dictionary = {}) -> void:
+	var N = load("res://hud/neuigkeiten.gd")
+	if d.is_empty():
+		d = N.daten()
+	if not _neu_geladen and is_inside_tree():
+		_neu_geladen = true
+		N.laden(self, func(neu: Dictionary):
+			if is_instance_valid(c):
+				if _neu_liste != null and is_instance_valid(_neu_liste):
+					_neu_liste.queue_free()
+				_neuigkeiten(c, neu))
+	if d.is_empty():
 		return
-	var d = JSON.parse_string(f.get_as_text())
-	if not (d is Dictionary):
-		return
-	var sc := ScrollContainer.new()          # Liste scrollt per Ziehen (Original: .liste mit overflow-y:auto)
+	var sc := ScrollContainer.new()
+	_neu_liste = sc          # Liste scrollt per Ziehen (Original: .liste mit overflow-y:auto)
 	sc.position = Vector2(12.9 + 7.6, 68.3 + 29.8) * P
 	sc.size = Vector2(206.2, 116.8) * P
 	sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
@@ -202,11 +212,11 @@ func _neuigkeiten(c: Control) -> void:
 		var bild := TextureRect.new()
 		bild.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		bild.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
-		bild.texture = load("res://hud/bilder/start_%s.webp" % String(n.get("bild", "kristall")))
 		bild.position = Vector2(bx, by) * P
 		bild.size = Vector2(57.9, 38.3) * P
 		bild.clip_contents = true
 		item.add_child(bild)
+		N.bild_setzen(bild, String(n.get("bild", "kristall")))   # eingebauter Name oder Adresse unter riftmere.de
 		item.add_child(RTafel.panel("WkBild", Rect2(bx, by, 57.9, 38.3), 0.0))
 		var tl := _txt("WkH3", tt, Rect2(tx, tyy, tbr, 60.0), HORIZONTAL_ALIGNMENT_LEFT, false, true)
 		item.add_child(tl)

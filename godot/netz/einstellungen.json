@@ -192,5 +192,8 @@
   "kontrast": 1.0,
   "helligkeit": 1.0,
   "waerme": 0.0
+ },
+ "neuigkeiten": {
+  "url": "https://riftmere.de/echtzeit/neuigkeiten.json"
  }
 }
