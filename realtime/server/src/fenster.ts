@@ -20,7 +20,7 @@ export interface FensterWahl { knopf: string; werte: Record<string, string | num
 /** Grenzen gegen Überlauf: Bausteine je Fenster, Listeneinträge, Textlänge */
 export const FENSTER_GRENZEN = { teile: 40, eintraege: 60, text: 600, id: 40 };
 /** Bilder per url nur aus den Paketen des Spiels (keine fremden Adressen) */
-export const BILD_URL = /^(img|godot\/hud\/bilder)\/[a-z0-9_\-/.]{1,160}\.(webp|png)$/;
+export const BILD_URL = /^godot\/hud\/bilder\/[a-z0-9_\-/.]{1,160}\.(webp|png)$/;
 const ID = /^[a-z0-9_\-:.]{1,40}$/i;
 const t = (v: unknown, max = FENSTER_GRENZEN.text): string => String(v ?? "").slice(0, max);
 
