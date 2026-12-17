@@ -454,7 +454,10 @@ func _handwerk_nachricht(m: Dictionary) -> void:
 ## Kann der Server das nicht (Merkmal „auftrag“ im hallo bzw. nachladbar server.kann), gilt der alte Weg hingehen() als Rückfall.
 var _kann := {}
 var _auftrag_da: Callable
+## server.aus (nachladbar): Merkmale, die die App trotz Meldung des Servers NICHT nutzt (Notschalter ohne Build, z. B. bei einem Serverfehler)
 func kann(merkmal: String) -> bool:
+	if merkmal in Werte.liste("server.aus", []):
+		return false
 	return _kann.has(merkmal) or merkmal in Werte.liste("server.kann", [])
 
 func auftrag(ziel: Dictionary, dann, bei_da: Callable, stand := Vector2.INF, ziel_pos := Vector2.INF, weit := 0.0) -> void:

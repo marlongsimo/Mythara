@@ -232,6 +232,8 @@
  },
  "server": {
   "_hinweis": "kann = Merkmale des Servers, die die App zusätzlich zu denen aus der Begrüßung annimmt (z. B. [\"auftrag\"]); leer = nur was der Server selbst meldet",
-  "kann": []
+  "kann": [],
+  "_hinweis_aus": "aus = Merkmale, die die App nicht nutzt, auch wenn der Server sie meldet (Notschalter). auftrag_ohne_dann aus, bis der Server beim Laden „da“ schickt (Gesamttest 17.12.)",
+  "aus": ["auftrag_ohne_dann"]
  }
 }
