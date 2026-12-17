@@ -34,10 +34,17 @@ const SPLAT_PUNKTE := [[32,3],[38,15],[50,8],[47,22],[61,24],[50,33],[60,44],[46
 const SPLAT_DAUER := 1.1
 func _ereignis(e: Dictionary) -> void:
 	var art := String(e.get("art", "schaden"))
-	if art not in ["schaden", "kritisch", "verfehlt"]:
-		return   # nur Treffer bekommen einen Fleck (live gibt es keinen Heil-Fleck). Build 118: „hieb“, „spezial“, „ansage“ … malten eine blaue 0
-	var n := 0 if art == "verfehlt" else int(e.get("wert", 0))
 	var id = e.get("ziel_id", "")
+	# Schriftzüge wie im Web (kampf.ts zahl): Heilung „+n“ grün, Server-Text (Spezialname, „Giftklinge“ …) gold – ohne Fleck (Kampfprüfung 17.12.)
+	if art == "heilung" or art == "text":
+		var t := ("+%d" % int(e.get("wert", 0))) if art == "heilung" else Tx.t(String(e.get("t", "")))
+		if t.strip_edges() != "" and t != "+0":
+			_zahlen.append({"ziel": id, "n": 0, "alter": 0.0, "slot": 0, "text": t,
+				"farbe": Color.from_string(Werte.wert("ueberkopf.farbe_heil" if art == "heilung" else "ueberkopf.farbe_text", "#7dff9a" if art == "heilung" else "#ffd98a"), Color.WHITE)})
+		return
+	if art not in ["schaden", "kritisch", "verfehlt"]:
+		return   # nur Treffer bekommen einen Fleck. Build 118: „hieb“, „spezial“, „ansage“ … malten eine blaue 0
+	var n := 0 if art == "verfehlt" else int(e.get("wert", 0))
 	var gleich := 0
 	for z in _zahlen:
 		if str(z["ziel"]) == str(id) and z["alter"] < 1.0:
@@ -176,6 +183,16 @@ func _draw() -> void:
 		var p: Vector2 = e["p"]
 		var a: float = float(z["alter"]) / SPLAT_DAUER
 		var alpha := 1.0 if a < 0.75 else 1.0 - (a - 0.75) / 0.25
+		if z.has("text"):   # Schriftzug (Heilung, Server-Text): steigt leicht auf, kein Fleck
+			var fnt := Stil.schrift_fett()
+			var grt := int(round(16.0 * k))
+			var tst := fnt.get_string_size(String(z["text"]), HORIZONTAL_ALIGNMENT_LEFT, -1, grt)
+			var tpt := p + Vector2(-tst.x * 0.5, -14.0 * k - a * 18.0 * k)
+			var fb: Color = z["farbe"]
+			fb.a = alpha
+			draw_string_outline(fnt, tpt, String(z["text"]), HORIZONTAL_ALIGNMENT_LEFT, -1, grt, int(round(3.0 * k)), Color(0, 0, 0, alpha))
+			draw_string(fnt, tpt, String(z["text"]), HORIZONTAL_ALIGNMENT_LEFT, -1, grt, fb)
+			continue
 		var n: int = z["n"]
 		var fuell := Color("b0121a") if n > 0 else Color("2f5fc4")
 		var pts := PackedVector2Array()

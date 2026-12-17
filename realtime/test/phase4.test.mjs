@@ -62,7 +62,7 @@ BOSSE.test_boss = { typ: "test_boss", phasen: [
   check(t && b.lp >= vor + Math.round(0.3 * b.max) - 1, `am Heilort trinkt er einmal (${vor} → ${b.lp} LP)`);
   b.lp = Math.floor(b.max * 0.4); ev = lauf(s, 3); check(!ev.some((e) => e.a === "trinken"), "nur einmal je Leben");
   for (const w of helfer) { w.lp = 1; } s.eingabe({ t: "ziel", id: helfer[0].id }, h.id); lauf(s, 20, () => helfer[0].tot);
-  lauf(s, 0.1); check(helfer[0].tot && !s.wesen.includes(helfer[0]), "gefallene Helfer verschwinden und kehren nicht wieder");
+  lauf(s, 2); /* Liegezeit 1,5 s (17.12.) */ check(helfer[0].tot && !s.wesen.includes(helfer[0]), "gefallene Helfer verschwinden und kehren nicht wieder");
   b.lp = 1; s.eingabe({ t: "ziel", id: b.id }, h.id); ev = lauf(s, 30, (e) => e.some((x) => x.a === "boss"));
   const B = ev.find((e) => e.a === "boss"); check(B && B.typ === "test_boss" && B.ids.includes(h.id) && B.sek > 5, `Boss besiegt: Ereignis für den Bosszähler (Held dabei, Kampf ${B ? B.sek : "?"} s)`); }
 { const { s, h } = welt(6, P.x, P.y), b = gegner(s, "test_boss", P.x + 1, P.y); b.zielId = h.id; b.wach = true; lauf(s, 1); b.lp = Math.floor(b.max * 0.4); lauf(s, 0.3);
