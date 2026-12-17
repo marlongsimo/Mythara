@@ -2029,6 +2029,9 @@ func _nachricht(roh: String) -> void:
 				_admin_neu_laden()   # Inventar und Quests kommen frisch aus dem neuen Stand
 		"aktionen":
 			_aktionen_antwort(m)
+		"aktion":   # #681: Wahl abgelehnt (nicht aus dem zuletzt gezeigten Menü dieses Ziels)
+			if not bool(m.get("ok", true)) and String(m.get("text", "")) != "":
+				Spielzustand.melden(Tx.wahl(String(m["text"])), "fehler")
 		"auftrag":   # #672: phase unterwegs | da | ab (ab immer mit Text, außer bei eigenem Abbruch)
 			_auftrag_antwort(m)
 		"admin_ziele":   # {ok, liste: [{id,name,kategorie,region,stufe?}]} oder {ok:false, text}

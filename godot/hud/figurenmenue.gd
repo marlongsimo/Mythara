@@ -68,7 +68,10 @@ static func _hierhin(haupt: Node, pos: Vector2) -> void:
 		Netz.gehe_zu(ziel)
 
 ## Figuren, deren Aktionen der Server kennt (Merkmal „aktionen“): NPC, Gegner, Bankier. Mitspieler bleiben App-Sache (Flüstern, Chat …).
-const SERVER_ARTEN := {"npc": "npc", "gegner": "gegner", "bank": "bank"}
+## Server #681 kennt bisher „figur“ (NPC); Gegner/Bankier antworten mit leerer Liste → eigenes Menü.
+const SERVER_ARTEN := {"npc": "figur", "gegner": "gegner", "bank": "bank"}
+## sym vom Server ist ein Name; unbekannte Namen ohne Zeichen
+const SYMBOLE := {"reden": "💬", "reise": "🧭", "handeln": "🛒", "kaufen": "🛒", "bank": "🏦", "angriff": "⚔️", "untersuchen": "🔍", "gehen": "👣", "aussehen": "💇", "beten": "🙏", "sammeln": "✋"}
 
 static func oeffnen(haupt: Node, hud: Node, pos: Vector2) -> bool:
 	if hud == null or not hud.has_method("fenster_oeffnen"):
@@ -89,7 +92,7 @@ static func server_gruppe(m: Dictionary, eigen: Dictionary) -> Dictionary:
 		if not (e is Dictionary) or String(e.get("id", "")) == "":
 			continue
 		var aid := String(e["id"])
-		akt.append({"text": Tx.wahl(String(e.get("text", aid))), "sym": String(e.get("sym", "")), "haupt": bool(e.get("haupt", false)), "tat": func(): Netz.aktion(ziel, aid)})
+		akt.append({"text": Tx.wahl(String(e.get("text", aid))), "sym": SYMBOLE.get(String(e.get("sym", "")), String(e.get("sym", "")) if String(e.get("sym", "")).length() <= 2 else ""), "haupt": bool(e.get("haupt", false)), "tat": func(): Netz.aktion(ziel, aid)})
 	var g := eigen.duplicate()
 	g["aktionen"] = akt
 	if String(m.get("kopf", "")) != "":
