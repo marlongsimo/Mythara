@@ -101,6 +101,18 @@ static func server_gruppe(m: Dictionary, eigen: Dictionary) -> Dictionary:
 		g["farbe"] = FARBEN["figur"]
 	return g
 
+## Reise-Schmuck (Server #681, ding mit platz „ausruestung“ | „rucksack“): fragt den Server und ersetzt die eigenen Reise-Einträge, wenn er eine Liste schickt.
+## eigen: [{text, sym, tat, haupt?}] vollständig (Rückfall); fest: Einträge, die immer vorne bleiben (Ablegen, Ausrüsten …). fertig(aktionen, kopf).
+static func ding_fragen(platz: String, id: String, fest: Array, eigen: Array, fertig: Callable) -> void:
+	var ziel := {"art": "ding", "platz": platz, "id": id}
+	Netz.aktionen_fragen([ziel], func(antworten: Dictionary):
+		var m = antworten.get("ding:" + id)
+		if m is Dictionary and (m.get("liste", []) as Array).size() > 0:
+			var g := server_gruppe(m, {})
+			fertig.call(fest + g["aktionen"], String(g.get("kopf", "")))
+		else:
+			fertig.call(eigen, ""))
+
 static func _zeigen(haupt: Node, hud: Node, pos: Vector2, alle: Array, antworten: Dictionary) -> void:
 	var gruppen: Array = []
 	for f in alle:
