@@ -2,13 +2,14 @@ extends RefCounted
 ## Farbwirkung der 3D-Welt nachladbar (Nutzer 17.12.: „Farben zu blass“ – ausprobieren ohne neuen Build).
 ## netz/einstellungen.json „bild“: saettigung, kontrast, helligkeit (Faktoren, 1.0 = unverändert), waerme (−1 … 1, 0 = unverändert;
 ## > 0 wärmer/gelblicher, < 0 kühler). Wirkt auf die vorhandenen Werte (Stil, Handy-Zugabe) – Standard ändert nichts.
+## Standard seit 17.12. (Wahl des Nutzers): Sättigung 1,2, Kontrast 1,05. 1.0 = wie vorher.
 ## Angewendet über Environment.adjustment_* (Compatibility und Mobile), Wärme über eine Farbkorrektur-Kurve.
 
 static func anwenden(env: Environment) -> void:
 	if env == null:
 		return
-	var s := Werte.zahl("bild.saettigung", 1.0)
-	var k := Werte.zahl("bild.kontrast", 1.0)
+	var s := Werte.zahl("bild.saettigung", 1.2)   # Nutzer 17.12.: Variante B (kräftiger)
+	var k := Werte.zahl("bild.kontrast", 1.05)
 	var h := Werte.zahl("bild.helligkeit", 1.0)
 	var w := clampf(Werte.zahl("bild.waerme", 0.0), -1.0, 1.0)
 	if is_equal_approx(s, 1.0) and is_equal_approx(k, 1.0) and is_equal_approx(h, 1.0) and is_zero_approx(w):
