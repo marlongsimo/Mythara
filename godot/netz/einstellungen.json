@@ -68,7 +68,8 @@
    3.6,
    5.0
   ],
-  "ohne_symbole": []
+  "ohne_symbole": [],
+  "finger_zoom": false
  },
  "ui": {
   "minikarte_oeffnet_karte": true,
