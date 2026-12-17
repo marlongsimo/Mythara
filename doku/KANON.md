@@ -908,3 +908,6 @@ Ersetzt die bisherige Beute-Regel für die Skilling-Bosse. Axt und Spitzhacke al
 - **Test-Builds** (Nutzer 17.12.): 2.1 wird noch nicht bei Apple eingereicht. Weitere Test-Builds bleiben Version 2.1 mit höherer Build-Nummer, nur für die interne TestFlight-Gruppe. Eingereicht wird erst auf das Wort des Nutzers.
 - **Karten-Knopf fest** (Nutzer 17.12.): Der Karten-Knopf an der Minikarte bleibt fest an seiner Stelle und dreht nicht mit.
 - **Osthof, linkes Haus** (Nutzer 17.12.): Alle Möbel raus, nur die Werkbank bleibt. Anlaufpunkt vor der Bank, Weg vom Eingang frei.
+- **Boss- und Waffen-Effekte** (Nutzer 17.12.): Jeder Boss bekommt in der App alles wie im Web: rote Warnfelder, Element-Effekte, Ansage-Bewegungen, Phasenwechsel, Heilorte und Ruf sichtbar. Dazu die Waffen-Spezialeffekte. Grundsatz: künftig ohne Build, also ein datengetriebener Effekt-Baukasten (Bausteine im Code, Rezepte je Boss-Angriff und Waffe als nachladbares JSON).
+- **Trefferzahlen** (Nutzer 17.12.): räumlich klar getrennt, die Zahl steht über dem, der den Treffer kassiert.
+- **Admin-Werkzeuge** (Nutzer 17.12.): Waffen und Reise-Schmuck per Admin-Menü laden. Admin-Aktionen kommen als Liste vom Server, damit neue Werkzeuge ohne Build gehen. Spezialangriff in der Admin-Welt ohne Ladung.
