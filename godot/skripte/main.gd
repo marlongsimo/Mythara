@@ -1195,6 +1195,8 @@ func _ziel_setzen(pos: Vector2) -> void:
 		var bd := Werte.zahl("tipp.gegner", 70.0)
 		for n in figuren_verwalter.knoten:
 			if String(n).begins_with("Gegner_"):
+				if bool((Spielzustand.gegner.get(int(String(n).substr(7)), {}) as Dictionary).get("tot", false)):
+					continue   # tote Gegner (liegen kurz, Server #670 / kampf.tot_nachlauf) sind nicht anwählbar
 				var w3: Node3D = figuren_verwalter.knoten[n]["fg"]["wurzel"]
 				var sp := kamera.unproject_position(w3.position + Vector3(0, 1.0, 0))
 				if sp.distance_to(pos) < bd:
