@@ -15,7 +15,7 @@ import { KONTORE } from "../../shared/kontor";
 
 /** Was nach der Ankunft ausgeführt werden darf (die bestehenden Nachrichten der App) */
 /** Was dieser Server kann – im „hallo“ der Kampfverbindung (index.ts), damit die App nur bei neuen Servern umschaltet (Godot-Spiel 17.12.) */
-export const SERVER_KANN: string[] = ["auftrag"];
+export const SERVER_KANN: string[] = ["auftrag", "hieb_b", "fx"]; /* hieb_b: Bewegungsname im „hieb“ (shared/bewegung.ts), fx: Effekt-Rezept in Ansage und Spezial */
 export const DANN_ERLAUBT = new Set(["rede", "handwerk", "bank", "kaufen", "verkaufen", "markt", "aufheben", "beten", "holz", "berg", "fisch", "kraut", "licht", "pflanze", "wurm", "jagd", "salon", "splitterstein", "wegstein", "grotte", "faehre", "schiff", "abholen", "qding"]);
 export const ZIEL_ARTEN = ["npc", "station", "bank", "laden", "kontor", "stelle"] as const;
 /** angekommen, wenn so nah am Standplatz (Felder) */
