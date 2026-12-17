@@ -153,6 +153,8 @@ func _teil(t: Dictionary) -> Control:
 				pfad = "res://hud/bilder/ding/ding_%s.webp" % String(t["ding"])
 			elif t.has("gegner"):
 				pfad = "res://hud/bilder/gegner/%s.webp" % String(t["gegner"])
+			elif String(t.get("url", "")).begins_with("godot/hud/bilder/") and not ".." in String(t["url"]):
+				pfad = "res://" + String(t["url"]).trim_prefix("godot/")   # Server #679: url aus godot/hud/bilder/…; img/… (Web) hat die App nicht → leer
 			if pfad != "" and ResourceLoader.exists(pfad):
 				tr.texture = load(pfad)
 			return tr
