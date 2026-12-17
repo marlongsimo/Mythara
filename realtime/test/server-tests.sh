@@ -172,6 +172,7 @@ TESTS=(
   npc-antwort
   auftrag
   fenster
+  bewegung-fx
   stationen-kollision
   lager-einstellbar
   lager-fest

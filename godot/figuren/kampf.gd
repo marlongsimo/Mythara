@@ -56,10 +56,12 @@ func _boss_effekt(art: String, e: Dictionary) -> void:
 		ctx["quelle"] = Vector3(v.x, haupt._h(v.x, v.y) if haupt.has_method("_h") else 0.0, v.y)
 	else:
 		return
+	# Rezept: der Server sagt es (#673 „fx“), sonst Name bzw. Ereignisart (Rückfall)
+	var fx := String(e.get("fx", ""))
 	if art == "ansage":
-		effekte.ausloesen("ansage", ctx["name"], ctx)
+		effekte.ausloesen("ansage", fx if fx != "" else ctx["name"], ctx)
 	else:
-		effekte.ausloesen("ereignis", art, ctx)
+		effekte.ausloesen("ereignis", fx if fx != "" else art, ctx)
 
 ## eine Bewegung für kurze Zeit über die Grundbewegung legen
 func _bewegung(fg: Dictionary, name: String, dauer: float) -> void:
@@ -107,7 +109,7 @@ func _spezial(e: Dictionary) -> void:
 		if not Z.is_empty():
 			ctx["ziel"] = Z["pos"]
 			ctx["ziel_fg"] = Z["fg"]
-		effekte.ausloesen("spezial", String(e.get("s", "")), ctx)
+		effekte.ausloesen("spezial", String(e.get("fx", "")) if String(e.get("fx", "")) != "" else String(e.get("s", "")), ctx)
 
 ## Etappe 2, Waldgottstab (Rankengriff, wie Web spezialfx.ts ranken): grüne Ranken wachsen in Spiralen am Ziel hoch und welken nach 2,4 s
 func _ranken(p: Vector3) -> void:
@@ -231,6 +233,10 @@ func _ereignis(e: Dictionary) -> void:
 ## Blick zum eigenen Ziel; Gegner: seine Angriffsbewegung, Blick zum Helden, wenn der in Reichweite steht.
 ## Doppelstart-Sperre (Leitstelle 17.12.): kommen nach einem Netzruckler zwei „hieb“ derselben Figur dicht hintereinander, läuft die Bewegung
 ## einmal durch statt neu zu starten (kampf.angriff_sperre s, nachladbar)
+func _hat_clip(fg: Dictionary, name: String) -> bool:
+	var ap = fg.get("ap")
+	return name != "" and ap is AnimationPlayer and (ap as AnimationPlayer).has_animation(name)
+
 func _gesperrt(fg: Dictionary) -> bool:
 	if fg.is_empty():
 		return false
@@ -248,7 +254,11 @@ func _hieb(e: Dictionary) -> void:
 		var waffe := String(Spielzustand.held.get("waffe", "schwert"))
 		var eigen := String(haupt.FIG.get(String(haupt.held.get("art", "")), {}).get("angriff", ""))   # Nischenwaffe: eigener Angriff (aussehen.gd HALTUNG)
 		if not _gesperrt(haupt.held):
-			_bewegung(haupt.held, eigen if eigen != "" else ANGRIFF_WAFFE.get(waffe, "stich"), Werte.zahl("kampf.angriff_dauer", 0.6))
+			# Server sagt die Bewegung (#673 „hieb_b“: b nach Waffenart); eigene Zuordnung nur als Rückfall
+			var clip := String(e.get("b", ""))
+			if clip == "" or not _hat_clip(haupt.held, clip):
+				clip = eigen if eigen != "" else ANGRIFF_WAFFE.get(waffe, "stich")
+			_bewegung(haupt.held, clip, Werte.zahl("kampf.angriff_dauer", 0.6))
 		var zid := int(Spielzustand.kampf.get("ziel_id", 0))
 		if Spielzustand.gegner.has(zid) and Spielzustand.gegner[zid].has("pos"):
 			var gp: Vector2 = Spielzustand.gegner[zid]["pos"]
@@ -261,7 +271,7 @@ func _hieb(e: Dictionary) -> void:
 		var sfg: Dictionary = fig.knoten.get("Spieler_%s" % str(wer), {}).get("fg", {})
 		if not sfg.is_empty() and not _gesperrt(sfg):
 			var sw := String(Spielzustand.spieler[wer].get("waffe", "schwert"))
-			var clip := String(ANGRIFF_WAFFE.get(sw, "stich"))
+			var clip := String(e.get("b", "")) if _hat_clip(sfg, String(e.get("b", ""))) else String(ANGRIFF_WAFFE.get(sw, "stich"))
 			var ap = sfg.get("ap")
 			if ap is AnimationPlayer and not (ap as AnimationPlayer).has_animation(clip):
 				clip = "stich"
@@ -271,7 +281,10 @@ func _hieb(e: Dictionary) -> void:
 		var g: Dictionary = Spielzustand.gegner[wer]
 		var gfg := _gegner_fg(wer)
 		if not _gesperrt(gfg):
-			_bewegung(gfg, String(haupt.FIG.get(String(g.get("art", "")), {}).get("angriff", "angriff")), Werte.zahl("kampf.gegner_angriff_dauer", 0.7))
+			var gclip := String(e.get("b", ""))
+			if gclip == "" or not _hat_clip(gfg, gclip):
+				gclip = String(haupt.FIG.get(String(g.get("art", "")), {}).get("angriff", "angriff"))
+			_bewegung(gfg, gclip, Werte.zahl("kampf.gegner_angriff_dauer", 0.7))
 		if g.has("pos") and Spielzustand.held.has("pos") and (g["pos"] as Vector2).distance_to(Spielzustand.held["pos"]) < 4.5:
 			_zuwenden(_gegner_fg(wer), g["pos"], Spielzustand.held["pos"])
 			if not haupt.held.is_empty():

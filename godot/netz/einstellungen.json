@@ -229,5 +229,9 @@
   "_hinweis": "Effekt-Baukasten (figuren/effekte.gd, Rezepte netz/effekte.json): an = alle Kampf-Effekte, wackeln = Kamerawackeln (dazu die Schalter des Spielers in den Einstellungen)",
   "an": true,
   "wackeln": true
+ },
+ "server": {
+  "_hinweis": "kann = Merkmale des Servers, die die App zusätzlich zu denen aus der Begrüßung annimmt (z. B. [\"auftrag\"]); leer = nur was der Server selbst meldet",
+  "kann": []
  }
 }
