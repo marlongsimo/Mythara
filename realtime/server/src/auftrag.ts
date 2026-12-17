@@ -17,7 +17,7 @@ import { nachbarfelder } from "../../shared/nebenan";
 
 /** Was nach der Ankunft ausgeführt werden darf (die bestehenden Nachrichten der App) */
 /** Was dieser Server kann – im „hallo“ der Kampfverbindung (index.ts), damit die App nur bei neuen Servern umschaltet (Godot-Spiel 17.12.) */
-export const SERVER_KANN: string[] = ["auftrag"];
+export const SERVER_KANN: string[] = ["auftrag", "auftrag_ohne_dann"]; /* auftrag_ohne_dann: nur hinlaufen, bei „da“ öffnet die App ihr Fenster (Laden, Kontor) */
 export const DANN_ERLAUBT = new Set(["rede", "handwerk", "bank", "kaufen", "verkaufen", "markt", "aufheben", "beten", "holz", "berg", "fisch", "kraut", "licht", "pflanze", "wurm", "jagd", "salon", "splitterstein", "wegstein", "grotte", "faehre", "schiff", "abholen", "qding"]);
 export const ZIEL_ARTEN = ["npc", "station", "bank", "laden", "kontor", "stelle", "sammel"] as const;
 /** angekommen, wenn so nah am Standplatz (Felder) */
@@ -27,7 +27,7 @@ export const AUFTRAG_STILL_MS = 2500, AUFTRAG_MAX_MS = 45_000;
 export const TEXT = { weg: "Der Weg ist versperrt.", unbekannt: "Das gibt es hier nicht.", kein: "Dort kommt man nicht hin.", kampf: "Du kämpfst gerade.", zeit: "Das ist zu weit weg.", nicht: "Das geht so nicht.", unterwegs: "Du bist nicht in der Welt." };
 
 export interface AuftragSpieler { nutzer: string; gast?: boolean; wx?: number; wy?: number; ws: { emit: (ev: string, d: unknown) => unknown } }
-interface Laufend { ziel: { art: string; id?: string; x?: number; y?: number }; dann: Record<string, unknown>; stand: { x: number; y: number }; /** wo das Ziel selbst steht (die App dreht den Helden dorthin) */ zx: number; zy: number; seit: number; still: number; px: number; py: number }
+interface Laufend { ziel: { art: string; id?: string; x?: number; y?: number }; dann: Record<string, unknown> | null; stand: { x: number; y: number }; /** wo das Ziel selbst steht (die App dreht den Helden dorthin) */ zx: number; zy: number; seit: number; still: number; px: number; py: number }
 export interface AuftragHilfen<S extends AuftragSpieler> { senden: (s: S, m: object) => void; laufen: (nutzer: string, x: number, y: number) => "ok" | "kein" | "weg"; imKampf: (nutzer: string) => boolean }
 
 /** Wo steht das Ziel (Weltfelder) – und gibt es einen festen Stehplatz? */
@@ -52,20 +52,20 @@ export function zielStelle(z: { art: string; id?: string; x?: number; y?: number
 export function auftragEinrichten<S extends AuftragSpieler>(H: AuftragHilfen<S>) {
   const laufend = new Map<S, Laufend>();
   const ab = (s: S, ziel: unknown, text?: string) => { laufend.delete(s); H.senden(s, { t: "auftrag", phase: "ab", ziel, ...(text ? { text } : {}) }); };
-  const ausfuehren = (s: S, L: Laufend) => { laufend.delete(s); H.senden(s, { t: "auftrag", phase: "da", ziel: L.ziel, x: L.stand.x, y: L.stand.y, zx: L.zx, zy: L.zy }); /* Endstelle und Blickziel (Godot-Spiel 17.12.) */ s.ws.emit("message", Buffer.from(JSON.stringify(L.dann))); };
+  const ausfuehren = (s: S, L: Laufend) => { laufend.delete(s); H.senden(s, { t: "auftrag", phase: "da", ziel: L.ziel, x: L.stand.x, y: L.stand.y, zx: L.zx, zy: L.zy }); /* Endstelle und Blickziel (Godot-Spiel 17.12.) */ if (L.dann) s.ws.emit("message", Buffer.from(JSON.stringify(L.dann))); };
   /** { t: "auftrag", ziel, dann } bzw. { t: "auftrag", stop: true } */
   function auftrag(s: S, e: { ziel?: unknown; dann?: unknown; stop?: unknown }): void {
     if (e.stop === true) { const L = laufend.get(s); if (L) ab(s, L.ziel); return; }
     const z = e.ziel as { art?: unknown; id?: unknown; x?: unknown; y?: unknown } | undefined, d = e.dann as Record<string, unknown> | undefined;
     const ziel = z && typeof z === "object" && (ZIEL_ARTEN as readonly string[]).includes(String(z.art)) ? { art: String(z.art), ...(typeof z.id === "string" ? { id: z.id.slice(0, 80) } : {}), ...(typeof z.x === "number" ? { x: z.x } : {}), ...(typeof z.y === "number" ? { y: z.y } : {}) } : null;
     if (!ziel) { H.senden(s, { t: "auftrag", phase: "ab", text: TEXT.unbekannt }); return; }
-    if (!d || typeof d !== "object" || typeof d.t !== "string" || !DANN_ERLAUBT.has(d.t)) { H.senden(s, { t: "auftrag", phase: "ab", ziel, text: TEXT.nicht }); return; }
+    if (d !== undefined && d !== null && (typeof d !== "object" || typeof d.t !== "string" || !DANN_ERLAUBT.has(d.t))) { H.senden(s, { t: "auftrag", phase: "ab", ziel, text: TEXT.nicht }); return; }
     if (H.imKampf(s.nutzer)) { H.senden(s, { t: "auftrag", phase: "ab", ziel, text: TEXT.kampf }); return; }
-    const Z = zielStelle(ziel, String(d.t)); if (!Z) { H.senden(s, { t: "auftrag", phase: "ab", ziel, text: TEXT.unbekannt }); return; }
+    const Z = zielStelle(ziel, d ? String(d.t) : undefined); if (!Z) { H.senden(s, { t: "auftrag", phase: "ab", ziel, text: TEXT.unbekannt }); return; }
     if (typeof s.wx !== "number" || typeof s.wy !== "number") { H.senden(s, { t: "auftrag", phase: "ab", ziel, text: TEXT.unterwegs }); return; }
     const stand = standplatz(Z, s.wx, s.wy); if (!stand) { H.senden(s, { t: "auftrag", phase: "ab", ziel, text: TEXT.kein }); return; }
     { const alt = laufend.get(s); if (alt) laufend.delete(s); }
-    const L: Laufend = { ziel, dann: d, stand, zx: Z.x, zy: Z.y, seit: Date.now(), still: Date.now(), px: s.wx, py: s.wy };
+    const L: Laufend = { ziel, dann: d || null, stand, zx: Z.x, zy: Z.y, seit: Date.now(), still: Date.now(), px: s.wx, py: s.wy };
     if (Math.hypot(s.wx - stand.x, s.wy - stand.y) <= AUFTRAG_DA) { ausfuehren(s, L); return; } /* schon da */
     const r = H.laufen(s.nutzer, stand.x, stand.y); if (r !== "ok") { H.senden(s, { t: "auftrag", phase: "ab", ziel, text: r === "weg" ? TEXT.weg : TEXT.unterwegs }); return; }
     laufend.set(s, L); H.senden(s, { t: "auftrag", phase: "unterwegs", ziel, x: stand.x, y: stand.y }); }
