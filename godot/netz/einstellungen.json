@@ -184,5 +184,12 @@
   "ueber": 0.04,
   "uebergang": 0.05,
   "schnur_ab": 0.12
+ },
+ "bild": {
+  "_hinweis": "Farbwirkung der 3D-Welt: saettigung/kontrast/helligkeit als Faktor (1.0 = unverändert, z. B. saettigung 1.2 = kräftiger), waerme −1…1 (0 = unverändert)",
+  "saettigung": 1.0,
+  "kontrast": 1.0,
+  "helligkeit": 1.0,
+  "waerme": 0.0
  }
 }
