@@ -7,7 +7,7 @@
  */
 import { build } from "esbuild"; import { tmpdir } from "node:os"; import { join } from "node:path"; import fs from "node:fs";
 const datei = join(tmpdir(), `riftmere-auftrag-${process.pid}.mjs`);
-await build({ stdin: { contents: 'export * from "./server/src/auftrag.ts"; export { standplatz } from "./shared/standplatz.ts"; export { WERKSTAETTEN, versperrt, werkstattErreichbar } from "./shared/handwerk.ts"; export { schalterSicht } from "./shared/bank.ts";', resolveDir: new URL("..", import.meta.url).pathname, loader: "ts" }, bundle: true, platform: "node", format: "esm", outfile: datei, logLevel: "error" });
+await build({ stdin: { contents: 'export * from "./server/src/auftrag.ts"; export { standplatz } from "./shared/standplatz.ts"; export { WERKSTAETTEN, versperrt, werkstattErreichbar } from "./shared/handwerk.ts"; export { schalterSicht } from "./shared/bank.ts"; import "./server/src/holz.ts"; import "./server/src/kraeuter.ts"; export { HOLZBAEUME } from "./shared/holz.ts"; export { KRAUTSTELLEN } from "./shared/kraeuter.ts"; export { nebenan } from "./shared/nebenan.ts";', resolveDir: new URL("..", import.meta.url).pathname, loader: "ts" }, bundle: true, platform: "node", format: "esm", outfile: datei, logLevel: "error" });
 const A = await import(datei); fs.unlinkSync(datei);
 let f0 = 0; const check0 = (ok, t) => { console.log((ok ? "  ✓ " : "  ✗ ") + t); if (!ok) f0++; };
 
@@ -17,6 +17,13 @@ console.log("\nStandplatz (Teil 2)");
   check0(st.every((p) => p && !A.versperrt(Math.floor(p.x), Math.floor(p.y)) && A.werkstattErreichbar(p.x, p.y, W) && A.schalterSicht(p.x, p.y, W)), `Werkbank Osthof: von allen vier Seiten ein Platz im Raum (${st.map((p) => p && p.x + "|" + p.y).join(", ")})`); }
 check0(A.SERVER_KANN.includes("auftrag"), "Merkmal „auftrag“ für das hallo");
 check0(A.zielStelle({ art: "npc", id: "wenzel" }) && A.zielStelle({ art: "laden", id: "waffen" }).vor && A.zielStelle({ art: "station", id: "werkbank_osthof" }) && !A.zielStelle({ art: "npc", id: "gibtsnicht" }), "Ziele: Figur, Laden (mit Stehplatz), Station; Unbekanntes: null");
+
+console.log("\nSammelstellen (Godot-Spiel 17.12.)");
+{ const B = A.HOLZBAEUME.find((b) => !A.versperrt(Math.floor(b.x), Math.floor(b.y) - 1) || !A.versperrt(Math.floor(b.x) + 1, Math.floor(b.y))), Z = A.zielStelle({ art: "sammel", id: B.id }, "holz"), P = Z && A.standplatz(Z, B.x + 5, B.y + 5);
+  check0(P && A.nebenan(P.x, P.y, B.x, B.y) && !A.versperrt(Math.floor(P.x), Math.floor(P.y)), `Baum ${B.id}: Standplatz auf einem der vier Nachbarfelder (${P && P.x + "|" + P.y})`);
+  const K = A.KRAUTSTELLEN[0], ZK = A.zielStelle({ art: "sammel", id: K.id }, "kraut"), PK = ZK && A.standplatz(ZK, K.x + 6, K.y);
+  check0(PK && Math.hypot(PK.x - K.x, PK.y - K.y) <= A.SAMMEL_STAND_MAX + 1e-9, `Kraut ${K.id}: Standplatz höchstens ${A.SAMMEL_STAND_MAX} Felder entfernt (${PK && Math.hypot(PK.x - K.x, PK.y - K.y).toFixed(2)})`);
+  check0(!A.zielStelle({ art: "sammel", id: B.id }) && !A.zielStelle({ art: "sammel", id: "gibtsnicht" }, "holz"), "ohne Beruf oder unbekannte Stelle: kein Ziel"); }
 
 console.log("\nAblauf (Teil 1, ohne Server)");
 { const gesendet = [], emits = []; let kampf = false, lauf = "ok";
