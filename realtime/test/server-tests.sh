@@ -171,6 +171,7 @@ TESTS=(
   markt
   npc-antwort
   auftrag
+  bewegung-fx
   stationen-kollision
   lager-einstellbar
   lager-fest
@@ -215,6 +216,7 @@ TESTS=(
   spielerdelta
   film
   adminziele
+  wuerfel-texte
   kampf-mitschnitt
   spezialfx
   etappe1-ausbau
