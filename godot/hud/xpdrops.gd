@@ -56,32 +56,48 @@ func _geprueft() -> void:
 	if not neu.is_empty() and _an():
 		_zeigen(neu)
 
+## Build 118: Zuwächse kurz hintereinander (mehrere Meldungen je Schlag, Angriff alle 2 s) standen übereinander und waren unlesbar.
+## Jetzt: was innerhalb von ZUSAMMEN s kommt, landet in DERSELBEN Zeile (Werte addiert); eine neue Zeile schiebt die noch sichtbaren älteren nach oben.
+const ZUSAMMEN := 0.6
+const ZEILE_ABSTAND := 30.0 * 2.4
+var _letzte: Dictionary = {}     # {huelle, zeile, t0, werte: {schluessel: [anzahl, ist_beruf]}, reihe: [schluessel]}
+var _huellen: Array = []         # noch sichtbare Zeilen (Control-Hüllen, die zum Stapeln verschoben werden)
+
 func _zeigen(neu: Array) -> void:
-	var hud := get_parent() as Skala
-	var nb: Rect2 = hud.nutzbar() if hud else Rect2(Vector2.ZERO, size)
+	var jetzt := Time.get_ticks_msec() / 1000.0
+	if not _letzte.is_empty() and is_instance_valid(_letzte["zeile"]) and jetzt - float(_letzte["t0"]) < ZUSAMMEN:
+		for e in neu:
+			var k := String(e[0])
+			if not (_letzte["werte"] as Dictionary).has(k):
+				(_letzte["reihe"] as Array).append(k)
+				_letzte["werte"][k] = [0.0, bool(e[2])]
+			_letzte["werte"][k][0] = float(_letzte["werte"][k][0]) + float(e[1])
+		_fuellen(_letzte["zeile"], _letzte)
+		return
+	# ältere, noch sichtbare Zeilen eine Zeile höher schieben
+	_huellen = _huellen.filter(func(h): return is_instance_valid(h))
+	for h in _huellen:
+		var tw0 := create_tween()
+		tw0.tween_property(h, "position:y", (h as Control).position.y - ZEILE_ABSTAND, 0.15)
+	var huelle := Control.new()
+	huelle.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(huelle)
+	_huellen.append(huelle)
 	var zeile := HBoxContainer.new()
 	zeile.add_theme_constant_override("separation", 14)
 	zeile.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	huelle.add_child(zeile)
+	var eintrag := {"huelle": huelle, "zeile": zeile, "t0": jetzt, "werte": {}, "reihe": []}
 	for e in neu:
-		var h := HBoxContainer.new()
-		h.add_theme_constant_override("separation", 4)
-		h.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		var ic := TextureRect.new()
-		ic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-		ic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-		ic.texture = GhBau.zeichen(String(e[0]))
-		ic.custom_minimum_size = Vector2(26, 26)
-		h.add_child(ic)
-		var l := Label.new()
-		l.text = "+%d" % int(round(e[1]))
-		l.add_theme_font_override("font", GhBau.cinzel_fett())
-		l.add_theme_font_size_override("font_size", 17)
-		l.add_theme_color_override("font_color", Color("fff3c8"))
-		l.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.9))
-		l.add_theme_constant_override("outline_size", 4)
-		h.add_child(l)
-		zeile.add_child(h)
-	add_child(zeile)
+		var k := String(e[0])
+		if not (eintrag["werte"] as Dictionary).has(k):
+			eintrag["reihe"].append(k)
+			eintrag["werte"][k] = [0.0, bool(e[2])]
+		eintrag["werte"][k][0] = float(eintrag["werte"][k][0]) + float(e[1])
+	_letzte = eintrag
+	_fuellen(zeile, eintrag)
+	var hud := get_parent() as Skala
+	var nb: Rect2 = hud.nutzbar() if hud else Rect2(Vector2.ZERO, size)
 	var mass := 2.4
 	zeile.scale = Vector2(mass, mass)
 	var breite := zeile.get_combined_minimum_size().x * mass
@@ -96,4 +112,29 @@ func _zeigen(neu: Array) -> void:
 	tw.parallel().tween_property(zeile, "position:y", y, DAUER * 0.12)
 	tw.tween_property(zeile, "modulate:a", 0.0, DAUER * 0.88)
 	tw.parallel().tween_property(zeile, "position:y", y - 46.0, DAUER * 0.88)
-	tw.tween_callback(zeile.queue_free)
+	tw.tween_callback(huelle.queue_free)
+
+## Inhalt einer Zeile (neu) aufbauen: „Symbol +N“ je Skill/Beruf in der Reihenfolge des ersten Auftretens
+func _fuellen(zeile: HBoxContainer, eintrag: Dictionary) -> void:
+	for c in zeile.get_children():
+		zeile.remove_child(c)
+		c.queue_free()
+	for k in eintrag["reihe"]:
+		var h := HBoxContainer.new()
+		h.add_theme_constant_override("separation", 4)
+		h.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		var ic := TextureRect.new()
+		ic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		ic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		ic.texture = GhBau.zeichen(String(k))
+		ic.custom_minimum_size = Vector2(26, 26)
+		h.add_child(ic)
+		var l := Label.new()
+		l.text = "+%d" % int(round(float(eintrag["werte"][k][0])))
+		l.add_theme_font_override("font", GhBau.cinzel_fett())
+		l.add_theme_font_size_override("font_size", 17)
+		l.add_theme_color_override("font_color", Color("fff3c8"))
+		l.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.9))
+		l.add_theme_constant_override("outline_size", 4)
+		h.add_child(l)
+		zeile.add_child(h)
