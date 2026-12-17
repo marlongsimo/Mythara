@@ -220,6 +220,13 @@
   "stapel": 26.0,
   "abstand": 34.0,
   "farbe_heil": "#7dff9a",
-  "farbe_text": "#ffd98a"
+  "farbe_text": "#ffd98a",
+  "farbe_splitter": "#8fd8ff",
+  "text_splitter": "◈ +{n}"
+ },
+ "effekte": {
+  "_hinweis": "Effekt-Baukasten (figuren/effekte.gd, Rezepte netz/effekte.json): an = alle Kampf-Effekte, wackeln = Kamerawackeln (dazu die Schalter des Spielers in den Einstellungen)",
+  "an": true,
+  "wackeln": true
  }
 }

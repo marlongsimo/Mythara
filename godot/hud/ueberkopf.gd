@@ -36,6 +36,11 @@ func _ereignis(e: Dictionary) -> void:
 	var art := String(e.get("art", "schaden"))
 	var id = e.get("ziel_id", "")
 	# Schriftzüge wie im Web (kampf.ts zahl): Heilung „+n“ grün, Server-Text (Spezialname, „Giftklinge“ …) gold – ohne Fleck (Kampfprüfung 17.12.)
+	# Splitter-Fund wie im Web (main.ts): „◈ +n“ an der Fundstelle (Punkt statt Figur)
+	if art == "splitter" and e.get("ort_g") is Vector2:
+		_zahlen.append({"ziel": "", "ort": e["ort_g"], "n": 0, "alter": 0.0, "slot": 0, "text": String(Werte.wert("ueberkopf.text_splitter", "◈ +{n}")).replace("{n}", str(int(e.get("wert", 0)))),
+			"farbe": Color.from_string(String(Werte.wert("ueberkopf.farbe_splitter", "#8fd8ff")), Color.WHITE)})
+		return
 	if art == "heilung" or art == "text":
 		var t := ("+%d" % int(e.get("wert", 0))) if art == "heilung" else Tx.t(String(e.get("t", "")))
 		if t.strip_edges() != "" and t != "+0":
@@ -97,6 +102,20 @@ func _punkt(figur: Node3D, kam: Camera3D, extra := Vector3.ZERO) -> Variant:
 	var k := clampf(p.distance_to(p2) / BEZUG, GROESSE_MIN, GROESSE_MAX)
 	return {"p": p, "k": k}
 
+## Anker an einem Weltpunkt (wie _punkt, ohne Figur)
+func _punkt_welt(w: Vector3, kam: Camera3D) -> Variant:
+	if kam.is_position_behind(w) or kam.global_position.distance_to(w) > MAX_ENTFERNUNG:
+		return null
+	var inv := get_global_transform().affine_inverse()
+	var p: Vector2 = inv * kam.unproject_position(w)
+	var p2: Vector2 = inv * kam.unproject_position(w + kam.global_transform.basis.x)
+	return {"p": p, "k": clampf(p.distance_to(p2) / BEZUG, GROESSE_MIN, GROESSE_MAX)}
+
+## Bodenhöhe an einem Godot-Feld (Hauptszene _h), sonst 0
+func _boden_h(o: Vector2) -> float:
+	var m = get_tree().current_scene
+	return float(m.call("_h", o.x, o.y)) if m != null and m.has_method("_h") else 0.0
+
 ## Im Bild halten: oben Platz für Leiste und Zahl, seitlich halbe Breite
 func _im_bild(p: Vector2, k: float, oben: float) -> Vector2:
 	var sz := size if size.x > 1.0 else get_viewport_rect().size
@@ -109,6 +128,12 @@ func _zahlen_lagen(kam: Camera3D) -> Array:
 	var aus: Array = []
 	var held_id := str(Spielzustand.held.get("id", "#"))
 	for z in _zahlen:
+		if z.get("ort") is Vector2:   # Punkt in der Welt (Splitter-Fund)
+			var o: Vector2 = z["ort"]
+			var zo = _punkt_welt(Vector3(o.x, _boden_h(o) + 1.0, o.y), kam)
+			if zo != null:
+				aus.append({"z": z, "k": zo["k"], "p": _im_bild(zo["p"], zo["k"], 14.0), "wer": "ort"})
+			continue
 		var f := _figur(z["ziel"])
 		if f == null:
 			continue

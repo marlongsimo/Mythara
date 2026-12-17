@@ -42,7 +42,7 @@ const szenen = [
   szene("spezial_eisenschuss", "jagdbogen", { film: "eisenschuss", abstand: 4, lp: 90 }),
   szene("gift_glutskorpion", "schwert", { gegner: "glutskorpion", lp: 120, sek: 50, skill: 30 }),
   szene("fern_gegner_spaeher", "schwert", { gegner: "bandit_spaeher", abstand: 4, lp: 60 }),
-  szene("held_stirbt", "schwert", { gegner: "glutskorpion", lp: 999, held_lp: 6, sek: 20, weiter: true }),
+  szene("held_stirbt_steht_auf", "schwert", { gegner: "glutskorpion", lp: 999, held_lp: 6, sek: 60, weiter: true }),
   szene("zwei_spieler", "schwert", { zweiter: true, lp: 80 }),
   szene("autokampf_zweiter_gegner", "schwert", { zweiGegner: true, sek: 60 }),
   szene("boss_sandfuerst", "schwert", { gegner: "sandfuerst", lp: 900, sek: 45, weiter: true, skill: 70 }),
