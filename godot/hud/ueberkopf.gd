@@ -62,7 +62,7 @@ func _ereignis(e: Dictionary) -> void:
 		_zahlen.pop_front()
 
 ## Server-Text erlaubt? Liste kampf.texte_erlaubt (nachladbar); ein Eintrag passt auf den ganzen Text oder seinen Anfang („Eisenschuss“ → „Eisenschuss +4“)
-const TEXTE_ERLAUBT := ["Wirbelwind", "Arkan-Siegel", "Eisenschuss", "Rankengriff", "Steinbruch"]
+const TEXTE_ERLAUBT := ["Wirbelwind", "Arkan-Siegel", "Eisenschuss", "Rankengriff", "Steinbruch", "Kämpft schon mit jemand anderem", "unerreichbar"]
 static func text_erlaubt(t: String) -> bool:
 	for w in Werte.liste("kampf.texte_erlaubt", TEXTE_ERLAUBT):
 		var s := String(w)
