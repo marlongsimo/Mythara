@@ -897,3 +897,4 @@ Ersetzt die bisherige Beute-Regel für die Skilling-Bosse. Axt und Spitzhacke al
 - **Reise-Schmuck: Laden und Handel** (Nutzer 16.12.): wird unaufgeladen gedroppt (auch gekauft leer); bis 5 Ladungen, am Bindestein aufladen (2 Splitter oder 1 Seelenlicht je Ladung), 1 Ladung je Reise. Geladen ist er nicht handelbar (wie Waffen), leer schon. Entladen am Bindestein, die Ladungen verfallen.
 - **Build ohne Wahrzeichen** (Nutzer 16.12.): Der gebündelte Build kommt ohne #603/#609/#611. Sie kommen danach per Nachladen.
 - **Karte zoomen** (Nutzer 16.12.): Weltkarte per Zwei-Finger-Ziehen zoomen statt +/-, weiter mit drei Stufen (einrasten).
+- **Minikarte nicht zoombar** (Nutzer 17.12.): Nur die Weltkarte lässt sich mit zwei Fingern zoomen (drei Stufen). Die Minikarte hat keinen Zoom per Finger.
