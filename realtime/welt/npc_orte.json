@@ -39,7 +39,7 @@
   "steinhag_torwache_west": {"x":6933,"y":5898,"blick":[-1,0],"vor":[6931.7,5898]},
   "steinhag_torwache_ost": {"x":7077,"y":5898,"blick":[1,0],"vor":[7078.3,5898]},
   "steinhag_torwache_nordwest": {"x":6940.5,"y":5823,"blick":[0,-1],"vor":[6940.5,5821.7]},
-  "steinhag_burgvogt": {"x":7047,"y":5844,"blick":[0,1],"vor":[7047,5845.3]},
+  "steinhag_burgvogt": {"x":7060,"y":5832.2,"blick":[0,1],"vor":[7060,5835]},
   "steinhag_burgwache_1": {"x":7050.5,"y":5857.5,"blick":[0,1],"vor":[7050.5,5858.8]},
   "steinhag_burgwache_2": {"x":7055.5,"y":5857.5,"blick":[0,1],"vor":[7055.5,5858.8]},
   "steinhag_zunftmeisterin": {"x":7060,"y":5943.5,"blick":[0,1],"vor":[7060,5944.8]},
