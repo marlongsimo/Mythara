@@ -309,4 +309,13 @@ func _menue(i: int, id: String, nur_fallen: bool) -> void:
 		akt.append({"text": Tx.t("Fallen lassen"), "sym": "⬇️", "tat": func(): Netz.inventar_ablegen(i)})
 	var p: Vector2 = h.get_local_mouse_position()
 	var selt := Bhl.seltenheit(id)
-	h.fenster_oeffnen("aktionsmenue", "aktionsmenue", {"x": p.x, "y": p.y, "gruppen": [{"kopf": (Tx.t("Lagerschein: %s") % Bhl.name_von(id)) if not _schein(i).is_empty() else Bhl.name_von(id), "farbe": Bhl.name_farbe(selt), "aktionen": akt}]})
+	var kopf0: String = (Tx.t("Lagerschein: %s") % Bhl.name_von(id)) if not _schein(i).is_empty() else Bhl.name_von(id)
+	var zeigen := func(a: Array, kopf: String):
+		h.fenster_oeffnen("aktionsmenue", "aktionsmenue", {"x": p.x, "y": p.y, "gruppen": [{"kopf": kopf if kopf != "" else kopf0, "farbe": Bhl.name_farbe(selt), "aktionen": a}]})
+	if _schein(i).is_empty() and not Netz.reise_schmuck().get(id, {}).is_empty() and akt.size() > 0:
+		# Reise-Schmuck: „Ausrüsten“ und „Fallen lassen“ bleiben, die Reise-Einträge kommen vom Server (Rückfall: eigene)
+		var fest: Array = [akt[0]]
+		var ende: Array = [akt[akt.size() - 1]]
+		FigurenMenue.ding_fragen("rucksack", str(i), fest, akt, func(a: Array, kopf: String): zeigen.call(a if a == akt else a + ende, kopf))
+	else:
+		zeigen.call(akt, "")

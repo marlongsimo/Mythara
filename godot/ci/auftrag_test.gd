@@ -21,6 +21,15 @@ func _ready() -> void:
 	Netz.gesendet.clear()
 	var auf := [0]
 	Netz.auftrag({"art": "laden", "id": "waffen"}, null, func(): auf[0] += 1, Vector2(5, 5))
+	_pruef(Netz.gesendet.filter(func(x): return x.get("t") == "auftrag").is_empty() and not Netz._ankunft.is_empty(), "ohne „dann“ (Laden): alter Weg, sonst sagt der Server „Das geht so nicht.“")
+	Netz._ankunft = {}
+	Netz._nachricht(JSON.stringify({"t": "willkommen", "kann": ["auftrag", "auftrag_ohne_dann"]}))
+	_pruef(not Netz.kann("auftrag_ohne_dann"), "Notschalter server.aus: auftrag_ohne_dann bleibt aus, auch wenn der Server es meldet")
+	var Dw: Dictionary = (Werte._daten() as Dictionary).duplicate(true)
+	Dw["server"]["aus"] = []
+	Werte.setzen(Dw)
+	Netz.gesendet.clear()
+	Netz.auftrag({"art": "laden", "id": "waffen"}, null, func(): auf[0] += 1, Vector2(5, 5))
 	var m: Dictionary = Netz.gesendet[-1] if Netz.gesendet.size() else {}
 	_pruef(m.get("t") == "auftrag" and m.get("ziel", {}).get("art") == "laden" and not m.has("dann") and Netz._ankunft.is_empty(), "mit Merkmal: nur {t:auftrag, ziel}, kein eigenes Hinlaufen")
 	Netz._nachricht(JSON.stringify({"t": "auftrag", "phase": "unterwegs", "x": 1, "y": 2}))

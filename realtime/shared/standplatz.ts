@@ -14,7 +14,7 @@ const passt = (x: number, y: number, Z: StandZiel): boolean => !versperrt(Math.f
 
 /** Standplatz für ziel, vom Helden bei (hx, hy) aus gesehen. null: kein passendes Feld (das Ziel liegt eingemauert) */
 export function standplatz(Z: StandZiel, hx: number, hy: number): { x: number; y: number } | null {
-  if (Z.vor && passt(Z.vor[0], Z.vor[1], Z)) return { x: Z.vor[0], y: Z.vor[1] };
+  if (Z.vor && !versperrt(Math.floor(Z.vor[0]), Math.floor(Z.vor[1]))) return { x: Z.vor[0], y: Z.vor[1] }; /* fester Kundenplatz (Laden, Kontor, Bank): gilt, auch wenn ein Tresen zwischen Kunde und Händler steht (Fund Godot-Spiel 17.12.: sonst ein Platz hinter dem Tresen) */
   if (Z.felder) { let b: { x: number; y: number } | null = null, bd = Infinity; for (const [x, y] of Z.felder) { if (versperrt(Math.floor(x), Math.floor(y))) continue; const d = Math.hypot(x - hx, y - hy); if (d < bd) { bd = d; b = { x, y }; } } return b; }
   let best: { x: number; y: number } | null = null, bestD = Infinity;
   if (Z.bereich) { const [x0, y0, x1, y1] = Z.bereich;
