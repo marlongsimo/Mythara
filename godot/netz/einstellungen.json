@@ -206,12 +206,13 @@
   "zeitgrenze": 8.0
  },
  "kampf": {
-  "_hinweis": "Kampfanzeige: tot_nachlauf = Sekunden, die ein Gegner nach dem tödlichen Treffer (tot) stehen bleibt; tot_kippen = Grad, um die ein Modell ohne Todesbewegung kippt; angriff_sperre = Mindestabstand zweier Angriffsbewegungen derselben Figur (Netzruckler); angriff_dauer / gegner_angriff_dauer = Länge der Angriffsbewegung (s)",
+  "_hinweis": "Kampfanzeige: tot_nachlauf = Sekunden, die ein Gegner nach dem tödlichen Treffer (tot) stehen bleibt; tot_kippen = Grad, um die ein Modell ohne Todesbewegung kippt; angriff_sperre = Mindestabstand zweier Angriffsbewegungen derselben Figur (Netzruckler); angriff_dauer / gegner_angriff_dauer = Länge der Angriffsbewegung (s); texte_erlaubt = nur diese Server-Texte erscheinen über Figuren (Anfang genügt, „Eisenschuss“ passt auf „Eisenschuss +4“) – alte Würfelspiel-Texte bleiben weg",
   "tot_nachlauf": 1.6,
   "tot_kippen": 80.0,
   "angriff_sperre": 0.35,
   "angriff_dauer": 0.6,
-  "gegner_angriff_dauer": 0.7
+  "gegner_angriff_dauer": 0.7,
+  "texte_erlaubt": ["Wirbelwind", "Arkan-Siegel", "Eisenschuss", "Rankengriff", "Steinbruch", "Kämpft schon mit jemand anderem", "unerreichbar", "Nachhall", "Seelenzug", "Seelenbrand"]
  },
  "ueberkopf": {
   "_hinweis": "Trefferzahlen: held_versatz/gegner_versatz = fester Versatz [x, y] in Punkten (× Maßstab), stapel = Abstand nach oben je weiterer Zahl an derselben Figur, abstand = Mindestabstand zwischen Zahlen verschiedener Figuren (werden seitlich auseinandergeschoben)",
@@ -220,6 +221,13 @@
   "stapel": 26.0,
   "abstand": 34.0,
   "farbe_heil": "#7dff9a",
-  "farbe_text": "#ffd98a"
+  "farbe_text": "#ffd98a",
+  "farbe_splitter": "#8fd8ff",
+  "text_splitter": "◈ +{n}"
+ },
+ "effekte": {
+  "_hinweis": "Effekt-Baukasten (figuren/effekte.gd, Rezepte netz/effekte.json): an = alle Kampf-Effekte, wackeln = Kamerawackeln (dazu die Schalter des Spielers in den Einstellungen)",
+  "an": true,
+  "wackeln": true
  }
 }

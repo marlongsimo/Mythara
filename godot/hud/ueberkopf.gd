@@ -36,8 +36,16 @@ func _ereignis(e: Dictionary) -> void:
 	var art := String(e.get("art", "schaden"))
 	var id = e.get("ziel_id", "")
 	# Schriftzüge wie im Web (kampf.ts zahl): Heilung „+n“ grün, Server-Text (Spezialname, „Giftklinge“ …) gold – ohne Fleck (Kampfprüfung 17.12.)
+	# Splitter-Fund wie im Web (main.ts): „◈ +n“ an der Fundstelle (Punkt statt Figur)
+	if art == "splitter" and e.get("ort_g") is Vector2:
+		_zahlen.append({"ziel": "", "ort": e["ort_g"], "n": 0, "alter": 0.0, "slot": 0, "text": String(Werte.wert("ueberkopf.text_splitter", "◈ +{n}")).replace("{n}", str(int(e.get("wert", 0)))),
+			"farbe": Color.from_string(String(Werte.wert("ueberkopf.farbe_splitter", "#8fd8ff")), Color.WHITE)})
+		return
 	if art == "heilung" or art == "text":
-		var t := ("+%d" % int(e.get("wert", 0))) if art == "heilung" else Tx.t(String(e.get("t", "")))
+		var roh := String(e.get("t", ""))
+		if art == "text" and not text_erlaubt(roh):
+			return   # Nutzer 17.12.: nur Texte aus der Erlaubt-Liste (alte Würfelspiel-Texte wie „Giftklinge“, „Jägermal“ … nicht)
+		var t := ("+%d" % int(e.get("wert", 0))) if art == "heilung" else Tx.t(roh)
 		if t.strip_edges() != "" and t != "+0":
 			_zahlen.append({"ziel": id, "n": 0, "alter": 0.0, "slot": 0, "text": t,
 				"farbe": Color.from_string(Werte.wert("ueberkopf.farbe_heil" if art == "heilung" else "ueberkopf.farbe_text", "#7dff9a" if art == "heilung" else "#ffd98a"), Color.WHITE)})
@@ -52,6 +60,15 @@ func _ereignis(e: Dictionary) -> void:
 	_zahlen.append({"ziel": id, "n": n, "alter": 0.0, "slot": gleich % 3})
 	if _zahlen.size() > 40:
 		_zahlen.pop_front()
+
+## Server-Text erlaubt? Liste kampf.texte_erlaubt (nachladbar); ein Eintrag passt auf den ganzen Text oder seinen Anfang („Eisenschuss“ → „Eisenschuss +4“)
+const TEXTE_ERLAUBT := ["Wirbelwind", "Arkan-Siegel", "Eisenschuss", "Rankengriff", "Steinbruch", "Kämpft schon mit jemand anderem", "unerreichbar", "Nachhall", "Seelenzug", "Seelenbrand"]
+static func text_erlaubt(t: String) -> bool:
+	for w in Werte.liste("kampf.texte_erlaubt", TEXTE_ERLAUBT):
+		var s := String(w)
+		if s != "" and (t == s or t.begins_with(s + " ")):
+			return true
+	return false
 
 func _figur(id) -> Node3D:
 	var k = _knoten.get(id)
@@ -97,6 +114,20 @@ func _punkt(figur: Node3D, kam: Camera3D, extra := Vector3.ZERO) -> Variant:
 	var k := clampf(p.distance_to(p2) / BEZUG, GROESSE_MIN, GROESSE_MAX)
 	return {"p": p, "k": k}
 
+## Anker an einem Weltpunkt (wie _punkt, ohne Figur)
+func _punkt_welt(w: Vector3, kam: Camera3D) -> Variant:
+	if kam.is_position_behind(w) or kam.global_position.distance_to(w) > MAX_ENTFERNUNG:
+		return null
+	var inv := get_global_transform().affine_inverse()
+	var p: Vector2 = inv * kam.unproject_position(w)
+	var p2: Vector2 = inv * kam.unproject_position(w + kam.global_transform.basis.x)
+	return {"p": p, "k": clampf(p.distance_to(p2) / BEZUG, GROESSE_MIN, GROESSE_MAX)}
+
+## Bodenhöhe an einem Godot-Feld (Hauptszene _h), sonst 0
+func _boden_h(o: Vector2) -> float:
+	var m = get_tree().current_scene
+	return float(m.call("_h", o.x, o.y)) if m != null and m.has_method("_h") else 0.0
+
 ## Im Bild halten: oben Platz für Leiste und Zahl, seitlich halbe Breite
 func _im_bild(p: Vector2, k: float, oben: float) -> Vector2:
 	var sz := size if size.x > 1.0 else get_viewport_rect().size
@@ -109,6 +140,12 @@ func _zahlen_lagen(kam: Camera3D) -> Array:
 	var aus: Array = []
 	var held_id := str(Spielzustand.held.get("id", "#"))
 	for z in _zahlen:
+		if z.get("ort") is Vector2:   # Punkt in der Welt (Splitter-Fund)
+			var o: Vector2 = z["ort"]
+			var zo = _punkt_welt(Vector3(o.x, _boden_h(o) + 1.0, o.y), kam)
+			if zo != null:
+				aus.append({"z": z, "k": zo["k"], "p": _im_bild(zo["p"], zo["k"], 14.0), "wer": "ort"})
+			continue
 		var f := _figur(z["ziel"])
 		if f == null:
 			continue

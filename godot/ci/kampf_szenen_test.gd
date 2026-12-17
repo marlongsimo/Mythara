@@ -64,8 +64,11 @@ func _ready() -> void:
 			var zahlen_vor: int = 0
 			held.erase("ueber")
 			for k in fgs: (fgs[k] as Dictionary).erase("ueber")
+			var held_tot_vor := bool(Spielzustand.held.get("tot", false))
 			Netz._zustand(z)
 			var neu_zahlen: Array = uk._zahlen.slice(zahlen_vor)
+			if held_tot_vor and not bool(Spielzustand.held.get("tot", true)):
+				zaehle.call("Held steht wieder auf (w[10] 1→0)|Held lebt, Ereignis „wiederbelebt“", app.any(func(q): return String(q.get("a", "")) == "wiederbelebt"), sz)
 			for ev in z.get("ev", []):
 				var a := String(ev.get("a", ""))
 				var id := int(ev.get("id", -1))
@@ -88,6 +91,8 @@ func _ready() -> void:
 						zaehle.call("heil|grüne +Zahl", neu_zahlen.any(func(q): return int(q["ziel"]) == id), sz)
 					"text":
 						zaehle.call("text|Schriftzug über der Figur", neu_zahlen.any(func(q): return int(q["ziel"]) == id and q.has("text")), sz)
+					"splitter":
+						zaehle.call("splitter (Fund)|„◈ +n“ an der Fundstelle", neu_zahlen.any(func(q): return q.get("ort") is Vector2 and String(q.get("text", "")).contains(str(int(ev.get("n", 0))))), sz)
 					"ansage":
 						pass   # Warnfelder, Name, Bewegung: Effekt-Baukasten #664 (eigener Test ci/effekte_test)
 		Spielzustand.kampf_ereignis.disconnect(f)
@@ -97,6 +102,17 @@ func _ready() -> void:
 	add_child(uk2)
 	Spielzustand.kampf_ereignis.emit({"art": "heilung", "ziel_id": 5, "wert": 7})
 	zaehle.call("heil|grüne +Zahl", uk2._zahlen.size() == 1 and String(uk2._zahlen[0].get("text", "")) == "+7", "einzeln")
+	# Erlaubt-Liste: alte Würfelspiel-Texte erscheinen nicht
+	var vor3: int = uk2._zahlen.size()
+	for tx in ["Giftklinge", "Jägermal", "von hinten", "erstarrt", "flieht"]:
+		Spielzustand.kampf_ereignis.emit({"art": "text", "ziel_id": 5, "t": tx})
+	zaehle.call("text (Würfelspiel: Giftklinge, Jägermal …)|NICHT gezeigt (kampf.texte_erlaubt)", uk2._zahlen.size() == vor3, "einzeln")
+	Spielzustand.kampf_ereignis.emit({"art": "text", "ziel_id": 5, "t": "Eisenschuss +4"})
+	zaehle.call("text (Spezialname)|gezeigt", uk2._zahlen.size() == vor3 + 1, "einzeln")
+	for tx in ["Kämpft schon mit jemand anderem", "unerreichbar", "Nachhall", "Seelenzug", "Seelenbrand"]:   # Nutzer 17.12.: diese Hinweise bleiben (sim.ts 346/415/678)
+		var v: int = uk2._zahlen.size()
+		Spielzustand.kampf_ereignis.emit({"art": "text", "ziel_id": 5, "t": tx})
+		zaehle.call("text (Hinweis „%s“)|gezeigt" % tx, uk2._zahlen.size() == v + 1, "einzeln")
 	var fehlt := 0
 	print("\nTABELLE Ereignis | erwartet | gezeigt/gesamt | fehlt in")
 	var keys := tab.keys()
