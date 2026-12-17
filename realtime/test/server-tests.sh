@@ -219,6 +219,7 @@ TESTS=(
   admin-stand
   admin-speicher
   admin-spielstand-welt
+  admin-aktionen
   etappen
   etappen-welt
   spezial
