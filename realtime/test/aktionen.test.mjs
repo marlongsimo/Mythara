@@ -16,6 +16,8 @@ console.log("\nOhne Server");
   const r = A.aktionenFuer({ art: "ding", id: "ring", platz: "ausruestung" }, inv), k = A.aktionenFuer({ art: "ding", id: "0", platz: "rucksack" }, inv);
   check0(r.liste.length === 2 && r.liste.every((a) => a.tun.nachricht.t === "schmuck" && a.tun.nachricht.platz === "ring") && /3\/5/.test(r.kopf), `Ring der Waage angelegt: zwei Reiseziele, Kopf mit Ladungen („${r.kopf}“)`);
   check0(k.liste.length === 1 && k.liste[0].tun.nachricht.fach === 0 && /Kielmund/.test(k.liste[0].text), "Hafenanhänger im Rucksack: Reise nach Kielmund (fach)"); }
+{ const n = A.aktionenFuer({ art: "npc", id: "odo" }, null).liste; check0(n.length === 1 && n[0].id === "reden" && n[0].haupt === true && A.zielPruefen({ art: "npc", id: 7 }).id === "7", "„npc“ wie „figur“ (Format der App), Sprechen ist die Hauptaktion (haupt), id als Text"); }
+check0(!A.aktionenFuer({ art: "bank", id: "x" }, null).liste.length && A.zielPruefen({ art: "bank", id: "x" }), "„bank“ angenommen, leere Liste (Bankfenster öffnet die App)");
 check0(!A.aktionenFuer({ art: "gegner", id: "x" }, null).liste.length && !A.aktionenFuer({ art: "figur", id: "gibtsnicht" }, null).liste.length && !A.zielPruefen({ art: "boese", id: "x" }), "Unbekanntes: leere Liste (die App nimmt ihr eigenes Menü)");
 { const gesendet = [], nachrichten = [], auftraege = [], s = {}; const H = A.aktionenEinrichten({ senden: (x, m) => gesendet.push(m), inv: () => ({ angelegt: {}, rucksack: ["hafenanhaenger"] }), nachricht: (x, m) => nachrichten.push(m), auftrag: (x, a) => auftraege.push(a) });
   H.frage(s, { ziel: { art: "ding", id: "0", platz: "rucksack" } }); const m = gesendet.at(-1);
