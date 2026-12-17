@@ -1952,6 +1952,14 @@ func _nachricht(roh: String) -> void:
 				Spielzustand.admin_ziele_geaendert.emit()
 			else:
 				Spielzustand.melden(String(m.get("text", "Teleport geht nicht.")), "fehler")
+		"admin_aktionen":   # {ok, liste: [{id, name, kategorie, text?}]} oder {ok:false, text} – Reiter „Werkzeuge“
+			if bool(m.get("ok", false)) and m.get("liste") is Array:
+				Spielzustand.admin_aktionen = m.liste
+				Spielzustand.admin_aktionen_geaendert.emit()
+			else:
+				Spielzustand.melden(String(m.get("text", "Werkzeuge nicht verfügbar.")), "fehler")
+		"admin_aktion":   # {ok, id, text}: Ergebnis eines Werkzeugs als Meldung
+			Spielzustand.melden(String(m.get("text", "Erledigt." if bool(m.get("ok", false)) else "Geht nicht.")), "erfolg" if bool(m.get("ok", false)) else "fehler")
 		"admin_teleport":   # {ok, id, name, x, y, region}: der Server hat die Stelle schon gesetzt (wie Wegstein)
 			if bool(m.get("ok", false)) and m.has("x") and m.has("y"):
 				_system("Teleport: %s" % String(m.get("name", "Ziel")))
@@ -2021,6 +2029,13 @@ func _admin_neu_laden() -> void:
 	verlassen()
 	await get_tree().create_timer(0.3).timeout
 	beitreten()
+
+## Admin-Werkzeuge anfordern (Antwort: Spielzustand.admin_aktionen_geaendert) und ausführen. Die ids kommen nur vom Server.
+func admin_aktionen_laden() -> void:
+	_senden({"t": "admin_aktionen"})
+
+func admin_aktion(id: String) -> void:
+	_senden({"t": "admin_aktion", "id": id})
 
 ## Teleportziele anfordern (Antwort: Signal Spielzustand.admin_ziele_geaendert); admin_ziele() gibt die zuletzt bekannte Liste
 func admin_ziele_laden() -> void:
