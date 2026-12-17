@@ -15,6 +15,8 @@ check(JSON.stringify(P(null)) === JSON.stringify({ version: { min: 0, empfohlen:
   check(r.wartung && r.wartung.bis && r.version.min === 118 && r.version.empfohlen === 120 && r.version.store.ios && !r.version.store.android && r.hinweis && !("fremd" in r), "gültige Datei: Wartung, Versionen, nur https-Store-Link, Hinweis; Fremdes fällt weg"); }
 check(!P({ wartung: { text: "vorbei", bis: "2026-12-17T11:00:00Z" } }, jetzt).wartung, "vergangene Wartung fällt weg");
 check(P({ version: { min: 120, empfohlen: 100 } }).version.empfohlen === 120 && P({ version: { min: -5, empfohlen: "x" } }).version.min === 0, "empfohlen nie unter min, Unsinn wird 0");
+{ const r = P({ version: { min: { ios: 40, android: 118 }, empfohlen: { ios: 30, android: 125 } } }).version, z = P({ version: { min: { android: 118 }, empfohlen: 50 } }).version;
+  check(r.min.ios === 40 && r.min.android === 118 && r.empfohlen.ios === 40 && r.empfohlen.android === 125 && z.min.ios === 0 && z.empfohlen.ios === 50 && z.empfohlen.android === 118, "je Plattform { ios, android }: eigene Nummern, fehlende Plattform 0, eine Zahl gilt für beide, empfohlen nie unter min"); }
 check(P({ hinweis: "x".repeat(1000) }).hinweis.length === 300, "Hinweis höchstens 300 Zeichen");
 
 console.log("\nÜber HTTP (Spielserver, localhost:8917)");
