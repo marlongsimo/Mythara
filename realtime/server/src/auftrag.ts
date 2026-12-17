@@ -22,12 +22,14 @@ export const DANN_ERLAUBT = new Set(["rede", "handwerk", "bank", "kaufen", "verk
 export const ZIEL_ARTEN = ["npc", "station", "bank", "laden", "kontor", "stelle", "sammel"] as const;
 /** angekommen, wenn so nah am Standplatz (Felder) */
 export const AUFTRAG_DA = 0.7;
+/** ohne Fortschritt (näher um mindestens FORTSCHRITT) nach STILL_MS: bis NAH gilt das als angekommen (Fund Godot-Spiel 17.12., Laden), weiter weg als versperrt */
+export const AUFTRAG_FORTSCHRITT = 0.1, AUFTRAG_NAH = 1.5;
 /** so lange ohne Bewegung (ms) gilt der Weg als versperrt; so lange (ms) darf ein Auftrag höchstens dauern */
 export const AUFTRAG_STILL_MS = 2500, AUFTRAG_MAX_MS = 45_000;
 export const TEXT = { weg: "Der Weg ist versperrt.", unbekannt: "Das gibt es hier nicht.", kein: "Dort kommt man nicht hin.", kampf: "Du kämpfst gerade.", zeit: "Das ist zu weit weg.", nicht: "Das geht so nicht.", unterwegs: "Du bist nicht in der Welt." };
 
 export interface AuftragSpieler { nutzer: string; gast?: boolean; wx?: number; wy?: number; ws: { emit: (ev: string, d: unknown) => unknown } }
-interface Laufend { ziel: { art: string; id?: string; x?: number; y?: number }; dann: Record<string, unknown> | null; stand: { x: number; y: number }; /** wo das Ziel selbst steht (die App dreht den Helden dorthin) */ zx: number; zy: number; seit: number; still: number; px: number; py: number }
+interface Laufend { ziel: { art: string; id?: string; x?: number; y?: number }; dann: Record<string, unknown> | null; stand: { x: number; y: number }; /** wo das Ziel selbst steht (die App dreht den Helden dorthin) */ zx: number; zy: number; seit: number; still: number; /** die beste Nähe zum Standplatz bisher (Fortschritt statt Bewegung: Ruckeln vor dem Ziel zählt nicht) */ best: number }
 export interface AuftragHilfen<S extends AuftragSpieler> { senden: (s: S, m: object) => void; laufen: (nutzer: string, x: number, y: number) => "ok" | "kein" | "weg"; imKampf: (nutzer: string) => boolean }
 
 /** Wo steht das Ziel (Weltfelder) – und gibt es einen festen Stehplatz? */
@@ -65,7 +67,7 @@ export function auftragEinrichten<S extends AuftragSpieler>(H: AuftragHilfen<S>)
     if (typeof s.wx !== "number" || typeof s.wy !== "number") { H.senden(s, { t: "auftrag", phase: "ab", ziel, text: TEXT.unterwegs }); return; }
     const stand = standplatz(Z, s.wx, s.wy); if (!stand) { H.senden(s, { t: "auftrag", phase: "ab", ziel, text: TEXT.kein }); return; }
     { const alt = laufend.get(s); if (alt) laufend.delete(s); }
-    const L: Laufend = { ziel, dann: d || null, stand, zx: Z.x, zy: Z.y, seit: Date.now(), still: Date.now(), px: s.wx, py: s.wy };
+    const L: Laufend = { ziel, dann: d || null, stand, zx: Z.x, zy: Z.y, seit: Date.now(), still: Date.now(), best: Math.hypot(s.wx - stand.x, s.wy - stand.y) };
     if (Math.hypot(s.wx - stand.x, s.wy - stand.y) <= AUFTRAG_DA) { ausfuehren(s, L); return; } /* schon da */
     const r = H.laufen(s.nutzer, stand.x, stand.y); if (r !== "ok") { H.senden(s, { t: "auftrag", phase: "ab", ziel, text: r === "weg" ? TEXT.weg : TEXT.unterwegs }); return; }
     laufend.set(s, L); H.senden(s, { t: "auftrag", phase: "unterwegs", ziel, x: stand.x, y: stand.y }); }
@@ -76,9 +78,10 @@ export function auftragEinrichten<S extends AuftragSpieler>(H: AuftragHilfen<S>)
   function takt(jetzt = Date.now()): void { for (const [s, L] of laufend) {
     if (typeof s.wx !== "number" || typeof s.wy !== "number") continue;
     if (H.imKampf(s.nutzer)) { ab(s, L.ziel, TEXT.kampf); continue; }
-    if (Math.hypot(s.wx - L.stand.x, s.wy - L.stand.y) <= AUFTRAG_DA) { ausfuehren(s, L); continue; }
-    if (Math.hypot(s.wx - L.px, s.wy - L.py) > 0.05) { L.px = s.wx; L.py = s.wy; L.still = jetzt; }
-    else if (jetzt - L.still > AUFTRAG_STILL_MS) { ab(s, L.ziel, TEXT.weg); continue; }
-    if (jetzt - L.seit > AUFTRAG_MAX_MS) ab(s, L.ziel, TEXT.zeit); } }
+    const d = Math.hypot(s.wx - L.stand.x, s.wy - L.stand.y);
+    if (d <= AUFTRAG_DA) { ausfuehren(s, L); continue; }
+    if (d < L.best - AUFTRAG_FORTSCHRITT) { L.best = d; L.still = jetzt; }
+    else if (jetzt - L.still > AUFTRAG_STILL_MS) { if (d <= AUFTRAG_NAH) ausfuehren(s, L); else { console.log(`Auftrag versperrt: ${L.ziel.art}/${L.ziel.id ?? ""} Held ${s.wx}|${s.wy} Platz ${L.stand.x}|${L.stand.y}`); ab(s, L.ziel, TEXT.weg); } continue; } /* kein Fortschritt: knapp davor (Kampfwelt hält kurz vorher) = da, sonst versperrt */
+    if (jetzt - L.seit > AUFTRAG_MAX_MS) { console.log(`Auftrag zu lang: ${L.ziel.art}/${L.ziel.id ?? ""} Held ${s.wx}|${s.wy} Platz ${L.stand.x}|${L.stand.y}`); ab(s, L.ziel, TEXT.zeit); } } }
   return { auftrag, stop, weg, takt, laeuft: (s: S) => laufend.has(s) };
 }
