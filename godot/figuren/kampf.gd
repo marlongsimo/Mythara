@@ -10,7 +10,56 @@ var fig: Node       # Figuren-Verwalter (knoten)
 func starten(h: Node, f: Node) -> void:
 	haupt = h
 	fig = f
+	effekte = load("res://figuren/effekte.gd").new()
+	add_child(effekte)
+	effekte.starten(h, self)
 	Spielzustand.kampf_ereignis.connect(_ereignis)
+
+## Effekt-Baukasten (figuren/effekte.gd, Rezepte netz/effekte.json – nachladbar)
+var effekte: Node
+## Boss-Ereignisse mit Effekt-Rezept (Gruppe „ereignis“); „ansage“ hat eine eigene Gruppe
+const BOSS_EREIGNISSE := ["bossphase", "trinken", "schweben", "landen", "stil", "flackern", "eingraben", "boee", "knall", "aufgabe"]
+
+## Lage einer Figur nach Server-ID: {pos: Vector3 (Boden), fg} – Held, Mitspieler oder Gegner
+func _lage(id: int, ich: bool) -> Dictionary:
+	var p = null
+	var fg: Dictionary = {}
+	if ich or id == int(Spielzustand.held.get("id", -2)):
+		p = Spielzustand.held.get("pos")
+		fg = haupt.held if haupt.get("held") is Dictionary else {}
+	elif Spielzustand.gegner.has(id):
+		p = Spielzustand.gegner[id].get("pos")
+		fg = _gegner_fg(id)
+	elif Spielzustand.get("spieler") is Dictionary and Spielzustand.spieler.has(id):
+		p = Spielzustand.spieler[id].get("pos")
+		fg = fig.knoten.get("Spieler_%s" % str(id), {}).get("fg", {})
+	if not (p is Vector2):
+		return {}
+	var h: float = haupt._h(p.x, p.y) if haupt.has_method("_h") else 0.0
+	return {"pos": Vector3(p.x, h, p.y), "fg": fg}
+
+## Boss-Ansage, Phasenwechsel & Co. → Rezept abspielen
+func _boss_effekt(art: String, e: Dictionary) -> void:
+	if effekte == null:
+		return
+	var L := _lage(int(e.get("ziel_id", -1)), bool(e.get("ich", false)))
+	var ctx := {"name": String(e.get("name", "")), "text": String(e.get("text", e.get("name", ""))), "t": float(e.get("t", 0.0)),
+		"b": String(e.get("b", "")), "felder": e.get("felder_g", [])}
+	if not L.is_empty():
+		ctx["quelle"] = L["pos"]
+		ctx["quelle_fg"] = L["fg"]
+	elif e.get("ort_g") is Vector2:
+		var o: Vector2 = e["ort_g"]
+		ctx["quelle"] = Vector3(o.x, haupt._h(o.x, o.y) if haupt.has_method("_h") else 0.0, o.y)
+	elif not (ctx["felder"] as Array).is_empty():
+		var v: Vector2 = ctx["felder"][0]
+		ctx["quelle"] = Vector3(v.x, haupt._h(v.x, v.y) if haupt.has_method("_h") else 0.0, v.y)
+	else:
+		return
+	if art == "ansage":
+		effekte.ausloesen("ansage", ctx["name"], ctx)
+	else:
+		effekte.ausloesen("ereignis", art, ctx)
 
 ## eine Bewegung für kurze Zeit über die Grundbewegung legen
 func _bewegung(fg: Dictionary, name: String, dauer: float) -> void:
@@ -49,18 +98,16 @@ func _spezial(e: Dictionary) -> void:
 	var anim := String(e.get("anim", ""))
 	if anim != "":
 		_bewegung(fg, anim, 1.2)
+	# Effekt aus dem Rezept (Gruppe „spezial“: wirbelwind, arkansiegel, eisenschuss, ranken, bruch, sonst _standard)
 	var z := int(e.get("z", -1))
-	var ziel_pos: Variant = null
-	if Spielzustand.gegner.has(z):
-		ziel_pos = Spielzustand.gegner[z].get("pos")
-	if ziel_pos is Vector2 and haupt.has_method("_h"):
-		var p := Vector3(ziel_pos.x, haupt._h(ziel_pos.x, ziel_pos.y) + 0.15, ziel_pos.y)
-		var s := String(e.get("s", ""))
-		_ring(p, SPEZ_FARBE.get(s, Color("ffd36a")))
-		if s == "ranken":
-			_ranken(p)
-		elif s == "bruch":
-			_bruch(p)
+	var A := _lage(wer, bool(e.get("ich", false)))
+	var Z := _lage(z, false) if z >= 0 else {}
+	if effekte != null and not A.is_empty():
+		var ctx := {"quelle": A["pos"], "quelle_fg": A["fg"], "t": 0.0, "name": SPEZ_NAME.get(String(e.get("s", "")), "")}
+		if not Z.is_empty():
+			ctx["ziel"] = Z["pos"]
+			ctx["ziel_fg"] = Z["fg"]
+		effekte.ausloesen("spezial", String(e.get("s", "")), ctx)
 
 ## Etappe 2, Waldgottstab (Rankengriff, wie Web spezialfx.ts ranken): grüne Ranken wachsen in Spiralen am Ziel hoch und welken nach 2,4 s
 func _ranken(p: Vector3) -> void:
@@ -166,6 +213,9 @@ func _ereignis(e: Dictionary) -> void:
 		return
 	if art == "hieb":
 		_hieb(e)
+		return
+	if art == "ansage" or art in BOSS_EREIGNISSE:
+		_boss_effekt(art, e)
 		return
 	var ziel := int(e.get("ziel_id", -1))   # JSON-Zahlen sind Floats; Dictionary.has(12.0) trifft den Schlüssel 12 nicht
 	var pos: Vector2 = e.get("pos", Vector2.ZERO)

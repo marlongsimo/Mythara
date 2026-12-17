@@ -1,0 +1,926 @@
+{
+ "_hinweis": "Effekt-Rezepte (figuren/effekte.gd). Gruppen: ansage (Boss-Ansage nach Name), spezial (Waffen-Spezial nach SpezialId), ereignis (bossphase, trinken, schweben, landen, stil, flackern, eingraben, boee, knall). Fehlt ein Name, gilt _standard. Bausteine: feld, ring, spirale, strahl, stoss, siegel, wolke, licht, wackeln, bewegung, text, ranken, bruch. Teil-Felder: art, bei (s oder \"ende\" = Einschlag der Ansage, dazu versatz), dauer, farbe (#rrggbb oder Element), ort (quelle, ziel, boden_quelle, boden_ziel, felder, felder_alle), hoehe, groesse und je Baustein eigene Werte. Neue Bosse/Waffen: Eintrag ergänzen und per Inhalte-Lauf ausliefern, kein Build. feld_farbe: Farbe aller Warnfelder (Nutzer 17.12.: immer rot); ein Teil mit eigener farbe geht vor. markierung.heilort: Kreis am Boden für die Heilorte der Bosse (netz/heilorte.json), solange der Boss lebt.",
+ "elemente": {
+  "eis": "#4aa8ff",
+  "sand": "#e0b030",
+  "geist": "#3adf6a",
+  "stein": "#c48a4a",
+  "feuer": "#ff7a1a",
+  "wind": "#e8f0ff",
+  "normal": "#ff3a2a"
+ },
+ "ansage": {
+  "Frostnova": {
+   "element": "eis",
+   "teile": [
+    {
+     "art": "feld"
+    },
+    {
+     "art": "text",
+     "text": "{name}!"
+    },
+    {
+     "art": "bewegung",
+     "name": [
+      "nova",
+      "zauber"
+     ],
+     "ersatz": "ducken"
+    },
+    {
+     "art": "wolke",
+     "bei": "ende",
+     "ort": "felder",
+     "groesse": 1.8,
+     "anzahl": 22,
+     "dauer": 1.8
+    },
+    {
+     "art": "wackeln",
+     "bei": "ende",
+     "staerke": 0.2
+    }
+   ]
+  },
+  "Eisfeld": {
+   "element": "eis",
+   "teile": [
+    {
+     "art": "feld"
+    },
+    {
+     "art": "text",
+     "text": "{name}!"
+    },
+    {
+     "art": "bewegung",
+     "name": [
+      "zauber",
+      "nova"
+     ],
+     "ersatz": "ducken"
+    },
+    {
+     "art": "stoss",
+     "bei": "ende",
+     "ort": "felder_alle",
+     "richtung": "auf",
+     "anzahl": 6,
+     "tempo": 2.2,
+     "teilchen": 0.12,
+     "schwerkraft": 5
+    }
+   ]
+  },
+  "Stampf-Ring": {
+   "element": "stein",
+   "teile": [
+    {
+     "art": "feld"
+    },
+    {
+     "art": "text",
+     "text": "{name}!"
+    },
+    {
+     "art": "bewegung",
+     "name": [
+      "stampfen"
+     ],
+     "ersatz": "ducken"
+    },
+    {
+     "art": "ring",
+     "bei": "ende",
+     "ort": "felder",
+     "bis": 3.0,
+     "farbe": "#c9a878"
+    },
+    {
+     "art": "stoss",
+     "bei": "ende",
+     "ort": "felder_alle",
+     "anzahl": 8,
+     "farbe": "#a08a68",
+     "tempo": 1.6
+    },
+    {
+     "art": "wackeln",
+     "bei": "ende",
+     "staerke": 0.6
+    }
+   ]
+  },
+  "Felsbrocken": {
+   "element": "stein",
+   "teile": [
+    {
+     "art": "feld"
+    },
+    {
+     "art": "text",
+     "text": "{name}!"
+    },
+    {
+     "art": "bewegung",
+     "name": [
+      "werfen"
+     ],
+     "ersatz": "ducken"
+    },
+    {
+     "art": "stoss",
+     "bei": "ende",
+     "ort": "felder",
+     "richtung": "fall",
+     "anzahl": 24,
+     "teilchen": 0.2,
+     "farbe": "#7a6a55",
+     "schwerkraft": 7
+    },
+    {
+     "art": "ring",
+     "bei": "ende",
+     "versatz": 0.35,
+     "ort": "felder",
+     "bis": 2.0
+    },
+    {
+     "art": "wackeln",
+     "bei": "ende",
+     "staerke": 0.3
+    }
+   ]
+  },
+  "Sturzflug": {
+   "element": "wind",
+   "teile": [
+    {
+     "art": "feld"
+    },
+    {
+     "art": "text",
+     "text": "{name}!"
+    },
+    {
+     "art": "bewegung",
+     "name": [
+      "sturzflug"
+     ],
+     "ersatz": "ducken"
+    },
+    {
+     "art": "licht",
+     "bei": "ende",
+     "ort": "felder",
+     "staerke": 3.0
+    },
+    {
+     "art": "stoss",
+     "bei": "ende",
+     "ort": "felder",
+     "anzahl": 40,
+     "tempo": 3.2,
+     "groesse": 0.8
+    },
+    {
+     "art": "wackeln",
+     "bei": "ende",
+     "staerke": 0.5
+    }
+   ]
+  },
+  "Sturmböe": {
+   "element": "wind",
+   "teile": [
+    {
+     "art": "feld"
+    },
+    {
+     "art": "text",
+     "text": "{name}!"
+    },
+    {
+     "art": "bewegung",
+     "name": [
+      "fluegelschlag",
+      "ruf"
+     ],
+     "ersatz": "ducken"
+    },
+    {
+     "art": "ring",
+     "bei": "ende",
+     "ort": "felder",
+     "bis": 3.0,
+     "farbe": "#c9a878"
+    },
+    {
+     "art": "stoss",
+     "bei": "ende",
+     "ort": "felder_alle",
+     "anzahl": 8,
+     "farbe": "#a08a68",
+     "tempo": 1.6
+    }
+   ]
+  },
+  "Federsturm": {
+   "element": "wind",
+   "teile": [
+    {
+     "art": "feld"
+    },
+    {
+     "art": "text",
+     "text": "{name}!"
+    },
+    {
+     "art": "bewegung",
+     "name": [
+      "fluegelschlag",
+      "ruf"
+     ],
+     "ersatz": "ducken"
+    },
+    {
+     "art": "stoss",
+     "bei": "ende",
+     "ort": "felder_alle",
+     "richtung": "fall",
+     "anzahl": 5,
+     "farbe": "#f4f4ff",
+     "schwerkraft": 0.8,
+     "teilchen": 0.1,
+     "dauer": 1.6
+    }
+   ]
+  },
+  "Grabessturm": {
+   "element": "geist",
+   "teile": [
+    {
+     "art": "feld"
+    },
+    {
+     "art": "text",
+     "text": "{name}!"
+    },
+    {
+     "art": "bewegung",
+     "name": [
+      "zauber",
+      "nova"
+     ],
+     "ersatz": "ducken"
+    },
+    {
+     "art": "wolke",
+     "bei": "ende",
+     "ort": "felder",
+     "groesse": 1.6,
+     "anzahl": 20,
+     "steigen": 0.3
+    },
+    {
+     "art": "wackeln",
+     "bei": "ende",
+     "staerke": 0.35
+    }
+   ]
+  },
+  "Geisterflut": {
+   "element": "geist",
+   "teile": [
+    {
+     "art": "feld"
+    },
+    {
+     "art": "text",
+     "text": "{name}!"
+    },
+    {
+     "art": "bewegung",
+     "name": [
+      "zauber"
+     ],
+     "ersatz": "ducken"
+    },
+    {
+     "art": "ring",
+     "bei": "ende",
+     "ort": "felder",
+     "bis": 4.0,
+     "dauer": 1.0
+    },
+    {
+     "art": "wolke",
+     "bei": "ende",
+     "ort": "felder_alle",
+     "anzahl": 4,
+     "groesse": 0.5
+    }
+   ]
+  },
+  "Säbelwirbel": {
+   "element": "geist",
+   "teile": [
+    {
+     "art": "feld"
+    },
+    {
+     "art": "text",
+     "text": "{name}!"
+    },
+    {
+     "art": "bewegung",
+     "name": [
+      "rundumschlag"
+     ],
+     "ersatz": "ducken"
+    },
+    {
+     "art": "stoss",
+     "bei": "ende",
+     "ort": "felder_alle",
+     "anzahl": 8,
+     "tempo": 2.6
+    },
+    {
+     "art": "wackeln",
+     "bei": "ende",
+     "staerke": 0.1
+    }
+   ]
+  },
+  "Sandschlag": {
+   "element": "sand",
+   "teile": [
+    {
+     "art": "feld"
+    },
+    {
+     "art": "text",
+     "text": "{name}!"
+    },
+    {
+     "art": "bewegung",
+     "name": [
+      "stampfen"
+     ],
+     "ersatz": "ducken"
+    },
+    {
+     "art": "stoss",
+     "bei": "ende",
+     "ort": "felder_alle",
+     "anzahl": 8,
+     "tempo": 2.0,
+     "teilchen": 0.07
+    },
+    {
+     "art": "wackeln",
+     "bei": "ende",
+     "staerke": 0.1
+    }
+   ]
+  },
+  "Sandsturm": {
+   "element": "sand",
+   "teile": [
+    {
+     "art": "feld"
+    },
+    {
+     "art": "text",
+     "text": "{name}!"
+    },
+    {
+     "art": "bewegung",
+     "name": [
+      "zauber"
+     ],
+     "ersatz": "ducken"
+    },
+    {
+     "art": "spirale",
+     "bei": 0,
+     "ort": "felder",
+     "groesse": 1.4,
+     "anzahl": 80,
+     "dauer": 1.6
+    }
+   ]
+  },
+  "Treibsand": {
+   "element": "sand",
+   "teile": [
+    {
+     "art": "feld"
+    },
+    {
+     "art": "text",
+     "text": "{name}!"
+    },
+    {
+     "art": "bewegung",
+     "name": [
+      "zauber"
+     ],
+     "ersatz": "ducken"
+    },
+    {
+     "art": "spirale",
+     "bei": 0,
+     "ort": "felder",
+     "groesse": 1.4,
+     "anzahl": 80,
+     "dauer": 1.6
+    }
+   ]
+  },
+  "Rundumschlag": {
+   "element": "normal",
+   "teile": [
+    {
+     "art": "feld"
+    },
+    {
+     "art": "text",
+     "text": "{name}!"
+    },
+    {
+     "art": "bewegung",
+     "name": [
+      "rundumschlag"
+     ],
+     "ersatz": "ducken"
+    },
+    {
+     "art": "ring",
+     "bei": "ende",
+     "ort": "boden_quelle",
+     "bis": 3.2,
+     "farbe": "#e0c9a0"
+    },
+    {
+     "art": "stoss",
+     "bei": "ende",
+     "ort": "boden_quelle",
+     "anzahl": 30,
+     "farbe": "#b09a78",
+     "groesse": 1.2,
+     "tempo": 1.4
+    },
+    {
+     "art": "wackeln",
+     "bei": "ende",
+     "staerke": 0.15
+    }
+   ]
+  },
+  "Ansturm": {
+   "element": "stein",
+   "teile": [
+    {
+     "art": "feld"
+    },
+    {
+     "art": "text",
+     "text": "{name}!"
+    },
+    {
+     "art": "bewegung",
+     "name": [
+      "ansturm",
+      "laufen"
+     ],
+     "ersatz": "ducken"
+    },
+    {
+     "art": "stoss",
+     "bei": "ende",
+     "ort": "felder_alle",
+     "anzahl": 6,
+     "farbe": "#a08a68",
+     "tempo": 1.8
+    },
+    {
+     "art": "wackeln",
+     "bei": "ende",
+     "staerke": 0.4
+    }
+   ]
+  },
+  "_standard": {
+   "element": "normal",
+   "teile": [
+    {
+     "art": "feld"
+    },
+    {
+     "art": "text",
+     "text": "{name}!"
+    },
+    {
+     "art": "bewegung",
+     "name": [
+      "rundumschlag",
+      "angriff"
+     ],
+     "ersatz": "ducken"
+    },
+    {
+     "art": "stoss",
+     "bei": "ende",
+     "ort": "felder_alle",
+     "anzahl": 6,
+     "farbe": "#b09a78",
+     "tempo": 1.6
+    },
+    {
+     "art": "stoss",
+     "bei": "ende",
+     "ort": "felder",
+     "anzahl": 20,
+     "farbe": "#ffd36a",
+     "tempo": 3.0,
+     "teilchen": 0.05
+    },
+    {
+     "art": "wackeln",
+     "bei": "ende",
+     "staerke": 0.12
+    }
+   ]
+  }
+ },
+ "spezial": {
+  "wirbelwind": {
+   "teile": [
+    {
+     "art": "spirale",
+     "ort": "boden_quelle",
+     "farbe": "#d8c39a",
+     "farbe2": "#ffd36a",
+     "groesse": 0.9,
+     "anzahl": 80,
+     "dauer": 1.2,
+     "drehen": 0.9
+    },
+    {
+     "art": "ring",
+     "ort": "boden_quelle",
+     "farbe": "#f4ecd8",
+     "bis": 2.6,
+     "dauer": 0.7
+    }
+   ]
+  },
+  "arkansiegel": {
+   "teile": [
+    {
+     "art": "siegel",
+     "ort": "boden_ziel",
+     "farbe": "#a98bff",
+     "groesse": 1.0,
+     "dauer": 1.6
+    },
+    {
+     "art": "stoss",
+     "bei": 0.2,
+     "ort": "boden_ziel",
+     "richtung": "auf",
+     "farbe": "#d6c8ff",
+     "anzahl": 30,
+     "tempo": 1.6,
+     "schwerkraft": -0.5,
+     "streuung": 20,
+     "dauer": 1.4,
+     "teilchen": 0.06
+    },
+    {
+     "art": "licht",
+     "ort": "ziel",
+     "farbe": "#a98bff",
+     "staerke": 1.5
+    }
+   ]
+  },
+  "eisenschuss": {
+   "teile": [
+    {
+     "art": "strahl",
+     "farbe": "#eaf6ff",
+     "breite": 0.1,
+     "dauer": 0.3
+    },
+    {
+     "art": "stoss",
+     "bei": 0.12,
+     "ort": "ziel",
+     "hoehe": 1.0,
+     "farbe": "#9fd0ff",
+     "anzahl": 36,
+     "tempo": 3.2,
+     "teilchen": 0.05,
+     "dauer": 0.8
+    },
+    {
+     "art": "licht",
+     "bei": 0.12,
+     "ort": "ziel",
+     "farbe": "#9fd0ff",
+     "staerke": 2.0,
+     "dauer": 0.4
+    }
+   ]
+  },
+  "ranken": {
+   "teile": [
+    {
+     "art": "ring",
+     "ort": "boden_ziel",
+     "farbe": "#6fcf5a"
+    },
+    {
+     "art": "ranken",
+     "ort": "boden_ziel"
+    }
+   ]
+  },
+  "bruch": {
+   "teile": [
+    {
+     "art": "ring",
+     "ort": "boden_ziel",
+     "farbe": "#c9a15a"
+    },
+    {
+     "art": "bruch",
+     "ort": "boden_ziel"
+    }
+   ]
+  },
+  "_standard": {
+   "teile": [
+    {
+     "art": "ring",
+     "ort": "boden_ziel",
+     "farbe": "#ffd36a"
+    },
+    {
+     "art": "stoss",
+     "ort": "ziel",
+     "hoehe": 1.0,
+     "farbe": "#ffd36a",
+     "anzahl": 20,
+     "tempo": 2.0
+    }
+   ]
+  }
+ },
+ "ereignis": {
+  "bossphase": {
+   "teile": [
+    {
+     "art": "text",
+     "text": "{text}",
+     "farbe": "#ffb27a"
+    },
+    {
+     "art": "bewegung",
+     "name": [
+      "ruf",
+      "zauber"
+     ],
+     "vom_server": false,
+     "ersatz": "wachsen",
+     "dauer": 1.2
+    },
+    {
+     "art": "ring",
+     "ort": "boden_quelle",
+     "farbe": "#ffb27a",
+     "bis": 4.0,
+     "dauer": 1.0
+    },
+    {
+     "art": "licht",
+     "ort": "quelle",
+     "farbe": "#ffb27a",
+     "staerke": 2.5,
+     "dauer": 0.8
+    },
+    {
+     "art": "wackeln",
+     "staerke": 0.3
+    }
+   ]
+  },
+  "trinken": {
+   "teile": [
+    {
+     "art": "text",
+     "text": "{text}",
+     "farbe": "#7dff9a"
+    },
+    {
+     "art": "bewegung",
+     "name": [
+      "trinken"
+     ],
+     "vom_server": false,
+     "ersatz": "ducken"
+    },
+    {
+     "art": "spirale",
+     "ort": "boden_quelle",
+     "farbe": "#7dff9a",
+     "groesse": 0.7,
+     "anzahl": 40,
+     "dauer": 1.4,
+     "drehen": 0.4
+    },
+    {
+     "art": "licht",
+     "ort": "quelle",
+     "farbe": "#7dff9a",
+     "staerke": 1.5,
+     "dauer": 1.0
+    }
+   ]
+  },
+  "schweben": {
+   "teile": [
+    {
+     "art": "text",
+     "text": "erhebt sich!",
+     "farbe": "#b9a7ff"
+    },
+    {
+     "art": "bewegung",
+     "name": [
+      "abheben",
+      "fluegelschlag"
+     ],
+     "vom_server": false,
+     "ersatz": "springen"
+    },
+    {
+     "art": "stoss",
+     "ort": "boden_quelle",
+     "farbe": "#e8f0ff",
+     "anzahl": 24,
+     "groesse": 1.0,
+     "tempo": 1.2
+    }
+   ]
+  },
+  "landen": {
+   "teile": [
+    {
+     "art": "text",
+     "text": "{text}",
+     "farbe": "#b9a7ff"
+    },
+    {
+     "art": "bewegung",
+     "name": [
+      "landen"
+     ],
+     "vom_server": false,
+     "ersatz": "ducken"
+    },
+    {
+     "art": "ring",
+     "ort": "boden_quelle",
+     "farbe": "#e8f0ff",
+     "bis": 3.0
+    },
+    {
+     "art": "wackeln",
+     "staerke": 0.3
+    }
+   ]
+  },
+  "stil": {
+   "teile": [
+    {
+     "art": "text",
+     "text": "{text}",
+     "farbe": "#ffb27a"
+    },
+    {
+     "art": "ring",
+     "ort": "boden_quelle",
+     "farbe": "#ffb27a",
+     "bis": 2.0
+    }
+   ]
+  },
+  "flackern": {
+   "teile": [
+    {
+     "art": "text",
+     "text": "flackert",
+     "farbe": "#c9b6ff"
+    },
+    {
+     "art": "wolke",
+     "ort": "quelle",
+     "farbe": "#c9b6ff",
+     "anzahl": 10,
+     "groesse": 0.8
+    }
+   ]
+  },
+  "eingraben": {
+   "teile": [
+    {
+     "art": "text",
+     "text": "gräbt sich ein!",
+     "farbe": "#e0c27a"
+    },
+    {
+     "art": "stoss",
+     "ort": "boden_quelle",
+     "farbe": "#b09a78",
+     "anzahl": 30,
+     "tempo": 1.6,
+     "groesse": 1.0
+    },
+    {
+     "art": "wackeln",
+     "staerke": 0.2
+    }
+   ]
+  },
+  "boee": {
+   "teile": [
+    {
+     "art": "text",
+     "text": "Eine Böe kommt!",
+     "farbe": "#cfe3ff"
+    },
+    {
+     "art": "wolke",
+     "ort": "quelle",
+     "farbe": "#e8f0ff",
+     "anzahl": 12,
+     "tempo": 1.5
+    }
+   ]
+  },
+  "knall": {
+   "teile": [
+    {
+     "art": "ring",
+     "ort": "boden_quelle",
+     "bis": 2.5
+    },
+    {
+     "art": "stoss",
+     "ort": "boden_quelle",
+     "anzahl": 30,
+     "tempo": 2.6
+    },
+    {
+     "art": "licht",
+     "ort": "quelle",
+     "staerke": 2.0
+    }
+   ]
+  },
+  "_standard": {
+   "teile": []
+  },
+  "aufgabe": {
+   "teile": [
+    {
+     "art": "text",
+     "text": "{text}",
+     "farbe": "#e0c27a"
+    },
+    {
+     "art": "ring",
+     "ort": "boden_quelle",
+     "farbe": "#e0a040",
+     "bis": 3.0,
+     "dauer": 1.0
+    }
+   ]
+  }
+ },
+ "feld_farbe": "#ff3a2a",
+ "markierung": {
+  "heilort": {
+   "farbe": "#3adf6a",
+   "deckkraft": 0.18,
+   "rand": 0.12,
+   "rand_deckkraft": 0.7,
+   "puls": true
+  }
+ }
+}
