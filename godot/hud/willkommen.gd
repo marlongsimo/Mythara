@@ -151,7 +151,7 @@ func _meldung_text() -> String:
 				var zeit: String = (Tx.t("%d Minuten") % int(ceil(rest / 60.0))) if rest >= 90 else (Tx.t("%d Sekunden") % rest)
 				return t + Tx.t("Die Verbindung dort ist abgebrochen – in etwa %s ist dein Konto wieder frei.") % zeit
 			return t + Tx.t("Melde dich dort ab (Einstellungen → Abmelden) oder warte, bis es wegen Inaktivität abgemeldet wird – dann geht es hier weiter.")
-	return ""
+	return AppSteuerung.hinweis   # Hinweis vom Server (app.json), sonst ""
 
 func _kasten(c: Control, r: Rect2, icon: String, titel: String, breite: float) -> void:
 	c.add_child(RTafel.panel("WkKasten", r, 6.0))

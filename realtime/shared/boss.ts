@@ -39,6 +39,7 @@ export interface AnsageWirkung { /** so viele Felder vom Boss weg schieben (Stur
   /** wer schon verlangsamt ist, erstarrt so viele Sekunden (kann nicht laufen und nicht angreifen) */ erstarren?: number }
 export interface Ansage {
   name: string;
+  /** Effekt-Rezept der App (netz/effekte.json, 17.12.) – nur, wenn es vom Namen abweicht (zwei Bosse, gleicher Name, anderer Effekt) */ fx?: string;
   /** nach so vielen Grundangriffen des Bosses … */ alle?: number;
   /** … oder alle so viele Sekunden im Kampf */ sek?: number;
   felder: AnsageFelder; /** Felder um den Boss bzw. das Ziel (Standard 1) */ weite?: number;
