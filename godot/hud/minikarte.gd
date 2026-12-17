@@ -96,7 +96,7 @@ func _gui_input(ev: InputEvent) -> void:
 		return
 	if p == Vector2.INF:
 		return
-	if 1 in Spielzustand.etappen and Werte.an("ui.minikarte_oeffnet_karte", true):   # Etappe 1: der Karten-Knopf ist dem Jagdauftrag gewichen – Antippen der Minikarte öffnet die große Karte
+	if 1 in Spielzustand.etappen and Werte.an("ui.minikarte_oeffnet_karte", false):   # früher (Etappe 1 ohne Karten-Knopf): Antippen öffnete die große Karte. Seit dem Karten-Knopf an der Minikarte (17.12.) aus – Antippen läuft wieder hin
 		var hud := GhHilfe.hud_von(self)
 		if hud != null and hud.has_method("fenster_oeffnen"):
 			accept_event()

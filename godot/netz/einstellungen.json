@@ -76,7 +76,7 @@
   ]
  },
  "ui": {
-  "minikarte_oeffnet_karte": true,
+  "minikarte_oeffnet_karte": false,
   "grotte_leiste": true
  },
  "dialog": {
