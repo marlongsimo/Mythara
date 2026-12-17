@@ -40,6 +40,8 @@ func _ready() -> void:
 		Spielzustand.connect("admin_stand_geaendert", func(): if is_inside_tree(): _stand_zeigen())
 	if Spielzustand.has_signal("admin_ziele_geaendert"):
 		Spielzustand.connect("admin_ziele_geaendert", func(): if is_inside_tree() and _reiter == "teleport": _bauen())
+	if Spielzustand.has_signal("admin_aktionen_geaendert"):
+		Spielzustand.connect("admin_aktionen_geaendert", func(): if is_inside_tree() and _reiter == "werkzeuge": _bauen())
 	if Netz.has_method("admin_befehl") and _reiter == "stand":
 		Netz.admin_befehl({"tat": "lesen"})
 	_bauen()
@@ -159,7 +161,7 @@ func _bauen() -> void:
 	rt.position = Vector2(14.0, 36.0) * P
 	rt.add_theme_constant_override("separation", int(6.0 * P))
 	inh.add_child(rt)
-	for r in [["stand", Tx.t("Spielstand")], ["teleport", Tx.t("Teleport")]]:
+	for r in [["stand", Tx.t("Spielstand")], ["teleport", Tx.t("Teleport")], ["werkzeuge", Tx.t("Werkzeuge")]]:
 		var rid: String = r[0]
 		rt.add_child(_knopf(String(r[1]), "AdBtnHaupt" if rid == _reiter else "AdBtn", func(): _reiter = rid; _bauen()))
 	var sc := ScrollContainer.new()
@@ -174,6 +176,8 @@ func _bauen() -> void:
 	sc.add_child(_liste)
 	if _reiter == "stand":
 		_stand_bauen()
+	elif _reiter == "werkzeuge":
+		_werkzeuge_bauen()
 	else:
 		_teleport_bauen()
 
@@ -314,6 +318,33 @@ func _teleport_liste_neu() -> void:
 			gesamt += 1
 	if gesamt == 0:
 		_tliste.add_child(_text(Tx.t("Nichts gefunden."), "SkHinweis", true))
+
+## Reiter „Werkzeuge“ (17.12., Server & Systeme #662): die Liste kommt vom Server ({t:"admin_aktionen"}), nach Kategorie gruppiert, je Werkzeug ein Knopf
+## mit kleinem Hinweis darunter; Tipp sendet {t:"admin_aktion", id}, das Ergebnis erscheint als Meldung. Keine ids im Code – neue Werkzeuge ohne Build.
+func _werkzeuge_bauen() -> void:
+	if not Netz.has_method("admin_aktionen_laden"):
+		_liste.add_child(_text(Tx.t("Netz-Funktion fehlt"), "SkHinweis", true))
+		return
+	var L: Array = Spielzustand.admin_aktionen
+	if L.is_empty():
+		Netz.admin_aktionen_laden()
+		_liste.add_child(_text(Tx.t("Werkzeuge werden geladen …"), "SkHinweis", true))
+		return
+	var kats: Array = []
+	for a in L:
+		var k := String(a.get("kategorie", ""))
+		if not k in kats:
+			kats.append(k)
+	for k in kats:
+		_kopf(Tx.t(k) if k != "" else Tx.t("Allgemein"))
+		for a in L.filter(func(x): return String(x.get("kategorie", "")) == k):
+			var aid := String(a.get("id", ""))
+			_reihe([_knopf(Tx.t(String(a.get("name", aid))), "AdBtnHaupt", func(): Netz.admin_aktion(aid))])
+			if String(a.get("text", "")) != "":
+				_liste.add_child(_text(Tx.t(String(a["text"])), "SkHinweis", true))
+	_reihe([_knopf(Tx.t("Liste neu laden"), "AdBtn", func():
+		Spielzustand.admin_aktionen = []
+		_bauen())])
 
 static func testdaten(_variante: String) -> Dictionary:
 	return {}
