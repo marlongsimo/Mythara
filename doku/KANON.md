@@ -920,3 +920,4 @@ Ersetzt die bisherige Beute-Regel für die Skilling-Bosse. Axt und Spitzhacke al
 - **Raid „Das Sternwerk“** (Nutzer 17.12.): als Konzept im Hinterkopf (doku/konzepte/raid-sternwerk.md, Fassung 2), noch nicht eingeplant.
 - **Wüstenwind** (Nutzer 17.12.): bleibt bei **4 Ticks** (2,0 s). Ersetzt den Eintrag vom 30.11. („Takt 3“).
 - **Speer und Zweihänder aufwerten** (Nutzer 17.12.): beide Klassen deutlich aufwerten, weil sie ohne Schild weniger Verteidigung haben. Vorschlag der Leitstelle in Abstimmung (Ziel: 2H ca. +30 %, Speer ca. +10–15 % DPS gegenüber dem Einhandschwert gleicher Seltenheit).
+- **Speer und Zweihänder** (Nutzer 17.12.): Takt 5 (statt 7) in allen Seltenheiten, dazu mehr Stärke. Ziel: Zweihänder ca. +30 %, Speer ca. +10–15 % Schaden je Sekunde gegenüber dem Einhandschwert gleicher Seltenheit. Der Wüstenwind bleibt bei 4 Ticks und liegt zwischen legendärem und mythischem Speer. Werte-Tabelle vor dem Merge an den Nutzer.
