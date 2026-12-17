@@ -64,6 +64,9 @@ export const STATISTEN_MAX = 30;
 /** Ab dieser Reichweite schlägt eine Nahkampfwaffe im Feldmodus über ein Feld hinweg zu (Speer, Reichweite 2) */
 export const NAH_LANG = 2;
 export const STREIF_SCHRITT = 18, STREIF_PAUSE: [number, number] = [3, 12];
+/** Nutzer 17.12.: Kampftexte aus dem Würfelspiel (Klassen-Fähigkeiten, Monster-Kniffe) – im RPG nicht zeigen (sichtFuer filtert sie für Helden mit Kampfwerten) */
+export const WUERFEL_TEXTE = new Set(["Jägermal", "Giftklinge", "von hinten", "unterbrochen!", "verwundbar!", "erstarrt!", "flieht!", "Hilfe!", "heilt"]);
+const wuerfelText = (e: Ereignis): boolean => e.a === "text" && WUERFEL_TEXTE.has((e as { t?: string }).t || "");
 /** Kampf-Prüfung 17.12.: so lange (s) bleibt ein toter Gegner mit tot=1 im Zustand (Todesanimation in der App; Server-Wert, App rechnet nichts) */
 export const TOT_LIEGEN_S = 1.5;
 export const AKTIV_WEIT = 48, SICHT_WEIT = 56, /** ab so vielen Wesen gilt das auch ohne Server (der Browser rechnet die Welt selbst) */ GROSS = 400;
@@ -835,7 +838,8 @@ export class Sim {
       for (const g of W[I.welle]) { const m = this.instanzGegner(key, g, I.welle); if (m && ziel) { m.wach = true; m.zielId = ziel.id; } } } }
   /** Der Zustand für einen Spieler: nur seine Instanz; in der Weltzone nur, was in SICHT_WEIT Feldern um seinen Helden liegt –
    *  Wesen (auch fremde Helden, #244), Geschosse und Ereignisse (nach der Stelle ihres Wesens bzw. ihrer x/y). Vorher bekam jeder alle Helden und alle Ereignisse der Welt (Bandbreite wuchs mit dem Quadrat der Spieler). */
-  sichtFuer(z: Zustand, id: number): Zustand { const ich = this.ichVon(id), h = this.nach(id), welt = Boolean(this.weltZeit && h);
+  sichtFuer(z0: Zustand, id: number): Zustand { const ich = this.ichVon(id), h = this.nach(id), welt = Boolean(this.weltZeit && h);
+    const z = h && h.kw && z0.ev.some(wuerfelText) ? { ...z0, ev: z0.ev.filter((e) => !wuerfelText(e)) } : z0; /* Nutzer 17.12.: Kampftexte des Würfelspiels nicht im RPG (Helden mit Kampfwerten) */
     const nahP = (x: number, y: number) => !h || (Math.abs(x - h.x) <= SICHT_WEIT && Math.abs(y - h.y) <= SICHT_WEIT);
     if (this.instTick !== this.tick) { this.instTick = this.tick; this.instDa = this.inst.size > 0 || this.wesen.some((w) => w.instanz); }
     let fremd: Set<number> | null = null, fremdG: Set<number> | null = null;
