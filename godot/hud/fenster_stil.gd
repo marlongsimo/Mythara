@@ -165,74 +165,109 @@ func _zeichnen() -> void:
 			tx.position = Vector2((rf.size.x - br) * 0.5 + j * (ik + gap), RAND + 19.5 * C)
 			tx.mouse_filter = Control.MOUSE_FILTER_IGNORE
 			f.add_child(tx)
-	# ── Spezialangriff (ausgegraut) und Schalter „Autoangriff“ ──
+	# ── Spezialangriff (Build 120, Nutzer 17.12.): ohne Spezial ausgeblendet, nicht bereit halb durchsichtig mit Füllring, bereit voll mit Aufleuchten.
+	#    Gedrückt halten: Info-Blase (Name, Wirkung, Kosten, Ladungen, warum nicht). Werte und Texte nachladbar (einstellungen.json „spezial“). ──
 	var hoch := 0.0 if liste.size() == 4 else -(36.5 + 4.3) * C
-	var sp := Panel.new()
-	sp.theme_type_variation = "Spezial"
-	var rs := mit_rand(Rect2(Vector2(12.4, 159.8) * C + Vector2(0, hoch), Vector2(152.8, 23.9) * C))
-	sp.position = rs.position
-	sp.size = rs.size
-	# Etappe 1: aktiv, wenn die Waffe einen Spezialangriff hat und geladen ist (Spielzustand.held.spezial = {energie, markiert, kann}, sim.ts spezialBereit)
 	var spz: Dictionary = Spielzustand.held.get("spezial", {}) if Spielzustand.held.get("spezial") is Dictionary else {}
 	var spez_an: bool = (Netz.has_method("etappe_an") and Netz.etappe_an(1)) or test_spezial
-	var kann: bool = spez_an and bool(spz.get("kann", false))
-	var energie: float = clampf(float(spz.get("energie", 0.0)), 0.0, 100.0) if spez_an else 0.0
-	var markiert: bool = kann and bool(spz.get("markiert", false))
-	sp.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	if not spez_an:
-		sp.tooltip_text = Tx.t("Spezialangriff – kommt später")
-	elif not kann:
-		sp.tooltip_text = Tx.t("Spezialangriff: braucht eine geladene Waffe mit Spezialangriff")
-		sp.modulate = Color(1, 1, 1, 0.55)
-	else:
-		sp.tooltip_text = Tx.t("Spezialangriff: der nächste Angriff kostet 50 % Energie")
+	var Z := spezial_zustand(waffe_id, spz, spez_an, _ladungen(), str(Netz.get_meta("welt_id", "")) == "admin")
+	_spez_zustand = Z
+	_spez_rect = Rect2()
+	if bool(Z["zeigen"]):
+		var energie: float = Z["energie"]
+		var markiert: bool = Z["markiert"]
+		var bereit: bool = Z["bereit"]
+		var halb := 1.0 if bereit else Werte.zahl("spezial.halb", 0.45)
+		var sp := Panel.new()
+		sp.theme_type_variation = "Spezial"
+		var rs := mit_rand(Rect2(Vector2(12.4, 159.8) * C + Vector2(0, hoch), Vector2(152.8, 23.9) * C))
+		sp.position = rs.position
+		sp.size = rs.size
+		sp.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		sp.modulate = Color(1, 1, 1, halb)
 		if markiert:
 			sp.modulate = Color(1.35, 1.2, 0.8)   # markiert: leuchtet golden
-	_wurzel.add_child(sp)
-	var st := _l(_wurzel, "SpezialText", Tx.t("Spezialangriff"), Vector2(20.5 * C, 162.5 * C + hoch))
-	if markiert:   # markiert: goldener Rahmen und goldene Schrift (der nächste Angriff ist der Spezialangriff)
-		st.add_theme_color_override("font_color", Color("ffe08a"))
-		var rahmen := Panel.new()
-		var sbx := StyleBoxFlat.new()
-		sbx.bg_color = Color(1.0, 0.85, 0.4, 0.12)
-		sbx.border_color = Color("ffd36a")
-		sbx.set_border_width_all(4)
-		sbx.set_corner_radius_all(14)
-		rahmen.add_theme_stylebox_override("panel", sbx)
-		rahmen.position = sp.position + Vector2(RAND, RAND) * 0.5
-		rahmen.size = sp.size - Vector2(RAND, RAND)
-		rahmen.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		rahmen.set_meta("spezial_markiert", true)
-		_wurzel.add_child(rahmen)
-	if kann:   # antippbar: markieren bzw. zurücknehmen (Netz.spezial → {t:"spezial", an}); ab 50 % Energie
+		_wurzel.add_child(sp)
+		_spez_rect = Rect2(sp.position, sp.size)
+		# Füllring mit dem Energiestand (links), voll und golden, wenn bereit
+		var ring := Control.new()
+		ring.name = "SpezialRing"
+		var rd := 11.5 * C
+		ring.position = Vector2(15.0 * C, sp.position.y + (sp.size.y - rd) * 0.5)
+		ring.size = Vector2(rd, rd)
+		ring.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		ring.modulate = Color(1, 1, 1, 1.0 if bereit else maxf(halb + 0.25, 0.6))
+		var anteil := clampf(energie / 100.0, 0.0, 1.0)
+		ring.draw.connect(func():
+			var m := ring.size * 0.5
+			var r := ring.size.x * 0.5 - 5.0
+			ring.draw_arc(m, r, 0.0, TAU, 48, Color(0.1, 0.07, 0.03, 0.85), 8.0, true)
+			if anteil > 0.0:
+				ring.draw_arc(m, r, -PI * 0.5, -PI * 0.5 + TAU * anteil, 48, Color("ffd36a") if bereit else Color("b08a4a"), 6.0, true))
+		_wurzel.add_child(ring)
+		var st := _l(_wurzel, "SpezialText", Tx.t("Spezialangriff"), Vector2(28.5 * C, 162.5 * C + hoch))
+		st.modulate = Color(1, 1, 1, maxf(halb, 0.6))
+		st.pivot_offset = Vector2(0, st.get_minimum_size().y * 0.5)
+		st.scale = Vector2.ONE * Werte.zahl("spezial.text_mass", 0.86)   # Platz für den Füllring links
+		if markiert:   # markiert: goldener Rahmen und goldene Schrift (der nächste Angriff ist der Spezialangriff)
+			st.add_theme_color_override("font_color", Color("ffe08a"))
+			var rahmen := Panel.new()
+			var sbx := StyleBoxFlat.new()
+			sbx.bg_color = Color(1.0, 0.85, 0.4, 0.12)
+			sbx.border_color = Color("ffd36a")
+			sbx.set_border_width_all(4)
+			sbx.set_corner_radius_all(14)
+			rahmen.add_theme_stylebox_override("panel", sbx)
+			rahmen.position = sp.position + Vector2(RAND, RAND) * 0.5
+			rahmen.size = sp.size - Vector2(RAND, RAND)
+			rahmen.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			rahmen.set_meta("spezial_markiert", true)
+			_wurzel.add_child(rahmen)
+		# Antippen: markieren bzw. zurücknehmen (Netz.spezial → {t:"spezial", an}); gedrückt halten öffnet die Info-Blase (_input)
 		var kb := Button.new()
 		kb.flat = true
 		kb.focus_mode = Control.FOCUS_NONE
 		kb.position = sp.position
 		kb.size = sp.size
 		kb.set_meta("spezial_knopf", true)
-		kb.disabled = energie < 50.0 and not markiert
-		kb.pressed.connect(func(): Netz.spezial(not markiert))
+		kb.disabled = not bereit
+		kb.pressed.connect(func():
+			if not _blase_war:
+				Netz.spezial(not markiert))
 		_wurzel.add_child(kb)
-	var sb := Panel.new()
-	sb.theme_type_variation = "Sbalken"
-	var rb := mit_rand(Rect2(Vector2(100.1, 166.1) * C + Vector2(0, hoch), Vector2(56.9, 11.4) * C)).grow(-3.0)
-	sb.position = rb.position
-	sb.size = rb.size
-	sb.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_wurzel.add_child(sb)
-	if energie > 0.0:   # Füllung der Energie (0–100 %)
-		var fill := ColorRect.new()
-		fill.color = Color("ffb84a") if energie >= 50.0 else Color("8a6a3a")
-		fill.position = rb.position + Vector2(6, 6)
-		fill.size = Vector2((rb.size.x - 12.0) * energie / 100.0, rb.size.y - 12.0)
-		fill.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		_wurzel.add_child(fill)
-	var sz := _l(_wurzel, "SpezialZahl", "%d %%" % roundi(energie), Vector2(100.1 * C, 166.1 * C + hoch + 1.0), 56.9 * C, HORIZONTAL_ALIGNMENT_CENTER)
-	if energie > 0.0:   # auf der Füllung hell mit dunklem Rand, sonst unlesbar
-		sz.add_theme_color_override("font_color", Color("fff3d2"))
-		sz.add_theme_color_override("font_outline_color", Color("2a1a08"))
-		sz.add_theme_constant_override("outline_size", 6)
+		var sb := Panel.new()
+		sb.theme_type_variation = "Sbalken"
+		var rb := mit_rand(Rect2(Vector2(100.1, 166.1) * C + Vector2(0, hoch), Vector2(56.9, 11.4) * C)).grow(-3.0)
+		sb.position = rb.position
+		sb.size = rb.size
+		sb.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		sb.modulate = Color(1, 1, 1, maxf(halb, 0.6))
+		_wurzel.add_child(sb)
+		if energie > 0.0:   # Füllung der Energie (0–100 %)
+			var fill := ColorRect.new()
+			fill.color = Color("ffb84a") if energie >= Werte.zahl("spezial.schwelle", 50.0) else Color("8a6a3a")
+			fill.position = rb.position + Vector2(6, 6)
+			fill.size = Vector2((rb.size.x - 12.0) * energie / 100.0, rb.size.y - 12.0)
+			fill.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			_wurzel.add_child(fill)
+		var sz := _l(_wurzel, "SpezialZahl", "%d %%" % roundi(energie), Vector2(100.1 * C, 166.1 * C + hoch + 1.0), 56.9 * C, HORIZONTAL_ALIGNMENT_CENTER)
+		if energie > 0.0:   # auf der Füllung hell mit dunklem Rand, sonst unlesbar
+			sz.add_theme_color_override("font_color", Color("fff3d2"))
+			sz.add_theme_color_override("font_outline_color", Color("2a1a08"))
+			sz.add_theme_constant_override("outline_size", 6)
+		# kurz aufleuchten, wenn er gerade bereit geworden ist
+		if bereit and _war_bereit == 0 and not markiert:
+			sp.modulate = Color(1.8, 1.6, 1.1)
+			ring.modulate = Color(1.8, 1.6, 1.1)
+			sp.set_meta("aufleuchten", true)
+			var tw := sp.create_tween().set_parallel(true)
+			tw.tween_property(sp, "modulate", Color(1, 1, 1), Werte.zahl("spezial.leuchten_s", 0.6))
+			tw.tween_property(ring, "modulate", Color(1, 1, 1), Werte.zahl("spezial.leuchten_s", 0.6))
+		_war_bereit = 1 if bereit else 0
+	else:
+		_war_bereit = -1
+	if _blase != null and is_instance_valid(_blase):
+		_blase_fuellen()
 	var kipp := Button.new()
 	kipp.theme_type_variation = "Kipp"
 	kipp.toggle_mode = true
@@ -261,3 +296,139 @@ static func _gegenstandsname(id: String) -> String:
 	if g is Dictionary and g.has("name"):
 		return String(g["name"])
 	return id.replace("_", " ").capitalize()
+
+# ───── Spezialangriff: Zustand und Info-Blase (Build 120) ─────
+var _spez_zustand: Dictionary = {}
+var _spez_rect := Rect2()
+var _war_bereit := -2      ## -2 = noch nie gezeichnet (kein Aufleuchten beim Öffnen), -1 = kein Spezial, 0 = nicht bereit, 1 = bereit
+var _halten_ab := -1
+var _blase: PanelContainer
+var _blase_war := false
+
+## Ladungen der angelegten Waffe (Daten je Exemplar: inventar.angelegtD.waffe.ladungen)
+func _ladungen() -> int:
+	var roh = Spielzustand.inventar.get("roh", {}) if Spielzustand.inventar is Dictionary else {}
+	var ad = roh.get("angelegtD", {}) if roh is Dictionary else {}
+	var d = ad.get("waffe") if ad is Dictionary else null
+	return int(d.get("ladungen", 0)) if d is Dictionary else 0
+
+## Name und Wirkung aus dem Gegenstandstext („… Spezialangriff NAME: WIRKUNG“)
+static func spezial_text(waffe_id: String) -> Dictionary:
+	var g = Netz.gegenstand(waffe_id) if waffe_id != "" else {}
+	if not (g is Dictionary) or String(g.get("spezial", "")) == "":
+		return {}
+	var t := String(g.get("text", ""))
+	var name := String(g["spezial"]).capitalize()
+	var wirkung := ""
+	var i := t.find("Spezialangriff ")
+	if i >= 0:
+		var rest := t.substr(i + 15)
+		var k := rest.find(":")
+		if k > 0:
+			name = rest.substr(0, k).strip_edges()
+			wirkung = rest.substr(k + 1).strip_edges()
+	return {"id": String(g["spezial"]), "name": name, "wirkung": wirkung}
+
+## Zustand des Knopfs: {zeigen, bereit, energie, markiert, grund, name, wirkung, ladungen, admin}
+static func spezial_zustand(waffe_id: String, spz: Dictionary, spez_an: bool, ladungen: int, admin: bool) -> Dictionary:
+	var T := spezial_text(waffe_id)
+	var energie: float = clampf(float(spz.get("energie", 0.0)), 0.0, 100.0)
+	var kann := bool(spz.get("kann", false))
+	var markiert := kann and bool(spz.get("markiert", false))
+	var schwelle := Werte.zahl("spezial.schwelle", 50.0)
+	var grund := ""
+	if not kann:
+		grund = _st("nicht_geladen") if ladungen <= 0 and not admin else _st("geht_nicht")
+	elif energie < schwelle and not markiert:
+		grund = _st("zu_wenig") % [roundi(energie), roundi(schwelle)]
+	return {"zeigen": spez_an and not T.is_empty(), "bereit": kann and grund == "", "energie": energie, "markiert": markiert, "grund": grund,
+		"name": T.get("name", ""), "wirkung": T.get("wirkung", ""), "ladungen": ladungen, "admin": admin}
+
+## Texte der Blase (nachladbar „spezial.texte“, „Deutsch | English“)
+const TEXTE := {"kosten": "Kosten: %d %% Energie | Cost: %d %% energy", "ladungen": "Ladungen der Waffe: %d | Weapon charges: %d",
+	"admin": "Admin-Welt: geht ohne Ladung | Admin world: no charges needed", "nicht_geladen": "Waffe nicht geladen – am Bindestein aufladen | Weapon not charged – charge it at a binding stone",
+	"geht_nicht": "Gerade nicht möglich | Not possible right now", "zu_wenig": "Zu wenig Energie (%d %% von %d %%) | Not enough energy (%d %% of %d %%)",
+	"bereit": "Bereit – antippen für den nächsten Angriff | Ready – tap for your next attack"}
+static func _st(k: String) -> String:
+	var t: Dictionary = Werte.wert("spezial.texte", {}) if Werte.wert("spezial.texte", {}) is Dictionary else {}
+	var s := Tx.wahl(String(t.get(k, TEXTE[k])))
+	return s
+
+func _input(ev: InputEvent) -> void:
+	var gedrueckt := false
+	var los := false
+	var p := Vector2.ZERO
+	if ev is InputEventMouseButton and (ev as InputEventMouseButton).button_index == MOUSE_BUTTON_LEFT:
+		gedrueckt = ev.pressed; los = not ev.pressed; p = ev.position
+	elif ev is InputEventScreenTouch:
+		gedrueckt = ev.pressed; los = not ev.pressed; p = ev.position
+	else:
+		return
+	if gedrueckt:
+		_blase_war = false
+		if _spez_rect.size != Vector2.ZERO and _wurzel != null and is_instance_valid(_wurzel) and Rect2(_wurzel.get_global_transform() * _spez_rect.position, _spez_rect.size * _wurzel.get_global_transform().get_scale()).has_point(p):
+			var ab := Time.get_ticks_msec()
+			_halten_ab = ab
+			await get_tree().create_timer(Werte.zahl("spezial.halten_s", 0.45)).timeout
+			if _halten_ab == ab:
+				blase_zeigen()
+	elif los:
+		_halten_ab = -1
+		if _blase != null and is_instance_valid(_blase):
+			_blase_war = true
+			_blase.queue_free()
+			_blase = null
+
+func blase_zeigen() -> void:
+	if _spez_zustand.is_empty() or not bool(_spez_zustand.get("zeigen", false)):
+		return
+	if _blase == null or not is_instance_valid(_blase):
+		_blase = PanelContainer.new()
+		_blase.name = "SpezialBlase"
+		var sb := StyleBoxFlat.new()
+		sb.bg_color = Color(0.09, 0.06, 0.03, 0.96)
+		sb.border_color = Color("c9a45a")
+		sb.set_border_width_all(3)
+		sb.set_corner_radius_all(12)
+		sb.set_content_margin_all(18)
+		_blase.add_theme_stylebox_override("panel", sb)
+		_blase.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_blase.z_index = 50
+		add_child(_blase)
+	_blase_fuellen()
+
+func _blase_fuellen() -> void:
+	for c in _blase.get_children():
+		c.queue_free()
+	var Z := _spez_zustand
+	var v := VBoxContainer.new()
+	v.add_theme_constant_override("separation", 6)
+	v.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_blase.add_child(v)
+	var zeile := func(t: String, farbe: Color, gr: int):
+		var l := Label.new()
+		l.text = t
+		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		l.custom_minimum_size.x = 150.0 * 3.0
+		l.add_theme_color_override("font_color", farbe)
+		l.add_theme_font_size_override("font_size", gr)
+		l.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		v.add_child(l)
+	zeile.call(String(Z["name"]), Color("ffd36a"), 34)
+	if String(Z["wirkung"]) != "":
+		zeile.call(String(Z["wirkung"]), Color("f1e3c2"), 26)
+	var k := int(Werte.zahl("spezial.kosten", 50.0))
+	zeile.call(_st("kosten").replace("%d", str(k)).replace("%%", "%"), Color("d9c49a"), 26)
+	zeile.call(_st("admin") if bool(Z["admin"]) else _st("ladungen").replace("%d", str(int(Z["ladungen"]))), Color("d9c49a"), 26)
+	if String(Z["grund"]) != "":
+		zeile.call(String(Z["grund"]), Color("ff8a6a"), 26)
+	else:
+		zeile.call(_st("bereit"), Color("9fe08a"), 26)
+	# über dem Spezial-Feld, im Fenster
+	await get_tree().process_frame
+	if _blase == null or not is_instance_valid(_blase) or _wurzel == null or not is_instance_valid(_wurzel):
+		return
+	_blase.size = _blase.get_combined_minimum_size()
+	var oben: Vector2 = get_global_transform().affine_inverse() * (_wurzel.get_global_transform() * _spez_rect.position)
+	_blase.position = Vector2(clampf(oben.x, 0.0, maxf(size.x - _blase.size.x, 0.0)), maxf(oben.y - _blase.size.y - 12.0, 0.0))
+

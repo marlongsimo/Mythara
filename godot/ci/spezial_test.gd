@@ -1,6 +1,6 @@
 extends Node
 ## Test (godot --headless --path godot res://ci/spezial_test.tscn): Etappe 1 – Spezialangriff im Kampfstil-Fenster und als Bewegung
-##  - ohne Etappe: kein Knopf; mit Etappe, aber ohne „kann“: kein Knopf; mit „kann“: Knopf, unter 50 % gesperrt, ab 50 % frei, markiert = frei (zurücknehmen)
+##  - ohne Etappe: kein Knopf; mit Etappe, aber ohne „kann“: gesperrter Knopf (Build 120: halb durchsichtig); mit „kann“: Knopf, unter 50 % gesperrt, ab 50 % frei, markiert = frei (zurücknehmen)
 ##  - Ereignis „spezial“ (sim.ts): Spezial-Bewegung am Helden
 var fehler := 0
 func _pruef(ok: bool, was: String) -> void:
@@ -17,7 +17,8 @@ func _fenster(spz: Dictionary, etappe: bool) -> Node:
 	var S = load("res://hud/fenster_stil.gd")
 	S.test_spezial = etappe
 	Spielzustand.etappen = [1] if etappe else []
-	Spielzustand.held = {"waffe": "eidschwert", "spezial": spz}
+	Spielzustand.held = {"waffe": "waldgottstab", "spezial": spz}
+	Spielzustand.inventar = {"ausgeruestet": {"waffe": "waldgottstab"}, "roh": {"angelegtD": {"waffe": {"ladungen": 12}}}}
 	var w = S.new()
 	add_child(w)
 	return w
@@ -29,7 +30,7 @@ func _ready() -> void:
 	w.queue_free()
 	w = _fenster({"energie": 80.0, "markiert": false, "kann": false}, true)
 	await get_tree().process_frame
-	_pruef(_knopf(w) == null, "Waffe ohne Spezialangriff: kein Knopf")
+	_pruef(_knopf(w) != null and _knopf(w).disabled, "Spezialwaffe, aber „kann“ aus: Knopf da, gesperrt")
 	w.queue_free()
 	w = _fenster({"energie": 30.0, "markiert": false, "kann": true}, true)
 	await get_tree().process_frame

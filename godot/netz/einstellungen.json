@@ -230,6 +230,16 @@
   "warten": 3.0,
   "url": ""
  },
+ "spezial": {
+  "_hinweis": "Spezialknopf im Kampfstil (Build 120): schwelle = Energie in % ab der er geht, halb = Durchsichtigkeit wenn nicht bereit, kosten = angezeigte Kosten in %, halten_s = Gedrückthalten bis zur Info-Blase, leuchten_s = Aufleuchten, texte = Texte der Blase („Deutsch | English“, %d = Zahl)",
+  "schwelle": 50.0,
+  "halb": 0.45,
+  "kosten": 50.0,
+  "halten_s": 0.45,
+  "leuchten_s": 0.6,
+  "text_mass": 0.86,
+  "texte": {}
+ },
  "effekte": {
   "_hinweis": "Effekt-Baukasten (figuren/effekte.gd, Rezepte netz/effekte.json): an = alle Kampf-Effekte, wackeln = Kamerawackeln (dazu die Schalter des Spielers in den Einstellungen)",
   "an": true,
