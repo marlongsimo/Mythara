@@ -111,7 +111,12 @@ def vergleich_laden(plattform):
     except Exception:
         return None, []
     import urllib.request
+    # INHALTE_VERGLEICH = Ordner mit dem veröffentlichten Stand wie in R2 (<plattform>/aktuell.json, <plattform>/<version>/manifest…json, Pakete optional):
+    # die GitHub-Läufer bekommen die öffentliche Adresse nicht (Cloudflare 403), die CI legt die Dateien per R2-Zugang hierhin.
+    ordner = os.environ.get("INHALTE_VERGLEICH", "")
     def hole(url):
+        if ordner:
+            return open(os.path.join(ordner, url[len(basis) + 1:]), "rb").read()
         with urllib.request.urlopen(url, timeout=30) as r:
             return r.read()
     wurzel = "%s/%s/" % (basis, plattform)
@@ -145,6 +150,14 @@ def uebernehmen(n, q, aus, vergleich, refs):
             if p.get("name") != n or p.get("quelle") != q:
                 continue
             ziel = os.path.join(aus, p["datei"])
+            if os.environ.get("INHALTE_VERGLEICH") and not os.path.exists(os.path.join(os.environ["INHALTE_VERGLEICH"], m["plattform"], m["version"], p["datei"])):
+                # Paket liegt nicht im Ordner: nicht herunterladen, sondern in uebernehmen.json vermerken – der Upload kopiert es in R2 serverseitig
+                # von <version>/<datei> in die neue Version (aws s3 cp s3://…/alt s3://…/neu)
+                liste = os.path.join(aus, "uebernehmen.json")
+                u = json.load(open(liste)) if os.path.exists(liste) else []
+                u.append({"datei": p["datei"], "von": m["version"], "sha256": p["sha256"], "groesse": p["groesse"]})
+                json.dump(u, open(liste, "w"), indent=1)
+                return p["datei"], p["sha256"], int(p["groesse"])
             try:
                 open(ziel, "wb").write(hole("%s%s/%s" % (wurzel, m["version"], p["datei"])))
                 if sha256(ziel) == p["sha256"]:
@@ -207,14 +220,15 @@ def main():
         alt = uebernehmen(n, q, aus, vergleich, refs)
         if alt:
             os.remove(roh_pck)
-            datei, h = alt[0], alt[1]
-            uebernommen += alt[2]
+            datei, h, groesse = alt[0], alt[1], alt[2]
+            uebernommen += groesse
             print("  Quellen unverändert – veröffentlichtes Paket übernommen: %s (wird nicht neu geladen)" % datei)
         else:
             datei = "%s.%s.pck" % (n, h[:8])
             os.replace(roh_pck, os.path.join(aus, datei))
+            groesse = os.path.getsize(os.path.join(aus, datei))
         text = next(p["text"] for p in cfg["pakete"] if p["name"] == n)
-        pakete.append({"name": n, "datei": datei, "groesse": os.path.getsize(os.path.join(aus, datei)), "sha256": h, "text": text, "dateien": len(zu[n]), "quelle": q})
+        pakete.append({"name": n, "datei": datei, "groesse": groesse, "sha256": h, "text": text, "dateien": len(zu[n]), "quelle": q})
         print("  %-14s %7.1f MB  %s" % (n, pakete[-1]["groesse"] / 1048576, datei))
     man = {"schema": 1, "godot": cfg["godot"], "plattform": o.plattform, "version": o.version, "erzeugt": datetime.datetime.now(datetime.timezone.utc).replace(tzinfo=None).isoformat() + "Z", "pakete": pakete}
     mp = os.path.join(aus, "manifest.%s.%s.json" % (o.plattform, o.version))
@@ -224,7 +238,8 @@ def main():
     print("Gegenüber dem veröffentlichten Stand neu: %d Pakete, %.1f MB (übernommen: %.1f MB)" % (len(neu), sum(p["groesse"] for p in neu) / 1048576, uebernommen / 1048576))
     for p in neu:
         print("  neu: %-26s %6.1f MB" % (p["name"], p["groesse"] / 1048576))
-    r = subprocess.run([sys.executable, os.path.join(HIER, "pck_pruefen.py"), aus])
+    hat_pck = any(n.endswith(".pck") for n in os.listdir(aus))   # alles übernommen (uebernehmen.json): nichts Neues zu prüfen
+    r = subprocess.run([sys.executable, os.path.join(HIER, "pck_pruefen.py"), aus]) if hat_pck else subprocess.CompletedProcess([], 0)
     if r.returncode != 0:
         sys.exit("Codeprüfung der Pakete fehlgeschlagen – Lauf abgebrochen")
     # Zeiger auf die neue Version (klein, wird als Einziges überschrieben): erst NACH bestandener Prüfung
