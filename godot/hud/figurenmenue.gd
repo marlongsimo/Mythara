@@ -124,11 +124,11 @@ static func _gruppe(haupt: Node, hud: Node, art: String, id: String) -> Dictiona
 				akt.append({"text": Tx.t("Neues Aussehen"), "sym": "💇", "tat": func(): Salonrede.direkt(hud, stand)})
 			if laden != "":
 				akt.append({"text": Tx.t("Handeln"), "sym": "🛒", "tat": func():
-					Netz.hingehen(stand, func(): hud.fenster_oeffnen("laden", "laden", {"id": laden}))})
+					Netz.auftrag({"art": "laden", "id": laden}, null, func(): hud.fenster_oeffnen("laden", "laden", {"id": laden}), stand)})
 			var kl := kontor_laden(e)
 			if kl != "":   # Kontor-Schreiberin (Samira Hadad, Wilda Kupfer): Ring der Waage (16.12.); Tippen öffnet weiter das Kontor
 				akt.append({"text": Tx.t("Laden ansehen"), "sym": "🛒", "tat": func():
-					Netz.hingehen(stand, func(): hud.fenster_oeffnen("laden", "laden", {"id": kl}))})
+					Netz.auftrag({"art": "laden", "id": kl}, null, func(): hud.fenster_oeffnen("laden", "laden", {"id": kl}), stand)})
 			return {"kopf": name, "farbe": Color("ffd86a"), "aktionen": akt}
 		"spieler":
 			var s: Dictionary = Spielzustand.spieler.get(int(id), Spielzustand.spieler.get(id, {}))

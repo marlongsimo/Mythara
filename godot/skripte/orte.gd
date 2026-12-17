@@ -286,7 +286,7 @@ func _kontor_oeffnen(k: Dictionary, held: Vector2) -> void:
 	if am_schalter(held, ort):
 		tun.call()
 		return
-	Netz.hingehen(_stand(ort, held, minf(2.4, float(Netz.kontore().get("weit", 3.5)) - 0.6), true), tun)
+	Netz.auftrag({"art": "kontor", "id": String(k.get("id", ""))}, null, tun, _stand(ort, held, minf(2.4, float(Netz.kontore().get("weit", 3.5)) - 0.6), true))
 
 ## Feste Figur mit Funktion (Laden, Quest, Salon, Kontor, Jagd) höchstens 3 Felder von p; "" = keine
 func npc_bei(p: Vector2) -> String:

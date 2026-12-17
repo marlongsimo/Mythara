@@ -173,6 +173,7 @@ TESTS=(
   auftrag
   fenster
   aktionen
+  bewegung-fx
   stationen-kollision
   lager-einstellbar
   lager-fest
