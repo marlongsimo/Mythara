@@ -58,7 +58,6 @@ func _ready() -> void:
 	var br := aw - 44.0
 	# Kopf: Bild links, Titel und Datum rechts (Bild 120×100, Titel beginnt 18 daneben, rechts 48 frei für das ✕)
 	var bild := TextureRect.new()
-	bild.texture = load("res://hud/bilder/start_%s.webp" % String(daten.get("bild", "kristall")))
 	bild.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	bild.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
 	bild.position = Vector2(x0, 14.0) * P
@@ -66,6 +65,7 @@ func _ready() -> void:
 	bild.clip_contents = true
 	bild.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	fl.add_child(bild)
+	load("res://hud/neuigkeiten.gd").bild_setzen(bild, String(daten.get("bild", "kristall")))   # eingebaut oder von riftmere.de (zwischengespeichert)
 	var rahmen := Panel.new()
 	rahmen.theme_type_variation = "ArBild"
 	rahmen.position = bild.position
