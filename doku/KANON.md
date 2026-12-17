@@ -900,3 +900,4 @@ Ersetzt die bisherige Beute-Regel für die Skilling-Bosse. Axt und Spitzhacke al
 - **Minikarte nicht zoombar** (Nutzer 17.12.): Nur die Weltkarte lässt sich mit zwei Fingern zoomen (drei Stufen). Die Minikarte hat keinen Zoom per Finger.
 - **Wahrzeichen im Build** (Nutzer 17.12.): Sie bleiben im gebündelten Build drin (ersetzt „Build ohne Wahrzeichen“).
 - **Neue Kartengrafik** (Nutzer 17.12.): klare Draufsicht aus den Weltdaten (ruhige Flächen, Gebäude als Wandlinien mit Türen, keine Dächer, auch nicht bei Burg und Wahrzeichen; Zäune als Linien, Bäume und Felsen als kleine Bildchen, Ortsnamen). Kommt per Nachladen, zuerst die bespielten Gebiete, dann der Rest.
+- **Farben der Welt** (Nutzer 17.12.): Variante B, Sättigung 1,2 und Kontrast 1,05, nachladbar.
