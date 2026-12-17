@@ -1,0 +1,46 @@
+# Nur lesend: fragt App Store Connect (mit dem vorhandenen API-Schlüssel) nach den letzten TestFlight-Builds einer App und zeigt Version, Build-Nummer,
+# Verarbeitungsstatus und Hochlade-Zeit. Gibt keine Schlüssel aus. Von Hand starten: Actions → „ASC Status“ → Run workflow.
+name: ASC Status
+on:
+  workflow_dispatch:
+    inputs:
+      bundle_id:
+        description: "Bundle-ID der App"
+        default: "de.riftmere.app"
+permissions:
+  contents: read
+jobs:
+  status:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Builds abfragen
+        env:
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          BUNDLE: ${{ inputs.bundle_id }}
+        run: |
+          pip install -q "pyjwt[crypto]" requests
+          python3 - <<'PY'
+          import os, time, json, jwt, requests
+          for k in ("ASC_KEY_P8", "ASC_KEY_ID", "ASC_ISSUER_ID"):
+              if not os.environ.get(k): raise SystemExit("Secret %s fehlt" % k)
+          t = jwt.encode({"iss": os.environ["ASC_ISSUER_ID"], "iat": int(time.time()), "exp": int(time.time()) + 900, "aud": "appstoreconnect-v1"},
+                         os.environ["ASC_KEY_P8"], algorithm="ES256", headers={"kid": os.environ["ASC_KEY_ID"]})
+          h = {"Authorization": "Bearer " + t}
+          def get(u, p=None):
+              r = requests.get("https://api.appstoreconnect.apple.com" + u, headers=h, params=p, timeout=60)
+              print(u, "->", r.status_code) if r.status_code != 200 else None
+              return r.json() if r.status_code == 200 else {}
+          apps = get("/v1/apps", {"filter[bundleId]": os.environ["BUNDLE"]}).get("data", [])
+          print("Apps mit dieser Bundle-ID:", [(a["id"], a["attributes"]["name"]) for a in apps])
+          for a in apps:
+              b = get("/v1/builds", {"filter[app]": a["id"], "sort": "-uploadedDate", "limit": 12, "include": "preReleaseVersion"})
+              pre = {i["id"]: i["attributes"]["version"] for i in b.get("included", []) if i["type"] == "preReleaseVersion"}
+              for x in b.get("data", []):
+                  at = x["attributes"]; v = x["relationships"]["preReleaseVersion"]["data"]
+                  print("Version %-5s Build %-5s Status %-12s abgelaufen=%s hochgeladen %s" % (pre.get(v["id"] if v else None, "?"), at.get("version"), at.get("processingState"), at.get("expired"), at.get("uploadedDate")))
+          PY
