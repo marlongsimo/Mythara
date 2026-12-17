@@ -5,11 +5,21 @@ extends Node
 var _bild: Control
 
 func _ready() -> void:
+	# Start ohne Bruch (Build 2.1): zuerst das Startbild – gleiches Logo, gleiche Größe und Lage wie der iOS-Startbildschirm und der Godot-Bootsplash,
+	# auf Schwarz (default_clear_color schwarz, kein grauer Blitz). Es bleibt stehen, bis Inhalte und Hintergrund bereit sind, und blendet EINMAL aus.
+	# Darunter eine Statuszeile, damit langsames Laden nie wie ein stilles Hängen aussieht.
+	if not "offline" in OS.get_cmdline_user_args():
+		_startbild_zeigen()
+		await get_tree().process_frame
+		await get_tree().process_frame
+	_status(Inhalte._text("Inhalte werden geprüft …", "Checking content …"))
 	await _inhalte_laden()   # nachladbare Inhalte (Ressourcenpakete) vor dem ersten Bildschirm: kein neuer Build nötig, bei Fehler bleibt der letzte gute Stand
 	if "offline" in OS.get_cmdline_user_args():
 		_spiel()
 		return
 	Spielzustand.verbindung_geaendert.connect(_wechsel)
+	_status(Inhalte._text("Welt wird vorbereitet …", "Preparing the world …"))
+	await get_tree().process_frame   # Statuszeile zeichnen, bevor der Hintergrund (3D-Welt) lädt
 	_vorspann_hinten_starten()
 	_startbild_ueberblenden()
 	if Spielzustand.verbindung == "angemeldet":
@@ -94,29 +104,63 @@ func _vorspann_hinten_beenden() -> void:
 		_hinten.queue_free()
 		_hinten = null
 
-## Startbild: Riftmere-Logo auf Schwarz (wie der Boot-Splash bzw. der iOS-Startbildschirm), steht kurz und blendet dann in den Vorspann/die Anmeldung über
-func _startbild_ueberblenden() -> void:
-	if not ResourceLoader.exists("res://hud/theme/riftmere-logo.png"):
+## Startbild: Riftmere-Logo auf Schwarz wie der Bootsplash (boot_splash/fullsize=false: Bildpunkte 1:1, mittig; nur kleiner, wenn es nicht passt)
+## und der iOS-Startbildschirm (Storyboard „Same as Logo“). So steht das Logo beim Wechsel an derselben Stelle in derselben Größe.
+var _start_cl: CanvasLayer
+var _start_bg: ColorRect
+var _start_status: Label
+func _startbild_zeigen() -> void:
+	if _start_cl != null or not ResourceLoader.exists("res://hud/theme/riftmere-logo.png"):
 		return
-	var cl := CanvasLayer.new()
-	cl.layer = 90
-	var bg := ColorRect.new()
-	bg.color = Color.BLACK
-	bg.set_anchors_preset(Control.PRESET_FULL_RECT)
-	bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_start_cl = CanvasLayer.new()
+	_start_cl.layer = 90
+	_start_bg = ColorRect.new()
+	_start_bg.color = Color.BLACK
+	_start_bg.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_start_bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var tex: Texture2D = load("res://hud/theme/riftmere-logo.png")
 	var tr := TextureRect.new()
-	tr.texture = load("res://hud/theme/riftmere-logo.png")
-	tr.set_anchors_preset(Control.PRESET_FULL_RECT)
+	tr.texture = tex
 	tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	tr.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	tr.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	bg.add_child(tr)
-	cl.add_child(bg)
-	add_child(cl)
+	var r := startbild_rechteck(tex.get_size(), get_viewport().get_visible_rect().size, get_tree().root.get_final_transform().get_scale().x)
+	tr.position = r.position
+	tr.size = r.size
+	_start_bg.add_child(tr)
+	_start_status = Label.new()
+	_start_status.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_start_status.add_theme_color_override("font_color", Color(0.85, 0.75, 0.55, 0.85))
+	_start_status.add_theme_font_size_override("font_size", 16)
+	_start_status.position = Vector2(0, r.end.y + 12.0)
+	_start_status.size = Vector2(get_viewport().get_visible_rect().size.x, 24)
+	_start_status.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_start_bg.add_child(_start_status)
+	_start_cl.add_child(_start_bg)
+	add_child(_start_cl)
+
+## Lage des Logos in Bildschirm-Einheiten: Bildpunkte 1:1 (sichtbare Größe = Bildpunkte / Maßstab des Fensters), mittig; passt es nicht, eingepasst
+static func startbild_rechteck(bild_px: Vector2, sicht: Vector2, massstab: float) -> Rect2:
+	var g := bild_px / maxf(massstab, 0.001)
+	if g.x > sicht.x or g.y > sicht.y:
+		var f := minf(sicht.x / g.x, sicht.y / g.y)
+		g *= f
+	return Rect2((sicht - g) * 0.5, g)
+
+func _status(t: String) -> void:
+	if _start_status != null and is_instance_valid(_start_status):
+		_start_status.text = t
+
+## Startbild einmal weich ausblenden (erst wenn der erste Bildschirm darunter steht)
+func _startbild_ueberblenden() -> void:
+	if _start_cl == null:
+		return
+	_status("")
 	var tw := create_tween()
-	tw.tween_interval(1.2)
-	tw.tween_property(bg, "modulate:a", 0.0, 1.6)
-	tw.tween_callback(cl.queue_free)
+	tw.tween_interval(0.25)
+	tw.tween_property(_start_bg, "modulate:a", 0.0, 0.8)
+	tw.tween_callback(_start_cl.queue_free)
+	_start_cl = null
 
 ## Fenster „Neue Inhalte“ (hud/inhalte_fenster.gd, Entwurf vom Nutzer freigegeben 15.12.): ab 5 MB erst die Frage („Jetzt laden“/„Später“, bei Pflicht nur laden),
 ## dann der Ladebalken. Erscheint nur, wenn wirklich etwas geladen wird. Danach geht es direkt weiter (Build 106: blieb stehen, Fehlerliste B9).
