@@ -126,11 +126,14 @@ def vergleich_laden(plattform):
         def hole(url, _ep=ep, _b=os.environ["R2_BUCKET"], _w=basis.split("/godot")[0] + "/", _z=zugang):
             if not url.startswith(_w):
                 raise ValueError("Adresse nicht unter der Inhalte-Basis")
-            r = subprocess.run(["aws", "s3", "cp", "s3://%s/%s" % (_b, url[len(_w):]), "-", "--endpoint-url", _ep, "--only-show-errors"],
-                               capture_output=True, timeout=120, env=dict(os.environ, **_z))
-            if r.returncode != 0:
-                raise OSError("R2 lesen fehlgeschlagen (Code %d)" % r.returncode)   # keine Fehlertexte ausgeben
-            return r.stdout
+            import time
+            for versuch in range(4):   # einzelne Lesefehler (Code 1) kommen vor, dann kurz warten und noch einmal; ein fehlendes Objekt bleibt nach 4 Versuchen ein Fehler
+                r = subprocess.run(["aws", "s3", "cp", "s3://%s/%s" % (_b, url[len(_w):]), "-", "--endpoint-url", _ep, "--only-show-errors"],
+                                   capture_output=True, timeout=120, env=dict(os.environ, **_z))
+                if r.returncode == 0:
+                    return r.stdout
+                time.sleep(3 * (versuch + 1))
+            raise OSError("R2 lesen fehlgeschlagen (Code %d)" % r.returncode)   # keine Fehlertexte ausgeben
     wurzel = "%s/%s/" % (basis, plattform)
     versionen = []
     try:
