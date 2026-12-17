@@ -10,6 +10,10 @@ import argparse, datetime, fnmatch, hashlib, json, os, re, shutil, subprocess, s
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import pckwerk
 
+# R2-Lesezugang (nur CI): sofort aus der Umgebung nehmen und nur dem aws-Aufruf in vergleich_laden() mitgeben – Godot und alle Skripte, die dieses
+# Programm startet, erben die Zugangsdaten so nicht.
+_R2_ZUGANG = {k: os.environ.pop(k) for k in ("AWS_ACCESS_KEY_ID", "AWS_SECRET_ACCESS_KEY", "AWS_SESSION_TOKEN") if k in os.environ}
+
 HIER = os.path.dirname(os.path.abspath(__file__))
 GODOT_ORDNER = os.path.dirname(HIER)
 AUSSCHLUSS_ORDNER = (".godot/", ".git/", "build/", "ci/", "export/", "webansicht/", "hud/test/", "netz/test/", "netz/werkzeug/", "haus/vorschau", "__pycache__/", "android/", "werkstatt/")
@@ -114,6 +118,19 @@ def vergleich_laden(plattform):
     def hole(url):
         with urllib.request.urlopen(url, timeout=30) as r:
             return r.read()
+    # Die öffentliche Adresse des Buckets antwortet GitHub-Läufern mit 403 (Schutz davor). In der CI wird der veröffentlichte Stand darum über den
+    # R2-S3-Zugang gelesen (nur lesend, aws s3 cp nach stdout; Zugangsdaten stehen nur in der Umgebung dieses Schritts, nie in Dateien oder Ausgabe).
+    if os.environ.get("R2_BUCKET") and os.environ.get("R2_ACCOUNT_ID") and _R2_ZUGANG.get("AWS_ACCESS_KEY_ID"):
+        ep = "https://%s.r2.cloudflarestorage.com" % os.environ["R2_ACCOUNT_ID"]
+        zugang = _R2_ZUGANG
+        def hole(url, _ep=ep, _b=os.environ["R2_BUCKET"], _w=basis.split("/godot")[0] + "/", _z=zugang):
+            if not url.startswith(_w):
+                raise ValueError("Adresse nicht unter der Inhalte-Basis")
+            r = subprocess.run(["aws", "s3", "cp", "s3://%s/%s" % (_b, url[len(_w):]), "-", "--endpoint-url", _ep, "--only-show-errors"],
+                               capture_output=True, timeout=120, env=dict(os.environ, **_z))
+            if r.returncode != 0:
+                raise OSError("R2 lesen fehlgeschlagen (Code %d)" % r.returncode)   # keine Fehlertexte ausgeben
+            return r.stdout
     wurzel = "%s/%s/" % (basis, plattform)
     versionen = []
     try:
