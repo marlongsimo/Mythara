@@ -33,10 +33,10 @@ func _ready() -> void:
 	if alt:
 		_pruef(AppSteuerung.bewerten(j, 119, "ios")["art"] == "", "/app.json (alter Server): keine Sperre, normaler Start")
 	else:
-		var r := AppSteuerung.bewerten(j, 119, "ios")
+		var r: Dictionary = AppSteuerung.bewerten(j, 119, "ios")
 		_pruef(r["art"] == "wartung" and "Wartung" in r["text"], "/app.json: Wartung erkannt (%s)" % str(r["text"]).replace("\n", " / "))
 		var j2 := j.duplicate(true); j2.erase("wartung")
-		var r2 := AppSteuerung.bewerten(j2, 119, "ios")
+		var r2: Dictionary = AppSteuerung.bewerten(j2, 119, "ios")
 		_pruef(r2["art"] == "empfohlen" and r2["store"].begins_with("https://"), "/app.json: Update-Hinweis mit Store-Link (Build 119 < empfohlen)")
 		_pruef(AppSteuerung.bewerten(j2, 125, "ios")["art"] == "hinweis", "/app.json: neuer Build bekommt nur den Hinweis")
 	Netz.beitreten()
@@ -73,7 +73,7 @@ func _ready() -> void:
 		var m = ant[0].get("figur:" + npc0) if ant[0] is Dictionary else null
 		_pruef(m is Dictionary and (m.get("liste", []) as Array).size() > 0, "Aktionsmenü %s vom Server: %s" % [npc0, str(m.get("liste") if m is Dictionary else "keine Antwort")])
 		if m is Dictionary and (m.get("liste", []) as Array).size() > 0:
-			var g := FigurenMenue.server_gruppe(m, {"kopf": npc0})
+			var g: Dictionary = FigurenMenue.server_gruppe(m, {"kopf": npc0})
 			var von := (Netz.empfangen as Array).size()
 			var dlg2 := [false]
 			var f2 := func(_a = null, _b = null, _c = null): dlg2[0] = true
