@@ -23483,13 +23483,7 @@
    ],
    "innen": {
     "boden": "bretter",
-    "moebel": [
-     {
-      "art": "ofen",
-      "x": -2.2,
-      "d": 4.2
-     }
-    ]
+    "moebel": []
    }
   }
  ]

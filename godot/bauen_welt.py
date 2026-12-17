@@ -90,6 +90,7 @@ def _gelöschte_objekte():
                 weg_ids |= {k for k, v in d.items() if v is None}
     weg = []
     for sid, v in verw.get("objekte", {}).items():
+        if sid.startswith("brunnen_"): continue   # Brunnen: skilling.gd zeichnet kein Stationsmodell ("Brunnen in der Welt") – das Weltobjekt muss stehen bleiben (Osthof/Steinhag/Alm/Haferstedt waren unsichtbar, aber anklickbar)
         # ALLE Stationen mit eigenem Weltmodell: das neue Stationsmodell (skilling.gd/orte.gd) ersetzt überall das alte gebackene Objekt (Wunsch des Nutzers 15.12.)
         try:
             rg = json.load(open(os.path.join(wurzel, "welt", "regionen", v["region"], "region.json")))["ursprung"]
