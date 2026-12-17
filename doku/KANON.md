@@ -901,3 +901,4 @@ Ersetzt die bisherige Beute-Regel für die Skilling-Bosse. Axt und Spitzhacke al
 - **Wahrzeichen im Build** (Nutzer 17.12.): Sie bleiben im gebündelten Build drin (ersetzt „Build ohne Wahrzeichen“).
 - **Neue Kartengrafik** (Nutzer 17.12.): klare Draufsicht aus den Weltdaten (ruhige Flächen, Gebäude als Wandlinien mit Türen, keine Dächer, auch nicht bei Burg und Wahrzeichen; Zäune als Linien, Bäume und Felsen als kleine Bildchen, Ortsnamen). Kommt per Nachladen, zuerst die bespielten Gebiete, dann der Rest.
 - **Farben der Welt** (Nutzer 17.12.): Variante B, Sättigung 1,2 und Kontrast 1,05, nachladbar.
+- **Neuigkeiten ohne Build** (Nutzer 17.12.): Die App lädt die Neuigkeiten von riftmere.de (dieselbe Datei wie Web und Desktop, ab dem nächsten Build). Neue Einträge schreibt der Nutzer selbst im Werkstatt-Reiter „Neuigkeiten“, oder er schickt sie der Leitstelle im Chat. Artikel öffnen sich beim Antippen im Vollbild.
