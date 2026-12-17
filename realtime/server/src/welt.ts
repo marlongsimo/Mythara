@@ -29,6 +29,7 @@ import { heldenlevel, skillXpPruefen, levelAus } from "../../shared/kampfwerte";
 import { ORTREIHE, weltRegionBei } from "../../shared/karten";
 import { WELTREGIONEN, WELT_TUEREN } from "../../shared/weltzonen";
 import { adminZiele, adminZiel } from "../../shared/adminziele";
+import { ADMIN_AKTIONEN, adminAktion } from "../../shared/adminaktionen";
 import { echt, virtuell, istVirtuell, standLaden, standSetzen } from "./adminstand";
 import { VOREINSTELLUNGEN, voreinstellung, setzen as standWertSetzen, ueberblick, type Voreinstellung, type Setzen } from "./adminvoreinstellung";
 import { inventarVergessen, inventarFrisch } from "./inventar";
@@ -41,7 +42,7 @@ import { NPC_ORTE } from "../../shared/npc_orte";
 import { faehreAnfrage } from "./faehre";
 import { schiffAnfrage } from "./schiffe";
 import { KENNUNG_MAX, TYP_MAX } from "../../shared/questbau";
-import { merkerHat, merkerDazu, bezahlen, abgeben, reiseNehmen } from "./inventar";
+import { merkerHat, merkerDazu, bezahlen, abgeben, reiseNehmen, ladungenAuffuellen } from "./inventar";
 import { SALON, salonPruefen, amSalon } from "../../shared/salon";
 import { anmeldungZu, updateStand, ankuendigung } from "./update";
 /** #207: wer gerade im Salon bezahlt (nicht zweimal gleichzeitig) */
@@ -108,7 +109,7 @@ export function weltChatAnAlle(text: string): void { const zeit = Date.now(); fo
 export function weltAlleTrennen(code: number, grund: string): number { const alle = [...spieler]; for (const s of alle) { try { s.ws.close(code, grund); } catch { /* zu */ } } return alle.length; }
 /** #212: die Admin-Welt (Filmstudio) und was dort erlaubt ist – alles andere (Handel, Bank, Laden, Sammeln, Handwerk, Quests, Teleport …) lehnt der Server ab */
 export const WELT_ADMIN = "admin" as const;
-const ADMIN_WELT_ERLAUBT = new Set(["admin_ziele", "admin_teleport", "pos", "chat", "ort", "ladezeit", "bildzeit", "dialogzu", "untersucht", "blockiert", "freunde", "zufreund", "freundanfrage", "pet", "leben"]);
+const ADMIN_WELT_ERLAUBT = new Set(["admin_ziele", "admin_teleport", "admin_aktionen", "admin_aktion", "pos", "chat", "ort", "ladezeit", "bildzeit", "dialogzu", "untersucht", "blockiert", "freunde", "zufreund", "freundanfrage", "pet", "leben"]);
 ADMIN_WELT_ERLAUBT.add("admin_stand"); /* Migration 061: Spielstand der Admin-Welt wählen und setzen */
 /* Migration 061: mit eigenem Spielstand ist in der Admin-Welt erlaubt, was nur den eigenen Stand ändert (Laden, Bank, Inventar, Quests, Handel unter Admins, Reisen, Handwerk, Etappe 1 …).
    Seit 07.12. (Weltzustand je Welt) auch Sammeln und Bodenbeute: Bäume, Adern, Pflanzen, Lichter, Fanggründe, Kräuter, Wurmäcker und der Boden gelten nur in der eigenen Welt */
@@ -497,6 +498,13 @@ export function weltVerbindung(ws: WebSocket, url: URL, H: WeltHilfen): void { w
       const z = adminZiel(String((e as { id?: unknown }).id || "").slice(0, 80)); if (!z) { nein("Dieses Ziel gibt es nicht."); return; }
       alleStop(s); wegsteinZiele.set(s.nutzer, { x: z.x, y: z.y, region: z.region, bis: Date.now() + 120_000 }); s.wx = z.x; s.wy = z.y; /* Kampfwelt holt die Stelle ab; keine gemerkte Stelle (Riftmere 1 bleibt unberührt), keine Pause, keine Ladung */
       senden(s, { t, ok: true, id: z.id, name: z.name, x: z.x, y: z.y, region: z.region }); }
+    else if (e.t === "admin_aktionen" || e.t === "admin_aktion") { /* Admin-Werkzeuge (Nutzer 17.12.): Liste und Ausführung vom Server (shared/adminaktionen.ts) – nur Admins in Riftmere Admin */
+      const t = e.t, nein = (text: string) => senden(s!, { t, ok: false, text });
+      if (!s.admin || s.welt !== WELT_ADMIN) { nein("Werkzeuge gibt es nur für Admins in Riftmere Admin."); return; }
+      if (t === "admin_aktionen") { senden(s, { t, ok: true, liste: ADMIN_AKTIONEN }); return; }
+      const a = adminAktion(String((e as { id?: unknown }).id || "").slice(0, 60)); if (!a) { nein("Dieses Werkzeug gibt es nicht."); return; }
+      if (a.id === "ladungen_auffuellen") { const was = ladungenAuffuellen(H.sb, s.nutzer); senden(s, { t, ok: true, id: a.id, text: was.length ? "Aufgefüllt: " + was.join(", ") + "." : "Alles ist schon voll." }); return; }
+      nein("Dieses Werkzeug gibt es nicht."); }
     else if (e.t === "teleport") { /* fragt vor dem Teleport: erlaubt (und ab jetzt 5 Minuten Pause) oder die Restzeit */
       if (s.gast) { senden(s, { t: "teleport", ok: true, gast: true }); return; }
       if (ankerholmLaeuft(s.nutzer)) { senden(s, { t: "teleport", ok: false, rest: 0, text: INSEL_TEXT }); return; } /* #190 */
