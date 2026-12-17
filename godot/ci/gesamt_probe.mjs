@@ -12,7 +12,7 @@ const bank = nah([...(S.BANKSCHALTER || []), ...(S.BANKIERS || [])]), kontor = n
 const werk = (S.WERKSTAETTEN || []).find((w) => w.id === "werkbank_osthof") || nah(S.WERKSTAETTEN || []);
 const ZIELE = { npcs: ["fenna", "odo", "wenzel"], ziele: [
   { ziel: { art: "laden", id: "waffen" }, dann: null, stand: [START.x, START.y], erwarte: [] },
-  kontor && { ziel: { art: "kontor", id: kontor.id }, dann: null, stand: [kontor.x, kontor.y], erwarte: [] },
+  kontor && { ziel: { art: "kontor", id: kontor.id }, dann: null, stand: [kontor.x, kontor.y], erwarte: [], ab_ok: true }, /* Kontore liegen in Sandwaage/Steinhag: von hier aus „Der Weg ist versperrt.“ ist eine richtige Antwort */
   bank && { ziel: { art: "bank", id: bank.id }, dann: null, stand: [bank.x, bank.y], erwarte: [] },
   werk && { ziel: { art: "station", id: werk.id }, dann: null, stand: [werk.x, werk.y], erwarte: [] },
   baum && { ziel: { art: "sammel", id: baum.id }, dann: { t: "holz", tat: "start", id: baum.id }, stand: [baum.x, baum.y], erwarte: ["holz", "sammeln", "inventar"] },
@@ -38,7 +38,7 @@ const log = []; const srv = spawn(process.execPath, [process.env.SERVER_JS || ".
 srv.stdout.on("data", (d) => log.push(String(d))); srv.stderr.on("data", (d) => log.push(String(d)));
 await new Promise((r) => setTimeout(r, 1500));
 const g = spawn(process.env.GODOT, ["--headless", "--path", ".", "res://ci/gesamt_probe.tscn"], { env: { ...process.env, TOKEN, REGION, ZIELE: JSON.stringify(ZIELE) }, stdio: ["ignore", "pipe", "pipe"] });
-g.stdout.on("data", (d) => process.stdout.write(String(d).split("\n").filter((z) => /  ok  |FEHLER|GESAMT|SCRIPT ERROR/.test(z)).map((z) => z + "\n").join("")));
+g.stdout.on("data", (d) => process.stdout.write(String(d).split("\n").filter((z) => /  ok  |FEHLER|GESAMT|SCRIPT ERROR|empfangen|Dauer/.test(z)).map((z) => z + "\n").join("")));
 g.stderr.on("data", (d) => { const s = String(d); if (/SCRIPT ERROR|Parse Error/.test(s)) process.stdout.write(s); });
 const code = await new Promise((r) => g.on("exit", r));
 srv.kill(); sb.close(); fs.unlinkSync(steuer);

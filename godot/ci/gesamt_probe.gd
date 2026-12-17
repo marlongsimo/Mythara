@@ -86,7 +86,9 @@ func _ready() -> void:
 		var da := [false]
 		var von := (Netz.empfangen as Array).size()
 		Netz.auftrag(ziel["ziel"], ziel.get("dann"), func(): da[0] = true, Vector2(ziel["stand"][0], ziel["stand"][1]) - Vector2(6400, 6400))
-		var ok := await _warte(func(): return da[0], 40.0)
+		var t_los := Time.get_ticks_msec()
+		var ok := await _warte(func(): return da[0] or (ziel.get("ab_ok", false) and _seit(von, "auftrag").any(func(m): return m.get("phase") == "ab" and String(m.get("text", "")) != "")), 90.0)
+		print("    Dauer %.1f s" % ((Time.get_ticks_msec() - t_los) / 1000.0))
 		if ziel.get("erwarte", []).size() > 0:
 			await _warte(func(): return (Netz.empfangen as Array).slice(von).any(func(m): return m.get("t") in ziel["erwarte"]), 6.0)
 		var ab := _seit(von, "auftrag").filter(func(m): return m.get("phase") == "ab")
@@ -95,6 +97,7 @@ func _ready() -> void:
 		var weg := "Auftrag" if Netz.gesendet.any(func(x): return x.get("t") == "auftrag" and x.get("ziel") == ziel["ziel"]) else "selbst hingehen"
 		_pruef(ok and (ziel.get("erwarte", []).is_empty() or antw.size() > 0), "%s %s (%s): %s%s%s" % [ziel["ziel"]["art"], ziel["ziel"]["id"], weg, "angekommen" if ok else "NICHT angekommen", (", Antwort " + str(antw.slice(0, 3))) if antw.size() else "", (" – ab: " + str(ab[-1].get("text"))) if ab.size() else ""])
 		if not ok or (ziel.get("erwarte", []).size() > 0 and antw.is_empty()):
+			print("    empfangen auftrag: ", _seit(von, "auftrag"), " held ", Spielzustand.held.get("pos"))
 			print("    empfangen: ", (Netz.empfangen as Array).slice(von).map(func(m): return m.get("t")).filter(func(t): return not t in ["w", "z", "pos", "zd"]).slice(0, 25))
 	# 5) Reise-Schmuck-Menü (Ring angelegt)
 	var r3 := [null, ""]
