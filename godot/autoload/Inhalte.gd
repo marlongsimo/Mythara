@@ -74,12 +74,31 @@ func _lokal_einhaengen() -> void:
 	var s = _json_lesen(STAND)
 	if not (s is Dictionary) or String(s.get("godot", "")) != _godot_version():
 		return
+	_alte_wegraeumen(s)
+	# Zwischenspeicher älter als der Build-Stand (z. B. nach einem App-Update): nicht einhängen, sonst überdeckt alter Inhalt den neueren Build
+	if basis_version != "" and String(s.get("version", "")).substr(0, 14) < basis_version.substr(0, 14):
+		return
 	for p in s.get("pakete", []):
+		if String(basis_pakete.get(String(p["name"]), "")) == String(p["sha256"]):
+			continue   # steckt bitgleich im Build
 		var pfad: String = LOKAL + String(p["datei"])
 		if FileAccess.file_exists(pfad) and _groesse(pfad) == int(p["groesse"]) and ProjectSettings.load_resource_pack(pfad, true):
 			eingehaengt.append(String(p["datei"]))
 	if not eingehaengt.is_empty():
 		version = String(s.get("version", ""))
+
+## Pakete, die der gespeicherte Stand nicht mehr nennt, erst beim nächsten Start löschen (VOR dem Einhängen). Build 117: Pakete wurden gelöscht,
+## während sie im selben Lauf noch eingehängt waren – Godot liest eingehängte Pakete bei jedem Zugriff aus der Datei, „Ins Spiel“ stürzte ab.
+func _alte_wegraeumen(s: Dictionary) -> void:
+	var gueltig := {}
+	for p in s.get("pakete", []):
+		gueltig[String(p["datei"])] = true
+	var dir := DirAccess.open(LOKAL)
+	if dir == null:
+		return
+	for n in dir.get_files():
+		if (n.ends_with(".pck") and not gueltig.has(n)) or n.ends_with(".laden"):
+			dir.remove(n)
 
 func _godot_version() -> String:
 	var v := Engine.get_version_info()
@@ -250,10 +269,11 @@ func _aktualisieren(frage: Callable) -> void:
 	f.store_string(JSON.stringify({"godot": _godot_version(), "version": man["version"], "pakete": man["pakete"]}))
 	f.close()
 	version = String(man["version"])
+	# Altes wegräumen erst beim nächsten Start (_alte_wegraeumen): ein hier eingehängtes Paket darf seine Datei nicht verlieren
 	var dir := DirAccess.open(LOKAL)
 	if dir:
 		for n in dir.get_files():
-			if n.ends_with(".pck") and not behalten.has(n):
+			if n.ends_with(".pck") and not behalten.has(n) and not eingehaengt.has(n):
 				dir.remove(n)
 	fortschritt.emit(1.0, _text("Inhalte aktuell", "Content up to date"))
 
