@@ -18,6 +18,77 @@ func starten(h: Node, k: Node) -> void:
 	haupt = h
 	kampf = k
 	laden()
+	var hf := FileAccess.open("res://netz/heilorte.json", FileAccess.READ)
+	if hf:
+		var j = JSON.parse_string(hf.get_as_text())
+		if j is Dictionary:
+			heilorte = j
+
+# ───────────── Markierungen am Boden, solange ein Boss da ist ─────────────
+## Heilorte der Bosse (netz/heilorte.json aus shared/bosse.ts): grüner Kreis am Boden, solange ein Boss dieser Art lebt (Rezept markierung.heilort)
+var heilorte: Dictionary = {}
+var _marken: Dictionary = {}   # Schlüssel "x,y,r" → Node3D
+var _marken_zeit := 0.0
+func _process(dt: float) -> void:
+	_marken_zeit += dt
+	if _marken_zeit < 0.5 or haupt == null:
+		return
+	_marken_zeit = 0.0
+	marken_pruefen()
+
+func marken_pruefen() -> void:
+	var soll := {}
+	for id in Spielzustand.gegner:
+		var g: Dictionary = Spielzustand.gegner[id]
+		if g.get("tot", false):
+			continue
+		for H in heilorte.get(String(g.get("art", "")), []):
+			soll["%s,%s,%s" % [H["x"], H["y"], H["r"]]] = H
+	for k in _marken.keys():
+		if not soll.has(k):
+			if is_instance_valid(_marken[k]):
+				(_marken[k] as Node).queue_free()
+			_marken.erase(k)
+	var r: Dictionary = (R.get("markierung", {}) as Dictionary).get("heilort", {}) if R.get("markierung") is Dictionary else {}
+	if not Werte.an("effekte.an", true):
+		return
+	for k in soll:
+		if not _marken.has(k):
+			_marken[k] = _heilort(soll[k], r)
+
+func _heilort(H: Dictionary, r: Dictionary) -> Node3D:
+	var f := farbe(r.get("farbe", "#3adf6a"), "geist")
+	var w := Node3D.new()
+	w.position = _boden(Vector2(float(H["x"]), float(H["y"])))
+	haupt.add_child(w)
+	var rad := float(H["r"])
+	var scheibe := MeshInstance3D.new()
+	var cm := CylinderMesh.new()
+	cm.top_radius = rad
+	cm.bottom_radius = rad
+	cm.height = 0.02
+	cm.radial_segments = 48
+	scheibe.mesh = cm
+	var m := _mat(f, float(r.get("deckkraft", 0.18)))
+	scheibe.material_override = m
+	w.add_child(scheibe)
+	var tm := TorusMesh.new()
+	tm.inner_radius = rad - float(r.get("rand", 0.12))
+	tm.outer_radius = rad
+	tm.rings = 48
+	tm.ring_segments = 4
+	var rand := MeshInstance3D.new()
+	rand.mesh = tm
+	rand.scale = Vector3(1, 0.1, 1)
+	var m2 := _mat(f, float(r.get("rand_deckkraft", 0.7)))
+	rand.material_override = m2
+	w.add_child(rand)
+	if bool(r.get("puls", true)):
+		var tw := haupt.create_tween().set_loops()
+		tw.tween_method(func(a: float): m2.albedo_color.a = a, 0.35, float(r.get("rand_deckkraft", 0.7)), 0.9)
+		tw.tween_method(func(a: float): m2.albedo_color.a = a, float(r.get("rand_deckkraft", 0.7)), 0.35, 0.9)
+		w.tree_exiting.connect(func(): tw.kill())
+	return w
 
 func laden() -> void:
 	R = {}
@@ -120,13 +191,13 @@ func _orte(t: Dictionary, ctx: Dictionary) -> Array:
 			if not fe.is_empty():
 				var m := Vector2.ZERO
 				for v in fe:
-					m += (v as Vector2) + Vector2(0.5, 0.5)
+					m += (v as Vector2)
 				aus.append(_boden(m / fe.size()) + Vector3(0, hoehe, 0))
 		"felder_alle":
 			var fe: Array = ctx.get("felder", [])
 			var schritt := maxi(1, int(ceil(fe.size() / 16.0)))
 			for i in range(0, fe.size(), schritt):
-				aus.append(_boden((fe[i] as Vector2) + Vector2(0.5, 0.5)) + Vector3(0, hoehe, 0))
+				aus.append(_boden(fe[i] as Vector2) + Vector3(0, hoehe, 0))
 	if aus.is_empty() and ctx.get("quelle") is Vector3:
 		aus.append(ctx["quelle"])
 	return aus
@@ -155,6 +226,9 @@ func _ausblenden(m: StandardMaterial3D, von: float, dauer: float, nach := 0.0) -
 # ───────────── Bausteine ─────────────
 ## Bodenfelder der Ansage: leuchten t Sekunden (pulsierend), blitzen beim Einschlag auf und blenden aus (wie Web kampf3d ansageZeigen, Deckkraft 0,3)
 func _feld(t: Dictionary, ctx: Dictionary, f: Color) -> void:
+	# Nutzer 17.12.: Warnfelder IMMER in der Feldfarbe (effekte.json „feld_farbe“, rot) – die Elementfarbe gilt nur für Effekte und Teilchen
+	if not t.has("farbe") and R.has("feld_farbe"):
+		f = farbe(R["feld_farbe"], "normal")
 	var fe: Array = ctx.get("felder", [])
 	if fe.is_empty():
 		return
@@ -167,7 +241,7 @@ func _feld(t: Dictionary, ctx: Dictionary, f: Color) -> void:
 	mm.mesh = q
 	mm.instance_count = fe.size()
 	for i in fe.size():
-		mm.set_instance_transform(i, Transform3D(Basis(), _boden((fe[i] as Vector2) + Vector2(0.5, 0.5))))
+		mm.set_instance_transform(i, Transform3D(Basis(), _boden(fe[i] as Vector2)))   # Feldmitten (boss.ts ansageFelder rechnet +0,5)
 	var mi := MultiMeshInstance3D.new()
 	mi.multimesh = mm
 	var m := _mat(f, a0)

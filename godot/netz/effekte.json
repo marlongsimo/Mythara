@@ -1,5 +1,5 @@
 {
- "_hinweis": "Effekt-Rezepte (figuren/effekte.gd). Gruppen: ansage (Boss-Ansage nach Name), spezial (Waffen-Spezial nach SpezialId), ereignis (bossphase, trinken, schweben, landen, stil, flackern, eingraben, boee, knall). Fehlt ein Name, gilt _standard. Bausteine: feld, ring, spirale, strahl, stoss, siegel, wolke, licht, wackeln, bewegung, text, ranken, bruch. Teil-Felder: art, bei (s oder \"ende\" = Einschlag der Ansage, dazu versatz), dauer, farbe (#rrggbb oder Element), ort (quelle, ziel, boden_quelle, boden_ziel, felder, felder_alle), hoehe, groesse und je Baustein eigene Werte. Neue Bosse/Waffen: Eintrag ergänzen und per Inhalte-Lauf ausliefern, kein Build.",
+ "_hinweis": "Effekt-Rezepte (figuren/effekte.gd). Gruppen: ansage (Boss-Ansage nach Name), spezial (Waffen-Spezial nach SpezialId), ereignis (bossphase, trinken, schweben, landen, stil, flackern, eingraben, boee, knall). Fehlt ein Name, gilt _standard. Bausteine: feld, ring, spirale, strahl, stoss, siegel, wolke, licht, wackeln, bewegung, text, ranken, bruch. Teil-Felder: art, bei (s oder \"ende\" = Einschlag der Ansage, dazu versatz), dauer, farbe (#rrggbb oder Element), ort (quelle, ziel, boden_quelle, boden_ziel, felder, felder_alle), hoehe, groesse und je Baustein eigene Werte. Neue Bosse/Waffen: Eintrag ergänzen und per Inhalte-Lauf ausliefern, kein Build. feld_farbe: Farbe aller Warnfelder (Nutzer 17.12.: immer rot); ein Teil mit eigener farbe geht vor. markierung.heilort: Kreis am Boden für die Heilorte der Bosse (netz/heilorte.json), solange der Boss lebt.",
  "elemente": {
   "eis": "#4aa8ff",
   "sand": "#e0b030",
@@ -895,6 +895,32 @@
   },
   "_standard": {
    "teile": []
+  },
+  "aufgabe": {
+   "teile": [
+    {
+     "art": "text",
+     "text": "{text}",
+     "farbe": "#e0c27a"
+    },
+    {
+     "art": "ring",
+     "ort": "boden_quelle",
+     "farbe": "#e0a040",
+     "bis": 3.0,
+     "dauer": 1.0
+    }
+   ]
+  }
+ },
+ "feld_farbe": "#ff3a2a",
+ "markierung": {
+  "heilort": {
+   "farbe": "#3adf6a",
+   "deckkraft": 0.18,
+   "rand": 0.12,
+   "rand_deckkraft": 0.7,
+   "puls": true
   }
  }
 }

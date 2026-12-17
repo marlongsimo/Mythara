@@ -48,6 +48,12 @@ func _ready() -> void:
 		if c is MultiMeshInstance3D and (c as MultiMeshInstance3D).multimesh.instance_count == 3: mm += 1
 		if c is Label3D and (c as Label3D).text.begins_with("Stampf-Ring"): txt += 1
 	_pruef(n >= 4 and mm == 1 and txt == 1, "Ansage: %d Teile, Felder (3) und Schriftzug in der Welt" % n)
+	var rot := false
+	for c in get_children():
+		if c is MultiMeshInstance3D:
+			var fc: Color = ((c as MultiMeshInstance3D).material_override as StandardMaterial3D).albedo_color
+			rot = absf(fc.r - Color("ff3a2a").r) < 0.02 and absf(fc.g - Color("ff3a2a").g) < 0.02
+	_pruef(rot, "Warnfelder rot, auch beim Stein-Element (Stampf-Ring)")
 	await get_tree().create_timer(0.6).timeout
 	var nach_einschlag := get_child_count()
 	_pruef(nach_einschlag > vor, "Einschlag-Effekte nach t erschienen (%d → %d Knoten)" % [vor, nach_einschlag])
@@ -57,6 +63,13 @@ func _ready() -> void:
 		E.ausloesen("spezial", s, {"quelle": Vector3(0, 0, 0), "quelle_fg": {}, "ziel": Vector3(3, 0, 0), "ziel_fg": {}, "t": 0.0})
 		await get_tree().process_frame
 		_pruef(get_child_count() > c0, "Spezial %s setzt Effekte (%d → %d)" % [s, c0, get_child_count()])
+	# Heilort-Markierung: Boss mit Heilorten da → grüner Kreis; weg → Kreis weg
+	Spielzustand.gegner = {77: {"art": "oberster_rabenpriester", "pos": Vector2.ZERO}}
+	E.marken_pruefen()
+	_pruef(E._marken.size() == 1, "Heilort des Bosses markiert (%d)" % E._marken.size())
+	Spielzustand.gegner = {}
+	E.marken_pruefen()
+	_pruef(E._marken.is_empty(), "Boss weg: Markierung weg")
 	# Ereignis ohne Rezept → leerer Standard, kein Fehler
 	_pruef(E.ausloesen("ereignis", "gibtsnicht", {"quelle": Vector3.ZERO}) == 0, "unbekanntes Ereignis: nichts, kein Fehler")
 	# Barrierefreiheit: Spieler schaltet „Kampfeffekte“ aus → Warnfelder bleiben, Partikel nicht
@@ -65,6 +78,7 @@ func _ready() -> void:
 	var fx_vorher = cf.get_value("anzeige", "fx", true)
 	cf.set_value("anzeige", "fx", false)
 	cf.save("user://hud_einstellungen.cfg")
+	await get_tree().create_timer(0.5).timeout   # verzögerte Teile der Spezial-Rezepte oben erst abwarten
 	var c1 := get_child_count()
 	E.ausloesen("ansage", "Frostnova", {"quelle": Vector3.ZERO, "quelle_fg": {}, "felder": felder, "t": 0.0, "name": "Frostnova"})
 	await get_tree().process_frame

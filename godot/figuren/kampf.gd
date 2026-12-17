@@ -18,7 +18,7 @@ func starten(h: Node, f: Node) -> void:
 ## Effekt-Baukasten (figuren/effekte.gd, Rezepte netz/effekte.json – nachladbar)
 var effekte: Node
 ## Boss-Ereignisse mit Effekt-Rezept (Gruppe „ereignis“); „ansage“ hat eine eigene Gruppe
-const BOSS_EREIGNISSE := ["bossphase", "trinken", "schweben", "landen", "stil", "flackern", "eingraben", "boee", "knall"]
+const BOSS_EREIGNISSE := ["bossphase", "trinken", "schweben", "landen", "stil", "flackern", "eingraben", "boee", "knall", "aufgabe"]
 
 ## Lage einer Figur nach Server-ID: {pos: Vector3 (Boden), fg} – Held, Mitspieler oder Gegner
 func _lage(id: int, ich: bool) -> Dictionary:
