@@ -214,11 +214,13 @@ TESTS=(
   spielerdelta
   film
   adminziele
+  kampf-mitschnitt
   spezialfx
   etappe1-ausbau
   admin-stand
   admin-speicher
   admin-spielstand-welt
+  admin-aktionen
   etappen
   etappen-welt
   spezial

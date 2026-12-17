@@ -341,6 +341,21 @@ export function waffeEntladen(sb: Sb, nutzer: string): number { const e = je.get
  *  Gemeldet (Kampfwerte, Browser) wird nur, wenn die letzte Ladung verbraucht ist – gespeichert wird immer */
 export function waffeLadungVerbrauchen(sb: Sb, nutzer: string): number { const e = je.get(nutzer), d = e && e.inv.angelegtD && e.inv.angelegtD.waffe; if (!e || !d || !d.ladungen) return -1;
   d.ladungen--; if (d.ladungen > 0) { merken(sb, nutzer, e); return d.ladungen; } delete d.ladungen; delete d.ladungArt; if (!Object.keys(d).length) delete e.inv.angelegtD!.waffe; if (e.inv.angelegtD && !Object.keys(e.inv.angelegtD).length) delete e.inv.angelegtD; geaendert(sb, nutzer, e); return 0; }
+/** Admin-Werkzeug „Ladungen auffüllen“ (Nutzer 17.12., nur Admin-Welt – prüft server/src/welt.ts): angelegte ladbare Waffe auf WAFFE_LADUNG_MAX (Art bleibt),
+ *  Wegstein auf ladungMax (wenn man einen hat), jeder Reise-Schmuck (angelegt, Rucksack, Bank) auf voll. Zurück: was aufgefüllt wurde (für die Meldung) */
+export function ladungenAuffuellen(sb: Sb, nutzer: string): string[] { const e = je.get(nutzer); if (!e) return []; const aus: string[] = [];
+  { const g = e.inv.angelegt.waffe, G = g ? GEGENSTAENDE[g] : undefined;
+    if (g && G && G.waffe && (WAFFE_LADEN[G.seltenheit] || G.spezial || G.passiv)) { const D = e.inv.angelegtD || (e.inv.angelegtD = {}), d = D.waffe || (D.waffe = {});
+      if ((d.ladungen || 0) < WAFFE_LADUNG_MAX) { d.ladungen = WAFFE_LADUNG_MAX; if (G.passiv) d.gebunden = true; aus.push(`${G.name}: ${WAFFE_LADUNG_MAX} Ladungen`); } } }
+  for (const g of LADBAR) if (anzahlVon(nutzer, g) > 0 || (e.inv.ladungen && e.inv.ladungen[g])) { const l = e.inv.ladungen || (e.inv.ladungen = {}), m = ladungMax(nutzer, g);
+    if ((l[g] || 0) < m) { l[g] = m; aus.push(`${GEGENSTAENDE[g] ? GEGENSTAENDE[g].name : g}: ${m} Ladungen`); } }
+  let reise = 0;
+  for (const p of ALLE_PLAETZE) { const g = e.inv.angelegt[p], R = g ? REISE_SCHMUCK[g] : undefined; if (!g || !R) continue; const D = e.inv.angelegtD || {};
+    if (reiseRest(g, D[p]) < R.ladungen) { (e.inv.angelegtD = { ...D })[p] = reiseDaten(g, D[p], R.ladungen)!; reise++; } }
+  e.inv.rucksack = e.inv.rucksack.map((f) => { if (!f) return f; const g = fachG(f), R = REISE_SCHMUCK[g]; if (!R || istSchein(fachD(f)) || reiseRest(g, fachD(f)) >= R.ladungen) return f; reise++; return { g, n: fachN(f), d: reiseDaten(g, fachD(f), R.ladungen)! }; });
+  if (e.inv.bank) e.inv.bank = e.inv.bank.map((b) => { const R = REISE_SCHMUCK[b[0]]; if (!R || b[1] < 1 || reiseRest(b[0], b[2]) >= R.ladungen) return b; reise++; return [b[0], b[1], reiseDaten(b[0], b[2], R.ladungen)!]; });
+  if (reise) aus.push(`Reise-Schmuck: ${reise} Stück voll`);
+  if (aus.length) geaendert(sb, nutzer, e); return aus; }
 export function ladungAbziehen(sb: Sb, nutzer: string, g: string): boolean { const e = je.get(nutzer); if (!e || !e.inv.ladungen || !(e.inv.ladungen[g] > 0)) return false;
   e.inv.ladungen[g]--; if (!e.inv.ladungen[g]) delete e.inv.ladungen[g]; geaendert(sb, nutzer, e); return true; }
 export function berufXp(nutzer: string, beruf: string): number { const e = je.get(nutzer); return (e && e.inv.berufe && e.inv.berufe[beruf]) || 0; }
