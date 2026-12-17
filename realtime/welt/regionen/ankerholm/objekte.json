@@ -41,5 +41,6 @@
  {"id":"ankerholm_pluenderer_feuer","objekt":"dorf_festfeuer_01","x":53,"y":46.25},
  {"id":"ankerholm_pluenderer_beute","objekt":"k_kiste","x":58,"y":45},
  {"id":"ankerholm_pluenderer_splitter","objekt":"kueste_wrackkiste","x":47.5,"y":46.5},
- {"id":"ankerholm_pluenderer_boot","objekt":"kueste_ruderboot","x":50,"y":34.5}
+ {"id":"ankerholm_pluenderer_boot","objekt":"kueste_ruderboot","x":50,"y":34.5},
+ {"id":"wz_leuchtfeuer","objekt":"wz_leuchtfeuer","x":84.16,"y":24.12}
 ]

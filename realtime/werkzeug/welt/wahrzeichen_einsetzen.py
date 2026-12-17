@@ -40,6 +40,7 @@ PLAETZE = [
     ('fl_216_211', 'wz_krater_glutsande', 'wz_splitterkrater_gross', 6688, 7190, 0, 14, 0),
     ('fl_201_183', 'wz_krater_fahle_weiten', 'wz_splitterkrater_klein', 6261, 5864, 0, 6, 0),
 ]
+LEUCHTFEUER_STELLE = {'ankerholm': (84, 24)}   # Weltfeld 12244|9624 (quest_ankerholm.ts)
 ERSETZT = {'ankerholm': ('ankerholm_leuchtfeuer', 'wz_leuchtfeuer')}   # altes Leuchtfeuer (kueste_leuchtturm) bleibt in der Bibliothek, steht aber nicht mehr dort
 
 
@@ -136,8 +137,12 @@ def main():
         obj = [o for o in lies(os.path.join(d, 'objekte.json')) if not str(o.get('id', '')).startswith('wz_')]
         if reg in ERSETZT:
             alt, neu_ob = ERSETZT[reg]
+            # Das alte Leuchtfeuer wird ersetzt. Bei Wiederholung ist es schon „wz_leuchtfeuer“ (die Aufräum-Zeile oben hat es entfernt): dann an die alte Stelle zurück
+            stelle = LEUCHTFEUER_STELLE.get(reg)
+            gefunden = False
             for o in obj:
-                if o.get('id') == alt: o['objekt'] = neu_ob; o['id'] = 'wz_leuchtfeuer'
+                if o.get('id') == alt: o['objekt'] = neu_ob; o['id'] = 'wz_leuchtfeuer'; gefunden = True
+            if not gefunden and stelle: obj.append({'id': 'wz_leuchtfeuer', 'objekt': neu_ob, 'x': stelle[0], 'y': stelle[1]})
             regionen.add(reg)
         for _, i, ob, x, y, dreh, rr, tief in reg_plaetze.get(reg, []):
             if ob not in bib: print('  fehlt in der Bibliothek:', ob); continue
