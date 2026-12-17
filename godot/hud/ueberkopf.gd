@@ -29,7 +29,7 @@ func _ready() -> void:
 
 ## Hitsplat wie live (kampf3d.ts splat, index.html .ez-splat): Zackenfleck 34 px, ROT (#b0121a) mit dem Schaden, BLAU (#2f5fc4) mit 0
 ## (verfehlt/geblockt), schwarzer Rand, weiße Zahl (Inter 800, 15 px, schwarzer Schatten). Bleibt ~1,1 s an der Figur (über der Lebensleiste, Wunsch des Nutzers; live: Höhe 0,62),
-## kein Aufsteigen; die letzten 25 % blenden aus; mehrere zugleich leicht versetzt ([0,−0,35,0,35] m seitlich, [0,0,3,0,3] m hoch).
+## kein Aufsteigen; die letzten 25 % blenden aus; mehrere zugleich stapeln sich nach oben, Held und Gegner seitlich getrennt (_zahlen_lagen).
 const SPLAT_PUNKTE := [[32,3],[38,15],[50,8],[47,22],[61,24],[50,33],[60,44],[46,44],[48,58],[36,50],[28,61],[25,48],[11,55],[16,41],[3,36],[15,29],[6,17],[20,18],[19,5]]
 const SPLAT_DAUER := 1.1
 func _ereignis(e: Dictionary) -> void:
@@ -95,6 +95,47 @@ func _im_bild(p: Vector2, k: float, oben: float) -> Vector2:
 	var sz := size if size.x > 1.0 else get_viewport_rect().size
 	return Vector2(clampf(p.x, RAND + 40.0 * k, sz.x - RAND - 40.0 * k), clampf(p.y, RAND + oben * k, sz.y - RAND))
 
+## Trefferzahlen räumlich trennen (Nutzer 17.12.): jede Zahl über dem getroffenen Körper; mehrere an derselben Figur stapeln sich nach oben
+## (ueberkopf.stapel), der eigene Held und Gegner bekommen einen festen seitlichen Versatz (ueberkopf.held_versatz / gegner_versatz), und Zahlen
+## verschiedener Figuren, die sich im Bild trotzdem überdecken, werden auseinandergeschoben (Mindestabstand ueberkopf.abstand). Werte nachladbar.
+func _zahlen_lagen(kam: Camera3D) -> Array:
+	var aus: Array = []
+	var held_id := str(Spielzustand.held.get("id", "#"))
+	for z in _zahlen:
+		var f := _figur(z["ziel"])
+		if f == null:
+			continue
+		var za = _punkt(f, kam)
+		if za == null:
+			continue
+		var k: float = za["k"]
+		var held := str(z["ziel"]) == held_id
+		var v: Array = Werte.liste("ueberkopf.held_versatz" if held else "ueberkopf.gegner_versatz", [-26.0, 0.0] if held else [26.0, 0.0])
+		var p: Vector2 = _im_bild(za["p"], k, 14.0) + Vector2(0, -34.0 * k)   # Wunsch des Nutzers: über der Lebensleiste, mit ihr verankert
+		p += Vector2(float(v[0]), float(v[1])) * k + Vector2(0, -Werte.zahl("ueberkopf.stapel", 26.0) * k * int(z["slot"]))
+		aus.append({"z": z, "k": k, "p": p, "wer": str(z["ziel"])})
+	return aus
+
+## Zahlen verschiedener Figuren, die näher als ueberkopf.abstand (× Maßstab) beieinander stehen, seitlich auseinanderschieben (einige Durchgänge)
+static func trefferlagen(lagen: Array) -> Array:
+	var ab := Werte.zahl("ueberkopf.abstand", 34.0)
+	for _i in 4:
+		for a in lagen.size():
+			for b in range(a + 1, lagen.size()):
+				var A: Dictionary = lagen[a]
+				var B: Dictionary = lagen[b]
+				if A["wer"] == B["wer"]:
+					continue
+				var d: Vector2 = (B["p"] as Vector2) - (A["p"] as Vector2)
+				var min_ab: float = ab * maxf(float(A["k"]), float(B["k"]))
+				if d.length() >= min_ab:
+					continue
+				var richtung := signf(d.x) if absf(d.x) > 0.01 else 1.0
+				var schub := (min_ab - d.length()) * 0.5 + 0.5
+				A["p"] = (A["p"] as Vector2) - Vector2(schub * richtung, 0)
+				B["p"] = (B["p"] as Vector2) + Vector2(schub * richtung, 0)
+	return lagen
+
 func _process(dt: float) -> void:
 	for z in _zahlen:
 		z["alter"] += dt
@@ -129,18 +170,10 @@ func _draw() -> void:
 		if ha != null:
 			_balken(_im_bild(ha["p"], ha["k"], 14.0), hlp / hmx, Stil.LEBEN, 54.0, ha["k"])
 	# Keine Namensschilder über Figuren (Entscheidung des Nutzers: weder NPCs noch Mitspieler)
-	for z in _zahlen:
-		var f := _figur(z["ziel"])
-		if f == null:
-			continue
-		var sl: int = z["slot"]
-		var dx: float = [0.0, -0.35, 0.35][sl]
-		var dy: float = [0.0, 0.3, 0.3][sl]
-		var za = _punkt(f, kam, Vector3(dx, dy, 0))
-		if za == null:
-			continue
-		var k: float = za["k"]
-		var p: Vector2 = _im_bild(za["p"], k, 14.0) + Vector2(0, -34.0 * k)   # Wunsch des Nutzers: über der Lebensleiste, mit ihr verankert
+	for e in trefferlagen(_zahlen_lagen(kam)):
+		var z: Dictionary = e["z"]
+		var k: float = e["k"]
+		var p: Vector2 = e["p"]
 		var a: float = float(z["alter"]) / SPLAT_DAUER
 		var alpha := 1.0 if a < 0.75 else 1.0 - (a - 0.75) / 0.25
 		var n: int = z["n"]
