@@ -912,3 +912,4 @@ Ersetzt die bisherige Beute-Regel für die Skilling-Bosse. Axt und Spitzhacke al
 - **Trefferzahlen** (Nutzer 17.12.): räumlich klar getrennt, die Zahl steht über dem, der den Treffer kassiert.
 - **Admin-Werkzeuge** (Nutzer 17.12.): Waffen und Reise-Schmuck per Admin-Menü laden. Admin-Aktionen kommen als Liste vom Server, damit neue Werkzeuge ohne Build gehen. Spezialangriff in der Admin-Welt ohne Ladung.
 - **Grundsatz Bugfixes** (Nutzer 17.12.): Jeder Bugfix in der App wird, wo möglich, gleich so gebaut, dass künftige Änderungen an derselben Stelle per Nachladen gehen (Werte, Texte, Schalter, Rezepte, Listen vom Server statt fest im Code). Im PR kurz vermerken: was jetzt nachladbar ist, und was nicht und warum.
+- **Boss-Warnfelder** (Nutzer 17.12.): immer ROT, unabhängig vom Element. Die Elementfarbe gilt nur für Effekte und Teilchen. Effekt-Baukasten #664 freigegeben.
