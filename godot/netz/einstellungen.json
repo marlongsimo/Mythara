@@ -69,7 +69,11 @@
    5.0
   ],
   "ohne_symbole": [],
-  "finger_zoom": false
+  "finger_zoom": false,
+  "karte_knopf": [
+   0.0,
+   84.0
+  ]
  },
  "ui": {
   "minikarte_oeffnet_karte": true,
