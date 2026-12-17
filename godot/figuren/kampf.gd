@@ -179,6 +179,17 @@ func _ereignis(e: Dictionary) -> void:
 
 ## Angriffsbewegung (sim.ts: {a:"hieb", id: ANGREIFER} bei jedem Angriff, wie im Web kampf.ts hieb(id)). Eigener Held: Bewegung nach Waffe,
 ## Blick zum eigenen Ziel; Gegner: seine Angriffsbewegung, Blick zum Helden, wenn der in Reichweite steht.
+## Doppelstart-Sperre (Leitstelle 17.12.): kommen nach einem Netzruckler zwei „hieb“ derselben Figur dicht hintereinander, läuft die Bewegung
+## einmal durch statt neu zu starten (kampf.angriff_sperre s, nachladbar)
+func _gesperrt(fg: Dictionary) -> bool:
+	if fg.is_empty():
+		return false
+	var jetzt := Time.get_ticks_msec()
+	if jetzt < int(fg.get("hieb_sperre_bis", 0)):
+		return true
+	fg["hieb_sperre_bis"] = jetzt + int(Werte.zahl("kampf.angriff_sperre", 0.35) * 1000.0)
+	return false
+
 func _hieb(e: Dictionary) -> void:
 	var wer := int(e.get("ziel_id", -1))   # bei „hieb“ ist id der Angreifer
 	if bool(e.get("ich", false)):
@@ -186,7 +197,8 @@ func _hieb(e: Dictionary) -> void:
 			return
 		var waffe := String(Spielzustand.held.get("waffe", "schwert"))
 		var eigen := String(haupt.FIG.get(String(haupt.held.get("art", "")), {}).get("angriff", ""))   # Nischenwaffe: eigener Angriff (aussehen.gd HALTUNG)
-		_bewegung(haupt.held, eigen if eigen != "" else ANGRIFF_WAFFE.get(waffe, "stich"), 0.6)
+		if not _gesperrt(haupt.held):
+			_bewegung(haupt.held, eigen if eigen != "" else ANGRIFF_WAFFE.get(waffe, "stich"), Werte.zahl("kampf.angriff_dauer", 0.6))
 		var zid := int(Spielzustand.kampf.get("ziel_id", 0))
 		if Spielzustand.gegner.has(zid) and Spielzustand.gegner[zid].has("pos"):
 			var gp: Vector2 = Spielzustand.gegner[zid]["pos"]
@@ -196,7 +208,9 @@ func _hieb(e: Dictionary) -> void:
 		return
 	if Spielzustand.gegner.has(wer):
 		var g: Dictionary = Spielzustand.gegner[wer]
-		_bewegung(_gegner_fg(wer), String(haupt.FIG.get(String(g.get("art", "")), {}).get("angriff", "angriff")), 0.7)
+		var gfg := _gegner_fg(wer)
+		if not _gesperrt(gfg):
+			_bewegung(gfg, String(haupt.FIG.get(String(g.get("art", "")), {}).get("angriff", "angriff")), Werte.zahl("kampf.gegner_angriff_dauer", 0.7))
 		if g.has("pos") and Spielzustand.held.has("pos") and (g["pos"] as Vector2).distance_to(Spielzustand.held["pos"]) < 4.5:
 			_zuwenden(_gegner_fg(wer), g["pos"], Spielzustand.held["pos"])
 			if not haupt.held.is_empty():
