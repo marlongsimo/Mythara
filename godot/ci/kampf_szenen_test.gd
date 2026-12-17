@@ -102,6 +102,13 @@ func _ready() -> void:
 	add_child(uk2)
 	Spielzustand.kampf_ereignis.emit({"art": "heilung", "ziel_id": 5, "wert": 7})
 	zaehle.call("heil|grüne +Zahl", uk2._zahlen.size() == 1 and String(uk2._zahlen[0].get("text", "")) == "+7", "einzeln")
+	# Erlaubt-Liste: alte Würfelspiel-Texte erscheinen nicht
+	var vor3: int = uk2._zahlen.size()
+	for tx in ["Giftklinge", "Jägermal", "von hinten", "erstarrt", "flieht"]:
+		Spielzustand.kampf_ereignis.emit({"art": "text", "ziel_id": 5, "t": tx})
+	zaehle.call("text (Würfelspiel: Giftklinge, Jägermal …)|NICHT gezeigt (kampf.texte_erlaubt)", uk2._zahlen.size() == vor3, "einzeln")
+	Spielzustand.kampf_ereignis.emit({"art": "text", "ziel_id": 5, "t": "Eisenschuss +4"})
+	zaehle.call("text (Spezialname)|gezeigt", uk2._zahlen.size() == vor3 + 1, "einzeln")
 	var fehlt := 0
 	print("\nTABELLE Ereignis | erwartet | gezeigt/gesamt | fehlt in")
 	var keys := tab.keys()

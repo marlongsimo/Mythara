@@ -206,12 +206,13 @@
   "zeitgrenze": 8.0
  },
  "kampf": {
-  "_hinweis": "Kampfanzeige: tot_nachlauf = Sekunden, die ein Gegner nach dem tödlichen Treffer (tot) stehen bleibt; tot_kippen = Grad, um die ein Modell ohne Todesbewegung kippt; angriff_sperre = Mindestabstand zweier Angriffsbewegungen derselben Figur (Netzruckler); angriff_dauer / gegner_angriff_dauer = Länge der Angriffsbewegung (s)",
+  "_hinweis": "Kampfanzeige: tot_nachlauf = Sekunden, die ein Gegner nach dem tödlichen Treffer (tot) stehen bleibt; tot_kippen = Grad, um die ein Modell ohne Todesbewegung kippt; angriff_sperre = Mindestabstand zweier Angriffsbewegungen derselben Figur (Netzruckler); angriff_dauer / gegner_angriff_dauer = Länge der Angriffsbewegung (s); texte_erlaubt = nur diese Server-Texte erscheinen über Figuren (Anfang genügt, „Eisenschuss“ passt auf „Eisenschuss +4“) – alte Würfelspiel-Texte bleiben weg",
   "tot_nachlauf": 1.6,
   "tot_kippen": 80.0,
   "angriff_sperre": 0.35,
   "angriff_dauer": 0.6,
-  "gegner_angriff_dauer": 0.7
+  "gegner_angriff_dauer": 0.7,
+  "texte_erlaubt": ["Wirbelwind", "Arkan-Siegel", "Eisenschuss", "Rankengriff", "Steinbruch"]
  },
  "ueberkopf": {
   "_hinweis": "Trefferzahlen: held_versatz/gegner_versatz = fester Versatz [x, y] in Punkten (× Maßstab), stapel = Abstand nach oben je weiterer Zahl an derselben Figur, abstand = Mindestabstand zwischen Zahlen verschiedener Figuren (werden seitlich auseinandergeschoben)",

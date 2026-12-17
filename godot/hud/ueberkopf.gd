@@ -42,7 +42,10 @@ func _ereignis(e: Dictionary) -> void:
 			"farbe": Color.from_string(String(Werte.wert("ueberkopf.farbe_splitter", "#8fd8ff")), Color.WHITE)})
 		return
 	if art == "heilung" or art == "text":
-		var t := ("+%d" % int(e.get("wert", 0))) if art == "heilung" else Tx.t(String(e.get("t", "")))
+		var roh := String(e.get("t", ""))
+		if art == "text" and not text_erlaubt(roh):
+			return   # Nutzer 17.12.: nur Texte aus der Erlaubt-Liste (alte Würfelspiel-Texte wie „Giftklinge“, „Jägermal“ … nicht)
+		var t := ("+%d" % int(e.get("wert", 0))) if art == "heilung" else Tx.t(roh)
 		if t.strip_edges() != "" and t != "+0":
 			_zahlen.append({"ziel": id, "n": 0, "alter": 0.0, "slot": 0, "text": t,
 				"farbe": Color.from_string(Werte.wert("ueberkopf.farbe_heil" if art == "heilung" else "ueberkopf.farbe_text", "#7dff9a" if art == "heilung" else "#ffd98a"), Color.WHITE)})
@@ -57,6 +60,15 @@ func _ereignis(e: Dictionary) -> void:
 	_zahlen.append({"ziel": id, "n": n, "alter": 0.0, "slot": gleich % 3})
 	if _zahlen.size() > 40:
 		_zahlen.pop_front()
+
+## Server-Text erlaubt? Liste kampf.texte_erlaubt (nachladbar); ein Eintrag passt auf den ganzen Text oder seinen Anfang („Eisenschuss“ → „Eisenschuss +4“)
+const TEXTE_ERLAUBT := ["Wirbelwind", "Arkan-Siegel", "Eisenschuss", "Rankengriff", "Steinbruch"]
+static func text_erlaubt(t: String) -> bool:
+	for w in Werte.liste("kampf.texte_erlaubt", TEXTE_ERLAUBT):
+		var s := String(w)
+		if s != "" and (t == s or t.begins_with(s + " ")):
+			return true
+	return false
 
 func _figur(id) -> Node3D:
 	var k = _knoten.get(id)
