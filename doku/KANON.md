@@ -904,3 +904,4 @@ Ersetzt die bisherige Beute-Regel für die Skilling-Bosse. Axt und Spitzhacke al
 - **Neuigkeiten ohne Build** (Nutzer 17.12.): Die App lädt die Neuigkeiten von riftmere.de (dieselbe Datei wie Web und Desktop, ab dem nächsten Build). Neue Einträge schreibt der Nutzer selbst im Werkstatt-Reiter „Neuigkeiten“, oder er schickt sie der Leitstelle im Chat. Artikel öffnen sich beim Antippen im Vollbild.
 - **Fenster schließen beim Weglaufen** (Nutzer 17.12.): Dialog, Laden, Bank, Kontor, Jagdmarken-Laden, Grotte und Stationen schließen sich bei mehr als 3 Feldern Entfernung (nachladbar). Eigene Fenster bleiben offen.
 - **Weltenwechsel** (Nutzer 17.12.): führt direkt in die neue Welt, nicht ins Willkommensfenster.
+- **Karten-Knopf und Jagdfenster** (Nutzer 17.12.): runder Karten-Knopf direkt an der Minikarte, unten am Ring. Das Jagdauftrag-Fenster öffnet sich wie der Rucksack als Seitenfenster und wird über das Jagdsymbol in der Leiste auf- und zugemacht.
