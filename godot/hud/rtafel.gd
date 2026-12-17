@@ -74,17 +74,35 @@ static func tafel(host: Control, rahmen_variante: String, tafel_pt: Vector2, ran
 	return inh
 
 ## Abdunklung hinter einer Tafel: Tippen daneben schließt (Rückruf), Tippen auf die Tafel nicht.
+## Abgedunkelter Hintergrund: ein Tipp AUSSERHALB des Fensters schließt. Geschlossen wird erst beim Loslassen, nur ohne Ziehen und nur,
+## wenn Drücken und Loslassen neben allen Fensterteilen lagen – vorher schloss Wischen in einer Liste (Admin-Menü) das Fenster, weil das
+## Drücken über die Liste (PASS) beim Hintergrund ankam.
 static func abdunkeln(host: Control, farbe: Color, zu: Callable) -> void:
 	host.mouse_filter = Control.MOUSE_FILTER_STOP
+	var druck := [Vector2.INF]
 	host.gui_input.connect(func(e: InputEvent):
-		if e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT:
+		if e is InputEventMouseButton and e.button_index == MOUSE_BUTTON_LEFT:
 			FZier.verbraucht()
-			zu.call())
+			if e.pressed:
+				druck[0] = e.global_position if not ueber_fenster(host, e.global_position) else Vector2.INF
+			else:
+				var war: Vector2 = druck[0]
+				druck[0] = Vector2.INF
+				if war != Vector2.INF and war.distance_to(e.global_position) < 14.0 and not ueber_fenster(host, e.global_position):
+					zu.call())
 	var d := ColorRect.new()
 	d.color = farbe
 	d.size = host.size
 	d.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	d.set_meta("abdunkler", true)
 	host.add_child(d)
+
+## Liegt der Punkt (global) über einem sichtbaren Fensterteil (Kind des Hosts außer der Abdunklung)?
+static func ueber_fenster(host: Control, p: Vector2) -> bool:
+	for c in host.get_children():
+		if c is Control and (c as Control).visible and not c.has_meta("abdunkler") and (c as Control).get_global_rect().has_point(p):
+			return true
+	return false
 
 ## Start-Bildschirme: kein eigenes Logo (Nutzerwunsch 12.12.), kein reservierter Platz darüber
 const LOGO_H := 0.0
