@@ -162,9 +162,70 @@ func _inhalte_laden() -> void:
 	if not Inhalte.aktiv():
 		return
 	Inhalte.fortschritt.connect(_lade_fortschritt)
-	await Inhalte.aktualisieren(_lade_frage)
+	Inhalte.fortschritt.connect(_lebenszeichen)
+	while await _inhalte_versuch() == "nochmal":
+		_status(Inhalte._text("Inhalte werden geprüft …", "Checking content …"))
 	Inhalte.fortschritt.disconnect(_lade_fortschritt)
+	Inhalte.fortschritt.disconnect(_lebenszeichen)
 	_lade_weg()
+
+## Zeitgrenze beim Start (Build 2.1): kommt start.zeitgrenze Sekunden lang kein Fortschritt (und wartet keine Frage auf den Spieler), erscheint
+## „Die Verbindung ist gerade langsam“ mit „Erneut versuchen“ und „Ohne Update weiter“ (letzter guter Stand). Rückgabe: "" fertig, "nochmal", "weiter".
+var _lebt_ms := 0
+var _frage_offen := false
+var _haenger_wahl := ""
+var _haenger_cl: CanvasLayer
+func _lebenszeichen(_a: float = 0.0, _t: String = "") -> void:
+	_lebt_ms = Time.get_ticks_msec()
+
+func _inhalte_versuch() -> String:
+	var z := {"fertig": false}
+	_haenger_wahl = ""
+	_lebenszeichen()
+	var lauf := func():
+		await Inhalte.aktualisieren(_lade_frage)
+		z["fertig"] = true
+	lauf.call()
+	while not z["fertig"]:
+		await get_tree().process_frame
+		if _frage_offen:
+			_lebenszeichen()
+		elif _haenger_cl == null and _haenger_wahl == "" and Time.get_ticks_msec() - _lebt_ms > int(Werte.zahl("start.zeitgrenze", 8.0) * 1000.0):
+			_haenger_zeigen()
+		if _haenger_wahl != "":
+			Inhalte.abbrechen()
+			while not z["fertig"]:
+				await get_tree().process_frame
+	_haenger_weg()
+	return _haenger_wahl
+
+func _haenger_zeigen() -> void:
+	var sicht := get_viewport().get_visible_rect().size
+	_haenger_cl = CanvasLayer.new()
+	_haenger_cl.layer = 96   # über Startbild (90) und Fenster „Neue Inhalte“ (95)
+	var t := Label.new()
+	t.name = "Hinweis"
+	t.text = Inhalte._text("Die Verbindung ist gerade langsam.", "The connection is slow right now.")
+	t.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	t.add_theme_color_override("font_color", SStil.PERGAMENT)
+	t.add_theme_font_size_override("font_size", 18)
+	t.position = Vector2(0, sicht.y - 150.0)
+	t.size = Vector2(sicht.x, 28)
+	_haenger_cl.add_child(t)
+	var bw := 230.0
+	var y := sicht.y - 108.0
+	var b1 := SStil.knopf(_haenger_cl, Rect2(sicht.x * 0.5 - bw - 8.0, y, bw, 56), Inhalte._text("Erneut versuchen", "Try again"), 18)
+	b1.name = "Nochmal"
+	b1.pressed.connect(func(): _haenger_wahl = "nochmal")
+	var b2 := SStil.knopf(_haenger_cl, Rect2(sicht.x * 0.5 + 8.0, y, bw, 56), Inhalte._text("Ohne Update weiter", "Continue without update"), 18, false)
+	b2.name = "Weiter"
+	b2.pressed.connect(func(): _haenger_wahl = "weiter")
+	add_child(_haenger_cl)
+
+func _haenger_weg() -> void:
+	if _haenger_cl != null:
+		_haenger_cl.queue_free()
+	_haenger_cl = null
 
 func _lade_fenster() -> Control:
 	if _lade_cl == null:
@@ -187,7 +248,10 @@ func _lade_weg() -> void:
 func _lade_frage(info: Dictionary) -> bool:
 	var f := _lade_fenster()
 	f.frage(info)
+	_frage_offen = true
 	var ja: bool = await f.antwort
+	_frage_offen = false
+	_lebenszeichen()
 	if ja:
 		f.laden(info)
 	return ja

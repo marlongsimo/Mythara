@@ -195,5 +195,9 @@
  },
  "neuigkeiten": {
   "url": "https://riftmere.de/echtzeit/neuigkeiten.json"
+ },
+ "start": {
+  "_hinweis": "zeitgrenze: Sekunden ohne Fortschritt beim Inhalte-Abgleich, bis „Die Verbindung ist gerade langsam“ mit „Erneut versuchen“ erscheint",
+  "zeitgrenze": 8.0
  }
 }

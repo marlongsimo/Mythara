@@ -122,6 +122,10 @@ func _hole(url: String, warten: float, ziel := "", teil: Callable = Callable()) 
 	var gesamt := 0.0
 	while not fertig[0]:
 		await get_tree().create_timer(0.1).timeout
+		if abbruch:
+			r.cancel_request()
+			r.queue_free()
+			return {"ok": false, "code": -3, "text": ""}
 		var b := r.get_downloaded_bytes()
 		if teil.is_valid() and r.get_body_size() > 0:
 			teil.call(float(b) / float(r.get_body_size()))
@@ -146,13 +150,22 @@ func _hole(url: String, warten: float, ziel := "", teil: Callable = Callable()) 
 ## Pflicht-Updates: Merker "pflicht": true im Manifest (godot-inhalte.yml, Eingabe pflicht) – dann ohne „Später“.
 const FRAGE_AB := 5 * 1048576
 var spaeter := false         ## dieser Start: Nutzer hat „Später“ gewählt
+var abbruch := false         ## start.gd: „Erneut versuchen“/„Ohne Update weiter“ – laufende Anfragen enden sofort, letzter guter Stand bleibt
+
+## Laufendes aktualisieren() abbrechen (kehrt danach bald zurück, hängt nichts Halbes ein)
+func abbrechen() -> void:
+	abbruch = true
 var lade_gesamt := 0         ## Bytes, die dieser Start lädt (für die Anzeige)
 func aktualisieren(frage: Callable = Callable()) -> void:
 	var t0 := Time.get_ticks_msec()
 	diag_zeile = "Inhalte: startet"
 	spaeter = false
 	letzter_fehler = ""
+	abbruch = false
 	await _aktualisieren(frage)
+	if abbruch:
+		letzter_fehler = "abgebrochen"
+	abbruch = false
 	var sek := (Time.get_ticks_msec() - t0) / 1000.0
 	phase("ende")
 	diag_zeile = ("VORIGER START ENDETE IN: %s\n" % vorher_phase if vorher_phase != "" else "") + "Inhalte: %s · Stand %s · %d Pakete im Cache · Build-Stand %s · %.1f s%s" % [("Fehler" if letzter_fehler != "" else "ok"), (version if version != "" else "Build"), eingehaengt.size(), (basis_version if basis_version != "" else "?"), sek, ((" · " + letzter_fehler) if letzter_fehler != "" else "")]
@@ -198,6 +211,8 @@ func _aktualisieren(frage: Callable) -> void:
 			spaeter = true
 			letzter_fehler = "später (%.1f MB)" % (gesamt / 1048576.0)
 			return
+	if abbruch:
+		return
 	# Downloads parallel (PARALLEL gleichzeitig); Fortschritt = Summe der bisher geladenen Bytes
 	var geladen := {}          # Paketname → Bytes bisher
 	var zustand := {"fehler": "", "aktiv": 0, "naechstes": 0}
@@ -216,6 +231,8 @@ func _aktualisieren(frage: Callable) -> void:
 		if String(zustand["fehler"]) != "":
 			letzter_fehler = String(zustand["fehler"])
 			return   # nichts halb Geladenes einhängen, letzter guter Stand bleibt
+	if abbruch:
+		return   # abgebrochen: nichts einhängen
 	# alles da und geprüft: einhängen (neue überdecken ältere/Basisstand), Stand merken, Altes wegräumen
 	var behalten: Array = []
 	for p in man["pakete"]:
