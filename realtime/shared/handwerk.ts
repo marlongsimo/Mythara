@@ -247,6 +247,9 @@ dazu({ id: "hafen_laden", station: "bindestein", ergebnis: "reise:hafenanhaenger
 dazu({ id: "hafen_laden_licht", station: "bindestein", ergebnis: "reise:hafenanhaenger", level: 1, zutaten: [{ g: ["seelenlicht"], n: 1 }], xp: 2, ticks: 1, stufe: 0, gruppe: "Hafenanhänger" });
 dazu({ id: "waage_laden", station: "bindestein", ergebnis: "reise:ring_waage", level: 1, zutaten: [{ g: ["splitter"], n: 2 }], xp: 2, ticks: 1, stufe: 0, gruppe: "Ring der Waage" });
 dazu({ id: "waage_laden_licht", station: "bindestein", ergebnis: "reise:ring_waage", level: 1, zutaten: [{ g: ["seelenlicht"], n: 1 }], xp: 2, ticks: 1, stufe: 0, gruppe: "Ring der Waage" });
+/* Reise-Schmuck entladen (Nutzer 16.12., wie bei den Waffen): die Ladungen verfallen, danach ist das Stück wieder handelbar */
+for (const [id, g, gruppe] of [["wacht_entladen", "amulett_der_wacht", "Amulett der Wacht"], ["hafen_entladen", "hafenanhaenger", "Hafenanhänger"], ["waage_entladen", "ring_waage", "Ring der Waage"]])
+  dazu({ id, station: "bindestein", ergebnis: "reiseleer:" + g, level: 1, zutaten: [], xp: 0, ticks: 1, stufe: 0, gruppe });
 dazu({ id: "federsiegel", station: "bindestein", ergebnis: "federsiegel", level: 30, zutaten: [{ g: ["rabenfedern"], n: 25 }, { g: ["splitter"], n: 50 }], xp: 120, ticks: 6, stufe: 2, gruppe: "Siegel" });
 dazu({ id: "splitterkern_einsetzen", station: "bindestein", ergebnis: "merker:splitterkern_wegstein", level: 1, zutaten: [{ g: ["splitterkern"], n: 1 }], xp: 50, ticks: 4, stufe: 2, gruppe: "Wegstein" });
 dazu({ id: "waffe_entladen", station: "bindestein", ergebnis: "entladen:" + AN_WAFFE, level: 1, zutaten: [], xp: 0, ticks: 1, stufe: 0, gruppe: "Waffe laden" });

@@ -17,3 +17,4 @@ folgen-ui   # 16.12.: wechselnd rot unter Last („danach läuft Anna Ben nicht 
 anzeige-ui   # 16.12.: wechselnd rot unter Last (Verbindungsaufbau: „reading 'sende'“, Lebensbalken), auf feature und bei #576, #593, #596, #599, #602, #603; Wiederholung grün, kein Bezug zu den Änderungen
 quest02-ui   # 16.12.: wechselnd rot unter Last („mindestens zehn rote Punkte an der Stelle der Mooshocker“, Minikarte), bei #576, #585, #599, #600, #603; Wiederholung grün
 welt3d-kampf   # 16.12.: wechselnd rot unter Last (page.goto Timeout 30 s), bei #599, #600, #603; Wiederholung grün
+regionswechsel-ui   # 16.12.: wechselnd rot unter Last („Über die Regionsgrenze: Anna hört Ben“, Chat kommt nicht binnen 20 s), auch auf feature (Lauf 49918376163) und zweimal bei #634 (943f9e58, 54e5d13b); Wiederholung grün, lokal grün, kein Bezug zu den Änderungen
