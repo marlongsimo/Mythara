@@ -1938,6 +1938,8 @@ func _nachricht(roh: String) -> void:
 				_versetzen(float(m.x), float(m.y))
 			elif m.has("text"):
 				_system(String(m.text))
+		"fenster":   # Server-Fenster (hud/fenster_server.gd)
+			Spielzustand.server_fenster.emit(m)
 		"jagd":
 			_jagd(m)
 		"grotte":   # Etappe 2: Lichtergrotte
