@@ -23,6 +23,7 @@ var eingehaengt: Array = []  ## Dateinamen der eingehängten Pakete
 var letzter_fehler := ""
 var basis_pakete := {}       ## Paketname → SHA-256 des Build-Stands (schon im Spiel, muss nicht geladen werden)
 var basis_version := ""
+var basis_build := 0          ## Lauf-Nummer des App-Builds („Build 120“), vom Bau ins Basis-Manifest geschrieben; 0 = unbekannt (Editor)
 
 func _init() -> void:
 	plattform = OS.get_name().to_lower()
@@ -37,6 +38,8 @@ func _init() -> void:
 
 func _basis_manifest_lesen() -> void:
 	var j = _json_lesen(BASIS_MANIFEST)
+	if j is Dictionary:
+		basis_build = int(j.get("build", 0))
 	if j is Dictionary and String(j.get("godot", "")) == _godot_version():
 		basis_version = String(j.get("version", ""))
 		for p in j.get("pakete", []):

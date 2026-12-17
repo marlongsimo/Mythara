@@ -8,18 +8,21 @@ func _pruef(ok: bool, was: String) -> void:
 
 func _ready() -> void:
 	var A = AppSteuerung
-	var st := "20261217165057"
+	var st := 119
 	_pruef(A.bewerten({}, st, "ios")["art"] == "", "leere Antwort: normaler Start")
-	_pruef(A.bewerten({"wartung": true}, st, "ios")["art"] == "wartung", "wartung:true")
-	var w: Dictionary = A.bewerten({"wartung": "Gleich zurück | Back soon", "version": {"min": "29990101000000"}}, st, "ios")
-	_pruef(w["art"] == "wartung" and w["text"] == Tx.wahl("Gleich zurück | Back soon"), "Wartung mit Text geht vor Update")
-	var u: Dictionary = A.bewerten({"version": {"min": "20261218000000", "store": {"ios": "https://apps.apple.com/x", "android": "https://play.google.com/y"}}}, st, "ios")
+	_pruef(A.bewerten({"wartung": {"text": "Kurz weg | Away"}}, st, "ios")["art"] == "wartung", "Wartung {text}")
+	var w: Dictionary = A.bewerten({"wartung": {"text": "Gleich zurück | Back soon"}, "version": {"min": 500}}, st, "ios")
+	_pruef(w["art"] == "wartung" and w["text"].begins_with(Tx.wahl("Gleich zurück | Back soon")), "Wartung mit Text geht vor Update")
+	var u: Dictionary = A.bewerten({"version": {"min": 120, "store": {"ios": "https://apps.apple.com/x", "android": "https://play.google.com/y"}}}, st, "ios")
 	_pruef(u["art"] == "update" and u["store"] == "https://apps.apple.com/x", "zu alt: Pflicht-Update mit Store-Link der Plattform")
-	_pruef(A.bewerten({"version": {"min": st}}, st, "ios")["art"] == "", "gleich alt wie min: kein Update")
-	_pruef(A.bewerten({"version": {"min": "20261201000000", "empfohlen": "20261218000000"}}, st, "android")["art"] == "empfohlen", "empfohlen neuer: Empfehlung")
+	_pruef(A.bewerten({"version": {"min": 119, "empfohlen": 119}}, st, "ios")["art"] == "", "gleich alt wie min: kein Update")
+	_pruef(A.bewerten({"version": {"min": 100, "empfohlen": 121}}, st, "android")["art"] == "empfohlen", "empfohlen neuer: Empfehlung")
 	_pruef(A.bewerten({"hinweis": "Heute Abend Fest! | Party tonight!"}, st, "ios")["art"] == "hinweis", "Hinweis")
-	_pruef(A.bewerten({"version": {"min": "20261218000000"}}, "", "ios")["art"] == "", "ohne Basisstand (Editor) nie gesperrt")
-	_pruef(A.aelter("118", "119") and not A.aelter("120", "119") and A.aelter("9", "10"), "Build-Nummern als Zahl verglichen")
+	_pruef(A.bewerten({"version": {"min": 120}}, 0, "ios")["art"] == "", "ohne Build-Nummer (Editor) nie gesperrt")
+	_pruef(A.bewerten({"version": {"min": 0, "empfohlen": 0}}, st, "ios")["art"] == "", "Server ohne Datei (min 0): keine Sperre")
+	var wb: Dictionary = A.bewerten({"wartung": {"text": "W", "bis": "2026-12-20T18:00:00+01:00"}}, st, "ios")
+	_pruef(wb["art"] == "wartung" and ":00" in wb["text"], "Wartung mit bis zeigt die Uhrzeit: %s" % wb["text"].replace("\n", " / "))
+	_pruef(A.aelter(118, 119) and not A.aelter(120, 119) and A.aelter(9, 10) and not A.aelter(9, null), "Build-Nummern als Zahl verglichen")
 	# Abruf: Adresse ohne Server → {} schnell (normaler Start)
 	var d: Dictionary = (Werte._daten() as Dictionary).duplicate(true)
 	d["app"] = {"warten": 3.0, "url": OS.get_environment("APP_URL") if OS.get_environment("APP_URL") != "" else "http://127.0.0.1:9/app.json"}

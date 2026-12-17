@@ -210,10 +210,10 @@ func _inhalte_versuch() -> String:
 	_haenger_weg()
 	return _haenger_wahl
 
-## Wartung: Text + „Erneut versuchen“ (fragt neu). Pflicht-Update: Text + „Zum Store“, kein Weiter. Empfohlen/Hinweis: Text + „Weiter“ (und „Zum Store“).
+## Wartung: Text + „Erneut versuchen“ (fragt neu). Pflicht-Update: Text + „Zum Store“, kein Weiter. Empfohlen: „Zum Store“ / „Später“. Hinweis: Zeile im Willkommen.
 func _app_steuerung() -> void:
 	while true:
-		var r := AppSteuerung.bewerten(await AppSteuerung.abrufen(self), Inhalte.basis_version, AppSteuerung.plattform())
+		var r := AppSteuerung.bewerten(await AppSteuerung.abrufen(self), Inhalte.basis_build, AppSteuerung.plattform())
 		match String(r["art"]):
 			"wartung":
 				await _steuer_frage(r["text"], [[Inhalte._text("Erneut versuchen", "Try again"), "nochmal"]])
@@ -223,14 +223,14 @@ func _app_steuerung() -> void:
 					if r["store"] != "":
 						OS.shell_open(r["store"])
 			"empfohlen":
-				var k: Array = [[Inhalte._text("Weiter", "Continue"), "weiter"]]
+				var k: Array = [[Inhalte._text("Später", "Later"), "weiter"]]
 				if r["store"] != "":
 					k.push_front([Inhalte._text("Zum Store", "Open store"), "store"])
 				if await _steuer_frage(r["text"], k) == "store":
 					OS.shell_open(r["store"])
 				return
 			"hinweis":
-				await _steuer_frage(r["text"], [[Inhalte._text("Weiter", "Continue"), "weiter"]])
+				AppSteuerung.hinweis = r["text"]   # Zeile im Willkommen
 				return
 			_:
 				return
