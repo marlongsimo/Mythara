@@ -902,3 +902,5 @@ Ersetzt die bisherige Beute-Regel für die Skilling-Bosse. Axt und Spitzhacke al
 - **Neue Kartengrafik** (Nutzer 17.12.): klare Draufsicht aus den Weltdaten (ruhige Flächen, Gebäude als Wandlinien mit Türen, keine Dächer, auch nicht bei Burg und Wahrzeichen; Zäune als Linien, Bäume und Felsen als kleine Bildchen, Ortsnamen). Kommt per Nachladen, zuerst die bespielten Gebiete, dann der Rest.
 - **Farben der Welt** (Nutzer 17.12.): Variante B, Sättigung 1,2 und Kontrast 1,05, nachladbar.
 - **Neuigkeiten ohne Build** (Nutzer 17.12.): Die App lädt die Neuigkeiten von riftmere.de (dieselbe Datei wie Web und Desktop, ab dem nächsten Build). Neue Einträge schreibt der Nutzer selbst im Werkstatt-Reiter „Neuigkeiten“, oder er schickt sie der Leitstelle im Chat. Artikel öffnen sich beim Antippen im Vollbild.
+- **Fenster schließen beim Weglaufen** (Nutzer 17.12.): Dialog, Laden, Bank, Kontor, Jagdmarken-Laden, Grotte und Stationen schließen sich bei mehr als 3 Feldern Entfernung (nachladbar). Eigene Fenster bleiben offen.
+- **Weltenwechsel** (Nutzer 17.12.): führt direkt in die neue Welt, nicht ins Willkommensfenster.
