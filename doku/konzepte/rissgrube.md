@@ -1,109 +1,99 @@
-# Die Rissgrube – PvM-Minispiel (Idee für später)
+# Die Rissgrube – „Die Echogräber“ (Fassung 2, 17.12.2026)
 
-Konzept vom 27.11.2026 (Leitstelle, Echo-Krieger mit dem Konzept-Chat). **Vom Nutzer abgesegnet (27.11.)**, weiter eine Idee für später. Eigener Riftmere-Entwurf, keine Kopie anderer Spiele.
-Hängt an den **Hochlanden** (Phase 11, `phase-11.md`) und am **Endgame-Konzept** des Nutzers (Beute: Waffen der Stufe 70, entschieden 27.11.).
+Status: **Neufassung nach Wunsch des Nutzers (17.12.)**, ersetzt das Kammer-Konzept vom 27.11. (Echo-Kammern mit Riss-Segen). Idee zur Abstimmung, noch nicht beauftragt.
+Eigener Riftmere-Entwurf. Hängt an den **Hochlanden** (Bergwerk Steinhag) und am Endgame-Konzept (`endgame.md`).
 
-## Kurz
+Wünsche des Nutzers, die diese Fassung umsetzt:
+- **mehrere eigenständige Bosse** mit eigenen Mechaniken, in freier Reihenfolge
+- ein **Lager mit eigenen Vorräten**, die nur dort zählen
+- **keine Rüstung und keine sonstigen Drops** von den Bossen, die Belohnung ist **nur die Truhe am Ende**
+- seltene Beute sind **nur die drei Waffen der Stufe 70**
+- Die Truhe richtet sich danach, **welche Bosse man erledigt hat**: alle drei = höchste Chance, aber zufällig eine der drei Waffen; nur ein Boss = geringere Chance, dafür steht fest, welche Waffe es wäre
 
-Tief im **Bergwerk von Steinhag** ist ein Splitterriss aufgebrochen. Aus ihm steigen **Echos**: Erinnerungen uralter Krieger aus Splitterlicht.
-Man kämpft sich durch **5 Kammern** bis zum **Rissherz** und öffnet am Ende die **Risstruhe**. Darin liegt mit Glück eine der **Waffen der Stufe 70** (Echoschneide, Seelenbogen, Seelenfokus – Modelle vom Nutzer, siehe `waffen-70.md`).
-Die Rissgrube ist der **einzige Weg** zu den Waffen der Stufe 70 (KANON) als **seltener Drop**.
+---
 
-## Eckdaten
+## 1. Geschichte
 
-| Punkt | Festlegung |
+Unter Steinhag liegen die Gräber von **drei Hauptleuten der Wacht**, die beim ersten Riss gefallen sind. Der Splitterriss im Bergwerk hat ihre Seelen geweckt. Als **Echos** aus Splitterlicht stehen sie in ihren Grüften auf und bewachen die Waffen, die die Wacht damals gegen den Riss geschmiedet hat: **Echoschneide**, **Seelenbogen** und **Seelenfokus**.
+
+## 2. Eckdaten
+
+| Punkt | Vorschlag |
 |---|---|
-| Ziel-Kampfstufe | **80** (Einlass ab 65 mit Warnung „sehr gefährlich“) |
-| Freischalten | nur nach der Quest **„Das Echo im Stollen“** (siehe unten) |
-| Spieler | **allein oder als Gruppe 2–4** (entschieden 27.11.), Gegner wachsen mit der Gruppe |
-| Dauer | 10–15 min je Durchgang |
-| Ort | Hochlande, **Rissvorraum** im Bergwerk Steinhag; Kammern als eigene Instanz je Durchgang |
-| Tod | Durchgang verloren, **Gegenstände bleiben** (sicheres Minispiel), man erwacht im Rissvorraum |
-| Pech-Schutz | **keiner** (Entscheidung des Nutzers): jede Truhe würfelt unabhängig |
+| Spieler | allein oder zu zweit (Gegner wachsen mit) |
+| Ziel-Kampfstufe | 75–85 (Einlass ab 65 mit Warnung) |
+| Dauer | je Boss ca. 6–10 min, alle drei ca. 25–30 min |
+| Ort | **Lager am Riss** im Bergwerk Steinhag, die Grüfte als eigene Instanz je Durchgang |
+| Tod | Durchgang verloren, **Gegenstände bleiben** (sicher). Bereits erledigte Bosse zählen für die Truhe nicht mehr. |
+| Freischalten | Quest „Das Echo im Stollen“ (Fassung 1, bleibt), Lohn: Zugang und **Rissstein** (Teleport ins Lager) |
 
-## Der Rissvorraum (Lager vor dem Riss)
+## 3. Das Lager am Riss
 
-Ein ausgebauter Stollenraum vor dem Riss, sicher (kein Kampf):
-- **Bank** (Wunsch des Nutzers), Bankkiste der Bergleute.
-- **Ankunftsstein** für das Teleport-Objekt (siehe Quest-Lohn).
-- Feuer/Herd zum Kochen, ein Kessel, eine Werkbank.
-- **Rissmeisterin** (Questfigur aus der Freischalt-Quest): erklärt den Ablauf, zeigt das **Sammelbuch** (welche Rissgrube-Waffen man schon gefunden hat) und die Bestenliste (beste Punkte, schnellster Durchgang).
-- Der Riss selbst als Eingang: „Betreten (allein)“ oder „Betreten (Gruppe)“.
+Sicherer Raum vor den Grüften: Bank, Feuer, Kessel, Werkbank, Bindestein, die **Rissmeisterin** (erklärt, zeigt Sammelbuch und Bestenliste).
 
-## Ablauf eines Durchgangs
+**Vorräte, die nur hier zählen** (verfallen beim Verlassen, nicht handelbar, nicht in die Bank):
 
-1. **Kammern 1–4:** je ein **Echo-Krieger** und ein paar **Splitterlinge**.
-   **Jedes Echo ist nur mit einem Kampfstil verwundbar** (feste Schwäche, kein Wechsel im Kampf, entschieden 27.11.). Gegen die anderen zwei Stile hat es eine so hohe Abwehr, dass man kaum trifft (Richtwert unter 5 % Trefferchance). Die Schwäche erkennt man an der Rüstung. Dazu kommt höchstens eine leichte Mechanik nach den Boss-Regeln.
-   In jedem Durchgang kommen **alle drei Stile mindestens einmal** vor. Wer alles schaffen will, muss Nahkampf, Fernkampf und Magie mitnehmen (Rucksack-Abwägung: Waffen gegen Essen).
-   **Echos auslassen ist erlaubt** (entschieden 27.11.): Wer nur einen oder zwei Stile mitnimmt, geht an den unpassenden Echos vorbei. Das bringt weniger Punkte und damit weniger Chance auf eine Waffe, aber eine Chance bleibt.
+| Vorrat | Beruf | Wirkung in den Grüften |
+|---|---|---|
+| **Glimmforelle** → gebraten **Rissforelle** | Fischen, Kochen | heilt viel |
+| **Echotrank** aus Grubenpilz und Splitterkraut | Kräuterkunde | schützt kurz vor dem Lebensentzug der Grüfte |
+| **Splitterlaterne** | Handwerk, Splitterbinden | Licht in den dunklen Grüften, verringert die Lichtschaden-Aura |
 
-   | Echo | Aussehen | verwundbar nur gegen | leichte Mechanik |
-   |---|---|---|---|
-   | Wachtritter | schwere Platte | Magie | Ansturm in angezeigter Linie |
-   | Berserker | Platte, Zweihänder | Magie | Wirbel im angezeigten Kreis |
-   | Wachtschützin | Leder, Bogen | Nahkampf | Pfeilregen auf angezeigte Fläche |
-   | Rufer | Robe, Ruf-Zeichen | Nahkampf | ruft Splitterlinge |
-   | Kriegsmagier | Robe, Stab | Fernkampf | geladener Zauber (unterbrechen) |
-   | Splitterwolf-Echo | flinkes Tier | Fernkampf | Sprung auf angezeigtes Feld |
-2. **Zwischen den Kammern: 1 von 3 Riss-Segen** wählen (gelten bis zum Ende des Durchgangs), z. B.:
+So kommen alle gleich ausgestattet hinein, und die Berufe zählen.
 
-   | Segen | Wirkung |
-   |---|---|
-   | Glutblut | +10 % Schaden, in der nächsten Kammer kein Heilen durch Essen |
-   | Splitterhaut | +15 % Abwehr, Gegner +10 % Leben |
-   | Eile | 1 Tick schneller, Truhe −5 Punkte |
-   | Wagnis | Gegner stärker, Truhe +15 Punkte |
-   | Ruhe | heilt sofort 30 % Leben, Truhe −5 Punkte |
+## 4. Die drei Echos
 
-3. **Kammer 5 – Rissherz:** drei Phasen, **jede nur mit einem Stil verwundbar**, alle drei Stile in zufälliger Reihenfolge. Fehlt einem der passende Stil, endet der Durchgang dort, und die Truhe zählt die Punkte bis dahin.
-   Flächenangriffe werden **vorher angezeigt** (Bodenfelder leuchten 2 Ticks vorher) – gut lesbar, auch am Handy.
-   Zwischen den Phasen kommen Splitterlinge; bleiben sie stehen, heilen sie das Herz.
+Jedes Echo ist ein **eigenständiger Boss** in seiner Gruft mit eigenen Mechaniken (angezeigte Felder über den Effekt-Baukasten). Die Reihenfolge ist frei. **Jedes Echo gehört zu einer Waffe.**
 
-## Belohnung – die Risstruhe
+| Echo | Gruft | gehört zu | Mechanik (Vorschlag) |
+|---|---|---|---|
+| **Hauptmann Eisenwall** | Halle der Schilde | **Echoschneide** (Schwert) | Schildwall: von vorn unverwundbar, man muss um ihn herum. Stampfwellen als Ringfelder. Ruft zwei Schildträger-Echos. |
+| **Hauptfrau Weitblick** | Nebelgruft | **Seelenbogen** (Kurzbogen) | Verschwindet im Nebel und markiert ein Ziel. Pfeilregen-Felder, Deckung hinter Säulen. Nur in ihrem Laternenschein sichtbar. |
+| **Meister Sternrufer** | Siegelkammer | **Seelenfokus** (Stab) | Lädt Siegel am Boden auf, die man zertreten muss, sonst Nova. Zieht Leben, solange man in seinem Licht steht. |
 
-- **Punkte 0–100** (abgesegnet): je besiegtes Echo **15** (4 × 15 = 60), je Phase des Rissherzes **10** (30), dazu bis **10** für Zeit und keine Tode. Segen verschieben die Punkte (z. B. Wagnis +15), höchstens 100.
-  Beispiel: Mit nur einem Stil schafft man etwa 2 Echos und 1 Herzphase, also rund 40 Punkte und damit 40 % der vollen Chance.
-- **Grundbeute** (immer, mehr bei mehr Punkten): Splitter, hochstufige Erze und Hölzer (nur vorhandene Arten), Tränke der Kräuterkunde, Seelenlichter.
-- **Waffe der Stufe 70** (Echoschneide, Seelenbogen oder Seelenfokus): bei 100 Punkten etwa **1 : 150** je Durchgang, darunter anteilig weniger. **Kein Pech-Schutz.**
-  In der Gruppe würfelt **jeder für sich** (eigene Truhe, keine geteilte Beute).
-- Werte und Splitter-Fähigkeiten der Waffen stehen in `waffen-70.md` (Aufladen bindet die Waffe).
-- Aus der Truhe sind die Waffen **handelbar**, bis man sie mit Splittern auflädt (dann gebunden).
+- Kein Echo ist an einen Kampfstil gebunden. Jedes hat eine **Schwäche** (an der Rüstung erkennbar), gegen die man besser trifft.
+- **Kein Echo lässt etwas fallen.** Ein besiegtes Echo hinterlässt nur ein **Siegel** an seinem Sarkophag, das für die Truhe zählt.
 
-## Freischalt-Quest „Das Echo im Stollen“ (Vorschlag)
+## 5. Die Truhe am Ende
 
-**Voraussetzungen:** Kampfstufe 70, Quest „Über den Pass“ (Einstieg Hochlande, Block H) und C3 „Der Oberste“ (Splitter-Wissen der Rabenpriester).
+Nach dem Durchgang öffnet man in der **Mittelgruft** die **Risstruhe**. Sie zählt, **welche Echos** man in diesem Durchgang besiegt hat.
 
-**Ablauf (kurz):**
-1. Bergleute in Steinhag verschwinden im tiefen Stollen; der Bergvogt schickt dich hinunter.
-2. Im Stollen: Spuren aus Splitterlicht, ein verletzter Bergmann, erste Splitterlinge.
-3. Quer: Hedda (Rabenmoor) deutet die Splitterscherben – der Riss ist alt, älter als die Rabenpriester.
-4. Mit der **Rissmeisterin** (Gelehrte, die den Riss erforscht) einen **Rissanker** bauen (Schmieden + Splitterbinden, nur vorhandene Rohstoffe).
-5. Kampf gegen **ein erstes Echo** (allein, schwächere Fassung nach der Boss-Regel #116).
-6. Der Riss ist gebändigt; der Vorraum wird ausgebaut (Bank, Ankunftsstein).
+**Immer:** Grundbeute (Splitter, Seelenlichter, hochstufige Rohstoffe), mehr bei mehr Echos.
 
-**Lohn:**
-- **Zugang zur Rissgrube.**
-- **Teleport-Objekt „Rissstein“** (Vorschlag): ein gebundener Splitterstein im Rucksack; Benutzen → Teleport zum Ankunftsstein im Rissvorraum. Unbegrenzt nutzbar, kurze Abklingzeit (z. B. 5 min), nicht handelbar, bei Verlust bei der Rissmeisterin neu.
-- XP (Kampf, Splitterbinden, Schmieden), Questpunkte.
+**Chance auf eine Waffe der Stufe 70** (Vorschlag, je Durchgang):
 
-## Was gebraucht wird (wenn es so weit ist)
+| Besiegte Echos | Chance auf eine Waffe | Welche Waffe |
+|---|---|---|
+| **1** | 1 : 500 | **genau die Waffe dieses Echos** |
+| **2** | 1 : 250 | **zufällig eine der zwei** Waffen dieser Echos |
+| **alle 3** | 1 : 120 | **zufällig eine der drei** |
+
+Rechenbeispiel (je Waffe und Stunde, Richtwerte: ein Echo 8 min, alle drei 27 min):
+- **gezielt nur Eisenwall:** 7,5 Durchgänge/h × 1/500 ≈ **1,5 %/h** auf die Echoschneide
+- **alle drei:** 2,2 Durchgänge/h × 1/120 ≈ **1,9 %/h auf irgendeine**, davon ca. **0,6 %/h** auf die Echoschneide
+
+Wer eine bestimmte Waffe will, farmt gezielt „sein“ Echo. Wer irgendeine will oder mehrere sammelt, nimmt alle drei. Die Zahlen sind ein Vorschlag, Feinwerte legt der Nutzer fest.
+
+- Jeder würfelt **für sich** (zu zweit: eigene Truhe).
+- **Kein Pech-Schutz** (wie entschieden 27.11.).
+- Waffen aus der Truhe sind **handelbar**, bis man sie mit Splittern auflädt (dann gebunden, `waffen-70.md`).
+- **Sammelbuch** bei der Rissmeisterin: welche der drei Waffen man schon gefunden hat. **Bestenliste**: schnellster Durchgang mit allen drei.
+
+## 6. Was gebraucht wird (wenn es so weit ist)
 
 | Rolle | Aufgabe |
 |---|---|
-| Welt | Rissvorraum im Bergwerk Steinhag (Bank, Ankunftsstein, Stationen), 5 Kammern als Instanz-Räume (Rissherz-Arena mit gut sichtbaren Bodenfeldern) |
-| Figuren | Echos (Krieger aus Splitterlicht, Farbe je Schwäche – Vorlage: vorhandene Heldenmodelle mit Leuchtschicht), Splitterlinge, Rissherz, Rissmeisterin, Rissstein, Risstruhe |
-| Systeme | Minispiel-Ablauf (Kammern, Segen, Punkte, Truhe), Schwäche je Echo, angezeigte Flächenangriffe, Gruppen-Skalierung, Teleport-Objekt, Sammelbuch und Bestenliste |
-| Quests | Freischalt-Quest „Das Echo im Stollen“ |
-| Oberfläche | Segen-Auswahl, Punkte- und Truhenfenster, Sammelbuch – kompakt, ohne Scrollen, mit Vorschau für den Nutzer |
-| Integration | Beutetabellen, Werte, Einbau |
+| Figuren (Pipeline des Nutzers) | **3 Echo-Bosse**: Krieger aus Splitterlicht, halb durchsichtig, grün leuchtende Fugen, jeweils in der Rüstung ihres Amts (Eisenwall: schwere Wacht-Platte mit Turmschild; Weitblick: Leder, Kapuze, Langbogen; Sternrufer: Robe, Stab, Sternsiegel auf der Brust). Dazu 2 Begleit-Echos (Schildträger, Nebelschütze), Risstruhe, Sarkophage, Rissmeisterin. Die 3 Waffen gibt es schon. |
+| Welt | Lager am Riss, drei Grüfte und Mittelgruft als Instanz, dunkel mit Laternenlicht |
+| Systeme | Ablauf (Durchgang, Siegel je Echo, Truhe nach Siegeln), Echo-Mechaniken, Lager-Vorräte (nur dort gültig, verfallen), Teleport Rissstein, Sammelbuch und Bestenliste |
+| App | nichts Eigenes: Felder und Effekte über den Baukasten (Rezepte nachladbar), Fenster für Truhe und Sammelbuch über Server-Fenster |
+| Quests | Freischalt-Quest „Das Echo im Stollen“ anpassen (drei Grüfte statt Kammern) |
+| Integration | Truhen-Tabelle, Werte, Einbau |
 
-## Entschieden (27.11.)
+## 7. Offen (Entscheidungen des Nutzers)
 
-- **Echo-Krieger:** jedes Echo nur mit einem Stil verwundbar, **feste Schwäche** je Echo, **kein Wechsel** im Kampf. Echos **auslassen** ist erlaubt (weniger Punkte, weniger Chance).
-
-- Allein **und** in Gruppen (2–4). Namen passen (Rissgrube, Rissstein, Rissmeisterin, Das Echo im Stollen).
-- Kein Pech-Schutz; Freischalten über Quest mit Zugang + Teleport-Objekt; Bank im Rissvorraum.
-
-## Offen
-
-- ~~Uralt-Teile~~ – geklärt 27.11.: Die Beute sind die **drei Waffen der Stufe 70**, Modelle liegen bei Figuren.
+1. Chancen der Truhe (1 : 500 / 1 : 250 / 1 : 120) so?
+2. Allein oder zu zweit, oder auch zu viert?
+3. Lager-Vorräte so (Fischen, Kochen, Kräuter, Laternen)?
+4. Namen der Echos und Grüfte?
+5. Zählt ein Echo noch, wenn man danach im selben Durchgang stirbt? (Vorschlag oben: nein, Durchgang verloren)
