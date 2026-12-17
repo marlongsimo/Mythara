@@ -15,6 +15,7 @@ import { ETAPPE1_GEGNER } from "../../shared/etappe1_gegner";
 import { LP_REGEN_SEK, maxLp, SKILLS, levelAus, heldenlevel } from "../../shared/kampfwerte";
 import { SPRINT_TICK, erholungJeTick } from "../../shared/sprint";
 import { deltaVon, zdPacken, type DeltaStand } from "../../shared/zdelta";
+import { SERVER_KANN } from "./auftrag";
 import { SPEZ_ALLE_S, SPEZ_PLUS, istSpezial } from "../../shared/spezial";
 import { wirkungenAktiv } from "../../shared/wirkungen";
 import { createServer } from "node:http";
@@ -432,7 +433,7 @@ function kampfVerbindung(ws: WebSocket, req: { url?: string }): void {
       kanalAuf: (k, q) => { const u = new URLSearchParams(q); if (u.has("welt") || u.has("warte") || !u.get("kampf")) { k.close(4400, "kanal"); return; } kampfVerbindung(k as unknown as WebSocket, { url: "/?" + q }); } }); return; }
   const p: Platz = { ws, sim: null, zuletzt: Date.now(), fenster: Date.now(), zahl: 0, zd: (url.searchParams.get("zd") === "1" || url.searchParams.get("zd") === "2") && process.env.ZDELTA !== "aus", zd2: url.searchParams.get("zd") === "2" && process.env.ZDELTA !== "aus" && process.env.ZDELTA2 !== "aus" /* Notschalter Stufe 2: ZDELTA2=aus */ /* Notschalter: ZDELTA=aus → wieder Vollzustände */ }; plaetze.add(p);
   console.log("Verbindung:", karte ? `Kampf ${ort}/${karte}` : "Riss", "· Held", held, "· Begleiter", mit.length);
-  const los = () => ws.send(JSON.stringify({ t: "hallo", protokoll: PROTOKOLL, tick: TICK }));
+  const los = () => ws.send(JSON.stringify({ t: "hallo", protokoll: PROTOKOLL, tick: TICK, kann: SERVER_KANN })); /* Merkmale neuer Server (17.12., server/src/auftrag.ts) */
   if (!karte) { karteNehmen(GRUNDKARTE); Object.assign(STAERKE, { lp: 1, schaden: 1, beute: null, ep: 0 }); for (const k of Object.keys(HELDENSTUFE)) delete HELDENSTUFE[k]; for (const k of Object.keys(HELDENEP)) delete HELDENEP[k]; p.sim = new Sim(held, (Date.now() ^ (Math.random() * 1e9)) >>> 0, mit); p.sim.taktSetzen(KAMPAGNE_TICK); /* Spieltakt gilt nur für die Welt */ los(); }
   else if (!KARTEN[karte] || !ORTSTUFE[ort] || !SB_URL || !SB_KEY) { console.log("Kampf abgelehnt: unbekannt oder Supabase nicht eingerichtet"); ws.close(4400, "kampf unbekannt"); plaetze.delete(p); return; }
   const frist = karte ? setTimeout(() => { if (!p.sim) { console.log("Kampf abgelehnt: keine Anmeldung binnen 10 s"); ws.close(4401, "keine anmeldung"); } }, 10000) : null;

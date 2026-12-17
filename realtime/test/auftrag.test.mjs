@@ -15,6 +15,7 @@ console.log("\nStandplatz (Teil 2)");
 { const W = A.WERKSTAETTEN.find((w) => w.id === "werkbank_osthof");
   const st = [[-6, 0], [6, 0], [0, -6], [0, 6]].map(([dx, dy]) => A.standplatz(W, W.x + dx, W.y + dy));
   check0(st.every((p) => p && !A.versperrt(Math.floor(p.x), Math.floor(p.y)) && A.werkstattErreichbar(p.x, p.y, W) && A.schalterSicht(p.x, p.y, W)), `Werkbank Osthof: von allen vier Seiten ein Platz im Raum (${st.map((p) => p && p.x + "|" + p.y).join(", ")})`); }
+check0(A.SERVER_KANN.includes("auftrag"), "Merkmal „auftrag“ für das hallo");
 check0(A.zielStelle({ art: "npc", id: "wenzel" }) && A.zielStelle({ art: "laden", id: "waffen" }).vor && A.zielStelle({ art: "station", id: "werkbank_osthof" }) && !A.zielStelle({ art: "npc", id: "gibtsnicht" }), "Ziele: Figur, Laden (mit Stehplatz), Station; Unbekanntes: null");
 
 console.log("\nAblauf (Teil 1, ohne Server)");
@@ -24,7 +25,7 @@ console.log("\nAblauf (Teil 1, ohne Server)");
   const W = A.WERKSTAETTEN.find((w) => w.id === "werkbank_osthof"), dann = { t: "handwerk", tat: "start", rezept: "x", n: 1 };
   let s = S(W.x - 8, W.y); H.auftrag(s, { ziel: { art: "station", id: "werkbank_osthof" }, dann });
   const u = gesendet.at(-1); check0(u.phase === "unterwegs" && typeof u.x === "number" && H.laeuft(s), "fern: „unterwegs“ mit Standplatz");
-  s.wx = u.x; s.wy = u.y; H.takt(); check0(gesendet.at(-1).phase === "da" && emits.at(-1).t === "handwerk" && !H.laeuft(s), "angekommen: „da“, dann die Nachricht wie von der App");
+  s.wx = u.x; s.wy = u.y; H.takt(); { const d = gesendet.at(-1); check0(d.phase === "da" && d.x === u.x && d.zx === W.x && d.zy === W.y && emits.at(-1).t === "handwerk" && !H.laeuft(s), "angekommen: „da“ mit Endstelle und Blickziel, dann die Nachricht wie von der App"); }
   s = S(W.x - 8, W.y); H.auftrag(s, { ziel: { art: "station", id: "werkbank_osthof" }, dann }); H.takt(Date.now() + A.AUFTRAG_STILL_MS + 500);
   check0(gesendet.at(-1).phase === "ab" && gesendet.at(-1).text === A.TEXT.weg, "steht still: „ab“ mit „Der Weg ist versperrt.“");
   s = S(W.x - 8, W.y); H.auftrag(s, { ziel: { art: "station", id: "werkbank_osthof" }, dann }); H.stop("u"); check0(gesendet.at(-1).phase === "ab" && !gesendet.at(-1).text && !H.laeuft(s), "selbst laufen: „ab“ ohne Text");
