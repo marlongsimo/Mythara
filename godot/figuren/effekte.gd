@@ -65,9 +65,21 @@ func ausloesen(gruppe: String, name: String, ctx: Dictionary) -> int:
 		n += 1
 	return n
 
+## Einstellungen des Spielers (Fenster Einstellungen, Barrierefreiheit): „Kampfeffekte (Partikel)“ aus = nur das Spielwichtige (Warnfelder, Name,
+## Bewegung) bleibt; „Kamerawackeln“ aus = kein Wackeln
+const SPIELWICHTIG := ["feld", "text", "bewegung"]
+static func _cfg(key: String) -> bool:
+	var cf := ConfigFile.new()
+	if cf.load("user://hud_einstellungen.cfg") == OK:
+		return bool(cf.get_value("anzeige", key, true))
+	return true
+
 func _teil(t: Dictionary, ctx: Dictionary, element: String) -> void:
 	var f := farbe(t.get("farbe"), element)
-	match String(t.get("art", "")):
+	var art := String(t.get("art", ""))
+	if not art in SPIELWICHTIG and not _cfg("fx"):
+		return
+	match art:
 		"feld": _feld(t, ctx, f)
 		"ring": for p in _orte(t, ctx): _ring(p, t, f)
 		"spirale": for p in _orte(t, ctx): _spirale(p, t, f)
@@ -361,7 +373,7 @@ func _licht(p: Vector3, t: Dictionary, f: Color) -> void:
 
 ## Kamerawackeln (abschaltbar: Werte effekte.wackeln)
 func _wackeln(t: Dictionary) -> void:
-	if not Werte.an("effekte.wackeln", true):
+	if not Werte.an("effekte.wackeln", true) or not _cfg("wackeln"):
 		return
 	var kam := haupt.get_viewport().get_camera_3d()
 	if kam == null:

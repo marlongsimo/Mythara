@@ -59,6 +59,25 @@ func _ready() -> void:
 		_pruef(get_child_count() > c0, "Spezial %s setzt Effekte (%d → %d)" % [s, c0, get_child_count()])
 	# Ereignis ohne Rezept → leerer Standard, kein Fehler
 	_pruef(E.ausloesen("ereignis", "gibtsnicht", {"quelle": Vector3.ZERO}) == 0, "unbekanntes Ereignis: nichts, kein Fehler")
+	# Barrierefreiheit: Spieler schaltet „Kampfeffekte“ aus → Warnfelder bleiben, Partikel nicht
+	var cf := ConfigFile.new()
+	var cfg_vorher := cf.load("user://hud_einstellungen.cfg") == OK
+	var fx_vorher = cf.get_value("anzeige", "fx", true)
+	cf.set_value("anzeige", "fx", false)
+	cf.save("user://hud_einstellungen.cfg")
+	var c1 := get_child_count()
+	E.ausloesen("ansage", "Frostnova", {"quelle": Vector3.ZERO, "quelle_fg": {}, "felder": felder, "t": 0.0, "name": "Frostnova"})
+	await get_tree().process_frame
+	var felder_da := false
+	var teilchen := false
+	for i in range(c1, get_child_count()):
+		var c := get_child(i)
+		if c is MultiMeshInstance3D: felder_da = true
+		if c is CPUParticles3D: teilchen = true
+	_pruef(felder_da and not teilchen, "Kampfeffekte aus: Warnfelder ja, Partikel nein")
+	cf.set_value("anzeige", "fx", fx_vorher)
+	if cfg_vorher: cf.save("user://hud_einstellungen.cfg")
+	else: DirAccess.remove_absolute(ProjectSettings.globalize_path("user://hud_einstellungen.cfg"))
 	# Abschalter
 	Werte.setzen({"effekte": {"an": false}})
 	_pruef(E.ausloesen("ansage", "Frostnova", {"quelle": Vector3.ZERO, "felder": felder, "t": 0.2}) == 0, "Schalter effekte.an aus: nichts")
