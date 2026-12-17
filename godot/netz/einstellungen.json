@@ -225,14 +225,14 @@
   "farbe_splitter": "#8fd8ff",
   "text_splitter": "◈ +{n}"
  },
- "effekte": {
-  "_hinweis": "Effekt-Baukasten (figuren/effekte.gd, Rezepte netz/effekte.json): an = alle Kampf-Effekte, wackeln = Kamerawackeln (dazu die Schalter des Spielers in den Einstellungen)",
-  "an": true,
-  "wackeln": true
- },
  "app": {
   "_hinweis": "Start: Abfrage <Server>/app.json (Wartung, Mindestversion, Hinweis). warten = Sekunden bis zum normalen Start ohne Antwort; url leer = aus der Serveradresse",
   "warten": 3.0,
   "url": ""
+ },
+ "effekte": {
+  "_hinweis": "Effekt-Baukasten (figuren/effekte.gd, Rezepte netz/effekte.json): an = alle Kampf-Effekte, wackeln = Kamerawackeln (dazu die Schalter des Spielers in den Einstellungen)",
+  "an": true,
+  "wackeln": true
  }
 }
