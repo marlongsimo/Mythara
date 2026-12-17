@@ -454,12 +454,17 @@ func _handwerk_nachricht(m: Dictionary) -> void:
 ## Kann der Server das nicht (Merkmal „auftrag“ im hallo bzw. nachladbar server.kann), gilt der alte Weg hingehen() als Rückfall.
 var _kann := {}
 var _auftrag_da: Callable
+## server.aus (nachladbar): Merkmale, die die App trotz Meldung des Servers NICHT nutzt (Notschalter ohne Build, z. B. bei einem Serverfehler)
 func kann(merkmal: String) -> bool:
+	if merkmal in Werte.liste("server.aus", []):
+		return false
 	return _kann.has(merkmal) or merkmal in Werte.liste("server.kann", [])
 
 func auftrag(ziel: Dictionary, dann, bei_da: Callable, stand := Vector2.INF, ziel_pos := Vector2.INF, weit := 0.0) -> void:
 	_aktiv_zuletzt = Time.get_ticks_msec()
-	if kann("auftrag"):
+	# ohne „dann“ (Laden, Kontor: nur ein Fenster öffnen) lehnt der Server ab („Das geht so nicht.“, Gesamttest 17.12.) → alter Weg,
+	# bis der Server „auftrag_ohne_dann“ meldet
+	if kann("auftrag") and (dann is Dictionary or kann("auftrag_ohne_dann")):
 		_ankunft = {}
 		_auftrag_da = bei_da
 		var m := {"t": "auftrag", "ziel": ziel}
@@ -1868,6 +1873,8 @@ func _nachricht(roh: String) -> void:
 	var m = JSON.parse_string(roh)
 	if not (m is Dictionary):
 		return
+	if empfangen is Array:
+		(empfangen as Array).append(m)
 	var t := String(m.get("t", ""))
 	if m.get("kann") is Array:   # Merkmale des Servers (auftrag, hieb_b, fx …), in welcher Begrüßung auch immer sie kommen
 		for k in m["kann"]:
@@ -2328,6 +2335,7 @@ func _kanal_nachricht(m: Dictionary) -> void:
 var _sterbend := {}
 ## Mitschnitt für Tests (ci/kampf_mitschnitt): ist mitschnitt ein Array, landet jeder rohe Zustand (Zeit, Wesen, Ereignisse) darin
 var mitschnitt = null
+var empfangen = null   ## Tests (ci/gesamt_probe): ist das ein Array, landet jede Welt-Nachricht (geparst) darin
 func _zustand(z: Dictionary) -> void:
 	if mitschnitt is Array:
 		(mitschnitt as Array).append({"ms": Time.get_ticks_msec(), "z": z.duplicate(true)})

@@ -165,9 +165,15 @@ func _menue(pl: String) -> void:
 		for z in R.get("ziele", []):   # Reise-Schmuck (Amulett der Wacht): reiben → Ziel wählen (eine Ladung)
 			var zid := String(z["id"])
 			akt.append({"text": Tx.t("Reiben: %s") % String(z["name"]), "sym": "✨", "tat": func(): Netz.schmuck_reiben(zid, {"platz": pl})})
-	akt.insert(0, {"text": Tx.t("Ablegen"), "sym": "⬇️", "tat": func(): Netz.inventar_ausziehen(pl), "haupt": true})
+	var ablegen := {"text": Tx.t("Ablegen"), "sym": "⬇️", "tat": func(): Netz.inventar_ausziehen(pl), "haupt": true}
+	akt.insert(0, ablegen)
 	var p: Vector2 = h.get_local_mouse_position()
-	h.fenster_oeffnen("aktionsmenue", "aktionsmenue", {"x": p.x, "y": p.y, "gruppen": [{"kopf": Bhl.name_von(id), "farbe": Bhl.name_farbe(Bhl.seltenheit(id)), "aktionen": akt}]})
+	var zeigen := func(a: Array, kopf: String):
+		h.fenster_oeffnen("aktionsmenue", "aktionsmenue", {"x": p.x, "y": p.y, "gruppen": [{"kopf": kopf if kopf != "" else Bhl.name_von(id), "farbe": Bhl.name_farbe(Bhl.seltenheit(id)), "aktionen": a}]})
+	if R.is_empty():
+		zeigen.call(akt, "")
+	else:
+		FigurenMenue.ding_fragen("ausruestung", pl, [ablegen], akt, zeigen)   # Reise-Schmuck: Ziele und Ladungen vom Server
 
 static func _gegenstandsname(id: String) -> String:
 	var g = Netz.gegenstand(id)

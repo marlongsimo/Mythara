@@ -39,5 +39,16 @@ func _ready() -> void:
 	_pruef(ergebnis[0].is_empty(), "späte Antwort wird ignoriert")
 	Netz._nachricht(JSON.stringify({"t": "aktion", "ok": false, "text": "Das geht gerade nicht. | Not now."}))
 	_pruef(String(Spielzustand.meldung.get("text", "")) == Tx.wahl("Das geht gerade nicht. | Not now."), "abgelehnte Wahl wird gemeldet")
+	# 4) Reise-Schmuck (ding): Server-Einträge hinter den festen, Rückfall = eigene Liste
+	Netz.gesendet.clear()
+	var r2 = [null, ""]
+	var F2 = load("res://hud/figurenmenue.gd")
+	F2.ding_fragen("ausruestung", "ring", [{"text": "Ablegen"}], [{"text": "Ablegen"}, {"text": "Reiben: alt"}], func(a, k): r2[0] = a; r2[1] = k)
+	_pruef(Netz.gesendet.size() == 1 and Netz.gesendet[0]["ziel"] == {"art": "ding", "platz": "ausruestung", "id": "ring"}, "Schmuck: fragt {art:ding, platz, id}")
+	Netz._nachricht(JSON.stringify({"t": "aktionen", "ziel": {"art": "ding", "platz": "ausruestung", "id": "ring"}, "kopf": "Ring der Waage (3/5)", "liste": [{"id": "kielmund", "text": "Nach Kielmund reisen | Travel to Kielmund", "sym": "reise"}]}))
+	_pruef(r2[0] is Array and r2[0].size() == 2 and r2[0][0]["text"] == "Ablegen" and r2[0][1]["sym"] == "🧭" and r2[1] == "Ring der Waage (3/5)", "Schmuck: Ablegen + Server-Ziel, Kopf mit Ladungen")
+	Netz._kann = {}
+	F2.ding_fragen("rucksack", "4", [], [{"text": "eigen"}], func(a, k): r2[0] = a)
+	_pruef(r2[0].size() == 1 and r2[0][0]["text"] == "eigen", "Schmuck ohne Merkmal: eigene Einträge")
 	print("AKTIONEN: ", "ok" if fehler == 0 else "FEHLER")
 	get_tree().quit(fehler)
