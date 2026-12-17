@@ -26,6 +26,11 @@ const lauf = (s, sek) => { for (let i = 0; i < Math.round(sek / DT); i++) s.schr
 { const { s, h } = aufbau("ranken", false); s.eingabe({ t: "spezial", an: true }, h.id); check(!h.spezMark && s.ichVon(h.id).spez === undefined, "Schalter aus: kein Markieren, nichts im Zustand"); }
 { const { s, h } = aufbau(undefined); s.eingabe({ t: "spezial", an: true }, h.id); check(!h.spezMark, "Waffe ohne Spezialangriff: kein Markieren"); }
 { const { s, h } = aufbau("ranken"); h.kw.geladen = false; s.eingabe({ t: "spezial", an: true }, h.id); check(!h.spezMark, "ungeladene Waffe: kein Markieren"); }
+/* Nutzer 17.12.: in der Admin-Welt auch ohne Ladung (Server: spezialOhneLadung je Zone), in allen anderen Welten nicht */
+{ const { s, h } = aufbau("ranken"); h.kw.geladen = false; s.spezialOhneLadung = true; s.eingabe({ t: "spezial", an: true }, h.id);
+  check(h.spezMark && s.spezialBereit(h, true), "Admin-Welt: ungeladene Waffe mit Spezial – markieren geht, „kann“ = 1"); }
+{ const { s, h } = aufbau(""); h.kw.geladen = false; s.spezialOhneLadung = true; s.eingabe({ t: "spezial", an: true }, h.id); check(!h.spezMark && !s.spezialBereit(h, true), "Admin-Welt: Waffe ohne Spezial bleibt gesperrt"); }
+{ const { s, h } = aufbau("ranken"); h.kw.geladen = false; check(s.spezialOhneLadung === false && !s.spezialBereit(h, true), "normale Welt (Standard): ungeladen gesperrt, „kann“ = 0"); }
 { const { s, h } = aufbau("ranken"); h.spezE = 49; s.eingabe({ t: "spezial", an: true }, h.id); check(!h.spezMark, "unter 50 % Energie: kein Markieren"); }
 { const { s, h } = aufbau("ranken"); s.eingabe({ t: "spezial", an: true }, h.id); s.eingabe({ t: "spezial", an: false }, h.id); check(!h.spezMark, "Markierung lässt sich zurücknehmen"); }
 /* 3. Der nächste Angriff wird zum Spezialangriff: 50 % weg, Ereignis mit Animation, nur einmal */
