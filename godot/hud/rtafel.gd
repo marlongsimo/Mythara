@@ -11,6 +11,12 @@ static func label(variante: String, text: String, pos: Vector2, breite := 0.0, a
 	l.position = pos * P
 	if breite > 0.0:
 		l.size.x = breite * P
+		# Umbruch (Build 117, Jagdfenster): ohne Umbruch ist die Mindestbreite die ganze Textzeile – die Breite oben wird darauf gestreckt, und ein
+		# danach gesetztes autowrap_mode greift nicht mehr (Text lief aus dem Fenster). Darum die Breite beim Einhängen noch einmal setzen.
+		var b := breite * P
+		l.ready.connect(func():
+			if l.autowrap_mode != TextServer.AUTOWRAP_OFF and l.size.x > b:
+				l.size.x = b, CONNECT_ONE_SHOT)
 	l.horizontal_alignment = ausr
 	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	return l
