@@ -109,7 +109,7 @@ func _ready() -> void:
 	zaehle.call("text (Würfelspiel: Giftklinge, Jägermal …)|NICHT gezeigt (kampf.texte_erlaubt)", uk2._zahlen.size() == vor3, "einzeln")
 	Spielzustand.kampf_ereignis.emit({"art": "text", "ziel_id": 5, "t": "Eisenschuss +4"})
 	zaehle.call("text (Spezialname)|gezeigt", uk2._zahlen.size() == vor3 + 1, "einzeln")
-	for tx in ["Kämpft schon mit jemand anderem", "unerreichbar"]:   # Nutzer 17.12.: diese Hinweise bleiben (sim.ts 346/415/678)
+	for tx in ["Kämpft schon mit jemand anderem", "unerreichbar", "Nachhall", "Seelenzug", "Seelenbrand"]:   # Nutzer 17.12.: diese Hinweise bleiben (sim.ts 346/415/678)
 		var v: int = uk2._zahlen.size()
 		Spielzustand.kampf_ereignis.emit({"art": "text", "ziel_id": 5, "t": tx})
 		zaehle.call("text (Hinweis „%s“)|gezeigt" % tx, uk2._zahlen.size() == v + 1, "einzeln")
