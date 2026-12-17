@@ -172,6 +172,7 @@ TESTS=(
   npc-antwort
   auftrag
   fenster
+  aktionen
   stationen-kollision
   lager-einstellbar
   lager-fest

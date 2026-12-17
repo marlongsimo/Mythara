@@ -17,7 +17,7 @@ import { nachbarfelder } from "../../shared/nebenan";
 
 /** Was nach der Ankunft ausgeführt werden darf (die bestehenden Nachrichten der App) */
 /** Was dieser Server kann – im „hallo“ der Kampfverbindung (index.ts), damit die App nur bei neuen Servern umschaltet (Godot-Spiel 17.12.) */
-export const SERVER_KANN: string[] = ["auftrag", "fenster"]; /* fenster: Server-Fenster (server/src/fenster.ts) */
+export const SERVER_KANN: string[] = ["auftrag", "fenster", "aktionen"]; /* fenster: Server-Fenster (server/src/fenster.ts) */
 export const DANN_ERLAUBT = new Set(["rede", "handwerk", "bank", "kaufen", "verkaufen", "markt", "aufheben", "beten", "holz", "berg", "fisch", "kraut", "licht", "pflanze", "wurm", "jagd", "salon", "splitterstein", "wegstein", "grotte", "faehre", "schiff", "abholen", "qding"]);
 export const ZIEL_ARTEN = ["npc", "station", "bank", "laden", "kontor", "stelle", "sammel"] as const;
 /** angekommen, wenn so nah am Standplatz (Felder) */
