@@ -2306,7 +2306,7 @@ func _zustand(z: Dictionary) -> void:
 			var e2: Dictionary = ev.duplicate()
 			# Felder wie in Spielzustand.gd beschrieben (ziel_id, art, wert) zusätzlich zum Serverformat (a, id, n)
 			e2["ziel_id"] = int(ev.get("id", -1))   # JSON liefert Floats: Dictionary.has(12.0) trifft den Schlüssel 12 NICHT (Gegner-Ziel würde nie erkannt)
-			e2["art"] = {"schaden": "schaden", "hieb": "schaden", "heil": "heilung", "null": "verfehlt", "block": "verfehlt"}.get(String(ev.get("a", "")), String(ev.get("a", "")))
+			e2["art"] = {"schaden": "schaden", "heil": "heilung", "null": "verfehlt", "block": "verfehlt"}.get(String(ev.get("a", "")), String(ev.get("a", "")))
 			e2["wert"] = ev.get("n", 0)
 			var wer = _wesen(int(ev.get("id", -1)))
 			if wer != null:
