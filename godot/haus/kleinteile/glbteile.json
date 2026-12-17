@@ -700,6 +700,13 @@
   "ry": 0.0
  },
  {
+  "glb": "wahrzeichen/stein_der_wacht.glb",
+  "x": 47.82,
+  "y": 36.29,
+  "s": 1,
+  "ry": 0.0
+ },
+ {
   "glb": "mauern/palisade_2m.glb",
   "x": 65,
   "y": 58.35,
