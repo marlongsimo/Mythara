@@ -39,3 +39,9 @@ Alles in `ci/` darf nie in ein Paket (steht in `AUSSCHLUSS_ORDNER`).
 - **Später:** Start mit dem zuletzt geladenen Stand (bzw. Build-Stand); beim nächsten Start kommt die Frage wieder (`Inhalte.spaeter`, Diag „später (xx MB)“).
 - **Pflicht:** Feld `"pflicht": true` im Manifest (Workflow `godot-inhalte.yml`, Eingabe `pflicht`, Integration & Builds) – dann nur „Jetzt laden“ mit „Dieses Update ist nötig, um weiterzuspielen.“
 - Test lokal (Paket-Server wie oben, leerer Zwischenspeicher): `godot --headless --path . res://ci/inhalte_frage_test.tscn -- inhalte`.
+
+## Nur Geändertes laden (17.12.)
+- **Problem:** Godot liest Modelle nicht bitgleich ein (zufällige Kennungen in `.import` und Szenen, Animationsdaten). Darum bekam bisher jedes Modellpaket bei jedem Bau eine neue Prüfsumme, und Build 116 sollte 203 MB nachladen, obwohl nur Karte und Farben neu waren.
+- **Lösung:** Jedes Paket bekommt im Manifest eine **Quell-Prüfsumme** `quelle`: Godot-Version, Plattform und je Datei Pfad, Inhalt und Import-Einstellungen. Die erzeugten Modelle sind bitgleich, das ist geprüft. Hat ein veröffentlichtes Paket dieselbe `quelle`, übernimmt `pakete_bauen.py` dessen Datei unverändert (gleicher Name, gleiche SHA-256), und die App lädt es nicht neu. Verglichen wird mit dem aktuellen Zeiger und den Build-Ständen aus `ci/pakete_vergleich.json`.
+- **Zweiter Import** vor dem Export: Texturen in Modellen werden sonst je nach Zeitablauf mit oder ohne Mipmaps eingelesen.
+- **Wirkung:** ab dem ersten Manifest mit `quelle`. Ältere Stände (bis Build 116) haben noch keine, dort wird einmal alles neu geladen. Das Protokoll zeigt am Ende „Gegenüber dem veröffentlichten Stand neu: … MB“ mit der Liste der neuen Pakete.
