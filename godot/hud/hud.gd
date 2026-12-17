@@ -194,6 +194,37 @@ func _bau_chat() -> void:
 	_chatbox.anfragen = _handel_anfragen
 
 # ── Minikarte, Röhren (Container: Ursprung rechts oben im nutzbaren Bereich) ──
+## Runder Karten-Knopf unten am Minikarten-Ring (Nutzer 17.12., KANON 02.12. „Weltkarte unter die Minimap“), im Stil der Nordmarke.
+## Tipp öffnet bzw. schließt die Weltkarte. Lage relativ zur Kartenmitte nachladbar: minikarte.karte_knopf [x, y] (CSS-Punkte vor dem Zoom).
+func _karten_knopf(kc: Control, cx: float, cy: float) -> void:
+	var v: Array = Werte.liste("minikarte.karte_knopf", [0.0, 84.0])
+	var k := Control.new()
+	k.name = "KartenKnopf"
+	k.position = Vector2(cx + float(v[0]) - 17.0, cy + float(v[1]) - 17.0)
+	k.size = Vector2(34, 34)
+	k.mouse_filter = Control.MOUSE_FILTER_STOP
+	k.tooltip_text = Tx.t("Karte")
+	k.draw.connect(func():
+		var c := Vector2(17, 17)
+		k.draw_circle(c, 15.0, Color("1c120a"))
+		k.draw_circle(c, 13.4, Color("c9a24a"))
+		k.draw_circle(c + Vector2(-1.4, -1.6), 10.0, Color("e8c76a"))
+		k.draw_circle(c + Vector2(-2.6, -3.0), 5.0, Color("ffe9a8"))
+		# gefaltete Karte (drei Felder) mit Wegmarke
+		var d := Color("2a170a")
+		var pts := PackedVector2Array([Vector2(8.5, 11.5), Vector2(13.5, 9.5), Vector2(20.5, 11.5), Vector2(25.5, 9.5), Vector2(25.5, 22.5), Vector2(20.5, 24.5), Vector2(13.5, 22.5), Vector2(8.5, 24.5), Vector2(8.5, 11.5)])
+		k.draw_polyline(pts, d, 1.6, true)
+		k.draw_line(Vector2(13.5, 9.5), Vector2(13.5, 22.5), d, 1.2, true)
+		k.draw_line(Vector2(20.5, 11.5), Vector2(20.5, 24.5), d, 1.2, true)
+		k.draw_circle(Vector2(17.0, 16.0), 1.8, Color("9b2a1a")))
+	k.gui_input.connect(func(e: InputEvent):
+		if e is InputEventMouseButton and e.button_index == MOUSE_BUTTON_LEFT and not e.pressed:
+			FZier.verbraucht()
+			fenster_oeffnen("karte", "karte")
+		elif e is InputEventMouseButton and e.button_index == MOUSE_BUTTON_LEFT:
+			FZier.verbraucht())
+	kc.add_child(k)
+
 func _bau_karte() -> void:
 	var _kc := Control.new()
 	_kc.name = "Minikarte"
@@ -242,6 +273,7 @@ func _bau_karte() -> void:
 		n.draw_circle(c + Vector2(-2.6, -3.0), 4.6, Color("ffe9a8"))
 		n.draw_string(Stil.schrift_titel(), Vector2(c.x - 4.6, c.y + 4.6), "N", HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color("2a170a")))
 	_kc.add_child(n)
+	_karten_knopf(_kc, cx, cy)
 	# Röhren links der Karte
 	_balken = Control.new()
 	_balken.position = Vector2(-262.0, 40.0)
@@ -507,7 +539,7 @@ static func knoepfe() -> Array:
 		return KNOEPFE
 	return KNOEPFE.map(func(e): return ["jagd", "Jagdauftrag", ""] if e[0] == "karte" else e)
 
-const FENSTER_DATEI := {"rucksack": "inventar", "stil": "stil", "karte": "karte", "quests": "quests", "teleport": "teleport", "ausruestung": "ausruestung", "spieler": "spieler", "skills": "skills", "einstellungen": "einstellungen", "jagd": "jagd"}
+const FENSTER_DATEI := {"rucksack": "inventar", "stil": "stil", "karte": "karte", "quests": "quests", "teleport": "teleport", "ausruestung": "ausruestung", "spieler": "spieler", "skills": "skills", "einstellungen": "einstellungen", "jagd": "jagdstand"}   # Leiste „Jagd“: Seitenfenster wie der Rucksack (17.12.); die Jagdtafel öffnet weiter fenster_jagd
 
 var _kopfanzeige: Control
 ## Aktionsklick auf einen Gegner (Angreifen/Ansprechen): oben „Angreifen: Wolf“ + „Lv N“ in Gefahrenfarbe – wie live (tatZeigen mit lv, #98).
