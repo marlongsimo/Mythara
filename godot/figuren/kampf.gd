@@ -164,40 +164,40 @@ func _ereignis(e: Dictionary) -> void:
 	if art == "spezial":
 		_spezial(e)
 		return
+	if art == "hieb":
+		_hieb(e)
+		return
 	var ziel := int(e.get("ziel_id", -1))   # JSON-Zahlen sind Floats; Dictionary.has(12.0) trifft den Schlüssel 12 nicht
 	var pos: Vector2 = e.get("pos", Vector2.ZERO)
 	var gegner_ziel := Spielzustand.gegner.has(ziel)
 	if art == "schaden" or art == "kritisch" or art == "verfehlt":
 		if gegner_ziel:
-			# der Held (oder ein Mitspieler) greift an: Angriffsbewegung des Helden, Treffer beim Gegner
-			if not haupt.held.is_empty():
-				var waffe := String(Spielzustand.held.get("waffe", "schwert"))
-				var eigen := String(haupt.FIG.get(String(haupt.held.get("art", "")), {}).get("angriff", ""))   # Nischenwaffe: eigener Angriff (aussehen.gd HALTUNG)
-				_bewegung(haupt.held, eigen if eigen != "" else ANGRIFF_WAFFE.get(waffe, "stich"), 0.6)
-				# Held und Gegner drehen sich zueinander (wie im Web: Held blickt zum Ziel, das Ziel zum Angreifer)
-				var gp: Vector2 = Spielzustand.gegner[ziel].get("pos", pos)
-				var hp: Vector2 = Spielzustand.held.get("pos", gp)
-				_zuwenden(haupt.held, hp, gp)
-				_zuwenden(_gegner_fg(ziel), gp, hp)
+			# Treffer am Gegner: nur die Trefferbewegung. Die Angriffsbewegung kommt vom Ereignis „hieb“ des Angreifers (_hieb) – bisher spielte
+			# JEDER Schaden am Gegner (auch von Mitspielern) und jeder „hieb“ eines Gegners den Angriff des eigenen Helden (Build 118: Wüstenwind „zu schnell“)
 			if art != "verfehlt":
 				_bewegung(_gegner_fg(ziel), "treffer", 0.45)
-		elif bool(e.get("ich", false)):
-			# der nächste Gegner greift den Helden an
-			var best = null
-			var bd := 4.5
-			for gid in Spielzustand.gegner:
-				var g: Dictionary = Spielzustand.gegner[gid]
-				if g.get("tot", false) or not g.has("pos"):
-					continue
-				var d: float = (g["pos"] as Vector2).distance_to(pos)
-				if d < bd:
-					bd = d
-					best = gid
-			if best != null:
-				var typ := String(Spielzustand.gegner[best].get("art", ""))
-				var a := String(haupt.FIG.get(typ, {}).get("angriff", "angriff"))
-				_bewegung(_gegner_fg(best), a, 0.7)
-				var gpos: Vector2 = Spielzustand.gegner[best]["pos"]
-				_zuwenden(_gegner_fg(best), gpos, pos)    # der Angreifer blickt zum Helden
-				if not haupt.held.is_empty():
-					_zuwenden(haupt.held, pos, gpos)      # der Held blickt zum Angreifer
+
+## Angriffsbewegung (sim.ts: {a:"hieb", id: ANGREIFER} bei jedem Angriff, wie im Web kampf.ts hieb(id)). Eigener Held: Bewegung nach Waffe,
+## Blick zum eigenen Ziel; Gegner: seine Angriffsbewegung, Blick zum Helden, wenn der in Reichweite steht.
+func _hieb(e: Dictionary) -> void:
+	var wer := int(e.get("ziel_id", -1))   # bei „hieb“ ist id der Angreifer
+	if bool(e.get("ich", false)):
+		if haupt.held.is_empty():
+			return
+		var waffe := String(Spielzustand.held.get("waffe", "schwert"))
+		var eigen := String(haupt.FIG.get(String(haupt.held.get("art", "")), {}).get("angriff", ""))   # Nischenwaffe: eigener Angriff (aussehen.gd HALTUNG)
+		_bewegung(haupt.held, eigen if eigen != "" else ANGRIFF_WAFFE.get(waffe, "stich"), 0.6)
+		var zid := int(Spielzustand.kampf.get("ziel_id", 0))
+		if Spielzustand.gegner.has(zid) and Spielzustand.gegner[zid].has("pos"):
+			var gp: Vector2 = Spielzustand.gegner[zid]["pos"]
+			var hp: Vector2 = Spielzustand.held.get("pos", gp)
+			_zuwenden(haupt.held, hp, gp)
+			_zuwenden(_gegner_fg(zid), gp, hp)
+		return
+	if Spielzustand.gegner.has(wer):
+		var g: Dictionary = Spielzustand.gegner[wer]
+		_bewegung(_gegner_fg(wer), String(haupt.FIG.get(String(g.get("art", "")), {}).get("angriff", "angriff")), 0.7)
+		if g.has("pos") and Spielzustand.held.has("pos") and (g["pos"] as Vector2).distance_to(Spielzustand.held["pos"]) < 4.5:
+			_zuwenden(_gegner_fg(wer), g["pos"], Spielzustand.held["pos"])
+			if not haupt.held.is_empty():
+				_zuwenden(haupt.held, Spielzustand.held["pos"], g["pos"])

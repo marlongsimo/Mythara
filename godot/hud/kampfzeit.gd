@@ -14,7 +14,7 @@ static func verbinden() -> void:
 
 static func _ereignis(e: Dictionary) -> void:
 	var art := String(e.get("art", ""))
-	if art not in ["schaden", "kritisch", "verfehlt"]:
+	if art not in ["schaden", "kritisch", "verfehlt", "hieb"]:   # hieb: eigener Angriff (ich) zählt wie im Web als Kampf
 		return
 	var eigenes_ziel := int(Spielzustand.kampf.get("ziel_id", 0))
 	if bool(e.get("ich", false)) or (eigenes_ziel != 0 and int(e.get("ziel_id", -1)) == eigenes_ziel):

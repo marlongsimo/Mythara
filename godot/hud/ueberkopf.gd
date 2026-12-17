@@ -34,8 +34,8 @@ const SPLAT_PUNKTE := [[32,3],[38,15],[50,8],[47,22],[61,24],[50,33],[60,44],[46
 const SPLAT_DAUER := 1.1
 func _ereignis(e: Dictionary) -> void:
 	var art := String(e.get("art", "schaden"))
-	if art == "heilung":
-		return   # live gibt es keinen Heil-Fleck
+	if art not in ["schaden", "kritisch", "verfehlt"]:
+		return   # nur Treffer bekommen einen Fleck (live gibt es keinen Heil-Fleck). Build 118: „hieb“, „spezial“, „ansage“ … malten eine blaue 0
 	var n := 0 if art == "verfehlt" else int(e.get("wert", 0))
 	var id = e.get("ziel_id", "")
 	var gleich := 0
