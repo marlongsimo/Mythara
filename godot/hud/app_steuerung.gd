@@ -51,9 +51,13 @@ static func bewerten(j: Dictionary, stand: int, plattform: String) -> Dictionary
 				var lokal := Time.get_datetime_dict_from_unix_time(unix + int(Time.get_time_zone_from_system().get("bias", 0)) * 60)
 				t += "\n" + Inhalte._text("Voraussichtlich bis %02d:%02d Uhr.", "Expected until %02d:%02d.") % [lokal.hour, lokal.minute]
 		return {"art": "wartung", "text": t, "store": ""}
-	if aelter(stand, v.get("min")):
+	var mn = v.get("min")
+	var em = v.get("empfohlen")
+	if mn is Dictionary: mn = mn.get(plattform)   # je Plattform {ios, android} (eigene Lauf-Nummern)
+	if em is Dictionary: em = em.get(plattform)
+	if aelter(stand, mn):
 		return {"art": "update", "text": Inhalte._text("Diese Version ist zu alt. Bitte lade das Update aus dem Store.", "This version is too old. Please get the update from the store."), "store": store}
-	if aelter(stand, v.get("empfohlen")):
+	if aelter(stand, em):
 		return {"art": "empfohlen", "text": Inhalte._text("Es gibt ein Update für Riftmere.", "There is an update for Riftmere."), "store": store}
 	if String(j.get("hinweis", "")) != "":
 		return {"art": "hinweis", "text": Tx.wahl(String(j["hinweis"])), "store": ""}

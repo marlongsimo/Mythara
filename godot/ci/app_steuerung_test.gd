@@ -34,5 +34,6 @@ func _ready() -> void:
 		_pruef(j.get("hinweis", "") == "probe", "Abruf vom Testserver: %s" % str(j))
 	else:
 		_pruef(j.is_empty() and dauer <= Werte.zahl("app.warten", 3.0) + 0.5, "kein Server: {} nach %.1f s" % dauer)
+	_pruef(A.bewerten({"version": {"min": {"ios": 120, "android": 50}}}, 119, "ios")["art"] == "update" and A.bewerten({"version": {"min": {"ios": 120, "android": 50}}}, 119, "android")["art"] == "", "min je Plattform")
 	print("APP_STEUERUNG: ", "ok" if fehler == 0 else "FEHLER")
 	get_tree().quit(fehler)
