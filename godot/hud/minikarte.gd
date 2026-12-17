@@ -71,7 +71,8 @@ func _gui_input(ev: InputEvent) -> void:
 			var a: float = ((q[0] as Vector2) - (q[1] as Vector2)).length()
 			var r := a / _pinch_ab
 			if r > 1.3 or r < 0.77:
-				zoom_stufe(1 if r > 1.0 else -1)
+				if Werte.an("minikarte.finger_zoom", false):   # Nutzer 17.12.: Minikarte nicht zoombar (Schalter, Standard aus)
+					zoom_stufe(1 if r > 1.0 else -1)
 				_pinch_ab = a
 		accept_event()
 		return
@@ -89,7 +90,8 @@ func _gui_input(ev: InputEvent) -> void:
 		_druck = false
 		p = ev.position
 	elif ev is InputEventMouseButton and ev.pressed and (ev.button_index == MOUSE_BUTTON_WHEEL_UP or ev.button_index == MOUSE_BUTTON_WHEEL_DOWN):
-		zoom_stufe(1 if ev.button_index == MOUSE_BUTTON_WHEEL_UP else -1)
+		if Werte.an("minikarte.finger_zoom", false):
+			zoom_stufe(1 if ev.button_index == MOUSE_BUTTON_WHEEL_UP else -1)
 		accept_event()
 		return
 	if p == Vector2.INF:
