@@ -58,6 +58,7 @@ func _ready() -> void:
 	Spielzustand.quests_geaendert.connect(_abschluss_pruefen)
 	# Etappe 1, Jagdaufträge: Tafel/Meisterin → Fenster; der laufende Auftrag über das Leistensymbol „Jagdauftrag“
 	Spielzustand.jagd_zeigen.connect(func(d: Dictionary): fenster_oeffnen("jagd", "jagd", d))
+	Spielzustand.server_fenster.connect(_server_fenster)
 	Spielzustand.etappen_geaendert.connect(func(): _neu())   # Etappe 1: Jagd-Symbol statt Karte in der Leiste
 	# Etappe 2, Lichtergrotte: Fenster (Liam, Lichtkiste, Ende eines Durchgangs) und die Leiste oben während eines Durchgangs
 	Spielzustand.grotte_zeigen.connect(func(): fenster_oeffnen("grotte", "grotte", {}))
@@ -714,6 +715,17 @@ func _ueberlagerung_oeffnen(datei: String, daten) -> void:
 	inh.position = Vector2.ZERO
 	add_child(inh)
 	_ueber = inh
+
+## Server-Fenster öffnen (gleiche id: neu aufbauen) oder auf {zu:true} schließen
+func _server_fenster(d: Dictionary) -> void:
+	var id := "server:" + String(d.get("id", ""))
+	if bool(d.get("zu", false)):
+		if _offen == id:
+			fenster_schliessen()
+		return
+	if _offen == id:
+		fenster_schliessen(true)
+	fenster_oeffnen("server", id, d)
 
 func fenster_schliessen(stumm := false) -> void:
 	if _offen != "" and not stumm:
