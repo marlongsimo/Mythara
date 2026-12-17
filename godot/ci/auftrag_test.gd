@@ -24,8 +24,10 @@ func _ready() -> void:
 	_pruef(Netz.gesendet.filter(func(x): return x.get("t") == "auftrag").is_empty() and not Netz._ankunft.is_empty(), "ohne „dann“ (Laden): alter Weg, sonst sagt der Server „Das geht so nicht.“")
 	Netz._ankunft = {}
 	Netz._nachricht(JSON.stringify({"t": "willkommen", "kann": ["auftrag", "auftrag_ohne_dann"]}))
-	_pruef(not Netz.kann("auftrag_ohne_dann"), "Notschalter server.aus: auftrag_ohne_dann bleibt aus, auch wenn der Server es meldet")
 	var Dw: Dictionary = (Werte._daten() as Dictionary).duplicate(true)
+	Dw["server"]["aus"] = ["auftrag_ohne_dann"]
+	Werte.setzen(Dw)
+	_pruef(not Netz.kann("auftrag_ohne_dann"), "Notschalter server.aus: auftrag_ohne_dann bleibt aus, auch wenn der Server es meldet")
 	Dw["server"]["aus"] = []
 	Werte.setzen(Dw)
 	Netz.gesendet.clear()
