@@ -1828,6 +1828,8 @@ func _nachricht(roh: String) -> void:
 	var m = JSON.parse_string(roh)
 	if not (m is Dictionary):
 		return
+	if empfangen is Array:
+		(empfangen as Array).append(m)
 	var t := String(m.get("t", ""))
 	if m.get("kann") is Array:   # Merkmale des Servers (auftrag, hieb_b, fx …), in welcher Begrüßung auch immer sie kommen
 		for k in m["kann"]:
@@ -2281,6 +2283,7 @@ func _kanal_nachricht(m: Dictionary) -> void:
 var _sterbend := {}
 ## Mitschnitt für Tests (ci/kampf_mitschnitt): ist mitschnitt ein Array, landet jeder rohe Zustand (Zeit, Wesen, Ereignisse) darin
 var mitschnitt = null
+var empfangen = null   ## Tests (ci/gesamt_probe): ist das ein Array, landet jede Welt-Nachricht (geparst) darin
 func _zustand(z: Dictionary) -> void:
 	if mitschnitt is Array:
 		(mitschnitt as Array).append({"ms": Time.get_ticks_msec(), "z": z.duplicate(true)})
