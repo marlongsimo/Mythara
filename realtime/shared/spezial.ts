@@ -6,7 +6,7 @@
  * Schalter: Etappe 1 je Welt (shared/etappen.ts); der Server setzt Sim.spezialAn je Zone.
  */
 export type SpezialId = "ranken" | "bruch" | "wirbelwind" | "arkansiegel" | "eisenschuss";
-export interface SpezialDef { name: string; /** Animation am Helden (held4mann/held4frau, #236) */ anim: string;
+export interface SpezialDef { name: string; /** Animation am Helden (held4mann/held4frau, #236) */ anim: string; /** Effekt-Rezept der App (netz/effekte.json, 17.12.) – fehlt es, gilt die Spezial-Id */ fx?: string;
   /** Schaden × (Waldgottstab: 0,75) */ schadenMal?: number; /** festhalten (s): kann nicht laufen, greift weiter an – auch Bosse */ fest?: number;
   /** alle Verteidigungen × (1 − senkung) für dauer s, ohne Stapeln (ein neuer Treffer frischt nur auf) */ senkung?: number; dauer?: number;
   /** Wirbelwind: ein zweiter Stoß gleich danach (selber Schaden, trifft mit dem ersten; nur Optik von Kreuzen, getroffen wird ein Ziel) */ zweiter?: boolean;
