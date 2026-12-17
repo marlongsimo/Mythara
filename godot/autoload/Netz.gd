@@ -2308,6 +2308,15 @@ func _zustand(z: Dictionary) -> void:
 			e2["ziel_id"] = int(ev.get("id", -1))   # JSON liefert Floats: Dictionary.has(12.0) trifft den Schlüssel 12 NICHT (Gegner-Ziel würde nie erkannt)
 			e2["art"] = {"schaden": "schaden", "heil": "heilung", "null": "verfehlt", "block": "verfehlt"}.get(String(ev.get("a", "")), String(ev.get("a", "")))
 			e2["wert"] = ev.get("n", 0)
+			# Effekt-Baukasten (figuren/effekte.gd): Felder und Punkte der Boss-Ereignisse in Godot-Felder umrechnen (wie die Wesen: + Zone − URSPRUNG)
+			if ev.get("felder") is Array:
+				var fg_l: Array = []
+				for c in ev["felder"]:
+					if c is Array and c.size() >= 2:
+						fg_l.append(Vector2(float(c[0]) + dx, float(c[1]) + dy))
+				e2["felder_g"] = fg_l
+			if ev.has("x") and ev.has("y"):
+				e2["ort_g"] = Vector2(float(ev["x"]) + dx, float(ev["y"]) + dy)
 			var wer = _wesen(int(ev.get("id", -1)))
 			if wer != null:
 				e2["pos"] = wer.pos
