@@ -16,6 +16,7 @@ import { LP_REGEN_SEK, maxLp, SKILLS, levelAus, heldenlevel } from "../../shared
 import { SPRINT_TICK, erholungJeTick } from "../../shared/sprint";
 import { deltaVon, zdPacken, type DeltaStand } from "../../shared/zdelta";
 import { appSteuerung } from "./appsteuerung";
+import { SERVER_KANN } from "./auftrag";
 import { SPEZ_ALLE_S, SPEZ_PLUS, istSpezial } from "../../shared/spezial";
 import { wirkungenAktiv } from "../../shared/wirkungen";
 import { createServer } from "node:http";
@@ -33,7 +34,7 @@ import { tempoMal } from "../../shared/wirkungen";
 import { todAn, todArtBei, todBuchen, haufenVon, meldungMerken } from "./tod";
 import { herkunftMelden, herkunftTabelle } from "./herkunft";
 import { statStarten, statZaehlen, statXp, statBuchen, statBildzeitBuchen, toeterVon } from "./statistik";
-import { weltVerbindung, wegsteinZielNehmen, streuenMit, stelleMerken , aussehenJe, imKampfPruefer, heilenMit, trankExtraMit, kampfTaktMit, weltOnline, adminOnline, istAdmin, stufeSetzen, belegtAbweisen, systemAn, VOLLES_LEBEN } from "./welt";
+import { weltVerbindung, wegsteinZielNehmen, streuenMit, stelleMerken , aussehenJe, imKampfPruefer, heilenMit, trankExtraMit, kampfTaktMit, laufenMit, auftragStop, weltOnline, adminOnline, istAdmin, stufeSetzen, belegtAbweisen, systemAn, VOLLES_LEBEN } from "./welt";
 import * as Sitz from "./sitz";
 import { trankHeilungBei } from "../../shared/gegenstaende";
 import { HeldV1, heldV1Lesen, angelegtPruefen, kampfwerteVon, v1Takt, stilPruefen } from "./kampfv1";
@@ -141,6 +142,8 @@ jagdEinrichten({ sb, senden: (nutzer, m) => anNutzer(nutzer, m), frei: (nutzer, 
 /* Zustände der Kampfwelt an die Browser: gesendet bzw. weggelassen (Puffer der Verbindung voll, ≥ 64 KB) – jede Minute in die Statistik (art „netz“, Wache: rpg_stat_tag) */
 const ZUSTAENDE = { gesendet: 0, uebersprungen: 0 };
 setInterval(() => { if (ZUSTAENDE.gesendet) statZaehlen("netz", "z_gesendet", 0, ZUSTAENDE.gesendet); if (ZUSTAENDE.uebersprungen) { statZaehlen("netz", "z_uebersprungen", 0, ZUSTAENDE.uebersprungen); console.log("Netz: Zustände weggelassen (Puffer voll):", ZUSTAENDE.uebersprungen, "von", ZUSTAENDE.gesendet + ZUSTAENDE.uebersprungen); } ZUSTAENDE.gesendet = 0; ZUSTAENDE.uebersprungen = 0; }, 60_000).unref();
+laufenMit((nutzer, x, y) => { for (const Z of zonen.values()) for (const p of Z.spieler) { if (!p.kampf || p.kampf.nutzer !== nutzer || !p.heldId) continue; const h = Z.sim.nach(p.heldId), U = Z.sim.ursprung || [0, 0]; if (!h || h.tot) return "kein";
+  Z.sim.eingabe({ t: "lauf", x: x - U[0], y: y - U[1] }, p.heldId); return h.pfad.length || Math.hypot(h.x - (x - U[0]), h.y - (y - U[1])) < 0.8 ? "ok" : "weg"; } return "kein"; }); /* Server-Auftrag (17.12., welt.ts/auftrag.ts) */
 kampfTaktMit((nutzer) => { for (const Z of zonen.values()) for (const p of Z.spieler) { if (!p.kampf || p.kampf.nutzer !== nutzer || !p.heldId) continue; const h = Z.sim.nach(p.heldId); if (h && !h.tot) angriffVerzoegern(h); return; } });
 /** Etappe 1, Berserker-Amulett: solange getragen heilt Essen weniger (Tränke, Gebete nicht) */
 const essenMal = (nutzer: string, v: { art: string }): number => { if (v.art !== "Essen") return 1; const iv = inventarVon(nutzer); return 1 - (sonderVon(iv ? iv.angelegt : undefined).essenWeniger || 0); };
@@ -433,7 +436,7 @@ function kampfVerbindung(ws: WebSocket, req: { url?: string }): void {
       kanalAuf: (k, q) => { const u = new URLSearchParams(q); if (u.has("welt") || u.has("warte") || !u.get("kampf")) { k.close(4400, "kanal"); return; } kampfVerbindung(k as unknown as WebSocket, { url: "/?" + q }); } }); return; }
   const p: Platz = { ws, sim: null, zuletzt: Date.now(), fenster: Date.now(), zahl: 0, zd: (url.searchParams.get("zd") === "1" || url.searchParams.get("zd") === "2") && process.env.ZDELTA !== "aus", zd2: url.searchParams.get("zd") === "2" && process.env.ZDELTA !== "aus" && process.env.ZDELTA2 !== "aus" /* Notschalter Stufe 2: ZDELTA2=aus */ /* Notschalter: ZDELTA=aus → wieder Vollzustände */ }; plaetze.add(p);
   console.log("Verbindung:", karte ? `Kampf ${ort}/${karte}` : "Riss", "· Held", held, "· Begleiter", mit.length);
-  const los = () => ws.send(JSON.stringify({ t: "hallo", protokoll: PROTOKOLL, tick: TICK }));
+  const los = () => ws.send(JSON.stringify({ t: "hallo", protokoll: PROTOKOLL, tick: TICK, kann: SERVER_KANN })); /* Merkmale neuer Server (17.12., server/src/auftrag.ts) */
   if (!karte) { karteNehmen(GRUNDKARTE); Object.assign(STAERKE, { lp: 1, schaden: 1, beute: null, ep: 0 }); for (const k of Object.keys(HELDENSTUFE)) delete HELDENSTUFE[k]; for (const k of Object.keys(HELDENEP)) delete HELDENEP[k]; p.sim = new Sim(held, (Date.now() ^ (Math.random() * 1e9)) >>> 0, mit); p.sim.taktSetzen(KAMPAGNE_TICK); /* Spieltakt gilt nur für die Welt */ los(); }
   else if (!KARTEN[karte] || !ORTSTUFE[ort] || !SB_URL || !SB_KEY) { console.log("Kampf abgelehnt: unbekannt oder Supabase nicht eingerichtet"); ws.close(4400, "kampf unbekannt"); plaetze.delete(p); return; }
   const frist = karte ? setTimeout(() => { if (!p.sim) { console.log("Kampf abgelehnt: keine Anmeldung binnen 10 s"); ws.close(4401, "keine anmeldung"); } }, 10000) : null;
@@ -505,6 +508,7 @@ function kampfVerbindung(ws: WebSocket, req: { url?: string }): void {
     if ((e as { t: string }).t === "arbeit") { /* Etappe 2: Schlag für die Berufsphase eines Skilling-Bosses – Berufslevel und Werkzeug prüft der Server, nicht der Browser */
       const n = p.kampf && p.kampf.nutzer; if (!n || !etappeFuer(2, n)) return; const hat = new Set(besitztInv(n)), holz = BEILE.some((b) => hat.has(b.g)), berg = SPITZHACKEN.some((b) => hat.has(b.g)), beruf = (e as { beruf?: unknown }).beruf;
       const ok = beruf === BERUF ? holz : beruf === BERUF_BERG ? berg : false; if (!ok) return; (e as { lv?: number }).lv = levelAus(berufXpInv(n, beruf as string)); }
+    { const t = (e as { t: string }).t; if ((t === "lauf" || t === "ziel") && p.kampf && p.kampf.nutzer) auftragStop(p.kampf.nutzer); } /* Server-Auftrag (17.12.): selbst laufen oder ein Ziel wählen beendet ihn */
     try { if (p.sim) p.sim.eingabe(e); else if (p.haupt && p.haupt.sim && p.heldId) p.haupt.sim.eingabe(e, p.heldId); else if (p.zone && p.heldId) p.zone.sim.eingabe(e, p.heldId); } catch (err) { console.error("Eingabe:", (err as Error).message); }
   });
   const weg = () => { if (!plaetze.has(p)) return; plaetze.delete(p); if (frist) clearTimeout(frist);
