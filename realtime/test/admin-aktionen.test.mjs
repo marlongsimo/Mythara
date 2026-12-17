@@ -58,6 +58,10 @@ try {
   let r = await aktion(a, { t: "admin_aktionen" }); check(r && r.ok && Array.isArray(r.liste) && r.liste.some((x) => x.id === "ladungen_auffuellen" && x.name && x.kategorie), "Admin in Riftmere Admin: Liste kommt vom Server");
   r = await aktion(a, { t: "admin_aktion", id: "ladungen_auffuellen" }); check(r && r.ok && r.id === "ladungen_auffuellen" && typeof r.text === "string", `ausführen: ok („${r && r.text}“)`);
   r = await aktion(a, { t: "admin_aktion", id: "gibtsnicht" }); check(r && !r.ok, "unbekanntes Werkzeug: abgelehnt");
+  { const vor = a.alle.length; r = await aktion(a, { t: "admin_aktion", id: "fenster_probe" }); await warte(300); const f = a.alle.slice(vor).find((m) => m.t === "fenster" && m.id === "probe");
+    check(r && r.ok && f && Array.isArray(f.teile) && f.teile.some((b) => b.art === "liste"), "Werkzeug „Server-Fenster ausprobieren“: der Server schickt das Fenster");
+    const vor2 = a.alle.length; a.ws.send(JSON.stringify({ t: "fenster", id: "probe", knopf: "ok", werte: { menge: 5, wahl: "a" } })); await warte(400);
+    check(a.alle.slice(vor2).some((m) => m.t === "chat" && /Fenster: ok/.test(m.text) && /"menge":5/.test(m.text)), "Knopf der App kommt beim Server an (mit Werten)"); }
   const a1 = await verbinden(TA, ""); await warte(2500);
   r = await aktion(a1, { t: "admin_aktion", id: "ladungen_auffuellen" }); check(r && !r.ok, "derselbe Admin in Riftmere 1: abgelehnt");
   const b = await verbinden(TB, "admin"); await warte(2500);

@@ -7,5 +7,6 @@ export interface AdminAktion { id: string; name: string; kategorie: string; text
 export const ADMIN_AKTIONEN: AdminAktion[] = [
   { id: "ladungen_auffuellen", name: "Ladungen auffüllen", kategorie: "Inventar",
     text: "Angelegte Waffe, Wegstein und Reise-Schmuck (angelegt, Rucksack, Bank) auf die Höchstzahl." },
+  { id: "fenster_probe", name: "Server-Fenster ausprobieren", kategorie: "Werkzeuge", text: "Zeigt ein Beispiel-Fenster mit allen Bausteinen (Server-Fenster, 17.12.)." },
 ];
 export const adminAktion = (id: string): AdminAktion | undefined => ADMIN_AKTIONEN.find((a) => a.id === id);

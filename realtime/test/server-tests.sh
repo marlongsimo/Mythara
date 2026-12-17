@@ -171,6 +171,7 @@ TESTS=(
   markt
   npc-antwort
   auftrag
+  fenster
   stationen-kollision
   lager-einstellbar
   lager-fest
