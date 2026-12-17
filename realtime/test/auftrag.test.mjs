@@ -16,6 +16,7 @@ console.log("\nStandplatz (Teil 2)");
   const st = [[-6, 0], [6, 0], [0, -6], [0, 6]].map(([dx, dy]) => A.standplatz(W, W.x + dx, W.y + dy));
   check0(st.every((p) => p && !A.versperrt(Math.floor(p.x), Math.floor(p.y)) && A.werkstattErreichbar(p.x, p.y, W) && A.schalterSicht(p.x, p.y, W)), `Werkbank Osthof: von allen vier Seiten ein Platz im Raum (${st.map((p) => p && p.x + "|" + p.y).join(", ")})`); }
 check0(A.SERVER_KANN.includes("auftrag"), "Merkmal „auftrag“ für das hallo");
+{ const L = A.zielStelle({ art: "laden", id: "waffen" }), p = A.standplatz(L, 6480, 6440); check0(p && p.x === L.vor[0] && p.y === L.vor[1], `Laden „waffen“: der Kundenplatz vor dem Tresen, nicht hinter ihm (${p && p.x + "|" + p.y})`); }
 check0(A.zielStelle({ art: "npc", id: "wenzel" }) && A.zielStelle({ art: "laden", id: "waffen" }).vor && A.zielStelle({ art: "station", id: "werkbank_osthof" }) && !A.zielStelle({ art: "npc", id: "gibtsnicht" }), "Ziele: Figur, Laden (mit Stehplatz), Station; Unbekanntes: null");
 
 console.log("\nSammelstellen (Godot-Spiel 17.12.)");
