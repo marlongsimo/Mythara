@@ -9,12 +9,12 @@ await build({ entryPoints: [new URL("../server/src/fenster.ts", import.meta.url)
 const F = await import(datei); fs.unlinkSync(datei);
 let f = 0; const check = (ok, t) => { console.log((ok ? "  ✓ " : "  ✗ ") + t); if (!ok) f++; };
 const def = { id: "probe", titel: "Probe | Test", breite: "mittel", teile: [
-  { art: "text", text: "Hallo | Hello", stil: "titel" }, { art: "bild", ding: "ring_waage" }, { art: "bild", url: "https://boese.example/x.png" }, { art: "bild", url: "img/objekte3d/schmuck/symbole/ring_waage.webp" },
+  { art: "text", text: "Hallo | Hello", stil: "titel" }, { art: "bild", ding: "ring_waage" }, { art: "bild", url: "https://boese.example/x.png" }, { art: "bild", url: "img/objekte3d/schmuck/symbole/ring_waage.webp" }, { art: "bild", url: "godot/hud/bilder/am_sym_1f3e6.png" },
   { art: "liste", id: "wahl", wahl: true, eintraege: [{ id: "a", text: "A" }, { id: "b", text: "B" }] }, { art: "eingabe", id: "menge", zahl: true, min: 1, max: 9 },
   { art: "unbekannt", text: "x" }, { art: "reihe", teile: [{ art: "knopf", id: "ok", text: "OK", stil: "haupt" }, { art: "knopf", id: "zu", text: "Zu", zu: true }, { art: "reihe", teile: [] }] }] };
 console.log("\nBeschreibung prüfen");
 { const p = F.fensterPruefen(def), arten = p.teile.map((b) => b.art);
-  check(typeof p === "object" && arten.join() === "text,bild,bild,liste,eingabe,reihe" && p.teile[5].teile.length === 2, `nur bekannte Bausteine, fremde Bild-Adresse und Reihe in Reihe fallen weg (${arten.join(", ")})`);
+  check(typeof p === "object" && arten.join() === "text,bild,bild,liste,eingabe,reihe" && p.teile[5].teile.length === 2, `nur bekannte Bausteine, fremde und img/-Bild-Adressen (die App kennt nur godot/hud/bilder/) und Reihe in Reihe fallen weg (${arten.join(", ")})`);
   check(F.fensterPruefen({ id: "x", titel: "leer", teile: [] }) === "Fenster ohne Inhalt" && F.fensterPruefen({ id: "böse id!", titel: "", teile: [{ art: "trenner" }] }) === "Fenster ohne gültige id", "ohne Inhalt oder mit kaputter id: abgelehnt");
   check(F.fensterPruefen({ id: "lang", titel: "", teile: Array.from({ length: 100 }, () => ({ art: "trenner" })) }).teile.length === F.FENSTER_GRENZEN.teile, `höchstens ${F.FENSTER_GRENZEN.teile} Bausteine`); }
 console.log("\nAntworten und Schließen");
