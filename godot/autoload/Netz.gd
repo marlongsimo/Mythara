@@ -203,6 +203,7 @@ func beitreten() -> void:
 func _verbinden() -> void:
 	if _ws != null:
 		return
+	_kann = {}   # neue Verbindung: Merkmale kommen mit der Begrüßung neu
 	var t := await Konto.token()   # frischt ein abgelaufenes Token selbst auf
 	if t == "":
 		if Konto.angemeldet():
@@ -446,6 +447,43 @@ func _handwerk_nachricht(m: Dictionary) -> void:
 			Spielzustand.herstellen = {}
 			_system(String(m.get("text", "Das geht hier nicht.")))
 	Spielzustand.herstell_melden(m)
+
+## ───── Auftrag an den Server (Server & Systeme #672, Grundsatz „Server statt App-Code“, nach Build 119) ─────
+## Die App schickt nur die Absicht {t:"auftrag", ziel:{art, id | x,y}, dann:{…}}. Der Server läuft hin, wählt den Standplatz und führt „dann“ aus.
+## Antworten: {t:"auftrag", phase:"unterwegs"|"da"|"ab", text?}. bei_da: der App-Teil bei Ankunft (z. B. ein Fenster öffnen).
+## Kann der Server das nicht (Merkmal „auftrag“ im hallo bzw. nachladbar server.kann), gilt der alte Weg hingehen() als Rückfall.
+var _kann := {}
+var _auftrag_da: Callable
+func kann(merkmal: String) -> bool:
+	return _kann.has(merkmal) or merkmal in Werte.liste("server.kann", [])
+
+func auftrag(ziel: Dictionary, dann, bei_da: Callable, stand := Vector2.INF, ziel_pos := Vector2.INF, weit := 0.0) -> void:
+	_aktiv_zuletzt = Time.get_ticks_msec()
+	if kann("auftrag"):
+		_ankunft = {}
+		_auftrag_da = bei_da
+		var m := {"t": "auftrag", "ziel": ziel}
+		if dann is Dictionary:
+			m["dann"] = dann
+		_senden(m)
+		return
+	hingehen(stand, func():
+		if dann is Dictionary:
+			_senden(dann)
+		if bei_da.is_valid():
+			bei_da.call(), ziel_pos, weit)
+
+func _auftrag_antwort(m: Dictionary) -> void:
+	match String(m.get("phase", "")):
+		"da":
+			var f := _auftrag_da
+			_auftrag_da = Callable()
+			if f.is_valid():
+				f.call()
+		"ab":
+			_auftrag_da = Callable()
+			if String(m.get("text", "")) != "":
+				Spielzustand.melden(String(m["text"]), "fehler")
 
 ## ───── Hingehen, dann etwas tun (Laden, Bank, Gespräch – der Server prüft jeweils die Nähe) ─────
 ## stand: Standplatz in Godot-Feldern (die Welt wählt ihn); INF = gleich
@@ -757,15 +795,15 @@ const REDE_WARTEN := 2.5
 var _rede_npc := ""
 var _rede_nr := 0
 func npc_ansprechen(npc: String, stand := Vector2.INF) -> void:
-	hingehen(stand, func():
+	var warten := func():   # kommt keine Antwort, sagt die Figur ihren eigenen Spruch
 		_rede_npc = npc
 		_rede_nr += 1
 		var nr := _rede_nr
-		_senden({"t": "rede", "npc": npc})
 		get_tree().create_timer(Werte.zahl("npc.rede_warten", REDE_WARTEN)).timeout.connect(func():
 			if _rede_nr == nr and _rede_npc == npc:   # keine Antwort gekommen
 				_rede_npc = ""
-				Spielzustand.npc_ersatz.emit(npc)),
+				Spielzustand.npc_ersatz.emit(npc))
+	auftrag({"art": "npc", "id": npc}, {"t": "rede", "npc": npc}, warten, stand,
 		Spielzustand.npcs.get(npc, {}).get("pos", Vector2.INF) if Spielzustand.npcs.get(npc, {}).get("pos") is Vector2 else Vector2.INF,
 		Werte.zahl("npc.rede_weit", 3.5))   # Reichweite wie questbau.ts REDE_WEIT
 
@@ -1791,6 +1829,9 @@ func _nachricht(roh: String) -> void:
 	if not (m is Dictionary):
 		return
 	var t := String(m.get("t", ""))
+	if m.get("kann") is Array:   # Merkmale des Servers (auftrag, hieb_b, fx …), in welcher Begrüßung auch immer sie kommen
+		for k in m["kann"]:
+			_kann[String(k)] = true
 	if t == "handwerk":
 		_handwerk_nachricht(m); return
 	if BERUFE.has(t):
@@ -1946,6 +1987,8 @@ func _nachricht(roh: String) -> void:
 			Spielzustand.admin_stand_geaendert.emit()
 			if bool(m.get("neuLaden", false)) and bool(m.get("ok", false)):
 				_admin_neu_laden()   # Inventar und Quests kommen frisch aus dem neuen Stand
+		"auftrag":   # #672: phase unterwegs | da | ab (ab immer mit Text, außer bei eigenem Abbruch)
+			_auftrag_antwort(m)
 		"admin_ziele":   # {ok, liste: [{id,name,kategorie,region,stufe?}]} oder {ok:false, text}
 			if bool(m.get("ok", false)) and m.get("liste") is Array:
 				Spielzustand.admin_ziele = m.liste
@@ -2193,6 +2236,8 @@ func _kanal_auf() -> void:
 func _kanal_nachricht(m: Dictionary) -> void:
 	match String(m.get("t", "")):
 		"hallo":
+			for k in (m.get("kann", []) if m.get("kann") is Array else []):
+				_kann[String(k)] = true   # Merkmale des Servers (auftrag, hieb_b, fx …): neue Wege nur, wenn er sie kann
 			kampfeinstellungen_senden()   # gespeicherten Stil und Autoangriff dem Server geben (sonst Standard, obwohl die Anzeige etwas anderes zeigt)
 			messung.soll_ms = 1000.0 / maxf(1.0, float(m.get("tick", 2)))
 			takt_ms = messung.soll_ms
@@ -2729,7 +2774,10 @@ func _bild_messen(dt: float) -> void:
 		_anzeige = preload("res://netz/netz_anzeige.gd").new()
 		get_tree().root.add_child.call_deferred(_anzeige)
 
+var gesendet = null   ## Tests: ist das ein Array, landet jede Welt-Nachricht zusätzlich darin
 func _senden(m: Dictionary) -> void:
+	if gesendet is Array:
+		(gesendet as Array).append(m.duplicate(true))
 	if _ws != null and _ws.get_ready_state() == WebSocketPeer.STATE_OPEN:
 		_ws.send_text(JSON.stringify(m))
 
