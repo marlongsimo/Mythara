@@ -907,3 +907,4 @@ Ersetzt die bisherige Beute-Regel für die Skilling-Bosse. Axt und Spitzhacke al
 - **Karten-Knopf und Jagdfenster** (Nutzer 17.12.): runder Karten-Knopf direkt an der Minikarte, unten am Ring. Das Jagdauftrag-Fenster öffnet sich wie der Rucksack als Seitenfenster und wird über das Jagdsymbol in der Leiste auf- und zugemacht.
 - **Test-Builds** (Nutzer 17.12.): 2.1 wird noch nicht bei Apple eingereicht. Weitere Test-Builds bleiben Version 2.1 mit höherer Build-Nummer, nur für die interne TestFlight-Gruppe. Eingereicht wird erst auf das Wort des Nutzers.
 - **Karten-Knopf fest** (Nutzer 17.12.): Der Karten-Knopf an der Minikarte bleibt fest an seiner Stelle und dreht nicht mit.
+- **Osthof, linkes Haus** (Nutzer 17.12.): Alle Möbel raus, nur die Werkbank bleibt. Anlaufpunkt vor der Bank, Weg vom Eingang frei.
