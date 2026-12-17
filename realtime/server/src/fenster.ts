@@ -7,6 +7,8 @@
  *            · eingabe (zahl, min, max) · trenner · reihe (teile). Texte zweisprachig als „Deutsch | English“.
  * Ein Fenster kann an eine Stelle gebunden sein (nahAn): entfernt sich der Spieler weiter als weit, schließt der Server es.
  */
+import { SERVER_KANN } from "./auftrag";
+SERVER_KANN.push("fenster"); /* Merkmal fürs „hallo“/„ich“: Server-Fenster */
 export type Baustein =
   | { art: "text"; text: string; stil?: "titel" | "klein" | "hinweis" }
   | { art: "bild"; ding?: string; gegner?: string; url?: string; hoehe?: number }

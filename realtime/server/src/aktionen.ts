@@ -8,7 +8,8 @@
  */
 import { REISE_SCHMUCK, reiseRest } from "../../shared/schmuck";
 import { GEGENSTAENDE, fachG, fachD, type Fach, type Platz } from "../../shared/gegenstaende";
-import { zielStelle } from "./auftrag";
+import { zielStelle, SERVER_KANN } from "./auftrag";
+SERVER_KANN.push("aktionen"); /* Merkmal fürs „hallo“/„ich“: Aktionsmenü */
 
 export interface AktionZiel { art: string; id: string; platz?: string }
 /** Was eine Wahl auslöst: eine Nachricht wie von der App (über denselben Weg) oder ein Server-Auftrag */
