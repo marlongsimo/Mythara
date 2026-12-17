@@ -87,6 +87,75 @@ def sha256(p):
     return h.hexdigest()
 
 
+# ── Abgleich mit dem veröffentlichten Stand (17.12.) ──
+# Godot liest Modelle nicht bitgleich ein (zufällige Kennungen in .import und Szenen, Animationsdaten): ein neu gebautes Paket hat darum IMMER eine neue
+# Prüfsumme, auch wenn sich nichts geändert hat – Build 116 sollte so 203 MB nachladen. Darum bekommt jedes Paket eine Quell-Prüfsumme („quelle“:
+# Godot-Version, Plattform, je Datei Pfad + Inhalt + Import-Einstellungen). Hat ein veröffentlichtes Paket (aktueller Zeiger und die Build-Stände aus
+# ci/pakete_vergleich.json) dieselbe Quell-Prüfsumme, wird seine Datei unverändert übernommen (gleicher Name, gleiche SHA-256): die App lädt es nicht neu.
+# Ohne Netz oder Adresse (daten/inhalte_basis.json) wird einfach nichts übernommen.
+def quelle(n, dateien, plattform, godot_v):
+    h = hashlib.sha256(("%s|%s|%s\n" % (n, plattform, godot_v)).encode())
+    for f in sorted(dateien):
+        voll = os.path.join(GODOT_ORDNER, f)
+        h.update(f.encode() + b"\0" + bytes.fromhex(sha256(voll)) if os.path.isfile(voll) else f.encode() + b"\0-")
+        imp = voll + ".import"
+        if os.path.isfile(imp):   # nur die Einstellungen (ohne uid/Pfade, die Godot zufällig bzw. selbst vergibt)
+            t = open(imp, encoding="utf8", errors="replace").read()
+            h.update(t[t.find("[params]"):].encode() if "[params]" in t else b"")
+    return h.hexdigest()
+
+
+def vergleich_laden(plattform):
+    try:
+        basis = json.load(open(os.path.join(GODOT_ORDNER, "daten", "inhalte_basis.json")))["basis"].rstrip("/")
+    except Exception:
+        return None, []
+    import urllib.request
+    def hole(url):
+        with urllib.request.urlopen(url, timeout=30) as r:
+            return r.read()
+    wurzel = "%s/%s/" % (basis, plattform)
+    versionen = []
+    try:
+        versionen += json.load(open(os.path.join(HIER, "pakete_vergleich.json"), encoding="utf8")).get(plattform, [])
+    except Exception:
+        pass
+    try:
+        versionen.append(json.loads(hole(wurzel + "aktuell.json"))["version"])
+    except Exception as e:
+        print("Vergleich: Zeiger nicht erreichbar (%s)" % e)
+    refs = []
+    for v in dict.fromkeys(versionen):
+        try:
+            m = json.loads(hole("%s%s/manifest.%s.%s.json" % (wurzel, v, plattform, v)))
+            refs.append(m)
+            print("Vergleich mit Stand %s (%d Pakete)" % (v, len(m.get("pakete", []))))
+        except Exception as e:
+            print("Vergleich: Manifest %s nicht erreichbar (%s)" % (v, e))
+    return (wurzel, hole), refs
+
+
+def uebernehmen(n, q, aus, vergleich, refs):
+    """Sucht ein veröffentlichtes Paket mit derselben Quell-Prüfsumme; legt dessen Datei nach aus/ und gibt (datei, sha256, groesse) zurück, sonst None."""
+    if vergleich is None:
+        return None
+    wurzel, hole = vergleich
+    for m in refs:
+        for p in m.get("pakete", []):
+            if p.get("name") != n or p.get("quelle") != q:
+                continue
+            ziel = os.path.join(aus, p["datei"])
+            try:
+                open(ziel, "wb").write(hole("%s%s/%s" % (wurzel, m["version"], p["datei"])))
+                if sha256(ziel) == p["sha256"]:
+                    return p["datei"], p["sha256"], os.path.getsize(ziel)
+            except Exception as e:
+                print("  Vergleich %s: %s" % (p["datei"], e))
+            if os.path.exists(ziel):
+                os.remove(ziel)
+    return None
+
+
 def main():
     a = argparse.ArgumentParser()
     a.add_argument("--plattform", required=True, choices=sorted(PLATTFORMEN))
@@ -96,6 +165,8 @@ def main():
     a.add_argument("--trocken", action="store_true", help="nur aufteilen und Presets schreiben, Godot nicht aufrufen")
     a.add_argument("--lokal", action="store_true", help="export_presets.cfg auch außerhalb der CI überschreiben (Sicherung als .vorher)")
     a.add_argument("--nur", default="", help="nur diese Paketnamen (Komma)")
+    a.add_argument("--ohne-nachimport", action="store_true", help="den zweiten Import vor dem Export auslassen (nur für schnelle lokale Proben)")
+    a.add_argument("--ohne-vergleich", action="store_true", help="nicht mit dem veröffentlichten Stand abgleichen")
     o = a.parse_args()
     cfg = json.load(open(os.path.join(HIER, "pakete.json"), encoding="utf8"))
     roh = set(cfg["roh"])
@@ -115,7 +186,13 @@ def main():
     open(ziel, "w", encoding="utf8").write(presets)
     aus = os.path.join(o.aus, o.plattform, o.version)   # Ablage wie in R2: <plattform>/<version>/…, Zeiger <plattform>/aktuell.json
     os.makedirs(aus, exist_ok=True)
+    # Zweiter Import: Godot liest Texturen in Modellen im ersten Durchgang je nach Zeitablauf mit oder ohne Mipmaps ein (Wettlauf). Der zweite
+    # Durchgang bringt alle auf die Einstellung des Modells – sonst wären die Pakete nicht bitgleich (und Texturen in der Ferne flimmerten).
+    if not o.ohne_nachimport:
+        subprocess.run([o.godot, "--headless", "--path", GODOT_ORDNER, "--import"], capture_output=True, text=True)
+    vergleich, refs = (None, []) if o.ohne_vergleich else vergleich_laden(o.plattform)
     pakete = []
+    uebernommen = 0
     for n in wahl:
         roh_pck = os.path.join(aus, n + ".pck")
         r = subprocess.run([o.godot, "--headless", "--path", GODOT_ORDNER, "--export-pack", "pak_" + n, roh_pck], capture_output=True, text=True)
@@ -126,15 +203,27 @@ def main():
         behalten, entfernt = pckwerk.saeubern(roh_pck, cfg["verboten"])
         print("  gesäubert: %d Einträge behalten, entfernt: %s" % (behalten, ", ".join(entfernt[:8]) + (" …" if len(entfernt) > 8 else "")))
         h = sha256(roh_pck)
-        datei = "%s.%s.pck" % (n, h[:8])
-        os.replace(roh_pck, os.path.join(aus, datei))
+        q = quelle(n, zu[n], o.plattform, cfg["godot"])
+        alt = uebernehmen(n, q, aus, vergleich, refs)
+        if alt:
+            os.remove(roh_pck)
+            datei, h = alt[0], alt[1]
+            uebernommen += alt[2]
+            print("  Quellen unverändert – veröffentlichtes Paket übernommen: %s (wird nicht neu geladen)" % datei)
+        else:
+            datei = "%s.%s.pck" % (n, h[:8])
+            os.replace(roh_pck, os.path.join(aus, datei))
         text = next(p["text"] for p in cfg["pakete"] if p["name"] == n)
-        pakete.append({"name": n, "datei": datei, "groesse": os.path.getsize(os.path.join(aus, datei)), "sha256": h, "text": text, "dateien": len(zu[n])})
+        pakete.append({"name": n, "datei": datei, "groesse": os.path.getsize(os.path.join(aus, datei)), "sha256": h, "text": text, "dateien": len(zu[n]), "quelle": q})
         print("  %-14s %7.1f MB  %s" % (n, pakete[-1]["groesse"] / 1048576, datei))
     man = {"schema": 1, "godot": cfg["godot"], "plattform": o.plattform, "version": o.version, "erzeugt": datetime.datetime.now(datetime.timezone.utc).replace(tzinfo=None).isoformat() + "Z", "pakete": pakete}
     mp = os.path.join(aus, "manifest.%s.%s.json" % (o.plattform, o.version))
     json.dump(man, open(mp, "w", encoding="utf8"), ensure_ascii=False, indent=1)
     print("Manifest:", mp, "– gesamt %.1f MB" % (sum(p["groesse"] for p in pakete) / 1048576))
+    neu = [p for p in pakete if not any(p["sha256"] == q["sha256"] for m in refs for q in m.get("pakete", []))]
+    print("Gegenüber dem veröffentlichten Stand neu: %d Pakete, %.1f MB (übernommen: %.1f MB)" % (len(neu), sum(p["groesse"] for p in neu) / 1048576, uebernommen / 1048576))
+    for p in neu:
+        print("  neu: %-26s %6.1f MB" % (p["name"], p["groesse"] / 1048576))
     r = subprocess.run([sys.executable, os.path.join(HIER, "pck_pruefen.py"), aus])
     if r.returncode != 0:
         sys.exit("Codeprüfung der Pakete fehlgeschlagen – Lauf abgebrochen")
