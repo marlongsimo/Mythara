@@ -84,6 +84,7 @@ func _wechseln(id: String) -> void:
 	Welten.waehlen(id)
 	if Netz.has_method("verlassen"):
 		schliessen.emit()
+		Engine.set_meta("welt_wechsel", true)   # Nutzer 17.12.: nach dem Wechsel direkt in der neuen Welt landen (start.gd), nicht im Willkommen
 		Netz.call("verlassen")
 	else:
 		Spielzustand.melden("Weltwechsel noch nicht möglich (Netz.verlassen fehlt). Die Welt ist gemerkt. | World change not possible yet (Netz.verlassen missing). The world is saved.", "fehler")

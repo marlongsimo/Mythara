@@ -484,7 +484,26 @@ func _meldung_zeigen(m: Dictionary) -> void:
 	_meldung.modulate.a = 1.0
 	_meldung_zeit = 3.5
 
+## Fenster an einer Figur oder Station schließen sich, wenn der Held weggeht (Nutzer 17.12.): mehr als fenster.zu_weit Felder (nachladbar, 3)
+## von der Stelle, an der das Fenster aufging. Eigene Fenster (Rucksack, Ausrüstung, Werte, Karte, Quests, Einstellungen …) bleiben offen.
+const ZU_WEIT_FENSTER := ["dialog", "laden", "bank", "kontor", "jagd", "grotte", "herstellen", "salon"]
+var _offen_ort := Vector2.INF
+func zu_weit_pruefen() -> bool:
+	if _offen_ort == Vector2.INF or not (_offen in ZU_WEIT_FENSTER):
+		return false
+	var p = Spielzustand.held.get("pos")
+	if not (p is Vector2) or (p as Vector2).distance_to(_offen_ort) <= Werte.zahl("fenster.zu_weit", 3.0):
+		return false
+	_offen_ort = Vector2.INF
+	var f = _fenster_rf if _fenster_rf != null and is_instance_valid(_fenster_rf) else _fenster
+	if _offen == "dialog" and f != null and is_instance_valid(f) and f.has_method("beenden"):
+		f.call("beenden", true)   # meldet dem Server das Ende (dialogzu) und schließt
+	if _offen != "":
+		fenster_schliessen()
+	return true
+
 func _process(dt: float) -> void:
+	zu_weit_pruefen()
 	_kampfart_pruefen()
 	if _nord and is_instance_valid(_nord) and _karte and "rot" in _karte:
 		# Nordmarke wandert mit der Kartendrehung um den Ring (Grundstellung oben rechts wie live)
@@ -550,6 +569,7 @@ func fenster_oeffnen(datei: String, schluessel := "", daten = null) -> void:
 	if not ResourceLoader.exists(pfad):
 		return
 	_offen = sk
+	_offen_ort = Spielzustand.held.get("pos", Vector2.INF) if sk in ZU_WEIT_FENSTER and Spielzustand.held.get("pos") is Vector2 else Vector2.INF
 	Ton.fenster(true)
 	var skript: GDScript = load(pfad)
 	var inh: Control = skript.new()
@@ -667,6 +687,7 @@ func fenster_schliessen(stumm := false) -> void:
 	if _offen != "" and not stumm:
 		Ton.fenster(false)
 	_offen = ""
+	_offen_ort = Vector2.INF
 	if _fenster and is_instance_valid(_fenster):
 		_fenster.queue_free()
 	_fenster = null

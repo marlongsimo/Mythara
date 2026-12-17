@@ -15,6 +15,8 @@ func _ready() -> void:
 	if Spielzustand.verbindung == "angemeldet":
 		_zeigen("res://hud/willkommen.tscn")   # zurück aus dem Spiel (Verbindung endgültig getrennt): Willkommen mit „Ins Spiel“
 		_zustimmung_pruefen()
+		if direkt_beitreten():
+			Netz.beitreten()   # Weltenwechsel: gleich in die neue Welt (das Willkommen bleibt nur, bis die Verbindung steht)
 	else:
 		_zeigen("res://hud/anmeldung.tscn")
 	if Einstellungen.debug_hud and OS.is_debug_build():   # Knopf „Offline-Test“ nur im Editor/Debug-Lauf, nicht in Release-/TestFlight-Fassungen
@@ -27,6 +29,13 @@ func _ready() -> void:
 		cl.layer = 10
 		cl.add_child(b)
 		add_child(cl)
+
+## Nach einem Weltenwechsel (fenster_welt setzt Engine-Meta „welt_wechsel“) mit vorhandenem Helden direkt beitreten; der Merker gilt einmal
+static func direkt_beitreten() -> bool:
+	if not Engine.has_meta("welt_wechsel"):
+		return false
+	Engine.remove_meta("welt_wechsel")
+	return not Spielzustand.helden.is_empty() and not Spielzustand.konto.has("agb_offen")
 
 func _zeigen(pfad: String) -> void:
 	if _bild != null:
