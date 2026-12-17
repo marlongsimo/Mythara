@@ -12,12 +12,14 @@ import { LAEDEN } from "../../shared/laeden";
 import { WERKSTAETTEN } from "../../shared/handwerk";
 import { BANKSCHALTER, BANKIERS } from "../../shared/bank";
 import { KONTORE } from "../../shared/kontor";
+import { SAMMEL_BERUFE } from "./sammeln";
+import { nachbarfelder } from "../../shared/nebenan";
 
 /** Was nach der Ankunft ausgeführt werden darf (die bestehenden Nachrichten der App) */
 /** Was dieser Server kann – im „hallo“ der Kampfverbindung (index.ts), damit die App nur bei neuen Servern umschaltet (Godot-Spiel 17.12.) */
 export const SERVER_KANN: string[] = ["auftrag"];
 export const DANN_ERLAUBT = new Set(["rede", "handwerk", "bank", "kaufen", "verkaufen", "markt", "aufheben", "beten", "holz", "berg", "fisch", "kraut", "licht", "pflanze", "wurm", "jagd", "salon", "splitterstein", "wegstein", "grotte", "faehre", "schiff", "abholen", "qding"]);
-export const ZIEL_ARTEN = ["npc", "station", "bank", "laden", "kontor", "stelle"] as const;
+export const ZIEL_ARTEN = ["npc", "station", "bank", "laden", "kontor", "stelle", "sammel"] as const;
 /** angekommen, wenn so nah am Standplatz (Felder) */
 export const AUFTRAG_DA = 0.7;
 /** so lange ohne Bewegung (ms) gilt der Weg als versperrt; so lange (ms) darf ein Auftrag höchstens dauern */
@@ -29,8 +31,12 @@ interface Laufend { ziel: { art: string; id?: string; x?: number; y?: number }; 
 export interface AuftragHilfen<S extends AuftragSpieler> { senden: (s: S, m: object) => void; laufen: (nutzer: string, x: number, y: number) => "ok" | "kein" | "weg"; imKampf: (nutzer: string) => boolean }
 
 /** Wo steht das Ziel (Weltfelder) – und gibt es einen festen Stehplatz? */
-export function zielStelle(z: { art: string; id?: string; x?: number; y?: number }): StandZiel | null {
+/** Sammelstellen: an Bäumen und Adern eines der vier Nachbarfelder (#214), sonst höchstens so nah (Kräuter, Fische …) – Godot-Spiel 17.12. */
+export const SAMMEL_STAND_MAX = 1.8;
+export function zielStelle(z: { art: string; id?: string; x?: number; y?: number }, t?: string): StandZiel | null {
   const id = String(z.id || "");
+  if (z.art === "sammel") { const B = t ? SAMMEL_BERUFE.get(t) : undefined, S = B && B.ziel(id); if (!B || !S) return null;
+    return B.nurNebenan ? { x: S.x, y: S.y, felder: nachbarfelder(S.x, S.y) } : { x: S.x, y: S.y, max: Math.min(B.weit, SAMMEL_STAND_MAX) }; }
   if (z.art === "stelle") return typeof z.x === "number" && typeof z.y === "number" && isFinite(z.x) && isFinite(z.y) ? { x: z.x, y: z.y, vor: [z.x, z.y] } : null;
   if (z.art === "station") { const W = WERKSTAETTEN.find((w) => w.id === id); return W ? { x: W.x, y: W.y, ...(W.bereich ? { bereich: W.bereich } : {}) } : null; }
   if (z.art === "bank") { const B = BANKSCHALTER.find((b) => b.id === id) || BANKIERS.find((b) => b.id === id); return B ? { x: B.x, y: B.y, vor: [B.x, B.y] } : null; }
@@ -55,7 +61,7 @@ export function auftragEinrichten<S extends AuftragSpieler>(H: AuftragHilfen<S>)
     if (!ziel) { H.senden(s, { t: "auftrag", phase: "ab", text: TEXT.unbekannt }); return; }
     if (!d || typeof d !== "object" || typeof d.t !== "string" || !DANN_ERLAUBT.has(d.t)) { H.senden(s, { t: "auftrag", phase: "ab", ziel, text: TEXT.nicht }); return; }
     if (H.imKampf(s.nutzer)) { H.senden(s, { t: "auftrag", phase: "ab", ziel, text: TEXT.kampf }); return; }
-    const Z = zielStelle(ziel); if (!Z) { H.senden(s, { t: "auftrag", phase: "ab", ziel, text: TEXT.unbekannt }); return; }
+    const Z = zielStelle(ziel, String(d.t)); if (!Z) { H.senden(s, { t: "auftrag", phase: "ab", ziel, text: TEXT.unbekannt }); return; }
     if (typeof s.wx !== "number" || typeof s.wy !== "number") { H.senden(s, { t: "auftrag", phase: "ab", ziel, text: TEXT.unterwegs }); return; }
     const stand = standplatz(Z, s.wx, s.wy); if (!stand) { H.senden(s, { t: "auftrag", phase: "ab", ziel, text: TEXT.kein }); return; }
     { const alt = laufend.get(s); if (alt) laufend.delete(s); }
