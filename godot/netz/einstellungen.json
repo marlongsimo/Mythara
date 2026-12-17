@@ -76,7 +76,7 @@
   ]
  },
  "ui": {
-  "minikarte_oeffnet_karte": true,
+  "minikarte_oeffnet_karte": false,
   "grotte_leiste": true
  },
  "dialog": {
@@ -204,5 +204,12 @@
  "start": {
   "_hinweis": "zeitgrenze: Sekunden ohne Fortschritt beim Inhalte-Abgleich, bis „Die Verbindung ist gerade langsam“ mit „Erneut versuchen“ erscheint",
   "zeitgrenze": 8.0
+ },
+ "ueberkopf": {
+  "_hinweis": "Trefferzahlen: held_versatz/gegner_versatz = fester Versatz [x, y] in Punkten (× Maßstab), stapel = Abstand nach oben je weiterer Zahl an derselben Figur, abstand = Mindestabstand zwischen Zahlen verschiedener Figuren (werden seitlich auseinandergeschoben)",
+  "held_versatz": [-26.0, 0.0],
+  "gegner_versatz": [26.0, 0.0],
+  "stapel": 26.0,
+  "abstand": 34.0
  }
 }

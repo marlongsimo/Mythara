@@ -73,6 +73,8 @@ signal gebet(heilung: int, lp: int, max: int)
 signal admin_stand_geaendert()
 ## Admin-Welt: Teleportziele da (admin_ziele = [{id, name, kategorie "stadt"|"region"|"splitterstein"|"boss", region, stufe?}])
 signal admin_ziele_geaendert()
+## Admin-Welt: Werkzeuge vom Server da (admin_aktionen = [{id, name, kategorie, text?}], Server & Systeme #662) – neue Werkzeuge ohne Build
+signal admin_aktionen_geaendert()
 ## Pet gefunden (beim Sammeln) oder als Gründer-Pet beim Anmelden: id, wo („“ oder Fundort-Text)
 signal pet_fund(id: String, wo: String)
 ## eigene Todeshaufen (Karte/Minikarte)
@@ -168,6 +170,7 @@ var abmelde_grund: Dictionary = {}
 var update: Dictionary = {}   # {stufe, um (Unix-ms), versatz (Serveruhr − Geräteuhr, ms), text, sperre, minuten} – leer = kein Update angekündigt
 var admin_stand: Dictionary = {}   # Admin-Welt: letzte Antwort {ok, text, stand}
 var admin_ziele: Array = []   # Admin-Welt: Teleportziele (Server-Liste)
+var admin_aktionen: Array = []   # Admin-Welt: Werkzeuge (Server-Liste)
 ## Todeshaufen: id -> {pos: Vector2 (Godot-Felder), region, offen_ab (ms), bis (ms), n} – Zeiten in Time.get_ticks_msec
 var todeshaufen: Dictionary = {}
 ## Quest-Stände unverändert vom Server (auch „auftrag_N…“): id -> Stand
