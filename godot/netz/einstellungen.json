@@ -218,6 +218,8 @@
   "held_versatz": [-26.0, 0.0],
   "gegner_versatz": [26.0, 0.0],
   "stapel": 26.0,
-  "abstand": 34.0
+  "abstand": 34.0,
+  "farbe_heil": "#7dff9a",
+  "farbe_text": "#ffd98a"
  }
 }

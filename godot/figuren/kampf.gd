@@ -206,6 +206,17 @@ func _hieb(e: Dictionary) -> void:
 			_zuwenden(haupt.held, hp, gp)
 			_zuwenden(_gegner_fg(zid), gp, hp)
 		return
+	# Mitspieler greift an (Kampfprüfung 17.12.: bewegte sich bisher nicht): Bewegung nach seiner Waffe, Blick zum nächsten Gegner
+	if Spielzustand.spieler.has(wer):
+		var sfg: Dictionary = fig.knoten.get("Spieler_%s" % str(wer), {}).get("fg", {})
+		if not sfg.is_empty() and not _gesperrt(sfg):
+			var sw := String(Spielzustand.spieler[wer].get("waffe", "schwert"))
+			var clip := String(ANGRIFF_WAFFE.get(sw, "stich"))
+			var ap = sfg.get("ap")
+			if ap is AnimationPlayer and not (ap as AnimationPlayer).has_animation(clip):
+				clip = "stich"
+			_bewegung(sfg, clip, Werte.zahl("kampf.angriff_dauer", 0.6))
+		return
 	if Spielzustand.gegner.has(wer):
 		var g: Dictionary = Spielzustand.gegner[wer]
 		var gfg := _gegner_fg(wer)
