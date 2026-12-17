@@ -4,7 +4,7 @@
  *   z  = voller Zustand wie { t: "z" } (Sim.sichtFuer)
  *   zd = Änderung wie { t: "zd" } bei ?zd=1 (shared/zdelta.ts deltaVon, erster Takt Grundstand v: 1)
  * Szenen: Nahkampf (Schwert), Fernkampf (Bogen), Magie (Stab), Spezialangriff (Wüstenwind, Wirbelwind mit zweitem Stoß),
- * jeweils mit Gegner, der zurückschlägt (Held wird getroffen) und stirbt; dazu ein Gerufener, der im selben Takt stirbt und aus w verschwindet.
+ * jeweils mit Gegner, der zurückschlägt (Held wird getroffen) und stirbt; dazu ein Gerufener (einmal), der nach der Liegezeit ganz verschwindet.
  * Aufruf (im Ordner realtime): node werkzeug/kampf_mitschnitt.mjs [ausgabe.json]   (Standard: test/daten/kampf_mitschnitt.json)
  */
 import { build } from "esbuild"; import { tmpdir } from "node:os"; import { join, dirname } from "node:path"; import fs from "node:fs";
@@ -32,7 +32,7 @@ function szene(name, waffe, { gegner = "heidewolf", abstand = 1.2, spezial = fal
   const ev = takte.flatMap((t) => t.z.ev); const zahl = (a, f = () => true) => ev.filter((e) => e.a === a && f(e)).length;
   const info = { name, waffe, held: id, gegner: z.id, ...(g ? { gerufener: g.id } : {}), dt: s.dt, takt_s: kw.waffe.takt, gegnerTotNachS: tot === null ? null : Math.round(tot * s.dt * 100) / 100,
     zaehlung: { hieb_held: zahl("hieb", (e) => e.id === id), schaden_am_gegner: zahl("schaden", (e) => e.id === z.id), held_getroffen: zahl("schaden", (e) => e.id === id), spezial: zahl("spezial"), tot: zahl("tot") },
-    hinweis: g ? "Der Gerufene (einmal) stirbt und fehlt im selben Takt schon in z.w – sein „tot“ und sein „schaden“ kommen nur über ev." : undefined };
+    hinweis: "Tote Gegner stehen TOT_LIEGEN_S (1,5 s) mit tot=1 (Spalte 10) in z.w, danach fehlen sie – auch Gerufene (einmal)." };
   console.log(name.padEnd(28), JSON.stringify(info.zaehlung), "Gegner tot nach", info.gegnerTotNachS, "s", "LP übrig", z.lp, "Held LP", h.lp, "/", h.max);
   return { ...info, takte }; }
 

@@ -51,7 +51,7 @@ console.log("\nE3: Tjark wird Gegner (Folge.angriff)");
   const id = s.beitreten("schildwaechter", 0, { x: 60.5, y: 60.5 }, kampfwerte({ ...NULL_XP, defense: xpFuer(60), lp: xpFuer(70) }, startAusruestung("schwert"), 1)), h = s.nach(id); h.max = h.lp = 1e6; s.eingabe({ t: "auto", an: false }, id);
   const t = s.angreifer("tjark", { x: 62, y: 60 }, id); lauf(s, 2);
   check(t && t.einmal && t.zielId === id && s.wesen.some((w) => w.id === t.id && !w.tot), "an der Stelle der Figur erscheint Tjark und greift an");
-  t.lp = 1; s["abziehen"](t, 5, h); lauf(s, 1);
+  t.lp = 1; s["abziehen"](t, 5, h); lauf(s, 2); /* Liegezeit 1,5 s (17.12.) */
   check(!s.wesen.some((w) => w.id === t.id) && !s["wiederkehr"].some((q) => q.w.id === t.id), "besiegt: er verschwindet und kehrt nicht wieder");
   const t2 = s.angreifer("tjark", { x: 90, y: 90 }, 0); lauf(s, 22); check(!s.wesen.some((w) => w.id === t2.id), "ohne Gegner geht er nach 20 s"); }
 

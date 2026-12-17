@@ -44,7 +44,7 @@ let f = 0; const check = (ok, t) => { console.log((ok ? "✓ " : "✗ ") + t); i
   const z = s.nach(ids[0]), xp0 = JSON.stringify(h.xpNeu), b0 = s.besiegt; s.weltZeit = s.weltZeit || 1; s.ev.length = 0; s.zf = () => 0.999; h.kw.angriff.nah = 1e6; h.kw.waffe.schaden = [50, 50];
   for (let i = 0; i < 5 && !z.tot; i++) s.treffen(h, z, { grund: 1, art: "nah" });
   check(z.tot && s.besiegt === b0 && JSON.stringify(h.xpNeu) === xp0 && !s.ev.some((e) => ["beute", "erlegt", "beteiligt", "splitter", "ep", "boss"].includes(e.a)), "Statist besiegt: keine Beute, keine XP, kein Sieg, keine Splitter");
-  s.schritt(); check(!s.nach(ids[0]), "besiegter Statist verschwindet (kehrt nicht wieder)");
+  for (let i = 0; i < Math.ceil(2 / s.dt); i++) s.schritt(); /* nach der Liegezeit (1,5 s, 17.12.) */ check(!s.nach(ids[0]), "besiegter Statist verschwindet (kehrt nicht wieder)");
   const st = s.nach(ids[1]); st.kw = undefined; h.lp = 1; delete s.zf; s.ev.length = 0; for (let i = 0; i < 10; i++) s.abziehen ? 0 : 0; s["abziehen"](h, 99, st); check(h.lp === 1 && !h.tot, "Statisten töten keinen Helden (bleibt bei 1 LP)");
   check(s.statistenWeg() >= 1 && (s.schritt(), !s.wesen.some((w) => w.statist && !w.tot)), "statistenWeg: alle weg"); }
 /* 1c. Sim ohne Wertung (Admin-Welt) */
