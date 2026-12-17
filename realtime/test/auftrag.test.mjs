@@ -40,6 +40,7 @@ const { starte, roh } = await import("./questwelt.mjs");
 const W = await starte({ sb: 8931, srv: 8932, helden: { kai: roh() } });
 const { check, spieler, sende, schlaf, warte } = W; if (f0) check(false, `${f0} Fehler im Teil ohne Server`);
 const s = await spieler("kai", "osthof"); await warte(s, (m) => m.t === "inventar");
+check((s.msgs.ich || []).some((m) => Array.isArray(m.kann) && m.kann.includes("auftrag")), "Welt-Verbindung: „ich“ trägt kann mit „auftrag“");
 console.log("\nMit dem Spielserver");
 { const Z = A.zielStelle({ art: "npc", id: "odo" }), P = A.standplatz(Z, Z.x + 2, Z.y + 2); sende(s, { t: "pos", x: 0, y: 0, wx: P.x, wy: P.y }); await schlaf(200);
   sende(s, { t: "auftrag", ziel: { art: "npc", id: "odo" }, dann: { t: "rede", npc: "odo" } });
