@@ -11,4 +11,6 @@ rm -f daten/inhalte_manifest_basis.json
 python3 ci/pakete_bauen.py --plattform "$PL" --godot "${GODOT:-godot}" --aus "$AUS" --lokal
 M=$(ls "$AUS/$PL"/*/manifest.$PL.*.json | head -1)
 cp "$M" daten/inhalte_manifest_basis.json
+# Build-Nummer der App (Lauf-Nummer, „Build 120“) für die App-Steuerung (/app.json min/empfohlen); GITHUB_RUN_NUMBER setzt GitHub in jedem Schritt
+if [ -n "${GITHUB_RUN_NUMBER:-}" ]; then python3 -c "import json,sys;p='daten/inhalte_manifest_basis.json';m=json.load(open(p));m['build']=int(sys.argv[1]);json.dump(m,open(p,'w'))" "$GITHUB_RUN_NUMBER"; fi
 echo "Basis-Manifest: $M ($(python3 -c "import json;m=json.load(open('$M'));print(len(m['pakete']),'Pakete',round(sum(p['groesse'] for p in m['pakete'])/1048576,1),'MB, Version',m['version'])"))"

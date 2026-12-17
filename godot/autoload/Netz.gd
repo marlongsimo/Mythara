@@ -454,12 +454,17 @@ func _handwerk_nachricht(m: Dictionary) -> void:
 ## Kann der Server das nicht (Merkmal „auftrag“ im hallo bzw. nachladbar server.kann), gilt der alte Weg hingehen() als Rückfall.
 var _kann := {}
 var _auftrag_da: Callable
+## server.aus (nachladbar): Merkmale, die die App trotz Meldung des Servers NICHT nutzt (Notschalter ohne Build, z. B. bei einem Serverfehler)
 func kann(merkmal: String) -> bool:
+	if merkmal in Werte.liste("server.aus", []):
+		return false
 	return _kann.has(merkmal) or merkmal in Werte.liste("server.kann", [])
 
 func auftrag(ziel: Dictionary, dann, bei_da: Callable, stand := Vector2.INF, ziel_pos := Vector2.INF, weit := 0.0) -> void:
 	_aktiv_zuletzt = Time.get_ticks_msec()
-	if kann("auftrag"):
+	# ohne „dann“ (Laden, Kontor: nur ein Fenster öffnen) lehnt der Server ab („Das geht so nicht.“, Gesamttest 17.12.) → alter Weg,
+	# bis der Server „auftrag_ohne_dann“ meldet
+	if kann("auftrag") and (dann is Dictionary or kann("auftrag_ohne_dann")):
 		_ankunft = {}
 		_auftrag_da = bei_da
 		var m := {"t": "auftrag", "ziel": ziel}
@@ -484,6 +489,46 @@ func _auftrag_antwort(m: Dictionary) -> void:
 			_auftrag_da = Callable()
 			if String(m.get("text", "")) != "":
 				Spielzustand.melden(String(m["text"]), "fehler")
+
+## ───── Aktionsmenü vom Server (Grundsatz „Server statt App-Code“, Merkmal „aktionen“) ─────
+## App: {t:"aktionen", ziel:{art,id}} → Server: {t:"aktionen", ziel, kopf?, liste:[{id, text, sym?, haupt?}]}. Wahl: {t:"aktion", ziel, id}.
+## aktionen_fragen wartet höchstens aktionen.warten Sekunden (nachladbar) auf alle Antworten; was fehlt, bleibt beim eigenen Menü (Rückfall).
+var _aktionen_offen := {}   ## Schlüssel "art:id" → Antwort oder null
+var _aktionen_fertig: Callable
+func aktionen_fragen(ziele: Array, fertig: Callable) -> void:
+	if not kann("aktionen") or ziele.is_empty():
+		fertig.call({})
+		return
+	_aktionen_offen = {}
+	_aktionen_fertig = fertig
+	for z in ziele:
+		_aktionen_offen["%s:%s" % [z.get("art", ""), z.get("id", "")]] = null
+		_senden({"t": "aktionen", "ziel": z})
+	get_tree().create_timer(Werte.zahl("aktionen.warten", 0.6)).timeout.connect(_aktionen_schluss)
+
+func _aktionen_antwort(m: Dictionary) -> void:
+	var z: Dictionary = m.get("ziel", {}) if m.get("ziel") is Dictionary else {}
+	var k := "%s:%s" % [z.get("art", ""), z.get("id", "")]
+	if not _aktionen_offen.has(k) or not _aktionen_fertig.is_valid():
+		return
+	_aktionen_offen[k] = m
+	if not _aktionen_offen.values().has(null):
+		_aktionen_schluss()
+
+func _aktionen_schluss() -> void:
+	if not _aktionen_fertig.is_valid():
+		return
+	var f := _aktionen_fertig
+	_aktionen_fertig = Callable()
+	var aus := {}
+	for k in _aktionen_offen:
+		if _aktionen_offen[k] is Dictionary:
+			aus[k] = _aktionen_offen[k]
+	f.call(aus)
+
+func aktion(ziel: Dictionary, id: String) -> void:
+	_aktiv_zuletzt = Time.get_ticks_msec()
+	_senden({"t": "aktion", "ziel": ziel, "id": id})
 
 ## ───── Hingehen, dann etwas tun (Laden, Bank, Gespräch – der Server prüft jeweils die Nähe) ─────
 ## stand: Standplatz in Godot-Feldern (die Welt wählt ihn); INF = gleich
@@ -1940,6 +1985,8 @@ func _nachricht(roh: String) -> void:
 				_versetzen(float(m.x), float(m.y))
 			elif m.has("text"):
 				_system(String(m.text))
+		"fenster":   # Server-Fenster (hud/fenster_server.gd)
+			Spielzustand.server_fenster.emit(m)
 		"jagd":
 			_jagd(m)
 		"grotte":   # Etappe 2: Lichtergrotte
@@ -1989,6 +2036,11 @@ func _nachricht(roh: String) -> void:
 			Spielzustand.admin_stand_geaendert.emit()
 			if bool(m.get("neuLaden", false)) and bool(m.get("ok", false)):
 				_admin_neu_laden()   # Inventar und Quests kommen frisch aus dem neuen Stand
+		"aktionen":
+			_aktionen_antwort(m)
+		"aktion":   # #681: Wahl abgelehnt (nicht aus dem zuletzt gezeigten Menü dieses Ziels)
+			if not bool(m.get("ok", true)) and String(m.get("text", "")) != "":
+				Spielzustand.melden(Tx.wahl(String(m["text"])), "fehler")
 		"auftrag":   # #672: phase unterwegs | da | ab (ab immer mit Text, außer bei eigenem Abbruch)
 			_auftrag_antwort(m)
 		"admin_ziele":   # {ok, liste: [{id,name,kategorie,region,stufe?}]} oder {ok:false, text}

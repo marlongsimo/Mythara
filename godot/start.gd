@@ -17,6 +17,8 @@ func _ready() -> void:
 	if "offline" in OS.get_cmdline_user_args():
 		_spiel()
 		return
+	_status(Inhalte._text("Verbindung wird geprüft …", "Checking connection …"))
+	await _app_steuerung()   # Wartung / Pflicht-Update / Hinweis vom Server (hud/app_steuerung.gd); ohne Antwort geht es normal weiter
 	Spielzustand.verbindung_geaendert.connect(_wechsel)
 	_status(Inhalte._text("Welt wird vorbereitet …", "Preparing the world …"))
 	await get_tree().process_frame   # Statuszeile zeichnen, bevor der Hintergrund (3D-Welt) lädt
@@ -207,6 +209,61 @@ func _inhalte_versuch() -> String:
 				await get_tree().process_frame
 	_haenger_weg()
 	return _haenger_wahl
+
+## Wartung: Text + „Erneut versuchen“ (fragt neu). Pflicht-Update: Text + „Zum Store“, kein Weiter. Empfohlen: „Zum Store“ / „Später“. Hinweis: Zeile im Willkommen.
+func _app_steuerung() -> void:
+	while true:
+		var r := AppSteuerung.bewerten(await AppSteuerung.abrufen(self), Inhalte.basis_build, AppSteuerung.plattform())
+		match String(r["art"]):
+			"wartung":
+				await _steuer_frage(r["text"], [[Inhalte._text("Erneut versuchen", "Try again"), "nochmal"]])
+			"update":
+				while true:
+					await _steuer_frage(r["text"], [[Inhalte._text("Zum Store", "Open store"), "store"]])
+					if r["store"] != "":
+						OS.shell_open(r["store"])
+			"empfohlen":
+				var k: Array = [[Inhalte._text("Später", "Later"), "weiter"]]
+				if r["store"] != "":
+					k.push_front([Inhalte._text("Zum Store", "Open store"), "store"])
+				if await _steuer_frage(r["text"], k) == "store":
+					OS.shell_open(r["store"])
+				return
+			"hinweis":
+				AppSteuerung.hinweis = r["text"]   # Zeile im Willkommen
+				return
+			_:
+				return
+
+var _steuer_wahl := ""
+func _steuer_frage(text: String, knoepfe: Array) -> String:
+	var sicht := get_viewport().get_visible_rect().size
+	var cl := CanvasLayer.new()
+	cl.name = "AppSteuerung"
+	cl.layer = 96
+	var t := Label.new()
+	t.name = "Text"
+	t.text = text
+	t.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	t.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	t.add_theme_color_override("font_color", SStil.PERGAMENT)
+	t.add_theme_font_size_override("font_size", 20)
+	t.position = Vector2(sicht.x * 0.15, sicht.y - 210.0)
+	t.size = Vector2(sicht.x * 0.7, 80)
+	cl.add_child(t)
+	var bw := 230.0
+	var x := sicht.x * 0.5 - (bw * knoepfe.size() + 16.0 * (knoepfe.size() - 1)) * 0.5
+	_steuer_wahl = ""
+	for i in knoepfe.size():
+		var b := SStil.knopf(cl, Rect2(x + i * (bw + 16.0), sicht.y - 118.0, bw, 56), String(knoepfe[i][0]), 18, i == 0)
+		b.name = "Knopf_" + String(knoepfe[i][1])
+		var w := String(knoepfe[i][1])
+		b.pressed.connect(func(): _steuer_wahl = w)
+	add_child(cl)
+	while _steuer_wahl == "":
+		await get_tree().process_frame
+	cl.queue_free()
+	return _steuer_wahl
 
 func _haenger_zeigen() -> void:
 	var sicht := get_viewport().get_visible_rect().size

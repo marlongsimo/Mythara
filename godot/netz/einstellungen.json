@@ -225,13 +225,24 @@
   "farbe_splitter": "#8fd8ff",
   "text_splitter": "◈ +{n}"
  },
+ "app": {
+  "_hinweis": "Start: Abfrage <Server>/app.json (Wartung, Mindestversion, Hinweis). warten = Sekunden bis zum normalen Start ohne Antwort; url leer = aus der Serveradresse",
+  "warten": 3.0,
+  "url": ""
+ },
  "effekte": {
   "_hinweis": "Effekt-Baukasten (figuren/effekte.gd, Rezepte netz/effekte.json): an = alle Kampf-Effekte, wackeln = Kamerawackeln (dazu die Schalter des Spielers in den Einstellungen)",
   "an": true,
   "wackeln": true
  },
+ "aktionen": {
+  "_hinweis": "Langdruck-Menü vom Server: so lange (Sekunden) wartet die App auf die Antwort, danach zeigt sie ihr eigenes Menü",
+  "warten": 0.6
+ },
  "server": {
   "_hinweis": "kann = Merkmale des Servers, die die App zusätzlich zu denen aus der Begrüßung annimmt (z. B. [\"auftrag\"]); leer = nur was der Server selbst meldet",
-  "kann": []
+  "kann": [],
+  "_hinweis_aus": "aus = Merkmale, die die App nicht nutzt, auch wenn der Server sie meldet (Notschalter). auftrag_ohne_dann aus, bis der Server beim Laden „da“ schickt (Gesamttest 17.12.)",
+  "aus": ["auftrag_ohne_dann"]
  }
 }

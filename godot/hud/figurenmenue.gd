@@ -67,12 +67,59 @@ static func _hierhin(haupt: Node, pos: Vector2) -> void:
 	if ziel is Vector2:
 		Netz.gehe_zu(ziel)
 
+## Figuren, deren Aktionen der Server kennt (Merkmal „aktionen“): NPC, Gegner, Bankier. Mitspieler bleiben App-Sache (Flüstern, Chat …).
+## Server #681 kennt bisher „figur“ (NPC); Gegner/Bankier antworten mit leerer Liste → eigenes Menü.
+const SERVER_ARTEN := {"npc": "figur", "gegner": "gegner", "bank": "bank"}
+## sym vom Server ist ein Name; unbekannte Namen ohne Zeichen
+const SYMBOLE := {"reden": "💬", "reise": "🧭", "handeln": "🛒", "kaufen": "🛒", "bank": "🏦", "angriff": "⚔️", "untersuchen": "🔍", "gehen": "👣", "aussehen": "💇", "beten": "🙏", "sammeln": "✋"}
+
 static func oeffnen(haupt: Node, hud: Node, pos: Vector2) -> bool:
 	if hud == null or not hud.has_method("fenster_oeffnen"):
 		return false
+	var alle := finden_alle(haupt, pos)
+	var fragen: Array = []
+	for f in alle:
+		if SERVER_ARTEN.has(String(f["art"])):
+			fragen.append({"art": SERVER_ARTEN[String(f["art"])], "id": String(f["id"])})
+	Netz.aktionen_fragen(fragen, func(antworten: Dictionary): _zeigen(haupt, hud, pos, alle, antworten))
+	return true
+
+## Block aus der Server-Antwort {ziel, kopf?, liste:[{id,text,sym?,haupt?}]}; die eigene Gruppe liefert Kopf/Farbe/Stufe als Rückfall
+static func server_gruppe(m: Dictionary, eigen: Dictionary) -> Dictionary:
+	var ziel: Dictionary = m.get("ziel", {})
+	var akt: Array = []
+	for e in (m.get("liste", []) as Array):
+		if not (e is Dictionary) or String(e.get("id", "")) == "":
+			continue
+		var aid := String(e["id"])
+		akt.append({"text": Tx.wahl(String(e.get("text", aid))), "sym": SYMBOLE.get(String(e.get("sym", "")), String(e.get("sym", "")) if String(e.get("sym", "")).length() <= 2 else ""), "haupt": bool(e.get("haupt", false)), "tat": func(): Netz.aktion(ziel, aid)})
+	var g := eigen.duplicate()
+	g["aktionen"] = akt
+	if String(m.get("kopf", "")) != "":
+		g["kopf"] = Tx.wahl(String(m["kopf"]))
+	if not g.has("farbe"):
+		g["farbe"] = FARBEN["figur"]
+	return g
+
+## Reise-Schmuck (Server #681, ding mit platz „ausruestung“ | „rucksack“): fragt den Server und ersetzt die eigenen Reise-Einträge, wenn er eine Liste schickt.
+## eigen: [{text, sym, tat, haupt?}] vollständig (Rückfall); fest: Einträge, die immer vorne bleiben (Ablegen, Ausrüsten …). fertig(aktionen, kopf).
+static func ding_fragen(platz: String, id: String, fest: Array, eigen: Array, fertig: Callable) -> void:
+	var ziel := {"art": "ding", "platz": platz, "id": id}
+	Netz.aktionen_fragen([ziel], func(antworten: Dictionary):
+		var m = antworten.get("ding:" + id)
+		if m is Dictionary and (m.get("liste", []) as Array).size() > 0:
+			var g := server_gruppe(m, {})
+			fertig.call(fest + g["aktionen"], String(g.get("kopf", "")))
+		else:
+			fertig.call(eigen, ""))
+
+static func _zeigen(haupt: Node, hud: Node, pos: Vector2, alle: Array, antworten: Dictionary) -> void:
 	var gruppen: Array = []
-	for f in finden_alle(haupt, pos):
+	for f in alle:
 		var g := _gruppe(haupt, hud, String(f["art"]), String(f["id"]))
+		var k := "%s:%s" % [SERVER_ARTEN.get(String(f["art"]), ""), f["id"]]
+		if antworten.has(k) and (antworten[k].get("liste", []) as Array).size() > 0:
+			g = server_gruppe(antworten[k], g)
 		if not g.is_empty():
 			gruppen.append(g)
 	if haupt.has_method("ziele_bei"):
@@ -89,7 +136,6 @@ static func oeffnen(haupt: Node, hud: Node, pos: Vector2) -> bool:
 	gruppen.append({"kopf": "", "aktionen": [{"text": Tx.t("Hierhin laufen"), "sym": "👣", "tat": func(): _hierhin(haupt, pos)}]})
 	var lokal: Vector2 = (hud as Control).get_global_transform().affine_inverse() * pos if hud is Control else pos
 	hud.fenster_oeffnen("aktionsmenue", "aktionsmenue", {"x": lokal.x, "y": lokal.y, "gruppen": gruppen})
-	return true
 
 static func _gruppe(haupt: Node, hud: Node, art: String, id: String) -> Dictionary:
 	var akt: Array = []
