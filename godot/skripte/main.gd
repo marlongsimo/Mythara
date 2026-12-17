@@ -952,6 +952,7 @@ func _held_bauen() -> void:
 	if online and Spielzustand.held.get("aussehen", null) is Dictionary:
 		eigen = load("res://figuren/aussehen.gd").art_fuer(FIG, Spielzustand.held["aussehen"], String(Spielzustand.held.get("waffe", "schwert")))
 	held = _figur_bauen(eigen)
+	(held["wurzel"] as Node3D).name = "Held"   # ueberkopf.gd sucht den Knoten „Held“ für Trefferzahlen und Leiste am eigenen Helden (fehlte: keine Zahlen am Helden)
 	var st: Array = welt["start"]
 	held["wurzel"].position = Vector3(st[0], gelaende_obj.steh_hoehe(st[0], st[1]), st[1])
 	held["hat_ziel"] = false

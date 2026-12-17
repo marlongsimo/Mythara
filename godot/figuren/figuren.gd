@@ -188,6 +188,10 @@ func _setzen(k: Dictionary, e: Dictionary) -> void:
 		w.rotation.y = lerp_angle(w.rotation.y, float(e["blick_rot"]), 0.2)   # Server-Blick, umgerechnet (vorher: der Rohwinkel als rotation.y – falsche Richtung)
 	if bool(e.get("tot", false)) and (fg["ap"] as AnimationPlayer).has_animation("tod") if fg.get("ap") != null else false:
 		haupt._anim(fg, "tod")
+	elif bool(e.get("tot", false)):
+		# Modell ohne Todesbewegung: zur Seite kippen (kampf.tot_kippen Grad), damit man den Tod sieht
+		haupt._anim(fg, fg["ruhe"])
+		w.rotation.z = lerpf(w.rotation.z, deg_to_rad(Werte.zahl("kampf.tot_kippen", 80.0)), 0.12)
 	else:
 		haupt._anim(fg, _ueber(fg, _bewegungsclip(fg, float(k["v"]), fg["lauf"]) if _geht(fg, geht) else fg["ruhe"]))
 	k["alt"] = p
@@ -207,6 +211,8 @@ func _held_pruefen(h: Dictionary) -> void:
 	var neu: Dictionary = haupt._figur_bauen(art)
 	(neu["wurzel"] as Node3D).position = alt.position
 	(neu["wurzel"] as Node3D).rotation = alt.rotation
+	alt.name = "Held_alt"
+	(neu["wurzel"] as Node3D).name = "Held"   # Trefferzahlen am Helden (ueberkopf.gd sucht „Held“)
 	haupt.add_child(neu["wurzel"])
 	alt.queue_free()
 	haupt.held = neu

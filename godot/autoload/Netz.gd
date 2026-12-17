@@ -2232,7 +2232,13 @@ func _kanal_nachricht(m: Dictionary) -> void:
 				Spielzustand.held_geaendert.emit()
 
 ## Ein voller Zustand (Spieltakt): Takt messen, Einträge mit Gleit-Start setzen, Verschwundene entfernen
+## Gegner, die gerade gestorben sind: id → Zeitpunkt (ms), bis zu dem sie (tot) stehen bleiben
+var _sterbend := {}
+## Mitschnitt für Tests (ci/kampf_mitschnitt): ist mitschnitt ein Array, landet jeder rohe Zustand (Zeit, Wesen, Ereignisse) darin
+var mitschnitt = null
 func _zustand(z: Dictionary) -> void:
+	if mitschnitt is Array:
+		(mitschnitt as Array).append({"ms": Time.get_ticks_msec(), "z": z.duplicate(true)})
 	var jetzt := Time.get_ticks_usec() / 1000.0
 	if _letzte_z >= 0.0:
 		var d := jetzt - _letzte_z
@@ -2247,6 +2253,12 @@ func _zustand(z: Dictionary) -> void:
 	var dy := float(_zone.y0) - URSPRUNG
 	var da_spieler := {}
 	var da_gegner := {}
+	# Tödlicher Treffer (Mitschnitt 17.12.): der Server nimmt den Gegner im SELBEN Zustand aus „w“, in dem „schaden“ und „tot“ kommen.
+	# Bisher wurde er sofort entfernt – keine Trefferzahl, keine Todesbewegung. Jetzt bleibt er kampf.tot_nachlauf s als tot stehen.
+	var tote := {}
+	for ev in z.get("ev", []):
+		if ev is Dictionary and String(ev.get("a", "")) == "tot":
+			tote[int(ev.get("id", -1))] = true
 	for e in z.get("w", []):
 		var id := int(e[0])
 		var pos := Vector2(float(e[4]) + dx, float(e[5]) + dy)
@@ -2303,9 +2315,23 @@ func _zustand(z: Dictionary) -> void:
 	for id in Spielzustand.spieler.keys():
 		if not da_spieler.has(id):
 			Spielzustand.spieler_entfernen(id)
+	var jetzt_ms := Time.get_ticks_msec()
 	for id in Spielzustand.gegner.keys():
-		if not da_gegner.has(id):
-			Spielzustand.gegner_entfernen(id)
+		if da_gegner.has(id):
+			_sterbend.erase(id)
+			continue
+		if tote.has(int(id)) and not _sterbend.has(id):
+			var g: Dictionary = (Spielzustand.gegner[id] as Dictionary).duplicate()
+			g["tot"] = true
+			g["anim"] = "tot"
+			g["lp"] = 0
+			_sterbend[id] = jetzt_ms + int(Werte.zahl("kampf.tot_nachlauf", 1.6) * 1000.0)
+			Spielzustand.gegner_setzen(id, g)
+			continue
+		if _sterbend.has(id) and jetzt_ms < int(_sterbend[id]):
+			continue
+		_sterbend.erase(id)
+		Spielzustand.gegner_entfernen(id)
 	var gs := {}
 	for g in z.get("g", []):
 		if g is Array and g.size() >= 4:
