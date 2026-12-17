@@ -2,6 +2,7 @@
  "_hinweis": "Paketstände, mit denen der Paketbau zusätzlich zum aktuellen Zeiger vergleicht (ci/pakete_bauen.py): die Basis-Manifeste ausgelieferter App-Builds. Inhaltsgleiche Pakete werden mit altem Namen übernommen, die App lädt sie nicht neu. Neue Builds hier eintragen (Version aus „Basis-Manifest: …“ im Build-Protokoll).",
  "ios": [
   "20261217055229",
-  "20261217072759"
+  "20261217072759",
+  "20261217095207"
  ]
 }
