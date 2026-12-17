@@ -44,7 +44,9 @@ export const SAMMEL_QUEST = { pruefen: (_nutzer: string, _art: string, _quest: s
 /** Zufall (für Tests austauschbar) */
 export let wuerfel = Math.random; export function wuerfelSetzen(f: () => number): void { wuerfel = f; }
 
-export function sammelBeruf(B: SammelBeruf) {
+/** Alle Sammelberufe nach ihrer Nachricht (holz, berg, fisch …) – für den Server-Auftrag (auftrag.ts: Standplatz an der Sammelstelle) */
+export const SAMMEL_BERUFE = new Map<string, SammelBeruf>();
+export function sammelBeruf(B: SammelBeruf) { SAMMEL_BERUFE.set(B.t, B);
   let sb: Sb = async () => null, senden: Senden = () => {}, alle: () => Iterable<SammelSpieler> = () => [];
   const sitzungen = new Map<SammelSpieler, Sitzung>();
   /* Weltzustand je Welt: leer (bis wann), ruhend = wandernde Stelle gerade nicht da, naechster Wechsel je Gruppe, Faktor je Stelle */

@@ -170,6 +170,7 @@ TESTS=(
   kampf-gebietswechsel
   markt
   npc-antwort
+  auftrag
   stationen-kollision
   lager-einstellbar
   lager-fest
