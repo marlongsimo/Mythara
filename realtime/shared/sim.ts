@@ -176,7 +176,7 @@ export class Sim {
       const m = this.neu(false, art, 1, p, true, 0); if (this.eigeneWerte) m.lp = m.max = MONSTER[art].lp; Object.assign(m, { statist: true, heim: { x: p.x, y: p.y }, streifT: 1e9 }); this.ev.push({ a: "auftauchen", id: m.id, x: m.x, y: m.y }); ids.push(m.id); }
     return ids; }
   /** #212: alle Statisten weg (ids: nur diese) */
-  statistenWeg(ids?: number[]): number { let n = 0; for (const w of this.wesen) if (w.statist && !w.tot && (!ids || ids.includes(w.id))) { w.tot = true; w.weg = true; w.lp = 0; this.ev.push({ a: "tot", id: w.id }); n++; } return n; }
+  statistenWeg(ids?: number[]): number { let n = 0; for (const w of this.wesen) if (w.statist && !w.tot && (!ids || ids.includes(w.id))) { w.tot = true; w.weg = true; w.lp = 0; w.liegT = 0; /* weggeschickt, nicht besiegt: ohne Liegezeit */ this.ev.push({ a: "tot", id: w.id }); n++; } return n; }
   angreifer(art: string, p0: Punkt, zielId: number): Wesen | null { if (!MONSTER[art]) return null; const q = naechstFrei(p0), p = this.felder ? mitte(q) : q;
     const m = this.neu(false, art, 1, p, true, 0); if (this.eigeneWerte) m.lp = m.max = MONSTER[art].lp; Object.assign(m, { einmal: true, wach: true, zielId, heim: { x: p.x, y: p.y } }); this.monsterZahl++;
     this.ev.push({ a: "auftauchen", id: m.id, x: m.x, y: m.y }); return m; }
