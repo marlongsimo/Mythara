@@ -459,7 +459,9 @@ func kann(merkmal: String) -> bool:
 
 func auftrag(ziel: Dictionary, dann, bei_da: Callable, stand := Vector2.INF, ziel_pos := Vector2.INF, weit := 0.0) -> void:
 	_aktiv_zuletzt = Time.get_ticks_msec()
-	if kann("auftrag"):
+	# ohne „dann“ (Laden, Kontor: nur ein Fenster öffnen) lehnt der Server ab („Das geht so nicht.“, Gesamttest 17.12.) → alter Weg,
+	# bis der Server „auftrag_ohne_dann“ meldet
+	if kann("auftrag") and (dann is Dictionary or kann("auftrag_ohne_dann")):
 		_ankunft = {}
 		_auftrag_da = bei_da
 		var m := {"t": "auftrag", "ziel": ziel}
