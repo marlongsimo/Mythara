@@ -230,6 +230,10 @@
   "an": true,
   "wackeln": true
  },
+ "aktionen": {
+  "_hinweis": "Langdruck-Menü vom Server: so lange (Sekunden) wartet die App auf die Antwort, danach zeigt sie ihr eigenes Menü",
+  "warten": 0.6
+ },
  "server": {
   "_hinweis": "kann = Merkmale des Servers, die die App zusätzlich zu denen aus der Begrüßung annimmt (z. B. [\"auftrag\"]); leer = nur was der Server selbst meldet",
   "kann": []
