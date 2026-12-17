@@ -217,6 +217,7 @@ TESTS=(
   spielerdelta
   film
   adminziele
+  app-steuerung
   wuerfel-texte
   kampf-mitschnitt
   spezialfx
