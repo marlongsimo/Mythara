@@ -214,6 +214,7 @@ TESTS=(
   spielerdelta
   film
   adminziele
+  kampf-mitschnitt
   spezialfx
   etappe1-ausbau
   admin-stand
