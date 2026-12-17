@@ -633,35 +633,6 @@
    ]
   },
   {
-   "id": "fachwerk_1_ofen",
-   "station": "backofen",
-   "x": 6520.3,
-   "y": 6423.8,
-   "quelle": "Bauplan weidenhain_haus_holz_03w (osthof)",
-   "innen": true,
-   "gebaeude": "fachwerk_1",
-   "bauplan": "weidenhain_haus_holz_03w",
-   "region": "osthof",
-   "innenraum": [
-    6519,
-    6423,
-    6524,
-    6428
-   ],
-   "tuer": [
-    6520.5,
-    6428
-   ],
-   "stehplatz": [
-    6520.8,
-    6424.3
-   ],
-   "von_aussen_in_greifweite": [
-    6518.95,
-    6425.95
-   ]
-  },
-  {
    "id": "ort_p5_kessel_hedda",
    "station": "kessel",
    "x": 6291.5,
