@@ -6,7 +6,7 @@ extends SceneTree
 ## Aufruf: godot --headless --path godot -s res://werkstatt/test_einstellungen.gd
 
 const Quelle := preload("res://werkstatt/quelle.gd")
-const Einstellungen := preload("res://werkstatt/einstellungen.gd")
+const EinstellungenSeite := preload("res://werkstatt/einstellungen.gd")
 var fehler := 0
 
 class UiAttrappe extends RefCounted:
@@ -26,7 +26,7 @@ func _pruef(ok: bool, was: String) -> void:
 
 func _initialize() -> void:
 	var q := Quelle.new()
-	var pfad := Einstellungen.PFAD
+	var pfad := EinstellungenSeite.PFAD
 	var vorher_geaendert := q.geaendert.has(pfad)
 	var alt := q.text(pfad)
 	if alt == "":
@@ -36,7 +36,7 @@ func _initialize() -> void:
 	var w := WAttrappe.new()
 	w.quelle = q
 	root.add_child(w)
-	var e := Einstellungen.new(w)
+	var e := EinstellungenSeite.new(w)
 	root.add_child(e)
 	e._laden()
 	_pruef(e._text_neu(e._basis_text) == e._basis_text, "unverändert zurückgeschrieben: Zeichen für Zeichen gleich")
