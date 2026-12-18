@@ -6,6 +6,7 @@ Regel (Kanon „Gegnerdichte“): außerhalb von Städten, Dörfern, Questorten 
   3. Lücken füllen, bis alles abgedeckt ist
 Gegner nach Land (Stufe) und Gelände (Wald, Wiese, Moor, Heide, Wüste, Küste, Fels, Schnee) – vorhandene Gegner zuerst, sonst Vorschläge aus den Konzepten
 („fehlend“: braucht ein Modell). Schreibt welt/gegnerplaetze.json (Plätze je Region, Ausnahmen mit Grund, fehlende Modelle, Gegner je Gebiet).
+Regeln (Gebiet → Arten, Stufenbänder, Dichte) stehen in welt/gegnerplaetze_regeln.json (Werkstatt bearbeitbar, 18.12.).
 Die Gegnerwerte und den Einbau in weltzonen.py macht Systeme/Integration. Test: test/welt-gegnerdichte.test.mjs
 Aufruf (im Ordner realtime): python3 werkzeug/welt/gegnerplaetze.py
 """
@@ -14,8 +15,10 @@ import numpy as np
 from scipy import ndimage
 
 RT = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..')); W = os.path.join(RT, 'welt')
+REGELN = json.load(open(os.path.join(W, 'gegnerplaetze_regeln.json'), encoding='utf8'))   # Gebiete → Arten, Stufenbänder, Dichte (Werkstatt bearbeitbar)
+GELAENDE_ZEICHEN = REGELN.get('gelaende', {})
 X0, Y0, B, H, C = 186 * 32, 155 * 32, 75 * 32, 99 * 32, 32
-REICHWEITE = 25
+REICHWEITE = REGELN['reichweite']   # Regel aus welt/gegnerplaetze_regeln.json (Werkstatt)
 arten = {a['zeichen']: a['begehbar'] for a in json.load(open(os.path.join(W, 'bibliothek', 'gelaende.json'), encoding='utf8'))['arten']}
 G = np.full((H, B), 'M', dtype='<U1'); REG = np.full((H, B), '', dtype=object); regionen = {}
 for n in sorted(os.listdir(os.path.join(W, 'regionen'))):
@@ -34,7 +37,7 @@ weg = np.isin(G, list('ekpd'))
 # ───── Ausnahmen (mit Grund) ─────
 ausnahmen = []
 on = json.load(open(os.path.join(W, 'ortsnamen.json'), encoding='utf8'))
-RADIUS = {'Stadt': 42, 'Dorf': 28, 'Gehöft': 18, 'Ort': 16, 'Ruine': 12, 'Kreuzung': 8, 'Wegmarke': 8}
+RADIUS = REGELN['radius']   # Regel aus welt/gegnerplaetze_regeln.json (Werkstatt)
 for g in on['gebiete']:
     if g['art'] in ('Stadt', 'Dorf', 'Gehöft'): ausnahmen.append({'x': g['schrift'][0], 'y': g['schrift'][1], 'r': RADIUS[g['art']], 'grund': f"{g['art']} {g['name']}"})
 for o in on['orte']:
@@ -94,17 +97,15 @@ gross = np.isin(lab, np.where(groesse >= 400)[0] + 1)
 BEREICH = geh & ~AUS & gross            # hier muss ein Gegnerplatz in Reichweite sein
 # KANON „Wege sind sicher“ (Nutzer 28.11.): kein Gegner greift auf einem Weg an – Plätze nur, wo der nächste Weg weiter weg ist als Wandern (4) + Aggro (bis 7)
 # + Reserve (2) + Versatz der Gruppe (1); die weiteren Glieder einer Gruppe (weltzonen.py: 2 Felder versetzt) prüft unten GLIED. Prüfung: werkzeug/welt/wegsicher.py, test/welt-wegsicher.test.mjs
-WEGABSTAND = 14
+WEGABSTAND = REGELN['wegabstand']   # Regel aus welt/gegnerplaetze_regeln.json (Werkstatt)
 DWEG = ndimage.distance_transform_edt(~np.isin(G, list('ekp')))
 frei_wegrand = DWEG > WEGABSTAND
 PLATZ = BEREICH & frei_wegrand & ~ndimage.binary_dilation(AUS, iterations=2)   # hier darf ein Gegnerplatz stehen (2 Felder Abstand zu den Ausnahmen)
 print(f'begehbar {int(geh.sum())}, abzudecken {int(BEREICH.sum())} Felder; {len(ausnahmen)} Ausnahmen')
 
 # ───── Länder und Stufen ─────
-LAND = {'Das Grenzland': (5, 20), 'Die Fahlen Weiten': (30, 50), 'Die Glutsande': (40, 60), 'Die Smaragdküste': (5, 35), 'Die Hochlande': (45, 60), 'Die Frostkrone': (60, 75),
-        'Der Drachenarm': (60, 75), 'Die Ockerlande': (45, 60), 'Das Weiße Ende': (70, 90)}
-ALT = {'waldweg': (1, 5), 'obstwiesen': (1, 5), 'osthof': (1, 5), 'westried': (8, 18), 'westmark': (10, 18), 'nordwald': (12, 18), 'nordsaum': (15, 22), 'osthang': (18, 24), 'graufurt': (20, 26),
-       'rabenmoor': (8, 14), 'aschenwerth': (10, 16), 'ostufer': (45, 50), 'waldmark': (1, 3), 'weidenhain': (1, 5)}
+LAND = {k: tuple(v) for k, v in REGELN['land'].items()}   # Regel aus welt/gegnerplaetze_regeln.json (Werkstatt)
+ALT = {k: tuple(v) for k, v in REGELN['alt'].items()}   # Regel aus welt/gegnerplaetze_regeln.json (Werkstatt)
 meerabstand = ndimage.distance_transform_edt(G != 'M')
 def land_von(n, x, y):
     if n in ALT: return n, ALT[n]
@@ -115,38 +116,20 @@ def land_von(n, x, y):
 def gelaende_von(x, y):
     c = G[y, x]
     if meerabstand[y, x] < 12: return 'küste'
-    return {'f': 'wald', 'j': 'wald', '.': 'wiese', ',': 'wiese', 'a': 'wiese', 'v': 'moor', 't': 'moor', 'm': 'moor', 'o': 'moor', 'T': 'heide', 'g': 'fels', 'y': 'wüste', 'u': 'wüste', 's': 'küste', 'S': 'schnee', 'h': 'fels'}.get(c, 'wiese')
+    return GELAENDE_ZEICHEN.get(c, 'wiese')   # Geländezeichen → Geländeart (gegnerplaetze_regeln.json)
 
 # Gegner: vorhanden (shared/config.ts MONSTER) zuerst; „neu“ = Vorschlag aus den Konzepten, Modell fehlt
-VORHANDEN = {'bandit_dolch': 1, 'mooshocker': 1, 'kroetchen': 2, 'schlammkroete': 8, 'irrlicht': 10, 'moorleiche': 12, 'waldgolem': 15, 'bandit_spaeher': 18, 'bandit_schlaeger': 22, 'bandit_armbrust': 24}
-NEU = {  # Gegner-Idee: (Stufe, Gelände, Herkunft)
-    'feldhase': (3, 'wiese', 'Süden #120'), 'kraehenschwarm': (4, 'wiese', 'Süden #120'), 'wildbienen_schwarm': (8, 'wiese', 'Süden #120'), 'schilfkroete': (12, 'moor', 'Süden #120'),
-    'fuchs': (14, 'wald', 'Süden #120'), 'wildschwein': (18, 'wald', 'Süden #120'), 'steinschlucker': (26, 'fels', 'Süden #120'), 'graupelz': (30, 'wald', 'Süden #120'),
-    'strandkrabbe': (22, 'küste', 'Phase 10'), 'seevogel': (26, 'küste', 'Phase 10'), 'riesenkrabbe': (34, 'küste', 'Phase 10'), 'mangrovenlurch': (38, 'moor', 'Phase 10'),
-    'heidewolf': (32, 'heide', 'Phase 8'), 'wiedergaenger': (38, 'heide', 'Phase 8'), 'grabwaechter': (48, 'fels', 'Phase 8'),
-    'sandkriecher': (42, 'wüste', 'Phase 9'), 'glutskorpion': (48, 'wüste', 'Phase 9'), 'glutgeist': (56, 'wüste', 'Phase 9'),
-    'schlickkrebs': (45, 'küste', 'Phase 7'), 'splitterreiher': (50, 'wiese', 'Phase 7'),
-    'bergtroll': (58, 'fels', 'neu (Hochlande)'), 'hochlandwidder': (52, 'wiese', 'neu (Hochlande)'), 'steppenwolf': (46, 'wiese', 'neu (Ockerlande/Glutsande)'), 'klippenadler': (56, 'küste', 'neu (Küsten der hohen Länder)'), 'tundraelch': (62, 'heide', 'neu (Frostkrone/Fahle Weiten Nord)'), 'hochlandbaer': (54, 'wald', 'neu (Hochlande)'), 'frostwolf': (64, 'schnee', 'neu (Frostkrone)'), 'eisgolem': (72, 'schnee', 'neu (Frostkrone)'),
-    'drakling': (66, 'fels', 'neu (Drachenarm)'), 'ockerhyaene': (50, 'wüste', 'neu (Ockerlande)'), 'schneegeist': (82, 'schnee', 'neu (Weißes Ende)')}
+VORHANDEN = REGELN['vorhanden']   # Regel aus welt/gegnerplaetze_regeln.json (Werkstatt)
+NEU = {k: tuple(v) for k, v in REGELN['neu'].items()}   # Regel aus welt/gegnerplaetze_regeln.json (Werkstatt)
 # vorhandene Modelle in neuer Rolle (Grundsatz: Vorhandenes zuerst): Banditen als Deserteure, Karawanen- und Strandräuber
-UMBENANNT = {'deserteur_schwert': ('bandit_schlaeger', 42, 'heide'), 'deserteur_armbrust': ('bandit_armbrust', 44, 'heide'), 'karawanenraeuber': ('bandit_schlaeger', 50, 'wüste'),
-             'strandraeuber': ('bandit_armbrust', 30, 'küste'), 'wegelagerer': ('bandit_spaeher', 20, 'wiese')}
-WAHL = {  # Gelände → Kandidaten (vorhanden oder neu)
-    'wald': ['bandit_dolch', 'mooshocker', 'waldgolem', 'fuchs', 'wildschwein', 'bandit_spaeher', 'heidewolf', 'hochlandbaer'],   # der Graupelz bleibt einzeln in seiner Waldsenke (#120)
-    'wiese': ['mooshocker', 'bandit_dolch', 'feldhase', 'kraehenschwarm', 'bandit_spaeher', 'wegelagerer', 'bandit_schlaeger', 'bandit_armbrust', 'steppenwolf', 'splitterreiher', 'hochlandwidder'],
-    'moor': ['kroetchen', 'schlammkroete', 'irrlicht', 'moorleiche', 'schilfkroete', 'mangrovenlurch'],
-    'heide': ['bandit_spaeher', 'heidewolf', 'wiedergaenger', 'deserteur_schwert', 'deserteur_armbrust', 'grabwaechter', 'tundraelch'],
-    'fels': ['waldgolem', 'steinschlucker', 'grabwaechter', 'bergtroll', 'drakling'],
-    'wüste': ['bandit_schlaeger', 'sandkriecher', 'glutskorpion', 'karawanenraeuber', 'ockerhyaene', 'glutgeist'],
-    'küste': ['strandkrabbe', 'seevogel', 'strandraeuber', 'riesenkrabbe', 'schlickkrebs', 'klippenadler'],
-    'schnee': ['frostwolf', 'eisgolem', 'schneegeist']}
+UMBENANNT = {k: tuple(v) for k, v in REGELN['umbenannt'].items()}   # Regel aus welt/gegnerplaetze_regeln.json (Werkstatt)
+WAHL = REGELN['wahl']   # Regel aus welt/gegnerplaetze_regeln.json (Werkstatt)
 def stufe_von(g):
     if g in VORHANDEN: return VORHANDEN[g]
     if g in UMBENANNT: return UMBENANNT[g][1]
     return NEU[g][0]
 # Länder mit eigener Tierwelt (Konzept): die Hochlande (Phase 11, #147) – Widder auf den Almen, Steppenwolf unten, Bär im Wald, Troll im Geröll, Adler an den Klippen
-LAND_WAHL = {'Die Hochlande': {'wald': ['hochlandbaer'], 'wiese': ['hochlandwidder', 'steppenwolf'], 'fels': ['bergtroll'], 'küste': ['klippenadler'],
-                               'heide': ['steppenwolf', 'hochlandwidder'], 'schnee': ['bergtroll'], 'moor': ['hochlandwidder'], 'wüste': ['steppenwolf']}}
+LAND_WAHL = REGELN['land_wahl']   # Regel aus welt/gegnerplaetze_regeln.json (Werkstatt)
 def waehle(gel, lo, hi, k, land=None):
     if land in LAND_WAHL: kand = LAND_WAHL[land].get(gel) or LAND_WAHL[land]['wiese']; return kand[(k * 7 + k // 5) % len(kand)]
     kand = [g for g in WAHL[gel] if lo - 6 <= stufe_von(g) <= hi + 4] or sorted(WAHL[gel] + [g for v in WAHL.values() for g in v], key=lambda g: min(abs(stufe_von(g) - lo), abs(stufe_von(g) - hi)))[:3]

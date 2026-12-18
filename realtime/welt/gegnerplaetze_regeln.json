@@ -1,0 +1,424 @@
+{
+  "_hinweis": "Regeln für werkzeug/welt/gegnerplaetze.py (Gegnerdichte #130): Werkstatt bearbeitbar. Stufenband = [von, bis]. NEU: art → [stufe, gelände, herkunft]. UMBENANNT: neue Rolle → [vorhandenes Modell, stufe, gelände]. WAHL: gelände → Kandidaten. LAND_WAHL: land → gelände → Kandidaten. GELAENDE: Geländezeichen → Geländeart (sonst wiese).",
+  "reichweite": 25,
+  "wegabstand": 14,
+  "radius": {
+    "Stadt": 42,
+    "Dorf": 28,
+    "Gehöft": 18,
+    "Ort": 16,
+    "Ruine": 12,
+    "Kreuzung": 8,
+    "Wegmarke": 8
+  },
+  "land": {
+    "Das Grenzland": [
+      5,
+      20
+    ],
+    "Die Fahlen Weiten": [
+      30,
+      50
+    ],
+    "Die Glutsande": [
+      40,
+      60
+    ],
+    "Die Smaragdküste": [
+      5,
+      35
+    ],
+    "Die Hochlande": [
+      45,
+      60
+    ],
+    "Die Frostkrone": [
+      60,
+      75
+    ],
+    "Der Drachenarm": [
+      60,
+      75
+    ],
+    "Die Ockerlande": [
+      45,
+      60
+    ],
+    "Das Weiße Ende": [
+      70,
+      90
+    ]
+  },
+  "alt": {
+    "waldweg": [
+      1,
+      5
+    ],
+    "obstwiesen": [
+      1,
+      5
+    ],
+    "osthof": [
+      1,
+      5
+    ],
+    "westried": [
+      8,
+      18
+    ],
+    "westmark": [
+      10,
+      18
+    ],
+    "nordwald": [
+      12,
+      18
+    ],
+    "nordsaum": [
+      15,
+      22
+    ],
+    "osthang": [
+      18,
+      24
+    ],
+    "graufurt": [
+      20,
+      26
+    ],
+    "rabenmoor": [
+      8,
+      14
+    ],
+    "aschenwerth": [
+      10,
+      16
+    ],
+    "ostufer": [
+      45,
+      50
+    ],
+    "waldmark": [
+      1,
+      3
+    ],
+    "weidenhain": [
+      1,
+      5
+    ]
+  },
+  "vorhanden": {
+    "bandit_dolch": 1,
+    "mooshocker": 1,
+    "kroetchen": 2,
+    "schlammkroete": 8,
+    "irrlicht": 10,
+    "moorleiche": 12,
+    "waldgolem": 15,
+    "bandit_spaeher": 18,
+    "bandit_schlaeger": 22,
+    "bandit_armbrust": 24
+  },
+  "neu": {
+    "feldhase": [
+      3,
+      "wiese",
+      "Süden #120"
+    ],
+    "kraehenschwarm": [
+      4,
+      "wiese",
+      "Süden #120"
+    ],
+    "wildbienen_schwarm": [
+      8,
+      "wiese",
+      "Süden #120"
+    ],
+    "schilfkroete": [
+      12,
+      "moor",
+      "Süden #120"
+    ],
+    "fuchs": [
+      14,
+      "wald",
+      "Süden #120"
+    ],
+    "wildschwein": [
+      18,
+      "wald",
+      "Süden #120"
+    ],
+    "steinschlucker": [
+      26,
+      "fels",
+      "Süden #120"
+    ],
+    "graupelz": [
+      30,
+      "wald",
+      "Süden #120"
+    ],
+    "strandkrabbe": [
+      22,
+      "küste",
+      "Phase 10"
+    ],
+    "seevogel": [
+      26,
+      "küste",
+      "Phase 10"
+    ],
+    "riesenkrabbe": [
+      34,
+      "küste",
+      "Phase 10"
+    ],
+    "mangrovenlurch": [
+      38,
+      "moor",
+      "Phase 10"
+    ],
+    "heidewolf": [
+      32,
+      "heide",
+      "Phase 8"
+    ],
+    "wiedergaenger": [
+      38,
+      "heide",
+      "Phase 8"
+    ],
+    "grabwaechter": [
+      48,
+      "fels",
+      "Phase 8"
+    ],
+    "sandkriecher": [
+      42,
+      "wüste",
+      "Phase 9"
+    ],
+    "glutskorpion": [
+      48,
+      "wüste",
+      "Phase 9"
+    ],
+    "glutgeist": [
+      56,
+      "wüste",
+      "Phase 9"
+    ],
+    "schlickkrebs": [
+      45,
+      "küste",
+      "Phase 7"
+    ],
+    "splitterreiher": [
+      50,
+      "wiese",
+      "Phase 7"
+    ],
+    "bergtroll": [
+      58,
+      "fels",
+      "neu (Hochlande)"
+    ],
+    "hochlandwidder": [
+      52,
+      "wiese",
+      "neu (Hochlande)"
+    ],
+    "steppenwolf": [
+      46,
+      "wiese",
+      "neu (Ockerlande/Glutsande)"
+    ],
+    "klippenadler": [
+      56,
+      "küste",
+      "neu (Küsten der hohen Länder)"
+    ],
+    "tundraelch": [
+      62,
+      "heide",
+      "neu (Frostkrone/Fahle Weiten Nord)"
+    ],
+    "hochlandbaer": [
+      54,
+      "wald",
+      "neu (Hochlande)"
+    ],
+    "frostwolf": [
+      64,
+      "schnee",
+      "neu (Frostkrone)"
+    ],
+    "eisgolem": [
+      72,
+      "schnee",
+      "neu (Frostkrone)"
+    ],
+    "drakling": [
+      66,
+      "fels",
+      "neu (Drachenarm)"
+    ],
+    "ockerhyaene": [
+      50,
+      "wüste",
+      "neu (Ockerlande)"
+    ],
+    "schneegeist": [
+      82,
+      "schnee",
+      "neu (Weißes Ende)"
+    ]
+  },
+  "umbenannt": {
+    "deserteur_schwert": [
+      "bandit_schlaeger",
+      42,
+      "heide"
+    ],
+    "deserteur_armbrust": [
+      "bandit_armbrust",
+      44,
+      "heide"
+    ],
+    "karawanenraeuber": [
+      "bandit_schlaeger",
+      50,
+      "wüste"
+    ],
+    "strandraeuber": [
+      "bandit_armbrust",
+      30,
+      "küste"
+    ],
+    "wegelagerer": [
+      "bandit_spaeher",
+      20,
+      "wiese"
+    ]
+  },
+  "wahl": {
+    "wald": [
+      "bandit_dolch",
+      "mooshocker",
+      "waldgolem",
+      "fuchs",
+      "wildschwein",
+      "bandit_spaeher",
+      "heidewolf",
+      "hochlandbaer"
+    ],
+    "wiese": [
+      "mooshocker",
+      "bandit_dolch",
+      "feldhase",
+      "kraehenschwarm",
+      "bandit_spaeher",
+      "wegelagerer",
+      "bandit_schlaeger",
+      "bandit_armbrust",
+      "steppenwolf",
+      "splitterreiher",
+      "hochlandwidder"
+    ],
+    "moor": [
+      "kroetchen",
+      "schlammkroete",
+      "irrlicht",
+      "moorleiche",
+      "schilfkroete",
+      "mangrovenlurch"
+    ],
+    "heide": [
+      "bandit_spaeher",
+      "heidewolf",
+      "wiedergaenger",
+      "deserteur_schwert",
+      "deserteur_armbrust",
+      "grabwaechter",
+      "tundraelch"
+    ],
+    "fels": [
+      "waldgolem",
+      "steinschlucker",
+      "grabwaechter",
+      "bergtroll",
+      "drakling"
+    ],
+    "wüste": [
+      "bandit_schlaeger",
+      "sandkriecher",
+      "glutskorpion",
+      "karawanenraeuber",
+      "ockerhyaene",
+      "glutgeist"
+    ],
+    "küste": [
+      "strandkrabbe",
+      "seevogel",
+      "strandraeuber",
+      "riesenkrabbe",
+      "schlickkrebs",
+      "klippenadler"
+    ],
+    "schnee": [
+      "frostwolf",
+      "eisgolem",
+      "schneegeist"
+    ]
+  },
+  "land_wahl": {
+    "Die Hochlande": {
+      "wald": [
+        "hochlandbaer"
+      ],
+      "wiese": [
+        "hochlandwidder",
+        "steppenwolf"
+      ],
+      "fels": [
+        "bergtroll"
+      ],
+      "küste": [
+        "klippenadler"
+      ],
+      "heide": [
+        "steppenwolf",
+        "hochlandwidder"
+      ],
+      "schnee": [
+        "bergtroll"
+      ],
+      "moor": [
+        "hochlandwidder"
+      ],
+      "wüste": [
+        "steppenwolf"
+      ]
+    }
+  },
+  "gelaende": {
+    "f": "wald",
+    "j": "wald",
+    ".": "wiese",
+    ",": "wiese",
+    "a": "wiese",
+    "v": "moor",
+    "t": "moor",
+    "m": "moor",
+    "o": "moor",
+    "T": "heide",
+    "g": "fels",
+    "y": "wüste",
+    "u": "wüste",
+    "s": "küste",
+    "S": "schnee",
+    "h": "fels"
+  }
+}
