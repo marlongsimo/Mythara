@@ -18,6 +18,7 @@ const Pruefungen := preload("res://werkstatt/pruefungen.gd")
 const GitHub := preload("res://werkstatt/github.gd")
 const Boden3D := preload("res://werkstatt/boden3d.gd")
 const Mauern := preload("res://werkstatt/mauern.gd")
+const Einstellungen := preload("res://werkstatt/einstellungen.gd")
 
 var quelle: Quelle
 var modelle: Modelle
@@ -33,6 +34,7 @@ var skilling: Skilling
 var stationen: Skilling
 var pruefungen: Pruefungen
 var github: GitHub
+var einstellungen: Einstellungen   ## Reiter „Einstellungen“ (einstellungen.gd)
 var haupt: Node3D        ## main.gd (Spielwelt)
 var bib := {}            ## Bibliothek: id -> Eintrag
 var bereit := false
@@ -116,6 +118,8 @@ func _ready() -> void:
 	stationen = Skilling.new(self, true)
 	add_child(stationen)
 	pruefungen = Pruefungen.new(self)
+	einstellungen = Einstellungen.new(self)
+	add_child(einstellungen)
 	github = GitHub.new()
 	add_child(github)
 	ui = Oberflaeche.new(self)
@@ -982,6 +986,8 @@ func _taste(k: InputEventKey) -> bool:
 			ui.modus_setzen("skilling"); return true
 		KEY_8:
 			ui.modus_setzen("stationen"); return true
+		KEY_0:
+			ui.modus_setzen("einstellungen"); return true
 	return false
 
 # ───────────────────────── Auswahl-Rahmen in 3D ─────────────────────────
