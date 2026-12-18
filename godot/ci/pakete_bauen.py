@@ -59,6 +59,24 @@ def alle_dateien():
     return sorted(aus)
 
 
+def effekte_pruefen(ordner=None):
+    """Effekt-Szenen (Baustein „szene“, Nutzer 18.12.) dürfen keine Skripte haben (Apple-Regel 2.5.2). Der Export macht aus .tscn/.tres binäre
+    .scn/.res, die pck_pruefen.py nicht lesen kann – darum hier die Quelle prüfen. Gibt die Funde zurück ([] = sauber)."""
+    ordner = ordner or os.path.join(GODOT_ORDNER, "effekte")
+    funde = []
+    for wurzel, _, dateien in os.walk(ordner):
+        for d in dateien:
+            pfad = os.path.join(wurzel, d)
+            rel = os.path.relpath(pfad, GODOT_ORDNER)
+            if d.endswith((".gd", ".gdc", ".cs", ".gdextension")):
+                funde.append(rel + " (Skript)")
+            elif d.endswith((".tscn", ".tres")):
+                t = open(pfad, encoding="utf8", errors="replace").read()
+                if re.search(r'type="(GD)?Script"|^script\s*=|\.gd"', t, re.M):
+                    funde.append(rel + " (Skript in der Szene)")
+    return funde
+
+
 def aufteilen(cfg):
     regeln = [(p, [glob_regex(m) for m in p["muster"]]) for p in cfg["pakete"]]
     zu = {p["name"]: [] for p in cfg["pakete"]}
@@ -189,6 +207,9 @@ def main():
     a.add_argument("--ohne-vergleich", action="store_true", help="nicht mit dem veröffentlichten Stand abgleichen")
     o = a.parse_args()
     cfg = json.load(open(os.path.join(HIER, "pakete.json"), encoding="utf8"))
+    fx = effekte_pruefen()
+    if fx:
+        sys.exit("Effekt-Szenen mit Skript (Apple 2.5.2, nachgeladener Code verboten): " + ", ".join(fx))
     roh = set(cfg["roh"])
     zu, rest = aufteilen(cfg)
     print("Aufteilung:", {k: len(v) for k, v in zu.items()}, "| nicht in Paketen (bleiben im Basisstand):", len(rest))

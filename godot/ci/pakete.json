@@ -29,6 +29,13 @@
    ]
   },
   {
+   "name": "effekte",
+   "text": "Effekt-Szenen für den Baustein „szene“ (Partikel, Modelle, Animationen, Materialien, Shader – keine Skripte, Nutzer 18.12.): neue Effekte ohne Build",
+   "muster": [
+    "effekte/**"
+   ]
+  },
+  {
    "name": "client_daten",
    "text": "Daten des Clients (Gegenstände, Quests, Handwerk, NPCs, Zonen, Texte)",
    "muster": [

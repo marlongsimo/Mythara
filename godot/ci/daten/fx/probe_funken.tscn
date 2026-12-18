@@ -1,0 +1,26 @@
+[gd_scene load_steps=3 format=3]
+
+[sub_resource type="Animation" id="Animation_a"]
+resource_name = "los"
+length = 0.5
+
+[sub_resource type="AnimationLibrary" id="AnimationLibrary_a"]
+_data = {
+&"los": SubResource("Animation_a")
+}
+
+[node name="ProbeFunken" type="Node3D"]
+
+[node name="Funken" type="CPUParticles3D" parent="."]
+emitting = false
+amount = 24
+lifetime = 0.6
+one_shot = true
+
+[node name="Licht" type="OmniLight3D" parent="."]
+light_energy = 2.0
+
+[node name="Anim" type="AnimationPlayer" parent="."]
+libraries = {
+&"": SubResource("AnimationLibrary_a")
+}
