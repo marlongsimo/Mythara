@@ -31,7 +31,7 @@ var boden_knopf: CheckButton
 var _sogeht: Label               ## Zeile „So geht’s“ über der Welt
 var _offen_chip: Label           ## „n Änderungen noch nicht veröffentlicht“
 var _st_github: Label
-var _st_server: Label
+var _st_server: Button
 var _st_aenderungen: Label
 var _eigen_titel: Label
 var _modul_leiste: VBoxContainer ## rechts: Eigenschaften der anderen Reiter (Leiste des Moduls)
@@ -125,6 +125,8 @@ func _farbknopf(text: String, f: Callable, _farbe: Color, tipp := "") -> Button:
 	var b := _knopf(text, f, tipp)
 	if text.contains("Veröffentlichen"):
 		b.theme_type_variation = "Haupt"   # die eine Hauptaktion
+	elif text.contains("Löschen"):
+		b.theme_type_variation = "Gefahr"
 	return b
 
 func _oben_bauen() -> void:
@@ -137,7 +139,7 @@ func _oben_bauen() -> void:
 	p.add_child(h)
 	_titel = Label.new()
 	_titel.text = "Riftmere Werkstatt"
-	_titel.add_theme_font_size_override("font_size", 18)
+	_titel.theme_type_variation = "Titel"
 	h.add_child(_titel)
 	_region_wahl = OptionButton.new()
 	_region_wahl.focus_mode = Control.FOCUS_NONE
@@ -174,7 +176,6 @@ func _oben_bauen() -> void:
 	h.add_child(_knopf("↶ Zurück", w.rueckgaengig, "Rückgängig (⌘Z)"))
 	h.add_child(_knopf("↷ Vor", w.wiederholen, "Wiederholen (⌘⇧Z)"))
 	_offen_chip = Label.new()
-	_offen_chip.add_theme_font_size_override("font_size", 14)
 	var cs := StyleBoxFlat.new()
 	cs.bg_color = Color(0.25, 0.19, 0.07)
 	cs.border_color = Stil.farbe("geaendert")
@@ -239,7 +240,7 @@ func _sogeht_bauen() -> void:
 	ebene.add_child(p)
 	_sogeht = Label.new()
 	_sogeht.autowrap_mode = TextServer.AUTOWRAP_WORD
-	_sogeht.add_theme_color_override("font_color", Color(0.87, 0.91, 0.95))
+	_sogeht.theme_type_variation = "Leise"
 	p.add_child(_sogeht)
 
 ## Statusleiste unten (volle Breite): Tastenhinweis links; rechts GitHub, Server-Schlüssel, offene Änderungen
@@ -263,8 +264,13 @@ func _unten_bauen() -> void:
 	_st_github = Label.new()
 	_st_github.theme_type_variation = "Klein"
 	h.add_child(_st_github)
-	_st_server = Label.new()
-	_st_server.theme_type_variation = "Klein"
+	_st_server = Button.new()
+	_st_server.theme_type_variation = "Flach"
+	_st_server.focus_mode = Control.FOCUS_NONE
+	_st_server.tooltip_text = "Server-Schlüssel eintragen, ersetzen oder löschen"
+	_st_server.pressed.connect(func():
+		await w.server.schluessel_dialog(ebene)
+		statusleiste_aktualisieren())
 	h.add_child(_st_server)
 	_st_aenderungen = Label.new()
 	_st_aenderungen.theme_type_variation = "Klein"
@@ -421,7 +427,7 @@ func _links_bauen() -> void:
 	sc.add_child(_links)
 	_links_kopf = Label.new()
 	_links_kopf.text = "Was möchtest du setzen?"
-	_links_kopf.modulate = Color(1, 1, 1, 0.7)
+	_links_kopf.theme_type_variation = "Leise"
 	_links.add_child(_links_kopf)
 	_palette = TabContainer.new()
 	_palette.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -500,7 +506,6 @@ func _liste_bauen(titel: String, eintraege: Array) -> Control:
 	var liste := ItemList.new()
 	liste.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	liste.add_theme_constant_override("v_separation", 10)
-	liste.add_theme_font_size_override("font_size", 15)
 	liste.focus_mode = Control.FOCUS_NONE
 	v.add_child(liste)
 	var fuellen := func(filter: String):
@@ -673,7 +678,7 @@ func _rechts_bauen() -> void:
 	sc.add_child(_rechts)
 	_eigen_titel = Label.new()
 	_eigen_titel.text = "Eigenschaften"
-	_eigen_titel.add_theme_font_size_override("font_size", 18)
+	_eigen_titel.theme_type_variation = "Kartentitel"
 	_rechts.add_child(_eigen_titel)
 	_eigenschaften = VBoxContainer.new()
 	_eigenschaften.add_theme_constant_override("separation", 8)
@@ -685,7 +690,7 @@ func _rechts_bauen() -> void:
 	_rechts.add_child(HSeparator.new())
 	var t2 := Label.new()
 	t2.text = "Prüfen"
-	t2.add_theme_font_size_override("font_size", 16)
+	t2.theme_type_variation = "Kartentitel"
 	_rechts.add_child(t2)
 	_rechts.add_child(_knopf("Gebiet prüfen", func(): _pruefen_zeigen(w.pruefungen.alle()), "Prüft das Gebiet auf Fehler (überlappende Häuser, Abstände …)"))
 	_pruef_text = RichTextLabel.new()
@@ -710,7 +715,7 @@ func eigenschaften_zeigen() -> void:
 		var l := Label.new()
 		l.text = "Nichts ausgewählt.\nEin Teil in der Welt anklicken.\n\n%s: %d Teile" % [w.region.get("name", ""), w.objekte.size()]
 		l.autowrap_mode = TextServer.AUTOWRAP_WORD
-		l.modulate = Color(1, 1, 1, 0.75)
+		l.theme_type_variation = "Leise"
 		_eigenschaften.add_child(l)
 		return
 	if w.auswahl.size() > 1:
@@ -725,12 +730,10 @@ func eigenschaften_zeigen() -> void:
 		return
 	var name := Label.new()
 	name.text = String(w.bib.get(String(e["objekt"]), {}).get("name", e["objekt"]))
-	name.add_theme_font_size_override("font_size", 15)
 	_eigenschaften.add_child(name)
 	var kl := Label.new()
 	kl.text = "ausgewählt · gelb umrandet"
-	kl.add_theme_font_size_override("font_size", 13)
-	kl.modulate = Color(1, 1, 1, 0.65)
+	kl.theme_type_variation = "Klein"
 	_eigenschaften.add_child(kl)
 	var g := GridContainer.new()
 	g.columns = 2
@@ -774,9 +777,8 @@ func eigenschaften_zeigen() -> void:
 	_eigenschaften.add_child(_farbknopf("🗑 Löschen", func(): w.loeschen([id]), Color(0.42, 0.17, 0.17), "Taste Entf"))
 	var dr := Label.new()
 	dr.text = "Details: %s · %s · %d Dreiecke" % [e["objekt"], id, w.modelle.dreiecke(w.knoten[id])]
-	dr.add_theme_font_size_override("font_size", 11)
 	dr.autowrap_mode = TextServer.AUTOWRAP_WORD
-	dr.modulate = Color(1, 1, 1, 0.5)
+	dr.theme_type_variation = "Klein"
 	_eigenschaften.add_child(dr)
 
 # ───────────────────────── Aktualisieren und Veröffentlichen ─────────────────────────
@@ -852,7 +854,7 @@ func _veroeffentlichen() -> void:
 	if alt > 0:
 		var hl := Label.new()
 		hl.text = "%d %s aus einer früheren Sitzung: bitte nur anhaken, was wirklich mit soll." % [alt, "Änderung" if alt == 1 else "Änderungen"]
-		hl.add_theme_color_override("font_color", Color(1.0, 0.8, 0.4))
+		hl.theme_type_variation = "Geaendert"
 		hl.autowrap_mode = TextServer.AUTOWRAP_WORD
 		hl.custom_minimum_size.x = 460
 		v.add_child(hl)

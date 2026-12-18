@@ -357,7 +357,7 @@ func speichern() -> void:
 func ui_bauen(c: VBoxContainer) -> void:
 	var t := Label.new()
 	t.text = "NPCs"
-	t.add_theme_font_size_override("font_size", 16)
+	t.theme_type_variation = "Kartentitel"
 	c.add_child(t)
 	var h := Label.new()
 	h.text = "Grün = Bewohner und Wachen dieser Region.\nOrange = Händler und Quest-Figuren (verschieben, drehen).\nGrau = ohne Eintrag in npc_orte.json (nur Anzeige).\nNeue Bewohner: Figur unten wählen und in die Welt klicken."
@@ -398,7 +398,7 @@ func _leiste_fuellen() -> void:
 		h.text = "Liest der Server: nach dem Merge braucht es „Welt live“." + ("\nDie Kundenstelle wandert mit." if o.has("vor") else "")
 		h.autowrap_mode = TextServer.AUTOWRAP_WORD
 		h.custom_minimum_size.x = 220
-		h.modulate = Color(1, 1, 1, 0.7)
+		h.theme_type_variation = "Leise"
 		_leiste.add_child(h)
 		return
 	if gewaehlt < 0 or gewaehlt >= _liste().size():

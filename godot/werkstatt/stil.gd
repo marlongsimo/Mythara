@@ -93,6 +93,13 @@ static func theme(d := true) -> Theme:
 	t.set_color("font_color", "Haupt", Color.WHITE)
 	t.set_color("font_hover_color", "Haupt", Color.WHITE)
 	t.set_color("font_pressed_color", "Haupt", Color.WHITE)
+	# Löschen und andere Gefahr-Aktionen
+	t.set_type_variation("Gefahr", "Button")
+	t.set_stylebox("normal", "Gefahr", _box(Color(0, 0, 0, 0), c["fehler"], 8, 1, 14, 7))
+	t.set_stylebox("hover", "Gefahr", _box(Color(c["fehler"].r, c["fehler"].g, c["fehler"].b, 0.18), c["fehler"], 8, 1, 14, 7))
+	t.set_stylebox("pressed", "Gefahr", _box(Color(c["fehler"].r, c["fehler"].g, c["fehler"].b, 0.3), c["fehler"], 8, 1, 14, 7))
+	t.set_color("font_color", "Gefahr", c["fehler"])
+	t.set_color("font_hover_color", "Gefahr", c["fehler"])
 	# flache Knöpfe (Seitenleiste, Listen)
 	t.set_type_variation("Flach", "Button")
 	t.set_stylebox("normal", "Flach", _box(Color(0, 0, 0, 0), Color(0, 0, 0, 0), 8, 0, 10, 8))

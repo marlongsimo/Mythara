@@ -83,6 +83,34 @@ func schluessel_abfragen(eltern: Control) -> bool:
 	dlg.queue_free()
 	return schluessel() != ""
 
+## Dialog zum Eintragen, Ersetzen oder Löschen des Schlüssels (Knopf in der Statusleiste). Der Schlüssel wird nie angezeigt.
+func schluessel_dialog(eltern: Control) -> void:
+	var dlg := ConfirmationDialog.new()
+	dlg.title = "Server-Schlüssel der Werkstatt"
+	var v := VBoxContainer.new()
+	var l := Label.new()
+	l.text = ("Ein Schlüssel ist gespeichert (Mac-Schlüsselbund). Neuen eintragen zum Ersetzen, oder löschen." if schluessel() != "" else "Noch kein Schlüssel. Bitte den Schlüssel eintragen, den du von der Leitstelle/Integration bekommen hast.") + "\nEr steht in keiner Datei und nie im Chat."
+	l.autowrap_mode = TextServer.AUTOWRAP_WORD
+	l.custom_minimum_size.x = 460
+	v.add_child(l)
+	var le := LineEdit.new()
+	le.secret = true
+	le.placeholder_text = "Neuer Schlüssel"
+	v.add_child(le)
+	dlg.add_child(v)
+	dlg.ok_button_text = "Speichern"
+	dlg.add_button("Löschen", true, "loeschen")
+	dlg.custom_action.connect(func(_a):
+		schluessel_loeschen()
+		dlg.hide())
+	dlg.confirmed.connect(func():
+		if le.text.strip_edges() != "":
+			schluessel_sichern(le.text))
+	eltern.add_child(dlg)
+	dlg.popup_centered()
+	await dlg.visibility_changed
+	dlg.queue_free()
+
 ## Anfrage: { ok, code, json, fehler } (fehler = Text für den Nutzer)
 func anfrage(methode: int, pfad: String, body: Variant = null) -> Dictionary:
 	if anfrage_hook.is_valid():
