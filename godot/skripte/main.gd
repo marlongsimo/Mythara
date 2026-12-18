@@ -8,13 +8,10 @@ var FIG := {
 	"held": {"pfad": "res://modelle/figuren/held5mann.glb", "h": 2.0, "tempo": 5.0, "ruhe": "ruhe", "lauf": "laufen",
 		"aus": ["kopf.haar.", "kopf.bart."], "sicht": ["kopf.haar.slickback"], "haar": Color8(72, 46, 28), "haar_gebaut": Color8(143, 144, 141),
 		"teile": ["waffe.schwert.ritter", "schild.rund"]},
-	"bandit_spaeher": {"pfad": "res://modelle/figuren/bandit_baukasten3d.glb", "h": 2.0, "tempo": 1.6, "ruhe": "ruhe_bogen", "lauf": "gehen_bogen", "aus": ["waffe.", "schild."], "sicht": ["waffe.bogen"]},
-	"bandit_dolch": {"pfad": "res://modelle/figuren/bandit_baukasten3d.glb", "h": 2.0, "tempo": 1.5, "ruhe": "ruhe", "lauf": "gehen", "aus": ["waffe.", "schild."], "sicht": ["waffe.dolch"]},
 	"wildschwein": {"pfad": "res://modelle/figuren/wildschwein3d.glb", "h": 2.0 * 70.0 / 96.0, "tempo": 1.7, "ruhe": "ruhe", "lauf": "gehen"},
 	"mooshocker": {"pfad": "res://modelle/figuren/mooshocker3d.glb", "h": 2.0, "tempo": 0.8, "ruhe": "ruhe", "lauf": "gehen"},
 	"waldgolem": {"pfad": "res://modelle/figuren/waldgolem3d.glb", "h": 2.0 * 134.0 / 96.0, "tempo": 0.8, "ruhe": "ruhe", "lauf": "gehen"},
 	"fuchs": {"pfad": "res://modelle/figuren/fuchs3d.glb", "h": 2.0 * 50.0 / 96.0, "tempo": 2.0, "ruhe": "ruhe", "lauf": "gehen"},
-	"wegelagerer_knueppel": {"pfad": "res://modelle/figuren/wegelagerer_knueppel3d.glb", "h": 2.0, "tempo": 1.5, "ruhe": "ruhe", "lauf": "gehen"},
 	"npc_nia": {"pfad": "res://modelle/figuren/npc_nia.glb", "h": 2.0, "tempo": 2.0, "ruhe": "ruhe", "lauf": "gehen"},
 	"npc_buergermeister_waldmark": {"pfad": "res://modelle/figuren/npc_buergermeister_waldmark.glb", "h": 2.0, "tempo": 2.0, "ruhe": "ruhe", "lauf": "gehen"},
 	"npc_marktfrau": {"pfad": "res://modelle/figuren/npc_marktfrau.glb", "h": 2.0, "tempo": 2.0, "ruhe": "ruhe", "lauf": "gehen"},
@@ -22,7 +19,6 @@ var FIG := {
 	"npc_junger_knecht": {"pfad": "res://modelle/figuren/npc_junger_knecht.glb", "h": 2.0, "tempo": 2.0, "ruhe": "ruhe", "lauf": "gehen"},
 	"npc_fischer": {"pfad": "res://modelle/figuren/npc_fischer.glb", "h": 2.0, "tempo": 2.0, "ruhe": "ruhe", "lauf": "gehen"},
 	"stadtwache3d": {"pfad": "res://modelle/figuren/stadtwache3d.glb", "h": 2.0, "tempo": 2.0, "ruhe": "ruhe", "lauf": "gehen"},
-	"wegelagerer_schleuder": {"pfad": "res://modelle/figuren/wegelagerer_schleuder3d.glb", "h": 2.0, "tempo": 1.5, "ruhe": "ruhe", "lauf": "gehen"},
 }
 # Mischung wie die Gegnerplätze rund um die Waldmark (realtime/welt/gegnerplaetze.json): Späher 11, Dolch 9, Wildschwein 7, Mooshocker 7, Golem 6, Fuchs 4, Wegelagerer 2
 const GEGNER_MIX := ["bandit_spaeher", "bandit_dolch", "wildschwein", "mooshocker", "waldgolem", "bandit_spaeher", "fuchs", "bandit_dolch", "wildschwein", "mooshocker",
@@ -345,10 +341,12 @@ func _ready() -> void:
 		Spielzustand.verbindung_geaendert.connect(func(v: String):
 			if v == "getrennt" or v == "angemeldet":
 				get_tree().change_scene_to_file("res://start.tscn"))
+	# Gegnermodelle kommen aus daten/welt/gegner.json (Quelle figuren/gegner3d.json, nachladbar); Banditen und Wegelagerer stehen
+	# seit Build 124 nicht mehr fest in FIG (Grundsatz „ohne Build“, 18.12.). Feste Einträge bleiben nur für Tiere mit eigener Größe.
 	var gj: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://daten/welt/gegner.json"))
 	for t in gj["typen"]:
 		if not FIG.has(t):
-			FIG[t] = {"pfad": gj["typen"][t]["pfad"], "h": gj["typen"][t]["h"], "basis": gj["typen"][t].get("basis", 1.8), "tempo": gj["typen"][t]["tempo"], "ruhe": "ruhe", "lauf": "gehen", "angriff": gj["typen"][t].get("angriff", "angriff")}
+			FIG[t] = {"pfad": gj["typen"][t]["pfad"], "h": gj["typen"][t]["h"], "basis": gj["typen"][t].get("basis", 1.8), "tempo": gj["typen"][t]["tempo"], "ruhe": String(gj["typen"][t].get("ruhe", "ruhe")), "lauf": String(gj["typen"][t].get("lauf", "gehen")), "angriff": gj["typen"][t].get("angriff", "angriff")}
 			if gj["typen"][t].has("sicht"):
 				FIG[t]["aus"] = ["waffe.", "schild."]
 				FIG[t]["sicht"] = gj["typen"][t]["sicht"]
