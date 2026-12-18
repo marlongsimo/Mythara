@@ -1,5 +1,5 @@
 # Nur lesend: fragt App Store Connect (mit dem vorhandenen API-Schlüssel) nach den letzten TestFlight-Builds einer App und zeigt Version, Build-Nummer,
-# Verarbeitungsstatus und Hochlade-Zeit. Gibt keine Schlüssel aus. Von Hand starten: Actions → „ASC Status“ → Run workflow.
+# Verarbeitungsstatus und Hochlade-Zeit, dazu die App-Store-Versionen mit ihrem Prüfstand (z. B. IN_REVIEW, READY_FOR_SALE). Gibt keine Schlüssel aus. Von Hand starten: Actions → „ASC Status“ → Run workflow.
 name: ASC Status
 on:
   workflow_dispatch:
@@ -38,6 +38,10 @@ jobs:
           apps = get("/v1/apps", {"filter[bundleId]": os.environ["BUNDLE"]}).get("data", [])
           print("Apps mit dieser Bundle-ID:", [(a["id"], a["attributes"]["name"]) for a in apps])
           for a in apps:
+              v = get("/v1/apps/%s/appStoreVersions" % a["id"], {"limit": 6})
+              for x in v.get("data", []):
+                  at = x["attributes"]
+                  print("App-Store-Version %-6s Stand %-28s Plattform %s erstellt %s" % (at.get("versionString"), at.get("appStoreState") or at.get("appVersionState"), at.get("platform"), at.get("createdDate")))
               b = get("/v1/builds", {"filter[app]": a["id"], "sort": "-uploadedDate", "limit": 12, "include": "preReleaseVersion"})
               pre = {i["id"]: i["attributes"]["version"] for i in b.get("included", []) if i["type"] == "preReleaseVersion"}
               for x in b.get("data", []):
