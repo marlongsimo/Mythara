@@ -8,11 +8,15 @@ on:
   pull_request:
     paths:
       - "godot/**"
+      - "realtime/welt/regionen/**"
+      - "echtzeit/welt3d/index.json"
       - ".github/workflows/godot-pruefen.yml"
   push:
     branches: [feature/realtime-engine]
     paths:
       - "godot/**"
+      - "realtime/welt/regionen/**"
+      - "echtzeit/welt3d/index.json"
       - ".github/workflows/godot-pruefen.yml"
   workflow_dispatch:
 permissions:
@@ -28,6 +32,9 @@ jobs:
       V: "4.6.2"
     steps:
       - uses: actions/checkout@v4
+      - name: Klickflächen (jede Objekt-Interaktion per Tipp aufs Modell erreichbar)
+        working-directory: godot
+        run: python3 ci/klickflaechen_pruefen.py
       - name: Godot holen
         run: |
           B="https://github.com/godotengine/godot-builds/releases/download/${V}-stable"

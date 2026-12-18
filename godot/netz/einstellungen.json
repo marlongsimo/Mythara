@@ -15,7 +15,6 @@
   "bank": 70.0,
   "schild_zusatz": 0.4,
   "schild_max": 1.0,
-  "besonders_vorrang": 0.5,
   "kontor_felder": 1.8,
   "irrwisch": 60.0
  },
@@ -256,6 +255,13 @@
   "blase_grund": 3.5,
   "blase_je_zeichen": 0.06,
   "blase_max": 9.0
+ },
+ "interaktion": {
+  "_hinweis": "Klickflächen der Welt-Interaktionen (skripte/orte.gd, Grundsatz 18.12.: ohne Build). regeln: erste passende gilt; wenn {praefix, art, tuer}; radius voll (Radius + tipp.schild_zusatz) | eng (höchstens tipp.schild_max) | Zahl; vorrang = Felder Vorsprung vor anderen; tipp handlung | text (kurzer Tipp); name = fester Anzeigename; modell jagd = Treffer auch am Brett (netz/jagd.json). Je Objekt: versatz {id: [dx, dz]}, radius {id: r}, namen {id: \"Name | Name\"}.",
+  "regeln": [{"wenn": {"praefix": "jagdtafel_"}, "radius": "voll", "vorrang": 0.5, "tipp": "handlung", "modell": "jagd"}, {"wenn": {"praefix": "splitterstein_"}, "radius": "voll", "vorrang": 0.5, "tipp": "handlung"}, {"wenn": {"praefix": "brunnen_"}, "radius": 2.2, "vorrang": 0.0, "tipp": "text"}, {"wenn": {"praefix": "lichtergrotte_"}, "radius": "voll", "vorrang": 0.5, "tipp": "handlung"}, {"wenn": {"tuer": true}, "radius": "voll", "vorrang": 0.0, "tipp": "handlung"}, {"wenn": {"art": "eingang"}, "radius": "voll", "vorrang": 0.0, "tipp": "handlung"}, {"wenn": {}, "radius": "eng", "vorrang": 0.0, "tipp": "text"}],
+  "versatz": {},
+  "radius": {},
+  "namen": {}
  },
  "effekte": {
   "_hinweis": "Effekt-Baukasten (figuren/effekte.gd, Rezepte netz/effekte.json): an = alle Kampf-Effekte, wackeln = Kamerawackeln (dazu die Schalter des Spielers in den Einstellungen)",

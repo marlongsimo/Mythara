@@ -21,4 +21,5 @@ if ! git diff --quiet -- . ; then
   git diff --stat -- . | tail -40
   exit 1
 fi
+python3 ci/klickflaechen_pruefen.py
 echo "Godot-Daten frisch."
