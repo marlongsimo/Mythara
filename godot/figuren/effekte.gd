@@ -164,6 +164,7 @@ func _teil(t: Dictionary, ctx: Dictionary, element: String) -> void:
 		"text": _text(t, ctx, f)
 		"ranken": for p in _orte(t, ctx): kampf._ranken(p)
 		"bruch": for p in _orte(t, ctx): kampf._bruch(p)
+		"szene": for p in _orte(t, ctx): szene_spielen(p, t, f if t.has("farbe") else Color(0, 0, 0, 0))
 
 # ───────────── Orte ─────────────
 func _boden(v: Vector2) -> Vector3:
@@ -535,3 +536,97 @@ func _text(t: Dictionary, ctx: Dictionary, f: Color) -> void:
 	tw.tween_property(l, "position:y", l.position.y + 0.6, dauer)
 	tw.parallel().tween_property(l, "modulate:a", 0.0, dauer * 0.4).set_delay(dauer * 0.6)
 	tw.tween_callback(l.queue_free)
+
+# ───────────── Baustein „szene“ (Nutzer 18.12., Build 2.2) ─────────────
+## Eine fertige Effekt-Szene aus einem Nachlade-Paket abspielen: Partikel, Modelle, Animationen, Materialien und Shader – KEINE Skripte
+## (Apple-Regel 2.5.2: kein nachgeladener Code). Teil: {art:"szene", szene:"res://effekte/<name>.tscn", ort, groesse?, farbe?, dauer?, anim?, hoehe?}.
+## Erlaubt sind nur Szenen unter effekte.szene_ordner (nachladbar). Fehlt die Szene (Paket noch nicht da) oder hat sie ein Skript: nichts.
+var _szene_ok := {}   ## Pfad → bool (geprüft)
+
+## true, wenn die Szene in einem erlaubten Ordner liegt und weder sie noch ihre Abhängigkeiten ein Skript enthalten
+func szene_erlaubt(pfad: String) -> bool:
+	if _szene_ok.has(pfad):
+		return _szene_ok[pfad]
+	var ok := false
+	var ordner: Array = Werte.liste("effekte.szene_ordner", ["res://effekte/"])
+	if (pfad.ends_with(".tscn") or pfad.ends_with(".scn")) and not ".." in pfad and ordner.any(func(o): return pfad.begins_with(String(o))) and ResourceLoader.exists(pfad):
+		ok = _ohne_skript(pfad, 0)
+		if ok:
+			var ps = ResourceLoader.load(pfad, "PackedScene")
+			if ps is PackedScene:
+				var st: SceneState = (ps as PackedScene).get_state()
+				for i in st.get_node_count():
+					for k in st.get_node_property_count(i):
+						if st.get_node_property_name(i, k) == "script":
+							ok = false
+			else:
+				ok = false
+	if not ok:
+		push_warning("Effekt-Szene abgelehnt (Ordner, fehlt oder Skript): " + pfad)
+	_szene_ok[pfad] = ok
+	return ok
+
+static func _ohne_skript(pfad: String, tiefe: int) -> bool:
+	if tiefe > 6:
+		return false
+	for d in ResourceLoader.get_dependencies(pfad):
+		var dp := String(d).get_slice("::", 2) if "::" in String(d) else String(d)
+		var typ := String(d).get_slice("::", 1) if "::" in String(d) else ""
+		if dp.ends_with(".gd") or dp.ends_with(".gdc") or dp.ends_with(".cs") or "Script" in typ:
+			return false
+		if (dp.ends_with(".tscn") or dp.ends_with(".scn") or dp.ends_with(".tres") or dp.ends_with(".res")) and not _ohne_skript(dp, tiefe + 1):
+			return false
+	return true
+
+func szene_spielen(p: Vector3, t: Dictionary, f: Color) -> Node3D:
+	var pfad := String(t.get("szene", ""))
+	if pfad == "" or not szene_erlaubt(pfad):
+		return null
+	var ps = ResourceLoader.load(pfad, "PackedScene")
+	if not (ps is PackedScene):
+		return null
+	var n = (ps as PackedScene).instantiate()
+	var w: Node3D
+	if n is Node3D:
+		w = n
+	else:
+		w = Node3D.new()
+		w.add_child(n)
+	w.name = "EffektSzene"
+	w.position = p   # hoehe rechnet _orte schon ein
+	w.scale = Vector3.ONE * float(t.get("groesse", 1.0))
+	haupt.add_child(w)
+	if f.a > 0.0:
+		_szene_faerben(w, f)
+	for c in [w] + w.find_children("*", "", true, false):
+		if c is GPUParticles3D or c is CPUParticles3D:
+			c.restart()
+			c.emitting = true
+		elif c is AnimationPlayer:
+			var ap := c as AnimationPlayer
+			var a := String(t.get("anim", ap.autoplay))
+			if a == "" and ap.get_animation_list().size() > 0:
+				a = ap.get_animation_list()[0]
+			if a != "" and ap.has_animation(a):
+				ap.play(a)
+	_weg(w, maxf(0.1, float(t.get("dauer", 2.0))))
+	return w
+
+## Farbe auf Partikel, Lichter, Sprites und Materialien legen (Kopien, das Paket bleibt unverändert)
+func _szene_faerben(w: Node, f: Color) -> void:
+	for c in [w] + w.find_children("*", "", true, false):
+		if c is CPUParticles3D:
+			(c as CPUParticles3D).color = f
+		elif c is GPUParticles3D and (c as GPUParticles3D).process_material is ParticleProcessMaterial:
+			var m := ((c as GPUParticles3D).process_material as ParticleProcessMaterial).duplicate() as ParticleProcessMaterial
+			m.color = f
+			(c as GPUParticles3D).process_material = m
+		elif c is Light3D:
+			(c as Light3D).light_color = f
+		elif c is SpriteBase3D or c is Label3D:
+			c.modulate = f
+		elif c is GeometryInstance3D and (c as GeometryInstance3D).material_override is StandardMaterial3D:
+			var sm := ((c as GeometryInstance3D).material_override as StandardMaterial3D).duplicate() as StandardMaterial3D
+			sm.albedo_color = Color(f.r, f.g, f.b, sm.albedo_color.a)
+			(c as GeometryInstance3D).material_override = sm
+
