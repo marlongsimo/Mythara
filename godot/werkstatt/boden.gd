@@ -279,7 +279,7 @@ func _strich_abschliessen() -> void:
 func ui_bauen(c: VBoxContainer) -> void:
 	var t := Label.new()
 	t.text = "Boden malen"
-	t.add_theme_font_size_override("font_size", 16)
+	t.theme_type_variation = "Kartentitel"
 	c.add_child(t)
 	var h := Label.new()
 	h.text = "Linke Maus malt. Alt+Klick nimmt die Bodenart unter der Maus."

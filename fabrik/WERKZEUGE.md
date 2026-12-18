@@ -7,7 +7,6 @@ Jedes Skript nennt Aufruf und Eingaben in seinem Kopf (`head -20 fabrik/<datei>`
 | `abzeichen_geladen.py` | Abzeichen „(s)“ für geladene Waffen (Splitterbinden, Phase 5b): klein in die Ecke des Rucksackbilds. |
 | `aermel_ab.py` | an einer Jacke (z. B. von Meshy) die Ärmel abschneiden: ein ärmelloses Wams, das sich wie ein Brustpanzer anpassen lässt (teil_anpassen.py). |
 | `alte_figur_export.py` | eine geriggte Figur aus der alten Bild-Fabrik (fabrik/assets/gegner.*/v001/arbeit/figur.blend) für export3d vorbereiten. |
-| `alte_unke.py` | Die alte Unke (Boss am alten Wehr, #193) aus der geriggten Riesenkröte (gegner.riesenkroete v001): größer, dunkler und olivbraun, mit Hornstacheln über Rücken und Kopf und kleinen Pilzen auf dem Rücken (wie auf dem alten Bild img/ |
 | `anbau.py` | Rüstungsteile mit Volumen bauen (gerechnete Formen statt dünner Lagen auf dem Körper). |
 | `angel_bewegungen.py` | Angel-Bewegungen für die Grundfiguren (basemann3d, basefrau3d), als eigene Datei neben dem Modell (wie fabrik/werk_bewegungen.py). |
 | `angelzeug.py` | Angelzeug in Blender bauen: Angelrute, Fischreuse (als glb, Stielende/Griff im Ursprung, oben = +z). |
