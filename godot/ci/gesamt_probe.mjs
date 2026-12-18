@@ -37,8 +37,8 @@ fs.writeFileSync(steuer, JSON.stringify({ wartung: { text: "Kurze Wartung – gl
 const log = []; const srv = spawn(process.execPath, [process.env.SERVER_JS || "../realtime/server/dist/server.js"], { env: { ...process.env, PORT: "8787", SUPABASE_URL: "http://localhost:8799", SUPABASE_SERVICE_KEY: "sb_secret_test", ERLAUBTE_HERKUNFT: "https://riftmere.de", APP_STEUERUNG: steuer, BUCHUNG_RUHE_MS: "800", BUCHUNG_SPAETESTENS_MS: "3000" }, stdio: ["ignore", "pipe", "pipe"] });
 srv.stdout.on("data", (d) => log.push(String(d))); srv.stderr.on("data", (d) => log.push(String(d)));
 await new Promise((r) => setTimeout(r, 1500));
-const g = spawn(process.env.GODOT, ["--headless", "--path", ".", "res://ci/gesamt_probe.tscn"], { env: { ...process.env, TOKEN, REGION, ZIELE: JSON.stringify(ZIELE) }, stdio: ["ignore", "pipe", "pipe"] });
-g.stdout.on("data", (d) => process.stdout.write(String(d).split("\n").filter((z) => /  ok  |FEHLER|GESAMT|SCRIPT ERROR|empfangen|Dauer/.test(z)).map((z) => z + "\n").join("")));
+const g = spawn(process.env.GODOT, ["--headless", "--path", ".", process.env.SZENE || "res://ci/gesamt_probe.tscn"], { env: { ...process.env, TOKEN, REGION, ZIELE: JSON.stringify(ZIELE) }, stdio: ["ignore", "pipe", "pipe"] });
+g.stdout.on("data", (d) => process.stdout.write(String(d).split("\n").filter((z) => /  ok  |FEHLER|GESAMT|SCRIPT ERROR|empfangen|Dauer|CHAT/.test(z)).map((z) => z + "\n").join("")));
 g.stderr.on("data", (d) => { const s = String(d); if (/SCRIPT ERROR|Parse Error/.test(s)) process.stdout.write(s); });
 const code = await new Promise((r) => g.on("exit", r));
 srv.kill(); sb.close(); fs.unlinkSync(steuer);
