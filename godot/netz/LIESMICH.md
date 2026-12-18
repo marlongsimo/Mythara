@@ -8,7 +8,8 @@ Verbindung, Anmeldung und Spieltakt der Godot-Fassung. Gleiche Nachrichten wie d
 | `../autoload/Netz.gd` | WebSocket `?welt=1`, Kampfwelt der Region als Kanal (`K`/`K!`), Zustände im Spieltakt → `Spielzustand`, Laufen (`gehe_zu` → `{t:"lauf"}`), Stelle an die Welt (`pos`) |
 | `delta_leser.gd` | Änderungen `{t:"zd"}` → voller Zustand (wie `shared/zdelta.ts`, Stufe 1) |
 | `gleiten.gd` | Gleiten zwischen zwei Ticks, 1:1 wie `client/src/welt/gleiten.ts` (1,25 Ticks, Lauf-Nachlauf 1,6 Ticks, Sprung ab 6 Feldern) |
-| `zonen.json`, `gegenstaende.json` | erzeugt aus `realtime/shared` (`node netz/werkzeug/zonen.mjs`, `node netz/werkzeug/gegenstaende.mjs`), nicht von Hand ändern |
+| `*.json` (22 erzeugte Dateien, siehe unten) | erzeugt aus `realtime/shared` und `realtime/welt` mit `netz/werkzeug/*.mjs` – **nicht von Hand ändern** |
+| `effekte.json`, `einstellungen.json` | von Hand gepflegt (Effekt-Rezepte, nachladbare Einstellwerte) |
 | `messung.gd`, `netz_anzeige.gd` | Takt-/Lauf-Messung und Debug-Anzeige (nur bei `Einstellungen.debug_hud`) |
 
 **Für Welt/Figuren:** Jeder Eintrag in `Spielzustand.held/spieler/gegner` hat `pos` (Serverfeld), `von`, `t0`. Gezeigt wird eine Figur bei
@@ -173,3 +174,35 @@ Die offene Welt, Türme, Untergrund und die Boss-Räume sind EINE Kampfwelt „w
 - **Inaktivität im Hintergrund:** `Netz._untaetig_ms()` nimmt die größere von Spieluhr (steht auf Handys, solange die App schläft) und Wanduhr. Beim Zurückkehren (`_vordergrund`) wird geprüft: > 5 Minuten weg → `_untaetig_abmelden()` (Willkommensseite, Konto frei). Im Hintergrund schickt Netz keine Stellen-Lebenszeichen („pos“ alle 2 s zählt beim Server als Aktivität) und kein „da“ mehr, damit der Server nach 5½ Minuten selbst abmelden kann. Ob der Server die Verbindung im Hintergrund hält: nein, weder „puls“ noch (jetzt) „pos“ halten sie offen; ein Handy im Schlaf sendet ohnehin nichts.
 - **Trefferzahlen:** dieselbe Ursache wie der Kampf-Bug (#484): `hud/ueberkopf.gd` sucht „Gegner_%s“ mit der Ziel-ID; als Float wurde daraus „Gegner_12.0“ (`str(12.0)` ergibt „12.0“) und nie eine Figur gefunden. Seit `int(ziel_id)` in #484 behoben.
 - Test: `netz/test/gehen_inaktiv_test.tscn` (ohne Server).
+
+## Erzeugte Daten (Stand 18.12., Aufräumen)
+
+Alle Dateien sind **nachladbar** (Paket `client_daten`) und werden mit `bash ci/daten_frisch.sh` (aus `godot/`) neu erzeugt. Die CI-Prüfung
+„Godot-Daten frisch“ (`.github/workflows/godot-daten-frisch.yml`) schlägt fehl, wenn danach etwas abweicht.
+
+| Erzeuger (`netz/werkzeug/`) | Datei(en) in `netz/` |
+|---|---|
+| `arbeit.mjs` | `arbeit.json` (Werkzeuge, Rezepte, Utensilien) |
+| `bank.mjs` | `bank_orte.json` |
+| `gegenstaende.mjs` | `gegenstaende.json`, `sets.json` |
+| `gegner.mjs` | `gegner_info.json` |
+| `haendler.mjs` | `haendler.json` (dazu `hud/daten/laeden.json`) |
+| `handwerk.mjs` | `handwerk.json` |
+| `heilorte.mjs` | `heilorte.json` |
+| `heilstellen.mjs` | `heilstellen.json` |
+| `instanzen.mjs` | `instanzen.json` |
+| `jagd.mjs` | `jagd.json` |
+| `kontore.mjs` | `kontore.json` |
+| `npcs.mjs` | `npcs.json`, `npcs_neu.json` |
+| `pets.mjs` | `pets.json` |
+| `quests.mjs` | `quests.json`, `reisen.json` |
+| `salon.mjs` | `salon.json` |
+| `schmuck.mjs` | `schmuck.json` |
+| `splitternetz.mjs` | `splitternetz.json` |
+| `wirkungen.mjs` | `wirkungen.json` |
+| `zonen.mjs` | `zonen.json` |
+
+Außerdem: `hud/werkzeug/questbuch.mjs` → `hud/daten/quests.json`, `hud/werkzeug/quest_texte.mjs` → `hud/daten/quest_texte.json`,
+`ci/stationen_neu.sh` (Stationen, Bank, Kartensymbole), Weltbau `bauen_welt.py` (Oberwelt `daten/welt`, Untergrund `daten/untergrund`),
+`bauen_gegner.py` (Quelle der Modelle: `figuren/gegner3d.json`).
+
