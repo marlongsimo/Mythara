@@ -440,24 +440,24 @@ func ziele(bild: Vector2, p: Vector3, kamera: Camera3D, held_pos: Vector3) -> Ar
 	if not bt.is_empty():
 		var bo: Vector2 = bt["ort"]
 		var bk: bool = bt["kiste"]
-		aus.append({"art": "bank", "name": Tx.t("Bankkiste") if bk else Tx.t("Bankschalter"), "farbe": "objekt", "aktionen": [{"text": Tx.t("Ablegen/Abheben") if bk else Tx.t("Bank öffnen"), "sym": "📦" if bk else "🏦", "haupt": true, "tat": func(): _bank_oeffnen(bo, held, bk)}]})
+		aus.append({"art": "bank", "name": Tx.t("Bankkiste") if bk else Tx.t("Bankschalter"), "farbe": "objekt", "server_ziel": FigurenMenue.objekt_ziel("bankkiste" if bk else "bankschalter", "", bo), "aktionen": [{"text": Tx.t("Ablegen/Abheben") if bk else Tx.t("Bank öffnen"), "sym": "📦" if bk else "🏦", "haupt": true, "tat": func(): _bank_oeffnen(bo, held, bk)}]})
 	for sch in bank["schalter"]:
 		if not bt.is_empty():
 			break
 		if Vector2(sch["x"] - p.x, sch["z"] - p.z).length() < 0.9:
 			var ort2 := Vector2(sch["x"], sch["z"])
-			aus.append({"art": "bank", "name": Tx.t("Bankschalter"), "farbe": "objekt", "aktionen": [{"text": Tx.t("Bank öffnen"), "sym": "🏦", "haupt": true, "tat": func(): _bank_oeffnen(ort2, held)}]})
+			aus.append({"art": "bank", "name": Tx.t("Bankschalter"), "farbe": "objekt", "server_ziel": FigurenMenue.objekt_ziel("bankschalter", "", ort2), "aktionen": [{"text": Tx.t("Bank öffnen"), "sym": "🏦", "haupt": true, "tat": func(): _bank_oeffnen(ort2, held)}]})
 			break
 	for k2 in bank.get("kisten", []):
 		if not bt.is_empty():
 			break
 		if Vector2(k2["x"] - p.x, k2["z"] - p.z).length() < 1.2:
 			var ko := Vector2(k2["x"], k2["z"])
-			aus.append({"art": "bank", "name": Tx.t("Bankkiste"), "farbe": "objekt", "aktionen": [{"text": Tx.t("Ablegen/Abheben"), "sym": "📦", "haupt": true, "tat": func(): _bank_oeffnen(ko, held, true)}]})
+			aus.append({"art": "bank", "name": Tx.t("Bankkiste"), "farbe": "objekt", "server_ziel": FigurenMenue.objekt_ziel("bankkiste", "", ko), "aktionen": [{"text": Tx.t("Ablegen/Abheben"), "sym": "📦", "haupt": true, "tat": func(): _bank_oeffnen(ko, held, true)}]})
 			break
 	var ko := kontor_bei(p)
 	if not ko.is_empty():
-		aus.append({"art": "bank", "name": String(ko.get("name", Tx.t("Handelskontor"))), "farbe": "objekt", "aktionen": [{"text": Tx.t("Handelskontor öffnen"), "sym": "⚖", "haupt": true, "tat": func(): _kontor_oeffnen(ko, held)}]})
+		aus.append({"art": "bank", "name": String(ko.get("name", Tx.t("Handelskontor"))), "farbe": "objekt", "server_ziel": FigurenMenue.objekt_ziel("kontor", String(ko.get("id", "")), Vector2.INF), "aktionen": [{"text": Tx.t("Handelskontor öffnen"), "sym": "⚖", "haupt": true, "tat": func(): _kontor_oeffnen(ko, held)}]})
 	var ia = _interaktion_bei(p)
 	if ia != null and not str(ia[0]).contains("wegstein"):
 		var tuer: bool = ia.size() > 6 and ia[6] is Dictionary
@@ -466,17 +466,17 @@ func ziele(bild: Vector2, p: Vector3, kamera: Camera3D, held_pos: Vector3) -> Ar
 		var st := _stein_von(ia)
 		if str(ia[0]) == "lichtergrotte_eingang" or str(ia[0]) == "lichtergrotte_lichtkiste":   # Etappe 2: Lichtergrotte
 			var ein: bool = str(ia[0]) == "lichtergrotte_eingang"
-			aus.append({"art": "tuer" if ein else "schild", "name": Tx.t("Lichtergrotte") if ein else Tx.t("Lichtkiste"), "farbe": "objekt",
+			aus.append({"art": "tuer" if ein else "schild", "name": Tx.t("Lichtergrotte") if ein else Tx.t("Lichtkiste"), "farbe": "objekt", "server_ziel": FigurenMenue.objekt_ziel("grotte", str(ia[0]), Vector2.INF),
 				"aktionen": [{"text": Tx.t("Hineingehen") if ein else Tx.t("Öffnen"), "sym": "🕯" if ein else "✨", "haupt": true, "tat": func(): _interaktion_tun(iaa, held)}]})
 		elif str(ia[0]).begins_with("jagdtafel_") and Netz.has_method("jagd_an") and Netz.jagd_an():   # Etappe 1: Jagdtafel
-			aus.append({"art": "schild", "name": Tx.t("Jagdtafel"), "farbe": "objekt", "aktionen": [{"text": Tx.t("Jagdaufträge ansehen"), "sym": "🏹", "haupt": true, "tat": func(): _interaktion_tun(iaa, held)},
+			aus.append({"art": "schild", "name": Tx.t("Jagdtafel"), "farbe": "objekt", "server_ziel": FigurenMenue.objekt_ziel("jagdtafel", str(ia[0]), Vector2.INF), "aktionen": [{"text": Tx.t("Jagdaufträge ansehen"), "sym": "🏹", "haupt": true, "tat": func(): _interaktion_tun(iaa, held)},
 				{"text": Tx.t("Handeln (Jagdmarken)"), "sym": "✦", "tat": func(): jagdladen(iaa, held)}]})
 		elif not st.is_empty():   # Etappe 1: Splitterstein binden (250 Splitter) bzw. schon gebunden
 			var frei: bool = Netz.stein_frei(st)
-			aus.append({"art": "schild", "name": String(st.get("name", "")), "farbe": "objekt",
+			aus.append({"art": "schild", "name": String(st.get("name", "")), "farbe": "objekt", "server_ziel": FigurenMenue.objekt_ziel("bindestein", str(ia[0]), Vector2.INF),
 				"aktionen": [{"text": Tx.t("Gebunden") if frei else (Tx.t("Binden (%d Splitter)") % int(Netz.splitternetz().get("preis", 250))), "sym": "💎", "haupt": true, "tat": func(): _interaktion_tun(iaa, held)}]})
 		else:
-			aus.append({"art": "tuer" if tuer else "schild", "name": str(ia[0]).capitalize().replace("_", " "), "farbe": "objekt",
+			aus.append({"art": "tuer" if tuer else "schild", "name": str(ia[0]).capitalize().replace("_", " "), "farbe": "objekt", "server_ziel": FigurenMenue.objekt_ziel("tuer" if tuer else "schild", str(ia[0]), Vector2.INF),
 				"aktionen": [{"text": knopf if knopf != "" else ("Eintreten" if tuer else "Lesen"), "sym": "🚪" if tuer else "📜", "haupt": true, "tat": func(): _interaktion_tun(iaa, held)}]})
 	return aus
 

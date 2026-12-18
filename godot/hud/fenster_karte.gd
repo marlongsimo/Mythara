@@ -386,10 +386,14 @@ func _eingabe(e: InputEvent) -> void:
 				_drag = true
 				_drag_start = e.position
 				_drag_weg = 0.0
+				_druck_ab = Time.get_ticks_msec()
 			else:
 				_drag = false
 				if _drag_weg < 6.0:
-					_tippen(e.position)
+					if Time.get_ticks_msec() - _druck_ab >= int(Werte.zahl("fenster.karte.halten_s", 0.45) * 1000.0):
+						_lang(e.position)
+					else:
+						_tippen(e.position)
 		elif e.pressed and e.button_index == MOUSE_BUTTON_WHEEL_UP:
 			_zoom(1)
 		elif e.pressed and e.button_index == MOUSE_BUTTON_WHEEL_DOWN:
@@ -398,6 +402,42 @@ func _eingabe(e: InputEvent) -> void:
 		_drag_weg += e.relative.length()
 		_mitte -= e.relative / _z()
 		_flaeche.queue_redraw()
+
+var _druck_ab := 0
+## Langdruck auf die Karte (Grundsatz 18.12.): Menü vom Server für die Stelle bzw. den nächsten Kartenpunkt
+## {art:"karte", id:"x,y", x, y, punkt?} (Welt-Felder; punkt = Symbol-Art und Name). Ohne Merkmal aktionen_alle oder ohne Einträge: kein Menü.
+func _lang(pos: Vector2) -> void:
+	var feld: Vector2 = _mitte + (pos - Vector2(_w * 0.5, _h * 0.5)) / _z()
+	var ziel := karte_ziel(feld, _punkt_bei(pos))
+	var h := GhHilfe.hud_von(self)
+	if h == null or not h.has_method("fenster_oeffnen"):
+		return
+	var p: Vector2 = h.get_local_mouse_position()
+	var kopf := String(ziel.get("name", "")) if ziel.has("name") else Tx.t("Karte")
+	FigurenMenue.ziel_anhaengen(ziel, [], func(a: Array):
+		if not a.is_empty():
+			h.fenster_oeffnen("aktionsmenue", "aktionsmenue", {"x": p.x, "y": p.y, "gruppen": [{"kopf": kopf, "farbe": Color("c9a45a"), "aktionen": a}]}))
+
+static func karte_ziel(feld: Vector2, punkt: Dictionary) -> Dictionary:
+	var z := {"art": "karte", "id": "%.0f,%.0f" % [feld.x, feld.y], "x": snappedf(feld.x, 0.1), "y": snappedf(feld.y, 0.1)}
+	if not punkt.is_empty():
+		z["punkt"] = String(punkt.get("s", ""))
+		z["name"] = String(punkt.get("n", ""))
+	return z
+
+## nächster sichtbarer Kartenpunkt unter dem Finger ({s, n, x, y}) oder {}
+func _punkt_bei(pos: Vector2) -> Dictionary:
+	var best := 14.0
+	var aus := {}
+	for q in alle_symbole(_daten):
+		var a := _art_von(q.s)
+		if a.ab > _stufe or _aus.has(a.id):
+			continue
+		var d := _px(Vector2(q.x, q.y)).distance_to(pos)
+		if d < best:
+			best = d
+			aus = {"s": String(q.s), "n": Tx.t(String(q.get("n", _daten.symbolNamen.get(q.s, q.s)))), "x": q.x, "y": q.y}
+	return aus
 
 func _tippen(pos: Vector2) -> void:
 	_schild = ""
