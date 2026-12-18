@@ -1,0 +1,44 @@
+# Godot-Daten frisch (Aufräumen 18.12., Leitstelle): Die App liest erzeugte Daten (godot/netz/*.json, godot/hud/daten/*.json, godot/daten/welt|untergrund).
+# Kein Lauf erzeugte sie bisher nach – sie veralteten still. Diese Prüfung lässt alle Erzeuger laufen und schlägt fehl, wenn danach unter godot/ etwas abweicht.
+# Lokal dasselbe (aus godot/): bash ci/daten_frisch.sh   bzw. mit Weltbau: bash ci/daten_frisch.sh --welt
+name: Godot-Daten frisch
+
+on:
+  pull_request:
+    branches: ["feature/realtime-engine"]
+    paths: ["realtime/shared/**", "realtime/welt/**", "realtime/werkzeug/welt/**", "godot/**"]
+  workflow_dispatch:
+
+jobs:
+  frisch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: realtime/package-lock.json
+      - name: Abhängigkeiten
+        working-directory: realtime
+        run: npm ci --include=dev --no-audit --no-fund
+      - name: Weltbau nötig?
+        id: welt
+        env:
+          BASIS: ${{ github.event.pull_request.base.sha }}
+        run: |
+          # Weltbau (drei.mjs + bauen_welt.py, einige Minuten) nur, wenn sich die Welt oder ihr Werkzeug geändert hat
+          if [ -n "$BASIS" ] && git diff --name-only "$BASIS"...HEAD | grep -qE '^(realtime/welt/|realtime/werkzeug/welt/|godot/bauen_welt\.py)'; then
+            echo "an=--welt" >> "$GITHUB_OUTPUT"; echo "Weltbau: ja"
+          else
+            echo "an=" >> "$GITHUB_OUTPUT"; echo "Weltbau: nein"
+          fi
+      - name: Python für den Weltbau
+        if: steps.welt.outputs.an != ''
+        run: pip install numpy pillow
+      - name: Alle Erzeuger laufen lassen und vergleichen
+        working-directory: godot
+        run: bash ci/daten_frisch.sh ${{ steps.welt.outputs.an }}
