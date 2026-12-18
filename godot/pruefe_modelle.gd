@@ -8,7 +8,20 @@ func _initialize() -> void:
 	var pfade := {}
 	for a in gj["typen"]:
 		pfade[a] = String(gj["typen"][a].get("pfad", ""))
-	var nj = JSON.parse_string(FileAccess.get_file_as_string("res://daten/welt/npcs.json")) if FileAccess.file_exists("res://daten/welt/npcs.json") else null
+	# NPC-Arten aus den App-Daten (netz/npcs.json, npcs_neu.json – Aufräumen 18.12.: vorher las die Prüfung ein nicht vorhandenes daten/welt/npcs.json)
+	# Zuordnung wie figuren.gd _art_fuer: ALIAS, „.“ → „_“, Modell res://modelle/figuren/<art>.glb
+	var alias: Dictionary = (load("res://figuren/figuren.gd") as GDScript).get_script_constant_map().get("ALIAS", {})
+	for datei in ["res://netz/npcs.json", "res://netz/npcs_neu.json"]:
+		var nj = JSON.parse_string(FileAccess.get_file_as_string(datei)) if FileAccess.file_exists(datei) else null
+		if not (nj is Dictionary):
+			continue
+		for id in nj:
+			var art := String((nj[id] as Dictionary).get("art", "")) if nj[id] is Dictionary else ""
+			if art == "":
+				continue
+			var m := String(alias.get(art, art)).replace(".", "_")
+			if (m.begins_with("npc") or m.ends_with("3d")) and not pfade.has("npc:" + m + ".glb"):
+				pfade["npcart:" + m] = "res://modelle/figuren/%s.glb" % m
 	var d := DirAccess.open("res://modelle/figuren")
 	if d != null:
 		for f in d.get_files():
