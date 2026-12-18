@@ -3,6 +3,7 @@
  * Messung wie die Gefahrenanzeige (kampfSchaetzung), Held alle Kampfskills 84, Defense 78, LP 71, Stil „Akkurat“.
  *  · Nah (Bezug Einhandschwert): Dolch stärker gegen schwache als gegen starke Gegner, Zweihänder gegen schwache mindestens so gut wie gegen starke,
  *    Speer gegen starke besser als gegen schwache; alles innerhalb 75–130 % des Bezugs. Takte 3/4/5/5.
+ *    Streitkolben (Nachtrag 18.12.): schwerer Einhänder, Takt 5, gegen schwache mindestens so gut wie gegen starke, unter dem Zweihänder.
  *  · Fern (Bezug Kurzbogen): Langbogen wie der Speer, Armbrust wie der Dolch. Takte 4/5/6.
  *  · Wüstenwind zwischen legendärem und mythischem Speer; keine Waffe mit 0 Geschick/Stärke bzw. Fernangriff/Fernstärke.
  *  · Stil-Sets (mythisch): Magie macht den meisten Schaden und hält am wenigsten aus, Platte hält am meisten aus, Sieg/Tod höchstens 1,5× auseinander.
@@ -18,14 +19,16 @@ const STUFEN = [["gewoehnlich", "_gewoehnlich"], ["selten", ""], ["episch", "_ep
 const dps = (id, g) => M.kampfSchaetzung(M.kampfwerte(X, { waffe: id }, 0), g).held.dps, pct = (v) => Math.round((v - 1) * 100);
 const geo = (a) => Math.exp(a.reduce((x, v) => x + Math.log(v), 0) / a.length);
 const ROLLEN = [
-  { bezug: "eidschwert", gegner: ["mooshocker", "splitterreiher", "turmwaechter"], takt: { eidschwert: 4, eiddolch: 3, eidzweihaender: 5, sterndorn: 5 },
-    rolle: { eiddolch: (v) => v[0] > v[2], eidzweihaender: (v) => v[0] >= v[2] - 0.01, sterndorn: (v) => v[2] > v[0] }, a: "geschick", b: "staerke" },
+  { bezug: "eidschwert", gegner: ["mooshocker", "splitterreiher", "turmwaechter"], takt: { eidschwert: 4, eiddolch: 3, eidzweihaender: 5, sterndorn: 5, sternbrecher: 5 },
+    rolle: { eiddolch: (v) => v[0] > v[2], eidzweihaender: (v) => v[0] >= v[2] - 0.01, sterndorn: (v) => v[2] > v[0], sternbrecher: (v) => v[0] >= v[2] - 0.01 }, a: "geschick", b: "staerke" },
   { bezug: "mondkurzbogen", gegner: ["bandit_dolch", "gruenlicht", "turmwaechter"], takt: { mondkurzbogen: 4, mondlangbogen: 5, sternarmbrust: 6 },
     rolle: { mondlangbogen: (v) => v[2] > v[0], sternarmbrust: (v) => v[0] > v[2] }, a: "fernAngriff", b: "fernStaerke" }];
 for (const R of ROLLEN) { console.log(`\n${R.bezug === "eidschwert" ? "Nahkampf" : "Fernkampf"} (Bezug ${R.bezug}, Gegner ${R.gegner.join(" / ")})`);
   for (const [st, suf] of STUFEN) { const ref = R.gegner.map((g) => dps(R.bezug + suf, g));
     for (const [w, ok] of Object.entries(R.rolle)) { const id = w + suf, W = M.GEGENSTAENDE[id].waffe, v = R.gegner.map((g, i) => dps(id, g) / ref[i]);
       check(ok(v) && v.every((x) => x >= 0.75 && x <= 1.3) && W[R.a] > 0 && W[R.b] > 0, `${id}: ${v.map(pct).join(" / ")} % (Rolle in der Richtung, 75–130 %, keine 0)`); } }
+  if (R.bezug === "eidschwert") for (const [, suf] of STUFEN) { const v = (id) => R.gegner.map((g) => dps(id + suf, g)), k = v("sternbrecher"), z = v("eidzweihaender");
+    check(k.every((x, i) => x < z[i]), `sternbrecher${suf}: unter dem Zweihänder (Nachtrag 18.12., schwerer Einhänder)`); }
   for (const [w, t] of Object.entries(R.takt)) check(STUFEN.every(([, suf]) => M.GEGENSTAENDE[w + suf].waffe.ticks === t), `${w}: Takt ${t} in allen Stufen`); }
 console.log("\nWüstenwind");
 { const G = ["mooshocker", "splitterreiher", "turmwaechter"], d = (id) => geo(G.map((g) => dps(id, g))), w = d("wuestenwind"), lo = d("sterndorn_legendaer"), hi = d("sterndorn_mythisch");
