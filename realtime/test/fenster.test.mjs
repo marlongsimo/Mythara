@@ -15,6 +15,7 @@ const def = { id: "probe", titel: "Probe | Test", breite: "mittel", teile: [
 console.log("\nBeschreibung prüfen");
 { const p = F.fensterPruefen(def), arten = p.teile.map((b) => b.art);
   check(typeof p === "object" && arten.join() === "text,bild,bild,liste,eingabe,reihe" && p.teile[5].teile.length === 2, `nur bekannte Bausteine, fremde und img/-Bild-Adressen (die App kennt nur godot/hud/bilder/) und Reihe in Reihe fallen weg (${arten.join(", ")})`);
+  check(F.fensterPruefen({ id: "f", titel: "F", farbe: "#ff9a2e", teile: [{ art: "trenner" }] }).farbe === "#ff9a2e" && !("farbe" in F.fensterPruefen({ id: "f", titel: "F", farbe: "rot; boese", teile: [{ art: "trenner" }] })), "Titelfarbe nur als #rrggbb");
   check(F.fensterPruefen({ id: "x", titel: "leer", teile: [] }) === "Fenster ohne Inhalt" && F.fensterPruefen({ id: "böse id!", titel: "", teile: [{ art: "trenner" }] }) === "Fenster ohne gültige id", "ohne Inhalt oder mit kaputter id: abgelehnt");
   check(F.fensterPruefen({ id: "lang", titel: "", teile: Array.from({ length: 100 }, () => ({ art: "trenner" })) }).teile.length === F.FENSTER_GRENZEN.teile, `höchstens ${F.FENSTER_GRENZEN.teile} Bausteine`); }
 console.log("\nAntworten und Schließen");

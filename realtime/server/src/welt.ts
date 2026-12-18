@@ -246,7 +246,7 @@ export const fensterW = fensterEinrichten<Spieler>({ senden: (s, m) => senden(s,
 setInterval(() => fensterW.takt(), 500);
 /** Aktionsmenü vom Server (17.12.): Liste je Ziel, die Wahl führt der Server aus – als Nachricht wie von der App oder als Auftrag */
 const aktionenW = aktionenEinrichten<Spieler>({ senden: (s, m) => senden(s, m), inv: (s) => (s.gast ? null : inventarVon(s.nutzer)),
-  nachricht: (s, m) => { s.ws.emit("message", Buffer.from(JSON.stringify(m))); }, auftrag: (s, a) => auftraege.auftrag(s, a) });
+  nachricht: (s, m) => { s.ws.emit("message", Buffer.from(JSON.stringify(m))); }, auftrag: (s, a) => auftraege.auftrag(s, a), fenster: (s, f) => { fensterW.zeigen(s, f, {}); } }); /* 18.12.: „Info“ öffnet ein Server-Fenster */
 /** Beispiel-Fenster mit allen Bausteinen (Admin-Werkzeug „Server-Fenster ausprobieren“) */
 export function fensterProbe(): FensterDef { return { id: "probe", titel: "Server-Fenster | Server window", breite: "mittel", teile: [
   { art: "text", text: "So sieht ein Fenster aus, das der Server beschreibt. | This window is described by the server.", stil: "hinweis" },
