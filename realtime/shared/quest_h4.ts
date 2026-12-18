@@ -127,7 +127,7 @@ export const QUEST_H4: QuestDef = {
       optionen: [
         { id: "kern_zeigen", text: "Unter Grumhold lag ein grüner Stein. Er pocht.", folge: [{ f: { erledige: ["hedda"],
           zeilen: ["Hedda wird still. Dann legt sie die Hand auf deinen Arm, fest.", "Ein Splitterkern. Daraus wachsen die Risse, Kind. Wo einer liegt, öffnet sich die Welt.",
-          "Grumhold hat ihn nicht bewacht. Er hat auf ihm gelegen, Jahrhundert für Jahrhundert, damit er nicht wächst. …Und jetzt liegt keiner mehr darauf.", "Wenn unter dem Erzberg ein Riss aufgeht, dann weißt du, warum."] } }] },
+          "Grumhold hat ihn nicht bewacht. Er hat auf ihm gelegen, seit der Himmel riss, damit er nicht wächst. …Und jetzt liegt keiner mehr darauf.", "Wenn unter dem Erzberg ein Riss aufgeht, dann weißt du, warum."] } }] },
         { id: "tschuess", text: "Auf Wiedersehen.", folge: [{ f: { zeilen: ["Geh, Kind."] } }] },
       ],
     },

@@ -1,0 +1,234 @@
+{
+ "hinweis": "Etappe 1 (etappe1.py): Splittersteine (Ankunft = Stein + 2, wie shared/splitternetz.ts) und Jagdtafeln mit ihren Interaktionen; Weltfelder.",
+ "steine": [
+  {
+   "id": "graufurt",
+   "ort": "Graufurt",
+   "region": "osthang",
+   "stein": [
+    6613.5,
+    6507.5
+   ],
+   "ankunft": [
+    6613.5,
+    6509.5
+   ],
+   "interaktion": [
+    6613.5,
+    6509.1
+   ]
+  },
+  {
+   "id": "nordsaum",
+   "ort": "Nordsaum",
+   "region": "nordsaum",
+   "stein": [
+    6699.5,
+    6381.5
+   ],
+   "ankunft": [
+    6699.5,
+    6383.5
+   ],
+   "interaktion": [
+    6699.5,
+    6383.1
+   ]
+  },
+  {
+   "id": "erlengrund",
+   "ort": "Erlengrund",
+   "region": "fl_201_211",
+   "stein": [
+    6446.5,
+    7004.5
+   ],
+   "ankunft": [
+    6446.5,
+    7006.5
+   ],
+   "interaktion": [
+    6446.5,
+    7006.1
+   ]
+  },
+  {
+   "id": "grauwacht",
+   "ort": "Grauwacht",
+   "region": "fl_201_169",
+   "stein": [
+    6740.5,
+    5804.5
+   ],
+   "ankunft": [
+    6740.5,
+    5806.5
+   ],
+   "interaktion": [
+    6740.5,
+    5806.1
+   ]
+  },
+  {
+   "id": "huegelgrund",
+   "ort": "Hügelgrund",
+   "region": "fl_186_169",
+   "stein": [
+    6208.5,
+    5839.5
+   ],
+   "ankunft": [
+    6208.5,
+    5841.5
+   ],
+   "interaktion": [
+    6208.5,
+    5841.1
+   ]
+  },
+  {
+   "id": "hochpass",
+   "ort": "Hochpass",
+   "region": "fl_216_169",
+   "stein": [
+    6958.5,
+    5641.5
+   ],
+   "ankunft": [
+    6958.5,
+    5643.5
+   ],
+   "interaktion": [
+    6958.5,
+    5643.1
+   ]
+  },
+  {
+   "id": "glutbrunn",
+   "ort": "Glutbrunn",
+   "region": "fl_216_211",
+   "stein": [
+    7093.5,
+    6931.5
+   ],
+   "ankunft": [
+    7093.5,
+    6933.5
+   ],
+   "interaktion": [
+    7093.5,
+    6933.1
+   ]
+  },
+  {
+   "id": "rotlehm",
+   "ort": "Rotlehm",
+   "region": "fl_201_225",
+   "stein": [
+    6825.5,
+    7268.5
+   ],
+   "ankunft": [
+    6825.5,
+    7270.5
+   ],
+   "interaktion": [
+    6825.5,
+    7270.1
+   ]
+  },
+  {
+   "id": "tafelrast",
+   "ort": "Tafelrast",
+   "region": "fl_231_225",
+   "stein": [
+    7442.5,
+    7490.5
+   ],
+   "ankunft": [
+    7442.5,
+    7492.5
+   ],
+   "interaktion": [
+    7442.5,
+    7492.1
+   ]
+  },
+  {
+   "id": "weidenhain_linde",
+   "ort": "Weidenhain",
+   "region": "weidenhain",
+   "stein": [
+    6454.5,
+    6682.5
+   ],
+   "ankunft": [
+    6452.5,
+    6684.5
+   ],
+   "interaktion": [
+    6454.5,
+    6684.1
+   ]
+  },
+  {
+   "id": "kielmund",
+   "quest_stein": "kielmund_wegstein",
+   "region": "fl_186_225",
+   "stein": [
+    6420,
+    7371
+   ]
+  },
+  {
+   "id": "steinhag",
+   "quest_stein": "steinhag_wegstein",
+   "region": "fl_216_183",
+   "stein": [
+    6984,
+    5889
+   ]
+  }
+ ],
+ "tafeln": [
+  {
+   "id": "jagdtafel_weidenhain",
+   "ort": "Weidenhain",
+   "region": "weidenhain",
+   "tafel": [
+    6460.5,
+    6690.5
+   ],
+   "interaktion": [
+    6460.5,
+    6691.7
+   ]
+  },
+  {
+   "id": "jagdtafel_grauwacht",
+   "ort": "Grauwacht",
+   "region": "fl_201_169",
+   "tafel": [
+    6712.5,
+    5754.5
+   ],
+   "interaktion": [
+    6712.5,
+    5755.7
+   ]
+  },
+  {
+   "id": "jagdtafel_glutbrunn",
+   "ort": "Glutbrunn",
+   "region": "fl_216_211",
+   "tafel": [
+    7154.5,
+    6956.5
+   ],
+   "interaktion": [
+    7154.5,
+    6957.7
+   ]
+  }
+ ]
+}

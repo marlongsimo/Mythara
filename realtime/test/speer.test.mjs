@@ -13,7 +13,7 @@ let f = 0; const check = (ok, t) => { console.log((ok ? "  ✓ " : "  ✗ ") + t
 const SPEERE = Object.keys(GEGENSTAENDE).filter((g) => /^sterndorn/.test(g));
 console.log("\nWerte");
 check(SPEERE.length === 5 && SPEERE.every((g) => GEGENSTAENDE[g].waffe.art === "nah" && GEGENSTAENDE[g].waffe.reich === 2), `alle ${SPEERE.length} Speere: Nahkampf mit Reichweite 2 (${SPEERE.join(", ")})`);
-check(Object.values(GEGENSTAENDE).filter((G) => G.waffe && G.waffe.art === "nah" && !/^sterndorn/.test(G.id)).every((G) => G.waffe.reich < NAH_LANG), "alle anderen Nahkampfwaffen bleiben bei Reichweite 1");
+check(Object.values(GEGENSTAENDE).filter((G) => G.waffe && G.waffe.art === "nah" && !/^(sterndorn|wuestenwind)/.test(G.id)).every((G) => G.waffe.reich < NAH_LANG), "alle anderen Nahkampfwaffen bleiben bei Reichweite 1");
 check(kampfwerte({ ...NULL_XP }, { waffe: "sterndorn" }, 1).waffe.reich === 2 && kampfwerte({ ...NULL_XP }, { waffe: "sterndorn" }, 1).waffe.art === "nah", "in den Kampfwerten: art nah, Reichweite 2");
 
 /* eine kleine Karte, Feldmodus wie die Kampfwelt: links frei, rechts eine durchgehende Mauer zwischen Held und Ziel */

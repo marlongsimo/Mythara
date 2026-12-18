@@ -89,7 +89,7 @@ export const QUEST_B4: QuestDef = {
   dialoge: {
     othmar: {
       reden: [
-        { wenn: { ...NEU, voraussetzungen: true }, zeilen: ["Rotmantel. Ich krieg den Namen nicht aus dem Kopf.",
+        { wenn: { ...NEU, voraussetzungen: true }, zeilen: ["Rotmantel. Seit den Äpfeln denk ich an nichts anderes.",
           "Er war Söldner der Wacht, damals. Jetzt hat er unter der Westmark eine Bande, die mehr frisst, als die Wiesen hergeben. Rotmantel bezahlt seine Leute nicht mit Äpfeln.",
           "Irgendwer bezahlt ihn. Finde heraus, wer – und sorg dafür, dass er nicht nach Weidenhain kommt."], antworten: ["annehmen", "wacht", "spaeter"] },
         { wenn: NEU, zeilen: ["Weidenhain hat wieder Gäste, seit die Straße offen ist. Nicht alle davon sind mir lieb."], antworten: ["tschuess"] },

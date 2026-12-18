@@ -1,0 +1,233 @@
+{
+ "teile": {
+  "koerper": {
+   "art": "koerper",
+   "platz": null,
+   "bewegungen": []
+  },
+  "schild.beute": {
+   "art": "starr",
+   "platz": "arm_l",
+   "bewegungen": []
+  },
+  "waffe.armbrust": {
+   "art": "starr",
+   "platz": "hand_r",
+   "bewegungen": []
+  },
+  "waffe.bogen": {
+   "art": "starr",
+   "platz": "hand_l",
+   "bewegungen": []
+  },
+  "waffe.dolch": {
+   "art": "starr",
+   "platz": "hand_r",
+   "bewegungen": []
+  },
+  "waffe.schwert": {
+   "art": "starr",
+   "platz": "hand_r",
+   "bewegungen": []
+  },
+  "waffe.speer": {
+   "art": "starr",
+   "platz": "hand_r",
+   "bewegungen": []
+  }
+ },
+ "aktionen": {
+  "block": {
+   "bilder": 17,
+   "rate": 24,
+   "schleife": false
+  },
+  "bogen": {
+   "bilder": 25,
+   "rate": 24,
+   "schleife": false,
+   "mehr": {
+    "treffer": 14
+   }
+  },
+  "bogen_spannen": {
+   "bilder": 21,
+   "rate": 24,
+   "schleife": false
+  },
+  "dolchwurf": {
+   "bilder": 25,
+   "rate": 24,
+   "schleife": false,
+   "mehr": {
+    "treffer": 13
+   }
+  },
+  "gehen": {
+   "bilder": 33,
+   "rate": 24,
+   "schleife": true
+  },
+  "gehen_bogen": {
+   "bilder": 33,
+   "rate": 24,
+   "schleife": true
+  },
+  "gehen_speer": {
+   "bilder": 33,
+   "rate": 24,
+   "schleife": true
+  },
+  "hieb1h": {
+   "bilder": 21,
+   "rate": 24,
+   "schleife": false,
+   "mehr": {
+    "treffer": 11
+   }
+  },
+  "laufen": {
+   "bilder": 21,
+   "rate": 24,
+   "schleife": true
+  },
+  "nachladen": {
+   "bilder": 33,
+   "rate": 24,
+   "schleife": false
+  },
+  "ruhe": {
+   "bilder": 49,
+   "rate": 24,
+   "schleife": true
+  },
+  "ruhe_bogen": {
+   "bilder": 49,
+   "rate": 24,
+   "schleife": true
+  },
+  "ruhe_speer": {
+   "bilder": 49,
+   "rate": 24,
+   "schleife": true
+  },
+  "schiessen": {
+   "bilder": 13,
+   "rate": 24,
+   "schleife": false,
+   "mehr": {
+    "treffer": 3
+   }
+  },
+  "schild_laufen": {
+   "bilder": 21,
+   "rate": 24,
+   "schleife": true
+  },
+  "speer_stoss": {
+   "bilder": 21,
+   "rate": 24,
+   "schleife": false,
+   "mehr": {
+    "treffer": 11
+   }
+  },
+  "stich": {
+   "bilder": 17,
+   "rate": 24,
+   "schleife": false,
+   "mehr": {
+    "treffer": 9
+   }
+  },
+  "tod": {
+   "bilder": 41,
+   "rate": 24,
+   "schleife": false,
+   "mehr": {
+    "halten": 40
+   }
+  },
+  "treffer": {
+   "bilder": 13,
+   "rate": 24,
+   "schleife": false
+  },
+  "zielen": {
+   "bilder": 17,
+   "rate": 24,
+   "schleife": false
+  }
+ },
+ "punkte": {
+  "gesicht": [
+   0.0,
+   -0.159,
+   1.55
+  ],
+  "kopf_oben": [
+   0.0,
+   -0.048,
+   1.8
+  ],
+  "hand_r": [
+   -0.369,
+   -0.025,
+   0.815
+  ],
+  "hand_l": [
+   0.369,
+   -0.025,
+   0.815
+  ],
+  "schild": [
+   0.472,
+   0.018,
+   0.981
+  ],
+  "pfeil_bogen": [
+   0.117,
+   -0.712,
+   1.421
+  ],
+  "bolzen_armbrust": [
+   -0.376,
+   -0.756,
+   1.507
+  ],
+  "dolch_wurf": [
+   0.112,
+   -0.61,
+   1.382
+  ],
+  "schwert_treffer": [
+   0.576,
+   -0.775,
+   0.544
+  ],
+  "speer_treffer": [
+   0.276,
+   -1.885,
+   0.954
+  ]
+ },
+ "varianten": {
+  "saebelkaempfer": [
+   "waffe.schwert",
+   "schild.beute"
+  ],
+  "speertraeger": [
+   "waffe.speer",
+   "schild.beute"
+  ],
+  "messerstecher": [
+   "waffe.dolch"
+  ],
+  "bogenschuetze": [
+   "waffe.bogen"
+  ],
+  "armbrustschuetze": [
+   "waffe.armbrust"
+  ]
+ }
+}

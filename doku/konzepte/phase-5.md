@@ -1,5 +1,7 @@
 # Phase 5 „Vorbereitung Moor“ – Kräuterkunde, Gegenstände mit eigenen Daten, geladene Waffen, Set-Bonus
 
+> Hinweis 09.12.: Die unten genannten Quest-PDFs (`doku/quests/4-berufe.pdf`, `5-fahrplan.pdf`, `6-weltkonzept.pdf`) sind entfernt und veraltet, siehe `doku/veraltete-pdfs.md`.
+
 Konzept vom 26.11.2026 (Leitstelle). Grundlage: `doku/quests/4-berufe.pdf` (Kräuterkunde, Splitterbinden), Fahrplan `doku/quests/5-fahrplan.pdf`,
 Kanon `doku/KANON.md` (Tränke-Regeln, Splitterbinden-Regeln). **Startet nach Phase 4.** Phase 6 (Raben-Trilogie) baut auf allem hier auf.
 

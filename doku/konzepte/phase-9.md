@@ -1,5 +1,7 @@
 # Phase 9 „Glut und Strom“ – Glutsande (W2), Glutbrunn und die erste Quer-Quest
 
+> Hinweis 09.12.: Die unten genannten Quest-PDFs (`doku/quests/4-berufe.pdf`, `5-fahrplan.pdf`, `6-weltkonzept.pdf`) sind entfernt und veraltet, siehe `doku/veraltete-pdfs.md`.
+
 Konzept vom 26.11.2026 (Leitstelle). Grundlage: Weltkonzept `doku/quests/6-weltkonzept.pdf` (W2 Glutsande, Großstadt ④ Glutbrunn), Phase 7 (Fähre, Ostufer), Phase 8 (Grauwacht).
 **Vorarbeit jetzt** (Welt, Figuren, Quest-Entwürfe), Einbau nach Phase 8. Alle Namen sind **Vorschläge**.
 

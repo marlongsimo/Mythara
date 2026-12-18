@@ -20,11 +20,11 @@ const NEU = [
   ["scherenragout", "scherenragout", "kessel", "kochen", 55, "krebsschere"],
   ["brauen_panzersud", "panzersud", "kessel", "kraeuterkunde", 42, "krebsschere"],
   ["brauen_steinhaut_sehr_stark", "steinhaut_sehr_stark", "kessel", "kraeuterkunde", 65, "chitin"],
-  ["fellhaube", "fellhaube", "werkbank", "handwerk", 40, "wolfsfell"],
+  ["fellhaube", "fellhaube", "schneidertisch", "schneiderei", 40, "wolfsfell"],
   /* mit den Bausteinen von Systeme (351fcc2ed) */
   ["federkoeder", "federkoeder", "werkbank", "fischen", 25, "federn"],
   ["brauen_leichtfuss_trank", "leichtfuss_trank", "kessel", "kraeuterkunde", 30, "federn"],
-  ["fellfutter", "fellfutter", "werkbank", "handwerk", 55, "wolfsfell"],
+  ["fellfutter", "fellfutter", "schneidertisch", "schneiderei", 55, "wolfsfell"],
   ["chitinplatten", "chitinplatten", "amboss", "schmieden", 60, "chitin"],
   ["wachtstahl", "wachtstahl", "esse", "schmieden", 60, "wachtstein"],
   ["wachtsiegel", "wachtsiegel", "bindestein", "splitterbinden", 50, "wachtstein"],

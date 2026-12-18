@@ -30,7 +30,7 @@ try {
   check(await sammeln(n, "holz", "ankerholm_kiefer_2", 12235, 9654.3, "stamm_kiefer", 3, 150000) && erl(n, Q, "kiefern"), `Drei Kiefern im Hain (${anzahl(n, "stamm_kiefer")})`);
   check(await sprich(n, Q, "telse_brack", "staemme") && erl(n, Q, "mast") && anzahl(n, "stamm_kiefer") === 0, "Die Stämme zu Telse gebracht");
   check(await sprich(n, Q, "arvid_thorn", "arvid_auftrag") && anzahl(n, "spitzhacke_training") === 1 && anzahl(n, "hammer") === 1 && anzahl(n, "stamm_eiche") === 1, "Arvid: Spitzhacke, Hammer und Treibholz");
-  check(await sammeln(n, "berg", "ankerholm_kupfer_1", 12283.5, 9657, "erz_kupfer", 2, 150000) && erl(n, Q, "erz"), `Zwei Kupfererz (${anzahl(n, "erz_kupfer")})`);
+  check(await sammeln(n, "berg", "ankerholm_kupfer_1", 12283.5, 9657, "erz_kupfer", 1, 150000) && erl(n, Q, "erz"), `Ein Kupfererz (${anzahl(n, "erz_kupfer")})`);
   { const r = await herstellen(n, 12274.4, 9671.8 + 1.2, "barren_kupfer"); check(r === "ok" && erl(n, Q, "barren"), `Ein Kupferbarren an der Esse (${r})`); }
   { const r = await herstellen(n, 12277.4, 9671.6 + 1.2, "schiffsbeschlaege"); check(r === "ok" && erl(n, Q, "beschlaege") && anzahl(n, "schiffsbeschlaege") === 1, `Schiffsbeschläge am Amboss (${r})`); }
   check(await sprich(n, Q, "merle_haff", "merle_auftrag") && anzahl(n, "angelrute") === 1 && anzahl(n, "wurm") >= 5, "Merle: Angel und Würmer");

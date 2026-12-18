@@ -1,0 +1,28 @@
+{
+ "g": "mann",
+ "kleidung": [
+  "Hemd_Langarm",
+  "Weste",
+  "Hose_Lang",
+  "Hut"
+ ],
+ "bart": "Beard_Long",
+ "haarfarbe": "#8f8c86",
+ "falten": true,
+ "haut": "Hell",
+ "morphs": {
+  "Alt": 0.9,
+  "Kantig": 0.3
+ },
+ "farben": {
+  "Hemd_Langarm_Farbe": "#e2d8c0",
+  "Weste_Farbe": "#6b4a2b",
+  "Hose_Lang_Farbe": "#5b5a40",
+  "Hut_Farbe": "#9a8a60",
+  "Hut_Farbe2": "#5a3a22"
+ },
+ "bewegungen": [
+  "ruhe",
+  "gehen"
+ ]
+}

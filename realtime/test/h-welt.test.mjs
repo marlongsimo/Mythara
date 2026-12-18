@@ -7,7 +7,7 @@
  */
 import { starte, starkerHeld, QUESTS, QB } from "./questwelt.mjs";
 
-const E = ["ostufer_das_gruene_licht", "grauwacht_der_weg", "grauwacht_die_glocke", "grauwacht_fahnenflucht", "grauwacht_grab_des_hauptmanns"];
+const E = ["ostufer_das_gruene_licht", "grauwacht_der_weg", "grauwacht_die_glocke", "grauwacht_grab_des_hauptmanns"];
 const RUESTUNG = { waffe: "eidschwert_mythisch", brust: "eisenwacht_mythisch", beine: "eisenbeinschienen_mythisch", kopf: "eisenwachthelm_mythisch", nebenhand: "sternenschild_mythisch" };
 const geruestet = (h) => { h.inventar.angelegt = { ...RUESTUNG }; return h; };
 const viel = (g, n) => Array.from({ length: n }, () => g);
@@ -33,7 +33,7 @@ try {
     check(!(await mitHeld(tom, H1, "wigand", "annehmen")), "Tom (ohne Block E): Wigand bietet H1 nicht an");
     check(await mitHeld(ida, H1, "wigand", "annehmen") && stand(ida, H1).phase === "laeuft", "Ida nimmt H1 bei Wigand Fels an (nach E4, Heldenlevel 45)");
     check(await sprich(ida, H1, "merit", "erz_fragen") && erl(ida, H1, "merit"), "Quer: Merit Stahl in Graufurt wartet auf das Sterneisen");
-    check(await sprich(ida, H1, "furtwache", "weg_fragen") && erl(ida, H1, "furtwache"), "Wache Odo an der Brücke zur Furt");
+    check(await sprich(ida, H1, "furtwache", "weg_fragen") && erl(ida, H1, "furtwache"), "Wache Ewald an der Brücke zur Furt");
     check(await sprich(ida, H1, "bergvoegtin", "wagen_fragen") && erl(ida, H1, "bergvoegtin"), "Hilde Erzgrund in Steinhag: die Trolle am Pass");
     { const [x, y] = H1.schritte.find((s) => s.id === "trolle").wo; const r = await kampfBis(ida, x, y, ["bergtroll"], () => erl(ida, H1, "trolle"), 300000);
       check(erl(ida, H1, "trolle"), `Zwei Bergtrolle am Hochpass besiegt (${r.siege} Siege${r.z ? "" : ", kein Kampfgebiet"})`); }

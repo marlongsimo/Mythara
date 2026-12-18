@@ -46,7 +46,7 @@ fn ziel(url: &Url) -> Ziel {
     if host == "tauri.localhost" || host == "localhost" {
         return Ziel::Fenster;
     }
-    if host == "mythara-echtzeit.onrender.com" {
+    if host == "mythara-echtzeit.onrender.com" || host == "welt.riftmere.de" {
         return Ziel::Fenster;
     }
     if host == "riftmere.de" || host == "www.riftmere.de" {

@@ -43,7 +43,7 @@ check(["frachtbrief", "lampenoel", "splitterglut", "fischernetz"].every((g) => G
 { const L = rezept("lampenoel"), S = rezept("splitterglut"), N = rezept("fischernetz");
   check(L.station === "kessel" && L.zutaten[0].g[0] === "fisch_hering_roh" && L.zutaten[0].n === 5 && WERKSTAETTEN.some((w) => w.id === "kessel_leuchtturm") && S.station === "bindestein" && S.level === 20 && L.quest === S.quest && S.quest === "kueste_das_leuchtfeuer",
     "G2: Lampenöl aus fünf Heringen im Kessel am Leuchtturm, Splitterglut am Bindestein (Splitterbinden 20)");
-  check(N.station === "werkbank" && N.level === 20 && N.zutaten[0].g[0] === "garn" && N.quest === "kueste_netze_fuer_die_moewenbucht", "G4: Fischernetz an der Werkbank (Handwerk 20, 4 Garn)"); }
+  check(N.station === "schneidertisch" && N.level === 20 && N.zutaten[0].g[0] === "garn" && N.quest === "kueste_netze_fuer_die_moewenbucht", "G4: Fischernetz am Schneidertisch (Schneiderei 20, 4 Garn)"); }
 
 console.log("\n#141: Haferstedt, Netzbucht, Sandquell");
 { const { LAEDEN, LADEN_ZEICHEN } = await import(datei), ORTE = { haferstedt: [6215, 6980], netzbucht: [6146, 6930], sandquell: [7384, 6740] };

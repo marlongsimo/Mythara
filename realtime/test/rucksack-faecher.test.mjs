@@ -1,5 +1,5 @@
 /*
- * Riftmere – #220 Rucksack mit festen Fächern (wie OSRS), ohne Server-Verbindung (server/src/inventar.ts):
+ * Riftmere – #220 Rucksack mit festen Fächern, ohne Server-Verbindung (server/src/inventar.ts):
  *  – 24 Fächer, leer = null; Neues ins erste freie Fach (nach dem Auffüllen von Stapeln); Herausnehmen lässt eine Lücke; Tauschen auf ein leeres Fach verschiebt
  *  – alter Stand v2 (kompakt) wird verlustfrei zu v3 (Fach 0 … n−1), ohne Startausrüstung doppelt nachzureichen; v3 behält jede Lücke
  *  – Übergang: invFuerBrowser (rucksack kompakt + faecher), alter Index i → Fach, tauschenKompakt

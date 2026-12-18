@@ -1,0 +1,113 @@
+{
+  "koerper_textur": true,
+  "stil": "gemalt",
+  "zeichenfolge": true,
+  "stuecke_behalten": true,
+  "luecken_schliessen": true,
+  "beine_eng": 0.12,
+  "hinweis": "npc.kaja – Kaja Hornfeld, Jagdmeisterin von Glutbrunn (Wüste): helles sandfarbenes Tuchgewand, Kopftuch gegen den Sand (Gesicht frei); Bogen und Köcher auf dem Rücken (fabrik/jagdmeisterin_teile.py). Grundkörper aus npc.merit (basefrau3d, Lederkleidung). Leitstelle 02.12., Jagdmeisterinnen Etappe 1.",
+  "bewegungen": [
+    "ruhe",
+    "gehen"
+  ],
+  "haltung": "zivil",
+  "starr": [
+    {
+      "id": "ruecken.bogen_koecher",
+      "platz": "ruecken",
+      "art": "umhang",
+      "glb": "npc.jagdmeisterin/v001/quelle/teile/ruecken.bogen_koecher.glb",
+      "bewegungen": [
+        "ruhe",
+        "gehen"
+      ]
+    }
+  ],
+  "huelle": [
+    {
+      "id": "kleidung.gewand",
+      "platz": "kutte",
+      "farbe": "#cdb68e",
+      "dicke": 0.03,
+      "bereich": [
+        [
+          "brust",
+          0,
+          1
+        ],
+        [
+          "bauch",
+          0,
+          1
+        ],
+        [
+          "becken",
+          0,
+          1
+        ],
+        [
+          "oberarm.L",
+          0,
+          1
+        ],
+        [
+          "oberarm.R",
+          0,
+          1
+        ],
+        [
+          "unterarm.L",
+          0,
+          0.8
+        ],
+        [
+          "unterarm.R",
+          0,
+          0.8
+        ],
+        [
+          "oberschenkel.L",
+          0,
+          1
+        ],
+        [
+          "oberschenkel.R",
+          0,
+          1
+        ],
+        [
+          "unterschenkel.L",
+          0,
+          0.6
+        ],
+        [
+          "unterschenkel.R",
+          0,
+          0.6
+        ]
+      ],
+      "unten": true
+    },
+    {
+      "id": "kleidung.kopftuch",
+      "platz": "kopftuch",
+      "farbe": "#d8c49a",
+      "dicke": 0.045,
+      "bereich": [
+        [
+          "kopf",
+          0.15,
+          1
+        ],
+        [
+          "hals",
+          0,
+          1
+        ]
+      ],
+      "gesicht_frei": true,
+      "ueberlage": true
+    }
+  ],
+  "teilnetze": []
+}

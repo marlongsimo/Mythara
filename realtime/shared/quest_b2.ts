@@ -34,7 +34,7 @@ const setzen = (wo: "oben" | "mitte" | "unten", text: string, extra: { g: string
   nehmen: [{ g: "schuetztafel" }, { g: "eisenband", n: 2 }, ...extra], text, schon: "Die Tafel sitzt fest. Das Wasser staut sich dahinter.", sonst });
 
 export const QUEST_B2: QuestDef = {
-  id: B2, titel: "Wasser auf die Mühle", ort: "Weidenhain · Kreuzwald · Nordsaum · Osthof", start: "Sprich mit Tebbe an der Wassermühle in Weidenhain.",
+  id: B2, titel: "Das Wehr", ort: "Weidenhain · Kreuzwald · Nordsaum · Osthof", start: "Sprich mit Tebbe an der Wassermühle in Weidenhain.",
   logNeu: "Das Mühlrad in Weidenhain steht still. Tebbe, der Müller, steht am Mühlgraben und schaut auf das Wehr.",
   logAngeboten: "Tebbe an der Wassermühle in Weidenhain braucht noch Hilfe am Wehr.",
   logAbgabe: "Das Wehr hält, das Mühlrad dreht sich. Sag Tebbe an der Wassermühle Bescheid.",
@@ -48,14 +48,14 @@ export const QUEST_B2: QuestDef = {
     { text: "„Die gesperrte Straße“ abgeschlossen", wenn: { quest: { id: "die_gesperrte_strasse", phase: ["fertig"] } } },
     { text: "Holzfällerei 10", wenn: { skill: { k: "holzfaellerei", min: 10 } } },
     { text: "Bergbau 10", wenn: { skill: { k: "bergbau", min: 10 } } },
-    { text: "Handwerk 15", wenn: { skill: { k: "handwerk", min: 15 } } },
+    { text: "Holzkunst 15", wenn: { skill: { k: "holzkunst", min: 15 } } },
   ],
   schritte: [
     ...(["oben", "mitte", "unten"] as const).map((w) => ({ id: "ueberlauf_" + w, text: "Die drei Überläufe am Wehr untersuchen", ereignis: { art: "objekt" as const, id: "ueberlauf_" + w },
       gruppe: "ueberlaeufe", wo: [UEB[w][0], UEB[w][1]] as [number, number], log: "Untersuch die drei Überläufe am Wehr von Weidenhain ({n:ueberlaeufe})." })),
     { id: "tafeln", text: "Drei Schütztafeln bauen", ereignis: { art: "herstellen", rezept: "schuetztafel" }, anzahl: 3, wo: WERKBANK,
       log: "Fäll sechs Tannen (Nordsaum oder Lichtung im Kreuzwald) und bau an der Werkbank im Osthof drei Schütztafeln, je zwei Tannenstämme ({n:tafeln})." },
-    { id: "baender", text: "Sechs Eisenbänder schmieden", ereignis: { art: "herstellen", rezept: "eisenbaender" }, anzahl: 3, wo: "amboss",
+    { id: "baender", text: "Drei Eisenbarren zu Eisenbändern schmieden", ereignis: { art: "herstellen", rezept: "eisenbaender" }, anzahl: 3, wo: "amboss",
       log: "Bau in den Senken des Kreuzwalds sechs Eisenerz ab, schmilz an der Esse drei Eisenbarren und schmiede am Amboss aus jedem zwei Eisenbänder ({n:baender} Barren)." },
     { id: "tau", text: "Ein Hanftau drehen", ereignis: { art: "herstellen", rezept: "hanftau" }, wo: WERKBANK,
       log: "Pflück im Osthof vier Hanf, spinn daraus Garn und dreh an der Werkbank ein Hanftau." },
@@ -114,7 +114,7 @@ export const QUEST_B2: QuestDef = {
         { id: "wehr", text: "Was ist mit dem Wehr passiert?", folge: [{ f: { weiter: true, zeilen: ["Winterhochwasser. Zwei Tafeln weggerissen, die dritte verbogen.",
           "Die Zimmerleute sitzen in Graufurt, hinter der gerissenen Fährkette. Und Hannes Speicher wird voll und voller, und keiner mahlt."] } }] },
         { id: "spaeter", text: "Jetzt nicht.", folge: [{ f: { anbieten: true, zeilen: ["Mhm. Das Wasser wartet nicht. Aber ich schon."] } }] },
-        { id: "was_fehlt", text: "Was fehlt mir?", folge: [{ f: { weiter: true, zeilen: ["Holzfällerei 10, Bergbau 10, Handwerk 15. Und die Straße hierher muss frei sein, sonst stehst du nicht hier.", "Steht auch in deinem Questlog."] } }] },
+        { id: "was_fehlt", text: "Was fehlt mir?", folge: [{ f: { weiter: true, zeilen: ["Holzfällerei 10, Bergbau 10, Holzkunst 15. Und die Straße hierher muss frei sein, sonst stehst du nicht hier.", "Steht auch in deinem Questlog."] } }] },
         { id: "hilfe", text: "Wie war das noch?", folge: [{ f: { weiter: true, zeilen: HILFE } }] },
         { id: "reihenfolge", text: "In welcher Reihenfolge?", folge: [{ f: { weiter: true, zeilen: ["Wo zieht's am stärksten? Da fängst du an.", "Und wo drückt's am meisten? Da hörst du auf. Mit Tau."] } }] },
         { id: "fertig", text: "Das Wehr hält.", folge: [{ f: { abschluss: true, zeilen: ["Tebbe legt dir eine mehlige Hand auf die Schulter. Lange.",

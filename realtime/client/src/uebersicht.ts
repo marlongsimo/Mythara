@@ -11,7 +11,7 @@
  */
 import { symboleOrdnen } from "./symbolordnung";
 import { kartenEbene } from "./kartenebene";
-export interface KartenRegion { id: string; name: string; ursprung: number[]; chunks: number[]; /** Kartensymbole in Weltfeldern (aus welt.json) */ symbole?: { s: string; x: number; y: number }[] }
+export interface KartenRegion { id: string; name: string; ursprung: number[]; chunks: number[]; /** Kartensymbole in Weltfeldern (aus welt.json) */ symbole?: { s: string; x: number; y: number; /** eigener Name (z. B. eines Ladens) statt des Namens der Art */ n?: string }[] }
 export interface WeltkarteOpts {
   daten: string;                                 // Ordner mit karte-<id>.webp
   stand?: string;                                // Kennung des Weltbaus (gegen veraltete Bilder im Browser)
@@ -118,7 +118,7 @@ export function uebersicht(o: WeltkarteOpts): void {
     Object.assign(m.style, { left: (o2.x - x0) * PX + "px", top: (o2.y - y0) * PX + "px" }); lw.appendChild(m); }
   /* Kartensymbole: bleiben bei jedem Zoom gleich groß (wie die Namen) */
   if (optionen.eigeneSymbole) for (const r of o.regionen) for (const q of r.symbole || []) { const im = document.createElement("img"); im.className = "wk-symbol"; im.draggable = false; im.src = (o.symbolBild || "") + q.s + ".webp";
-    im.alt = im.title = (o.symbolNamen || {})[q.s] || q.s; Object.assign(im.style, { left: (q.x - x0) * PX + "px", top: (q.y - y0) * PX + "px" }); lw.appendChild(im); }
+    im.alt = im.title = q.n || (o.symbolNamen || {})[q.s] || q.s; Object.assign(im.style, { left: (q.x - x0) * PX + "px", top: (q.y - y0) * PX + "px" }); lw.appendChild(im); }
   /* dicht beieinanderliegende Symbole je Zoomstufe so weit auseinander, dass jedes ganz zu sehen ist */
   /* Namen ohne Überlappen: wichtige zuerst (Stadt, Dorf, Landschaft, klein), was danach einen schon gesetzten Namen berührt, bleibt aus (einmal je Bildschirmgröße) */
   const RANG: Record<string, number> = { gross: 0, mittel: 1, "": 2, land: 2, klein: 3 }, schilder = [...lw.querySelectorAll<HTMLElement>(".wk-name")].sort((a, b) => (RANG[a.classList[1] || ""] ?? 2) - (RANG[b.classList[1] || ""] ?? 2));

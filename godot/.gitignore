@@ -1,0 +1,21 @@
+# Erzeugt von bauen_daten.py / Godot
+.godot/
+modelle/
+ton/
+build/
+*.tmp.glb
+schrift/
+!hud/schrift/
+daten/szene_roh.*
+haus/*.glb
+haus/bauten/*.glb
+haus/kleinteile/*.glb
+*.import
+daten/inhalte_basis.json
+export_presets.cfg.vorher
+daten/inhalte_manifest_basis.json
+# Werkstatt: vom Mac-Build erzeugt (Schnappschuss der Weltquellen)
+werkstatt/welt_basis/
+werkstatt/modelle/
+werkstatt/boden3d/
+hud/bilder/gegner/

@@ -36,22 +36,24 @@ function modell(art: GeschossArt): { gruppe: THREE.Group; dreh: THREE.Group; kug
   gruppe.scale.setScalar(MASS); gruppe.traverse((o) => { o.castShadow = false; }); return { gruppe, dreh, kugeln };
 }
 
-interface Flug { von: number; art: GeschossArt; gruppe: THREE.Group; dreh: THREE.Group; kugeln: THREE.Object3D[]; x: number; z: number; zx: number; zz: number; t: number; weg: boolean; rest: number }
+interface Flug { /** Spieltakt: Start der Bewegung zum aktuellen Ziel (Stelle und Zeit in s) */ x0?: number; z0?: number; t0?: number; von: number; art: GeschossArt; gruppe: THREE.Group; dreh: THREE.Group; kugeln: THREE.Object3D[]; x: number; z: number; zx: number; zz: number; t: number; weg: boolean; rest: number }
 /** Alle Geschosse einer Kampfzone */
 export class Geschosse3D {
-  private fluege = new Map<number, Flug>();
+  private fluege = new Map<number, Flug>(); /** gemessener Abstand der Abgleiche (s, gleitend) – ab 0,15 s (Spieltakt) fliegen Geschosse gleichmäßig über einen Tick */ private takt = 0.05; private letzte = 0; private uhr = 0;
   constructor(private szene: THREE.Scene, private hoehe: (x: number, z: number) => number) {}
   /** Stand des Servers: liste = [id, x, y, art] in Weltfeldern; start(id, x, y) liefert für ein neues Geschoss Art und Startpunkt (Schütze) */
   abgleich(liste: [number, number, number, string][], start: (x: number, y: number, art: string) => { art: GeschossArt; x: number; y: number; von: number },
     /** Ziel beim Einschlag: die Figur, die dort getroffen wurde (nicht der Schütze) */ einschlag: (x: number, y: number, von: number) => { x: number; y: number } | null): void {
-    const da = new Set<number>();
+    const da = new Set<number>(); { const j = performance.now() / 1000, d = j - this.letzte; this.letzte = j; if (d > 0 && d < 2) this.takt = this.takt * 0.7 + d * 0.3; }
     for (const [id, x, y, a] of liste) { da.add(id); let f = this.fluege.get(id);
       if (!f) { const s = start(x, y, a), m = modell(s.art); f = { von: s.von, art: s.art, ...m, x: s.x, z: s.y, zx: x, zz: y, t: 0, weg: false, rest: 0 }; this.fluege.set(id, f); this.szene.add(m.gruppe); }
-      f.zx = x; f.zz = y; }
+      if (f.zx !== x || f.zz !== y || f.t0 === undefined) { f.x0 = f.x; f.z0 = f.z; f.t0 = this.uhr; } f.zx = x; f.zz = y; }
     /* beim Server verschwunden = Treffer: noch bis zur getroffenen Figur fliegen, dann verlöschen */
-    for (const [id, f] of this.fluege) if (!da.has(id) && !f.weg) { f.weg = true; const z = einschlag(f.zx, f.zz, f.von); if (z) { f.zx = z.x; f.zz = z.y; } f.rest = 0.22; } }
+    for (const [id, f] of this.fluege) if (!da.has(id) && !f.weg) { f.weg = true; const z = einschlag(f.zx, f.zz, f.von); if (z) { f.zx = z.x; f.zz = z.y; } f.x0 = f.x; f.z0 = f.z; f.t0 = this.uhr; f.rest = this.takt >= 0.15 ? this.takt : 0.22; } }
   schritt(dt: number): void {
-    for (const [id, f] of this.fluege) { f.t += dt; const k = Math.min(1, dt * (f.weg ? 14 : 18)), vx = f.zx - f.x, vz = f.zz - f.z; f.x += vx * k; f.z += vz * k;
+    this.uhr += dt; const lin = this.takt >= 0.15;
+    for (const [id, f] of this.fluege) { f.t += dt; const k = Math.min(1, dt * (f.weg ? 14 : 18)), vx = f.zx - f.x, vz = f.zz - f.z;
+      if (lin && f.t0 !== undefined) { const a = Math.min(1, (this.uhr - f.t0) / this.takt); f.x = f.x0! + (f.zx - f.x0!) * a; f.z = f.z0! + (f.zz - f.z0!) * a; } /* Spieltakt: gleichmäßig über einen Tick */ else { f.x += vx * k; f.z += vz * k; }
       const y = this.hoehe(f.x, f.z) + HOEHE; f.gruppe.position.set(f.x, y, f.z);
       if (!f.kugeln.length) { if (Math.hypot(vx, vz) > 1e-3) f.gruppe.rotation.set(0, Math.atan2(-vz, vx), 0); f.dreh.rotation.x = f.t * 14; }
       else { f.dreh.rotation.set(f.t * 3.1, f.t * 4.3, 0); f.dreh.scale.setScalar((f.art === "feuer" ? 1.25 : 1) * (1 + 0.12 * Math.sin(f.t * 30)));

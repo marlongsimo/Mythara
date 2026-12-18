@@ -55,7 +55,7 @@ try {
   check(await p.evaluate(() => { const f = window.EZW.welt3d.figur; return Boolean(f.vollstaendig && f.V && /^held4/.test(f.V.figur)); }), "die eigene Figur steht samt Ausrüstung");
   if (process.env.DEBUG) console.log(glb.join("\n"), await p.evaluate(() => { const f = window.EZW.welt3d.figur; return JSON.stringify({ v: f.vollstaendig, g: f.geladen, V: f.V && f.V.figur, h: f.held && f.held.aussehen }); }));
   /* im Testbrowser (Software-Grafik, wenige Bilder je Sekunde) dauert das Vorladen aller Dateien Minuten – geprüft wird, dass es vorankommt */
-  const offen0 = await p.evaluate(() => window.EZW.npcOffen()), n0 = anfragen.length; await p.waitForTimeout(30000); const offen1 = await p.evaluate(() => window.EZW.npcOffen());
+  const n0 = anfragen.length; await p.waitForFunction(() => window.EZW.npcOffen() > 0, null, { timeout: 90000, polling: 250 }).catch(() => {}); /* unter Last (CI) sind die übrigen Figuren nach „Welt bereit“ erst später angemeldet: erst dann messen */ const offen0 = await p.evaluate(() => window.EZW.npcOffen()); await p.waitForTimeout(30000); const offen1 = await p.evaluate(() => window.EZW.npcOffen());
   const fernGeholt = anfragen.slice(n0).filter((a) => /figuren-echt3d\/(npc\.[a-z_0-9]+|npc(mann|frau)3d)\.glb$/.test(a.u)).length;
   check(offen0 > 0 && offen1 < offen0 && fernGeholt >= 3, `nach „Welt bereit“ kommen die Modelle der übrigen Figuren im Hintergrund nach (offen ${offen0} → ${offen1}, ${fernGeholt} Dateien in 30 s)`);
   await p.waitForTimeout(1500); check(anfragen.some((a) => /\/(waldgolem3d|banditenboss3d)\.glb$/.test(a.u)) && anfragen.some((a) => /karte-ankerholm\.webp$/.test(a.u)), "danach auch die festen Gegner und die fernen Karten");

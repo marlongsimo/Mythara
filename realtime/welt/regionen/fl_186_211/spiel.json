@@ -40,6 +40,69 @@
    },
    {
     "art": "rechteck",
+    "x0": 237,
+    "y0": 271,
+    "x1": 238,
+    "y1": 272
+   },
+   {
+    "art": "rechteck",
+    "x0": 233,
+    "y0": 272,
+    "x1": 234,
+    "y1": 273
+   },
+   {
+    "art": "rechteck",
+    "x0": 232,
+    "y0": 269,
+    "x1": 233,
+    "y1": 270
+   },
+   {
+    "art": "rechteck",
+    "x0": 235,
+    "y0": 267,
+    "x1": 236,
+    "y1": 268
+   },
+   {
+    "art": "rechteck",
+    "x0": 236,
+    "y0": 196,
+    "x1": 237,
+    "y1": 197
+   },
+   {
+    "art": "rechteck",
+    "x0": 232,
+    "y0": 197,
+    "x1": 233,
+    "y1": 198
+   },
+   {
+    "art": "rechteck",
+    "x0": 231,
+    "y0": 193,
+    "x1": 232,
+    "y1": 194
+   },
+   {
+    "art": "rechteck",
+    "x0": 234,
+    "y0": 192,
+    "x1": 235,
+    "y1": 193
+   },
+   {
+    "art": "rechteck",
+    "x0": 241,
+    "y0": 168,
+    "x1": 242,
+    "y1": 169
+   },
+   {
+    "art": "rechteck",
     "x0": 426,
     "y0": 240,
     "x1": 427,
@@ -306,58 +369,58 @@
    },
    {
     "art": "rechteck",
-    "x0": 237,
+    "x0": 213,
     "y0": 271,
-    "x1": 238,
+    "x1": 214,
     "y1": 272
    },
    {
     "art": "rechteck",
-    "x0": 233,
+    "x0": 209,
     "y0": 272,
-    "x1": 234,
+    "x1": 210,
     "y1": 273
    },
    {
     "art": "rechteck",
-    "x0": 232,
+    "x0": 208,
     "y0": 269,
-    "x1": 233,
+    "x1": 209,
     "y1": 270
    },
    {
     "art": "rechteck",
-    "x0": 235,
+    "x0": 211,
     "y0": 267,
-    "x1": 236,
+    "x1": 212,
     "y1": 268
    },
    {
     "art": "rechteck",
-    "x0": 236,
+    "x0": 213,
     "y0": 196,
-    "x1": 237,
+    "x1": 214,
     "y1": 197
    },
    {
     "art": "rechteck",
-    "x0": 232,
+    "x0": 209,
     "y0": 197,
-    "x1": 233,
+    "x1": 210,
     "y1": 198
    },
    {
     "art": "rechteck",
-    "x0": 231,
+    "x0": 208,
     "y0": 193,
-    "x1": 232,
+    "x1": 209,
     "y1": 194
    },
    {
     "art": "rechteck",
-    "x0": 234,
+    "x0": 211,
     "y0": 192,
-    "x1": 235,
+    "x1": 212,
     "y1": 193
    },
    {
@@ -370,9 +433,9 @@
    {
     "art": "rechteck",
     "x0": 241,
-    "y0": 168,
+    "y0": 155,
     "x1": 242,
-    "y1": 169
+    "y1": 156
    }
   ],
   "freigeben": [
@@ -516,6 +579,17 @@
     "text": "Vom Steg aus fängt man Heringe.",
     "fisch": "hering",
     "stufe": 20
+   }
+  },
+  {
+   "id": "kraeuterhof_beete",
+   "art": "lesen",
+   "x": 426,
+   "y": 322.4,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Die Beete des Kräuterhofs – Ringelblumen, Moorglöckchen, Eisenhut und Nebelkraut, ein gutes Stück vom Hof entfernt."
    }
   },
   {
@@ -683,7 +757,7 @@
   {
    "id": "ko_433_l",
    "art": "lesen",
-   "x": 78.0,
+   "x": 78,
    "y": 73.2,
    "radius": 1.8,
    "abgleich": "keiner",
@@ -694,8 +768,8 @@
   {
    "id": "ko_438_l",
    "art": "lesen",
-   "x": 214.26,
-   "y": 120.89,
+   "x": 213.03,
+   "y": 121.1,
    "radius": 1.8,
    "abgleich": "keiner",
    "daten": {
@@ -705,8 +779,8 @@
   {
    "id": "ko_440_l",
    "art": "lesen",
-   "x": 247.77,
-   "y": 41.62,
+   "x": 241.34,
+   "y": 34.95,
    "radius": 1.8,
    "abgleich": "keiner",
    "daten": {
@@ -716,8 +790,8 @@
   {
    "id": "ko_441_l",
    "art": "lesen",
-   "x": 144.63,
-   "y": 89.55,
+   "x": 139,
+   "y": 94.2,
    "radius": 1.8,
    "abgleich": "keiner",
    "daten": {
@@ -727,8 +801,8 @@
   {
    "id": "ko_442_l",
    "art": "lesen",
-   "x": 171.74,
-   "y": 260.02,
+   "x": 174.1,
+   "y": 254.12,
    "radius": 1.8,
    "abgleich": "keiner",
    "daten": {
@@ -738,8 +812,8 @@
   {
    "id": "ko_444_l",
    "art": "lesen",
-   "x": 165.64,
-   "y": 346.91,
+   "x": 168.59,
+   "y": 341.58,
    "radius": 1.8,
    "abgleich": "keiner",
    "daten": {
@@ -749,8 +823,8 @@
   {
    "id": "ko_445_l",
    "art": "lesen",
-   "x": 260.12,
-   "y": 354.62,
+   "x": 252.35,
+   "y": 359.16,
    "radius": 1.8,
    "abgleich": "keiner",
    "daten": {
@@ -771,8 +845,8 @@
   {
    "id": "ko_449_l",
    "art": "lesen",
-   "x": 189.32,
-   "y": 44.74,
+   "x": 192,
+   "y": 49.2,
    "radius": 1.8,
    "abgleich": "keiner",
    "daten": {
@@ -782,8 +856,8 @@
   {
    "id": "ko_452_l",
    "art": "lesen",
-   "x": 353.95,
-   "y": 77.8,
+   "x": 349,
+   "y": 79.2,
    "radius": 1.8,
    "abgleich": "keiner",
    "daten": {
@@ -793,7 +867,7 @@
   {
    "id": "ko_453_l",
    "art": "lesen",
-   "x": 390.0,
+   "x": 390,
    "y": 292.2,
    "radius": 1.8,
    "abgleich": "keiner",
@@ -804,7 +878,7 @@
   {
    "id": "ko_456_l",
    "art": "lesen",
-   "x": 358.0,
+   "x": 358,
    "y": 208.2,
    "radius": 1.8,
    "abgleich": "keiner",
@@ -826,8 +900,8 @@
   {
    "id": "ko_459_l",
    "art": "lesen",
-   "x": 465.93,
-   "y": 387.96,
+   "x": 462.82,
+   "y": 386.07,
    "radius": 1.8,
    "abgleich": "keiner",
    "daten": {
@@ -837,8 +911,8 @@
   {
    "id": "ko_466_l",
    "art": "lesen",
-   "x": 299.0,
-   "y": 310.2,
+   "x": 301.97,
+   "y": 305.1,
    "radius": 1.8,
    "abgleich": "keiner",
    "daten": {
@@ -848,8 +922,8 @@
   {
    "id": "ko_467_l",
    "art": "lesen",
-   "x": 455.75,
-   "y": 57.75,
+   "x": 453.64,
+   "y": 58.18,
    "radius": 1.8,
    "abgleich": "keiner",
    "daten": {
@@ -859,7 +933,7 @@
   {
    "id": "ko_470_l",
    "art": "lesen",
-   "x": 365.0,
+   "x": 365,
    "y": 433.2,
    "radius": 1.8,
    "abgleich": "keiner",
@@ -870,7 +944,7 @@
   {
    "id": "ko_475_l",
    "art": "lesen",
-   "x": 307.0,
+   "x": 307,
    "y": 28.2,
    "radius": 1.8,
    "abgleich": "keiner",
@@ -881,7 +955,7 @@
   {
    "id": "ko_477_l",
    "art": "lesen",
-   "x": 292.0,
+   "x": 292,
    "y": 118.2,
    "radius": 1.8,
    "abgleich": "keiner",
@@ -892,8 +966,8 @@
   {
    "id": "ko_478_l",
    "art": "lesen",
-   "x": 430.58,
-   "y": 201.87,
+   "x": 433.11,
+   "y": 196.53,
    "radius": 1.8,
    "abgleich": "keiner",
    "daten": {
@@ -903,8 +977,8 @@
   {
    "id": "ko_480_l",
    "art": "lesen",
-   "x": 472.6,
-   "y": 103.31,
+   "x": 470,
+   "y": 103.2,
    "radius": 1.8,
    "abgleich": "keiner",
    "daten": {
@@ -914,8 +988,8 @@
   {
    "id": "ko_481_l",
    "art": "lesen",
-   "x": 394.58,
-   "y": 44.75,
+   "x": 384.67,
+   "y": 37.38,
    "radius": 1.8,
    "abgleich": "keiner",
    "daten": {
@@ -925,8 +999,8 @@
   {
    "id": "ko_489_l",
    "art": "lesen",
-   "x": 324.73,
-   "y": 403.38,
+   "x": 319.18,
+   "y": 396.86,
    "radius": 1.8,
    "abgleich": "keiner",
    "daten": {
@@ -936,12 +1010,41 @@
   {
    "id": "ko_490_l",
    "art": "lesen",
-   "x": 405.0,
+   "x": 405,
    "y": 364.2,
    "radius": 1.8,
    "abgleich": "keiner",
    "daten": {
     "text": "Feigenschrein. Ein kleiner Schrein. Jemand hat frische Blumen hingelegt."
+   }
+  },
+  {
+   "id": "kraeuterhof_bankkiste",
+   "art": "lesen",
+   "x": 464.5,
+   "y": 315.9,
+   "radius": 1.8,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Die Bankkiste von Kräuterhof. Was du hier einlegst, liegt auf deinem Konto."
+   }
+  },
+  {
+   "id": "kernbaum_hain_eingang",
+   "art": "eingang",
+   "ausbau": "etappe2",
+   "x": 463.5,
+   "y": 264.6,
+   "radius": 2,
+   "abgleich": "keiner",
+   "daten": {
+    "text": "Ein schmaler Pfad führt hinter dem Holzfällerhof in einen stillen Hain. Die Bäume dort knarren, ohne dass Wind geht.",
+    "tat": "kernbaum_hain_eingang",
+    "knopf": "Hineingehen",
+    "ziel": [
+     12400,
+     9628
+    ]
    }
   }
  ],
@@ -965,13 +1068,13 @@
    "tiefe": 1.1
   },
   {
-   "x": 234.9,
+   "x": 210.4,
    "y": 270.3,
    "r": 5,
    "tiefe": 1.1
   },
   {
-   "x": 233.9,
+   "x": 210.4,
    "y": 195,
    "r": 5,
    "tiefe": 1.1
@@ -984,7 +1087,7 @@
   },
   {
    "x": 241.1,
-   "y": 168.8,
+   "y": 155.3,
    "r": 3,
    "tiefe": 1.1
   }

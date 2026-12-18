@@ -30,7 +30,7 @@ try {
   const z = await warte(() => { const m = [...k.post].reverse().find((m) => m.t === "z"); return m && m.z; });
   check(Boolean(z), "Der Server lässt in den Kreuzwald (gemeinsames Kampfgebiet)");
   const ich = z && z.w.find((e) => e[0] === z.ich.id), banditen = z && ich ? z.w.filter((e) => { const wx = e[4] - ich[4] + 6528, wy = e[5] - ich[5] + 6587; return e[3] !== 0 && wx > 6522 && wx < 6583 && wy > 6557 && wy < 6608; }) : []; /* die Lichtung (Weltfelder; die Gegnerplätze der Welt #130 stehen weiter weg) */
-  check(banditen.length === 4 && banditen.every((e) => e[2] === "bandit_dolch"), `Vier Dolch-Banditen (${banditen.map((e) => e[2]).join(", ")})`);
+  check(banditen.length >= 8 && banditen.every((e) => e[2] === "bandit_dolch"), `Das Räuberlager auf der Lichtung: mindestens acht Dolch-Banditen, sonst niemand (${banditen.length}: ${[...new Set(banditen.map((e) => e[2]))].join(", ")})`);
   check(ich && Math.hypot(ich[4] - 192, ich[5] - 123) < 1.5, `Der Held steht dort, wo er hereinkam (${ich && ich[4].toFixed(1)}, ${ich && ich[5].toFixed(1)})`);
   check(ich && ich[8] === 352, "Stufe aus dem Konto (Torvald mit 300 EP: 352 Leben)");
   const n1 = GESETZT.length; k.ws.close(); await warte(() => GESETZT.length > n1);

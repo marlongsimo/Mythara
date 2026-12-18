@@ -167,7 +167,8 @@ const BW_U = [362, 300], [BX, BY] = ORTE.bergwerk;
 { const [ex, ey] = ORTE.einsiedelei; male(ex - 8, ey - 6, ex + 8, ey + 6, (x, y) => (jetzt(x, y) === "w" ? null : "."));
   ding("moor_kate_01", ex, ey, { id: "einsiedelei" }); ding("moor_schrein_01", ex + 6, ey + 2, { id: "einsiedelei_schrein" }); ding("dorf_holzstapel_01", ex - 5, ey + 1);
   lies("einsiedelei", ex, ey + 1.6, "Die Einsiedelei am Spiegelsee. Der Einsiedler spricht wenig – aber er weiß, wo das Ureisen liegt.");
-  uferplatz("fischplatz_spiegelsee", "wels", 45, ex - 8, ey - 6, "Im Spiegelsee stehen die Welse tief und still.");
+  /* Etappe 1 (Skilling-Schwachstellen, 2.12.): Fangplatz am Westufer, so weit von der Einsiedelei (Bankkiste) wie der kleine See zulässt (~38 Felder) */
+  uferplatz("fischplatz_spiegelsee", "wels", 45, ORTE.spiegelsee[0] - 20, ORTE.spiegelsee[1] - 3, "Im Spiegelsee stehen die Welse tief und still.");
   npc.push({ id: "einsiedler", rolle: "Einsiedler", x: ex + 1, y: ey + 1.4 }); }
 
 /* ═══════ 8. Wege und Wegweiser ═══════ */
@@ -189,7 +190,7 @@ lies("nordklippen", ORTE.nordklippen[0], ORTE.nordklippen[1] + 41.6, "Die Nordkl
 const stationen = [], reisende = [];
 { /* Stationen (Objekte; die Stationen selbst trägt Systeme ein): Esse und Amboss am Bergwerk, Herd an der Alm, Feuer an der Passwacht, Kessel an der Einsiedelei */
   ding("dorf_schmiede_01", BX + 13, BY + 15, { id: "bergwerk_schmiede" }); lies("bergwerk_schmiede", BX + 14.5, BY + 16.4, "Die Schmiede am Stollen: Esse und Amboss, damit die Bergleute ihre Hacken gleich vor Ort richten.");
-  stationen.push({ id: "esse_bergwerk", station: "esse", x: BX + 14.5, y: BY + 16 }, { id: "amboss_bergwerk", station: "amboss", x: BX + 12, y: BY + 16 });
+  stationen.push({ id: "esse_bergwerk", station: "esse", x: BX + 13 - 1.6, y: BY + 15 - 2.2 }, { id: "amboss_bergwerk", station: "amboss", x: BX + 13 + 1.4, y: BY + 15 - 2.4 });   /* #228: am Modell (dorf_schmiede_01), nicht in der Tür */
   const [ax, ay] = ORTE.alm; ding("hand_herd_01", ax - 12, ay + 6, { id: "alm_herd" }); stationen.push({ id: "herd_alm", station: "herd", x: ax - 12, y: ay + 7.4 });
   const [px, py] = PASS; ding("dorf_festfeuer_01", px - 3, py + 5, { id: "passwacht_feuer" }); stationen.push({ id: "feuer_passwacht", station: "feuer", x: px - 3, y: py + 6.6 });
   const [ex, ey] = ORTE.einsiedelei; ding("hand_kessel_01", ex - 4, ey + 4, { id: "einsiedelei_kessel" }); stationen.push({ id: "kessel_einsiedelei", station: "kessel", x: ex - 4, y: ey + 5.4 });
@@ -342,7 +343,9 @@ for (let i = 0; i < 9000 && (zaehl.Büsche || 0) < 180; i++) { const x = 6840 + 
 reisende.push({ id: "bergleute_steinhag_erzberg", rolle: "Bergleute auf dem Weg zur Schicht (shared/reisende.ts ERZWEG): vom Markt durchs Osttor zum Stolleneingang", punkte: ERZWEG });
 
 /* ═══════ 10. Kräuter an Schattenhängen (Nordseiten von Grauhorn und Erzberg) ═══════ */
-{ let k = 0; const hangOk = (x, y) => strecke(x, y, GRAT) < 26 && strecke(x, y, GRAT) > 8 || Math.hypot((x - ORTE.erzberg[0]) / 46, (y - ORTE.erzberg[1]) / 34) < 1.05 && y < ORTE.erzberg[1];
+{ let k = 0; const hangOk0 = (x, y) => strecke(x, y, GRAT) < 26 && strecke(x, y, GRAT) > 8 || Math.hypot((x - ORTE.erzberg[0]) / 46, (y - ORTE.erzberg[1]) / 34) < 1.05 && y < ORTE.erzberg[1];
+  /* Etappe 1 (2.12.): Eisenhut und Nebelkraut höchstens ~100 Felder von der Passwacht (Bankkiste dort) */
+  const hangOk = (x, y) => hangOk0(x, y) && Math.hypot(x - ORTE.hochpass[0], y - ORTE.hochpass[1]) <= 100;
   /* stabil: Stellen aus dem letzten Lauf bleiben, solange sie noch passen (Kennung hochlande_<art>_<n>) */
   { const KS0 = JSON.parse(readFileSync(join(WELT, "kraeuter_standorte.json"), "utf8")).stellen.filter((q) => /^hochlande_(eisenhut|nebelkraut)_\d+$/.test(q.id)).sort((a, b) => +a.id.split("_").at(-1) - +b.id.split("_").at(-1));
     for (const q of KS0) { if (!hangOk(q.x, q.y) || !"g,.".includes(jetzt(q.x, q.y)) || imOrt(q.x, q.y) || wegNah(q.x, q.y, 2)) continue;

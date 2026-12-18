@@ -60,9 +60,10 @@ try {
   const offen = (p) => p.evaluate(() => { const d = document.getElementById("ez-gespraech"); return d && d.offsetHeight > 0 ? { passt: [...d.querySelectorAll(".antworten button")].every((b) => b.getBoundingClientRect().bottom <= d.getBoundingClientRect().bottom + 0.5), art: d.className.split(" ")[0], name: (d.querySelector(".name") || {}).textContent || "", text: (d.querySelector(".text") || {}).textContent || "", bild: !!(d.querySelector(".bild") || {}).src, antworten: [...d.querySelectorAll(".antworten button")].map((b) => b.dataset.a) } : null; });
   const bisWahl = async (p, max = 12) => { const gesehen = []; for (let i = 0; i < max; i++) { const o = await offen(p); if (!o) return { gesehen, o: null }; if (o.art === "wahl") return { gesehen, o }; gesehen.push(o); await p.keyboard.press(" "); await p.waitForTimeout(250); } return { gesehen, o: await offen(p) }; };
   /* Jori läuft auf Anna zu und spricht sie an (nur sie) */
-  await anna.waitForFunction(() => { const d = document.getElementById("ez-gespraech"); return d && !d.hidden; }, null, { timeout: 60000 }).catch(() => {});
+  const gespraechOffen = (ms) => anna.waitForFunction(() => { const d = document.getElementById("ez-gespraech"); return d && !d.hidden; }, null, { timeout: ms }).then(() => true).catch(() => false);
+  if (!(await gespraechOffen(75000))) { console.log("  (Jori nach 75 s noch unterwegs – Anna geht ihr entgegen)"); await anna.evaluate(() => { const W = window.EZW.welt3d, j = W.quest && W.quest.figuren.find((f) => f.n.id === "jori"), d = document.getElementById("ez-gespraech"); if ((d && !d.hidden) || (j && j.fertig)) return; W.versetzen(6452.5, 6442.5); }); await gespraechOffen(90000); } /* unter CI-Last läuft Jori die gut 20 Felder sehr langsam (Bildzeit gedeckelt): dann zwei Felder vor ihren Platz – nicht, wenn sie schon spricht (Versetzen schließt das Gespräch) */
   await anna.waitForTimeout(1500); const o0 = await offen(anna); if (BILD) await anna.screenshot({ path: BILD + "quest-jori.png" });
-  { const L = await anna.evaluate(() => { const g = document.getElementById("ez-gespraech").getBoundingClientRect(), c = document.querySelector(".ez-chat").getBoundingClientRect(); return { dx: Math.abs(g.left - c.left), dy: Math.abs(g.top - c.top), dw: Math.abs(g.width - c.width) }; });
+  { const L = await anna.evaluate(() => { const ge = document.getElementById("ez-gespraech"), ch = document.querySelector(".ez-chat"); if (!ge || !ch) return { fehlt: !ge ? "ez-gespraech" : "ez-chat", dx: 99, dy: 99, dw: 99 }; const g = ge.getBoundingClientRect(), c = ch.getBoundingClientRect(); return { dx: Math.abs(g.left - c.left), dy: Math.abs(g.top - c.top), dw: Math.abs(g.width - c.width) }; });
     check(L.dx < 2 && L.dy < 2 && L.dw < 2, `Das Gespräch liegt genau über dem Chatfenster (${JSON.stringify(L)})`); }
   check(o0 && o0.art === "npc" && o0.name === "Jori" && /Du bist neu hier/.test(o0.text) && o0.bild, `Jori läuft auf Anna zu und spricht sie an – mit Kopfbild links (${JSON.stringify(o0)})`);
   { const { gesehen, o } = await bisWahl(anna); if (BILD) await anna.screenshot({ path: BILD + "quest-wahl.png" });
@@ -79,7 +80,7 @@ try {
     check(z && z.text === "Die gesperrte Straße" && /aktiv/.test(z.klasse), `Quest-Tab: nur der Titel in einer Zeile, gestartet = dunkel mit heller Schrift (${JSON.stringify(z)})`); }
   await klick(anna, "#ez-queststab .qzeile"); await anna.waitForTimeout(400);
   { const d = await anna.evaluate(() => { const t = document.querySelector("#ez-konto .tafel.questinfo"); if (!t) return null; return { vor: /Voraussetzungen\s*Keine/.test(t.textContent), jetzt: (t.querySelector(".qjetzt") || {}).textContent || "", erledigt: t.querySelectorAll(".qschritte li").length, knopf: (t.querySelector("[data-qv]") || {}).textContent || "" }; });
-    check(d && d.vor && /Bürgermeister von Waldmark braucht Hilfe/.test(d.jetzt) && d.erledigt === 0 && /Verfolgen/.test(d.knopf), `Kurz antippen: Details auf Pergament – Voraussetzungen, aktueller Schritt, „Verfolgen“ oben rechts (${JSON.stringify(d)})`); }
+    check(d && d.vor && /Bürgermeister der Waldmark braucht Hilfe/.test(d.jetzt) && d.erledigt === 0 && /Verfolgen/.test(d.knopf), `Kurz antippen: Details auf Pergament – Voraussetzungen, aktueller Schritt, „Verfolgen“ oben rechts (${JSON.stringify(d)})`); }
   if (BILD) await anna.screenshot({ path: BILD + "quest-details.png" });
   await klick(anna, "#ez-konto .tafel.questinfo [data-qv]"); await anna.waitForTimeout(500);
   check(await anna.evaluate(() => /Wird verfolgt/.test(document.querySelector("#ez-konto [data-qv]").textContent) && /verfolgt/.test(document.querySelector("#ez-queststab .qzeile").className)), "Verfolgen in den Details: Knopf „Wird verfolgt“, Zeile im Tab hell mit dunkler Schrift");
@@ -98,15 +99,15 @@ try {
   /* außer Reichweite (weit im Süden) kein !, in Reichweite (vor dem Rathaus) das ! */
   await anna.evaluate(() => window.EZW.welt3d.versetzen(6475.5, 6455.5)); await anna.waitForTimeout(2500); /* noch in der Waldmark (kein Kampfgebiet), gut 50 Felder vom Rathaus */
   { const zaehlen = () => anna.evaluate(() => { const c = document.querySelector("canvas.karte3d"); if (!c) return -1; const x = c.getContext("2d"), n = c.width, d = x.getImageData(0, 0, n, n).data; let k = 0;
-      for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) { if (Math.hypot(i - n / 2, j - n / 2) > n / 3) continue; const o = (j * n + i) * 4; if (d[o] > 225 && d[o + 1] > 170 && d[o + 1] < 235 && d[o + 2] < 120) k++; } return k; });
+      for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) { if (Math.hypot(i - n / 2, j - n / 2) > n / 3) continue; const o = (j * n + i) * 4; if (d[o] > 240 && Math.abs(d[o + 1] - 210) <= 14 && Math.abs(d[o + 2] - 58) <= 30 /* genau das Gelb des ! (#ffd23a) – nicht das Gold der Kartensymbole */) k++; } return k; });
     let gelb = await zaehlen(); for (let i = 0; i < 8 && gelb >= 6; i++) { await anna.waitForTimeout(1500); gelb = await zaehlen(); } /* die Minikarte zeichnet nach dem Versetzen erst mit dem nächsten Bild neu (Software-Grafik: ~1 Bild/s) */
     check(gelb < 6, `Ziel außer Reichweite der Minikarte: noch kein gelbes ! (${gelb} gelbe Bildpunkte)`); }
   await anna.evaluate(() => window.EZW.welt3d.versetzen(6446.5, 6436.5));
   await anna.waitForFunction(() => { const c = document.querySelector("canvas.karte3d"); if (!c) return false; const n = c.width, d = c.getContext("2d").getImageData(0, 0, n, n).data; let k = 0;
-    for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) { if (Math.hypot(i - n / 2, j - n / 2) > n / 3) continue; const o = (j * n + i) * 4; if (d[o] > 225 && d[o + 1] > 170 && d[o + 1] < 235 && d[o + 2] < 120) k++; } return k > 25; }, null, { timeout: 45000, polling: 500 }).catch(() => {});
+    for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) { if (Math.hypot(i - n / 2, j - n / 2) > n / 3) continue; const o = (j * n + i) * 4; if (d[o] > 240 && Math.abs(d[o + 1] - 210) <= 14 && Math.abs(d[o + 2] - 58) <= 30 /* genau das Gelb des ! (#ffd23a) – nicht das Gold der Kartensymbole */) k++; } return k > 12; }, null, { timeout: 45000, polling: 500 }).catch(() => {});
   { const gelb = await anna.evaluate(() => { const c = document.querySelector("canvas.karte3d"); if (!c) return -1; const x = c.getContext("2d"), n = c.width, d = x.getImageData(0, 0, n, n).data; let k = 0;
-      for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) { if (Math.hypot(i - n / 2, j - n / 2) > n / 3) continue; const o = (j * n + i) * 4; if (d[o] > 225 && d[o + 1] > 170 && d[o + 1] < 235 && d[o + 2] < 120) k++; } return k; });
-    check(gelb > 25, `In Reichweite: gelbes ! auf der Minikarte (${gelb} gelbe Bildpunkte)`); }
+      for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) { if (Math.hypot(i - n / 2, j - n / 2) > n / 3) continue; const o = (j * n + i) * 4; if (d[o] > 240 && Math.abs(d[o + 1] - 210) <= 14 && Math.abs(d[o + 2] - 58) <= 30 /* genau das Gelb des ! (#ffd23a) – nicht das Gold der Kartensymbole */) k++; } return k; });
+    check(gelb > 12, `In Reichweite: gelbes ! auf der Minikarte (${gelb} gelbe Bildpunkte)`); }
   await anna.evaluate(() => window.EZW.welt3d.versetzen(6450.5, 6440.5)); await anna.waitForTimeout(1500);
   /* Sprint: Umschalttaste, 2 Felder je Tick, die gelbe Leiste leert sich */
   { await anna.keyboard.press("Escape"); await anna.waitForFunction(() => { const d = document.getElementById("ez-gespraech"); return (!d || d.hidden) && !window.EZW.welt3d.gesperrt; }, null, { timeout: 15000, polling: 300 }).catch(() => {}); /* Jori kann gerade angesprochen haben */
@@ -139,7 +140,10 @@ try {
   if (BILD) await ben.screenshot({ path: BILD + "quest-sperre.png", timeout: 90000 }).catch(() => {});
   { const q = await ben.evaluate(() => { const W = window.EZW.welt3d; return W.motor.bildschirm(6442.5, W.motor.hoehe(6442.5, 6643.5) + 1, 6643.5); }); await ben.mouse.click(q.x, q.y, { button: "right" }); await ben.waitForTimeout(400);
     const m = await ben.evaluate(() => [...document.querySelectorAll(".ez-aktionen button")].map((b) => b.textContent)); check(m[0] === "💬Sprechen", `Rechtsklick auf Raban (ganze Figur, Brusthöhe): ${JSON.stringify(m)}`);
-    await menueKlick(ben, "Sprechen"); } /* kurz antippen läuft nur hin; reden über lange drücken / Rechtsklick */
+    await ben.keyboard.press("Escape"); await ben.mouse.click(8, 8, { button: "right" }).catch(() => {}); await ben.waitForTimeout(300);
+    await ben.mouse.click(q.x, q.y); /* 09.12. Variante B: kurz antippen/klicken = hinlaufen und sofort sprechen (langes Drücken/Rechtsklick: Aktionsmenü) */
+    await ben.waitForFunction(() => { const d = document.getElementById("ez-gespraech"); return d && d.offsetHeight > 0; }, null, { timeout: 30000 }).catch(() => {});
+    check(await ben.evaluate(() => { const d = document.getElementById("ez-gespraech"); return !!d && d.offsetHeight > 0; }), "Kurzer Klick auf Raban: hinlaufen und sofort sprechen (Dialog offen)"); }
   await ben.waitForFunction(() => { const d = document.getElementById("ez-gespraech"); return d && d.offsetHeight > 0; }, null, { timeout: 60000 }).catch(() => {});
   { const { gesehen, o } = await bisWahl(ben); check(gesehen.some((g) => /Bestätigung/.test(g.text)) && o && o.antworten.includes("durch"), `Raban: „Der Bote aus Waldmark hat uns die Bestätigung gebracht“ – Antwort „Nach Weidenhain weitergehen“${o && o.antworten.includes("durch") ? "" : " (" + JSON.stringify({ gesehen: gesehen.map((g) => g.name + ": " + g.text.slice(0, 40)), o }) + ")"}`);
     if (o) await ben.keyboard.press(String(o.antworten.indexOf("durch") + 1)); }

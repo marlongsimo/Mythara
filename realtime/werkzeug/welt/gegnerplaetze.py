@@ -43,7 +43,7 @@ SUED = json.load(open(os.path.join(W, 'sueden_orte.json'), encoding='utf8'))
 for k, (x, y) in SUED['orte'].items():
     if not k.startswith(('lager_', 'steinbruch', 'waldsenke')): ausnahmen.append({'x': x, 'y': y, 'r': 16, 'grund': f'Ort {k} (Süden)'})
 # Graufurt: die Stadt in den Mauern (die Region ist größer: Furtklamm, Ostufer des Flusses)
-ausnahmen = [a for a in ausnahmen if a['grund'] != 'Stadt Graufurt'] + [{'x': 6689, 'y': 6515, 'r': 48, 'grund': 'Stadt Graufurt (Mauerring, Hafen)'}]
+ausnahmen = [a for a in ausnahmen if a['grund'] != 'Stadt Graufurt'] + [{'x': 6689, 'y': 6515, 'r': 48, 'grund': 'Stadt Graufurt (Mauerring, Hafen)'}, {'x': 6754, 'y': 6512, 'r': 24, 'grund': 'Stadt Graufurt Ostufer (Holzviertel)'}]
 for n, r in regionen.items():
     for i in r['spiel'].get('interaktionen', []): ausnahmen.append({'x': r['x0'] + X0 + i['x'], 'y': r['y0'] + Y0 + i['y'], 'r': 6, 'grund': f"Questort/Lesestelle {i['id']}"})
 for s in json.load(open(os.path.join(W, 'bedienstellen.json'), encoding='utf8'))['stationen']: ausnahmen.append({'x': s['x'], 'y': s['y'], 'r': 8, 'grund': f"Bedienstelle {s['id']}"})
@@ -73,7 +73,7 @@ for _m, _grund in _mauern:
         for _y in range(int(_m[1]) - 4, int(_m[3]) + 5, 12): ausnahmen.append({'x': _x, 'y': _y, 'r': 17, 'grund': _grund})
 AUS = np.zeros((H, B), bool); yy, xx = np.mgrid[0:H, 0:B]
 # gebaute Lager (Quest- und Trainingsplätze aus weltzonen.py): rundum frei, damit dort nur die geplanten Gegner stehen (weltzonen.py filtert nur 20 Felder je Achse)
-for _art, _x, _y in re.findall(r'\("(\w+)",\s*(\d{4,5}),\s*(\d{4,5})\)', open(os.path.join(RT, 'werkzeug', 'weltzonen.py'), encoding='utf8').read()):
+for _art, _x, _y in re.findall(r'\("(\w+)",\s*(\d{4,5}),\s*(\d{4,5})\)', open(os.path.join(RT, 'werkzeug', 'weltzonen.py'), encoding='utf8').read()) + [(a, str(l['x'] + d[0]), str(l['y'] + d[1])) for l in json.load(open(os.path.join(RT, 'welt', 'lager.json'), encoding='utf8'))['lager'] if l.get('plaetze') for a, d in zip([a for a, n in l['g'].items() for _ in range(n)], l['plaetze'])]:
     if _art != 'zielscheibe': ausnahmen.append({'x': int(_x), 'y': int(_y), 'r': 24, 'grund': f'gebautes Lager ({_art})'})
 ausnahmen.append({'x': 6552.5, 'y': 6582.5, 'r': 42, 'grund': 'Lichtung im Kreuzwald (Quest: genau vier Dolch-Banditen, test/kreuzwald-server)'})
 _zt = os.path.join(RT, 'shared', 'weltzonen.ts')   # dazu alle gebauten Lager aus dem letzten Lauf (auch aus anderen Quellen, z. B. die Lichtung im Kreuzwald)
@@ -156,7 +156,7 @@ def waehle(gel, lo, hi, k, land=None):
 # ───── 1. vorhandene Plätze ─────
 zentren, plaetze = [], []
 src = open(os.path.join(RT, 'werkzeug', 'weltzonen.py'), encoding='utf8').read()
-for art, x, y in re.findall(r'\("(\w+)",\s*(\d{4,5}),\s*(\d{4,5})\)', src):
+for art, x, y in re.findall(r'\("(\w+)",\s*(\d{4,5}),\s*(\d{4,5})\)', src) + [(a, str(l['x'] + d[0]), str(l['y'] + d[1])) for l in json.load(open(os.path.join(RT, 'welt', 'lager.json'), encoding='utf8'))['lager'] if l.get('plaetze') for a, d in zip([a for a, n in l['g'].items() for _ in range(n)], l['plaetze'])]:   # dazu feste Lager aus lager.json (15.12.)
     if art == 'zielscheibe' or not (0 <= int(x) - X0 < B and 0 <= int(y) - Y0 < H): continue   # Untergrund liegt außerhalb
     zentren.append((int(x) - X0, int(y) - Y0))
 vorhandene = len(zentren)

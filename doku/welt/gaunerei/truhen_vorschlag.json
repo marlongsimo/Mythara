@@ -1,0 +1,242 @@
+[
+ {
+  "id": "tr_4_holzkiste",
+  "art": "holzkiste",
+  "x": 6467.5,
+  "y": 6578.5,
+  "stufe": 1,
+  "lager": "Räuberhütte"
+ },
+ {
+  "id": "tr_6_holzkiste",
+  "art": "holzkiste",
+  "x": 6303.5,
+  "y": 6557.5,
+  "stufe": 1,
+  "lager": "Hasenwiese"
+ },
+ {
+  "id": "tr_7_holzkiste",
+  "art": "holzkiste",
+  "x": 6402.5,
+  "y": 6621.5,
+  "stufe": 1,
+  "lager": "Heckenhof-Felder"
+ },
+ {
+  "id": "tr_147_holzkiste",
+  "art": "holzkiste",
+  "x": 6876.5,
+  "y": 6430.5,
+  "stufe": 1,
+  "lager": "Moosdickicht"
+ },
+ {
+  "id": "tr_149_holzkiste",
+  "art": "holzkiste",
+  "x": 6827.5,
+  "y": 6663.5,
+  "stufe": 1,
+  "lager": "Räuberhöhle"
+ },
+ {
+  "id": "tr_148_holzkiste",
+  "art": "holzkiste",
+  "x": 6161.5,
+  "y": 6584.5,
+  "stufe": 1,
+  "lager": "Räubergrund"
+ },
+ {
+  "id": "tr_5_beschlagen",
+  "art": "beschlagen",
+  "x": 6600.5,
+  "y": 6677.5,
+  "stufe": 10,
+  "lager": "Dolchbande"
+ },
+ {
+  "id": "tr_10_beschlagen",
+  "art": "beschlagen",
+  "x": 6558.5,
+  "y": 6368.5,
+  "stufe": 10,
+  "lager": "Waldlager Nord"
+ },
+ {
+  "id": "tr_20_beschlagen",
+  "art": "beschlagen",
+  "x": 6201.5,
+  "y": 6452.5,
+  "stufe": 10,
+  "lager": "Banditenlager West"
+ },
+ {
+  "id": "tr_18_beschlagen",
+  "art": "beschlagen",
+  "x": 6716.5,
+  "y": 6562.5,
+  "stufe": 10,
+  "lager": "Furtwache"
+ },
+ {
+  "id": "tr_19_beschlagen",
+  "art": "beschlagen",
+  "x": 6626.5,
+  "y": 6480.5,
+  "stufe": 10,
+  "lager": "Straßensperre"
+ },
+ {
+  "id": "tr_23_beschlagen",
+  "art": "beschlagen",
+  "x": 6150.5,
+  "y": 6097.5,
+  "stufe": 10,
+  "lager": "Banditenfeste"
+ },
+ {
+  "id": "tr_41_beschlagen",
+  "art": "beschlagen",
+  "x": 6279.5,
+  "y": 6851.5,
+  "stufe": 10,
+  "lager": "Räubernest"
+ },
+ {
+  "id": "tr_34_fischerkiste",
+  "art": "fischerkiste",
+  "x": 6044.5,
+  "y": 6512.5,
+  "stufe": 15,
+  "lager": "Krabbenstrand"
+ },
+ {
+  "id": "tr_35_fischerkiste",
+  "art": "fischerkiste",
+  "x": 6034.5,
+  "y": 6641.5,
+  "stufe": 15,
+  "lager": "Muschelbank"
+ },
+ {
+  "id": "tr_30_fischerkiste",
+  "art": "fischerkiste",
+  "x": 6202.5,
+  "y": 5518.5,
+  "stufe": 15,
+  "lager": "Möwenfelsen"
+ },
+ {
+  "id": "tr_38_fischerkiste",
+  "art": "fischerkiste",
+  "x": 6209.5,
+  "y": 7055.5,
+  "stufe": 15,
+  "lager": "Mangrovenschlamm"
+ },
+ {
+  "id": "tr_37_fischerkiste",
+  "art": "fischerkiste",
+  "x": 6113.5,
+  "y": 7116.5,
+  "stufe": 15,
+  "lager": "Riffküste"
+ },
+ {
+  "id": "tr_36_eisentruhe",
+  "art": "eisentruhe",
+  "x": 6153.5,
+  "y": 6893.5,
+  "stufe": 20,
+  "lager": "Strandwache"
+ },
+ {
+  "id": "tr_37_eisentruhe",
+  "art": "eisentruhe",
+  "x": 6109.5,
+  "y": 7121.5,
+  "stufe": 20,
+  "lager": "Riffküste"
+ },
+ {
+  "id": "tr_160_eisentruhe",
+  "art": "eisentruhe",
+  "x": 6416.5,
+  "y": 6839.5,
+  "stufe": 20,
+  "lager": "Wilde Küste"
+ },
+ {
+  "id": "tr_29_eisentruhe",
+  "art": "eisentruhe",
+  "x": 6187.5,
+  "y": 5565.5,
+  "stufe": 20,
+  "lager": "Deserteurslager"
+ },
+ {
+  "id": "tr_40_kassette",
+  "art": "kassette",
+  "x": 6352.5,
+  "y": 6947.5,
+  "stufe": 30,
+  "lager": "Dschungelruine"
+ },
+ {
+  "id": "tr_16_kassette",
+  "art": "kassette",
+  "x": 6618.5,
+  "y": 6538.5,
+  "stufe": 30,
+  "lager": "Alter Kirchhof"
+ },
+ {
+  "id": "tr_31_kassette",
+  "art": "kassette",
+  "x": 6402.5,
+  "y": 5978.5,
+  "stufe": 30,
+  "lager": "Nebelmoor"
+ },
+ {
+  "id": "tr_42_kassette",
+  "art": "kassette",
+  "x": 6398.5,
+  "y": 7446.5,
+  "stufe": 30,
+  "lager": "Orakelhain"
+ },
+ {
+  "id": "tr_67_kassette",
+  "art": "kassette",
+  "x": 6330.5,
+  "y": 7097.5,
+  "stufe": 30,
+  "lager": "Orakelstein"
+ },
+ {
+  "id": "tr_43_kassette",
+  "art": "kassette",
+  "x": 6370.5,
+  "y": 7487.5,
+  "stufe": 30,
+  "lager": "Moosmaske"
+ },
+ {
+  "id": "tr_44_kassette",
+  "art": "kassette",
+  "x": 6230.5,
+  "y": 7213.5,
+  "stufe": 30,
+  "lager": "Felsschlund"
+ },
+ {
+  "id": "tr_159_kassette",
+  "art": "kassette",
+  "x": 6064.5,
+  "y": 6781.5,
+  "stufe": 30,
+  "lager": "Dschungelpfad"
+ }
+]

@@ -79,7 +79,7 @@ export const QUEST_KARTE: QuestDef = {
   dialoge: {
     ysolde: {
       reden: [
-        { wenn: { ...NEU, voraussetzungen: true }, zeilen: ["Du bist es. Die Glocke … hat sie geläutet?", "Dann gibt es noch eine Frage, die ich nicht loslasse. Der Bote. Er ging mit der Karte nach Grauwacht, als der Himmel riss. Er ist nie dort angekommen."],
+        { wenn: { ...NEU, voraussetzungen: true }, zeilen: ["Du bist es. Die Glocke … hat sie geläutet?", "Dann gibt es noch eine Frage, die ich nicht loslasse. Der Bote. Er ging mit der Karte los, als der Himmel riss, und ist nie zurückgekehrt."],
           antworten: ["annehmen", "karte_was", "spaeter"] },
         { wenn: NEU, zeilen: ["Eine Gestalt flackert über dem kalten Feuer. Sie sieht nach Norden."], antworten: ["tschuess"] },
         { wenn: FERTIG, zeilen: ["Die Karte ist ganz. Und der Bote … ruht, wo er gefallen ist. Danke."], antworten: ["tschuess"] },

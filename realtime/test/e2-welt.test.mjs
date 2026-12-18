@@ -1,11 +1,11 @@
 /*
  * Riftmere – Block E (Phase 8, Grauwacht), „Mettes Schafe“ und „Ruhelose Gräber“ Ende zu Ende: echter Spielserver (localhost:8842), nachgebildete Supabase (localhost:8841), echte Kampfwelt, Lohn mit „abholen“.
- * Block E ist in fünf Tests geteilt (unter 400 s je Test): e-welt (E1, E2), e2-welt (Schafe, Gräber), e3-welt (E3), e4-welt (E4 bis zum Siegel), e4b-welt (E4 ab dem Siegel).
+ * Block E ist in fünf Tests geteilt (unter 400 s je Test): e-welt (E1, E2), e2-welt (Schafe, Gräber), e3-welt (E4 Teil 1: Fahnenflucht), e4-welt (E4 bis zum Siegel), e4b-welt (E4 ab dem Siegel).
  * Aufruf: node test/e2-welt.test.mjs   (nach node build.mjs und python3 werkzeug/weltzonen.py)
  */
 import { starte, starkerHeld, QUESTS, QB } from "./questwelt.mjs";
 const Q = (id) => QUESTS.find((q) => q.id === id);
-const E1 = Q("grauwacht_der_weg"), E2 = Q("grauwacht_die_glocke"), E3 = Q("grauwacht_fahnenflucht"), E4 = Q("grauwacht_grab_des_hauptmanns");
+const E1 = Q("grauwacht_der_weg"), E2 = Q("grauwacht_die_glocke"), E4 = Q("grauwacht_grab_des_hauptmanns");
 const SCHAFE = Q("heidrast_mettes_schafe"), GRAEBER = Q("grauwacht_ruhelose_graeber");
 const BERUFE = { kochen: 90, splitterbinden: 35 }; /* Kochen 90: der Eintopf (Stufe 30) verbrennt dann kaum – Mette gibt das Fleisch nur einmal */
 const viel = (g, n) => Array.from({ length: n }, () => g);
@@ -24,7 +24,7 @@ async function sprichImKampf(s, q, npc, a) { const F = q.figuren.find((x) => x.i
 const wach = (s) => { const t = setInterval(() => { try { sende(s, { t: "da" }); } catch { /* zu */ } }, 10000); t.unref(); return s; };
 try {
   const ida = wach(await spieler("ida"));
-  check([E1, E2, E3, E4, SCHAFE, GRAEBER].every(Boolean), "E1–E4, Mettes Schafe und Ruhelose Gräber sind im Spiel");
+  check([E1, E2, E4, SCHAFE, GRAEBER].every(Boolean), "E1, E2, E4, Mettes Schafe und Ruhelose Gräber sind im Spiel");
 
   console.log("Mettes Schafe");
   check(await sprich(ida, SCHAFE, "mette", "annehmen") && stand(ida, SCHAFE).phase === "laeuft", "Mette: angenommen");

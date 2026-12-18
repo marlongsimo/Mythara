@@ -72,7 +72,7 @@ try {
   await schreiben(ben, "Zweites Hallo aus Osthof"); await anna.waitForTimeout(800);
   check(await hoertBald("Zweites Hallo"), "Über die Regionsgrenze: Anna hört Ben (Chat in der Nähe nach Abstand)");
   /* Anna geht ganz in den Osthof: weiterhin alles da */
-  await anna.evaluate(() => window.EZW.welt3d.versetzen(6528, 6426)); await anna.waitForFunction(() => window.EZW.welt3d.hier === "osthof", null, { timeout: 30000 }).catch(() => {}); await anna.waitForTimeout(2500);
+  await anna.evaluate(() => window.EZW.welt3d.versetzen(6528, 6427)); await anna.waitForFunction(() => window.EZW.welt3d.hier === "osthof", null, { timeout: 30000 }).catch(() => {}); await anna.waitForTimeout(2500);
   await schreiben(ben, "Drittes Hallo"); await anna.waitForTimeout(800);
   check(await hoertBald("Drittes Hallo"), "Im Osthof: Anna hört Ben weiterhin");
   check(!fehlerSeite.length, "Keine Fehler im Browser " + fehlerSeite.join(" | "));

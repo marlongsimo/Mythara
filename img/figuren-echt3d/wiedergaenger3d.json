@@ -8,28 +8,28 @@
  },
  "aktionen": {
   "gehen": {
-   "bilder": 8,
-   "rate": 4,
+   "bilder": 24,
+   "rate": 24,
    "schleife": true
   },
   "ruhe": {
-   "bilder": 6,
-   "rate": 6,
+   "bilder": 192,
+   "rate": 24,
    "schleife": true
   },
   "stich2h": {
-   "bilder": 8,
-   "rate": 10,
+   "bilder": 30,
+   "rate": 24,
    "schleife": false
   },
   "tod": {
-   "bilder": 8,
-   "rate": 10,
+   "bilder": 31,
+   "rate": 24,
    "schleife": false
   },
   "treffer": {
-   "bilder": 5,
-   "rate": 8,
+   "bilder": 12,
+   "rate": 24,
    "schleife": false
   }
  }

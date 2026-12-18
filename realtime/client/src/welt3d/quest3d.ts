@@ -12,7 +12,7 @@ import { kopfbild } from "./kopfbild";
 import { eigenesBildnis, aktiverHeld } from "../held";
 import { questGeladen, rede, questVerfolgt, questStandB, questDing, faehreFahren } from "../welt";
 import { faehreBei, FAEHRE_NAH } from "../../../shared/faehre";
-import { QUESTS as QUESTS_B, questDef, schalterAn } from "../../../shared/quests";
+import { QUESTS as QUESTS_B, questDef, schalterAn, questPhase } from "../../../shared/quests";
 import { Folger } from "../../../shared/folgen";
 import { zeichenAlle, ziel as zielB, objektLage, gilt, frei, lage, figurDa, figurFolgt, type QuestObjekt, type QuestFigur, type QuestDeko, type QuestDef, type Schranke, type Kontext, ANGRIFF_FIGUR_MS } from "../../../shared/questbau";
 import { STATIONEN } from "../../../shared/handwerk";
@@ -79,7 +79,7 @@ export class QuestWelt {
     const w = this.u.motor.wandererMit(f.n.wandert); return w ? { x: w.x, y: w.z } : null; }
   /** Ist die Figur für diesen Spieler da (QuestFigur.sichtbar, #49)? Vor dem Laden der Stände: nur Figuren ohne Bedingung */
   /** Kontext für Bedingungen (Rucksack, merker, andere Quests, Schalter) – auch für kommt und beiseite: ohne ihn ist z. B. „quest: ankerholm_gestrandet“ immer falsch (Jori kam nie, quest01-ui) */
-  private kontext(): Kontext { return { hat: (g: string) => inventar().rucksack.includes(g), verloren: () => false, merker: (m: string) => (inventar().merker || []).includes(m), quest: (id: string) => { const d = questDef(id); return d ? lage(d, questStandB(id)).phase : "neu"; }, schalter: (s: string) => schalterAn((id: string) => questStandB(id), s) }; }
+  private kontext(): Kontext { return { hat: (g: string) => inventar().rucksack.includes(g), verloren: () => false, merker: (m: string) => (inventar().merker || []).includes(m), quest: (id: string) => questPhase(id, questStandB(id)) /* #307 */, schalter: (s: string) => schalterAn((id: string) => questStandB(id), s) }; }
   private da(f: Figur): boolean { if ((FORT.get(f.n.id) || 0) > performance.now()) return false; /* Folge.angriff: gerade Gegner */ if (!f.n.sichtbar && !f.n.ausbau && !f.n.ausbau_bis) return true; const q = questDef(f.q);
     if (!questGeladen()) return !f.n.sichtbar && Boolean(q) && figurDa(q!, f.n, "", { hat: () => false, verloren: () => false }); /* vor dem Laden: die erste Stadtstufe */
     return Boolean(q && figurDa(q, f.n, questStandB(q.id), this.kontext())); }
@@ -157,7 +157,7 @@ export class QuestWelt {
     for (const q of QUESTS_B) for (const d of q.deko || []) { const g = new THREE.Group(); g.position.set(d.x, M.hoehe(d.x, d.y) + (d.h || 0), d.y); g.rotation.y = ((d.dreh || 0) * Math.PI) / 180; g.visible = false; M.szene.add(g);
       gltfLader().loadAsync("../" + d.glb).then((m) => { const o = m.scene; o.scale.setScalar(d.mass ?? 1); o.traverse((x) => { (x as THREE.Mesh).castShadow = true; }); g.add(o); }).catch((e) => console.warn("Quest-Schmuck:", d.id, e));
       this.deko.push({ d, q: q.id, g }); } }
-  private dekoSchritt() { if (!this.deko.length) return; const k = { hat: (g: string) => inventar().rucksack.includes(g), verloren: () => false, merker: (m: string) => (inventar().merker || []).includes(m), quest: (id: string) => { const d = questDef(id); return d ? lage(d, questStandB(id)).phase : "neu"; }, schalter: (s: string) => schalterAn((id) => questStandB(id), s) };
+  private dekoSchritt() { if (!this.deko.length) return; const k = { hat: (g: string) => inventar().rucksack.includes(g), verloren: () => false, merker: (m: string) => (inventar().merker || []).includes(m), quest: (id: string) => questPhase(id, questStandB(id)) /* #307 */, schalter: (s: string) => schalterAn((id) => questStandB(id), s) };
     for (const o of this.deko) { const q = questDef(o.q), nah = Math.hypot(o.d.x - this.u.ort.x, o.d.y - this.u.ort.y) < 45; o.g.visible = nah && questGeladen() && Boolean(q) && gilt(q!, questStandB(o.q), o.d.sichtbar, k);
       if (o.g.visible) o.g.position.y = this.u.motor.hoehe(o.d.x, o.d.y) + (o.d.h || 0); } }
   private objekteBauen() { const M = this.u.motor, holz = new THREE.MeshStandardMaterial({ color: 0x7a5a3a, roughness: 0.95 }), moos = new THREE.MeshStandardMaterial({ color: 0x4f7a2e, roughness: 1 }),

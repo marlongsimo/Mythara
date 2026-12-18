@@ -1,0 +1,8 @@
+{
+  "id": "npc.runa",
+  "name": "Runa Eschwald (Jagdmeisterin)",
+  "kategorie": "npc",
+  "aktuell": "v001",
+  "status": "v001: Ruhe und Gehen – img/figuren-echt3d/npc.runa.glb (Jagd, Etappe 1)",
+  "herkunft": "npc.merit (basefrau3d)"
+}

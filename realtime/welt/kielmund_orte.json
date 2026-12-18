@@ -205,15 +205,15 @@
   {
    "id": "esse_kielmund",
    "station": "esse",
-   "x": 6447.5,
-   "y": 7325.4,
+   "x": 6447.4,
+   "y": 7321.8,
    "vorhanden": true
   },
   {
    "id": "amboss_kielmund",
    "station": "amboss",
-   "x": 6450.5,
-   "y": 7325.4,
+   "x": 6450.4,
+   "y": 7321.6,
    "vorhanden": true
   },
   {

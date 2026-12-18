@@ -8,9 +8,14 @@
  * Positionen gehen relativ zur Region an den Server (Bildpunkte, wie seine Prüfung sie erwartet); der Server bleibt unverändert.
  */
 
+import { HEIM } from "../../../shared/wegstein";
+import { sammelbuchFenster } from "../sammelbuch";
+import { jagdAn } from "../../../shared/jagd";
 import { nachWeltBereit } from "../ladezeit";
 import { fremdeArbeit } from "../arbeit";
-import { SPIEL_SYMBOLE, SPIEL_SYMBOL_NAMEN } from "../../../shared/kartensymbole";
+import { spielSymboleOhne, SPIEL_SYMBOL_NAMEN } from "../../../shared/kartensymbole";
+import { steinSymbole, STEIN_SYMBOL_NAMEN } from "../splitternetz";
+import { ladenSymbole, LADEN_SYMBOL_NAMEN } from "../ladensymbole";
 import { eigenesLevel } from "../skills";
 import { WELT, Welt, weltDatei } from "./welt";
 import { heldenhalle } from "../halle";
@@ -18,7 +23,7 @@ import { weltkarte } from "../weltkarte";
 import { uebersicht, type WeltkarteOpts } from "../uebersicht";
 import { hudProfil, hudTitel, hudKarte, hudMenue, menueTafel, ZEICHEN } from "../hud";
 import { wecken } from "../netz";
-import { karteZoom, rundeKarte, karteFolgen, rahmenTasten, taschenTafel, questTafel, baldTafel, stilTab, seitenTab, skillTafel, ladenTafel, RKnopf } from "../rahmen";
+import { karteZoom, rundeKarte, karteFolgen, rahmenTasten, taschenTafel, questTafel, baldTafel, stilTab, seitenTab, skillTafel, ladenTafel, RKnopf, rbild } from "../rahmen";
 import { leisteAufbauen, leisteOnline, boegenAufbauen, kartenBogen, rechteLeiste } from "../welt3d/oberflaeche";
 import { LAEDEN } from "../../../shared/laden";
 import { LAEDEN as LAEDEN_ECHT, LadenId, ladenOffen as ladenOffenB } from "../../../shared/laeden";
@@ -37,7 +42,7 @@ import { freundeTafel } from "../freunde";
 import { epAlle } from "../halle";
 import type Phaser from "phaser";
 import { serverZusatz } from "../gruppe";
-import { WeltKampf, WeltSzene, tastenFuellen, karteRahmen } from "./kampf";
+import { WeltKampf, WeltSzene, karteRahmen } from "./kampf";
 import { WELTZONEN } from "../../../shared/karten";
 import ORTSNAMEN from "../../../welt/ortsnamen.json"; /* Ortsnamen der Weltkarte (#90, Worldbuilding) */
 import { aktiverHeld } from "../held";
@@ -55,10 +60,10 @@ const torOffen = () => freigabe("kampagnen") || freigabe("waldweg");
 let mit: MitArt | null = null, region = { id: "", x: 0, y: 0, b: 1, h: 1 };
 
 /** Was die Anbindung von einer Welt braucht – die 2D-Welt (Phaser, welt.ts) und die 3D-Welt (welt3d/spielwelt.ts) erfüllen es beide */
-export interface WeltKern { gesperrt: boolean; hier: string; held: string; ort: { x: number; y: number }; pfad: { x: number; y: number }[]; laeuft: boolean; gemerkteStelle: boolean;
+export interface WeltKern { gesperrt: boolean; hier: string; held: string; ort: { x: number; y: number }; pfad: { x: number; y: number }[]; laeuft: boolean; gemerkteStelle: boolean; /** Zeitpunkt der Gerätestelle (ms, Gerätezeit) */ geraetStelleZeit?: number;
   halt(): void; profil(): void; /** eine Szene des Spiels starten (Riss) */ szeneStarten(key: string, daten: object): void; /** abblenden, danach weiter */ abblenden(ms: number, dann: () => void): void; /** Teleport-Abreise der eigenen Figur (Lichtsäule); zurück: Dauer in ms, 0 = sofort */ teleportAbreise(): number;
   /* nur die 3D-Welt: eigene Darstellung der Mitspieler, Sprechblase über dem eigenen Helden, Laufzeit, Versetzen, Blickwinkel */
-  mitspielerNeu?(o: { versatz: { x: number; y: number }; karte: { breit: number; hoch: number } }): MitArt; eigeneBlase?(text: string): void; seit?(): number; versetzen?(x: number, y: number): void; blick?(): number;
+  mitspielerNeu?(o: { versatz: { x: number; y: number }; karte: { breit: number; hoch: number } }): MitArt; /** 3D: an eine Stelle springen (Abblenden, ohne Neuladen) – wie Wegstein und Splitterstein */ springen?(x: number, y: number): void; eigeneBlase?(text: string): void; seit?(): number; versetzen?(x: number, y: number): void; blick?(): number;
   /** eigener Kampf (3D-Darstellung) */ kampfNeu?(region: string, wx: number, wy: number, gefallen: () => void, wartend: boolean): WeltKampf }
 /** Darstellung der Mitspieler (2D: welt.ts Mitspieler, 3D: welt3d/mitspieler.ts) */
 export interface MitArt { liste(l: Fremder[]): void; weg(id: number): void; blase(id: number, text: string): void; schritt(dt: number): void; unterPunkt?(px: number, py: number): Fremder | null; /** Folgen: Stelle eines Mitspielers (Weltfelder) nach Namen */ ortVon?(name: string): { x: number; y: number } | null }
@@ -95,13 +100,15 @@ function teleport(s: WeltKern) { if (s.gesperrt) return; if (s.hier === "waldmar
   /* Mit Konto entscheidet der Server (je Konto 5 Minuten); Gäste und ohne Verbindung: der Zeitstempel auf dem Gerät */
   const nein = (rest: number) => { const m = Math.floor(rest / 60000), sek = Math.ceil((rest % 60000) / 1000) % 60; chatSystem(`Der Teleport sammelt noch Kraft – noch ${m > 0 ? `${m}:${String(sek).padStart(2, "0")} Minuten` : `${Math.max(1, sek)} Sekunden`}.`); };
   const lokal = () => { const rest = teleportRest(); if (rest > 0) { nein(rest); return; } los(); };
-  const los = () => { try { localStorage.setItem("ez_teleport_zuletzt", String(Date.now())); } catch { /* privat */ } reise(s); };
-  if (s.gesperrt) return; teleportFragen((ok, rest, gast) => { if (gast) lokal(); else if (ok) los(); else nein(rest); }, lokal); }
-function reise(s: WeltKern) { if (s.gesperrt) return;
+  const los = (ziel?: { x: number; y: number }) => { try { localStorage.setItem("ez_teleport_zuletzt", String(Date.now())); } catch { /* privat */ } reise(s, ziel); };
+  if (s.gesperrt) return; teleportFragen((ok, rest, gast, ziel) => { if (gast) lokal(); else if (ok) los(ziel); else nein(rest); }, lokal); }
+function reise(s: WeltKern, ziel?: { x: number; y: number }) { if (s.gesperrt) return;
   s.halt(); s.gesperrt = true; try { localStorage.removeItem("ez_welt_pos"); } catch { /* privat */ }
   if (kampf) kampf.abreise(true); /* der Server gibt den Helden frei (kein Zurückholen an die alte Stelle) */
   const ms = s.teleportAbreise(); /* 3D-Held: Lichtsäule, er vergeht im Licht – erst danach abblenden */
-  setTimeout(() => s.abblenden(300, () => { location.href = "./?von=teleport" + serverZusatz(); }), Math.max(0, ms - 250)); }
+  if (s.versetzen && s.springen) { const z = ziel || { x: HEIM.x, y: HEIM.y }, sp = s.springen.bind(s); /* Hotfix 09.12.: in der 3D-Welt wie Wegstein und Splitterstein springen – das Neuladen der Seite brachte jedes Mal den Ladebildschirm */
+    setTimeout(() => { s.gesperrt = false; sp(z.x, z.y); }, Math.max(0, ms - 250)); return; }
+  setTimeout(() => s.abblenden(300, () => { location.href = "./?von=teleport" + (ziel ? `&wx=${ziel.x}&wy=${ziel.y}` : "") + serverZusatz(); }), Math.max(0, ms - 250)); } /* ziel: vom Server gewürfelte Ankunft (Bot-Schutz) */
 /** Kampf in der offenen Welt: in einem Kampfgebiet (WELTZONEN) bewegt der Spielserver den Helden, Gegner und Treffer erscheinen an Ort und Stelle */
 let kampf: WeltKampf | null = null;
 const randAbstand = (s: WeltKern, z: { x0: number; y0: number; b: number; h: number }) => Math.min(s.ort.x - z.x0, s.ort.y - z.y0, z.x0 + z.b - s.ort.x, z.y0 + z.h - s.ort.y);
@@ -162,8 +169,14 @@ function fremd(s: WeltKern, rx: number, ry: number): boolean {
   kampf.steuern(rx, ry); return true; }
 /** Der Server kennt die zuletzt gemerkte Stelle (anderes Gerät): dorthin, wenn auf diesem Gerät keine gemerkt war und man noch nicht losgelaufen ist */
 let serverStelleGenutzt = false;
-function serverStelle(s: WeltKern, p: { region: string; x: number | null; y: number | null } | undefined) {
+/** Position je Konto (Leitstelle 12.12.): gilt die Stelle des Servers? Ja ohne Gerätestelle; mit Gerätestelle nur, wenn die des Servers neuer ist
+ *  (Zeit des Servers auf die Geräteuhr umgerechnet, 5 s Spielraum). So landet man nach einem Wechsel der App oder des Geräts dort, wo man zuletzt war. */
+export function serverStelleGilt(geraetZeit: number | undefined, serverZeit: number | undefined, serverJetzt: number | undefined, jetzt: number = Date.now()): boolean {
+  if (geraetZeit === undefined) return true; if (serverZeit === undefined || serverJetzt === undefined) return false;
+  return serverZeit + (jetzt - serverJetzt) > geraetZeit + 5000; }
+function serverStelle(s: WeltKern, p: { region: string; x: number | null; y: number | null; zeit?: number } | undefined, jetzt?: number) {
   if (serverStelleGenutzt || !p || s.gemerkteStelle || (s.seit ? s.seit() : (s as unknown as Welt).time.now) > 15000 || p.x === null || p.y === null) return; serverStelleGenutzt = true;
+  if (!serverStelleGilt(s.geraetStelleZeit, p.zeit, jetzt)) return;
   const x = p.x, y = p.y; if (Math.hypot(x - s.ort.x, y - s.ort.y) < 1) return;
   if (s.versetzen) { s.versetzen(x, y); return; } s.ort = { x, y }; s.pfad = []; (s as unknown as Welt).cameras.main.centerOn(x * FELD_PX, y * FELD_PX); }
 /** Oben neben der Profilanzeige: Spieler (wer ist hier, mit Zahl) und Einstellungen (Menü) */
@@ -211,14 +224,14 @@ function regionBetreten(s: WeltKern, id: string, ux: number, uy: number, b: numb
   mit = s.mitspielerNeu ? s.mitspielerNeu({ versatz: { x: region.x, y: region.y }, karte: { breit: region.b, hoch: region.h } }) : new Mitspieler(s as unknown as Welt, { f: 1, gross: HELD_PX, tiefe: (y) => y + region.y, karte: { breit: region.b, hoch: region.h }, versatz: { x: region.x, y: region.y } });
   (s as unknown as { mit: MitArt | null }).mit = mit;   /* für Prüfungen sichtbar, wie in der gemalten Waldmark */
   weltBetreten(id, { spieler: (l) => { fremdeArbeit(l); /* #67: auch für die Helden im Kampfgebiet */ if (mit) mit.liste(WELTZONEN[id] && freigabe("suedtor") ? (weltIch() || { gast: false }).gast ? l : l.filter((d) => d.g) : l); /* in der Kampfwelt zeigt sie die Helden – Gäste aber nicht (sie dürfen nicht hinein): die zeigt mit, und wer selbst Gast ist, sieht alle über mit */ onlineZeigen(); }, /* in der Kampfwelt zeigt der Kampf die anderen Helden (vor dem Südtor gibt es keinen Kampf: dann die Welt) */ fort: (i) => { if (mit) mit.weg(i); },
-    ich: (i) => { if (i.held !== s.held) { location.reload(); return; } serverStelle(s, i.pos); },
+    ich: (i) => { if (i.held !== s.held) { location.reload(); return; } serverStelle(s, i.pos, i.jetzt); },
     blase: (i, text, von) => { const ich = weltIch(); if (ich && i === ich.id) { if (s.eigeneBlase) s.eigeneBlase(text); else { const w = s as unknown as Welt; sprechblase(w, () => (w.figur && w.figur.active ? { x: w.figur.x, y: w.figur.y - HELD_PX - 30 } : null), text); } } else { const k = kampf as unknown as { blaseHeld?: (n: string, t: string) => boolean } | null; if (!(von && k && k.blaseHeld && k.blaseHeld(von, text)) && mit) mit.blase(i, text); } } }); /* in der Kampfwelt zeigt der Kampf die anderen Helden: die Blase dort (#68) */
 }
 
 /** Die Übersichtskarte öffnen: Regionen aus dem Weltindex (gesperrte sind dort schon entfernt), die eigene Stelle läuft mit */
 function karteZeigen(s: WeltKern) {
   const idx = (s as unknown as { index?: { chunkFelder: number; regionen: Record<string, { region: { id: string; name: string; ursprung: number[]; chunks: number[] } }> } }).index; if (!idx) return;
-  uebersicht({ daten: WELT.daten, stand: WELT.stand, chunkFelder: idx.chunkFelder || 32, karte: (idx as unknown as { karte?: WeltkarteOpts["karte"] }).karte, symbolNamen: { ...SPIEL_SYMBOL_NAMEN, ...((idx as unknown as { kartensymbole?: Record<string, string> }).kartensymbole || {}) }, symbolBild: WELT.bild + "img/karte/symbole/", regionen: Object.values(idx.regionen).map((r) => ({ ...r.region, symbole: [...((r as unknown as { symbole?: { s: string; x: number; y: number }[] }).symbole || []), ...SPIEL_SYMBOLE.filter((q) => q.region === r.region.id)] })).filter((R) => !WELT.gesperrteRegionen.includes(R.id) && !(R as { ebene?: string }).ebene),
+  uebersicht({ daten: WELT.daten, stand: WELT.stand, chunkFelder: idx.chunkFelder || 32, karte: (idx as unknown as { karte?: WeltkarteOpts["karte"] }).karte, symbolNamen: { ...SPIEL_SYMBOL_NAMEN, ...STEIN_SYMBOL_NAMEN, ...LADEN_SYMBOL_NAMEN, ...((idx as unknown as { kartensymbole?: Record<string, string> }).kartensymbole || {}) }, symbolBild: WELT.bild + "img/karte/symbole/", regionen: Object.values(idx.regionen).map((r) => ({ ...r.region, symbole: ((w) => [...w, ...spielSymboleOhne(w).filter((q) => q.region === r.region.id), ...[...ladenSymbole(w), ...steinSymbole()].filter((q) => { const C = idx.chunkFelder || 32, u = r.region.ursprung, c = r.region.chunks; return q.x >= u[0] * C && q.x < (u[0] + c[0]) * C && q.y >= u[1] * C && q.y < (u[1] + c[1]) * C; })]) /* Läden nach der Fläche der Region (ihre Kennung aus WELTKAMPF passt nicht immer zum Weltindex) */((r as unknown as { symbole?: { s: string; x: number; y: number }[] }).symbole || []) })).filter((R) => !WELT.gesperrteRegionen.includes(R.id) && !(R as { ebene?: string }).ebene),
     ich: () => (s.ort ? { x: s.ort.x, y: s.ort.y } : null), hier: () => s.hier, namen: ORTSNAMEN });
 }
 
@@ -233,7 +246,7 @@ export function menueEinrichten(s: WeltKern) {
     if (torOffen()) knoepfe.push({ name: "Weltkarte", zeichen: "karte", taste: "M", tat: () => oeffne("welt", s) });
     if (freigabe("kampagnen")) knoepfe.push({ name: "Quests", zeichen: "quests", taste: "L", tat: () => tafel(s, questTafel) });
     knoepfe.push({ name: "Teleport", zeichen: "teleport", taste: "T", tat: () => teleport(s) }, { name: "Aussehen", zeichen: "held", taste: "H", tat: () => aussehenAendern(s) });
-    rundeKarte(zoomJetzt, knoepfe); tastenFuellen(s.held); rahmenTasten({ b: rucksack, i: rucksack, c: ausruestung, p: () => tafel(s, spielerListe) }); obenKnoepfe(s); onlineZeigen();
+    rundeKarte(zoomJetzt, knoepfe); rahmenTasten({ b: rucksack, i: rucksack, c: ausruestung, p: () => tafel(s, spielerListe) }); obenKnoepfe(s); onlineZeigen();
     hudMenue([{ name: "Rucksack", zeichen: "rucksack", tat: rucksack }, { name: "Ausrüstung", zeichen: "ausruestung", tat: ausruestung }]); /* Spieler und Einstellungen sitzen oben neben dem Profil */
     if (!new URLSearchParams(location.search).has("server")) wecken(); /* Riss und Kampagnen brauchen den Server – schon jetzt aufwecken */
 }
@@ -250,8 +263,20 @@ addEventListener("ez-wegstein", (e) => { const m = (e as CustomEvent).detail as 
   if (!m.ok || typeof m.x !== "number" || typeof m.y !== "number") { chatSystem(m.text || "Der Stein bleibt kalt."); return; }
   const s = zuFreundS, w = s as unknown as { springen?: (x: number, y: number) => void } | null; if (!s || !w || !w.springen) return;
   (document.querySelector("#ez-konto .tafel .schliessen") as HTMLElement | null)?.click();
-  chatSystem((m as { reisekarte?: boolean }).reisekarte ? `Die Reisekarte bringt dich nach ${m.name || "Hause"} – der freie Sprung für heute ist verbraucht.` : `Du reibst den Wegstein … er bringt dich nach ${m.name || "Hause"}. (${m.ladungen ?? 0} Ladung${m.ladungen === 1 ? "" : "en"} übrig)`);
+  chatSystem((m as { reisekarte?: boolean }).reisekarte ? `Die Reisekarte bringt dich nach ${m.name || "Hause"} – der freie Sprung für heute ist verbraucht.` : `Du reibst den Wegstein … er bringt dich nach ${m.name || "Hause"}. (${m.ladungen ?? 0} ${m.ladungen === 1 ? "Ladung" : "Ladungen"} übrig)`);
   const x = m.x, y = m.y, ms = s.teleportAbreise(); setTimeout(() => w.springen!(x, y), Math.max(0, ms - 250)); });
+/** Etappe 1: Reise-Schmuck (Amulett der Wacht) – wie der Wegstein: der Server hat geprüft, eine Ladung genommen und die Stelle gesetzt */
+addEventListener("ez-schmuck", (e) => { const m = (e as CustomEvent).detail as { ok?: boolean; text?: string; name?: string; x?: number; y?: number; rest?: number; g?: string };
+  if (!m.ok || typeof m.x !== "number" || typeof m.y !== "number") { chatSystem(m.text || "Der Schmuck bleibt still."); return; }
+  const s = zuFreundS, w = s as unknown as { springen?: (x: number, y: number) => void } | null; if (!s || !w || !w.springen) return;
+  (document.querySelector("#ez-konto .tafel .schliessen") as HTMLElement | null)?.click();
+  chatSystem(`Du reibst das Amulett … es bringt dich nach ${m.name || "Hause"}. (${m.rest ?? 0} ${m.rest === 1 ? "Ladung" : "Ladungen"} übrig)`);
+  const x = m.x, y = m.y, ms = s.teleportAbreise(); setTimeout(() => w.springen!(x, y), Math.max(0, ms - 250)); });
+/** Admin-Welt: Teleport aus dem Filmmenü – der Server hat geprüft und die Stelle gesetzt; Lichtsäule und Sprung wie beim Wegstein */
+addEventListener("ez-admin-teleport", (e) => { const m = (e as CustomEvent).detail as { ok?: boolean; text?: string; name?: string; x?: number; y?: number };
+  if (!m.ok || typeof m.x !== "number" || typeof m.y !== "number") { chatSystem(m.text || "Teleport geht nicht."); return; }
+  const s = zuFreundS, w = s as unknown as { springen?: (x: number, y: number) => void } | null; if (!s || !w || !w.springen) return;
+  chatSystem(`Teleport: ${m.name || "Ziel"}`); const x = m.x, y = m.y, ms = s.teleportAbreise(); setTimeout(() => w.springen!(x, y), Math.max(0, ms - 250)); });
 /* Fähre (#49): kurze Überfahrt (Blende mit Text), dann springt der Held ans andere Ufer – die Stelle hat der Server schon gesetzt */
 addEventListener("ez-faehre", (e) => { const m = (e as CustomEvent).detail as { ok?: boolean; text?: string; von?: string; nach?: string; x?: number; y?: number; dauer?: number };
   if (!m.ok || typeof m.x !== "number" || typeof m.y !== "number") { chatSystem(m.text || "Die Fähre legt nicht ab."); return; }
@@ -261,6 +286,14 @@ addEventListener("ez-faehre", (e) => { const m = (e as CustomEvent).detail as { 
   b.style.cssText = "position:fixed;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;background:rgba(10,18,28,.0);color:#e8eef5;font:600 20px/1.4 system-ui,sans-serif;transition:background .6s;pointer-events:none";
   document.body.appendChild(b); requestAnimationFrame(() => { b.style.background = "rgba(10,18,28,.92)"; });
   setTimeout(() => w.springen!(x, y), ms - 400); setTimeout(() => { b.style.background = "rgba(10,18,28,0)"; b.textContent = ""; setTimeout(() => b.remove(), 700); }, ms); });
+/** Etappe 1: runde Knöpfe links unten an der Minikarte (Weltkarte, Sprint; null: entfernen). aria-label "Sprint" hält spielwelt.ts sprintKnopf() aktuell (an/aus). */
+function kartenknopf(id: string, name: string, zeichen: string, taste: string, tat: (() => void) | null): void { const r = document.getElementById("ez-kartenrahmen"); let b = document.getElementById(id) as HTMLButtonElement | null;
+  if (!tat || !r) { if (b) b.remove(); return; }
+  if (!b) { b = document.createElement("button"); b.id = id; b.className = "ez-kartenorb"; b.type = "button"; b.setAttribute("aria-label", name); b.title = `${name} (${taste})`; b.innerHTML = rbild(zeichen); r.appendChild(b);
+    b.addEventListener("pointerdown", (e) => e.stopPropagation()); }
+  b.onclick = (e) => { e.stopPropagation(); tat(); }; }
+/** Sammelbuch (kommt mit dem Sammelbuch-System): bis dahin aus; dann nimmt es den Platz des Sprints in der Leiste */
+const SAMMELBUCH_AN = false;
 function menue3D(s: WeltKern) { zuFreundS = s;
     const rucksack = () => { if (!seitenTab("rucksack")) tafel(s, (zu) => taschenTafel("rucksack", s.held, zu, true)); }, ausruestung = () => { if (!seitenTab("ausruestung")) tafel(s, (zu) => taschenTafel("ausruestung", s.held, zu, true)); }; /* mit eigenem Held: Tabs neben der Leiste */
     const knoepfe: RKnopf[] = [{ name: "Karte", zeichen: "karte", taste: "K", tat: () => karteZeigen(s) }, { name: "Sprint", zeichen: "sprint", taste: "Umschalt", tat: () => { const w = s as unknown as { sprint?: () => void }; if (w.sprint) w.sprint(); else chatSystem("Sprinten geht in der 3D-Welt."); } }];
@@ -269,9 +302,13 @@ function menue3D(s: WeltKern) { zuFreundS = s;
       { id: "einstellungen", name: "Einstellungen", zeichen: "einstellungen" as const, tat: () => oeffne("menue", s) }];
     /* seit 25.11.2026: keine Knöpfe mehr an der Minikarte – alle in der rechten Leiste unten rechts (PC, iPad, Handy gleich) */
     const karteKnoepfe = () => { rundeKarte(zoomJetzt, []); kartenBogen([]);
-      rechteLeiste([{ id: "karte", ...knoepfe[0] }, { id: "sprint", ...knoepfe[1] }, ...links]); onlineZeigen(); };
-    karteKnoepfe(); if (!karteMedien) { karteMedien = true; GROSS.addEventListener("change", karteKnoepfe); }
-    boegenAufbauen(); tastenFuellen(s.held);
+      /* Etappe 1 (Jagdaufträge): die Weltkarte zieht unter die Minikarte, an ihren Platz in der Leiste kommt der Jagdauftrag */
+      const jagd = jagdAn(); kartenknopf("ez-kartenknopf", "Weltkarte", "karte", "K", jagd ? () => karteZeigen(s) : null); kartenknopf("ez-sprintknopf", "Sprint", "sprint", "Umschalt", jagd ? knoepfe[1].tat : null);
+      /* Etappe 1: Weltkarte und Sprint an der Minikarte; in der Leiste Jagdauftrag und (sobald es das gibt) Sammelbuch */
+      rechteLeiste([...(jagd ? [{ id: "jagd", name: "Jagdauftrag", zeichen: "jagd" as const, tat: () => { seitenTab("jagd"); } }, ...(SAMMELBUCH_AN ? [{ id: "sammelbuch", name: "Sammelbuch", zeichen: "sammelbuch" as const, tat: () => { void sammelbuchFenster(); } }] : [])]
+        : [{ id: "karte", ...knoepfe[0] }, { id: "sprint", ...knoepfe[1] }]), ...links]); onlineZeigen(); };
+    karteKnoepfe(); if (!karteMedien) { karteMedien = true; GROSS.addEventListener("change", karteKnoepfe); addEventListener("ez-etappen", karteKnoepfe); /* Etappen je Welt: Jagd-Knöpfe nach der Nachricht des Servers */ }
+    boegenAufbauen();
     const tasten: Record<string, () => void> = { b: rucksack, i: rucksack, c: ausruestung, p: () => tafel(s, spielerListe), t: () => teleport(s) }; /* #207: das Aussehen ändert man jetzt in Nias Salon (gegen Splitter), nicht mehr frei mit H */
     if (torOffen()) tasten.m = () => oeffne("welt", s); else tasten.m = () => karteZeigen(s);
     if (freigabe("kampagnen")) tasten.l = () => tafel(s, questTafel);
@@ -288,7 +325,7 @@ function menue3D(s: WeltKern) { zuFreundS = s;
 /** Was beim Betreten jeder Welt gilt (2D und 3D): Hinweis nach einem Tod, Heldenwahl im Profil, Menü rechts als Spalte, Hinweis „sicherer Ort“. Zurück: Aufräumen */
 function betretenAllgemein(s: WeltKern): () => void {
     const q = new URLSearchParams(location.search);
-    if (q.get("von") === "tod") { setTimeout(() => chatSystem("Du bist gefallen und in der Waldmark wieder zu dir gekommen."), 300); q.delete("von"); history.replaceState(null, "", "?" + q.toString()); }
+    if (q.get("von") === "tod") { { let insel = false; try { insel = sessionStorage.getItem("ez_tod_insel") === "1"; sessionStorage.removeItem("ez_tod_insel"); } catch { /* privat */ } setTimeout(() => chatSystem(insel ? "Du bist gefallen und am Feuer der Mannschaft wieder zu dir gekommen." : "Du bist gefallen und in der Waldmark wieder zu dir gekommen."), 300); } /* Ankerholm: am Feuer (Hotfix 09.12.) */ q.delete("von"); history.replaceState(null, "", "?" + q.toString()); }
     const heldWahl = (ev: Event) => { const h = String((ev as CustomEvent).detail || ""); if (!h || h === s.held) return; ev.preventDefault(); if (!nurWaldmark(s)) return; s.gesperrt = true; weltHeld(h); setTimeout(() => location.reload(), 3000); };
     window.addEventListener("ez-held-wahl", heldWahl);
     document.body.classList.add("offenewelt"); /* Menü rechts als Spalte, Kampfsteuerung immer sichtbar */

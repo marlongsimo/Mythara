@@ -1,0 +1,23 @@
+Gegner: Uralter Bergtroll – Wächter der Berge (Probe)
+=====================================================
+Datei: Gegner_Bergtroll.glb  (Blender 5.3, headless gebaut, nicht in einer Engine getestet)
+Variante des Riesen-Trolls: gleicher Körper, gleiches Skelett (Troll_Rig, 26 Knochen), gleiche 9 Animationen.
+
+Größe: ca. 3,0 m bis Scheitel, ca. 3,1 m mit Hörnern. Blickrichtung -Y, Z oben, Meter, 30 fps.
+Dreiecke: ca. 51.400 (Haut 24.000, Pelz/Ausrüstung ca. 26.000, Steinhammer ca. 2.000)
+
+Aussehen
+- Troll_Skin: graue, steinartige Haut (dunkler Schiefer am Rücken, heller am Bauch), feine Risse, Flechten,
+  Warzen, Narben; leuchtende eisblaue Runen auf Brust, Rücken, Stirn und rechtem Oberarm
+  Texturen 2048: Troll_Haut_Farbe, Troll_Haut_Normal, Troll_Haut_Leuchten (Emission, Stärke 4)
+- Augen eisblau leuchtend, alte gelbliche Hauer
+- Pelz aus Fellbüscheln (Troll_Fell grau, Troll_Fell_Hell weißgrau): Umhang über Schultern, Rücken und
+  Oberarmen, Mähne vom Hinterkopf, langer Bart, buschige Augenbrauen, Fellstulpen an Unterarmen und
+  Schienbeinen, Lendenfell unter dem Gürtel
+- gewundene Widderhörner (Troll_Horn)
+- Steinbrocken auf dem Buckel und den Unterarmen, Steinplatte als Schulterschutz links mit leuchtender Rune
+  und Lederriemen, gedrehter Seilgürtel mit zwei Runensteinen und Schädel mit Knochen
+- Troll_Kriegshammer: Steinhammer (Felsblock mit zwei Eisenbändern und leuchtenden Runen, knorriger
+  Holzstiel mit Ledergriff) am Knochen "Weapon"; in Idle/Walk/Run/Hit über der rechten Schulter
+
+Animationen (wie Gladiator-Troll): Idle, Walk, Run, Attack_Strike, Attack_Slam, Attack_Swing, Hit, Roar, Death

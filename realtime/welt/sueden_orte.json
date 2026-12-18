@@ -58,6 +58,22 @@
    6966
   ]
  },
+ "stationen": [
+  {
+   "id": "esse_lehmfurt",
+   "station": "esse",
+   "x": 6466.4,
+   "y": 7239.8,
+   "vorhanden": true
+  },
+  {
+   "id": "amboss_lehmfurt",
+   "station": "amboss",
+   "x": 6469.4,
+   "y": 7239.6,
+   "vorhanden": true
+  }
+ ],
  "npc": [
   {
    "id": "baeuerin_heckenhof",

@@ -1,0 +1,19 @@
+{
+ "g": "mann",
+ "kleidung": ["Hemd_Langarm", "Gehrock", "Hose_Lang", "Stiefel", "Buch"],
+ "frisur": "Hair_Flow",
+ "bart": "Beard_Long",
+ "haarfarbe": "#d6d3cc",
+ "falten": true,
+ "haut": "Hell",
+ "morphs": {"Alt": 1.0, "Kantig": 0.15},
+ "farben": {
+  "Hemd_Langarm_Farbe": "#e8e0c8",
+  "Gehrock_Farbe": "#2c3a66",
+  "Gehrock_Farbe2": "#c9a74a",
+  "Hose_Lang_Farbe": "#3a3a44",
+  "Stiefel_Farbe": "#4a3524",
+  "Buch_Farbe": "#7a2e22"
+ },
+ "bewegungen": ["ruhe", "gehen"]
+}

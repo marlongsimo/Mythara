@@ -2,6 +2,7 @@
  * Mythara – Holzfällerei Ende zu Ende (shared/holz.ts, server/src/holz.ts): echter Spielserver, nachgebildete Supabase, Welt-Verbindung.
  * Ohne Beil / zu weit / zu niedriges Level → abgelehnt; mit Trainings-Holzbeil an der Eiche: Hiebe im Takt, Stamm in den Rucksack, XP im Inventar (berufe),
  * Kernschlag (zwei Stämme, 50 % mehr XP), Weggehen bricht ab; ein gefällter Baum ist für alle ein Stumpf; Gäste dürfen nicht.
+ * Moment (Kernschlag) nur nach einem erfolgreichen Hieb (Entscheidung des Nutzers 02.12.).
  * Lauf 1 mit HOLZ_FALL=0 (fällt nie) und HOLZ_KERN=1 (Kernschlag nach jedem Hieb), Lauf 2 mit HOLZ_FALL=100 (fällt beim ersten Stamm).
  * Aufruf: node test/holz-welt.test.mjs   (nach node build.mjs)
  */
@@ -41,7 +42,7 @@ try {
   /* Gruppen der Welt: an der ID oder am Namen (auch „am Weg“-Gruppen, die die Welt inzwischen ersetzt hat und die shared/ noch führt) */
   const SAMMEL = JSON.parse(readFileSync("welt/sammelstellen.json", "utf8")).lichtungen, NAMEN = new Set(SAMMEL.map((g) => g.name)), SHH = JSON.parse(readFileSync("shared/holz_standorte.json", "utf8")).lichtungen;
   const NEU_IDS = new Set([...SAMMEL.flatMap((g) => g.baeume.map((p) => p.id)), ...SHH.filter((g) => NAMEN.has(g.name) || /am Weg \(Hochlande \d+\)$/.test(g.name)).flatMap((g) => g.baeume.map((p) => p.id))]), ALT = ST.filter((b) => !NEU_IDS.has(b.id) && b.region !== "ankerholm" /* #190: Kiefernhain der Einsteiger-Insel zählt extra */);
-  check(ALT.length === 33 && ALT.filter((b) => b.art === "linde_totholz").length === 1 && ALT.filter((b) => b.art === "eiche").length === 17 && ALT.filter((b) => b.art === "moorweide").length === 8, `33 Holzfäller-Bäume: 17 Eichen, 6 Tannen, 1 Eibe, 8 Moorweiden, 1 Linden-Totholz (B1) (${ALT.length}, dazu ${ST.length - ALT.length} Sammelstellen aus welt/sammelstellen.json, #142)`);
+  check(ALT.length >= 1 && ["linde_totholz", "eiche", "moorweide"].every((a) => ALT.some((b) => b.art === a)) /* Werkstatt setzt und löscht Bäume (15.12.): keine festen Anzahlen mehr, nur jede Art, die der Test braucht */, `Holzfäller-Bäume (vorher 33: 17 Eichen, 6 Tannen, 1 Eibe, 8 Moorweiden, 1 Linden-Totholz (B1)) – jetzt ${ALT.length}, dazu ${ST.length - ALT.length} Sammelstellen aus welt/sammelstellen.json, #142)`);
   await starten({ HOLZ_FALL: "0", HOLZ_KERN: "1" });
   const anna = await spieler(TA, EICHE.region), ben = await spieler(TB, EICHE.region); await warte(anna, (m) => m.t === "inventar"); await warte(ben, (m) => m.t === "inventar");
   await bei(ben, EICHE); check((await nein(ben, EICHE.id)).text === "Du brauchst ein Holzbeil.", "Ohne Beil: „Du brauchst ein Holzbeil.“");
@@ -57,7 +58,8 @@ try {
   await bei(anna, TANNE); check(/Holzfällerei 10/.test((await nein(anna, TANNE.id)).text), "Tanne mit Level 1: „… brauchst du Holzfällerei 10.“");
   await bei(anna, EICHE); const st = await nein(anna, EICHE.id); check(st.tat === "start" && st.werkzeug === "holzbeil_training", "Eiche mit Trainings-Holzbeil: es geht los");
   const t0 = Date.now(); const hieb = await warte(anna, (m) => m.t === "holz" && m.tat === "hieb", 3500); check(hieb && Date.now() - t0 > 1200 /* unter Last kommt er knapp vor 1500 ms */, `Erster Hieb nach etwa 2 Sekunden (${Date.now() - t0} ms)`);
-  const kern = await warte(anna, (m) => m.t === "holz" && m.tat === "kern", 6000); check(kern && kern.ms === 1500, "Kernschlag: die Adern glühen auf (1,5 s)");
+  const kern = await warte(anna, (m) => m.t === "holz" && m.tat === "kern", 40000); /* seit 02.12. nur nach einem erfolgreichen Hieb (Eiche L1: etwa jeder vierte) – bis dahin kann es dauern */ check(kern && kern.ms === 1500, "Kernschlag: die Adern glühen auf (1,5 s)");
+  { const i = anna.holz.findIndex((m) => m.tat === "kern"), vor = i > 0 ? anna.holz[i - 1] : null; check(vor && vor.tat === "stamm", `Kernschlag nur nach einem erfolgreichen Hieb (Nutzer 02.12.): davor „${vor && vor.tat}“`); }
   sende(anna, { t: "holz", tat: "kern" }); const k = await warte(anna, (m) => m.t === "holz" && m.tat === "stamm" && m.kern, 2000);
   check(k && k.n === 2 && k.xp === 75, `Kernschlag angetippt: zwei Eichenstämme und 50 % mehr XP (${k && k.n} Stämme, ${k && k.xp} XP)`);
   const normal = await warte(anna, (m) => m.t === "holz" && m.tat === "stamm" && !m.kern, 40000);
@@ -75,6 +77,7 @@ try {
   check(Array.isArray(b2.baeume) && b2.baeume.length === 0, "Beim Anmelden: Stand der Bäume (alle stehen)");
   await bei(a2, EICHE); await nein(a2, EICHE.id); const gefallen = await warte(b2, (m) => m.t === "baeume" && m.weg.some(([id]) => id === EICHE.id), 40000);
   check(gefallen && gefallen.weg.find(([id]) => id === EICHE.id)[1] <= 20, `Die Eiche fällt: Ben sieht den Stumpf (wächst in ${gefallen && gefallen.weg[0][1]} s nach)`);
+  await schlaf(400); /* Die Verbindungen packen ihre Nachrichten (Komprimierung): Annas Nachricht kann Bens um wenige Millisekunden überholt werden – nicht sofort prüfen */
   const s2 = a2.holz.find((m) => m.tat === "stop"); check(s2 && s2.grund === "gefallen", "Anna hört auf: „gefallen“");
   check(/Stumpf/.test((await nein(a2, EICHE.id)).text || ""), "Am Stumpf: „Hier steht nur noch ein Stumpf …“");
   check(a2.inv.berufe.holzfaellerei === xp + 25, `Nach dem Neustart weiter gezählt: ${a2.inv.berufe.holzfaellerei} XP`);

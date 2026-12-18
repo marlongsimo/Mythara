@@ -23,7 +23,7 @@ const GR = []; for (const n of readdirSync(join(WELT, "regionen"))) { if (!n.sta
 const kachel = (x, y) => GR.find((g) => x >= g.x0 && y >= g.y0 && x < g.x0 + g.b && y < g.y0 + g.h);
 const grund = (x, y) => { const g = kachel(x, y); return g ? g.z[Math.floor(y) - g.y0][Math.floor(x) - g.x0] : "?"; };
 
-const feld = new Map(), objekte = [], interaktionen = [], sperren = [], freigeben = [], eben = [], V = { npc: [], gegner: [], fischplaetze: [], kraeuter: [], erze: [], holz: [], seelenlichter: [], troedler: [] };
+const feld = new Map(), objekte = [], interaktionen = [], sperren = [], freigeben = [], eben = [], V = { stationen: [], npc: [], gegner: [], fischplaetze: [], kraeuter: [], erze: [], holz: [], seelenlichter: [], troedler: [] };
 const setze = (x, y, c) => { if (grund(x + 0.5, y + 0.5) !== "M") feld.set(Math.floor(x) + "," + Math.floor(y), c); };
 const zeichen = (x, y) => feld.get(Math.floor(x) + "," + Math.floor(y)) ?? grund(x, y);
 const male = (x0, y0, x1, y1, f) => { for (let y = Math.floor(y0); y < Math.ceil(y1); y++) for (let x = Math.floor(x0); x < Math.ceil(x1); x++) { const c = f(x + 0.5, y + 0.5); if (c) setze(x, y, c); } };
@@ -41,7 +41,8 @@ export const ORTE = { heckenhof: [6490, 6812], summweide: [6418, 6904], schilfse
 { const [x, y] = ORTE.heckenhof; platz(x, y, 22, 16, (u, v) => (v > y + 2 && u < x + 2 ? "a" : v > y + 2 ? (welle(u, v) > 0.5 ? "," : ".") : welle(u, v) > 1.1 ? "," : "."));
   eben.push([x - 20, y - 14, x + 20, y + 14]);
   ding("heckenhof_haus", "weidenhain_bauernhaus_01", x - 4, y - 3); ding("heckenhof_kate", "weidenhain_kate_01", x + 8, y - 4); ding("heckenhof_herd", "hand_herd_01", x + 3, y - 1);
-  for (let i = 0; i < 6; i++) ding("heckenhof_hanf_" + (i + 1), i % 2 ? "samm_flachs_01" : "samm_hanf_01", x - 16 + (i % 3) * 5, y + 6 + Math.floor(i / 3) * 4);
+  /* Flachs und Hanf auf den Äckern sind echte Sammelstellen (Nutzer 1.12. „Heckenhof pflückbar machen“: Integration, PFLANZEN_STANDORTE flachs_hh_* / hanf_hh_* in shared/handwerk.ts) –
+     die früheren Kulissen-Pflanzen heckenhof_hanf_1…6 entfallen, sonst stünde es doppelt */
   for (let i = -20; i <= 20; i += 2.4) if (Math.abs(i - 4) > 2) ding("heckenhof_zaun_" + Math.round(i + 30), "k_zaun", x + i, y + 2.2);
   const P = [x + 8, y + 4, x + 20, y + 13]; for (let u = P[0] + 1.2; u < P[2]; u += 2.4) { ding("heckenhof_pferch_n" + Math.round(u), "k_zaun", u, P[1]); ding("heckenhof_pferch_s" + Math.round(u), "k_zaun", u, P[3]); }
   lies("heckenhof", x, y + 0.6, "Der Heckenhof. Hanf und Flachs auf den Feldern, Kühe und Schafe auf der Weide – und Krähen überall."); lies("heckenhof_herd", x + 3, y + 0.4, "Der Herd vor dem Haus. Hier kocht die Bäuerin für die Knechte.", { station: "herd" });
@@ -86,7 +87,9 @@ export const ORTE = { heckenhof: [6490, 6812], summweide: [6418, 6904], schilfse
 /* ───── Lehmfurt: Weiler an der Kiel, Schmiede, Steinbruch, Furt mit Trittsteinen ───── */
 { const [x, y] = ORTE.lehmfurt; platz(x, y, 12, 9, (u, v) => ("~w".includes(zeichen(u, v)) ? null : welle(u, v) > 1 ? "," : "."));
   ding("lehmfurt_schmiede", "dorf_schmiede_01", x + 2, y - 2); ding("lehmfurt_kate", "moor_kate_02", x - 7, y - 4); ding("lehmfurt_holz", "dorf_holzstapel_01", x + 8, y);
-  lies("lehmfurt_schmiede", x + 3.5, y - 1.4, "Die kleine Schmiede von Lehmfurt: Esse und Amboss, Erz aus dem Steinbruch nebenan.", { station: "esse_amboss" });
+  lies("lehmfurt_schmiede", x + 3.5, y - 1.4, "Die kleine Schmiede von Lehmfurt: Esse und Amboss, Erz aus dem Steinbruch nebenan.");
+  /* #228: Esse und Amboss am Modell in der Schmiede (Bauplan dorf_schmiede_01: Esse = Ursprung + (−1,6|−2,2), Amboss = Ursprung + (1,4|−2,4)), nicht in der Tür */
+  V.stationen.push({ id: "esse_lehmfurt", station: "esse", x: +(x + 2 - 1.6).toFixed(1), y: +(y - 2 - 2.2).toFixed(1), vorhanden: true }, { id: "amboss_lehmfurt", station: "amboss", x: +(x + 2 + 1.4).toFixed(1), y: +(y - 2 - 2.4).toFixed(1), vorhanden: true });
   /* Furt: wo die Kiel am nächsten ist, ein Streifen Schlamm (begehbar) mit Sperre bis zur Quest S5 */
   /* fest (27.11.): die Suche las den Schlamm des vorigen Laufs mit und sprang bei jedem Lauf um ein Feld; die Lage passt zu TUEREN lehmfurt_furt in shared/bosse.ts */
   const fy = y + 2, fx = 6426, fx0 = 6426;

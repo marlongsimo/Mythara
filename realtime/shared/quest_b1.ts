@@ -2,7 +2,7 @@
  * Riftmere – Quest B1 „Der Wegstein“ (Phase 3a, 26.11.2026), Daten für den Quest-Baukasten (shared/questbau.ts).
  * Grundlage: doku/quests/2-hinter-der-sperre.pdf (claude/relaxed-sagan-erl6lf). Agnes an der Linde im Steinring in Weidenhain.
  * Quellstein und Quellwasser an der Quelle der Obstwiesen, Span vom Totholz der Linde (Holzfällerei 15), 250 Splitter für den geweihten Splitter,
- * an der Werkbank den Wegstein fügen (Handwerk 10), am Erntefeuer weihen, zurück zu Agnes.
+ * an der Werkbank den Wegstein fügen (Holzkunst 10), am Erntefeuer weihen, zurück zu Agnes.
  * Lohn: der Wegstein mit 10 Ladungen, 400 Magie-XP, Splitterbinden-XP, 1 Questpunkt; danach der Bindestein an der Linde (Schalter bindestein_linde)
  * und das Wegstein-Ziel „Weidenhain – die Linde“ (shared/wegstein.ts).
  */
@@ -27,7 +27,7 @@ export const QUEST_B1: QuestDef = {
   voraussetzungen: [
     { text: "„Die gesperrte Straße“ abgeschlossen", wenn: { quest: { id: "die_gesperrte_strasse", phase: ["fertig"] } } },
     { text: "Holzfällerei 15", wenn: { skill: { k: "holzfaellerei", min: 15 } } },
-    { text: "Handwerk 10", wenn: { skill: { k: "handwerk", min: 10 } } },
+    { text: "Holzkunst 10", wenn: { skill: { k: "holzkunst", min: 10 } } },
   ],
   schritte: [
     { id: "quelle", text: "Quellstein und Quellwasser holen", ereignis: { art: "objekt", id: "b1_quelle" }, wo: QUELLE,
@@ -37,7 +37,7 @@ export const QUEST_B1: QuestDef = {
     { id: "opfer", text: "250 Splitter für die Wurzeln der Linde", ereignis: { art: "antwort" }, bei: "agnes",
       log: "Gib Agnes 250 Splitter für die Wurzeln der Linde. Dafür bekommst du einen geweihten Splitter." },
     { id: "fuegen", text: "Den Wegstein an der Werkbank fügen", ereignis: { art: "herstellen", rezept: "wegstein_ungeweiht" }, nach: ["quelle", "span", "opfer"], wo: WERKBANK,
-      log: "Füg an der Werkbank im Osthof Quellstein, Lindenspan und geweihten Splitter zum Wegstein (Handwerk 10)." },
+      log: "Füg an der Werkbank im Osthof Quellstein, Lindenspan und geweihten Splitter zum Wegstein (Holzkunst 10)." },
     { id: "weihen", text: "Den Wegstein am Erntefeuer weihen", ereignis: { art: "objekt", id: "b1_feuer" }, nach: ["fuegen"], wo: FEUER,
       log: "Gieß das Quellwasser auf den Stein und halt ihn über das Erntefeuer auf dem Dorfplatz von Weidenhain." },
   ],
@@ -67,7 +67,7 @@ export const QUEST_B1: QuestDef = {
           "Dann schlägt sie mit mehr als Eisen zu, bis die Ladung verbraucht ist. Nur seltene Waffen halten das aus. Und am Obelisk im Nordwald gibt es einen zweiten Stein, seit der alte Friedhof Ruhe hat."],
           antworten: ["tschuess"] },
         { wenn: FERTIG, zeilen: ["Die Linde vergisst keinen, der ihr etwas gegeben hat. Sie ruft dich, wenn du sie rufst.",
-          "Und wenn der Stein müde wird: zwei Splitter zwischen die Wurzeln, und er hat wieder Kraft. Der Bindestein liegt gleich hier."], antworten: ["tschuess"] },
+          "Und wenn der Stein müde wird: zwei Splitter zwischen die Wurzeln, und er hat wieder Kraft. Der Bindestein liegt gleich hier."], antworten: ["siegelsteine", "tschuess"] },
         { wenn: { ...LAEUFT, alle: true, hat: "wegstein" }, zeilen: ["Er ist warm. Ich spür's von hier.", "Gib ihn mir – nur einen Augenblick."], antworten: ["abgeben"] },
         { wenn: { ...LAEUFT, offen: ["opfer"], anzahl: { g: "splitter", min: 250 } }, zeilen: ["Hast du die Splitter? Die Linde nimmt nur, was man gern gibt."], antworten: ["opfern", "hilfe", "tschuess"] },
         { wenn: { ...LAEUFT, offen: ["opfer"] }, zeilen: ["Zweihundertfünfzig Splitter, nicht einer weniger. Die Linde zählt mit."], antworten: ["hilfe", "tschuess"] },
@@ -80,12 +80,19 @@ export const QUEST_B1: QuestDef = {
         { id: "wie", text: "Wie funktioniert so ein Stein?", folge: [{ f: { weiter: true, zeilen: ["Der Splitter merkt sich die Linde, das Wasser merkt sich den Weg. Reibst du den Stein, zieht es dich zurück.",
           "Aber jede Reise kostet Kraft. Die legst du am Bindestein hinein – zwei Splitter für eine Reise."] } }] },
         { id: "spaeter", text: "Jetzt nicht.", folge: [{ f: { anbieten: true, zeilen: ["Die Linde wartet. Sie hat Zeit. Ich … weniger."] } }] },
-        { id: "was_fehlt", text: "Was fehlt mir denn?", folge: [{ f: { weiter: true, zeilen: ["Erst die gesperrte Straße – ohne sie kommt keiner zu uns. Dann Holzfällerei 15 und Handwerk 10.", "Das steht auch in deinem Questlog."] } }] },
+        { id: "was_fehlt", text: "Was fehlt mir denn?", folge: [{ f: { weiter: true, zeilen: ["Erst die gesperrte Straße – ohne sie kommt keiner zu uns. Dann Holzfällerei 15 und Holzkunst 10.", "Das steht auch in deinem Questlog."] } }] },
         { id: "hilfe", text: "Wie war das noch?", folge: [{ f: { weiter: true, zeilen: HILFE } }] },
+        /* Etappe 1 „Die Siegelsteine erwachen“ (Lore-Kern, KANON 02.12.): die Splittersteine sind die alten Siegelorte der Wacht */
+        { id: "siegelsteine", text: "Draußen im Land stehen große Steine mit Splittern darin. Was sind das?", folge: [{ f: { weiter: true, zeilen: [
+          "Agnes legt die Hand auf die Rinde, als müsse sie die Linde um Erlaubnis fragen.",
+          "Das sind Siegelsteine. Älter als die Wacht, älter als mein Großvater und seiner. Nach dem Magierkrieg hat man an ihnen den ersten Riss verschlossen – einen Stein nach dem anderen, quer durchs Land.",
+          "Der Bote der Wacht ritt von Siegel zu Siegel, damit keiner einschlief. Auf seiner Karte, sagen sie, waren sie alle verzeichnet.",
+          "Seit der Himmel riss, schlafen sie. Aber sie hören noch. Gib einem davon zweihundertfünfzig Splitter, wie der Linde – dann wacht er auf, und er trägt dich zum nächsten, der schon wach ist.",
+          "Vielleicht ist das alles, was von der Wacht übrig ist: Steine, die auf jemanden warten, der sie wieder weckt."] } }] },
         { id: "opfern", text: "250 Splitter geben.", wenn: { anzahl: { g: "splitter", min: 250 } }, folge: [{ f: { erledige: ["opfer"], nehmen: [{ g: "splitter", n: 250 }], geben: [{ g: "geweihter_splitter", name: "einen geweihten Splitter" }],
           zeilen: ["Agnes legt die Splitter zwischen die Wurzeln, einen nach dem anderen. Einer bleibt in ihrer Hand – er schimmert grünlich.", "Der hier ist geweiht. Pass auf ihn auf."] } }] },
         { id: "abgeben", text: "Den Wegstein zeigen.", wenn: { hat: "wegstein" }, folge: [{ f: { abschluss: true,
-          zeilen: ["Agnes legt den Stein auf den Bindestein zwischen den Wurzeln und zwei Splitter daneben. Der Stein summt.", "Zehn Reisen hab ich hineingelegt. Danach lädst du ihn selbst – hier, am Bindestein.",
+          zeilen: ["Agnes legt den Stein auf den Bindestein zwischen den Wurzeln und zwanzig Splitter daneben. Der Stein summt.", "Zwanzig Splitter hab ich hineingelegt, zehn Reisen weit. Danach lädst du ihn selbst – hier, am Bindestein.",
             "Reib ihn im Rucksack, und er bringt dich heim zur Linde."] } }] },
         { id: "neuer", text: "Einen neuen Wegstein nehmen.", wenn: { verloren: "wegstein" }, folge: [{ f: { geben: NEUER, zeilen: ["Hier. Und diesmal binde ihn fest.", "Die Ladungen? Die stecken nicht im Stein, die stecken in dir. Sie sind noch da."],
           nichtsZuGeben: ["Du hast ihn doch noch. Schau in den Rucksack – oder in die Bank."] } }] },

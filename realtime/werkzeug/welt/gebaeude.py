@@ -281,7 +281,7 @@ def dach_flaechen(k):
     x0, x1, d0, d1, h = k['x'], k['x'] + k['b'], k['d'], k['d'] + k['t'], k['h']
     us = ue * 0.8
     aus = []
-    if form == 'flach':
+    if form in ('flach', 'kuppel'):   # Kuppel: im Bild als Flachdach (die Kuppel zeigt das 3D-Spiel)
         aus.append(([(x0 - 0.1, d0 - 0.1, h + 0.15), (x1 + 0.1, d0 - 0.1, h + 0.15), (x1 + 0.1, d1 + 0.1, h + 0.15), (x0 - 0.1, d1 + 0.1, h + 0.15)], 'flaeche'))
     elif form == 'sattel' and D.get('first', 'x') == 'x':
         dm = (d0 + d1) / 2; sl = H / (k['t'] / 2); zE = h - ue * sl
@@ -566,7 +566,8 @@ def baue(plan):
     ox, oy, b, h = rahmen(plan)
     neu = lambda: haus3d.Bild(b, h, ox, oy)
     ebenen = []           # (name, Bild, tiefe, rolle, koerper-index, tuer-index)
-    koerper = plan['koerper']; tueren = plan.get('tueren', []); fenster = plan.get('fenster', []); zub = plan.get('zubehoer', [])
+    # Arkaden (art arkade) zeichnet nur das 3D-Spiel (Hülle); im Bauplan stehen sie hinten, damit die Körpernummern stimmen
+    koerper = [k for k in plan['koerper'] if k.get('art') != 'arkade']; tueren = plan.get('tueren', []); fenster = plan.get('fenster', []); zub = plan.get('zubehoer', [])
     idx = {k['id']: i for i, k in enumerate(koerper)}
 
     # Schatten am Boden (eine Ebene für das ganze Gebäude)
@@ -687,9 +688,24 @@ def baue(plan):
     return ebenen, (ox, oy, b, h)
 
 
+def arkade_pfeiler(k):
+    """Pfeiler einer Arkade (art arkade, Haus-Generator 16.12.): Ecken und Bogengrenzen an den nicht offenen Seiten, je (x, d) wie in huelle.html"""
+    x0, d0, B, T = k['x'], k['d'], k['b'], k['t']; offen = k.get('offen', ['nord']); pk = {(x0, d0), (x0 + B, d0), (x0 + B, d0 + T), (x0, d0 + T)}
+    for sid, L, P in (('sued', B, lambda c: (x0 + c, d0)), ('nord', B, lambda c: (x0 + B - c, d0 + T)), ('ost', T, lambda c: (x0 + B, d0 + c)), ('west', T, lambda c: (x0, d0 + T - c))):
+        if sid in offen:
+            continue
+        n = max(1, round(L / 4.5))
+        for i in range(1, n):
+            pk.add(P(i * L / n))
+    return sorted((round(x, 3), round(d, 3)) for x, d in pk)
+
+
 def kollision(plan):
-    """Kollision relativ zum Fuß (y nach Süden positiv): Baukörper als Rechtecke, begehbare nur mit Wänden, Türlücken in der Südwand"""
-    kk = [{'x0': k['x'], 'x1': k['x'] + k['b'], 'y0': -(k['d'] + k['t']), 'y1': -k['d'], 'voll': not k.get('betretbar')} for k in plan['koerper']]
+    """Kollision relativ zum Fuß (y nach Süden positiv): Baukörper als Rechtecke, begehbare nur mit Wänden, Türlücken in der Südwand.
+    Eine Arkade (art arkade) ist offen: nur ihre Pfeiler (0,7 × 0,7) sind volle Körper."""
+    kk = [{'x0': k['x'], 'x1': k['x'] + k['b'], 'y0': -(k['d'] + k['t']), 'y1': -k['d'], 'voll': not k.get('betretbar')} for k in plan['koerper'] if k.get('art') != 'arkade']
+    kk += [{'x0': round(x - 0.35, 3), 'x1': round(x + 0.35, 3), 'y0': round(-d - 0.35, 3), 'y1': round(-d + 0.35, 3), 'voll': True}
+           for k in plan['koerper'] if k.get('art') == 'arkade' for x, d in arkade_pfeiler(k)]
     kmap = {k['id']: k for k in plan['koerper']}
     tt = [{'x0': t['x'] - t['b'] / 2, 'x1': t['x'] + t['b'] / 2, 'y': -kmap[t.get('koerper', plan['koerper'][0]['id'])]['d']} for t in plan.get('tueren', [])]
     # Möbel im Haus sind Hindernisse (Größe wie client/src/welt3d/bauten.ts MOEBEL); Treppen, Spiegel an der Wand und Löcher bleiben begehbar

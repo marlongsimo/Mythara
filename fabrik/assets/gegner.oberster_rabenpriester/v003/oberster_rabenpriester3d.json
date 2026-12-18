@@ -1,0 +1,82 @@
+{
+ "teile": {
+  "koerper": {
+   "art": "koerper",
+   "platz": null,
+   "bewegungen": []
+  }
+ },
+ "aktionen": {
+  "doppelhieb": {
+   "bilder": 31,
+   "rate": 24,
+   "schleife": false,
+   "mehr": {
+    "treffer": 17
+   }
+  },
+  "gehen": {
+   "bilder": 33,
+   "rate": 24,
+   "schleife": true
+  },
+  "ruhe": {
+   "bilder": 65,
+   "rate": 24,
+   "schleife": true
+  },
+  "rundumschlag": {
+   "bilder": 37,
+   "rate": 24,
+   "schleife": false,
+   "mehr": {
+    "treffer": 20
+   }
+  },
+  "schweben": {
+   "bilder": 33,
+   "rate": 24,
+   "schleife": true
+  },
+  "tod": {
+   "bilder": 57,
+   "rate": 24,
+   "schleife": false,
+   "mehr": {
+    "halten": 56
+   }
+  },
+  "treffer": {
+   "bilder": 13,
+   "rate": 24,
+   "schleife": false
+  }
+ },
+ "punkte": {
+  "gesicht": [
+   0.0,
+   -1.3,
+   2.2
+  ],
+  "klinge_links": [
+   1.65,
+   -1.9,
+   1.77
+  ],
+  "klinge_rechts": [
+   -2.4,
+   -1.35,
+   1.6
+  ],
+  "fluegel_links": [
+   2.5,
+   -0.25,
+   3.05
+  ],
+  "fluegel_rechts": [
+   -2.5,
+   0.4,
+   3.1
+  ]
+ }
+}

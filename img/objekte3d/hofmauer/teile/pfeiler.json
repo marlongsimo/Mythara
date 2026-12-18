@@ -1,0 +1,32 @@
+{
+ "name": "pfeiler",
+ "beschreibung": "Einzelpfeiler (0,64 m, 2,8 m hoch): auf jede Kachelkante oder Ecke setzen, verdeckt Stöße",
+ "dreiecke": 20,
+ "dreiecke_je_knoten": {
+  "pfeiler": 20
+ },
+ "einheit": "1 = 1 Feld = 1 m",
+ "raster_m": 2,
+ "kacheln": [
+  0,
+  0
+ ],
+ "koordinaten": "Blender: x rechts, y nach innen/hinten, z oben. Im glb (Y oben): x, y=z, z=-y. Vorderseite/außen (Zinnen) = -Y Blender = +Z glb.",
+ "ursprung": "Mitte der Grundfläche auf dem Boden",
+ "anschluesse": [],
+ "kollision": {
+  "art": "rechteck",
+  "x": -0.38,
+  "y": -0.38,
+  "b": 0.76,
+  "h": 0.76,
+  "hinweis": "Blender-Koordinaten in Feldern"
+ },
+ "materialien": {
+  "stein": "kachelndes Mauerwerk, 128 px = 2 m, Bild „stein“",
+  "farben": "Farbtafel 8 Spalten, Bild „farben“: holz, holz_dunkel, metall, kappe, akzent, dach, schatten, kante"
+ },
+ "knoten": [
+  "pfeiler"
+ ]
+}

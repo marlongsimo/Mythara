@@ -1,0 +1,25 @@
+Gegner: Frostwitwe (Magierin, Eislanze) – Probe
+===============================================
+Datei: Gegner_Frostwitwe.glb  (Blender 5.3, headless gebaut, nicht in einer Engine getestet)
+
+Größe: ca. 1,75 m, Stab ca. 1,85 m. Blickrichtung -Y, Z oben, Meter, 30 fps.
+Dreiecke: ca. 9.800 (Körper mit Robe 8.500, Kristallkragen 530, Eisstab 530, Eislanze 90, Handsplitter 60). GLB ca. 1,6 MB.
+
+Aussehen: Magierin in bodenlanger blau-violetter Robe mit Glockenärmeln, hellerem Einsatz vorn, Goldgürtel,
+Goldschärpe, Goldsaum und Goldmanschetten, goldene Sternmuster (leicht leuchtend); helles, silbrig-weißes langes
+Haar; eisblau leuchtende Augen; hoher Kristallkragen aus Eisspitzen mit Goldreif hinter dem Kopf.
+Eisstab: silbriger Schaft mit Goldringen, goldene Sichel hält einen achtzackigen, stark leuchtenden Sternkristall.
+Linke Hand zaubert: vier Eissplitter kreisen darüber (Knochen "Spell" dreht sich).
+Eislanze (Frost_Eislanze, Knochen "Lance"): nur im Zauber sichtbar (Skalierung), beim Wurf Skalierung 0 –
+dort erzeugt die Engine das Geschoss.
+
+Skelett "Frost_Rig", 23 Knochen: Root, Hips, Spine, Chest, Neck, Head, je Seite Clavicle, UpperArm, LowerArm,
+Hand, UpperLeg, LowerLeg, Foot; dazu Staff (Hand_R), Spell und Lance (Hand_L). Ruhepose: A-Pose.
+
+Animationen
+  Idle              3,0 s  Schleife  Stab aufrecht, Splitter kreisen über der linken Hand
+  Walk              1,3 s  Schleife  kleine, würdevolle Schritte unter der Robe
+  Cast_Eislanze     1,5 s            Lanze formt sich in der linken Hand, Wurf bei ca. 0,9 s
+  Attack_Frostnova  1,6 s            Stab hoch, dann in die Hocke und Stoß nach unten (Wirkung ca. 0,77 s)
+  Hit               0,5 s
+  Death             2,3 s            sinkt auf die Knie und fällt zur Seite

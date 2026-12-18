@@ -1,0 +1,151 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Häuser-Hüllen aus der Gebäudepipeline</title>
+<style>html,body{margin:0;background:#8fb4c8;overflow:hidden}canvas{display:block}</style>
+<script type="importmap">{"imports":{"three":"/three/build/three.module.js","three/addons/":"/three/examples/jsm/","meshopt":"/mo3/package/meshopt_simplifier.js"}}</script>
+</head><body>
+<script type="module">
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { MeshoptSimplifier } from 'meshopt';
+await MeshoptSimplifier.ready;
+const W = 1600, H = 1000;
+
+
+
+
+
+
+
+const r = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+r.setSize(W, H); r.setPixelRatio(1); r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFSoftShadowMap; r.outputColorSpace = THREE.SRGBColorSpace;
+const scene = new THREE.Scene(); scene.background = new THREE.Color(0x8fb4c8); document.body.appendChild(r.domElement);
+scene.add(new THREE.HemisphereLight(0xdfeaff, 0x7a6a4a, 1.15));
+const sun = new THREE.DirectionalLight(0xfff0d8, 2.2); sun.position.set(-30, 55, 22); sun.castShadow = true; sun.shadow.mapSize.set(4096, 4096);
+const sc = sun.shadow.camera; sc.left = -75; sc.right = 75; sc.top = 60; sc.bottom = -60; sc.near = 1; sc.far = 220; sun.shadow.bias = -0.0006; scene.add(sun); scene.add(sun.target);
+const cam = new THREE.PerspectiveCamera(42, W / H, 0.5, 600);
+
+
+const MOD = '/pak/gebaeude/module_aussen/';
+const Q = new URLSearchParams(location.search); const QS = Number(Q.get('q') || 48); let WAND = Q.get('wand') || 'holz'; const BRETTER = Q.get('bretter') ? new RegExp(Q.get('bretter')) : null, LISTE = Q.get('liste') || 'huellen_plaene.json', WAND0 = WAND; const DECK = Q.get('deckung') || 'ziegel';
+let WN = WAND[0].toUpperCase() + WAND.slice(1); const DN = 'Dach' + DECK[0].toUpperCase() + DECK.slice(1);
+const gl = new GLTFLoader(), cache = new Map();
+const load = (ord, n) => { const k = ord + '/' + n; if (!cache.has(k)) cache.set(k, new Promise((ok, no) => gl.load(MOD + k + '_Aussen.glb', (g) => ok(g.scene), undefined, () => ok(null)))); return cache.get(k); };
+const W_ = (n) => load('wand_' + WAND, WN + '_' + n), D_ = (n) => load('dach_' + DECK, DN + '_' + n), G_ = (n) => load('gemeinsam', n);
+let TRI = 0;
+async function setz(g, p, x, y, z, ry, sx = 1, sy = 1, sz = 1) { const o = await p; if (!o) return false; const c = o.clone(true); c.position.set(x, y, z); c.rotation.y = ry; c.scale.set(sx, sy, sz); g.add(c);
+  c.traverse((m) => { if (m.isMesh) TRI += (m.geometry.index ? m.geometry.index.count : m.geometry.attributes.position.count) / 3; }); return true; }
+const SO = 0.30, WH = 2.6;
+const nrK = (plan, r) => (typeof r === 'string' ? Math.max(0, plan.koerper.findIndex((k) => k.id === r)) : r ?? 0);
+/* Seite in Stücke 2 m / 1 m zerlegen; Tür (2 m) an fester Stelle */
+function stuecke(L, tuerAb) { const segs = []; const teil = (a, l) => { let n2 = Math.floor(l / 2), e = l - 2 * n2; const s = Array(n2).fill(2); if (e >= 0.5) s.splice(Math.floor(s.length / 2), 0, 1); let t = a; for (const w of s) { segs.push({ a: t, l: w }); t += w; } };
+  if (tuerAb == null) teil(0, Math.round(L)); else { teil(0, tuerAb); segs.push({ a: tuerAb, l: 2, tuer: true }); teil(tuerAb + 2, Math.round(L) - tuerAb - 2); } return segs; }
+/* Arkade (Vorhalle, Welt & Werkstatt 16.12.): Rundbögen (gemeinsam/Arkade_Bogen, 4 m) an den freien Seiten, Eckpfeiler, Flachdach mit Brüstung.
+   Die Seite zum Körper, an dem sie hängt (Nord bei einer Vorhalle vor der Südwand), bleibt offen. */
+const ARK_H = 4.9;
+async function arkade(g, plan, ki) {
+  const k = plan.koerper[ki]; const B = k.b, T = k.t;
+  const kg = new THREE.Group(); kg.position.set(k.x, 0, -(k.d || 0)); g.add(kg);
+  const offen = k.offen || ['nord'];
+  const S = [{ id: 'sued', p: [0, 0], d: [1, 0], ry: 0, L: B }, { id: 'ost', p: [B, 0], d: [0, -1], ry: Math.PI / 2, L: T }, { id: 'nord', p: [B, -T], d: [-1, 0], ry: Math.PI, L: B }, { id: 'west', p: [0, -T], d: [0, 1], ry: -Math.PI / 2, L: T }];
+  for (const s of S) { if (offen.includes(s.id)) continue; const n = Math.max(1, Math.round(s.L / 4.5)), w = s.L / n;
+    for (let i = 0; i < n; i++) { const c = (i + 0.5) * w; await setz(kg, G_('Arkade_Bogen'), s.p[0] + s.d[0] * c, 0, s.p[1] + s.d[1] * c, s.ry, w / 4, 1, 1); } }
+  for (const [cx, cz] of [[0, 0], [B, 0], [B, -T], [0, -T]]) await setz(kg, G_('Arkade_Pfeiler'), cx, 0, cz, 0);
+  const dg = new THREE.Group(); dg.userData.dachGruppe = true; kg.add(dg); const Bq = Math.max(1, Math.round(B)), Tq = Math.max(1, Math.round(T));
+  const fg = new THREE.Group(); fg.scale.set(B / Bq, 1, T / Tq); dg.add(fg);
+  for (let x = 0; x < Bq; x += 2) for (let z = 0; z < Tq; z += 2) { const lx = Math.min(2, Bq - x), lz = Math.min(2, Tq - z); await setz(fg, G_(`Flach_${lx}x${lz}`), x + lx / 2, ARK_H, -(z + lz / 2), 0); }
+  for (const s of S) { if (offen.includes(s.id)) continue; const L = Math.round(s.L), q = s.L / L; let t = 0; for (const sg of stuecke(L, null)) { const c = (t + sg.l / 2) * q; await setz(dg, G_('Bruestung_' + sg.l + 'm'), s.p[0] + s.d[0] * c, ARK_H, s.p[1] + s.d[1] * c, s.ry, q, 1, 1); t += sg.l; } }
+}
+/* Kuppel (Welt & Werkstatt 16.12.): Flachdach mit Brüstung, darauf gemeinsam/Kuppel (Trommel, Kuppel Ø 10 m, Laterne), gestreckt auf
+   dach.durchmesser (sonst 72 % der kürzeren Seite, 3–12 m). */
+const kuppelD = (k) => Math.max(3, Math.min(12, (k.dach && k.dach.durchmesser) || Math.min(k.b, k.t) * 0.72));
+async function koerper(g, plan, ki) {
+  if (plan.koerper[ki].art === 'arkade') return arkade(g, plan, ki);
+  const k = plan.koerper[ki]; const B = Math.max(1, Math.round(k.b)), T = Math.max(1, Math.round(k.t)), sx = k.b / B, sz = k.t / T;
+  const geschosse = Math.max(1, Math.min(3, Math.round(k.h / WH)));
+  const kg = new THREE.Group(); kg.position.set(k.x, 0, -(k.d || 0)); kg.scale.set(sx, 1, sz); g.add(kg);
+  const tueren = k.betretbar === false ? [] : (plan.tueren || []).filter((q) => nrK(plan, q.koerper) === ki);
+  const fenster = (plan.fenster || []).filter((f) => nrK(plan, f.koerper) === ki);
+  /* Seiten in Blender-Logik: vorn = Süd (z=0, außen +z), Hauskörper z 0..-T */
+  const S = [{ id: 'sued', p: [0, 0], d: [1, 0], ry: 0, L: B }, { id: 'ost', p: [B, 0], d: [0, -1], ry: Math.PI / 2, L: T }, { id: 'nord', p: [B, -T], d: [-1, 0], ry: Math.PI, L: B }, { id: 'west', p: [0, -T], d: [0, 1], ry: -Math.PI / 2, L: T }];
+  for (const s of S) {
+    let ab = null; if (s.id === 'sued' && tueren.length && B >= 2) ab = Math.max(0, Math.min(B - 2, Math.round((tueren[0].x - k.x) / sx - 1)));
+    const segs = stuecke(s.L, ab);
+    const fpos = fenster.filter((f) => f.wand === s.id).map((f) => s.id === 'sued' ? (f.x - k.x) / sx : s.id === 'nord' ? B - (f.x - k.x) / sx : s.id === 'ost' ? (f.d ?? T / 2) : T - (f.d ?? T / 2));
+    for (const f of fpos) { let bi = -1, bd = 1e9; segs.forEach((q, i) => { if (q.tuer || q.fen) return; if (q.l === 1 && (i === 0 || i === segs.length - 1)) return; const d = Math.abs(q.a + q.l / 2 - f); if (d < bd) { bd = d; bi = i; } }); if (bi >= 0) segs[bi].fen = true; }
+    if (!fpos.length && s.L >= 3) { const i = segs.findIndex((q, j) => !q.tuer && q.l === 2 && j === Math.floor(segs.length / 2)); if (i >= 0) segs[i].fen = true; }
+    for (let gs = 0; gs < geschosse; gs++) for (const q of segs) { const c = q.a + q.l / 2, x = s.p[0] + s.d[0] * c, z = s.p[1] + s.d[1] * c;
+      const art = q.tuer && gs === 0 ? 'Wand_Tuer_2m' : (q.fen || (q.tuer && gs > 0)) ? 'Wand_Fenster_' + q.l + 'm' : 'Wand_' + q.l + 'm';
+      await setz(kg, W_(art), x, SO + gs * WH, z, s.ry);
+      if (gs === 0) await setz(kg, W_(q.tuer ? 'Sockel_Tuer_2m' : 'Sockel_' + q.l + 'm'), x, 0, z, s.ry); }
+  }
+  for (let gs = 0; gs < geschosse; gs++) for (const [cx, cz, r] of [[0, 0, 0], [B, 0, Math.PI / 2], [B, -T, Math.PI], [0, -T, -Math.PI / 2]]) await setz(kg, W_(gs ? 'Ecke_OG' : 'Ecke'), cx, gs ? SO + gs * WH : 0, cz, r);
+  /* Dach */
+  const zr = SO + geschosse * WH, form = (k.dach && k.dach.form) || 'sattel';
+  const dg = new THREE.Group(); dg.userData.dachGruppe = true; kg.add(dg);
+  if (form === 'flach' || form === 'kuppel') { if (form === 'kuppel') { const kd = kuppelD(k) / 10; const kk = new THREE.Group(); kk.scale.set(1 / sx, 1, 1 / sz); kk.position.set(B / 2, zr, -T / 2); dg.add(kk); await setz(kk, G_('Kuppel'), 0, 0, 0, 0, kd, kd, kd); }
+    for (let x = 0; x < B; x += 2) for (let z = 0; z < T; z += 2) { const lx = Math.min(2, B - x), lz = Math.min(2, T - z); await setz(dg, G_(`Flach_${lx}x${lz}`), x + lx / 2, zr, -(z + lz / 2), 0); }
+    for (const s of S) for (const q of stuecke(s.L, null)) { const c = q.a + q.l / 2; await setz(dg, G_('Bruestung_' + q.l + 'm'), s.p[0] + s.d[0] * c, zr, s.p[1] + s.d[1] * c, s.ry); }
+    for (const [cx, cz, r] of [[0, 0, 0], [B, 0, Math.PI / 2], [B, -T, Math.PI], [0, -T, -Math.PI / 2]]) await setz(dg, G_('Bruestung_Ecke'), cx, zr, cz, r); return; }
+  const Bq = Math.round(k.b), Tq = Math.round(k.t);
+  if (form === 'zelt' && Bq === Tq && Bq >= 2 && Bq <= 6) { await setz(dg, D_(`Dach_Zelt_D${Bq}`), B / 2, zr, -T / 2, 0); return; }
+  if (form === 'pult') {
+    let hoch = 'nord'; if (ki > 0) { const h = plan.koerper[0], mx = h.x + h.b / 2 - (k.x + k.b / 2), my = (h.d || 0) + h.t / 2 - ((k.d || 0) + k.t / 2);
+      hoch = Math.abs(mx) > Math.abs(my) ? (mx > 0 ? 'ost' : 'west') : (my > 0 ? 'nord' : 'sued'); }
+    const L = { nord: [B / 2, 0, 0, B, T], sued: [B / 2, -T, Math.PI, B, T], ost: [0, -T / 2, -Math.PI / 2, T, B], west: [B, -T / 2, Math.PI / 2, T, B] }[hoch];
+    const [ox, oz, rot, W, Tp] = L; const Tm = Math.max(2, Math.min(4, Tp)), qq = Tp / Tm;
+    const pg = new THREE.Group(); pg.position.set(ox, zr, oz); pg.rotation.y = rot; dg.add(pg); const pi = new THREE.Group(); pi.scale.set(1, 1, qq); pg.add(pi);
+    let t = -W / 2; for (const sg of stuecke(Math.round(W), null)) { await setz(pi, D_(`Dach_Pult_T${Tm}_${sg.l}m`), t + sg.l / 2, 0, 0, 0); t += sg.l; }
+    await setz(pi, D_(`Dach_Pult_T${Tm}_Ortgang_R`), W / 2, 0, 0, 0); await setz(pi, D_(`Dach_Pult_T${Tm}_Ortgang_L`), -W / 2, 0, 0, 0);
+    const wg = new THREE.Group(); pg.add(wg); /* Pultgiebel gehören zur Wand */ wg.userData.keinDach = true;
+    for (const sg of [1, -1]) { const h = new THREE.Group(); h.position.set(sg * W / 2, 0, -Tp / 2); h.rotation.y = sg > 0 ? Math.PI / 2 : -Math.PI / 2; h.scale.set(qq, 1, 1); wg.add(h); await setz(h, W_(`Giebel_Pult_T${Tm}_${sg > 0 ? 'A' : 'B'}`), 0, 0, 0, 0); }
+    return; }
+  let first = (k.dach && k.dach.first) || (B >= T ? 'x' : 'z'); if (first === 'y') first = 'z';
+  const Lg = first === 'x' ? B : T, Dt = first === 'x' ? T : B; const Dm = Math.max(3, Math.min(9, Dt)), q = Dt / Dm; /* Tiefe außerhalb 3..9: nächstes Modul gestreckt */
+  const P = (a, b) => first === 'x' ? [a, -(T / 2) - b] : [B / 2 + b, -a]; const r0 = first === 'x' ? 0 : Math.PI / 2;
+  const rg = (x, z, r) => { const h = new THREE.Group(); h.position.set(x, zr, z); h.rotation.y = r; h.scale.set(1, 1, 1); dg.add(h); const i = new THREE.Group(); i.scale.set(1, 1, q); h.add(i); return i; };
+  let art = (form === 'walm' || form === 'zelt') && Lg >= Dt ? 'walm' : 'sattel';
+  const a0 = art === 'sattel' ? 0 : Dt / 2, a1 = art === 'sattel' ? Lg : Lg - Dt / 2;
+  let t = a0; for (const sg of stuecke(Math.round(a1 - a0), null)) { const [x, z] = P(t + sg.l / 2, 0); await setz(rg(x, z, r0), D_(`Dach_Sattel_D${Dm}_${sg.l}m`), 0, 0, 0, 0); t += sg.l; }
+  for (const [a, r] of [[Lg, 0], [0, Math.PI]]) { const [x, z] = P(a, 0);
+    if (art === 'sattel') { await setz(rg(x, z, r0 + r), D_(`Dach_Sattel_D${Dm}_Ortgang`), 0, 0, 0, 0); const gg = rg(x, z, r0 + r + Math.PI / 2); gg.scale.set(q, 1, 1); await setz(gg, W_(`Giebel_D${Dm}`), 0, 0, 0, 0); }
+    else await setz(rg(x, z, r0 + r), D_(`Dach_Walm_D${Dm}_Ende`), 0, 0, 0, 0); }
+}
+async function huelle(plan) { const g = new THREE.Group(); TRI = 0; for (let ki = 0; ki < plan.koerper.length; ki++) await koerper(g, plan, ki); return { g, t: TRI }; }
+/* Zu zwei Gruppen backen (Hülle, Dach): je Muster und Farbe ein Netz nur mit Positionen (das Spiel rechnet Normalen, Farben und UVs selbst wie bei Teile) */
+const { mergeVertices } = await import('three/addons/utils/BufferGeometryUtils.js');
+/* Türen öffnen sich (Nutzer 15.12.): das Türblatt der Tür-Module (Knoten „<Wand>.tuer“, Ursprung im Scharnier, im Spiel als
+   „…tuer“) kommt nicht in die Hülle; je Tür merken wir Angel (Lage) und Drehung, das Blatt selbst wird einmal je Wandart als eigenes Modell ausgegeben */
+const istBlatt = (m) => { for (let p = m; p; p = p.parent) if (/tuer$/.test(p.name || '')) return p; return null; };
+let TUEREN = [], BLATT = null;
+function backen(g) {
+  g.updateMatrixWorld(true); const T = { huelle: new Map(), dach: new Map() }; TUEREN = []; BLATT = null;
+  g.traverse((n) => { if (!/tuer$/.test(n.name || '') || TUEREN.some((t) => t.n === n)) return; const q = new THREE.Quaternion(), pp = new THREE.Vector3(), sc = new THREE.Vector3(); n.matrixWorld.decompose(pp, q, sc);
+    const e = new THREE.Euler().setFromQuaternion(q, 'YXZ'); TUEREN.push({ n, w: [+pp.x.toFixed(3), +pp.y.toFixed(3), +pp.z.toFixed(3), +THREE.MathUtils.radToDeg(e.y).toFixed(1)] });
+    if (!BLATT) { BLATT = n.clone(true); BLATT.position.set(0, 0, 0); BLATT.rotation.set(0, 0, 0); BLATT.scale.copy(sc); } });
+  g.traverse((m) => { if (!m.isMesh || istBlatt(m)) return; let dach = false; for (let p = m; p; p = p.parent) { if (p.userData && p.userData.keinDach) break; if (p.userData && p.userData.dachGruppe) { dach = true; break; } }
+    const geo = m.geometry.index ? m.geometry.toNonIndexed() : m.geometry; const pos = geo.attributes.position; const mats = Array.isArray(m.material) ? m.material : [m.material];
+    const gruppen = geo.groups.length ? geo.groups : [{ start: 0, count: pos.count, materialIndex: 0 }]; const v = new THREE.Vector3(); const col = geo.attributes.color; const cc = new THREE.Color();
+    for (const gr of gruppen) { const mt = mats[gr.materialIndex || 0]; const n = mt.name || ''; const mu = /Ziegel/.test(n) ? 'ziegel' : /Holz|Bohle|Hirnholz|Dach_Unten/.test(n) ? 'holz' : /Stein/.test(n) ? 'stein' : 'glatt'; const c0 = mt.color || new THREE.Color(1, 1, 1); const M = T[dach ? 'dach' : 'huelle'];
+      for (let i = gr.start; i + 2 < gr.start + gr.count; i += 3) { const c = c0.clone();
+        if (col) { let r = 0, g2 = 0, b = 0; for (let j = 0; j < 3; j++) { r += col.getX(i + j); g2 += col.getY(i + j); b += col.getZ(i + j); } c.r *= r / 3; c.g *= g2 / 3; c.b *= b / 3; }
+        const qz = (x) => Math.round(Math.sqrt(Math.max(0, x)) * QS) / QS; c.setRGB(qz(c.r) ** 2, qz(c.g) ** 2, qz(c.b) ** 2);
+        const key = mu + '|' + c.getHexString(THREE.LinearSRGBColorSpace); if (!M.has(key)) M.set(key, { mu, c, p: [] }); const L = M.get(key).p;
+        for (let j = 0; j < 3; j++) { v.fromBufferAttribute(pos, i + j).applyMatrix4(m.matrixWorld); L.push(v.x, v.y, v.z); } } } });
+  const aus = new THREE.Group();
+  for (const teil of ['huelle', 'dach']) { const grp = new THREE.Group(); grp.name = teil;
+    for (const { mu, c, p } of T[teil].values()) { let ge = new THREE.BufferGeometry(); ge.setAttribute('position', new THREE.BufferAttribute(new Float32Array(p), 3)); ge = mergeVertices(ge, 1e-4);
+      const mat = new THREE.MeshBasicMaterial({ name: 'muster_' + mu }); mat.color.copy(c); const mesh = new THREE.Mesh(ge, mat); mesh.name = teil + '_' + mu; grp.add(mesh); }
+    aus.add(grp); }
+  return aus;
+}
+
+const { GLTFExporter } = await import('three/addons/exporters/GLTFExporter.js');
+const PLAENE = await (await fetch('/vorschau/' + LISTE)).json();
+window.__huellen = {};
+for (const plan of PLAENE) { WAND = BRETTER && BRETTER.test(plan.id) ? 'bretter' : WAND0; WN = WAND[0].toUpperCase() + WAND.slice(1); const { g, t } = await huelle(plan); const aus = backen(g);
+  const buf = await new GLTFExporter().parseAsync(aus, { binary: true }); const u8 = new Uint8Array(buf); let s = ''; for (let i = 0; i < u8.length; i += 0x8000) s += String.fromCharCode.apply(null, u8.subarray(i, i + 0x8000));
+  window.__huellen[plan.id] = { glb: btoa(s), dreiecke: Math.round(t), tueren: TUEREN.map((q) => q.w) };
+  if (BLATT && !window.__huellen['__tuerblatt_' + WAND]) { const bb = await new GLTFExporter().parseAsync(BLATT, { binary: true }); const b8 = new Uint8Array(bb); let s2 = ''; for (let i = 0; i < b8.length; i += 0x8000) s2 += String.fromCharCode.apply(null, b8.subarray(i, i + 0x8000));
+    window.__huellen['__tuerblatt_' + WAND] = { glb: btoa(s2), dreiecke: 0, tueren: [] }; } }
+window.__fertig = true;
+</script></body></html>

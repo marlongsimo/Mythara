@@ -51,12 +51,12 @@ try {
   await anna.addInitScript(() => { if (!sessionStorage.getItem("__einmal")) { sessionStorage.setItem("__einmal", "1"); localStorage.setItem("ez_grafik", "scharf"); } });
   await anna.goto(B + S + "&vorwaermen=0"); await bereit(anna); await anna.waitForTimeout(1500);
   const h = await anna.evaluate(() => ({ grob: matchMedia("(pointer: coarse)").matches, gespeichert: localStorage.getItem("ez_grafik"), pixel: window.EZW.welt3d.motor.r.getPixelRatio() }));
-  check(h.grob && h.gespeichert === "fluessig" && h.pixel === 1, `Handy: gespeichertes „scharf“ wird „flüssig“ (gespeichert ${h.gespeichert}, Pixelverhältnis ${h.pixel})`);
+  check(h.grob && h.gespeichert === "fluessig" && h.pixel <= 1, /* ≤ 1: unter Last senkt die dynamische Auflösung (motor.ts) weiter – „scharf“ wäre > 1 */ `Handy: gespeichertes „scharf“ wird „flüssig“ (gespeichert ${h.gespeichert}, Pixelverhältnis ${h.pixel})`);
   await anna.evaluate(() => { const b = document.querySelector('[aria-label="Einstellungen"]') || document.querySelector('[data-o="menue"]'); b.click(); }); await anna.waitForSelector('.tafel.menue [data-t="grafik"]');
   const s1 = await anna.evaluate(() => { const b = document.querySelector('.tafel.menue [data-t="grafik"]'); return { gesperrt: b.disabled, an: b.classList.contains("an"), text: b.textContent.trim() }; });
   check(s1.gesperrt && !s1.an && /flüssig/.test(s1.text), `Handy: Schalter „Grafik“ zeigt „flüssig“ und lässt sich nicht umschalten (${JSON.stringify(s1)})`);
   await anna.evaluate(() => { const b = document.querySelector('.tafel.menue [data-t="grafik"]'); b.disabled = false; b.click(); }); await anna.waitForTimeout(400); /* auch wer den Knopf freischaltet, bekommt kein „scharf“ */
-  check(await anna.evaluate(() => localStorage.getItem("ez_grafik") !== "scharf" && window.EZW.welt3d.motor.r.getPixelRatio() === 1), "Handy: auch erzwungen bleibt es bei „flüssig“");
+  check(await anna.evaluate(() => localStorage.getItem("ez_grafik") !== "scharf" && window.EZW.welt3d.motor.r.getPixelRatio() <= 1), "Handy: auch erzwungen bleibt es bei „flüssig“");
   await anna.context().close();
   /* Rechner: „scharf“ bleibt wählbar */
   const ben = await spieler("Ben", "tok_ben__" + "x".repeat(30), [6440, 6440, "waldmark"]); /* anderes Konto: die Sitzsperre hält Annas Konto noch kurz */ ben.setDefaultTimeout(90000);

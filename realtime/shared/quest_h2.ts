@@ -108,7 +108,7 @@ export const QUEST_H2: QuestDef = {
             zeilen: ["Verdorben? Zu heiß gemacht, was? Wie ich. Wie Mette sagt.", "Afra füllt drei Krüge aus der Kanne im Keller und kratzt den letzten Rest Lab aus dem Topf. Diesmal langsam. Und nicht rühren!"] } }] },
         { id: "fertig", text: "Die Passwacht hat ihren Käse.", folge: [{ f: { abschluss: true, zeilen: ["Afra drückt dich, dass dir die Luft wegbleibt.",
           "Jetzt weißt du, wie's geht. Der Herd da steht dir offen, wann immer du Milch hast. Und mein Laden auch – für dich zum halben Ärger."] } }] },
-        { id: "tschuess", text: "Auf Wiedersehen.", folge: [{ f: { zeilen: ["Pfiat di!"] } }] },
+        { id: "tschuess", text: "Auf Wiedersehen.", folge: [{ f: { zeilen: ["Leb wohl!"] } }] },
       ],
     },
     mette: {
@@ -144,7 +144,7 @@ export const QUEST_H2: QuestDef = {
       { wenn: { ...LAEUFT, offen: ["melken"] }, text: "Erst brauchst du Milch. Die Ziegen sind noch nicht gemolken." }],
   } },
   schalter: { afra_laden: FERTIG },
-  glueckwunsch: "Brun hat gelächelt? Dann hast du ein Wunder vollbracht. Pfiat di, und komm wieder!",
+  glueckwunsch: "Brun hat gelächelt? Dann hast du ein Wunder vollbracht. Leb wohl, und komm wieder!",
   belohnungText: "Belohnung: Kochen 2.000 XP, 300 Splitter · danach: Käselaibe am Herd selbst machen, Afras Laden auf der Hohen Alm",
   belohnung: { berufe: { kochen: 2000 }, splitter: 300 },
   punkte: 1,

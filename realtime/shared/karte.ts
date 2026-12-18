@@ -35,7 +35,7 @@ export let LAGER: Lager[] = [
   { art: "knochenwaechter", x: 12.5, y: 14.5, gruppe: 2 }, { art: "knochenwaechter", x: 13.5, y: 16.5, gruppe: 2 }, { art: "knochenwaechter", x: 17.5, y: 15.5, gruppe: 2 },
   { art: "knochenwaechter", x: 29.5, y: 12.5, gruppe: 3 }, { art: "knochenwaechter", x: 29.5, y: 15.5, gruppe: 3 }, { art: "knochenwaechter", x: 26.5, y: 16.5, gruppe: 3 },
   { art: "knochenwaechter", x: 22.5, y: 1.5, gruppe: 4 }, { art: "knochenwaechter", x: 22.5, y: 3.5, gruppe: 4 },
-  { art: "knochenwaechter", x: 30.5, y: 1.5, gruppe: 5 }, { art: "knochenwaechter", x: 31.5, y: 5.5, gruppe: 5 }, { art: "knochenfuerst", x: 27.5, y: 4.5, gruppe: 6 },
+  { art: "knochenwaechter", x: 30.5, y: 1.5, gruppe: 5 }, { art: "knochenwaechter", x: 31.5, y: 5.5, gruppe: 5 },
 ];
 export const SIEGEL: Punkt = { x: 30.5, y: 3.5 };
 
@@ -67,12 +67,18 @@ const dicht = (x: number, y: number): boolean => { const i = Math.floor(x), j = 
 
 /** Eine andere Karte einsetzen (Kampagnen). Zeilen als Text: „.“ frei, „~“ Wasser, alles andere Hindernis.
  *  Die Karte gilt für alle Simulationen dieses Programms – auf dem Server läuft deshalb bisher nur der Riss mit der Grundkarte. */
-export function setzeKarte(k0: { zeilen: string[]; start: number[][]; lager: Lager[]; schleuse?: { x: number; y: number; quellen: number[][]; art: string; takt: number; erst: number; max: number; gesamt: number }; probe?: Probe; schuetz?: Lager[]; aggro?: number; leine?: number; wandern?: number; mehrkampf?: number[][]; feinZeilen?: boolean }, mal = 1): void {
+/** Kein Wasser auf großen Karten: ein geteiltes leeres Feld je Größe (nie beschrieben) */
+let wasserLeer: Uint8Array<ArrayBuffer> | null = null;
+const leeresWasser = (n: number): Uint8Array<ArrayBuffer> => (wasserLeer && wasserLeer.length === n ? wasserLeer : (wasserLeer = new Uint8Array(n)));
+/** Fertiges Gehraster (Rechenfelder): 1 = versperrt; wird nicht beschrieben (teilbar). Große Karten (die eine Kampfwelt) – ohne Text-Zeilen, ohne Wasser */
+export interface KartenRaster { b: number; h: number; fels: Uint8Array<ArrayBuffer> }
+export function setzeKarte(k0: { zeilen: string[]; raster?: () => KartenRaster; start: number[][]; lager: Lager[]; schleuse?: { x: number; y: number; quellen: number[][]; art: string; takt: number; erst: number; max: number; gesamt: number }; probe?: Probe; schuetz?: Lager[]; aggro?: number; leine?: number; wandern?: number; mehrkampf?: number[][]; feinZeilen?: boolean }, mal = 1): void {
   /* mal: so viele Rechenfelder je gemaltem Feld. Die gemalten Karten sind klein (12 × 9); mit mal 2 passen Reichweiten und Lauftempo zum Bild. */
   /* feinZeilen: das Raster ist schon in Rechenfeldern angegeben (große Karten wie der Waldweg), nur Positionen werden umgerechnet */
-  const zm = k0.feinZeilen ? 1 : mal;
-  const k = { zeilen: k0.zeilen.flatMap((z) => { const breit = [...z].map((c) => c.repeat(zm)).join(""); return Array.from({ length: zm }, () => breit); }), start: k0.start, lager: k0.lager.map((l) => ({ ...l, x: l.x * mal, y: l.y * mal, ...(l.streif ? { streif: l.streif.map((v) => v * mal) } : {}) })) };
-  KH = k.zeilen.length; KB = k.zeilen[0].length; FELS = new Uint8Array(KB * KH); WASSER = new Uint8Array(KB * KH);
+  const zm = k0.feinZeilen ? 1 : mal, R = k0.raster && k0.feinZeilen ? k0.raster() : null;
+  const k = { zeilen: R ? [] : k0.zeilen.flatMap((z) => { const breit = [...z].map((c) => c.repeat(zm)).join(""); return Array.from({ length: zm }, () => breit); }), start: k0.start, lager: k0.lager.map((l) => ({ ...l, x: l.x * mal, y: l.y * mal, ...(l.streif ? { streif: l.streif.map((v) => v * mal) } : {}) })) };
+  if (R) { KB = R.b; KH = R.h; FELS = R.fels; WASSER = leeresWasser(KB * KH); } /* Ladezeit: das fertige Raster direkt (geteilt, nie beschrieben) */
+  else { KH = k.zeilen.length; KB = k.zeilen[0].length; FELS = new Uint8Array(KB * KH); WASSER = new Uint8Array(KB * KH); }
   k.zeilen.forEach((z, j) => [...z].forEach((c, i) => { if (c === "~") WASSER[j * KB + i] = 1; else if (c !== ".") FELS[j * KB + i] = 1; }));
   START = k.start.map(([x, y]) => ({ x: (x + 0.5) * mal, y: (y + 0.5) * mal })); LAGER = k.lager;
   AGGRO = k0.aggro ?? null; LEINE = k0.leine ?? null; WANDERN = k0.wandern || 0; MEHRKAMPF = k0.mehrkampf || []; PROBE = k0.probe || null; SCHUETZ = (k0.schuetz || []).map((l) => ({ ...l, x: l.x * mal, y: l.y * mal }));

@@ -53,17 +53,17 @@ export const QUEST_F3: QuestDef = {
     spiegel(2, "Die dritte Platte fängt ihn und schickt ihn quer durch den Saal ({n:spiegel}).", [{ wenn: { offen: ["spiegel_2"] }, text: ZERSTREUT }]),
     spiegel(3, "Die vierte Platte lenkt das Licht durch einen Spalt in der Wand. Drüben, im Inschriftensaal, leuchten Zeichen auf.", [{ wenn: { offen: ["spiegel_3"] }, text: ZERSTREUT }]),
     { id: "f3_inschrift", name: "Inschrift", x: TEMPEL.inschrift[0], y: TEMPEL.inschrift[1], modell: "stelle", tat: "untersuchen", tatText: "Abschreiben", weit: 2.5, geben: [{ g: "tempelabschrift" }],
-      text: "Zeichen, die du nicht lesen kannst, aber du zeichnest sie nach, eins nach dem anderen. Darunter, kleiner: ein Turm über drei Wellen. Die Wacht war schon einmal hier. Hinter dir knirscht das Kammertor.",
+      text: "Zeichen, die du nicht lesen kannst, aber du zeichnest sie nach, eins nach dem anderen. Darunter, kleiner und von jüngerer Hand: ein Turm über drei Wellen. Die Wacht war später einmal hier. Hinter dir knirscht das Kammertor.",
       schon: "Die Abschrift hast du.", sonst: [{ wenn: NEU, text: "Zeichen an der Wand, im Dunkeln kaum zu sehen." }, { wenn: FERTIG, text: "Die Inschrift. Hasim hat sie übersetzt." }, { wenn: { offen: ["inschrift"] }, text: "Zu dunkel. Ohne Licht siehst du keine Zeichen." }] },
   ],
   /* Hasim: Gelehrter, begeistert, redet zu schnell, vergisst über Büchern das Essen. Wartet vor dem Tor, weil er sich nicht hineintraut. */
   dialoge: {
     hasim: {
       reden: [
-        { wenn: { ...NEU, voraussetzungen: true }, zeilen: ["Ah! Ein Reisender! Aus dem Westen? Wissen die dort noch etwas über Mythara? Über die Zeit vor dem Krieg der Magier?",
+        { wenn: { ...NEU, voraussetzungen: true }, zeilen: ["Ah! Ein Reisender! Aus dem Westen? Wissen die dort noch etwas über Mythara? Über die Zeit vor dem Magierkrieg?",
           "Nein? Niemand weiß es. Aber es steht geschrieben. Da drin, hinter diesem Tor. Ich bin zu alt, zu langsam und zu feige, es zu holen."], antworten: ["annehmen", "spaeter"] },
         { wenn: NEU, zeilen: ["Hm? Ja? Ich lese gerade."], antworten: ["tschuess"] },
-        { wenn: FERTIG, zeilen: ["Ich übersetze immer noch. Jeden Tag ein Zeichen. Es geht um einen Riss – vor dem Riss."], antworten: ["tschuess"] },
+        { wenn: FERTIG, zeilen: ["Ich übersetze immer noch. Jeden Tag ein Zeichen. Es geht um einen Riss – vor dem Riss. Die Magier wollten an den Seelenstern, an die Kraft der Toten. Und der Himmel hat ihnen geantwortet."], antworten: ["tschuess"] },
         { wenn: { ...LAEUFT, alle: true, hat: "tempelabschrift" }, zeilen: ["Du lebst! Und du hast …? Zeig her, zeig her!"], antworten: ["abgeben"] },
         { wenn: { ...LAEUFT, alle: true }, zeilen: ["Du warst in der Kammer? Und die Abschrift?"], antworten: ["tschuess"] },
         { wenn: { ...LAEUFT, erledigt: ["inschrift"] }, zeilen: ["Du hast sie? Wunderbar! Aber … hinter dir das Tor. Hast du das Knirschen gehört? Da ist noch etwas."], antworten: ["hilfe", "tschuess"] },
@@ -76,8 +76,9 @@ export const QUEST_F3: QuestDef = {
         { id: "spaeter", text: "Jetzt nicht.", folge: [{ f: { anbieten: true, zeilen: ["Die Inschrift wartet seit tausend Jahren. Ich seit dreißig. Wir können beide noch warten."] } }] },
         { id: "hilfe", text: "Wie war das noch?", folge: [{ f: { weiter: true, zeilen: HILFE } }] },
         { id: "abgeben", text: "Die Abschrift übergeben.", wenn: { hat: "tempelabschrift" }, folge: [{ f: { abschluss: true, nehmen: [{ g: "tempelabschrift" }],
-          zeilen: ["Hasim liest mit dem Finger, die Lippen bewegen sich. Dann hält er inne.", "Hier – ein Turm über drei Wellen. Die Wacht. Sie war dort. Vor uns allen.",
-            "Und hier: Mythara. Ein Name für das Land, bevor es zerbrach. Danke. Danke! Die Tafelberge stehen dir offen – das Ureisen dort gehört dem, der es holt."] } }] },
+          zeilen: ["Hasim liest mit dem Finger, die Lippen bewegen sich. Dann hält er inne.", "Hier – ein Turm über drei Wellen, von jüngerer Hand eingeritzt. Die Wacht war später hier und hat gelesen, was wir noch nicht lesen können.",
+            "Und hier: Mythara. Ein Name für das Land, bevor es zerbrach. Und daneben … ein Reiter mit einer Rolle. Der Bote. So nannte die Wacht später ihren Kurier.",
+            "Danke. Danke! Die Tafelberge stehen dir offen – das Ureisen dort gehört dem, der es holt."] } }] },
         { id: "tschuess", text: "Auf Wiedersehen.", folge: [{ f: { zeilen: ["Und trink Wasser!"] } }] },
       ],
     },

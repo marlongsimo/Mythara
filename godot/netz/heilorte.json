@@ -1,0 +1,31 @@
+{
+ "oberster_rabenpriester": [
+  {
+   "phase": 0,
+   "ab": 1,
+   "x": 4368,
+   "y": 3215,
+   "r": 4.2,
+   "unter": 0.55,
+   "text": "trinkt aus dem Splitterbecken"
+  },
+  {
+   "phase": 1,
+   "ab": 0.6,
+   "x": 4368,
+   "y": 3215,
+   "r": 4.2,
+   "unter": 0.55,
+   "text": "trinkt aus dem Splitterbecken"
+  },
+  {
+   "phase": 2,
+   "ab": 0.3,
+   "x": 4368,
+   "y": 3215,
+   "r": 4.2,
+   "unter": 0.55,
+   "text": "trinkt aus dem Splitterbecken"
+  }
+ ]
+}

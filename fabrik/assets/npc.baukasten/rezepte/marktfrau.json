@@ -1,0 +1,24 @@
+{
+ "g": "frau",
+ "kleidung": [
+  "Hemd_Langarm",
+  "Rock_Lang",
+  "Schuerze",
+  "Geldbeutel"
+ ],
+ "frisur": "Hair_Bun",
+ "haarfarbe": "#221e1c",
+ "haut": "Braun",
+ "morphs": {
+  "Rund": 0.4
+ },
+ "farben": {
+  "Hemd_Langarm_Farbe": "#d8cfb8",
+  "Rock_Lang_Farbe": "#7a5a3a",
+  "Schuerze_Farbe": "#ece4d0"
+ },
+ "bewegungen": [
+  "ruhe",
+  "gehen"
+ ]
+}

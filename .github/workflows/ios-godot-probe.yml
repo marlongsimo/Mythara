@@ -1,0 +1,208 @@
+# Godot-Probe (Waldmark) für das iPhone: baut godot auf einem Mac von GitHub, exportiert das Xcode-Projekt mit Godot,
+# signiert über den App-Store-Connect-API-Schlüssel und lädt zu TestFlight hoch. Standard: EIGENE App „Riftmere Probe“ (eigene Bundle-ID).
+# Für die echte App: bundle_id=de.riftmere.app, app_name=Riftmere, version höher als die App-Store-Version (2.0); dann bekommt sie das
+# bisherige App-Symbol (app/ios/…/AppIcon). Nur TestFlight, keine Einreichung zur Prüfung. Von Hand starten: Actions → „iOS Godot-Probe“ → Run workflow.
+# Secrets wie bei ios-app.yml: APPLE_TEAM_ID, ASC_KEY_ID, ASC_ISSUER_ID, ASC_KEY_P8. In App Store Connect muss ein App-Eintrag
+# „Riftmere Probe“ mit der unten genannten Bundle-ID existieren.
+name: iOS Godot-Probe
+# Läuft bei jedem Push auf claude/godot-probe (nur wenn godot oder diese Datei geändert wurde); ein neuerer Push bricht den laufenden Bau ab.
+on:
+  push:
+    branches: [claude/godot-probe]
+    paths: ["godot/**", ".github/workflows/ios-godot-probe.yml"]
+  workflow_dispatch:
+    inputs:
+      quelle:
+        description: "Zweig mit godot"
+        default: "feature/realtime-engine"
+      bundle_id:
+        description: "Bundle-ID: de.riftmere.godotprobe (Probe) oder de.riftmere.app (echte App Riftmere)"
+        default: "de.riftmere.godotprobe"
+      app_name:
+        description: "Anzeigename unter dem Symbol (echte App: Riftmere)"
+        default: "Riftmere Probe"
+      version:
+        description: "Versionsnummer (echte App: höher als die im App Store, z. B. 2.0)"
+        default: "0.1"
+      pruefbuild:
+        description: "Debug-HUD aus (Export-Merkmal pruefbuild): ja / nein / auto (auto = ja bei de.riftmere.app, sonst nein)"
+        default: "auto"
+      ansicht:
+        description: "(veraltet, ohne Wirkung) die WebView ist abgeschafft – es gibt nur noch das Godot-HUD"
+        default: "spiel"
+
+      client:
+        description: "(veraltet, ohne Wirkung) früher: Web-Client für die WebView-Fassung"
+        default: "claude/darsteller"
+      groesse_max_mb:
+        description: "Grenze für das Spielpaket (.pck) in MB; darüber bricht der Bau mit der Liste der größten Dateien ab"
+        default: "250"
+      godot:
+        description: "Godot-Version"
+        default: "4.6.2"
+permissions:
+  contents: read
+concurrency:
+  # (WebView abgeschafft): eigene Gruppe, damit ein Testbau den Bau des Leads nicht abbricht
+  group: ios-godot-probe-${{ inputs.quelle || github.ref_name }}
+  # Lead (11.12.): ein laufender Bau wird NIE abgebrochen; wartend bleibt nur der neueste Push
+  cancel-in-progress: false
+jobs:
+  bauen:
+    runs-on: macos-26
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.quelle || 'feature/realtime-engine' }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Xcode wählen
+        run: |
+          X=$(ls -d /Applications/Xcode_26*.app 2>/dev/null | sort -V | tail -1); if [ -n "$X" ]; then sudo xcode-select -s "$X"; fi
+          xcodebuild -version
+      - name: Godot und iOS-Vorlagen holen
+        env:
+          V: ${{ inputs.godot || '4.6.2' }}
+        run: |
+          B="https://github.com/godotengine/godot-builds/releases/download/${V}-stable"
+          curl -fsSL -o "$RUNNER_TEMP/godot.zip" "$B/Godot_v${V}-stable_macos.universal.zip"
+          curl -fsSL -o "$RUNNER_TEMP/tpz.zip" "$B/Godot_v${V}-stable_export_templates.tpz"
+          unzip -q "$RUNNER_TEMP/godot.zip" -d "$RUNNER_TEMP/g"
+          T="$HOME/Library/Application Support/Godot/export_templates/${V}.stable"; mkdir -p "$T"
+          unzip -q "$RUNNER_TEMP/tpz.zip" -d "$RUNNER_TEMP/t"; cp -R "$RUNNER_TEMP"/t/templates/* "$T/"
+          echo "GODOT=$RUNNER_TEMP/g/Godot.app/Contents/MacOS/Godot" >> "$GITHUB_ENV"
+      - name: Daten und Modelle bauen
+        working-directory: godot
+        env:
+          HELD_HALB: "1"   # Handy: halbe Held-Modelle
+        # gemeinsamer Bau wie Android/Werkstatt/Inhalte (inkl. bauen_glb.py, Skript- und Modellprüfung) – sonst fehlen Objektmodelle (Build 2.0, 15.12.)
+        run: bash ci/daten_bauen.sh
+      - name: Adresse der Inhalte-Pakete eintragen (öffentlich)
+        working-directory: godot
+        env:
+          ASSET_BASIS: ${{ vars.ASSET_BASIS }}
+        run: bash ci/basis_schreiben.sh
+      - name: Inhalte-Pakete des Build-Stands bauen und Basis-Manifest einbetten
+        # Die App vergleicht je Paket die Prüfsumme mit diesem Manifest und lädt nur Abweichendes nach (statt alles nach jedem Build).
+        working-directory: godot
+        run: |
+          set -euo pipefail
+          bash ci/basis_manifest.sh ios "$RUNNER_TEMP/pakete"
+          echo "INHALTE_AUS=$RUNNER_TEMP/pakete" >> "$GITHUB_ENV"
+          echo "INHALTE_VER=$(python3 -c "import json;print(json.load(open('daten/inhalte_manifest_basis.json'))['version'])")" >> "$GITHUB_ENV"
+      - name: Pakete dieses Builds nach R2 (nur godot/…, nichts überschreiben)
+        working-directory: godot
+        env:
+          R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
+          AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          R2_BUCKET: ${{ vars.R2_BUCKET }}
+          AWS_DEFAULT_REGION: auto
+        run: |
+          set -euo pipefail
+          if [ -z "${R2_ACCOUNT_ID:-}" ] || [ -z "${AWS_ACCESS_KEY_ID:-}" ]; then echo "::warning::R2-Zugang fehlt – kein Upload, die App lädt dann Abweichendes nicht nach"; exit 0; fi
+          command -v aws >/dev/null || brew install awscli >/dev/null
+          bash ci/hochladen.sh "$INHALTE_AUS" ios "$INHALTE_VER"
+      - name: Ansicht prüfen (Godot-HUD, keine WebView)
+        working-directory: godot
+        run: |
+          # Die WebView ist abgeschafft (14.12.): godot/webansicht/ gibt es nicht mehr, die Startszene muss start.tscn sein
+          if ! grep -q 'run/main_scene="res://start.tscn"' project.godot; then echo "::error::Startszene ist nicht start.tscn"; grep main_scene project.godot; exit 1; fi
+          echo "ANSICHT=spiel (Godot-HUD, keine WebView, Startszene $(grep run/main_scene project.godot))"
+      - name: Xcode-Projekt exportieren
+        working-directory: godot
+        env:
+          TEAM: ${{ secrets.APPLE_TEAM_ID }}
+          BUNDLE: ${{ inputs.bundle_id || 'de.riftmere.godotprobe' }}
+          APPNAME: ${{ inputs.app_name || 'Riftmere Probe' }}
+          VERSION: ${{ inputs.version || '0.1' }}
+          PRUEF: ${{ inputs.pruefbuild || 'auto' }}
+        run: |
+          if [ -z "$TEAM" ]; then echo "::error::Secret APPLE_TEAM_ID fehlt"; exit 1; fi
+          sed -i '' "s/application\/app_store_team_id=\"\"/application\/app_store_team_id=\"$TEAM\"/; s/application\/bundle_identifier=\"de.riftmere.godotprobe\"/application\/bundle_identifier=\"$BUNDLE\"/; s/application\/short_version=\"0.1\"/application\/short_version=\"$VERSION\"/" export_presets.cfg
+          # Echte App: iPhone UND iPad wie die bisherige Riftmere-App (TARGETED_DEVICE_FAMILY 1,2), sonst lehnt App Store Connect den Upload ab
+          if [ "$BUNDLE" = "de.riftmere.app" ]; then sed -i '' 's/application\/targeted_device_family=0/application\/targeted_device_family=2/' export_presets.cfg; grep targeted_device_family export_presets.cfg; fi
+          # Prüf-Build: Export-Merkmal „pruefbuild“ schaltet das Debug-HUD aus (autoload/Einstellungen.gd)
+          if [ "$PRUEF" = "ja" ] || { [ "$PRUEF" = "auto" ] && [ "$BUNDLE" = "de.riftmere.app" ]; }; then
+            python3 - <<'PY'
+          s = open("export_presets.cfg").read()
+          i = s.index("[preset.4]")
+          j = s.index('custom_features=""', i)
+          s = s[:j] + 'custom_features="pruefbuild"' + s[j + len('custom_features=""'):]
+          open("export_presets.cfg", "w").write(s)
+          PY
+            echo "Prüf-Build: Debug-HUD aus"
+          fi
+          mkdir -p build/ios
+          "$GODOT" --headless --path . --export-release iOS build/ios/RiftmereProbe.ipa || true
+          ls build/ios
+          # Anzeigename: config/name bleibt „Riftmere Probe“ (bestimmt den Namen des Xcode-Projekts), nur CFBundleDisplayName wird gesetzt
+          PL=build/ios/RiftmereProbe/RiftmereProbe-Info.plist
+          if [ ! -f "$PL" ]; then echo "::error::$PL fehlt"; ls build/ios/RiftmereProbe; exit 1; fi
+          /usr/libexec/PlistBuddy -c "Set :CFBundleDisplayName \"$APPNAME\"" "$PL" || /usr/libexec/PlistBuddy -c "Add :CFBundleDisplayName string \"$APPNAME\"" "$PL"
+          /usr/libexec/PlistBuddy -c "Set :CFBundleShortVersionString $VERSION" "$PL" || true
+          if [ "$BUNDLE" = "de.riftmere.app" ]; then /usr/libexec/PlistBuddy -c "Set :UIRequiresFullScreen true" "$PL" || /usr/libexec/PlistBuddy -c "Add :UIRequiresFullScreen bool true" "$PL"; fi   # iPad: Vollbild wie die bisherige App
+          /usr/libexec/PlistBuddy -c "Print :CFBundleDisplayName" -c "Print :CFBundleShortVersionString" "$PL"
+          # Echte App: bisheriges App-Symbol (1024er, ohne Alpha) statt des Godot-Platzhalters
+          if [ "$BUNDLE" = "de.riftmere.app" ]; then
+            SET=build/ios/RiftmereProbe/Images.xcassets/AppIcon.appiconset
+            if [ ! -d "$SET" ]; then echo "::error::Symbol-Ordner $SET fehlt"; exit 1; fi
+            rm -f "$SET"/*.png "$SET"/Contents.json; cp ../app/ios/App/App/Assets.xcassets/AppIcon.appiconset/AppIcon-512@2x.png "$SET/AppIcon-1024.png"
+            printf '%s' '{"images":[{"filename":"AppIcon-1024.png","idiom":"universal","platform":"ios","size":"1024x1024"}],"info":{"author":"xcode","version":1}}' > "$SET/Contents.json"
+            echo "App-Symbol der echten App eingesetzt"
+          fi
+      - name: Größenprüfung (Spielpaket, 20 größte Dateien; bricht über Grenze ab)
+        working-directory: godot
+        env:
+          GROESSE_MAX_MB: ${{ inputs.groesse_max_mb || '250' }}
+        run: python3 groesse_pruefen.py build/ios
+      - name: API-Schlüssel ablegen
+        env:
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+        run: |
+          if [ -z "$ASC_KEY_P8" ] || [ -z "$ASC_KEY_ID" ]; then echo "::error::Secrets ASC_KEY_P8/ASC_KEY_ID fehlen"; exit 1; fi
+          mkdir -p "$RUNNER_TEMP/keys"; printf '%s\n' "$ASC_KEY_P8" > "$RUNNER_TEMP/keys/AuthKey_$ASC_KEY_ID.p8"
+      - name: Archiv bauen (signiert)
+        working-directory: godot/build/ios
+        env:
+          TEAM: ${{ secrets.APPLE_TEAM_ID }}
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+        run: |
+          # UNSIGNIERT archivieren: so entsteht kein Apple-Development-Zertifikat je Lauf (Limit). Signiert wird erst beim Export (cloud-verwaltete Distribution).
+          xcodebuild -project RiftmereProbe.xcodeproj -scheme RiftmereProbe -configuration Release -destination 'generic/platform=iOS' \
+            -archivePath "$RUNNER_TEMP/Probe.xcarchive" archive \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" PROVISIONING_PROFILE_SPECIFIER="" DEVELOPMENT_TEAM="$TEAM" \
+            MARKETING_VERSION="${{ inputs.version || '0.1' }}" CURRENT_PROJECT_VERSION="${{ github.run_number }}" \
+            ${{ inputs.bundle_id == 'de.riftmere.app' && 'TARGETED_DEVICE_FAMILY="1,2"' || '' }} | tail -40
+          test -d "$RUNNER_TEMP/Probe.xcarchive"
+      - name: Zu TestFlight hochladen
+        env:
+          TEAM: ${{ secrets.APPLE_TEAM_ID }}
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+        run: |
+          cat > "$RUNNER_TEMP/Export.plist" <<PLIST
+          <?xml version="1.0" encoding="UTF-8"?>
+          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+          <plist version="1.0"><dict>
+            <key>method</key><string>app-store-connect</string>
+            <key>destination</key><string>upload</string>
+            <key>teamID</key><string>$TEAM</string>
+            <key>signingStyle</key><string>automatic</string>
+            <key>manageAppVersionAndBuildNumber</key><false/>
+          </dict></plist>
+          PLIST
+          xcodebuild -exportArchive -archivePath "$RUNNER_TEMP/Probe.xcarchive" -exportOptionsPlist "$RUNNER_TEMP/Export.plist" \
+            -exportPath "$RUNNER_TEMP/export" -allowProvisioningUpdates -authenticationKeyPath "$RUNNER_TEMP/keys/AuthKey_$ASC_KEY_ID.p8" \
+            -authenticationKeyID "$ASC_KEY_ID" -authenticationKeyIssuerID "$ASC_ISSUER_ID"
+          echo "Hochgeladen: ${{ inputs.app_name || 'Riftmere Probe' }} ${{ inputs.version || '0.1' }} (Build ${{ github.run_number }}, ${{ inputs.bundle_id || 'de.riftmere.godotprobe' }}). In App Store Connect → TestFlight nach einigen Minuten." >> "$GITHUB_STEP_SUMMARY"
+      - name: Schlüssel entfernen
+        if: always()
+        run: rm -rf "$RUNNER_TEMP/keys"

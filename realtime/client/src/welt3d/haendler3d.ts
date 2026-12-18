@@ -8,6 +8,8 @@ import { ladenZeigen } from "../laden";
 import { Npc3D } from "./npc3d";
 import { schildAn } from "./mitspieler";
 import { type Welt3D, figurWeit } from "./motor";
+import { ladenIstOffen } from "../ladensymbole";
+import { chatSystem } from "../welt";
 
 interface Umgebung { motor: Welt3D; ort: { x: number; y: number } }
 interface Haendler { l: Laden; npc: Npc3D; nm: HTMLElement; /** nur zeichnen, Antippen läuft über die Weltdaten (Handwerker) */ nurBild?: boolean; /** wendet sich gerade dem Helden zu (#100) */ zugewandt?: boolean }
@@ -16,7 +18,7 @@ const vorname = (l: Laden) => l.haendler.split(" ")[0];
 export function haendlerReden(l: Laden): void { const S = [l.gruss, ...(l.zeilen || [])], text = S[Math.floor(Math.random() * S.length)]; /* #141: zufällig eine der Zeilen */
   if (l.nurReden) { lokalesGespraech(l.haendler, [{ wer: l.haendler, text }], [{ id: "nein", text: "Auf Wiedersehen." }], () => [{ wer: l.haendler, text: l.tschuess }]); return; } /* #141: Bewohner ohne Laden */
   lokalesGespraech(l.haendler, [{ wer: l.haendler, text }], [{ id: "nein", text: "Nein danke." }, { id: "laden", text: "Laden ansehen" }],
-    (id) => { if (id === "laden") { ladenZeigen(l.id); return "zu"; } return [{ wer: l.haendler, text: l.tschuess }]; }); }
+    (id) => { if (id === "laden") { if (!ladenIstOffen(l)) return [{ wer: l.haendler, text: l.zu || "Hier ist zu." }]; /* geschlossen (Quest/Stadtstufe): der zu-Text statt des Fensters */ ladenZeigen(l.id); return "zu"; } return [{ wer: l.haendler, text: l.tschuess }]; }); }
 
 export class HaendlerWelt {
   private alle: Haendler[] = [];
@@ -27,7 +29,7 @@ export class HaendlerWelt {
   stelle(x: number, y: number): { x: number; y: number; text: string; tat: () => void; da: () => boolean; mehr: { text: string; sym: string; tat: () => void }[] } | null {
     let best: Haendler | null = null, bd = 1.3; for (const h of this.alle) { if (h.nurBild) continue; const d = Math.hypot(h.l.x - x, h.l.y - y); if (d < bd) { bd = d; best = h; } } if (!best) return null; const l = best.l;
     return { x: l.vor[0], y: l.vor[1] /* vor der Theke, auf der Marktseite */, text: `Mit ${vorname(l)} sprechen`, tat: () => haendlerReden(l), da: () => Math.hypot(l.x - this.u.ort.x, l.y - this.u.ort.y) <= 3.2,
-      mehr: l.nurReden ? [] : [{ text: "Laden ansehen", sym: "🛒", tat: () => ladenZeigen(l.id) }] }; }
+      mehr: l.nurReden ? [] : [{ text: "Laden ansehen", sym: "🛒", tat: () => { if (ladenIstOffen(l)) ladenZeigen(l.id); else chatSystem(l.zu || "Hier ist zu."); } }] }; }
   schritt(dt: number): void { const M = this.u.motor, o = this.u.ort;
     for (const h of this.alle) { const sichtbar = Math.hypot(h.l.x - o.x, h.l.y - o.y) < figurWeit(); /* #103 */ h.npc.gruppe.visible = sichtbar;
       if (sichtbar) { h.npc.gruppe.position.set(h.l.x, M.hoehe(h.l.x, h.l.y), h.l.y); h.npc.schritt(dt); }

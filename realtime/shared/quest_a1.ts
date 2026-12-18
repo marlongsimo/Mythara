@@ -13,7 +13,7 @@ const BEIL: Geben[] = [{ g: "holzbeil_training", name: "ein Trainingsbeil", fehl
 const WERKBANK: [number, number] = [6530.5, 6426.5], SCHEIBEN: [number, number] = [6434.5, 6461];
 const HILFE = ["Noch einmal, langsam:", "Zwei Flachs vom Feld im Osthof, an der Werkbank daneben zu Sehnen drehen.",
   "Zwei Eichen fällen – im Kreuzwald, gleich südwestlich vom Tor, stehen welche. An der Werkbank zwei Wachbögen schnitzen.",
-  "Sehne auf Bogen, im Rucksack. Dann fünf Treffer an den Scheiben links vom Tor. Mit dem Bogen, nicht mit der Faust."];
+  "Sehne auf Bogen, im Rucksack. Dann fünf Treffer an den Scheiben vor dem Südtor. Mit dem Bogen, nicht mit der Faust."];
 
 export const QUEST_A1: QuestDef = {
   id: A1, titel: "Sehnen für den Wachturm", ort: "Waldmark · Osthof", start: "Sprich mit Wachführerin Gesa Brandt am Südtor der Waldmark.",
@@ -35,7 +35,7 @@ export const QUEST_A1: QuestDef = {
     { id: "bespannen", text: "Die Wachbögen bespannen", ereignis: { art: "herstellen", rezept: "wachbogen" }, anzahl: 2, nach: ["sehnen", "schnitzen"],
       log: "Benutze im Rucksack je eine Bogensehne auf einem Wachbogen ({n:bespannen})." },
     { id: "schiessen", text: "Fünf Treffer an der Zielscheibe", ereignis: { art: "treffen", ziel: "zielscheibe", waffe: "fern" }, anzahl: 5, nach: ["bespannen"], wo: SCHEIBEN,
-      log: "Leg einen Wachbogen an und triff fünfmal die Zielscheiben links vom Südtor ({n:schiessen})." },
+      log: "Leg einen Wachbogen an und triff fünfmal die Zielscheiben vor dem Südtor ({n:schiessen})." },
   ],
   dialoge: {
     gesa: {
@@ -46,7 +46,7 @@ export const QUEST_A1: QuestDef = {
         { wenn: FERTIG, zeilen: ["Der Bogen hält? Natürlich hält er. Du hast ihn ja selbst gebaut.", "Die Scheiben stehen dir offen. Wenn du dort nichts mehr lernst, such dir lebende Ziele."], antworten: ["tschuess"] },
         { wenn: { ...LAEUFT, alle: true, hat: "wachbogen" }, zeilen: ["Fünf Treffer. Ich hab gezählt.", "Zeig her."], antworten: ["abgeben", "tschuess"] },
         { wenn: { ...LAEUFT, alle: true }, zeilen: ["Gut geschossen – aber wo ist der Bogen? Einen will ich für die Wache."], antworten: ["tschuess"] },
-        { wenn: { offen: ["schiessen"], erledigt: ["bespannen"] }, zeilen: ["Zwei Bögen mit Sehne. Jetzt beweis, dass sie taugen: fünf Treffer an den Scheiben links vom Tor ({n:schiessen})."], antworten: ["hilfe", "tschuess"] },
+        { wenn: { offen: ["schiessen"], erledigt: ["bespannen"] }, zeilen: ["Zwei Bögen mit Sehne. Jetzt beweis, dass sie taugen: fünf Treffer an den Scheiben vor dem Südtor ({n:schiessen})."], antworten: ["hilfe", "tschuess"] },
         { wenn: { erledigt: ["sehnen", "schnitzen"] }, zeilen: ["Sehnen und Bögen hast du. Sehne auf Bogen, im Rucksack – das schaffst du ohne Werkbank ({n:bespannen})."], antworten: ["hilfe", "tschuess"] },
         { wenn: { erledigt: ["flachs"], offen: ["sehnen"] }, zeilen: ["Flachs hast du. Jetzt ab an die Werkbank im Osthof und dreh zwei Sehnen draus ({n:sehnen})."], antworten: ["hilfe", "beil", "tschuess"] },
         { zeilen: ["Flachs vom Osthof, Eichen aus dem Kreuzwald, alles an der Werkbank zusammen. Steh nicht rum."], antworten: ["hilfe", "beil", "tschuess"] },

@@ -967,14 +967,14 @@
   {
    "id": "esse_tafelrast",
    "station": "esse",
-   "x": 7488,
-   "y": 7519.4
+   "x": 7488.0,
+   "y": 7533.4
   },
   {
    "id": "amboss_tafelrast",
    "station": "amboss",
-   "x": 7491,
-   "y": 7519.4
+   "x": 7491.0,
+   "y": 7533.4
   },
   {
    "id": "feuer_schneerast",

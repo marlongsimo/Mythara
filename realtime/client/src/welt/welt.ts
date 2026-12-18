@@ -9,6 +9,7 @@
 import { teleportAbreise } from "../echt3d/figur";
 import { symboleOrdnen } from "../symbolordnung";
 import Phaser from "phaser";
+import { datenOrdner, datenFetch } from "../daten";
 import { HELDEN } from "../../../shared/config";
 import { FELD_PX, CHUNK_FELDER, CHUNK_PX, HELD_PX, chunkName, inZone } from "../../../shared/welt/typen";
 import type { ChunkDaten, Region, Ausgang, Spawnzone, Platzierung, Interaktion, Figur, ObjektDef } from "../../../shared/welt/typen";
@@ -24,7 +25,8 @@ export const weltName = P.get("welt") || "";
 /** Adresse einer Datei der Welt (Chunks, Karten) bzw. eines Weltbilds (Gebäude, Bäume) – mit der Kennung des Weltbaus */
 export const weltDatei = (name: string): string => WELT.daten + name + (WELT.stand ? "?v=" + WELT.stand : "");
 export const weltBild = (pfad: string): string => WELT.bild + pfad + (WELT.stand ? "?v=" + WELT.stand : "");
-export const WELT = { start: weltName, bild: "../", daten: "welt/", /** Kennung des Weltbaus (welt.json „stand“): hängt an jeder Datei der Welt, damit Browser nach einem Umbau nicht alte Bilder zeigen */ stand: "",
+export const WELT = { start: weltName, bild: "../", /** Ordner der Weltdaten: von R2, solange es gilt (daten.ts, Leitstelle 05.12.: Umzug zu Cloudflare Pages), sonst lokal (setzbar: seite.ts) */
+  datenLokal: "welt/", get daten(): string { return this.datenLokal === "welt/" ? datenOrdner("echtzeit/welt/", "welt/") : this.datenLokal; }, set daten(v: string) { this.datenLokal = v; }, /** Kennung des Weltbaus (welt.json „stand“): hängt an jeder Datei der Welt, damit Browser nach einem Umbau nicht alte Bilder zeigen */ stand: "",
   hud: { profil: (_held: string): void => {}, titel: (_name: string, _unter: string): void => {}, karte: (): void => {} },
   ausgang: null as ((a: Ausgang) => boolean) | null,
   /** Region, in der man nach der Rückkehr aus einer Kampagne (?von=tor) steht – an ihrem ersten Startpunkt */
@@ -86,7 +88,7 @@ export class Welt extends Phaser.Scene {
   held = "schildwaechter"; ort = { x: 0, y: 0 }; rx = 0; ry = 0; laeuft = false; faehrt = false; drei: { drehen(rx: number, ry: number): [number, number] } | null = null; pfad: { x: number; y: number }[] = []; tasten: Record<string, boolean> = {};
   figur!: Phaser.GameObjects.Sprite; silhouette!: Phaser.GameObjects.Sprite; bildFigur = true; ring!: Phaser.GameObjects.Ellipse; marke!: Phaser.GameObjects.Ellipse;
   stick: { id: number; x: number; y: number; t: number; weit: number } | null = null;
-  nah: { text: string; tat: () => void } | null = null; hier = ""; gesperrt = false; /** stand eine gemerkte Stelle auf dem Gerät? (dann gilt die des Servers nicht) */ gemerkteStelle = false;
+  nah: { text: string; tat: () => void } | null = null; hier = ""; gesperrt = false; /** bewusst gewählte Startstelle (Tor, Rückkehr, Tod, Teleport, alte Gerätestelle ohne Zeitpunkt)? Dann gilt die des Servers nicht */ gemerkteStelle = false; /** wann die Stelle auf dem Gerät gemerkt wurde (ms, Gerätezeit) */ geraetStelleZeit?: number;
   /** Zähler für die Testanzeige */
   mess = { geholt: 0, gezeigt: 0, entladen: 0, laengsteMs: 0 };
   constructor() { super("welt"); }
@@ -96,6 +98,7 @@ export class Welt extends Phaser.Scene {
   preload() {
     const D = HELDEN[this.held]; const B = WELT.bild; if (D.figur) this.load.image("figur-" + this.held, B + D.figur); if (D.lauf) this.load.spritesheet("lauf-" + this.held, B + D.lauf, { frameWidth: 176, frameHeight: 176 }); this.load.image(this.held, B + D.bild);
     /* Erst das Verzeichnis der Welt, dann gleich die Chunks rund um den Start: So steht der Held beim ersten Bild schon auf festem Boden */
+    this.load.crossOrigin = "anonymous"; /* Weltdaten können von R2 kommen (CORS) */
     this.load.json("welt", WELT.daten + "welt.json?t=" + Math.floor(Date.now() / 60000));   /* das Verzeichnis selbst höchstens eine Minute zwischenspeichern */
     if (WELT.laden) WELT.laden(this);
     this.load.once("filecomplete-json-welt", () => { const w = this.cache.json.get("welt") as WeltIndex; if (!w || !w.regionen) return; WELT.stand = (w as unknown as { stand?: string }).stand || ""; for (const g of WELT.gesperrteRegionen) delete w.regionen[g]; this.index = w; this.gueltigSetzen(); const s = this.startPunkt();
@@ -120,7 +123,7 @@ export class Welt extends Phaser.Scene {
     /* gefallen oder Teleport: am Start der Waldmark */
     if (P.get("von") === "teleport" || P.get("von") === "tod") { try { localStorage.removeItem("ez_welt_pos"); } catch { /* privat */ } this.gemerkteStelle = true; return { x: s[0], y: s[1] }; }
     try { if (P.get("neu") === "1") localStorage.removeItem("ez_welt_pos"); const p = JSON.parse(localStorage.getItem("ez_welt_pos") || "null");
-      if (Array.isArray(p) && gilt(p[0], p[1], p[2])) { this.gemerkteStelle = true; return { x: p[0], y: p[1] }; } } catch { /* privat */ } /* die gemerkte Stelle – in jeder Region der Welt, nicht nur in der Waldmark */
+      if (Array.isArray(p) && gilt(p[0], p[1], p[2])) { if (typeof p[3] === "number") this.geraetStelleZeit = p[3]; else this.gemerkteStelle = true; return { x: p[0], y: p[1] }; } } catch { /* privat */ } /* die gemerkte Stelle – in jeder Region der Welt, nicht nur in der Waldmark */
     return { x: s[0], y: s[1] };
   }
   regionBei(x: number, y: number): RegionKopf | null { const cx = Math.floor(x / C), cy = Math.floor(y / C);
@@ -210,7 +213,7 @@ export class Welt extends Phaser.Scene {
   /** Einen Chunk holen: Gehraster und Objekte als Daten, das Bodenbild fertig entpackt – aber noch nicht als Textur */
   holen(st: Stueck) {
     st.stand = "holt"; const t0 = performance.now();
-    const daten = fetch(weltDatei(st.name + ".json")).then((r) => { if (!r.ok) throw new Error(String(r.status)); return r.json() as Promise<ChunkDaten>; });
+    const daten = datenFetch(weltDatei(st.name + ".json")).then((r) => { if (!r.ok) throw new Error(String(r.status)); return r.json() as Promise<ChunkDaten>; });
     const bild = new Image(); bild.decoding = "async"; if (!DREI) bild.src = weltDatei(st.name + ".webp");   /* in 3D wird der gemalte Boden nicht gebraucht */
     Promise.all([daten, DREI ? Promise.resolve() : bild.decode()]).then(([d]) => { if (this.stuecke.get(st.name) !== st) return; /* inzwischen wieder verworfen */
       st.daten = d; st.bild = DREI ? undefined : bild; st.stand = "bereit"; this.rasterDazu(d); this.mess.geholt++; this.mess.laengsteMs = Math.max(this.mess.laengsteMs, performance.now() - t0); })
@@ -405,7 +408,7 @@ export class Welt extends Phaser.Scene {
     const k = this.cameras.main; k.scrollX += (px - k.width / 2 - k.scrollX) * 0.15; k.scrollY += (py - 30 - k.height / 2 - k.scrollY) * 0.15;
     this.strom(); this.umsehen(); this.regionZeigen();
     { const r = this.regionBei(o.x, o.y), pk = $("#ez-karte-punkt"); if (r) { pk.style.left = (100 * (o.x / C - r.region.ursprung[0]) / r.region.chunks[0]) + "%"; pk.style.top = (100 * (o.y / C - r.region.ursprung[1]) / r.region.chunks[1]) + "%"; } }
-    if (this.time.now - this.gemerkt > 2000) { this.gemerkt = this.time.now; try { localStorage.setItem("ez_welt_pos", JSON.stringify([Math.round(o.x * 100) / 100, Math.round(o.y * 100) / 100, this.hier])); } catch { /* privat */ } }
+    if (this.time.now - this.gemerkt > 2000) { this.gemerkt = this.time.now; try { localStorage.setItem("ez_welt_pos", JSON.stringify([Math.round(o.x * 100) / 100, Math.round(o.y * 100) / 100, this.hier, Date.now()])); } catch { /* privat */ } }
     if (WELT.schritt) WELT.schritt(this, d);
     if (TEST) this.testWerte();
   }

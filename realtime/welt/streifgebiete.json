@@ -120,6 +120,12 @@
      "y": 6624.2,
      "r": 8,
      "grund": "Questort/Lesestelle ko_347_l"
+    },
+    {
+     "x": 7102.0,
+     "y": 6583.0,
+     "r": 18,
+     "grund": "Gehöft Seehof"
     }
    ],
    "modell": "vorhanden"
@@ -165,8 +171,8 @@
    ],
    "meiden": [
     {
-     "x": 7098.0,
-     "y": 6121.0,
+     "x": 7094.0,
+     "y": 6118.0,
      "r": 16,
      "grund": "Ort Stens Kate"
     },
@@ -203,7 +209,14 @@
     6851,
     5331
    ],
-   "meiden": [],
+   "meiden": [
+    {
+     "x": 6790.0,
+     "y": 5233.0,
+     "r": 30,
+     "grund": "Dorf Firnrast"
+    }
+   ],
    "modell": "vorhanden"
   },
   {
@@ -226,20 +239,20 @@
    ],
    "meiden": [
     {
-     "x": 6304.8,
-     "y": 6827.9,
+     "x": 6301.0,
+     "y": 6829.0,
      "r": 16,
      "grund": "Ort Die Steinernen Wächter"
     },
     {
-     "x": 6346.6,
-     "y": 6794.5,
+     "x": 6336.7,
+     "y": 6787.2,
      "r": 16,
      "grund": "Ort Regenstein"
     },
     {
-     "x": 6305.9,
-     "y": 6829.8,
+     "x": 6301.0,
+     "y": 6831.2,
      "r": 8,
      "grund": "Questort/Lesestelle ko_452_l"
     },
@@ -250,8 +263,8 @@
      "grund": "Questort/Lesestelle ko_475_l"
     },
     {
-     "x": 6346.6,
-     "y": 6796.8,
+     "x": 6336.7,
+     "y": 6789.4,
      "r": 8,
      "grund": "Questort/Lesestelle ko_481_l"
     }

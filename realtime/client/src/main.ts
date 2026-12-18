@@ -2,6 +2,9 @@
  * Mythara Echtzeit – der Client: zeigt die Welt isometrisch, nimmt Klicks und Tasten entgegen, schickt sie als Eingaben
  * und stellt dar, was die Simulation zurückmeldet. Er entscheidet nichts über Treffer oder Schaden.
  */
+import "./adminspeicher"; /* ganz zuerst: in Riftmere Admin eigener Namensraum im lokalen Speicher (Migration 061) */
+import "./adminspielstand"; /* Riftmere Admin: Spielstand wählen und setzen (window.RIFT_ADMIN) */
+import "./etappenbrowser"; /* Etappen je Welt: Plätze, Weltobjekte, Quests nach der Nachricht des Servers */
 import "./uimass"; /* Maßstab der Oberfläche (Bildpunkte, --uz) */
 import "./fehlermelden"; /* früh: sammelt die letzten Konsolenfehler für „Fehler melden“ */
 import "./updateband"; /* #209: Countdown-Band vor einem Update (hört auf „ez-update“) */
@@ -37,6 +40,11 @@ import { SYMBOL, symbolBild } from "./symbole";
 import { adresseErlaubt } from "./freigabe";
 import { rundeKarte, karteFolgen, rahmenTasten, taschenTafel, questTafel } from "./rahmen";
 import DEKOR from "./dekor.json"; // Maße und Fackelplätze, erzeugt von werkzeug/dekor.py
+import { sprache } from "../../shared/sprache";
+import { beobachten, phaserTexteUebersetzen } from "./domsprache";
+phaserTexteUebersetzen(Phaser as never, sprache()); /* Beschriftungen in der Spielwelt (Leinwand) */
+/* Englisch: Texte der Oberfläche werden beim Erscheinen umgesetzt (domsprache.ts); Deutsch bleibt unberührt */
+{ const los = () => { if (sprache() === "en") beobachten("en"); }; if (document.body) los(); else document.addEventListener("DOMContentLoaded", los); }
 
 const P = new URLSearchParams(location.search), $ = (s: string) => document.querySelector(s) as HTMLElement;
 /* Adresse des Spielservers. Leer = der Browser rechnet selbst. Wird nach dem Einrichten des Servers hier eingetragen; ?server=… überschreibt zum Testen. */
@@ -131,11 +139,9 @@ class Spiel extends Phaser.Scene {
     this.input.on("pointerdown", (p: Phaser.Input.Pointer) => this.druck(p));
     this.input.on("pointermove", (p: Phaser.Input.Pointer) => { if (this.stick && p.id === this.stick.id) this.knueppel(p); else if (!p.wasTouch) this.zeiger = this.zuWelt(p); });
     this.input.on("pointerup", (p: Phaser.Input.Pointer) => { if (this.stick && p.id === this.stick.id) { this.stick = null; $("#ez-stick").hidden = true; this.richtung(0, 0); } });
-    const taste = (ev: KeyboardEvent, an: boolean) => { const k = ev.key.toLowerCase(); if (["w", "a", "s", "d", "arrowup", "arrowdown", "arrowleft", "arrowright"].includes(k)) { ev.preventDefault(); this.tasten[k] = an; const t = this.tasten; this.richtung((t.d || t.arrowright ? 1 : 0) - (t.a || t.arrowleft ? 1 : 0), (t.s || t.arrowdown ? 1 : 0) - (t.w || t.arrowup ? 1 : 0)); } else if (an && (k === "q" || k === "e" || k === "r")) this.faehig(k); else if (an && k === "1") this.angriff(); else if (an && (k === "2" || k === "3" || k === "4")) this.faehig(({ 2: "q", 3: "e", 4: "r" } as Record<string, Taste>)[k]); else if (an && (k === " " || k === "f" || k === "tab")) { ev.preventDefault(); if (this.netz) this.netz.sende({ t: "modus" }); } };
+    const taste = (ev: KeyboardEvent, an: boolean) => { const k = ev.key.toLowerCase(); if (["w", "a", "s", "d", "arrowup", "arrowdown", "arrowleft", "arrowright"].includes(k)) { ev.preventDefault(); this.tasten[k] = an; const t = this.tasten; this.richtung((t.d || t.arrowright ? 1 : 0) - (t.a || t.arrowleft ? 1 : 0), (t.s || t.arrowdown ? 1 : 0) - (t.w || t.arrowup ? 1 : 0)); } };
     window.addEventListener("keydown", (ev) => { if (!ev.repeat) taste(ev, true); }); window.addEventListener("keyup", (ev) => taste(ev, false));
     window.addEventListener("blur", () => { this.tasten = {}; this.richtung(0, 0); });
-    for (const b of Array.from(document.querySelectorAll<HTMLElement>("[data-taste]"))) b.addEventListener("pointerdown", (ev) => { ev.preventDefault(); ev.stopPropagation(); if (b.dataset.taste === "a") this.angriff(); else this.faehig(b.dataset.taste as Taste); });
-    $("#ez-modus").addEventListener("pointerdown", (ev) => { ev.preventDefault(); ev.stopPropagation(); if (this.netz) this.netz.sende({ t: "modus" }); });
     $("#ez-neu").addEventListener("click", () => this.netz.sende({ t: "neu" }));
     const d = this.scene.settings.data as { held?: string; mit?: string[] }; if (kampfJetzt) { document.body.classList.add("kampagne"); this.rahmenKampf(); const zi = $("#ez-ziel"); zi.textContent = kampfJetzt.ziel; zi.hidden = false; this.starte(kampfJetzt.held, kampfJetzt.mit); } else if (d && d.held) this.starte(d.held, d.mit || []); else wahlZeigen((held, mit) => this.starte(held, mit));
   }
@@ -349,10 +355,6 @@ class Spiel extends Phaser.Scene {
     { const bild = $("#ez-ich-bild") as HTMLImageElement, src = "../" + D.bild; if (bild.dataset.src !== src) { bild.dataset.src = src; bild.src = src; } const st = $("#ez-ich-stufe"); st.hidden = !z.ich.stufe; if (z.ich.stufe) st.textContent = "St. " + z.ich.stufe; }
     this.gefolge(z, ich[0]); if (FLACH) this.kartePunkte(z);
     const sym = SYMBOL[ich[2]] || {};
-    for (const [taste, cd, def] of [["q", z.ich.cdQ, D.q], ["e", z.ich.cdE, D.e], ["r", z.ich.cdR, D.r]] as const) { const el = $(`[data-taste="${taste}"]`); el.classList.toggle("zu", cd > 0); el.style.setProperty("--cd", cd > 0 ? String(Math.min(1, cd / def.zeit)) : "0"); (el.querySelector("u") as HTMLElement).textContent = cd > 0 ? String(Math.ceil(cd)) : "";
-      const k = el.querySelector("small") as HTMLElement; if (k.textContent !== def.name) { k.textContent = def.name; el.title = `${taste.toUpperCase()} · ${def.name}: ${def.text}`; (el.querySelector("img") as HTMLImageElement).src = symbolBild(sym[taste] || "sterne"); } }
-    { const an = $('[data-taste="a"]'), src = symbolBild((sym.modi || [])[z.ich.modus] || "hieb"), img = an.querySelector("img") as HTMLImageElement; if (img.dataset.src !== src) { img.dataset.src = src; img.src = src; an.title = `1 · Angriff (${W.name}): nächsten Gegner angreifen`; } }
-    const mo = $("#ez-modus"), mt = `<img alt="" src="${symbolBild((sym.modi || [])[z.ich.modus] || "hieb")}"><b>⇄</b><small>${W.name}</small>`; if (mo.dataset.h !== mt) { mo.dataset.h = mt; mo.innerHTML = mt; mo.title = `${W.name}: ${W.text} · Wechseln zu ${D.modi[z.ich.modus ? 0 : 1].name} (Leertaste)`; mo.classList.toggle("zwei", z.ich.modus === 1); }
     const ende = $("#ez-ende"); if (FLACH) { if (z.phase === "sieg" && !this.gewonnen && !WEG) { this.gewonnen = true; $("#ez-ziel").hidden = true; if (z.pr === 1 && kampfJetzt && P0.get("ort")) probeGeschafft(P0.get("ort") as string, kampfJetzt.karte);
       /* Der Kampf endet nicht von selbst: Man kann weiter herumlaufen und Seelensplitter aufheben, bis man ihn über den Knopf verlässt. */
       const kn = $("#ez-dorf-knopf"), raus = () => { kn.textContent = "Kampf verlassen"; kn.hidden = false; kn.onclick = () => { kn.hidden = true; const n = this.z ? this.z.splitter : 0;
@@ -365,7 +367,7 @@ class Spiel extends Phaser.Scene {
         this.tebbeReden = () => { if (!this.tebbeOffen || !this.tebbeNah) return; this.tebbeOffen = false; kn.hidden = true; this.tebbeRuf!.setVisible(false); $("#ez-ziel").hidden = true; this.richtung(0, 0); this.netz.sende({ t: "halt" });
           void plaudern("Tebbe", [{ text: "Der Junge kauert an der Mühlenwand, die Katze an sich gedrückt. Eine Zunge hat ihn am Bein erwischt." }, { wer: "Tebbe", text: "Am Wehr sitzt eine. So groß wie ein Kalb. Und über ihr sind Lichter. Sie schaut die ganze Zeit nach oben." }], [], "Komm, ich bringe dich zu Lene").then(raus); };
         kn.onclick = () => this.tebbeReden && this.tebbeReden(); window.addEventListener("keydown", (ev) => { if ((ev.key === "e" || ev.key === "E") && this.tebbeReden) this.tebbeReden(); }); }
-      else raus(); } } else if (z.phase === "sieg") { if (ende.hidden) { ende.hidden = false; $("#ez-ende-text").textContent = `Der Knochenfürst und seine Wächter sind besiegt. Zeit ${m}:${String(sek).padStart(2, "0")} · ${z.splitter} Erbsplitter`; } } else ende.hidden = true;
+      else raus(); } } else if (z.phase === "sieg") { if (ende.hidden) { ende.hidden = false; $("#ez-ende-text").textContent = `Die Knochenwächter sind besiegt. Zeit ${m}:${String(sek).padStart(2, "0")} · ${z.splitter} Erbsplitter`; } } else ende.hidden = true;
   }
   update() {
     const jetzt = this.time.now;
@@ -373,7 +375,7 @@ class Spiel extends Phaser.Scene {
       if (nah !== this.tebbeNah) { this.tebbeNah = nah; const kn = $("#ez-dorf-knopf"); kn.textContent = "Mit Tebbe sprechen" + (HANDY ? "" : "  [E]"); kn.hidden = !nah; } }
     for (const [id, b] of this.bilder) { const o = this.ort(b, jetzt), p = iso(o.x, o.y); b.c.setPosition(p.x, p.y).setDepth(tief(o.x, o.y) + 5); const m = (b.kopf as unknown as { m?: Phaser.GameObjects.Graphics }).m; if (m) m.setPosition(p.x, p.y + b.kopf.y);
       if (id === this.ichId) { const k = this.cameras.main; k.scrollX += (p.x - k.width / 2 - k.scrollX) * 0.15; k.scrollY += (p.y - 30 - k.height / 2 - k.scrollY) * 0.15;
-        if (WEG && KK && KK.ursprung && this.time.now - this.weltGemerkt > 2000) { this.weltGemerkt = this.time.now; if (!this.gefallen) try { localStorage.setItem("ez_welt_pos", JSON.stringify([Math.round((KK.ursprung[0] + o.x) * 100) / 100, Math.round((KK.ursprung[1] + o.y) * 100) / 100, KK.weltRegion])); } catch { /* privat */ } } /* wer hier aufhört, beginnt wieder hier */
+        if (WEG && KK && KK.ursprung && this.time.now - this.weltGemerkt > 2000) { this.weltGemerkt = this.time.now; if (!this.gefallen) try { localStorage.setItem("ez_welt_pos", JSON.stringify([Math.round((KK.ursprung[0] + o.x) * 100) / 100, Math.round((KK.ursprung[1] + o.y) * 100) / 100, KK.weltRegion, Date.now()])); } catch { /* privat */ } } /* wer hier aufhört, beginnt wieder hier */
         if (WEG) { this.ausgaengePruefen(o.x, o.y); const t = tief(o.x, o.y) + 5; for (const d of this.deko) { const hinter = d.depth > t && Math.abs(d.x - p.x) < d.displayWidth * 0.42 && p.y < d.y && p.y > d.y - d.displayHeight * 0.95; /* Held hinter der Krone: Baum durchsichtig */
           const soll = hinter ? 0.42 : 1; if (Math.abs(d.alpha - soll) > 0.01) d.setAlpha(d.alpha + (soll - d.alpha) * 0.2); } } } }
     const zb = this.z && this.z.ich.zielId ? this.bilder.get(this.z.ich.zielId) : undefined; if (zb && !zb.tot) { this.zielMarke.setVisible(true).setPosition(zb.c.x, zb.c.y); } else this.zielMarke.setVisible(false);
@@ -393,7 +395,7 @@ function wahlZeigen(los: (held: string, mit: string[]) => void, zurueck?: () => 
           <li><b>1 – Angriff</b>: den nächsten Gegner angreifen (läuft hin, wenn er zu weit weg ist)</li>${(["q", "e", "r"] as const).map((t, i) => `<li><b>${i + 2} oder ${t.toUpperCase()} – ${esc(D[t].name)}</b> (alle ${D[t].zeit} s): ${esc(D[t].text)}</li>`).join("")}<li>${esc(D.passiv)}</li></ul></div>
       <p class="ez-klein">Du ziehst mit genau einem Helden los und levelst nur ihn. Wechseln kannst du ihn nur in der Waldmark.</p>
       <div class="ez-knoepfe"><button type="button" id="ez-los">${wort ? wort.los : "In den Riss"}</button>${zurueck ? `<button type="button" id="ez-zurueck">${wort ? wort.zurueck : "Zurück ins Dorf"}</button>` : ""}<a href="../">← zur Startseite</a></div>
-      <p class="ez-klein unten">Zwölf Knochenwächter in fünf Gruppen, in der Siegelkammer der Knochenfürst. Treffer: Angriffswurf gegen Verteidigungswurf, dann Schadenswurf. Alle Werte sind Startwerte.</p></div>`; };
+      <p class="ez-klein unten">Zwölf Knochenwächter in fünf Gruppen. Treffer: Angriffswurf gegen Verteidigungswurf, dann Schadenswurf. Alle Werte sind Startwerte.</p></div>`; };
   zeichne(); el.hidden = false;
   el.onclick = (ev) => { const t = ev.target as HTMLElement, h = t.closest<HTMLElement>("[data-held]"), m = t.closest<HTMLElement>("[data-mit]");
     if (h) { WAHL.held = h.dataset.held as string; WAHL.mit = WAHL.mit.filter((x) => x !== WAHL.held); zeichne(); }

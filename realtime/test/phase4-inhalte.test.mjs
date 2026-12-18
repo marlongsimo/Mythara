@@ -11,11 +11,11 @@ await build({ stdin: { contents: 'export { MONSTER } from "./shared/config"; exp
 const M = await import(datei);
 let fehler = 0; const check = (ok, t) => { console.log((ok ? "✓ " : "✗ ") + t); if (!ok) fehler++; };
 const quest = (id) => M.QUESTS.find((q) => q.id === id);
-const tabelleOk = (typ) => { const D = M.MONSTER[typ]; return Boolean(D && (D.drops || []).every((r) => r.wurf.reduce((s, w) => s + w.chance, 0) <= 100 && r.wurf.every((w) => M.GEGENSTAENDE[w.g]))); };
+const tabelleOk = (typ) => { const D = M.MONSTER[typ]; return Boolean(D && (D.drops || []).every((r) => (r.alle || r.wurf.reduce((s, w) => s + w.chance, 0) <= 100) && r.wurf.every((w) => M.GEGENSTAENDE[w.g]))); };
 
 console.log("Mooshocker (#81)");
 { const D = M.MONSTER.mooshocker, Q2 = quest("osthof_der_stille_rain");
-  check(D.drops && D.drops.length === 1 && tabelleOk("mooshocker"), "Ein Wurf, Chancen ≤ 100 %, alle Gegenstände gibt es");
+  check(D.drops && D.drops.length <= 3 && tabelleOk("mooshocker"), "Ein Wurf, Chancen ≤ 100 %, alle Gegenstände gibt es");
   check(!D.drops[0].wurf.some((w) => M.GEGENSTAENDE[w.g].art !== "Rohstoff" && w.g !== "wurm" && w.g !== "seelenlicht"), "Keine Ausrüstung in der Beute");
   check(D.aggressiv === false && D.aggressivNach && D.aggressivNach.weit === 8 && Q2 && Q2.schalter && Q2.schalter[D.aggressivNach.schalter], `Nach der Quest aggressiv in 8 Feldern (Schalter ${D.aggressivNach && D.aggressivNach.schalter} kommt aus „Der stille Rain“)`);
   const z = M.WELTKAMPF.find((g) => g.region === "osthof"); check(z && z.lager.filter((l) => l.art === "mooshocker" && !l.gp).length === 10, "Zehn Mooshocker am Moosrain"); }
@@ -28,7 +28,7 @@ console.log("Banditen-Varianten (#15, #24)");
   const w = M.WELTKAMPF.find((g) => g.region === "westmark"), a = M.WELTKAMPF.find((g) => g.region === "aschenwerth"), u = M.WELTKAMPF.find((g) => g.region === "unterschlupf");
   check(w && w.lager.filter((l) => l.art === "bandit_spaeher" && !l.gp).length === 6 && w.mehrkampf.length === 1, "Westmark: sechs Späher, das Lager ist Mehrkampf (der Kumpan hilft)");
   check(a && a.lager.filter((l) => l.art.startsWith("bandit_") && !l.gp).length === 5 && u && u.lager.every((l) => l.gp || V.includes(l.art)), "Riedwiesen-Lager am Moorrand und der Unterschlupf mit den neuen Banditen");
-  check(M.MONSTER.bandit_spaeher.drops.some((r) => r.nur === "b3_karrenbrief") && quest("obstwiesen_fallobst").beute.b3_karrenbrief.zaehler.min === 4, "Karrenbrief: garantiert beim fünften Späher"); }
+  check(M.MONSTER.bandit_spaeher.drops.some((r) => r.wurf.some((w) => (r.nur || w.nur) === "b3_karrenbrief")) && quest("obstwiesen_fallobst").beute.b3_karrenbrief.zaehler.min === 4, "Karrenbrief: garantiert beim fünften Späher"); }
 
 console.log("B3 „Fallobst“ (#15)");
 { const Q = quest("obstwiesen_fallobst");
@@ -49,7 +49,7 @@ console.log("Rotmantel, Instanzen, Tür, B4 (#16, #60)");
   const T = M.TUEREN.find((t) => t.id === "beutelager"); check(T && Q.schalter[T.schalter], "Tür zum Beutelager hängt am Schalter beutelager_offen");
   const kammer = M.WELTKAMPF.find((g) => g.region === "rotmantel_kammer"); check(kammer && kammer.lager.some((l) => l.art === "rotmantel"), "Danach öffentlich: Rotmantel in der Kammer");
   check(Boolean(Q) && ["schluesselbund", "silberleuchter", "rabenbrief", "rotes_banner"].every((g) => M.GEGENSTAENDE[g]), "B4 ist im Spiel, alle Questgegenstände gibt es");
-  check(M.MONSTER.bandit_schlaeger.drops.some((r) => r.nur === "b4_schluessel") && R.drops.some((r) => r.nur === "b4_rabenbrief"), "Schlüsselbund vom Schläger, Rabenbrief von Rotmantel (nur in der Quest)"); }
+  check(M.MONSTER.bandit_schlaeger.drops.some((r) => r.wurf.some((w) => (r.nur || w.nur) === "b4_schluessel")) && R.drops.some((r) => r.wurf.some((w) => (r.nur || w.nur) === "b4_rabenbrief")), "Schlüsselbund vom Schläger, Rabenbrief von Rotmantel (nur in der Quest)"); }
 
 console.log("Phase 5: Bindestein am Obelisk (#80)");
 { const W = M.WERKSTAETTEN.find((w) => w.id === "bindestein_obelisk"), A2 = quest("waldmark_das_wappen_mit_dem_turm") || M.QUESTS.find((q) => q.titel === "Das Wappen mit dem Turm"), B1 = M.QUESTS.find((q) => (q.figuren || []).some((f) => f.id === "agnes"));

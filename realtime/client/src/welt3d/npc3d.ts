@@ -7,6 +7,7 @@
  *   treten ab und zu vor die Tür und gehen dann wieder hinein. Wege über die Wegsuche der Welt (Wände, Möbel).
  * Immer 3D (auch mit ?held3d=0): in der Welt gibt es keine 2D-Figuren mehr.
  */
+import { schattenFleck } from "./fleck";
 import { RUHE_TEMPO } from "./held3d";
 import { reiseStelle, type Reise } from "../../../shared/reisende";
 import { tierStelle, TIERARTEN, type Tierplatz } from "../../../shared/tiere";
@@ -23,10 +24,10 @@ export const NPC3D: Record<string, string> = { wache: "stadtwache3d" };
 type Feld = { x: number; z: number };
 /** Wer wo umherläuft: drinnen = Felder im Haus (x0..x1, z0..x1 einschließlich), draussen = Felder vor der Tür */
 export const WANDERER: { chunk: string; datei: string; drinnen: [number, number, number, number]; draussen: [number, number, number, number] | null }[] = [
-  /* Nia in ihrem Salon an der Nordostecke des Marktplatzes der Waldmark (waldmark_salon_01, Tür nach Süden bei 6458/6428) */
-  { chunk: "201_200", datei: "npc.nia", drinnen: [6457, 6425, 6460, 6427], draussen: [6456, 6429, 6461, 6430] },
-  /* der Bürgermeister im Erdgeschoss des Rathauses an der Westseite des Marktplatzes (waldmark_rathaus_01, Tür nach Süden bei 6438–6439/6427); bleibt drinnen */
-  { chunk: "201_200", datei: "npc.buergermeister_waldmark", drinnen: [6435, 6421, 6442, 6426], draussen: null },
+  /* Nia in ihrem Salon an der Nordostecke des Marktplatzes der Waldmark (waldmark_salon_holz_01, Tür nach Süden bei 6465/6428; Stand Waldmark-Ordnung 12/2026) */
+  { chunk: "201_200", datei: "npc.nia", drinnen: [6465, 6426, 6467, 6427], draussen: [6463, 6429, 6468, 6430] },
+  /* der Bürgermeister im Erdgeschoss des Rathauses an der Westseite des Marktplatzes (waldmark_rathaus_holz_01, Tür nach Süden bei 6437–6439/6419); bleibt drinnen */
+  { chunk: "201_200", datei: "npc.buergermeister_waldmark", drinnen: [6435, 6414, 6441, 6418], draussen: null },
   /* vier Leute schlendern über den gepflasterten Marktplatz der Waldmark (um den Brunnen) */
   ...(["npc.marktfrau", "npc.alter_bauer", "npc.junger_knecht", "npc.fischer"] as const) /* die Kräuterfrau steht jetzt am Tränkestand (shared/laeden.ts) */.map((datei, i) => ({ chunk: i < 2 ? "201_200" : "201_201", datei, drinnen: [6442, 6428, 6455, 6437] as [number, number, number, number], draussen: null })),
 ];
@@ -50,8 +51,8 @@ const abstand = (f: Npc3D): number => { if (!f.gruppe.parent) return Infinity; f
 export function npcNahLaden(x: number, z: number, jetzt = performance.now()): number { heldX = x; heldZ = z; if (jetzt < pruefen || !offen.size) return 0; pruefen = jetzt + 250; let n = 0;
   for (const f of [...offen]) if (abstand(f) <= NAH_LADEN) { void f.laden(); n++; } return n; }
 /** Vor „Welt bereit“: alle Figuren im Sichtradius aufbauen und warten, bis sie stehen (keine Platzhalter, kein Aufploppen vor dem Spieler) */
-export function npcNahBereit(x: number, z: number): Promise<void> { heldX = x; heldZ = z; const warten: Promise<void>[] = [];
-  for (const f of [...offen, ...laufend]) if (abstand(f) <= NAH_LADEN) warten.push(f.laden()); return Promise.all(warten).then(() => undefined); }
+export function npcNahBereit(x: number, z: number, weit = NAH_LADEN): Promise<void> { heldX = x; heldZ = z; const warten: Promise<void>[] = []; /* weit: am Handy nur, was sichtbar ist (Startpfad 02.12.) – der Rest lädt danach */
+  for (const f of [...offen, ...laufend]) if (abstand(f) <= weit) warten.push(f.laden()); return Promise.all(warten).then(() => undefined); }
 /** Figuren, deren Modell gerade geladen wird (für npcNahBereit) */
 const laufend = new Set<Npc3D>();
 /** Nach „Welt bereit“: die Modelldateien der übrigen Figuren im Hintergrund vorladen – die nächsten zuerst, damit sie da sind, bevor man hinläuft */
@@ -79,7 +80,7 @@ export class Npc3D {
   private aktion: THREE.AnimationAction | null = null; private name = ""; private wurzel: THREE.Object3D | null = null; dreh = 0; private zielDreh = 0;
   private ladend: Promise<void> | null = null;
   /** Das Modell wird erst aufgebaut, wenn die Figur in die Nähe des Helden kommt (npcNahLaden) – Ladezeit 01.12. */
-  constructor(readonly datei: string, private ersatz?: THREE.Object3D, private hoehe = HOEHE) { this.gruppe.userData.npc3d = this; offen.add(this); weiter(); }
+  constructor(readonly datei: string, private ersatz?: THREE.Object3D, private hoehe = HOEHE) { this.gruppe.userData.npc3d = this; offen.add(this); weiter(); schattenFleck(this.gruppe, hoehe / 1.8); } /* Handy: Fleck statt Schatten */
   /** jetzt laden (einmal) */
   laden(): Promise<void> { if (this.ladend) return this.ladend; offen.delete(this); vorgeladen.add(this.datei); laufend.add(this);
     return (this.ladend = vorlage(this.datei).then(async (v) => { const w = SkeletonUtils.clone(v.szene); w.scale.setScalar(this.hoehe / 1.8);
@@ -122,7 +123,7 @@ export class TierFigur {
 /** #170: ein Skilling-Pet, das seinem Spieler folgt (shared/pets.ts petFolgen; Modelle von Figuren mit ruhe, gehen, laufen, freude) */
 export class PetFigur {
   readonly npc: Npc3D; x: number; z: number; private freudeT = 0;
-  constructor(private u: Umgebung, readonly id: string, x: number, z: number) { this.npc = new Npc3D(PETS[id] ? PETS[id].datei : "pet.nagbert", undefined, 1.8); this.x = x + 1; this.z = z + 1; this.setzen(); }
+  constructor(private u: Umgebung, readonly id: string, x: number, z: number) { this.npc = new Npc3D(PETS[id] ? PETS[id].datei : "pet.nagbert", undefined, 1.8); this.npc.gruppe.userData.ohneKarte = true; /* Pets nie auf der Minikarte (Wunsch 08.12.) */ this.x = x + 1; this.z = z + 1; this.setzen(); }
   private setzen() { this.npc.gruppe.position.set(this.x, this.u.hoehe(this.x, this.z), this.z); }
   /** Freude beim Fund: einmal die Bewegung „freude“ (1 s) */
   freude() { this.freudeT = 1; }

@@ -1,0 +1,10 @@
+{
+"Beschreib kurz, was passiert ist. Ort, Gerät und Spielversion schicken wir automatisch mit.": "Briefly describe what happened. We send location, device and game version automatically.",
+"Bitte beschreib den Fehler mit mindestens {1} Zeichen.": "Please describe the problem in at least {1} characters.",
+"Danke – deine Fehlermeldung ist eingegangen.": "Thanks – your report has been received.",
+"Senden": "Send",
+"Senden hat nicht geklappt. Versuch es gleich noch einmal.": "Sending failed. Please try again in a moment.",
+"Was ist passiert?": "What happened?",
+"Wird gesendet …": "Sending …",
+"Zum Beispiel: Beim Öffnen der Bank bleibt das Fenster leer …": "For example: when I open the bank, the window stays empty …"
+}

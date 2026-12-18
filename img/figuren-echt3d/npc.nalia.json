@@ -1,39 +1,24 @@
 {
  "teile": {
-  "kleidung.gewand": {
-   "art": "huelle",
-   "platz": "kutte",
-   "bewegungen": []
-  },
-  "kleidung.kopftuch": {
-   "art": "huelle",
-   "platz": "kopftuch",
-   "bewegungen": []
-  },
   "koerper": {
    "art": "koerper",
    "platz": null,
    "bewegungen": []
-  },
-  "werkzeug.reuse": {
-   "art": "starr",
-   "platz": "hand_r",
-   "bewegungen": [
-    "ruhe",
-    "gehen"
-   ]
   }
  },
  "aktionen": {
   "gehen": {
-   "bilder": 8,
-   "rate": 8,
+   "bilder": 21,
+   "rate": 30,
    "schleife": true
   },
   "ruhe": {
-   "bilder": 6,
-   "rate": 6,
+   "bilder": 193,
+   "rate": 30,
    "schleife": true
   }
- }
+ },
+ "hoehe": 1.7,
+ "dreiecke": 2946,
+ "baukasten": "v4"
 }

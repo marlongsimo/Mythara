@@ -24,7 +24,7 @@ export const QUEST_S4: QuestDef = {
   geber: "bodo",
   figuren: [BODO, TEBBE],
   voraussetzungen: [
-    { text: "„Wasser auf die Mühle“ abgeschlossen", wenn: { quest: { id: B2, phase: ["fertig"] } } },
+    { text: "„Das Wehr“ abgeschlossen", wenn: { quest: { id: B2, phase: ["fertig"] } } },
     { text: "Holzfällerei 10", wenn: { skill: { k: "holzfaellerei", min: 10 } } },
   ],
   schritte: [

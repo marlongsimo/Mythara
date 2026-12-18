@@ -1,0 +1,23 @@
+NPC-Baukasten (Splitterlande) – Mann 1,80 m / Frau 1,70 m
+Gleiches Skelett wie die Spielfiguren: Skeleton_Humanoid, 43 Knochen.
+
+NPC_Basis_<Mann|Frau>.glb
+- Körper in 5 Teilen: NPC_<Mann|Frau>_Head / _UpperBody / _Hands / _LowerBody / _Feet
+- Materialien:
+  Skin  -> Hauttextur. Hautton wechseln: Textur gegen eine aus "Hauttoene" tauschen
+           (Hell, Mittel, Oliv, Braun, Dunkel, SehrDunkel).
+  Shirt, Pants, Belt, Shoes -> neutrale Graustufentextur x Farbe (baseColorFactor).
+           Umfärben = nur den Farbwert ändern.
+- Frisuren: Hair_* (je NPC eine einblenden oder keine)
+- Bärte (nur Mann): Beard_* (eine oder keine)
+- Gesichtsdetails: Kopf_Falten, Kopf_Narbe (optional einblenden)
+- Morphs (Blendshapes) für Kopfformen: Kantig, Rund, Schmal, Alt, NaseGross (je 0..1, frei mischbar).
+  Haare, Bärte, Gesichtsdetails und das Kopftuch haben dieselben Morphs -> immer mit dem Kopf zusammen setzen.
+- Animationen: Idle, Walk, Run.
+
+NPC_Schmied_<Mann|Frau>.glb (Rolle Schmied)
+- NPC_Schmied_Schuerze      Lederschürze mit Nackenriemen, Hüftband, Tasche
+- NPC_Schmied_Guertelzeug   Hammer in der Gürtelschlaufe (rechts) + Ledertasche (links), feste Farben
+- NPC_Schmied_Kopftuch      Kopftuch -> beim Tragen Hair_* ausblenden (Bärte bleiben)
+- NPC_Schmied_Handschuhe    Slot Hände -> beim Tragen NPC_*_Hands ausblenden
+- Umfärbbar über das Material "..._Farbe" (Schürze, Kopftuch, Handschuhe), Nieten/Hammer bleiben gleich.

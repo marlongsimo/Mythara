@@ -1,0 +1,31 @@
+{
+ "teile": {
+  "koerper": {
+   "art": "koerper",
+   "platz": null,
+   "bewegungen": []
+  }
+ },
+ "aktionen": {
+  "ruhe": {
+   "bilder": 74,
+   "rate": 24,
+   "schleife": true
+  },
+  "gehen": {
+   "bilder": 66,
+   "rate": 24,
+   "schleife": true
+  },
+  "laufen": {
+   "bilder": 37,
+   "rate": 24,
+   "schleife": true
+  },
+  "freude": {
+   "bilder": 74,
+   "rate": 24,
+   "schleife": false
+  }
+ }
+}

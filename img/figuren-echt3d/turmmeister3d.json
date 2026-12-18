@@ -1,0 +1,62 @@
+{
+ "teile": {
+  "koerper": {
+   "art": "koerper",
+   "platz": null,
+   "bewegungen": []
+  }
+ },
+ "aktionen": {
+  "angriff": {
+   "bilder": 25,
+   "rate": 24,
+   "schleife": false
+  },
+  "gehen": {
+   "bilder": 33,
+   "rate": 24,
+   "schleife": true
+  },
+  "ruhe": {
+   "bilder": 65,
+   "rate": 24,
+   "schleife": true
+  },
+  "tod": {
+   "bilder": 65,
+   "rate": 24,
+   "schleife": false
+  },
+  "treffer": {
+   "bilder": 13,
+   "rate": 24,
+   "schleife": false
+  },
+  "zauber": {
+   "bilder": 41,
+   "rate": 24,
+   "schleife": false,
+   "mehr": {
+    "treffer": 30
+   }
+  }
+ },
+ "punkte": {
+  "gesicht": [
+   0.0,
+   -0.382,
+   2.162
+  ],
+  "waffe_spitze": [
+   -0.611,
+   -0.493,
+   2.28
+  ],
+  "hand_rechts": [
+   -0.587,
+   -0.493,
+   1.457
+  ]
+ },
+ "hoehe": 2.35
+}

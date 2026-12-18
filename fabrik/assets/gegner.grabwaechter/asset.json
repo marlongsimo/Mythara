@@ -4,5 +4,6 @@
   "kategorie": "gegner",
   "aktuell": "v001",
   "status": "v001: ruhe, gehen, stich2h, rundumschlag, treffer, tod – Spieldatei img/figuren-echt3d/grabwaechter3d.glb",
-  "herkunft": "stadtwache3d v002 (Meshy)"
+  "herkunft": "stadtwache3d v002 (Meshy)",
+  "meshy": "08.12.2026: Meshy „Grabwächter“ (Helm, Rüstung, zerschlissener Wappenrock), bemalt als rostiges Eisen, morscher Stoff, grünes Augenglühen; geriggt mit fabrik/rig.py. Spieldatei grabwaechter3d_meshy.glb – vorerst nur in Riftmere Admin (held3d.ts, MESHY_ADMIN). Quelle: meshy/"
 }

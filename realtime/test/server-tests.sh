@@ -36,6 +36,7 @@ TESTS=(
   quest02-welt
   quest03-welt
   questbau
+  sprache
   splitterbinden-welt
   fischen-kochen-welt
   b2-welt
@@ -46,10 +47,14 @@ TESTS=(
   sueden-welt
   welt-federmutter
   welt-gegnerdichte
+  welt-lager
+  welt-waelle
+  welt-inselbruecke
   welt-wegsicher
   welt-troedler
   welt-beleben
   welt-sammelstellen
+  welt-stile
   welt-streifgebiete
   welt-hochlande
   welt-zunft
@@ -96,6 +101,11 @@ TESTS=(
   inhalt-phase9
   inhalt-phase10
   bosse-116
+  rucksack-voll
+  quest-umrechnung
+  questumbau
+  admin-bosskammern
+  gegner-hoehe
   boss-quest-machbar
   hueter
   gegner-stufe
@@ -107,21 +117,82 @@ TESTS=(
   ankerholm
   ankerholm-welt
   ankerholm-quest-welt
+  ankerholm-treibholz
+  ankerholm-sackgassen
   tod
   a5-bausteine
   fang-wandern
   wachtsiegel-welt
+  fuer-die-wacht-welt
   salon-welt
+  aussehen-v5
   seo-kopf
   statistik
   statistik-welt
   rucksack-faecher
   messer
   beutetabellen
+  laeden-staedte-welt
+  gehraster
+  bindestein-laden
+  lichtergrotte
+  lichtergrotte-server
+  etappe2-schuhe
+  etappe2-bossteile
+  etappe2-skillingboss
+  werkstatt-modelle
+  boss-saeulen
   fach-luecke-welt
+  wiki-bauen
+  essen-takt
+  reihenfolge
+  bildzeit
+  jagd
+  sammelbuch
+  aggro
+  gruender
+  reise-pause
+  aussehen
+  mitspieler-welt
+  herkunft-godot
+  trainingshose
+  npc-orte
+  stationen-orte
+  stationen-neu
+  bank-wand
+  speichern-sicher
+  verbindungen-je-ip
+  bot-markierung
+  laden-kreislauf
+  sicherheit-klein
+  sicherheit-kampf
+  position-server
+  kampf-gebietswechsel
+  markt
+  npc-antwort
+  auftrag
+  fenster
+  aktionen
+  balance
+  bewegung-fx
+  stationen-kollision
+  lager-einstellbar
+  lager-fest
+  reihe-drehung
+  schmuck
+  ringe
+  lagerschein
+  splitternetz
+  splitternetz-modell
+  lagerschein
+  schmuck
+  jagd
+  teleport-streuen
   update
   update-welt
   tod-welt
+  tod-admin-welt
+  tod-welten
   tod-orte
   gegnerbeute-berufe
   welt-skilling
@@ -141,6 +212,31 @@ TESTS=(
   inhalt-sueden
   kraeuterkunde
   gegnerlast
+  fuer-die-wacht-welt
+  reihenfolge
+  zdelta
+  pets-minikarte
+  spielerdelta
+  film
+  adminziele
+  app-steuerung
+  wuerfel-texte
+  kampf-mitschnitt
+  spezialfx
+  etappe1-ausbau
+  admin-stand
+  admin-speicher
+  admin-spielstand-welt
+  admin-aktionen
+  etappen
+  etappen-welt
+  spezial
+  nischenwaffen
+  weltzustand
+  takt-gleiten
+  spieltakt
+  tod-admin-welt
+  tod-welten
   gegner-vorbereitet
   streifgebiete
   belohnung-wahl

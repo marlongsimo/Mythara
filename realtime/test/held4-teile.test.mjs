@@ -21,6 +21,7 @@ const T = (id, g = "mann") => { const G = GEGENSTAENDE[id]; return G && G.ebenen
 /* 1. jedes übersetzte Teil gibt es für beide Figuren (volle und Handy-Fassung) */
 const fehlt = [];
 for (const G of Object.values(GEGENSTAENDE)) for (const e of G.ebenen || []) for (const g of ["mann", "frau"]) {
+  if (/^amulett\./.test(e)) { const m = join(IMG, "../objekte3d/schmuck/getragen", e.slice(8) + ".glb"); if (g === "mann" && !existsSync(m)) fehlt.push(`${G.id} → objekte3d/schmuck/getragen/${e.slice(8)}.glb`); continue; } /* #234: Amulette nicht aus held4*.teile */
   const t = teilV4(e, V[g], G.seltenheit);
   for (const f of [`${t}.glb`, `${t}.mobil.glb`]) if (!existsSync(join(IMG, `held4${g}.teile`, f))) fehlt.push(`${G.id} → held4${g}.teile/${f}`);
 }
@@ -34,5 +35,5 @@ check(T("sturmfeder_wams", "frau") === "ruestung.brust.goldadler" && /Sturmfeder
 check(T("frostschleier_robe") === "ruestung.brust.frostmagier" && /Frostschleier/.test(GEGENSTAENDE.frostschleier_robe.name), "Frostschleier heißt weiter so, Modell frostmagier");
 check(T("fellhaube") === "kopf.helm.fellhaube" && T("rabenpanzer") === "ruestung.brust.rabenmoor", "Fellhaube behält ihr Teil, Rabenset → rabenmoor");
 const s = startAusruestung("bogen"); check(s.waffe === "jagdbogen" && T(s.brust) === "ruestung.brust.trainingsleder", "Startausrüstung Bogen: Trainingsbogen und Trainingsleder");
-check(T(startAusruestung("stab").brust) === "ruestung.brust.trainingsrobe", "Startausrüstung Stab: Trainingsrobe");
+check(startAusruestung("stab").beine === "trainingshose" && !startAusruestung("stab").brust, "Startausrüstung Stab: Trainingshose auf den Beinen (Nutzer 14.12.)");
 console.log(fehler ? fehler + " Fehler" : "Helden v4 – Teile: alles in Ordnung"); process.exit(fehler ? 1 : 0);

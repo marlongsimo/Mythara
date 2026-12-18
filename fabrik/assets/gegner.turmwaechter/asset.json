@@ -4,5 +4,6 @@
   "kategorie": "gegner",
   "aktuell": "v001",
   "status": "v001: ruhe, gehen, stich2h, rundumschlag, treffer, tod – Spieldatei img/figuren-echt3d/turmwaechter3d.glb",
-  "herkunft": "stadtwache3d v002 (Meshy)"
+  "herkunft": "stadtwache3d v002 (Meshy)",
+  "meshy": "08.12.2026: Meshy „Mossbound Graveguard“ (Speer/Beil und Schild fest im Modell), bemalt als bemooster Stein mit grünem Glühen; geriggt mit fabrik/rig.py. Spieldatei turmwaechter3d_meshy.glb – vorerst nur in Riftmere Admin (held3d.ts, MESHY_ADMIN). Quelle: meshy/"
 }

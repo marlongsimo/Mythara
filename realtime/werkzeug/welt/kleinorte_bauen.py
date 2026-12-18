@@ -196,6 +196,16 @@ def sparsam(teile, x0, y0, weiler=False):   # Zusammenstellung auf vorhandene Ar
             schon = [t[0] for t in neu if BIB.get(t[0], {}).get('kategorie') == 'gebaeude']; neu.append((schon[k % len(schon)] if schon else ob, dx, dy, s))
     return neu
 
+def baeume_unter(o, D, rand=1.2):   # Bäume (auch der Nachbarregion), die in oder an einem gesetzten Gebäude stünden, weichen – gemerkt wie bei der Lichtung (welt-waldmark)
+    if BIB.get(o['objekt'], {}).get('kategorie') != 'gebaeude': return
+    rs = koerper_von(o, D)
+    for n in {region_bei(x, y) for a_, b_, c_, d_ in rs for x in (a_ - rand, c_ + rand) for y in (b_ - rand, d_ + rand)} - {None}:
+        E = daten(n); weg = []
+        for q in E['obj']:
+            if BIB.get(q['objekt'], {}).get('kategorie') != 'bewuchs' or q['objekt'].startswith('samm_'): continue
+            x, y = q['x'] + E['ux'], q['y'] + E['uy']
+            if any(a_ - rand < x < c_ + rand and b_ - rand < y < d_ + rand for a_, b_, c_, d_ in rs): weg.append(q)
+        if weg: E['obj'] = [q for q in E['obj'] if q not in weg]; E['lichtung'] = E.get('lichtung', []) + weg
 def lichtung(x0, y0):   # Bäume am Ort (r 5) und davor (südlich, die Kronen verdecken sonst den Ort) herausnehmen, merken
     n = region_bei(x0, y0); D = daten(n); weg = []
     for o in D['obj']:
@@ -216,12 +226,13 @@ def auf_weg(o, D, rand=0.5):   # überdeckt der Körper (mit Rand) ein Wegfeld?
                 if zeichen(x + 0.5, y + 0.5) in 'ekp': return True
     return False
 
-def frei(x, y, r):   # nichts im Umkreis r (Objekte der Region und schon gesetzte)
-    n = region_bei(x, y); D = daten(n)
-    for o in D['obj'] + D['neu_obj']:
-        if abs(o['x'] + D['ux'] - x) < r and abs(o['y'] + D['uy'] - y) < r: return False
-    for i in D['sp'].get('interaktionen', []) + D['neu_ia']:
-        if math.hypot(i['x'] + D['ux'] - x, i['y'] + D['uy'] - y) < 3: return False
+def frei(x, y, r):   # nichts im Umkreis r (Objekte der Region und schon gesetzte) – auch über die Regionsgrenze (Bäume der Nachbarregion, welt-waldmark)
+    for n in {region_bei(x + dx, y + dy) for dx in (-r, 0, r) for dy in (-r, 0, r)} - {None}:
+        D = daten(n)
+        for o in D['obj'] + D['neu_obj']:
+            if abs(o['x'] + D['ux'] - x) < r and abs(o['y'] + D['uy'] - y) < r: return False
+        for i in D['sp'].get('interaktionen', []) + D['neu_ia']:
+            if math.hypot(i['x'] + D['ux'] - x, i['y'] + D['uy'] - y) < 3: return False
     return True
 
 def gesperrt(x, y, rand=0.7):   # liegt (x, y) in einem Körper (Kollision der Bibliothek, Maßstab, Spiegeln, Drehung 90/270)?
@@ -290,7 +301,7 @@ for schritt in FREIGEGEBEN:
                     if rng.random() < 0.5 and BIB[ob].get('spiegelbar', True) and BIB[ob]['kategorie'] != 'gebaeude': o['spiegeln'] = True
                     if verdeckt(o, D): continue
                     if auf_weg(o, D): continue   # #198: kein Stück auf einem Weg
-                    D['neu_obj'].append(o); gesetzt.append((x, y)); break
+                    D['neu_obj'].append(o); gesetzt.append((x, y)); baeume_unter(o, D); break
             return gesetzt
         gesetzt = versuch()
         if not gesetzt: lichtung(x0, y0); gesetzt = versuch()   # im dichten Wald: kleine Lichtung schlagen

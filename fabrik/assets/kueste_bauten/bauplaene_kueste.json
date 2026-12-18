@@ -1,0 +1,1297 @@
+[
+ {
+  "id": "kueste_rathaus_01",
+  "name": "Hafenrathaus",
+  "interaktion": "lesen",
+  "koerper": [
+   {
+    "id": "haupt",
+    "x": -4.5,
+    "d": 0,
+    "b": 9,
+    "t": 7,
+    "h": 5.2,
+    "wand": "putz",
+    "betretbar": true,
+    "sockel": true,
+    "dach": {
+     "form": "walm",
+     "hoehe": 2.8,
+     "first": "x",
+     "ueber": 0.4,
+     "deckung": "schiefer",
+     "farbe": [
+      58,
+      72,
+      90
+     ]
+    }
+   },
+   {
+    "id": "turm",
+    "x": -6.5,
+    "d": 4,
+    "b": 2,
+    "t": 2,
+    "h": 7.8,
+    "wand": "putz",
+    "betretbar": false,
+    "dach": {
+     "form": "zelt",
+     "hoehe": 2.8,
+     "first": "x",
+     "ueber": 0.3,
+     "deckung": "schiefer",
+     "farbe": [
+      58,
+      72,
+      90
+     ]
+    }
+   }
+  ],
+  "tueren": [
+   {
+    "x": 0.0,
+    "b": 3,
+    "h": 2.4,
+    "art": "doppel"
+   }
+  ],
+  "fenster": [
+   {
+    "wand": "sued",
+    "z": 1.0,
+    "b": 0.9,
+    "h": 1.0,
+    "art": "kreuz",
+    "x": -3.2,
+    "laeden": true,
+    "blumen": true
+   },
+   {
+    "wand": "sued",
+    "z": 1.0,
+    "b": 0.9,
+    "h": 1.0,
+    "art": "kreuz",
+    "x": -1.9,
+    "laeden": true
+   },
+   {
+    "wand": "sued",
+    "z": 1.0,
+    "b": 0.9,
+    "h": 1.0,
+    "art": "kreuz",
+    "x": 1.9,
+    "laeden": true
+   },
+   {
+    "wand": "sued",
+    "z": 1.0,
+    "b": 0.9,
+    "h": 1.0,
+    "art": "kreuz",
+    "x": 3.2,
+    "laeden": true,
+    "blumen": true
+   },
+   {
+    "wand": "sued",
+    "z": 2.85,
+    "b": 0.8,
+    "h": 0.9,
+    "art": "kreuz",
+    "x": -3.4
+   },
+   {
+    "wand": "sued",
+    "z": 2.85,
+    "b": 0.8,
+    "h": 0.9,
+    "art": "kreuz",
+    "x": -2.1
+   },
+   {
+    "wand": "sued",
+    "z": 3.05,
+    "b": 1.0,
+    "h": 0.9,
+    "art": "rund",
+    "x": 0.0
+   },
+   {
+    "wand": "sued",
+    "z": 2.85,
+    "b": 0.8,
+    "h": 0.9,
+    "art": "kreuz",
+    "x": 2.1
+   },
+   {
+    "wand": "sued",
+    "z": 2.85,
+    "b": 0.8,
+    "h": 0.9,
+    "art": "kreuz",
+    "x": 3.4
+   },
+   {
+    "wand": "ost",
+    "z": 1.0,
+    "b": 0.8,
+    "h": 0.9,
+    "art": "kreuz",
+    "d": 2.2
+   },
+   {
+    "wand": "ost",
+    "z": 1.0,
+    "b": 0.8,
+    "h": 0.9,
+    "art": "kreuz",
+    "d": 5.0
+   },
+   {
+    "wand": "ost",
+    "z": 2.85,
+    "b": 0.8,
+    "h": 0.9,
+    "art": "kreuz",
+    "d": 2.2
+   },
+   {
+    "wand": "ost",
+    "z": 2.85,
+    "b": 0.8,
+    "h": 0.9,
+    "art": "kreuz",
+    "d": 5.0
+   },
+   {
+    "wand": "sued",
+    "koerper": "turm",
+    "z": 5.8,
+    "b": 1.0,
+    "h": 1.0,
+    "art": "rund",
+    "x": -5.5
+   },
+   {
+    "wand": "sued",
+    "koerper": "turm",
+    "z": 2.8,
+    "b": 0.45,
+    "h": 1.1,
+    "art": "schmal",
+    "x": -5.5
+   }
+  ],
+  "zubehoer": [
+   {
+    "art": "vordach",
+    "x0": -1.5,
+    "x1": 1.5,
+    "tiefe": 1.1,
+    "z": 2.75,
+    "deckung": "schiefer",
+    "farbe": [
+     58,
+     72,
+     90
+    ]
+   },
+   {
+    "art": "banner",
+    "x": -1.35,
+    "z": 4.7,
+    "farbe": [
+     46,
+     68,
+     102
+    ],
+    "eigenfarbe": true
+   },
+   {
+    "art": "banner",
+    "x": 1.35,
+    "z": 4.7,
+    "farbe": [
+     46,
+     68,
+     102
+    ],
+    "eigenfarbe": true
+   },
+   {
+    "art": "laterne",
+    "x": -1.8,
+    "z": 2.1
+   },
+   {
+    "art": "laterne",
+    "x": 1.8,
+    "z": 2.1
+   },
+   {
+    "art": "schild",
+    "x": 4.0,
+    "z": 2.5,
+    "farbe": [
+     226,
+     190,
+     96
+    ]
+   },
+   {
+    "art": "glocke",
+    "koerper": "turm",
+    "x": -5.5,
+    "z": 7.3
+   },
+   {
+    "art": "kamin",
+    "x": 3.0,
+    "d": 5.6
+   }
+  ],
+  "innen": {
+   "boden": "stein",
+   "moebel": [
+    {
+     "art": "tisch",
+     "x": -1.2,
+     "d": 5.6
+    },
+    {
+     "art": "tisch",
+     "x": 0.0,
+     "d": 5.6
+    },
+    {
+     "art": "tisch",
+     "x": 1.2,
+     "d": 5.6
+    },
+    {
+     "art": "bank",
+     "x": 0,
+     "d": 4.8
+    },
+    {
+     "art": "regal",
+     "x": 3.3,
+     "d": 6.4
+    },
+    {
+     "art": "theke",
+     "x": 2.9,
+     "d": 1.3
+    },
+    {
+     "art": "fass",
+     "x": -3.8,
+     "d": 1.0
+    },
+    {
+     "art": "fass",
+     "x": -3.8,
+     "d": 1.8
+    },
+    {
+     "art": "treppe",
+     "x": -3.3,
+     "d": 5.4
+    }
+   ]
+  }
+ },
+ {
+  "id": "kueste_rathaus_oben_01",
+  "name": "Hafenrathaus (Obergeschoss)",
+  "koerper": [
+   {
+    "id": "haupt",
+    "x": -4.5,
+    "d": 0,
+    "b": 9,
+    "t": 7,
+    "h": 2.8,
+    "wand": "putz",
+    "betretbar": true,
+    "dach": {
+     "form": "walm",
+     "hoehe": 2.8,
+     "first": "x",
+     "ueber": 0.4,
+     "deckung": "schiefer",
+     "farbe": [
+      58,
+      72,
+      90
+     ]
+    }
+   }
+  ],
+  "tueren": [],
+  "fenster": [
+   {
+    "wand": "sued",
+    "z": 0.9,
+    "b": 0.8,
+    "h": 0.9,
+    "art": "kreuz",
+    "x": -3.4
+   },
+   {
+    "wand": "sued",
+    "z": 0.9,
+    "b": 0.8,
+    "h": 0.9,
+    "art": "kreuz",
+    "x": -2.1
+   },
+   {
+    "wand": "sued",
+    "z": 1.0,
+    "b": 1.0,
+    "h": 1.0,
+    "art": "rund",
+    "x": 0.0
+   },
+   {
+    "wand": "sued",
+    "z": 0.9,
+    "b": 0.8,
+    "h": 0.9,
+    "art": "kreuz",
+    "x": 2.1
+   },
+   {
+    "wand": "sued",
+    "z": 0.9,
+    "b": 0.8,
+    "h": 0.9,
+    "art": "kreuz",
+    "x": 3.4
+   },
+   {
+    "wand": "ost",
+    "z": 0.9,
+    "b": 0.8,
+    "h": 0.9,
+    "art": "kreuz",
+    "d": 2.2
+   },
+   {
+    "wand": "ost",
+    "z": 0.9,
+    "b": 0.8,
+    "h": 0.9,
+    "art": "kreuz",
+    "d": 5.0
+   }
+  ],
+  "zubehoer": [],
+  "innen": {
+   "boden": "bretter",
+   "moebel": [
+    {
+     "art": "treppe_oben",
+     "x": -3.3,
+     "d": 5.4
+    },
+    {
+     "art": "tisch",
+     "x": -0.7,
+     "d": 3.4
+    },
+    {
+     "art": "tisch",
+     "x": 0.3,
+     "d": 3.4
+    },
+    {
+     "art": "tisch",
+     "x": 1.3,
+     "d": 3.4
+    },
+    {
+     "art": "bank",
+     "x": 0.3,
+     "d": 2.6
+    },
+    {
+     "art": "bank",
+     "x": 0.3,
+     "d": 4.2
+    },
+    {
+     "art": "theke",
+     "x": 0.8,
+     "d": 6.0
+    },
+    {
+     "art": "regal",
+     "x": 3.3,
+     "d": 6.4
+    },
+    {
+     "art": "fass",
+     "x": 3.8,
+     "d": 1.0
+    }
+   ]
+  }
+ },
+ {
+  "id": "kueste_kapelle_01",
+  "name": "Seemannskapelle",
+  "interaktion": "lesen",
+  "koerper": [
+   {
+    "id": "schiff",
+    "x": -2.0,
+    "d": 0,
+    "b": 4,
+    "t": 6,
+    "h": 2.8,
+    "wand": "putz",
+    "betretbar": true,
+    "dach": {
+     "form": "sattel",
+     "hoehe": 2.6,
+     "first": "d",
+     "ueber": 0.4,
+     "deckung": "schiefer",
+     "farbe": [
+      58,
+      72,
+      90
+     ]
+    }
+   },
+   {
+    "id": "turm",
+    "x": 2.0,
+    "d": 0,
+    "b": 2,
+    "t": 2,
+    "h": 6.2,
+    "wand": "putz",
+    "betretbar": false,
+    "dach": {
+     "form": "zelt",
+     "hoehe": 2.4,
+     "first": "x",
+     "ueber": 0.3,
+     "deckung": "schiefer",
+     "farbe": [
+      58,
+      72,
+      90
+     ]
+    }
+   }
+  ],
+  "tueren": [
+   {
+    "x": 0.0,
+    "b": 2,
+    "h": 2.2,
+    "art": "doppel"
+   }
+  ],
+  "fenster": [
+   {
+    "wand": "sued",
+    "z": 3.3,
+    "b": 0.8,
+    "h": 0.8,
+    "art": "rund",
+    "x": 0
+   },
+   {
+    "wand": "ost",
+    "z": 1.0,
+    "b": 0.5,
+    "h": 1.2,
+    "art": "schmal",
+    "d": 3.0,
+    "koerper": "schiff"
+   },
+   {
+    "wand": "ost",
+    "z": 1.0,
+    "b": 0.5,
+    "h": 1.2,
+    "art": "schmal",
+    "d": 4.6,
+    "koerper": "schiff"
+   }
+  ],
+  "zubehoer": [
+   {
+    "art": "glocke",
+    "koerper": "turm",
+    "x": 3.0,
+    "z": 5.0
+   }
+  ],
+  "innen": {
+   "boden": "stein",
+   "moebel": [
+    {
+     "art": "altar",
+     "x": 0,
+     "d": 5.2
+    },
+    {
+     "art": "bank",
+     "x": 0,
+     "d": 2.2
+    },
+    {
+     "art": "bank",
+     "x": 0,
+     "d": 3.4
+    }
+   ]
+  }
+ },
+ {
+  "id": "kueste_bank_01",
+  "name": "Hafenbank",
+  "interaktion": "lesen",
+  "koerper": [
+   {
+    "id": "haupt",
+    "x": -3,
+    "d": 0,
+    "b": 6,
+    "t": 5,
+    "h": 3.6,
+    "wand": "putz",
+    "betretbar": true,
+    "sockel": true,
+    "dach": {
+     "form": "walm",
+     "hoehe": 1.5,
+     "first": "x",
+     "ueber": 0.3,
+     "deckung": "schiefer",
+     "farbe": [
+      58,
+      72,
+      90
+     ]
+    }
+   }
+  ],
+  "tueren": [
+   {
+    "x": 0,
+    "b": 2,
+    "h": 2.3,
+    "art": "doppel"
+   }
+  ],
+  "fenster": [
+   {
+    "wand": "sued",
+    "z": 0.8,
+    "b": 0.8,
+    "h": 1.0,
+    "art": "schmal",
+    "x": -2.1
+   },
+   {
+    "wand": "sued",
+    "z": 0.8,
+    "b": 0.8,
+    "h": 1.0,
+    "art": "schmal",
+    "x": 2.1
+   },
+   {
+    "wand": "ost",
+    "z": 0.8,
+    "b": 0.8,
+    "h": 1.0,
+    "art": "schmal",
+    "d": 2.5
+   }
+  ],
+  "zubehoer": [
+   {
+    "art": "banner",
+    "x": -2.1,
+    "z": 3.05,
+    "farbe": [
+     46,
+     68,
+     102
+    ],
+    "eigenfarbe": true
+   },
+   {
+    "art": "banner",
+    "x": 2.1,
+    "z": 3.05,
+    "farbe": [
+     46,
+     68,
+     102
+    ],
+    "eigenfarbe": true
+   },
+   {
+    "art": "schild",
+    "x": 1.45,
+    "z": 2.85,
+    "farbe": [
+     226,
+     190,
+     96
+    ]
+   },
+   {
+    "art": "laterne",
+    "x": -1.45,
+    "z": 2.3
+   },
+   {
+    "art": "vordach",
+    "x0": -1.2,
+    "x1": 1.2,
+    "tiefe": 0.7,
+    "z": 2.6,
+    "deckung": "schiefer",
+    "farbe": [
+     58,
+     72,
+     90
+    ]
+   }
+  ],
+  "innen": {
+   "boden": "stein",
+   "moebel": [
+    {
+     "art": "schalter",
+     "x": -1.4,
+     "d": 3.0
+    },
+    {
+     "art": "schalter",
+     "x": 1.4,
+     "d": 3.0
+    },
+    {
+     "art": "tresor",
+     "x": 0,
+     "d": 4.3
+    },
+    {
+     "art": "regal",
+     "x": -2.2,
+     "d": 4.4
+    },
+    {
+     "art": "bank",
+     "x": 2.0,
+     "d": 1.0
+    }
+   ]
+  }
+ },
+ {
+  "id": "kueste_salon_01",
+  "name": "Nias Salon (Küste)",
+  "interaktion": "lesen",
+  "koerper": [
+   {
+    "id": "haupt",
+    "x": -2.5,
+    "d": 0,
+    "b": 5,
+    "t": 4,
+    "h": 2.7,
+    "wand": "putz",
+    "betretbar": true,
+    "dach": {
+     "form": "sattel",
+     "hoehe": 2.1,
+     "first": "x",
+     "ueber": 0.45,
+     "deckung": "schindel",
+     "farbe": [
+      98,
+      62,
+      130
+     ]
+    }
+   },
+   {
+    "id": "turm",
+    "x": 2.5,
+    "d": 0,
+    "b": 2,
+    "t": 2,
+    "h": 3.5,
+    "wand": "putz",
+    "betretbar": false,
+    "dach": {
+     "form": "zelt",
+     "hoehe": 1.8,
+     "first": "x",
+     "ueber": 0.3,
+     "deckung": "schindel",
+     "farbe": [
+      98,
+      62,
+      130
+     ]
+    }
+   }
+  ],
+  "tueren": [
+   {
+    "x": -1.0,
+    "b": 1,
+    "h": 2.0,
+    "art": "doppel"
+   }
+  ],
+  "fenster": [
+   {
+    "wand": "sued",
+    "z": 1.0,
+    "b": 0.85,
+    "h": 0.9,
+    "art": "violett",
+    "x": -1.9250000000000003,
+    "laeden": true,
+    "blumen": true
+   },
+   {
+    "wand": "sued",
+    "z": 1.0,
+    "b": 0.75,
+    "h": 0.9,
+    "art": "violett",
+    "x": 1.4
+   },
+   {
+    "wand": "sued",
+    "koerper": "turm",
+    "z": 0.9,
+    "b": 0.6,
+    "h": 0.95,
+    "art": "violett",
+    "x": 3.55
+   },
+   {
+    "wand": "ost",
+    "koerper": "turm",
+    "z": 1.1,
+    "b": 0.5,
+    "h": 1.1,
+    "art": "schmal",
+    "d": 1.5
+   },
+   {
+    "wand": "ost",
+    "z": 1.0,
+    "b": 0.8,
+    "h": 0.8,
+    "art": "violett",
+    "d": 3.2
+   }
+  ],
+  "zubehoer": [
+   {
+    "art": "vordach",
+    "x0": -1.45,
+    "x1": 0.45,
+    "tiefe": 1.0,
+    "z": 2.25,
+    "deckung": "schindel",
+    "farbe": [
+     98,
+     62,
+     130
+    ]
+   },
+   {
+    "art": "schild",
+    "x": 0.85,
+    "z": 2.15,
+    "farbe": [
+     226,
+     190,
+     96
+    ]
+   },
+   {
+    "art": "laterne",
+    "x": -1.6,
+    "z": 1.85
+   },
+   {
+    "art": "banner",
+    "koerper": "turm",
+    "x": 3.55,
+    "z": 3.3,
+    "farbe": [
+     46,
+     68,
+     102
+    ],
+    "eigenfarbe": true
+   },
+   {
+    "art": "kamin",
+    "x": -1.7,
+    "d": 3.1
+   }
+  ],
+  "innen": {
+   "boden": "bretter",
+   "moebel": [
+    {
+     "art": "spiegel",
+     "x": 1.0,
+     "d": 3.4
+    },
+    {
+     "art": "frisierstuhl",
+     "x": 1.0,
+     "d": 2.5
+    },
+    {
+     "art": "regal",
+     "x": -1.3,
+     "d": 3.4
+    },
+    {
+     "art": "tisch",
+     "x": -1.8,
+     "d": 2.4
+    }
+   ]
+  }
+ },
+ {
+  "id": "kueste_kate_01",
+  "name": "Fischerkate",
+  "koerper": [
+   {
+    "id": "haupt",
+    "x": -2.0,
+    "d": 0,
+    "b": 4,
+    "t": 3,
+    "h": 2.3,
+    "wand": "putz",
+    "betretbar": true,
+    "dach": {
+     "form": "walm",
+     "hoehe": 1.9,
+     "first": "x",
+     "ueber": 0.5,
+     "deckung": "schiefer",
+     "farbe": [
+      58,
+      72,
+      90
+     ]
+    }
+   }
+  ],
+  "tueren": [
+   {
+    "x": 0.5,
+    "b": 1,
+    "h": 1.85,
+    "art": "einfach"
+   }
+  ],
+  "fenster": [
+   {
+    "wand": "sued",
+    "z": 1.0,
+    "b": 0.75,
+    "h": 0.65,
+    "art": "kreuz",
+    "x": -1.0,
+    "laeden": true,
+    "blumen": true
+   }
+  ],
+  "zubehoer": [
+   {
+    "art": "kamin",
+    "x": -0.8,
+    "d": 2.0,
+    "b": 0.5
+   }
+  ],
+  "innen": {
+   "boden": "bretter",
+   "moebel": [
+    {
+     "art": "bett",
+     "x": -1.0,
+     "d": 2.4
+    },
+    {
+     "art": "tisch",
+     "x": 0.9,
+     "d": 2.3
+    }
+   ]
+  }
+ },
+ {
+  "id": "kueste_haus_02",
+  "name": "Seemannshaus (schmal)",
+  "koerper": [
+   {
+    "id": "haupt",
+    "x": -2.0,
+    "d": 0,
+    "b": 4,
+    "t": 4,
+    "h": 3.3,
+    "wand": "putz",
+    "betretbar": true,
+    "dach": {
+     "form": "sattel",
+     "hoehe": 2.4,
+     "first": "d",
+     "ueber": 0.4,
+     "deckung": "schiefer",
+     "farbe": [
+      58,
+      72,
+      90
+     ]
+    }
+   }
+  ],
+  "tueren": [
+   {
+    "x": -0.5,
+    "b": 1,
+    "h": 1.95,
+    "art": "einfach"
+   }
+  ],
+  "fenster": [
+   {
+    "wand": "sued",
+    "z": 1.1,
+    "b": 0.75,
+    "h": 0.7,
+    "art": "kreuz",
+    "x": 1.0,
+    "laeden": true,
+    "blumen": true
+   },
+   {
+    "wand": "sued",
+    "z": 2.4,
+    "b": 0.7,
+    "h": 0.6,
+    "art": "kreuz",
+    "x": -0.9
+   },
+   {
+    "wand": "sued",
+    "z": 2.4,
+    "b": 0.7,
+    "h": 0.6,
+    "art": "kreuz",
+    "x": 1.0
+   },
+   {
+    "wand": "ost",
+    "z": 1.2,
+    "b": 0.75,
+    "h": 0.65,
+    "art": "kreuz",
+    "d": 1.8,
+    "laeden": true
+   }
+  ],
+  "zubehoer": [
+   {
+    "art": "kamin",
+    "x": 1.2,
+    "d": 2.4,
+    "b": 0.5
+   },
+   {
+    "art": "laterne",
+    "x": -1.75,
+    "z": 2.0
+   }
+  ],
+  "innen": {
+   "boden": "bretter",
+   "moebel": [
+    {
+     "art": "tisch",
+     "x": 0.6,
+     "d": 1.5
+    },
+    {
+     "art": "bett",
+     "x": -1.0,
+     "d": 2.6
+    },
+    {
+     "art": "regal",
+     "x": 1.0,
+     "d": 3.2
+    }
+   ]
+  }
+ },
+ {
+  "id": "kueste_haus_03",
+  "name": "Seemannshaus mit Netzschuppen",
+  "koerper": [
+   {
+    "id": "haupt",
+    "x": -3.5,
+    "d": 0,
+    "b": 5,
+    "t": 4,
+    "h": 2.6,
+    "wand": "putz",
+    "betretbar": true,
+    "dach": {
+     "form": "sattel",
+     "hoehe": 2.0,
+     "first": "x",
+     "ueber": 0.45,
+     "deckung": "schiefer",
+     "farbe": [
+      58,
+      72,
+      90
+     ]
+    }
+   },
+   {
+    "id": "stall",
+    "x": 1.5,
+    "d": 0,
+    "b": 3,
+    "t": 3,
+    "h": 2.1,
+    "wand": "putz",
+    "betretbar": false,
+    "dach": {
+     "form": "pult",
+     "hoehe": 0.7,
+     "first": "x",
+     "ueber": 0.3,
+     "deckung": "schiefer",
+     "farbe": [
+      58,
+      72,
+      90
+     ]
+    }
+   }
+  ],
+  "tueren": [
+   {
+    "x": -2.0,
+    "b": 1,
+    "h": 1.95,
+    "art": "einfach"
+   }
+  ],
+  "fenster": [
+   {
+    "wand": "sued",
+    "z": 1.1,
+    "b": 0.8,
+    "h": 0.7,
+    "art": "kreuz",
+    "x": 0.1,
+    "laeden": true,
+    "blumen": true
+   },
+   {
+    "wand": "sued",
+    "z": 1.0,
+    "b": 0.9,
+    "h": 0.5,
+    "art": "schmal",
+    "x": 2.8,
+    "koerper": "stall"
+   }
+  ],
+  "zubehoer": [
+   {
+    "art": "kamin",
+    "x": -2.2,
+    "d": 2.6,
+    "b": 0.55
+   }
+  ],
+  "innen": {
+   "boden": "bretter",
+   "moebel": [
+    {
+     "art": "ofen",
+     "x": -2.2,
+     "d": 3.2
+    },
+    {
+     "art": "tisch",
+     "x": -0.6,
+     "d": 1.6
+    },
+    {
+     "art": "bett",
+     "x": 0.3,
+     "d": 3.0
+    }
+   ]
+  }
+ },
+ {
+  "id": "kueste_kapitaenshaus_01",
+  "name": "Kapitänshaus",
+  "koerper": [
+   {
+    "id": "haupt",
+    "x": -3.0,
+    "d": 0,
+    "b": 6,
+    "t": 4,
+    "h": 2.7,
+    "wand": "putz",
+    "betretbar": true,
+    "dach": {
+     "form": "sattel",
+     "hoehe": 2.1,
+     "first": "x",
+     "ueber": 0.45,
+     "deckung": "schiefer",
+     "farbe": [
+      58,
+      72,
+      90
+     ]
+    }
+   }
+  ],
+  "tueren": [
+   {
+    "x": 0.5,
+    "b": 1,
+    "h": 1.95,
+    "art": "einfach"
+   }
+  ],
+  "fenster": [
+   {
+    "wand": "sued",
+    "z": 1.1,
+    "b": 0.8,
+    "h": 0.75,
+    "art": "kreuz",
+    "x": -1.9,
+    "laeden": true,
+    "blumen": true
+   },
+   {
+    "wand": "sued",
+    "z": 1.1,
+    "b": 0.8,
+    "h": 0.75,
+    "art": "kreuz",
+    "x": -0.4,
+    "laeden": true,
+    "blumen": true
+   },
+   {
+    "wand": "sued",
+    "z": 1.1,
+    "b": 0.7,
+    "h": 0.7,
+    "art": "kreuz",
+    "x": 2.3,
+    "laeden": true
+   },
+   {
+    "wand": "ost",
+    "z": 1.1,
+    "b": 0.8,
+    "h": 0.7,
+    "art": "kreuz",
+    "d": 2.1,
+    "laeden": true
+   }
+  ],
+  "zubehoer": [
+   {
+    "art": "kamin",
+    "x": -1.6,
+    "d": 2.6,
+    "b": 0.6
+   },
+   {
+    "art": "laterne",
+    "x": 1.8,
+    "z": 2.1
+   },
+   {
+    "art": "vordach",
+    "x0": 0.1,
+    "x1": 1.7,
+    "tiefe": 0.8,
+    "z": 2.2,
+    "deckung": "schiefer",
+    "farbe": [
+     58,
+     72,
+     90
+    ]
+   }
+  ],
+  "innen": {
+   "boden": "bretter",
+   "moebel": [
+    {
+     "art": "ofen",
+     "x": -1.8,
+     "d": 3.4
+    },
+    {
+     "art": "tisch",
+     "x": 0.2,
+     "d": 1.6
+    },
+    {
+     "art": "bett",
+     "x": 2.2,
+     "d": 3.1
+    },
+    {
+     "art": "regal",
+     "x": -0.3,
+     "d": 3.4
+    }
+   ]
+  }
+ }
+]

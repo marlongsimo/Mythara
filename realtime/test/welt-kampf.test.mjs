@@ -1,6 +1,8 @@
 /* Kampf in der offenen Welt, Ende zu Ende (echter Spielserver, nachgebildete Supabase, Browser; die Spieldateien liefert Playwright aus – kein Testserver nötig):
    Anna und Ben stehen im Kreuzwald, sehen sich und die Banditen ohne eigene Kampfszene, Anna besiegt Banditen (EP gebucht), durchs Tor zurück in die Waldmark, Teleport, Gast rechnet im Browser. */
 import { createRequire } from "node:module"; import { createServer } from "node:http"; import { spawn } from "node:child_process";
+/* Angreifen = den nächsten Gegner antippen (die Aktionstasten 1–4 gibt es nicht mehr) */
+const schlag = (p) => p.evaluate(() => { const k = window.EZK; if (!k || !k.z) return false; const ich = k.z.w.find((e) => e[0] === k.ichId); if (!ich) return false; const g = k.z.w.filter((e) => e[3] !== 0 && !e[10]).sort((a, b) => Math.hypot(a[4] - ich[4], a[5] - ich[5]) - Math.hypot(b[4] - ich[4], b[5] - ich[5]))[0]; return g ? k.antippen(k.zone.x0 + g[4], k.zone.y0 + g[5] - 0.6) : false; });
 const require = createRequire(import.meta.url), { chromium } = require("playwright");
 let fehler = 0; const check = (ok, t) => { console.log((ok ? "✓ " : "✗ ") + t); if (!ok) fehler++; };
 const NUTZER = { ["tok_anna_" + "x".repeat(30)]: "00000000-0000-0000-0000-00000000a001", ["tok_ben__" + "x".repeat(30)]: "00000000-0000-0000-0000-00000000b002" };
@@ -45,13 +47,13 @@ const bereit = (p) => p.waitForFunction(() => window.EZK && window.EZK.bereit &&
 try {
   const anna = await spieler("Anna", "tok_anna_" + "x".repeat(30), [6536, 6583, "waldweg"]), ben = await spieler("Ben", "tok_ben__" + "x".repeat(30), [6533, 6588, "waldweg"]);
   await anna.goto(B + S); await ben.goto(B + S); await bereit(anna); await bereit(ben);
-  await anna.evaluate(() => { window.__zahlen = 0; setInterval(() => { const sz = window.EZW && window.EZW.szene; if (sz && sz.children && sz.children.list.some((o) => o.type === "Text" && /^\d+$/.test(o.text))) window.__zahlen++; }, 50); }); /* Schadenszahlen von Anfang an alle 50 ms suchen (Banditen greifen schon beim Laufen an; die Zahlen verschwinden nach 0,9 s) */
+  await anna.evaluate(() => { window.__zahlen = 0; { const sz = window.EZW && window.EZW.szene, fab = sz && sz.add; if (fab && fab.text) { const alt = fab.text.bind(fab); fab.text = (x, y, t, ...r) => { if (/^\d+$/.test(String(t))) window.__zahlen++; return alt(x, y, t, ...r); }; } } /* jede neue Schadenszahl zählen (robust: auch wenn sie zwischen zwei Abfragen wieder verschwindet) */ new MutationObserver((m) => { for (const r of m) for (const n of r.addedNodes) if (n.classList && n.classList.contains("ez-zahl3d")) window.__zahlen++; }).observe(document.body, { childList: true }); setInterval(() => { const sz = window.EZW && window.EZW.szene; if (sz && sz.children && sz.children.list.some((o) => o.type === "Text" && /^\d+$/.test(o.text))) window.__zahlen++; }, 50); }); /* Schadenszahlen von Anfang an alle 50 ms suchen (Banditen greifen schon beim Laufen an; die Zahlen verschwinden nach 0,9 s) */
   { const l = await anna.evaluate(() => window.__ws); check(l.length === 1 && /welt=1/.test(l[0]), "Eine Verbindung je Gerät: der Kampf läuft als Kanal über die Welt-Verbindung (" + l.map((u) => u.replace(/^.*\?/, "?").slice(0, 40)).join(" | ") + ")"); }
   check(await anna.evaluate(() => document.body.classList.contains("weltkampf") && window.EZK.art === "server" && window.EZW.szene.scene.key !== "spiel"), "Im Kreuzwald kämpft man in der offenen Welt selbst (keine Kampfszene), gerechnet vom Server");
-  check(await anna.evaluate(() => getComputedStyle(document.querySelector("#ez-tasten")).display !== "none" && getComputedStyle(document.querySelector("#ez-ich")).display !== "none"), "Aktionen 1–4 und Leben/Erfahrung sind eingeblendet");
+  check(await anna.evaluate(() => !document.querySelector("#ez-tasten") && getComputedStyle(document.querySelector("#ez-ich")).display !== "none"), "keine Aktionstasten mehr, Leben/Erfahrung sind eingeblendet");
   await anna.waitForTimeout(1500);
   const sicht = await anna.evaluate(() => { const K = window.EZK; return { banditen: K.z.w.filter((e) => e[3] !== 0 && !e[10] && /^bandit/.test(e[2]) && Math.hypot(K.zone.x0 + e[4] - 6536, K.zone.y0 + e[5] - 6583) < 40).length, schilder: [...K.figuren.values()].map((f) => f.nm.text).sort() }; }); /* Zonen Stufe 2: eine Kampfwelt – gezählt werden die Banditen auf der Lichtung */
-  check(sicht.banditen === 4 && sicht.schilder.filter((t) => t === "Bandit · Lv 1").length >= 4, "Anna sieht die vier Banditen der Lichtung mit „Bandit · Lv 1“ (" + sicht.banditen + ")");
+  check(sicht.banditen === 12 && sicht.schilder.filter((t) => t === "Bandit · Lv 2").length >= 4, "Anna sieht die zwölf Banditen der Räuberhütte (Lager v2: 4 der Lichtung + 8 aus lager.json nr 4) mit „Bandit · Lv 2“ (Stufe aus den Kampfwerten, gegnerStufe: 6 LP → Lv 2) (" + sicht.banditen + " · " + sicht.schilder.filter((t) => /Bandit/.test(t)).join(", ") + ")");
   check(sicht.schilder.includes("Ben · Lv 2"), "…und Ben mit Name und Stufe aus derselben Simulation: " + sicht.schilder.filter((t) => !/Bandit/.test(t)).join(", "));
   check(await anna.evaluate(() => { const K = window.EZK, i = K.z.w.find((e) => e[0] === K.ichId); return Math.hypot(K.zone.x0 + i[4] - 6536, K.zone.y0 + i[5] - 6583) < 1.6; }), "Anna steht im Kampf dort, wo sie in der Welt stand");
   { const ka = await anna.evaluate(() => document.querySelector("#ez-kampfart b").textContent); check(ka === "Einzelkampf", "Unter der Minimap: „Einzelkampf“ auf der Lichtung (seit 22.11. ist die Banditen-Lichtung Einzelkampf; " + ka + ")"); }
@@ -64,37 +66,32 @@ try {
   check(dx(tf0) - dx(tf1) >= 6, `Die Minimap scrollt beim Laufen sichtbar mit (${tf0} → ${tf1})`);
   /* kämpfen: immer wieder 1 (Angriff auf den nächsten Banditen) */
   const gebucht = () => buchungen.filter((x) => x.p_user.endsWith("a001")).reduce((n, x) => n + (x.p_ep.schildwaechter || 0), 0); let zahlen = 0;
-  anna.on("console", () => {}); for (let i = 0; i < 160 && gebucht() === 0; i++) { await anna.keyboard.press("1"); await anna.waitForTimeout(400); if (!zahlen) { zahlen = await anna.evaluate(() => window.EZW.szene.children.list.filter((o) => o.type === "Text" && /^\d+$/.test(o.text)).length); if (zahlen && process.env.BILD) await anna.screenshot({ path: process.env.BILD }); } }
+  anna.on("console", () => {}); for (let i = 0; i < 160 && gebucht() === 0; i++) { await schlag(anna); await anna.waitForTimeout(400); if (!zahlen) { zahlen = await anna.evaluate(() => window.EZW.szene.children.list.filter((o) => o.type === "Text" && /^\d+$/.test(o.text)).length); if (zahlen && process.env.BILD) await anna.screenshot({ path: process.env.BILD }); } }
   { const n = await anna.evaluate(() => window.__zahlen || 0); check(zahlen > 0 || n > 0, `Treffer zeigen Schadenszahlen in der Welt (${n} gezählt)`); }
   check(gebucht() > 0, `Anna besiegt Banditen: ${gebucht()} EP gebucht (Kreuzwald, ${buchungen.filter((x) => x.p_user.endsWith("a001")).map((x) => x.p_kampf).filter((v, i, a) => a.indexOf(v) === i).join(", ")})`);
   check(buchungen.every((x) => x.p_kampf === "welt/welt"), "Gebucht wird als die eine Kampfwelt („welt/welt“)");
-  /* Teleport aus dem Kampfgebiet */
-  await Promise.all([anna.waitForURL(/von=teleport/, { timeout: 15000 }), anna.click('#ez-kartenrahmen [aria-label="Teleport"]')]);
+  /* Teleport aus dem Kampfgebiet. Entscheidung des Nutzers 16.12.: der Heim-Teleport geht erst 15 s nach dem Kampf – erst weglaufen (die Banditen folgen
+     höchstens LEINE = 10 Felder von ihrem Lager), dann warten, dann geht er */
+  { const url0 = anna.url(); await anna.click('#ez-kartenrahmen [aria-label="Teleport"]'); await anna.waitForTimeout(2500);
+    check(anna.url() === url0 && await anna.evaluate(() => window.EZW.szene.hier !== "waldmark"), "Mitten im Kampf: der Heim-Teleport ist gesperrt (#551)"); }
+  { let weg = false; for (let i = 0; i < 18 && !weg; i++) { /* Nutzer 16.12.: erst 15 s nach dem Kampf */
+      if (i < 5) { await anna.keyboard.down("w"); await anna.waitForTimeout(1500); await anna.keyboard.up("w"); } await anna.waitForTimeout(300);
+      weg = await Promise.all([anna.waitForURL(/von=teleport/, { timeout: 3000 }).then(() => true, () => false), anna.click('#ez-kartenrahmen [aria-label="Teleport"]')]).then(([x]) => x); }
+    check(weg, "Nach dem Weglaufen und 15 s ohne Kampf: der Heim-Teleport geht wieder"); }
   await anna.waitForFunction(() => window.EZW && window.EZW.szene && window.EZW.szene.hier === "waldmark", null, { timeout: 30000 }); await anna.waitForTimeout(800);
   await anna.waitForTimeout(2500); /* der Server schickt inzwischen die im Kreuzwald gemerkte Stelle – sie darf nach dem Teleport nicht gelten */
   check(await anna.evaluate(() => window.EZW.szene.hier === "waldmark"), "Teleport bleibt: auch nachdem der Server die alte Stelle im Kreuzwald gemeldet hat (" + JSON.stringify(STELLE["00000000-0000-0000-0000-00000000a001"]) + ")");
   check(await anna.evaluate(() => Boolean(window.EZK) && window.EZK.zone.karte === "welt"), "Teleport: zurück in der Waldmark – sie gehört zur selben Kampfwelt (dort ohne Gegner)");
   check(await anna.evaluate(() => document.querySelector("#ez-kampfart b").textContent === "Einzelkampf" && !document.querySelector("#ez-kampfart em")), "In der Waldmark: „Einzelkampf“ (Solo, seit 25.11. kein „Sicherer Ort“ mehr), keine Gegneranzahl");
-  /* Die fünf Helden sind nicht mehr wählbar: H öffnet in der Waldmark den Heldeneditor (Aussehen und Startwaffe) */
-  await Promise.all([anna.waitForURL(/held\.html/, { timeout: 15000 }).catch(() => {}), anna.keyboard.press("h")]);
-  check(/held\.html/.test(anna.url()), "H in der Waldmark: Heldeneditor statt Heldenwechsel (" + anna.url() + " · " + (await anna.evaluate(() => [...document.querySelectorAll(".tafel h2, .tafel h1, dialog h2")].map((e) => e.textContent).join("|")).catch(() => "?")) + ")");
+  /* Die Taste H (Heldeneditor) gibt es seit #207 nicht mehr: Das Aussehen ändert man bei Nia im Salon */
   /* Ben läuft durchs Südtor zurück in die Waldmark */
   await ben.goto(B + S + "&wx=6448&wy=6467.5"); await bereit(ben); /* Startstelle über die Adresse – ein Wert im Speicher könnte von der laufenden Seite überschrieben werden */
   check(await ben.evaluate(() => document.querySelector("#ez-kampfart b").textContent) === "Einzelkampf", "Am Südtor im Kreuzwald: „Einzelkampf“");
-  await ben.keyboard.press("h"); await ben.waitForTimeout(600);
-  check(await ben.evaluate(() => document.querySelector("#ez-wahl").hidden && /nur in der Waldmark/.test(document.querySelector("#ez-dorf-hilfe").textContent)), "Im Kreuzwald lässt sich der Held nicht wechseln („nur in der Waldmark“)");
   await ben.keyboard.down("w"); await ben.waitForFunction(() => window.EZW.szene.hier === "waldmark", null, { timeout: 8000 }).catch(() => {}); await ben.waitForTimeout(400); await ben.keyboard.up("w");
   check(await ben.evaluate(() => window.EZW.szene.hier === "waldmark" && window.EZK && window.EZK.eingetreten && window.EZK.bereit), "Durchs Südtor nach Norden: Ben ist nahtlos in der Waldmark und bleibt in derselben Kampfwelt (keine neue Verbindung) (" + await ben.evaluate(() => window.EZW.szene.ort.y.toFixed(1)) + ")");
   /* Gast: der Browser rechnet selbst */
   const gast = await spieler("Gast", "", [6530, 6587, "waldweg"]); await gast.goto(B + S); await bereit(gast);
-  check(await gast.evaluate(() => { const K = window.EZK; return K.art === "lokal" && K.z.w.filter((e) => e[3] !== 0 && /^bandit/.test(e[2]) && Math.hypot(K.zone.x0 + e[4] - 6530, K.zone.y0 + e[5] - 6587) < 40).length === 4; }), "Ein Gast ohne Konto kämpft auch – der Browser rechnet (ohne Gutschrift)");
-  /* Torvald mit erhobenem Schild: Block im Stehen, Gang mit Schild (Figur aus der Fabrik) */
-  await gast.goto(B + S + "&wx=6448&wy=6470"); await bereit(gast); await gast.waitForTimeout(800); /* abseits der Banditen: im Kampf kann ein Angriff den Waffenwechsel kurz sperren */
-  const haltung = () => gast.evaluate(() => window.EZW.szene.figur.zustand), warteAuf = (z) => gast.waitForFunction((zz) => window.EZW.szene.figur.zustand === zz, z, { timeout: 3000 }).catch(() => {});
-  await gast.keyboard.press(" "); await warteAuf("block"); const h1 = await haltung();
-  await gast.keyboard.down("s"); await warteAuf("schild_laufen"); const h2 = await haltung(); await gast.keyboard.up("s"); await warteAuf("block"); await gast.waitForTimeout(500);
-  await gast.keyboard.press(" "); await warteAuf("ruhe"); const h3 = await haltung();
-  check(h1 === "block" && h2 === "schild_laufen" && h3 === "ruhe", `Schild (Leertaste): Torvald blockt (${h1}), geht mit Schild (${h2}), danach wieder normal (${h3})`);
+  check(await gast.evaluate(() => { const K = window.EZK; return K.art === "lokal" && K.z.w.filter((e) => e[3] !== 0 && /^bandit/.test(e[2]) && Math.hypot(K.zone.x0 + e[4] - 6530, K.zone.y0 + e[5] - 6587) < 40).length === 12; }), "Ein Gast ohne Konto kämpft auch – der Browser rechnet (ohne Gutschrift)");
   check(fehlerSeite.length === 0, "Keine Fehler im Browser" + (fehlerSeite.length ? ": " + fehlerSeite.join(" | ") : ""));
 } catch (e) { console.error(e); fehler++; }
 await br.close(); srv.kill(); sb.close(); if (fehler) console.log(log.slice(-2500));

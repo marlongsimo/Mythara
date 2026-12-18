@@ -1,0 +1,20 @@
+{
+ "sprites": [],
+ "wache": {
+  "x": 50.8,
+  "y": 58.6,
+  "links": true
+ },
+ "wanderer": [
+  {
+   "datei": "npc_junger_knecht",
+   "drinnen": [
+    42,
+    28,
+    55,
+    37
+   ],
+   "draussen": null
+  }
+ ]
+}

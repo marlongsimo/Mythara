@@ -1,4 +1,4 @@
-"""Mythara Fabrik – Körper einer Grundfigur (basemann3d/basefrau3d) gegen einen neuen tauschen (modularer Baukasten, „wie RuneScape“).
+"""Mythara Fabrik – Körper einer Grundfigur (basemann3d/basefrau3d) gegen einen neuen tauschen (modularer Baukasten, „wie in klassischen Online-Rollenspielen“).
 
   <blender-python> fabrik/grundfigur_tauschen.py -- <alt.glb> <neu_koerper.glb> <ziel.glb> [gesicht=0.09] [gesicht_oben=0.12] [hals_r=0.075] [quelle=<module.glb> teile=0:kopf,1:rumpf,2:becken] – oder Modulfarbe am Körper (R 0/0,5/1)
 

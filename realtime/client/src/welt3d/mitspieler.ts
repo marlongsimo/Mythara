@@ -45,7 +45,7 @@ export class Mitspieler3D {
     const nm = document.createElement("div"), lb = document.createElement("div"); nm.className = "ez-name3d fremd"; lb.className = "ez-balken3d"; lb.innerHTML = "<i></i>"; lb.hidden = true; document.body.append(nm, lb);
     const f: Figur = { f: heldenFigur3D(this.m.szene, MODUL[d.h] || "held.krieger", HOEHE, a), nm, lb, d, x: d.x, y: d.y, wx: d.wx, wy: d.wy, held: d.h, a: a ? aussehenSchluessel(a) : "" }; this.figuren.set(d.i, f); return f; }
   /** Jedes Bild: weich zur gemeldeten Stelle, Name mit Stufe, Lebensbalken nur im Kampf (wenn er gerade Leben verloren hat), Punkt auf der Minikarte */
-  schritt(dt: number): void { for (const f of this.figuren.values()) { const d = f.d, k = Math.min(1, dt * 10); f.x += (d.x - f.x) * k; f.y += (d.y - f.y) * k;
+  schritt(dt: number): void { for (const f of this.figuren.values()) { const d = f.d, k = Math.min(1, dt * 4); /* Stelle kommt 2-mal je Sekunde im Spieltakt: weicher nachführen (Rechenprobe: 8 % Stillstand statt 33 % bei k=10), Rückstand etwa 0,7 s wie im Spieltakt */ f.x += (d.x - f.x) * k; f.y += (d.y - f.y) * k;
     if (d.wx !== undefined && d.wy !== undefined) { f.wx = f.wx === undefined || Math.hypot(d.wx - f.wx, (d.wy) - (f.wy ?? d.wy)) > 6 ? d.wx : f.wx + (d.wx - f.wx) * k; f.wy = f.wy === undefined || Math.abs(d.wy - f.wy) > 6 ? d.wy : f.wy + (d.wy - f.wy) * k; } /* Sprünge (Teleport) nicht nachziehen */
     const w = this.feld(f), h = this.m.hoehe(w.x, w.z);
     { const v = d.w || f.ar ? (f.ar || (f.ar = new ArbeitAnzeige())).versatz(d.l ? undefined : d.w, w.x, w.z, dt, this.o.stamm) : { x: 0, y: 0 }; f.f.stelle(w.x + v.x, this.m.hoehe(w.x + v.x, w.z + v.y), w.z + v.y); } /* #213: fremde Holzfäller am selben Abstand wie die eigene Figur */

@@ -46,7 +46,7 @@ const sag = async (s, a) => { sende(s, { t: "antwort", npc: "foerster", a }); co
   return d; };
 const start = async (s, t, msg) => { s[t] = []; sende(s, { t, tat: "start", ...msg }); return (await warte(s, (m) => m.t === t && (m.tat === "nein" || m.tat === "start"))) || {}; };
 const ende = async (s, t, ms = 30000) => s[t].find((m) => m.tat === "stop") || warte(s, (m) => m.t === t && m.tat === "stop", ms);
-const FOERSTER = [6362.5, 6452.5], BAUM = [6350.5, 6442.5], STEIN = [6370.5, 6440.5], AMBOSS = [6470.4, 6427.6], ESSE = [6467.4, 6427.8];
+const FOERSTER = [6362.5, 6452.5], BAUM = [6350.5, 6442.5], STEIN = [6370.5, 6440.5], AMBOSS = [6477.4, 6426.6], ESSE = [6474.4, 6426.8];
 const TA = "tok_anna_" + "x".repeat(30), TB = "tok_ben__" + "x".repeat(30), Q = "nordwald_waldsaebel";
 try {
   let anna = await spieler(TA, "nordwald"), ben = await spieler(TB, "nordwald"); await warte(anna, (m) => m.t === "inventar"); await warte(ben, (m) => m.t === "inventar"); if (ben.q3 === null) await warte(ben, (m) => m.t === "quests", 1500);
@@ -57,7 +57,7 @@ try {
   await stelle(ben, BAUM[0] + 1.2, BAUM[1]); check(/Försters/.test((await start(ben, "holz", { id: "waldgott_1" })).text || ""), "Ohne Auftrag: Baum des Waldgottes gesperrt");
   await stelle(ben, STEIN[0] + 1.2, STEIN[1]); check(/Förster/.test((await start(ben, "berg", { id: "waldstein_1" })).text || ""), "Ohne Auftrag: Waldstein gesperrt");
   /* Förster: zu weit, dann Gespräch */
-  await stelle(anna, FOERSTER[0] + 9, FOERSTER[1]); sende(anna, { t: "rede", npc: "foerster" }); await schlaf(300); check(anna.chat.some((t) => /näher|weit/i.test(t)), "Zu weit vom Förster: kein Gespräch");
+  await stelle(anna, FOERSTER[0] + 9, FOERSTER[1]); sende(anna, { t: "rede", npc: "foerster" }); const fd = await warte(anna, (m) => m.t === "dialog" && m.npc === "foerster", 3000); check(fd && fd.zeilen && /näher/.test(fd.zeilen[0].text) && !(fd.antworten || []).some((a) => a.id !== "tschuess"), "Zu weit vom Förster: nur „Komm ein Stück näher …“"); sende(anna, { t: "antwort", npc: "foerster", a: "tschuess" }); await schlaf(150);
   await stelle(anna, FOERSTER[0] + 1, FOERSTER[1]); let d = await rede(anna);
   check(d && d.dialog && d.dialog.name === "Förster Hartwig" && d.dialog.antworten.some((a) => a.id === "annehmen"), "Förster Hartwig bietet den Auftrag an");
   d = await sag(anna, "splitter"); check(d && d.zeilen && d.zeilen.some((z) => /stärker/.test(z.text)) && d.dialog, "Splitter-Gespräch: verändert und stärker, nicht besser");

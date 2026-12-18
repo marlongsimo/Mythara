@@ -9,6 +9,7 @@
  *   Abbruch: Ablehnen, Weglaufen (mehr als HANDEL_WEG Felder), Kampf, Gebietswechsel/Teleport (Abstand), Verbindungsabbruch – nichts wechselt den Besitzer.
  * Nicht handelbar (shared/gegenstaende.ts handelbar): Questgegenstände, gebundener Questlohn, geladene Ausrüstung „(s)“.
  */
+import { istVirtuell } from "./adminstand";
 import { angebotPruefen, tauschPasst, handelTauschen, freiePlaetze, type Posten } from "./inventar";
 import { datenPruefen, GEGENSTAENDE, anzeigeName } from "../../shared/gegenstaende";
 
@@ -36,7 +37,7 @@ function oeffnen(a: HandelSpieler, b: HandelSpieler): void { anfragen.delete(a.n
   const h: Handel = { a: { s: a, posten: [], splitter: 0, ok: false }, b: { s: b, posten: [], splitter: 0, ok: false }, stufe: 1 }; laufend.set(a.nutzer, h); laufend.set(b.nutzer, h); zustand(h); }
 /** Kann s gerade mit o handeln? Zurück: Grund, warum nicht, oder null */
 function hindernis(s: HandelSpieler, o: HandelSpieler | null): string | null {
-  if (s.gast) return "Handeln geht mit Konto (Menü → Anmelden)."; if (!o || !istDa(o)) return "Dieser Spieler ist nicht hier."; if (o.nutzer === s.nutzer) return "Mit dir selbst kannst du nicht handeln.";
+  if (s.gast) return "Handeln geht mit Konto (Menü → Anmelden)."; if (!o || !istDa(o) || istVirtuell(s.nutzer) !== istVirtuell(o.nutzer)) return "Dieser Spieler ist nicht hier."; /* Migration 061: nie über die Weltgrenze (Admin-Welt ↔ Riftmere 1) */ if (o.nutzer === s.nutzer) return "Mit dir selbst kannst du nicht handeln.";
   if (o.gast) return `${o.name} spielt als Gast und kann nicht handeln.`; if (laufend.has(s.nutzer)) return "Du handelst schon."; if (laufend.has(o.nutzer)) return `${o.name} handelt gerade mit jemand anderem.`;
   if (imKampf(s.nutzer) || imKampf(o.nutzer)) return "Im Kampf wird nicht gehandelt."; if (abstand(s, o) > HANDEL_NAH) return `Geh näher an ${o.name}.`; return null; }
 

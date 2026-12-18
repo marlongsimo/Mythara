@@ -17,6 +17,10 @@
    6418,
    7064
   ],
+  "kraeuterhof_beet": [
+   6378,
+   7071
+  ],
   "leuchtturm": [
    6176,
    7034
@@ -295,11 +299,11 @@
    "id": "fischplatz_mangroven",
    "fisch": "seeaal",
    "stufe": 45,
-   "x": 6506,
-   "y": 7590,
+   "x": 6407.5,
+   "y": 7277.5,
    "stehplatz": [
-    6505,
-    7590
+    6408.5,
+    7277.5
    ]
   }
  ],

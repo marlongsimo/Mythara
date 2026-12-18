@@ -72,12 +72,14 @@ try {
   const erste = await anna.evaluate(() => document.querySelector("#ez-gespraech .text").textContent); check(/Hörst du das/.test(erste), "Antippen: Anna geht hin, Hartwig spricht: " + erste);
   if (process.env.BILD) await anna.screenshot({ path: process.env.BILD + "quest03-dialog.png" });
   const bisWahl = async (id) => { for (let i = 0; i < 20; i++) { if (await anna.$(`#ez-gespraech [data-a="${id}"]`)) return true; await anna.click("#ez-gespraech .kasten", { position: { x: 30, y: 20 } }).catch(() => {}); await anna.waitForTimeout(250); } return false; };
+  /* Antworten stehen seit 09.12. auf Seiten („Mehr ▸“): erst weiterblättern, bis die Antwort sichtbar ist */
+  const waehle = async (id) => { const sel = `#ez-gespraech [data-a="${id}"]`; for (let i = 0; i < 12; i++) { if (await anna.isVisible(sel)) break; await anna.click('#ez-gespraech [data-w="mehr"]').catch(() => {}); await anna.waitForTimeout(150); } await anna.click(sel); };
   const gelesen = []; const lies = async () => { const t = await anna.evaluate(() => { const e = document.querySelector("#ez-gespraech .text"); return e ? e.textContent : ""; }); if (t && gelesen[gelesen.length - 1] !== t) gelesen.push(t); };
   check(await bisWahl("splitter"), "Auswahl erscheint (Wald, Splitter, Wer, Annehmen, Später)");
-  await anna.click('#ez-gespraech [data-a="splitter"]'); for (let i = 0; i < 8; i++) { await anna.waitForTimeout(300); await lies(); if (await anna.$('#ez-gespraech [data-a="annehmen"]')) break; await anna.click("#ez-gespraech .kasten", { position: { x: 30, y: 20 } }).catch(() => {}); }
+  await waehle("splitter"); for (let i = 0; i < 8; i++) { await anna.waitForTimeout(300); await lies(); if (await anna.$('#ez-gespraech [data-a="annehmen"]')) break; await anna.click("#ez-gespraech .kasten", { position: { x: 30, y: 20 } }).catch(() => {}); }
   check(gelesen.some((t) => /nicht besser/i.test(t)), "Splitter-Gespräch im Fenster: „Aber nicht besser.“");
-  if (process.env.BILD) { await anna.click('#ez-gespraech [data-a="wald"]').catch(() => {}); await anna.waitForTimeout(600); await anna.screenshot({ path: process.env.BILD + "quest03-wald.png" }); }
-  check(await bisWahl("annehmen"), "Zurück bei der Auswahl"); await anna.click('#ez-gespraech [data-a="annehmen"]');
+  if (process.env.BILD) { await waehle("wald").catch(() => {}); await anna.waitForTimeout(600); await anna.screenshot({ path: process.env.BILD + "quest03-wald.png" }); }
+  check(await bisWahl("annehmen"), "Zurück bei der Auswahl"); await waehle("annehmen");
   await anna.waitForFunction(() => window.EZW && JSON.parse(localStorage.getItem("ez_inventar") || "{}").rucksack?.some((x) => (typeof x === "string" ? x : x.g) === "hammer"), null, { timeout: 8000 }).catch(() => {});
   for (let i = 0; i < 12; i++) { const g = await anna.evaluate(() => { const e = document.getElementById("ez-gespraech"); return e && !e.hidden; }); if (!g) break; await lies(); await anna.click("#ez-gespraech .kasten", { position: { x: 30, y: 20 } }).catch(() => {}); await anna.waitForTimeout(300); }
   const inv = await anna.evaluate(() => (JSON.parse(localStorage.getItem("ez_inventar") || "{}").rucksack || []).map((x) => (typeof x === "string" ? x : x.g)));

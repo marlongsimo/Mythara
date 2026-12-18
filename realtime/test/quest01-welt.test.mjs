@@ -38,7 +38,7 @@ function spieler(token, ort = "waldmark") { return new Promise((fertig) => { con
   ws.on("open", () => { ws.send(JSON.stringify({ t: "anmeldung", token, geraet: "test-" + String(token).slice(4, 12).replace(/[^A-Za-z0-9]/g, "x") })); fertig(s); }); }); }
 const warte = (s, fn, ms = 3000) => new Promise((r) => { const t = setTimeout(() => r(null), ms); s.warte.push({ f: fn, r: (m) => { clearTimeout(t); r(m); } }); });
 const sende = (s, m) => s.ws.send(JSON.stringify(m));
-const NPC = { jori: [6452.5, 6444.5], hagan: [6438.5, 6423.5], fenna: [6534.5, 6438.5], raban: [6442.5, 6643.5], othmar: [6451.5, 6688.5] };
+const NPC = { jori: [6452.5, 6444.5], hagan: [6437.5, 6416.5], fenna: [6534.5, 6438.5], raban: [6442.5, 6643.5], othmar: [6451.5, 6688.5] };
 const hin = async (s, id, d = 1) => { sende(s, { t: "pos", x: 0, y: 0, wx: NPC[id][0] + d, wy: NPC[id][1] }); await new Promise((r) => setTimeout(r, 120)); };
 const rede = async (s, id) => { sende(s, { t: "rede", npc: id }); return warte(s, (m) => m.t === "dialog"); };
 const sag = async (s, id, a) => { sende(s, { t: "antwort", npc: id, a }); const d = await warte(s, (m) => m.t === "dialog");
@@ -57,7 +57,7 @@ try {
   /* Reihenfolge: Fenna und die Wachen wissen noch nichts */
   await hin(anna, "fenna"); d = await rede(anna, "fenna"); check(d && d.dialog && !d.dialog.antworten.some((a) => a.id === "weiter"), "Fenna hat vor dem Auftrag nichts zu sagen");
   /* Abstand */
-  await hin(anna, "jori", 30); d = await rede(anna, "hagan"); check(d && d.ende && anna.chat.some((t) => /näher/.test(t)), "Zu weit weg: „Geh näher heran“");
+  await hin(anna, "jori", 30); d = await rede(anna, "hagan"); check(d && !d.ende && d.zeilen && /näher/.test(d.zeilen[0].text), "Zu weit weg: „Komm ein Stück näher …“"); sende(anna, { t: "antwort", npc: "hagan", a: "tschuess" }); await warte(anna, (m) => m.t === "dialog" && m.ende);
   await hin(anna, "hagan"); d = await rede(anna, "hagan"); check(d && d.dialog && d.dialog.name === "Hagan Voss", "Der Bürgermeister erklärt den Auftrag");
   d = await sag(anna, "hagan", "banditen"); check(d && d.dialog, "Nachfrage zu den Banditen"); d = await sag(anna, "hagan", "osthof"); await warte(anna, (m) => m.t === "quests" && (m.b || {}).die_gesperrte_strasse === N("auftrag"), 1500); check(anna.q1 === N("auftrag"), "Stand: zum Osthof");
   d = await sag(anna, "hagan", "osthof"); check(d && d.ende && anna.chat.some((t) => /vorbei/.test(t)), "Antwort ohne offenes Gespräch: abgelehnt");

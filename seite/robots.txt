@@ -3,6 +3,7 @@
 User-agent: *
 Allow: /
 Disallow: /echtzeit/wache-
+Disallow: /schau/
 Disallow: /realtime/
 Disallow: /supabase/
 Disallow: /doku/
@@ -10,3 +11,4 @@ Disallow: /github/
 Disallow: /render.yaml
 
 Sitemap: https://riftmere.de/sitemap.xml
+Sitemap: https://riftmere.de/wiki/sitemap.xml

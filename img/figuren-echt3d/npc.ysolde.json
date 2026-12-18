@@ -4,23 +4,21 @@
    "art": "koerper",
    "platz": null,
    "bewegungen": []
-  },
-  "kopf.haar.lang": {
-   "art": "huelle",
-   "platz": "haar",
-   "bewegungen": []
   }
  },
  "aktionen": {
   "gehen": {
-   "bilder": 8,
-   "rate": 8,
+   "bilder": 21,
+   "rate": 30,
    "schleife": true
   },
   "ruhe": {
-   "bilder": 6,
-   "rate": 6,
+   "bilder": 193,
+   "rate": 30,
    "schleife": true
   }
- }
+ },
+ "hoehe": 1.7,
+ "dreiecke": 2987,
+ "baukasten": "v4"
 }

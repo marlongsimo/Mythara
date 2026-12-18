@@ -10,7 +10,7 @@
  */
 import { starte, starkerHeld, standNach, MYTHISCH, QUESTS, QB } from "./questwelt.mjs";
 
-const VOR = ["ostufer_das_gruene_licht", "grauwacht_der_weg", "grauwacht_die_glocke", "grauwacht_fahnenflucht", "grauwacht_grab_des_hauptmanns", "hochlande_ueber_den_pass", "hochlande_tiefer_als_erlaubt"];
+const VOR = ["ostufer_das_gruene_licht", "grauwacht_der_weg", "grauwacht_die_glocke", "grauwacht_grab_des_hauptmanns", "hochlande_ueber_den_pass", "hochlande_tiefer_als_erlaubt"];
 const H4_ID = "hochlande_hueter_der_hochlande", H4Q = QUESTS.find((q) => q.id === H4_ID);
 /* alle drei Stränge erledigt – der Reihe nach (Antworten und Ereignisse abwechselnd, wie im Spiel) */
 const ant = (st, id) => QB.nachFolge(H4Q, st, { erledige: [id], zeilen: [] }), erg = (st, m) => QB.ereignis(H4Q, st, m);
@@ -20,7 +20,7 @@ ALLES = ant(erg(ALLES, { art: "objekt", id: "h4_runen" }), "einsiedler"); ALLES 
 const held = (angelegt, mehr = {}) => starkerHeld({ fertig: VOR, angelegt, ...mehr });
 const BOGEN = { ...MYTHISCH, waffe: "mondlangbogen_mythisch", nebenhand: undefined };
 const W = await starte({ sb: 8861, srv: 8862, helden: { /* localhost:8861 · localhost:8862 */
-  ida: held(MYTHISCH), ella: held(BOGEN), cora: held(MYTHISCH), dora: held(MYTHISCH, { staende: { [H4_ID]: ALLES } }), tom: starkerHeld({ fertig: VOR.slice(0, 6) }) } });
+  ida: held(MYTHISCH), ella: held(BOGEN), cora: held(MYTHISCH), dora: held(MYTHISCH, { staende: { [H4_ID]: ALLES } }), tom: starkerHeld({ fertig: VOR.slice(0, 5) }) } });
 const { check, spieler, sprich, objekt, stand, erl, fertig, kampf, kaempfen, stelle, schlaf, sende } = W;
 const H4 = H4Q;
 const K0 = { hat: () => false, verloren: () => false };

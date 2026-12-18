@@ -1,0 +1,24 @@
+{
+ "teile": {
+  "koerper": {
+   "art": "koerper",
+   "platz": null,
+   "bewegungen": []
+  }
+ },
+ "aktionen": {
+  "gehen": {
+   "bilder": 23,
+   "rate": 30,
+   "schleife": true
+  },
+  "ruhe": {
+   "bilder": 193,
+   "rate": 30,
+   "schleife": true
+  }
+ },
+ "hoehe": 1.8,
+ "dreiecke": 3017,
+ "baukasten": "v4"
+}

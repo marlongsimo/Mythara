@@ -48,7 +48,7 @@ const schirm = (p, x, y, h = 1.0) => p.evaluate(([x, y, h]) => { const W = windo
 try {
   const anna = await spieler("Anna", "tok_anna_" + "x".repeat(30), [6440, 6440, "waldmark"]); anna.setDefaultTimeout(90000);
   await anna.addInitScript(() => { window.__musik = []; const p = HTMLMediaElement.prototype.play; HTMLMediaElement.prototype.play = function () { window.__musik.push(this.src); return p.call(this); }; });
-  await anna.goto(B + S + "&vorwaermen=0"); await bereit(anna); await anna.waitForTimeout(1500);
+  await anna.goto(B + S + "&vorwaermen=0"); await bereit(anna); await anna.waitForFunction(() => performance.getEntriesByName("ez:bereit").length > 0, null, { timeout: 120000 }); /* die Musik startet erst, wenn der Ladeschirm vorbei ist (spielwelt.ts) – nicht nach fester Zeit raten */ await anna.waitForTimeout(1500);
   await anna.mouse.click(640, 500); await anna.waitForTimeout(2500);
   const r1 = await anna.evaluate(() => window.__musik); check(r1.some((u) => /musik\/heiligtum\.mp3/.test(u)), "Nach dem ersten Antippen startet die Musik (" + r1.length + ")");
   await anna.click('[aria-label="Einstellungen"]').catch(async () => { await anna.click('[data-o="menue"]'); }); await anna.waitForSelector('.tafel.menue [data-t="musik"]');

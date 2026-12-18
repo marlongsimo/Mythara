@@ -13,6 +13,8 @@ Ins Spiel bringt sie `fabrik/v4_waffen_neu.py … einzel=fabrik/assets/helden.v4
 | `Weapon_Shortbow_Seelenbogen` | `waffe.seelenbogen` | Seelenbogen | linke Hand, Spann-Form `Draw` |
 | `Weapon_Staff_Lindenstab` | `waffe.lindenstab` | Lindenstab | rechte Hand |
 | `Weapon_Staff_Seelenfokus` | `waffe.seelenfokus` | Seelenfokus | rechte Hand |
+| `Weapon_Staff_Waldgott` | `waffe.waldgottstab` | (Beute Etappe 2, Name: Integration) | rechte Hand |
+| `Weapon_Longbow_Steingolem` | `waffe.steingolembogen` | (Beute Etappe 2, Name: Integration) | linke Hand, Spann-Form `Draw` |
 | `Weapon_Staff_Rabenfokus` | `waffe.rabenfokus` | Rabenfokus (Nebenhand) | linke Hand, auf 50 cm verkleinert (Entscheidung des Nutzers) |
 
 Pfeile der Bögen werden (noch) nicht übernommen.

@@ -4,54 +4,21 @@
    "art": "koerper",
    "platz": null,
    "bewegungen": []
-  },
-  "kopf.bart.vollbart": {
-   "art": "huelle",
-   "platz": "bart",
-   "bewegungen": []
-  },
-  "kopf.haar.kurz": {
-   "art": "huelle",
-   "platz": "haar",
-   "bewegungen": []
-  },
-  "ruestung.beine.wacht": {
-   "art": "huelle",
-   "platz": "beine",
-   "bewegungen": []
-  },
-  "ruestung.brust.wacht": {
-   "art": "huelle",
-   "platz": "brust",
-   "bewegungen": []
-  },
-  "schild.graufurt": {
-   "art": "starr",
-   "platz": "arm_l",
-   "bewegungen": [
-    "ruhe",
-    "gehen"
-   ]
-  },
-  "waffe.schwert.ritter": {
-   "art": "starr",
-   "platz": "hand_r",
-   "bewegungen": [
-    "ruhe",
-    "gehen"
-   ]
   }
  },
  "aktionen": {
   "gehen": {
-   "bilder": 8,
-   "rate": 8,
+   "bilder": 23,
+   "rate": 30,
    "schleife": true
   },
   "ruhe": {
-   "bilder": 6,
-   "rate": 6,
+   "bilder": 193,
+   "rate": 30,
    "schleife": true
   }
- }
+ },
+ "hoehe": 1.8,
+ "dreiecke": 3239,
+ "baukasten": "v4"
 }

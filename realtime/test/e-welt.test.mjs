@@ -1,11 +1,11 @@
 /*
  * Riftmere – Block E (Phase 8, Grauwacht), E1 „Der Weg nach Grauwacht“ und E2 „Die Glocke“ Ende zu Ende: echter Spielserver (localhost:8814), nachgebildete Supabase (localhost:8813), echte Kampfwelt, Lohn mit „abholen“.
- * Block E ist in fünf Tests geteilt (unter 400 s je Test): e-welt (E1, E2), e2-welt (Schafe, Gräber), e3-welt (E3), e4-welt (E4 bis zum Siegel), e4b-welt (E4 ab dem Siegel).
+ * Block E ist in fünf Tests geteilt (unter 400 s je Test): e-welt (E1, E2), e2-welt (Schafe, Gräber), e3-welt (E4 Teil 1: Fahnenflucht), e4-welt (E4 bis zum Siegel), e4b-welt (E4 ab dem Siegel).
  * Aufruf: node test/e-welt.test.mjs   (nach node build.mjs und python3 werkzeug/weltzonen.py)
  */
 import { starte, starkerHeld, QUESTS, QB } from "./questwelt.mjs";
 const Q = (id) => QUESTS.find((q) => q.id === id);
-const E1 = Q("grauwacht_der_weg"), E2 = Q("grauwacht_die_glocke"), E3 = Q("grauwacht_fahnenflucht"), E4 = Q("grauwacht_grab_des_hauptmanns");
+const E1 = Q("grauwacht_der_weg"), E2 = Q("grauwacht_die_glocke"), E4 = Q("grauwacht_grab_des_hauptmanns");
 const SCHAFE = Q("heidrast_mettes_schafe"), GRAEBER = Q("grauwacht_ruhelose_graeber");
 const BERUFE = { holzfaellerei: 40, schmieden: 45, kochen: 45, splitterbinden: 35, handwerk: 30 }; /* Kochen 45: die Glocke gießt man am Herd (Rezept glocke, Station herd) */
 const viel = (g, n) => Array.from({ length: n }, () => g);
@@ -24,7 +24,7 @@ async function sprichImKampf(s, q, npc, a) { const F = q.figuren.find((x) => x.i
 const wach = (s) => { const t = setInterval(() => { try { sende(s, { t: "da" }); } catch { /* zu */ } }, 10000); t.unref(); return s; };
 try {
   const ida = wach(await spieler("ida"));
-  check([E1, E2, E3, E4, SCHAFE, GRAEBER].every(Boolean), "E1–E4, Mettes Schafe und Ruhelose Gräber sind im Spiel");
+  check([E1, E2, E4, SCHAFE, GRAEBER].every(Boolean), "E1, E2, E4, Mettes Schafe und Ruhelose Gräber sind im Spiel");
 
   console.log("E1 „Der Weg nach Grauwacht“");
   check(await sprich(ida, E1, "merit", "annehmen") && stand(ida, E1).phase === "laeuft", "Merit Stahl in Graufurt: angenommen");
@@ -41,7 +41,7 @@ try {
   console.log("E2 „Die Glocke“");
   check(await sprich(ida, E2, "gunhild", "annehmen") && stand(ida, E2).phase === "laeuft", "Gunhild: angenommen");
   check(await sprich(ida, E2, "merit", "rezept_fragen") && erl(ida, E2, "rezept"), "Merit kennt das Rezept der Glockenbronze");
-  { const r = await herstellen(ida, 6467.4 + 1.2, 6427.8, "glockenbronze", 4); check(r === "ok" && anzahl(ida, "barren_glockenbronze") === 4 && erl(ida, E2, "bronze"), `Vier Barren Glockenbronze an der Esse (${r})`); }
+  { const r = await herstellen(ida, 6474.4 + 1.2, 6426.8, "glockenbronze", 4); check(r === "ok" && anzahl(ida, "barren_glockenbronze") === 4 && erl(ida, E2, "bronze"), `Vier Barren Glockenbronze an der Esse (${r})`); }
   { const r = await herstellen(ida, 6684.5 + 1.2, 5783.5, "glocke"); check(r === "ok" && anzahl(ida, "glocke_neu") === 1 && erl(ida, E2, "form"), `Die Glocke am Herd der Abteiküche gegossen (${r})`); }
   { const r = await herstellen(ida, null, null, "kloeppel"); check(r === "ok" && anzahl(ida, "kloeppel") === 1 && erl(ida, E2, "kloeppel"), `Den Klöppel aus Kernbaum geschnitzt (${r})`); }
   await objekt(ida, E2, "e2_turm"); check(erl(ida, E2, "aufhaengen") && anzahl(ida, "glocke_neu") === 0, "Die Glocke hängt im Glockenstuhl");

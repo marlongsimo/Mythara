@@ -1,0 +1,100 @@
+{
+ "teile": {
+  "koerper": {
+   "art": "koerper",
+   "platz": null,
+   "bewegungen": []
+  }
+ },
+ "aktionen": {
+  "angriff": {
+   "bilder": 25,
+   "rate": 24,
+   "schleife": false,
+   "mehr": {
+    "treffer": 13
+   }
+  },
+  "auftauchen": {
+   "bilder": 37,
+   "rate": 24,
+   "schleife": false
+  },
+  "bruellen": {
+   "bilder": 41,
+   "rate": 24,
+   "schleife": false
+  },
+  "eingraben": {
+   "bilder": 41,
+   "rate": 24,
+   "schleife": false,
+   "mehr": {
+    "halten": 40
+   }
+  },
+  "gehen": {
+   "bilder": 33,
+   "rate": 24,
+   "schleife": true
+  },
+  "ruf": {
+   "bilder": 41,
+   "rate": 24,
+   "schleife": false
+  },
+  "ruhe": {
+   "bilder": 65,
+   "rate": 24,
+   "schleife": true
+  },
+  "rundumschlag": {
+   "bilder": 37,
+   "rate": 24,
+   "schleife": false,
+   "mehr": {
+    "treffer": 20
+   }
+  },
+  "tod": {
+   "bilder": 65,
+   "rate": 24,
+   "schleife": false,
+   "mehr": {
+    "halten": 64
+   }
+  },
+  "treffer": {
+   "bilder": 13,
+   "rate": 24,
+   "schleife": false
+  }
+ },
+ "punkte": {
+  "gesicht": [
+   0.0,
+   -1.54,
+   4.13
+  ],
+  "maul": [
+   0.0,
+   -1.34,
+   3.46
+  ],
+  "auge": [
+   0.0,
+   -0.96,
+   4.22
+  ],
+  "sichel_links": [
+   2.02,
+   -0.29,
+   3.46
+  ],
+  "sichel_rechts": [
+   -2.02,
+   -0.29,
+   3.46
+  ]
+ }
+}

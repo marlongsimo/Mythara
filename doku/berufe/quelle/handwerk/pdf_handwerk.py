@@ -25,7 +25,7 @@ s += li(["<b>Alles ist herstellbar, alles ist sammelbar:</b> Jede Zutat kommt au
          "<b>Nichts stapelt, nichts kostet extra:</b> Jedes Stück belegt ein Rucksackfach (wie Stämme und Erze). Herstellen kostet nur die Zutaten – keine Splitter.",
          "<b>Kein Fehlschlag, aber ein aktiver Moment:</b> Herstellen gelingt immer. Manchmal glüht das Werkstück auf („Glut“) – wer rechtzeitig tippt, spart eine Zutat und bekommt 50 % mehr XP. Wie Kernschlag und Riss.",
          "<b>Der Server entscheidet alles:</b> Level, Zutaten im Rucksack, Nähe zur Werkstatt, Ergebnis und XP. Der Browser zeigt nur an.",
-         "Zählt nicht ins Heldenlevel. XP-Kurve wie alle Skills (85 % OSRS, Level 1 bis 100). XP liegen wie bei Holz und Bergbau im Inventar des Helden (berufe.handwerk) – keine neue Tabelle."])
+         "Zählt nicht ins Heldenlevel. XP-Kurve wie alle Skills (85 % der klassischen XP-Kurve, Level 1 bis 100). XP liegen wie bei Holz und Bergbau im Inventar des Helden (berufe.handwerk) – keine neue Tabelle."])
 s.append(kasten("<b>Kreislauf:</b> Holzfällerei → Stämme · Bergbau → Erz · Pflücken → Flachs und Hanf · Kühe → Kuhhaut &nbsp;⟶&nbsp; Handwerk: Schmelzen (Esse), Sehne, Garn, Gerben, Weben (Werkbank) &nbsp;⟶&nbsp; "
                 "Amboss und Werkbank &nbsp;⟶&nbsp; Waffen, Rüstung, Werkzeuge &nbsp;⟶&nbsp; bessere Werkzeuge sammeln schneller, bessere Ausrüstung schlägt stärkere Gegner."))
 s.append(PageBreak())

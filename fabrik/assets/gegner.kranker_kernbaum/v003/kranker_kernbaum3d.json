@@ -1,0 +1,143 @@
+{
+ "teile": {
+  "koerper": {
+   "art": "koerper",
+   "platz": null,
+   "bewegungen": []
+  },
+  "rinde.1": {
+   "art": "rinde",
+   "platz": null,
+   "bewegungen": []
+  },
+  "rinde.2": {
+   "art": "rinde",
+   "platz": null,
+   "bewegungen": []
+  },
+  "rinde.3": {
+   "art": "rinde",
+   "platz": null,
+   "bewegungen": []
+  },
+  "rinde.4": {
+   "art": "rinde",
+   "platz": null,
+   "bewegungen": []
+  }
+ },
+ "aktionen": {
+  "angriff": {
+   "bilder": 25,
+   "rate": 24,
+   "schleife": false,
+   "mehr": {
+    "treffer": 13
+   }
+  },
+  "auftauchen": {
+   "bilder": 41,
+   "rate": 24,
+   "schleife": false
+  },
+  "blaetterwirbel": {
+   "bilder": 49,
+   "rate": 24,
+   "schleife": false,
+   "mehr": {
+    "treffer": 24
+   }
+  },
+  "eingraben": {
+   "bilder": 49,
+   "rate": 24,
+   "schleife": false,
+   "mehr": {
+    "halten": 48
+   }
+  },
+  "erwachen": {
+   "bilder": 73,
+   "rate": 24,
+   "schleife": false
+  },
+  "gehen": {
+   "bilder": 33,
+   "rate": 24,
+   "schleife": true
+  },
+  "ruf": {
+   "bilder": 41,
+   "rate": 24,
+   "schleife": false
+  },
+  "ruhe": {
+   "bilder": 73,
+   "rate": 24,
+   "schleife": true
+  },
+  "schlafen": {
+   "bilder": 49,
+   "rate": 24,
+   "schleife": true
+  },
+  "tod": {
+   "bilder": 73,
+   "rate": 24,
+   "schleife": false,
+   "mehr": {
+    "halten": 72
+   }
+  },
+  "treffer": {
+   "bilder": 13,
+   "rate": 24,
+   "schleife": false
+  },
+  "wurzelpeitsche": {
+   "bilder": 41,
+   "rate": 24,
+   "schleife": false,
+   "mehr": {
+    "treffer": 22
+   }
+  }
+ },
+ "punkte": {
+  "splitter": [
+   -0.44,
+   -1.69,
+   0.72
+  ],
+  "splitterwurzel": [
+   1.3,
+   -2.25,
+   0.05
+  ],
+  "gesicht": [
+   0.22,
+   -0.95,
+   3.84
+  ],
+  "rinde.1": [
+   -0.24,
+   -1.0,
+   1.91
+  ],
+  "rinde.2": [
+   0.6,
+   -0.44,
+   1.68
+  ],
+  "rinde.3": [
+   0.23,
+   1.09,
+   1.88
+  ],
+  "rinde.4": [
+   -1.27,
+   0.35,
+   1.57
+  ]
+ }
+}

@@ -3,11 +3,12 @@
  * Startet mit der ersten Berührung oder Taste (Browser und iOS spielen erst nach einer Bedienung Ton ab), pausiert, wenn das Spiel
  * im Hintergrund ist (App verlassen, anderer Tab). Abschalten: Einstellungen im Spiel → „Musik“ (merkt sich das Gerät).
  */
+import { datenUrl } from "./daten";
 const AUS = "ez_musik_aus", DATEI = "musik/heiligtum.mp3", LAUT = 0.35;
 let el: HTMLAudioElement | null = null, gestartet = false, laeuft = false;
 export function musikAus(): boolean { try { return localStorage.getItem(AUS) === "1"; } catch { return false; } }
 function spielen(): void { if (!gestartet || musikAus() || document.hidden) return;
-  if (!el) { el = new Audio(); el.preload = "none"; el.loop = true; el.volume = LAUT; el.src = DATEI; } /* Ladezeit 01.12.: nicht vorab die ganze Datei (2,9 MB) – gestreamt, erst wenn gespielt wird */
+  if (!el) { el = new Audio(); el.preload = "none"; el.loop = true; el.volume = LAUT; el.src = datenUrl(DATEI); el.addEventListener("error", () => { if (el && el.src !== new URL(DATEI, location.href).href) { el.src = DATEI; if (laeuft) void el.play().catch(() => undefined); } }, { once: true }); } /* von R2, sonst einmal von der Seite (Leitstelle 05.12.) */ /* Ladezeit 01.12.: nicht vorab die ganze Datei (2,9 MB) – gestreamt, erst wenn gespielt wird */
   if (laeuft && !el.paused) return; void el.play().then(() => { laeuft = true; }).catch(() => { laeuft = false; /* noch keine Bedienung: beim nächsten Antippen */ }); }
 function anhalten(): void { if (el) el.pause(); laeuft = false; }
 /** Musik ein- oder ausschalten (Einstellungen) */

@@ -9,7 +9,7 @@ import { join } from "node:path";
 const datei = join(tmpdir(), `riftmere-bosse116-${process.pid}.mjs`);
 await build({ stdin: { contents: 'export * from "./shared/sim"; export * from "./shared/config"; export * from "./shared/karte"; export * from "./shared/karten"; export * from "./shared/kampfwerte"; export { startAusruestung } from "./shared/gegenstaende"; export { INSTANZEN, TUEREN } from "./shared/bosse"; export { QUEST_STAERKE, tuerenZu } from "./shared/boss"; export { weltJeSpieler, bossWahlSetzen, bossWahl, wahlenVergessen, instanzAus } from "./server/src/bosse";',
   resolveDir: new URL("..", import.meta.url).pathname, loader: "ts" }, bundle: true, platform: "node", format: "esm", outfile: datei, logLevel: "error" });
-const { Sim, MONSTER, KARTEN, kampfwerte, NULL_XP, xpFuer, startAusruestung, INSTANZEN, TUEREN, QUEST_STAERKE, tuerenZu, weltJeSpieler, bossWahlSetzen, bossWahl, wahlenVergessen, instanzAus } = await import(datei);
+const { K: KONST, Sim, MONSTER, KARTEN, kampfwerte, NULL_XP, xpFuer, startAusruestung, INSTANZEN, TUEREN, QUEST_STAERKE, tuerenZu, weltJeSpieler, bossWahlSetzen, bossWahl, wahlenVergessen, instanzAus } = await import(datei);
 let f = 0; const check = (ok, t) => { console.log((ok ? "  ✓ " : "  ✗ ") + t); if (!ok) f++; };
 const X = { ...NULL_XP, geschick: xpFuer(60), staerke: xpFuer(60), defense: xpFuer(60), lp: xpFuer(70) - xpFuer(10) };
 const neueWelt = () => { const s = Sim.welt(16, undefined, true), U = KARTEN.welt.ursprung; s.ursprung = [U[0], U[1]]; s.wesen = s.wesen.filter((w) => w.held); return { s, U }; };
@@ -45,6 +45,9 @@ wahlenVergessen();
   s["anteile"].set(c.id, new Map([[A.id, 195], [B.id, 5]])); s["abziehen"](c, 1e9, A.h); const ev2 = s.zustand().ev.filter((e) => e.a === "beute");
   check(ev2.length === 1 && ev2[0].besitzer === A.id, "wer kaum Schaden gemacht hat (unter 10 %), bekommt keinen Wurf");
   check(MONSTER.wrackkapitaen.wiederkehr > 0 && MONSTER.wrackkapitaen.wiederkehr < 3600, `öffentlich kehrt er nach ${MONSTER.wrackkapitaen.wiederkehr} s wieder`); }
+/* Lagerplan 09.12.: Lagergegner wachsen ein Drittel schneller nach (60 → 40 s), Bosse behalten ihre eigene Zeit */
+check(KONST.WELT_WIEDERKEHR === 40 && Sim.welt(1).weltZeit === 40, "Lagergegner: Nachwachsen 40 s (vorher 60 s)");
+check(MONSTER.wrackkapitaen.wiederkehr === 600 && MONSTER.grumhold.wiederkehr === 600, "Bosse behalten 600 s");
 
 console.log("\n3 · Nach der Quest, eigene Instanz: allein, stärker, mit Eintritt");
 wahlenVergessen();

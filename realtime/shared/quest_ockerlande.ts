@@ -3,7 +3,7 @@
  * Grundlage: doku/konzepte/phase-12.md, Kurzfassung der Rolle Quests – vom Nutzer freigegeben (27.11.; statt eines Eimers ein Krug, Boss die Ockermutter).
  * Stellen aus Welts Bau (#172, 9187427c: welt/ockerlande_orte.json, welt/festland/plan_ockerlande.json): Rotlehm am Ockerstrom (Karawanenhof 6800 | 7315, Lehmfeste 6890 | 7315),
  * Brunnenkreis (7070 | 7186), Dornhag hinter der Dornenhecke (7291 | 7405), Tafelrast am Roten Tisch (7491 | 7519) mit Steinbruch, Höhle im Roten Tisch (Unterwelt ockerhoehle, ab 11936 | 9600).
- *  I1 „Die Karawanenstraße“ (nach F1): Ruben Weit in Sandquell vermisst eine Karawane · QUER Selma Dornfeld in Glutbrunn · Brunnenwächter am Brunnenkreis · zwei Rastfeuer · drei Ockerhyänen am Wagen · Karawanenmeisterin in Rotlehm.
+ *  I1 „Die Karawanenstraße“ (nach F1): Amir Weit in Sandquell vermisst eine Karawane · QUER Selma Dornfeld in Glutbrunn · Brunnenwächter am Brunnenkreis · zwei Rastfeuer · drei Ockerhyänen am Wagen · Karawanenmeisterin in Rotlehm.
  *  I2 „Wasser für Dornhag“ (nach I1): Hirtin Malika · QUER Ayla Dünenruh, Quellwächterin in Sandquell · drei Lehmklumpen aus dem Brunnen (Bergbau) · Krug füllen, Tränke · vier Ziegen vom Akazienhain zurück.
  *  I3 „Der Tafelberg“ (nach I1): Steinbrecherin Rahel · Lore aufs Gleis (Handwerk) · zwei Sterneisen im Steinbruch · Inschrift in der Höhle · QUER Hasim Tal (F3) liest sie: „die Mutter unter der Kanzel“.
  *  I4 „Die Ockermutter“ (Boss, nach I2 und I3): Entwurf, bis es die Ockermutter (Systeme/Figuren) und ihren Bau als Instanz (Welt) gibt.
@@ -31,7 +31,7 @@ export const OCKER = {
 };
 
 /* ───── Figuren ───── */
-const RUBEN: QuestFigur = { id: "ruben", name: "Ruben Weit", modell: "npc.karawane", x: 7370, y: 6759.6, blick: [0, -1] };          /* troedler_sandquell (Karawanenlager) */
+const RUBEN: QuestFigur = { id: "ruben", name: "Amir Weit", modell: "npc.karawane", x: 7370, y: 6759.6, blick: [0, -1] };          /* troedler_sandquell (Karawanenlager) */
 const AYLA: QuestFigur = { id: "ayla", name: "Ayla Dünenruh", modell: "npc.glutbrunn_frau", x: 7386, y: 6745, blick: [0, 1] };       /* sandquell_quelle */
 const SELMA: QuestFigur = { id: "selma", name: "Selma Dornfeld", modell: "npcfrau3d", x: 7142, y: 6970, blick: [0, 1] };            /* F1 */
 const HASIM: QuestFigur = { id: "hasim", name: "Hasim Tal", modell: "npcmann3d", x: 7114.5, y: 6698, blick: [0, -1] };            /* F3 */
@@ -44,9 +44,9 @@ const IMARA: QuestFigur = { id: "imara", name: "Hauptfrau Imara Lehm", modell: "
 /* ══════════════ I1 „Die Karawanenstraße“ ══════════════ */
 const RAST = ["rast_1", "rast_2"];
 export const QUEST_I1: QuestDef = {
-  id: I1, titel: "Die Karawanenstraße", ort: "Sandquell · Glutbrunn · Brunnenkreis · Ockerlande · Rotlehm", start: "Sprich mit Ruben Weit im Karawanenlager von Sandquell.",
+  id: I1, titel: "Die Karawanenstraße", ort: "Sandquell · Glutbrunn · Brunnenkreis · Ockerlande · Rotlehm", start: "Sprich mit Amir Weit im Karawanenlager von Sandquell.",
   logNeu: "Im Karawanenlager von Sandquell wartet ein Karawanenmeister auf eine Karawane, die längst zurück sein müsste.",
-  logAngeboten: "Ruben Weit vermisst seine Karawane nach Rotlehm.",
+  logAngeboten: "Amir Weit vermisst seine Karawane nach Rotlehm.",
   logAbgabe: "Du hast den zerbrochenen Wagen gefunden. Bring die Nachricht nach Rotlehm, zu Karawanenmeisterin Nadira Sandweg.",
   logFertig: "Die Karawanenstraße in die Ockerlande ist wieder sicher – fürs Erste. In Rotlehm kennt man jetzt deinen Namen.",
   geber: "ruben", abgabe: "nadira",
@@ -54,7 +54,7 @@ export const QUEST_I1: QuestDef = {
   voraussetzungen: [nach(F1, "Ende des Grases"), { text: "Heldenlevel 45", wenn: { heldenlevel: 45 } }],
   schritte: [
     { id: "selma", text: "Selma Dornfeld in Glutbrunn nach der Route fragen", ereignis: { art: "antwort" }, bei: "selma",
-      log: "Ruben sagt, Selma Dornfeld in Glutbrunn habe die Karawane als Letzte gesehen. Frag sie nach der Route." },
+      log: "Amir sagt, Selma Dornfeld in Glutbrunn habe die Karawane als Letzte gesehen. Frag sie nach der Route." },
     { id: "tarik", text: "Den Brunnenwächter am Brunnenkreis fragen", ereignis: { art: "antwort" }, nach: ["selma"], bei: "tarik",
       log: "Die Karawane wollte am Brunnenkreis Wasser fassen. Frag den Brunnenwächter, ob sie dort war." },
     ...RAST.map((id, i) => ({ id, text: "Die Rastfeuer an der Karawanenstraße untersuchen", ereignis: { art: "objekt" as const, id: "i1_" + id }, nach: ["tarik"], gruppe: "rast", wo: OCKER.rastfeuer[i],
@@ -66,14 +66,14 @@ export const QUEST_I1: QuestDef = {
   ],
   objekte: [
     ...RAST.map((id, i) => ({ id: "i1_" + id, name: "Rastfeuer", x: OCKER.rastfeuer[i][0], y: OCKER.rastfeuer[i][1], modell: "stelle", tat: "untersuchen" as const, tatText: "Das Rastfeuer untersuchen", weit: 2.5,
-      text: ["Die Asche ist kalt, aber nicht alt. Kamelspuren, ein verlorener Glockenriemen mit Rubens Zeichen. Sie waren hier.",
+      text: ["Die Asche ist kalt, aber nicht alt. Kamelspuren, ein verlorener Glockenriemen mit Amirs Zeichen. Sie waren hier.",
         "Hier ist hastig aufgebrochen worden: ein umgestürzter Topf, Dattelkerne im Sand. Und Pfotenabdrücke, so groß wie eine Hand."][i] + " ({n:rast})",
       schon: "Dieses Rastfeuer hast du gesehen.", sonst: [{ wenn: NEU, text: "Ein alter Rastplatz. Asche und Dattelkerne." }, { wenn: FERTIG, text: "Ein alter Rastplatz." }] })),
     { id: "i1_wagen", name: "Zerbrochener Wagen", x: OCKER.wagen[0], y: OCKER.wagen[1], modell: "stelle", tat: "untersuchen", tatText: "Den Wagen untersuchen", weit: 3,
       text: "Ein Rad gebrochen, die Plane zerrissen. Die Ladung ist fort, aber keine Spur von Blut. Im Sand: Kamelspuren nach Süden, nach Rotlehm. Sie sind weitergezogen – ohne den Wagen.",
       schon: "Den Wagen hast du untersucht.", sonst: [{ wenn: NEU, text: "Ein zerbrochener Wagen im Lehm." }, { wenn: FERTIG, text: "Der Wagen ist ausgeschlachtet." }, { wenn: { offen: ["hyaenen"] }, text: "Die Hyänen lassen dich nicht an den Wagen heran." }] },
   ],
-  /* Ruben: Karawanenmeister, rechnet in Kamelen, sorgt sich um seine Leute. Selma: wie in F1, nüchtern. Tarik: Brunnenwächter, wortkarg. Nadira: Karawanenmeisterin in Rotlehm, stolz, herzlich. */
+  /* Amir: Karawanenmeister, rechnet in Kamelen, sorgt sich um seine Leute. Selma: wie in F1, nüchtern. Tarik: Brunnenwächter, wortkarg. Nadira: Karawanenmeisterin in Rotlehm, stolz, herzlich. */
   dialoge: {
     ruben: {
       reden: [
@@ -92,7 +92,7 @@ export const QUEST_I1: QuestDef = {
     },
     selma: {
       reden: [
-        { wenn: { ...LAEUFT, offen: ["selma"] }, zeilen: ["Rubens Karawane? Die war hier, vor drei Wochen. Hat Wasser gefasst und ist weiter."], antworten: ["route_fragen", "tschuess"] },
+        { wenn: { ...LAEUFT, offen: ["selma"] }, zeilen: ["Amirs Karawane? Die war hier, vor drei Wochen. Hat Wasser gefasst und ist weiter."], antworten: ["route_fragen", "tschuess"] },
         { wenn: { ...LAEUFT, erledigt: ["selma"] }, zeilen: ["Brunnenkreis, dann die Straße hinab. Pass auf die Hyänen auf."], antworten: ["tschuess"] },
         { zeilen: ["Glutbrunn hält. Mehr kann man von einem Brunnen nicht verlangen."], antworten: ["tschuess"] },
       ],
@@ -109,7 +109,7 @@ export const QUEST_I1: QuestDef = {
         { zeilen: ["Brunnenkreis. Ein Wasserloch und ein Kreis aus Zelten. Wer hier trinkt, zieht weiter."], antworten: ["tschuess"] },
       ],
       optionen: [
-        { id: "karawane_fragen", text: "Rubens Karawane aus Sandquell – war sie hier?", folge: [{ f: { erledige: ["tarik"], zeilen: ["Tarik nickt. „Zwölf Kamele. Sie haben getrunken und sind nach Süden. Schnell. Zu schnell.“",
+        { id: "karawane_fragen", text: "Amirs Karawane aus Sandquell – war sie hier?", folge: [{ f: { erledige: ["tarik"], zeilen: ["Tarik nickt. „Zwölf Kamele. Sie haben getrunken und sind nach Süden. Schnell. Zu schnell.“",
           "„Nachts hörten wir die Hyänen. Die Straße hinunter. Geh den Rastfeuern nach.“"] } }] },
         tschuess("Trink, bevor du gehst."),
       ],
@@ -118,12 +118,12 @@ export const QUEST_I1: QuestDef = {
       reden: [
         { wenn: { ...LAEUFT, alle: true }, zeilen: ["Du kommst von der Straße? Mit Staub bis an die Knie. Was hast du gesehen?"], antworten: ["bericht"] },
         { wenn: LAEUFT, zeilen: ["Eine Karawane aus Sandquell? …Wenn du sie findest, sag es mir zuerst."], antworten: ["tschuess"] },
-        { wenn: FERTIG, zeilen: ["Rubens Leute sind hier. Die Kamele trinken am Strom, die Treiber schlafen. Rotlehm schuldet dir einen Becher."], antworten: ["tschuess"] },
+        { wenn: FERTIG, zeilen: ["Amirs Leute sind hier. Die Kamele trinken am Strom, die Treiber schlafen. Rotlehm schuldet dir einen Becher."], antworten: ["tschuess"] },
         { zeilen: ["Der Karawanenhof von Rotlehm. Wer hier ankommt, hat die Ockerlande überlebt."], antworten: ["tschuess"] },
       ],
       optionen: [
         { id: "bericht", text: "Der Wagen liegt zerbrochen an der Straße, aber die Kamelspuren führen hierher.", folge: [{ f: { abschluss: true,
-          zeilen: ["Nadira lacht laut auf. „Dann sind es Rubens Leute! Sie kamen vor drei Tagen, halb verdurstet, ohne Wagen. Sie dachten, er würde sie für tot halten.“",
+          zeilen: ["Nadira lacht laut auf. „Dann sind es Amirs Leute! Sie kamen vor drei Tagen, halb verdurstet, ohne Wagen. Sie dachten, er würde sie für tot halten.“",
           "„Ich schicke einen Boten nach Sandquell. Und dir, Wanderer, gehört das Gastrecht im Karawanenhof.“"] } }] },
         tschuess("Wasser und Schatten."),
       ],
@@ -194,7 +194,7 @@ export const QUEST_I2: QuestDef = {
     malika: {
       reden: [
         { wenn: { ...NEU, voraussetzungen: true }, zeilen: ["Der Brunnen ist versandet. Lehm, so hart wie Stein. Seit Wochen holen wir Wasser vom Loch draußen – und draußen sind die Hyänen.",
-          "Meine Ziegen sind abgehauen, zum Akazienhain. Da gibt's Tau. Und Hyänen."], antworten: ["annehmen", "spaeter"] },
+          "Meine Ziegen sind fortgelaufen, zum Akazienhain. Da gibt's Tau. Und Hyänen."], antworten: ["annehmen", "spaeter"] },
         { wenn: NEU, zeilen: ["Hinter den Dornenhecken sind die Herden sicher. Meistens."], antworten: ["tschuess"] },
         { wenn: FERTIG, zeilen: ["Wasser! Jeden Morgen frisches Wasser. Die Ziegen werden fett und frech."], antworten: ["tschuess"] },
         { wenn: { ...LAEUFT, alle: true }, zeilen: ["Rotohr ist zurück? Alle vier? Und Wasser in der Tränke?"], antworten: ["fertig"] },
@@ -224,8 +224,8 @@ export const QUEST_I2: QuestDef = {
     },
   },
   glueckwunsch: "Süßes Wasser in Dornhag. Die Herden trinken, und die Hyänen bleiben draußen.",
-  belohnungText: "Belohnung: Bergbau 1.200, Handwerk 600 XP, 300 Splitter",
-  belohnung: { berufe: { bergbau: 1200, handwerk: 600 }, splitter: 300 },
+  belohnungText: "Belohnung: Bergbau 1.200, Holzkunst oder Schneiderei 600 XP, 300 Splitter",
+  belohnung: { berufe: { bergbau: 1200, holzkunst: 300, schneiderei: 300 }, splitter: 300 },
   punkte: 1,
 };
 
@@ -238,11 +238,11 @@ export const QUEST_I3: QuestDef = {
   logFertig: "Der Steinbruch am Roten Tisch arbeitet wieder, und die Höhle ist kein Geheimnis mehr. Nur die Warnung an der Wand bleibt: die Mutter unter der Kanzel.",
   geber: "rahel",
   figuren: [RAHEL, HASIM],
-  voraussetzungen: [nach(I1, "Die Karawanenstraße"), { text: "Bergbau 40", wenn: { skill: { k: "bergbau", min: 40 } } }, { text: "Handwerk 25", wenn: { skill: { k: "handwerk", min: 25 } } },
+  voraussetzungen: [nach(I1, "Die Karawanenstraße"), { text: "Bergbau 40", wenn: { skill: { k: "bergbau", min: 40 } } }, { text: "Holzkunst oder Schneiderei 25", wenn: { skill: { k: ["holzkunst", "schneiderei"], min: 25 } } },
     nach(F3, "Der versandete Tempel")],
   schritte: [
     { id: "lore", text: "Die Lore wieder aufs Gleis setzen", ereignis: { art: "objekt", id: "i3_lore" }, wo: OCKER.lore,
-      log: "Am Fuß des Roten Tisches liegt eine Lore neben dem Gleis. Setz sie wieder auf (Handwerk 25)." },
+      log: "Am Fuß des Roten Tisches liegt eine Lore neben dem Gleis. Setz sie wieder auf (Holzkunst oder Schneiderei 25)." },
     { id: "erz", text: "Zwei Sterneisen im Steinbruch abbauen", ereignis: { art: "sammeln", ziel: "sterneisen" }, anzahl: 2, nach: ["lore"], wo: OCKER.steinbruch,
       log: "Rahel will wissen, ob der Steinbruch noch gutes Erz gibt. Bau im Steinbruch am Roten Tisch zwei Sterneisen ab ({n:erz})." },
     { id: "inschrift", text: "Die Inschrift in der Höhle im Roten Tisch abschreiben", ereignis: { art: "objekt", id: "i3_inschrift" }, nach: ["erz"], wo: OCKER.inschrift,
@@ -252,7 +252,7 @@ export const QUEST_I3: QuestDef = {
   ],
   objekte: [
     { id: "i3_lore", name: "Umgekippte Lore", x: OCKER.lore[0], y: OCKER.lore[1], modell: "stelle", tat: "benutzen", tatText: "Die Lore aufrichten", weit: 3,
-      braucht: { wenn: { skill: { k: "handwerk", min: 25 } }, text: "Die Achse ist verbogen. Ohne Geschick und das richtige Werkzeug kippt sie gleich wieder (Handwerk 25)." },
+      braucht: { wenn: { skill: { k: ["holzkunst", "schneiderei"], min: 25 } }, text: "Die Achse ist verbogen. Ohne Geschick und das richtige Werkzeug kippt sie gleich wieder (Holzkunst oder Schneiderei 25)." },
       text: "Du klopfst die Achse gerade, keilst das Rad und stemmst die Lore zurück aufs Gleis. Sie rollt. Quietschend, aber sie rollt.", schon: "Die Lore steht auf dem Gleis.",
       sonst: [{ wenn: NEU, text: "Eine Lore, umgekippt neben dem Gleis." }, { wenn: FERTIG, text: "Die Lore steht auf dem Gleis." }] },
     { id: "i3_inschrift", name: "Inschrift an der Höhlenwand", x: OCKER.inschrift[0], y: OCKER.inschrift[1], modell: "stelle", tat: "untersuchen", tatText: "Die Inschrift abschreiben", weit: 2.5,
@@ -295,8 +295,8 @@ export const QUEST_I3: QuestDef = {
     },
   },
   glueckwunsch: "Ureisen im Roten Tisch und eine Warnung aus alter Zeit. Tafelrast dankt dir – und hört auf Hasim.",
-  belohnungText: "Belohnung: Bergbau 1.500, Handwerk 600 XP, 400 Splitter",
-  belohnung: { berufe: { bergbau: 1500, handwerk: 600 }, splitter: 400 },
+  belohnungText: "Belohnung: Bergbau 1.500, Holzkunst oder Schneiderei 600 XP, 400 Splitter",
+  belohnung: { berufe: { bergbau: 1500, holzkunst: 300, schneiderei: 300 }, splitter: 400 },
   punkte: 1,
 };
 

@@ -6,7 +6,11 @@
 import { starte, starkerHeld, standNach, QUESTS, QB } from "./questwelt.mjs";
 const G3Q = QUESTS.find((q) => q.id === "kueste_was_das_wrack_verschweigt");
 /* Stand: Räuber besiegt, Kiste geöffnet, Bertold und Merit haben sie gesehen */
-const ZEUGEN = standNach(G3Q, [...Array(2).fill({ art: "erlegen", typ: "strandraeuber_saebel" }), ...Array(2).fill({ art: "erlegen", typ: "strandraeuber_armbrust" }), { art: "objekt", id: "g3_kiste" }], ["bertold", "merit"]);
+/** Stand einer laufenden Quest, in der genau diese Schritte erledigt sind (Zähler voll) */
+const mit = (q, ids) => QB.stand({ phase: "laeuft", bits: ids.reduce((b, id) => b | (1 << q.schritte.findIndex((x) => x.id === id)), 0),
+  z: q.schritte.filter((x) => x.anzahl).map((x) => (ids.includes(x.id) ? x.anzahl : 0)), angeboten: true });
+/* seit der Questprüfung: erst der Lichter-Teil (früher „Lichter im Nebel“), dann der Wrack-Teil */
+const ZEUGEN = mit(G3Q, [...["kisten", "wiebke", "licht_1", "licht_2", "licht_3", "raeuber", "liste", "liste_geben"], "raeuber_saebel", "raeuber_armbrust", "kiste", "bertold", "merit"]);
 
 const ida = starkerHeld({ fertig: ["obstwiesen_fallobst", "westmark_das_rote_banner", "weidenhain_der_wegstein", "kueste_die_suedstrasse"], berufe: { splitterbinden: 30, handwerk: 30, fischen: 30, kochen: 30 },
   staende: { kueste_was_das_wrack_verschweigt: ZEUGEN }, rucksack: ["wrackkiste", "angelrute", "hammer", { g: "wurm", n: 60 }, { g: "garn", n: 6 }, { g: "seelenlicht", n: 2 }] });

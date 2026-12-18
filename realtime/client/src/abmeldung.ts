@@ -1,5 +1,5 @@
 /*
- * Mythara – Abmelden aus dem Spiel (wie OSRS):
+ * Mythara – Abmelden aus dem Spiel:
  *  · 5 Minuten ohne Eingabe (Tippen, Klicken, Taste, Mausrad) → zurück auf die Willkommensseite mit Hinweis. Der Server meldet nach 5½ Minuten ab (Sicherheitsnetz).
  *  · Ein Konto, ein Gerät (Server: sitz.ts): Wer zuerst in der Welt ist, bleibt. Ein späteres Gerät wird abgewiesen (Code 4410) und landet mit
  *    „Es ist aktuell schon ein Gerät in Riftmere“ auf der Willkommensseite. Frei wird das Konto durch Abmelden, durch die Zwangsabmeldung bei

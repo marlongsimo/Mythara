@@ -7,6 +7,11 @@
  */
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { MeshoptDecoder } from "three/examples/jsm/libs/meshopt_decoder.module.js";
+import * as THREE from "three";
+import { datenUrl, datenOhne, datenPfad, datenBasis, datenPruefen } from "../daten";
+/* Stufe B (client/src/daten.ts): alle three.js-Lader (GLTF, Texturen) holen Modelle und Figurendaten von DATEN_BASIS (R2); ohne Basis bleibt alles wie bisher.
+   Beim Start einmal prüfen, ob R2 antwortet – sonst gilt für die Sitzung die Seite. */
+THREE.DefaultLoadingManager.setURLModifier((u) => datenUrl(u)); if (datenBasis()) void datenPruefen();
 
 let lader: GLTFLoader | null = null;
 /* Entpacken in Web Workern (echtzeit/meshopt-worker.js, neben der Seite): ein kleiner Verbund, je Auftrag der am wenigsten beschäftigte.
@@ -24,4 +29,8 @@ const ENTPACKER = { supported: MeshoptDecoder.supported, ready: MeshoptDecoder.r
     const v = ARBEITER && !kaputt ? arbeiter() : []; if (!v.length || kaputt) return hauptstrang(count, size, source, mode, filter);
     const e = v.reduce((a, b) => (b.offen < a.offen ? b : a)), id = naechste++, kopie = source.slice(); e.offen++;
     return new Promise<Uint8Array>((ok, nein) => { warten.set(id, { ok, nein, ersatz: () => hauptstrang(count, size, source, mode, filter) }); e.w.postMessage({ id, count, size, source: kopie, mode, filter }, [kopie.buffer]); }); } };
-export function gltfLader(): GLTFLoader { if (!lader) { lader = new GLTFLoader(); lader.setMeshoptDecoder(ENTPACKER as unknown as typeof MeshoptDecoder); } return lader; }
+export function gltfLader(): GLTFLoader { if (!lader) { lader = new GLTFLoader(); lader.setMeshoptDecoder(ENTPACKER as unknown as typeof MeshoptDecoder);
+    /* Rückfall je Modell (Stufe B1): scheitert R2, einmal von der Seite */
+    const L = lader, orig = L.loadAsync.bind(L); L.loadAsync = async (url: string, p?: (e: ProgressEvent) => void) => {
+      try { return await orig(url, p); } catch (e) { if (!datenBasis() || datenPfad(url) === null || datenUrl(url) === url) throw e; datenOhne(url); return orig(url, p); } }; }
+  return lader; }

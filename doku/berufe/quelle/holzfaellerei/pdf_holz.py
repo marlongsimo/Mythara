@@ -25,7 +25,7 @@ s += li(["<b>Eigene Holzfäller-Bäume:</b> Die vielen Bäume der Landschaft ble
          "<b>Der Server entscheidet alles:</b> Abstand, Level, Beil, ob der Baum noch steht, Erfolg, XP und was in den Rucksack kommt.",
          "<b>Gemeinsame Welt:</b> Ein gefällter Baum ist für alle ein Stumpf, bis er nachwächst.",
          "<b>Aufmerksamkeit lohnt sich:</b> Wer im richtigen Moment tippt (Kernschlag), sammelt rund ein Fünftel mehr – wer nur wartet, kommt trotzdem voran.",
-         "Die Holzfällerei zählt nicht ins Heldenlevel. XP-Kurve wie bei allen Skills (85 % OSRS, Level 1 bis 100)."])
+         "Die Holzfällerei zählt nicht ins Heldenlevel. XP-Kurve wie bei allen Skills (85 % der klassischen XP-Kurve, Level 1 bis 100)."])
 s.append(PageBreak())
 
 s.append(Paragraph("1 · So fällt man einen Baum", H1))
@@ -37,7 +37,7 @@ s += li(["<b>Antippen:</b> Baum kurz antippen → der Held läuft hin und beginn
          "<b>Fällchance und Stumpf:</b> Nach jedem Stamm fällt der Baum mit einer Wahrscheinlichkeit, die mit dem Baumlevel sinkt (Eiche 35 % … Weltenbaum 8 %). Dann steht für alle der Stumpf, bis der Baum nachwächst."])
 s.append(Paragraph("Erfolgschance", H2))
 s.append(kasten("<b>Chance je Hieb</b> = ((lo + 8 · B) · (99 − L) + (hi + 8 · B) · (L − 1)) / 98 / 256, höchstens 95 %<br/>"
-                "L = Holzfällerei-Level, B = Beilstufe 0 (Training) bis 5 (Mythisch), lo/hi = Werte des Baums. Wie in OSRS machen Level und Beil schneller, nicht ertragreicher."))
+                "L = Holzfällerei-Level, B = Beilstufe 0 (Training) bis 5 (Mythisch), lo/hi = Werte des Baums. Wie üblich machen Level und Beil schneller, nicht ertragreicher."))
 s.append(Paragraph("Kernschlag – der aktive Moment", H2))
 s.append(p("Ungefähr bei jedem achten Hieb <b>glühen die Adern des Baums an einer Stelle hell auf</b> (die blauen Adern, die die Modelle schon haben). 1,5 Sekunden lang kann man die Stelle antippen: "
            "Dieser Hieb gelingt sicher, bringt <b>zwei Stämme</b> und <b>50 % mehr XP</b>. Wer nicht tippt, hackt normal weiter. Den Moment lost der Server aus und prüft das Antippen."))
@@ -88,8 +88,8 @@ s.append(tab(["Stamm", "Mindestlevel, passendes Beil", "Mindestlevel + 20", "Lev
 s.append(Paragraph("Wie lange bis …", H2))
 zi = Z0["ziele"]; t = lambda h: f"{round(h * 60)} Min." if h < 1 else f"{str(round(h, 1)).replace('.', ',')} Std."
 s.append(tab(["Level"] + list(zi.keys()), [["Dauer"] + [t(v) for v in zi.values()]], [16] + [14.4] * len(zi), klein=True))
-s += li(["Immer am ergiebigsten Baum, ohne Bankwege und Kernschlag. <b>Mit Wegen zum Lager real eher 120 bis 150 Stunden bis 99</b> – in der Größenordnung von OSRS.",
-         "<b>Stämme stapeln nicht</b> (wie in OSRS): 24 Stück je Gang, dann zur Bank. Dafür gibt es jetzt die Bank in der Waldmark und den Schalter in Weidenhain. "
+s += li(["Immer am ergiebigsten Baum, ohne Bankwege und Kernschlag. <b>Mit Wegen zum Lager real eher 120 bis 150 Stunden bis 99</b> – in der Größenordnung klassischer Online-Rollenspiele.",
+         "<b>Stämme stapeln nicht</b>: 24 Stück je Gang, dann zur Bank. Dafür gibt es jetzt die Bank in der Waldmark und den Schalter in Weidenhain. "
          "Weite Wege (Rabenmoor, Nordwald) sind gewollt – dafür bringen die Bäume dort mehr.",
          "Erste Werte zum Ausprobieren; nach dem Einbau stellen wir lo/hi, Fällchance und Nachwachsen im Spiel nach."])
 s.append(PageBreak())

@@ -60,7 +60,7 @@ export const QUEST_E1: QuestDef = {
       reden: [
         { wenn: { ...NEU, voraussetzungen: true }, zeilen: ["Ysolde sagt, niemand antwortet mehr. Dann gehen wir hin.", "Ich kann den Bergfried nicht verlassen. Aber du kannst."], antworten: ["annehmen", "spaeter"] },
         { wenn: NEU, zeilen: ["Für die Wacht."], antworten: ["tschuess"] },
-        { wenn: FERTIG, zeilen: ["Gunhild lebt? Und hält die Abtei? …Dann gibt es noch eine Wacht. Zwei Hauptfrauen und drei Nonnen. Immerhin."], antworten: ["tschuess"] },
+        { wenn: FERTIG, zeilen: ["Gunhild lebt? Und hält die Abtei? …Dann gibt es noch eine Wacht. Eine Äbtissin und drei Nonnen. Immerhin."], antworten: ["tschuess"] },
         { wenn: { ...LAEUFT, erledigt: RANKEN }, zeilen: ["Der alte Weg ist frei? Dann geh. Und schreib, wenn du kannst."], antworten: ["hilfe", "tschuess"] },
         { zeilen: ["Der alte Weg am Uferweg im Nordsaum. Schlag ihn frei – dann sind die Weiten nur noch einen Fußmarsch entfernt."], antworten: ["hilfe", "tschuess"] },
       ],
@@ -77,7 +77,7 @@ export const QUEST_E1: QuestDef = {
         { wenn: { ...LAEUFT, offen: ["othmar"] }, zeilen: ["Merit schickt dich nach Grauwacht? …Gunhild. Wenn sie noch lebt, ist sie Äbtissin. Sie war es schon, als ich jung war.", "Warte. Ich schreib ihr. Dreißig Jahre zu spät, aber ich schreib."],
           antworten: ["brief", "tschuess"] },
         { wenn: { ...LAEUFT, erledigt: ["othmar"] }, zeilen: ["Gib ihn ihr selbst. Und sag ihr, Weidenhain steht noch."], antworten: ["brief_neu", "tschuess"] },
-        { zeilen: ["Weidenhain hat wieder Gäste, seit die Straße offen ist."], antworten: ["tschuess"] },
+        { zeilen: ["Gunhild … ich hätte nicht gedacht, dass ich ihren Namen noch einmal lese."], antworten: ["tschuess"] },
       ],
       optionen: [
         { id: "brief", text: "Den Brief mitnehmen.", folge: [{ f: { erledige: ["othmar"], geben: [{ g: "othmars_brief", name: "Othmars Brief an Gunhild" }], zeilen: ["Othmar schreibt lange, streicht, schreibt weiter. Dann faltet er das Blatt.", "Für Gunhild. Nur für sie."] } }] },

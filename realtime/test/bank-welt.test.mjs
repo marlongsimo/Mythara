@@ -10,7 +10,7 @@ let f = 0; const check = (ok, t) => { console.log((ok ? "✓ " : "✗ ") + t); i
 const A = "00000000-0000-0000-0000-00000000a001";
 const NUTZER = { ["tok_anna_" + "x".repeat(30)]: A }, NAME = { [A]: "Anna" };
 const HELD = { [A]: { geschlecht: "mann", frisur: "scheitel", bart: "ohne", haarfarbe: "dunkelbraun", hautfarbe: "mittel", waffe: "schwert", quests: { die_gesperrte_strasse: { s: "fertig" } },
-  inventar: { angelegt: { waffe: "ritterschwert", nebenhand: "rundschild" }, rucksack: [{ g: "splitter", n: 100 }, "magiepanzer", { g: "heiltrank", n: 3 }, "kleiner_heiltrank", "kleiner_heiltrank"], v: 2 } } }, GESPEICHERT = [];
+  inventar: { angelegt: { waffe: "ritterschwert", nebenhand: "rundschild" }, rucksack: [{ g: "splitter", n: 100 }, "trainingshose", { g: "heiltrank", n: 3 }, "kleiner_heiltrank", "kleiner_heiltrank"], v: 2 } } }, GESPEICHERT = [];
 const wer = (u) => (/user_id=eq\.([^&]+)/.exec(u) || [])[1];
 const sb = createServer((req, res) => { let b = ""; req.on("data", (c) => (b += c)); req.on("end", () => { const send = (code, o) => { res.writeHead(code, { "content-type": "application/json" }); res.end(JSON.stringify(o)); };
   if (req.url === "/auth/v1/user") { const id = NUTZER[(req.headers.authorization || "").replace("Bearer ", "")]; return id ? send(200, { id, is_anonymous: false }) : send(401, {}); }
@@ -36,7 +36,7 @@ const TOK = "tok_anna_" + "x".repeat(30);
 /* Die Schalter in shared/bank.ts stehen dort, wo die Weltdaten sie haben (Interaktionen „bankschalter…“) */
 { const fs = await import("node:fs"), path = await import("node:path"); const st = [];
   for (const d of fs.readdirSync("../echtzeit/welt3d").filter((x) => /^\d+_\d+\.json$/.test(x))) { const j = JSON.parse(fs.readFileSync(path.join("../echtzeit/welt3d", d), "utf8")); for (const a of j.interaktionen || []) if (/^bankschalter/.test(a.id)) st.push(a); }
-  const B = { bankschalter_links: [6476.6, 6429.1], bankschalter_rechts: [6479.4, 6429.1], bankschalter: [6436.5, 6676.4] };
+  const B = { bankschalter_links: [6457.6, 6427.1], bankschalter_rechts: [6460.4, 6427.1], bankschalter: [6436.5, 6678.4] };
   check(st.length === 3 && st.every((a) => B[a.id] && Math.hypot(a.x - B[a.id][0], a.y - B[a.id][1]) < 0.05), `Drei Bankschalter in den Weltdaten, an denselben Stellen wie in shared/bank.ts (${st.map((a) => a.id + "@" + a.x + "," + a.y).join("; ")})`); }
 try {
   await starten();
@@ -44,17 +44,17 @@ try {
   check(anna.inv && !anna.inv.bank, "Vor dem ersten Einzahlen: keine Bank im Inventar");
   sende(anna, { t: "pos", x: 0, y: 0, wx: 6448, wy: 6438 }); await schlaf(150);
   await tun(anna, { tat: "ein", g: "splitter", menge: 10 }); check(anna.chat.some((t) => /näher/.test(t)) && !bank(anna).splitter, "Am Marktplatz (zu weit weg): „Geh näher an einen Bankschalter.“");
-  sende(anna, { t: "pos", x: 0, y: 0, wx: 6476.6, wy: 6429.1 }); await schlaf(150); /* am linken Schalter */
+  sende(anna, { t: "pos", x: 0, y: 0, wx: 6457.6, wy: 6427.1 }); await schlaf(150); /* am linken Schalter */
   await tun(anna, { tat: "ein", g: "splitter", menge: 30 }); check(bank(anna).splitter === 30 && imRucksack(anna, "splitter") === 70, `30 Splitter eingezahlt (Bank ${bank(anna).splitter}, Rucksack ${imRucksack(anna, "splitter")})`);
   await tun(anna, { tat: "ein", g: "kleiner_heiltrank", menge: 0 }); check(bank(anna).kleiner_heiltrank === 2 && imRucksack(anna, "kleiner_heiltrank") === 0, "„Alle“ Kleinen Heiltränke (zwei Fächer) → in der Bank gestapelt: 2");
   await tun(anna, { tat: "ein", g: "ritterschwert", menge: 1 }); check(anna.chat.some((t) => /nicht im Rucksack/.test(t)), "Was nicht im Rucksack liegt, kann man nicht einzahlen");
   await tun(anna, { tat: "ab", g: "splitter", menge: 999 }); check(!bank(anna).splitter && imRucksack(anna, "splitter") === 100, "Mehr abheben als da ist: es kommt alles (30), die Bank-Zeile verschwindet");
-  await tun(anna, { tat: "alles", was: "rucksack" }); check(anna.inv.rucksack.length === 0 && bank(anna).splitter === 100 && bank(anna).heiltrank === 3 && bank(anna).magiepanzer === 1, `Rucksack einzahlen: Rucksack leer, Bank ${JSON.stringify(bank(anna))}`);
+  await tun(anna, { tat: "alles", was: "rucksack" }); check(anna.inv.rucksack.length === 0 && bank(anna).splitter === 100 && bank(anna).heiltrank === 3 && bank(anna).trainingshose === 1, `Rucksack einzahlen: Rucksack leer, Bank ${JSON.stringify(bank(anna))}`);
   await tun(anna, { tat: "alles", was: "ausruestung" }); check(!anna.inv.angelegt.waffe && !anna.inv.angelegt.nebenhand && bank(anna).ritterschwert === 1 && bank(anna).rundschild === 1, "Ausrüstung einzahlen: Schwert und Schild in der Bank");
   await tun(anna, { tat: "ab", g: "heiltrank", menge: 2 }); check(imRucksack(anna, "heiltrank") === 2 && bank(anna).heiltrank === 1, "2 Heiltränke abgehoben, 1 bleibt");
   await tun(anna, { tat: "ab", g: "nichtda", menge: 1 }); check(anna.chat.some((t) => /nicht in deiner Bank/.test(t)), "Unbekanntes kann man nicht abheben");
   await tun(anna, { tat: "ein", g: "splitter", menge: -5 }); check(anna.chat.some((t) => /versteht/.test(t)), "Ungültige Menge wird abgelehnt");
-  /* Reiter wie in OSRS: Splitter in einen neuen Reiter, Lücken werden geschlossen, Unsinn abgelehnt */
+  /* Reiter: Splitter in einen neuen Reiter, Lücken werden geschlossen, Unsinn abgelehnt */
   const tabs = () => (anna.inv && anna.inv.bankTabs) || {};
   await tun(anna, { tat: "tab", g: "splitter", tab: 1 }); check(tabs().splitter === 1, `Splitter in Reiter 1 gelegt (${JSON.stringify(tabs())})`);
   await tun(anna, { tat: "tab", g: "splitter", tab: 5 }); check(anna.chat.some((t) => /Mehr Reiter|gibt es nicht/.test(t)) && tabs().splitter === 1, "Reiter 5 ohne Reiter 2–4: abgelehnt");
@@ -66,16 +66,16 @@ try {
   check(JSON.stringify(zuletzt.p_inventar).length < 16384, `Inventar bleibt unter der Grenze der Datenbank (${JSON.stringify(zuletzt.p_inventar).length} Zeichen)`);
   /* falscher Ort: an denselben Koordinaten, aber im Kreuzwald angemeldet */
   anna.ws.close(); await schlaf(300);
-  const kreuz = await spieler(TOK, "waldweg"); await warte(kreuz, (m) => m.t === "inventar"); sende(kreuz, { t: "pos", x: 0, y: 0, wx: 6476.6, wy: 6429.1 }); await schlaf(150);
+  const kreuz = await spieler(TOK, "waldweg"); await warte(kreuz, (m) => m.t === "inventar"); sende(kreuz, { t: "pos", x: 0, y: 0, wx: 6457.6, wy: 6427.1 }); await schlaf(150);
   await tun(kreuz, { tat: "ab", g: "splitter", menge: 1 }); check(kreuz.chat.some((t) => /näher/.test(t)), "Anderer Ort (Kreuzwald) mit den Koordinaten des Schalters: abgelehnt"); kreuz.ws.close();
   /* Neustart des Servers: die Bank kommt aus der Datenbank zurück */
   srv.kill(); await schlaf(500); await starten();
   const weid = await spieler(TOK, "weidenhain"); await warte(weid, (m) => m.t === "inventar");
   check(bank(weid).splitter === 100 && bank(weid).ritterschwert === 1, "Nach einem Neustart des Servers ist die Bank noch da");
-  sende(weid, { t: "pos", x: 0, y: 0, wx: 6436.5, wy: 6676.4 }); await schlaf(150);
+  sende(weid, { t: "pos", x: 0, y: 0, wx: 6436.5, wy: 6678.4 }); await schlaf(150);
   await tun(weid, { tat: "ab", g: "ritterschwert", menge: 1 }); check(imRucksack(weid, "ritterschwert") === 1 && !bank(weid).ritterschwert, "Am Bankschalter in Weidenhain: dasselbe Konto, Schwert abgehoben");
   weid.ws.close();
-  const gast = await spieler(null, "waldmark"); await schlaf(500); sende(gast, { t: "pos", x: 0, y: 0, wx: 6476.6, wy: 6429.1 }); await schlaf(100);
+  const gast = await spieler(null, "waldmark"); await schlaf(500); sende(gast, { t: "pos", x: 0, y: 0, wx: 6457.6, wy: 6427.1 }); await schlaf(100);
   await tun(gast, { tat: "ein", g: "splitter", menge: 1 }); check(gast.chat.some((t) => /mit Konto/.test(t)), "Gast: „Eine Bank gibt es mit Konto“"); gast.ws.close();
 } catch (e) { check(false, "Ausnahme: " + (e && e.stack || e)); }
 srv.kill(); sb.close(); if (f) console.log(log.split("\n").slice(-20).join("\n"));

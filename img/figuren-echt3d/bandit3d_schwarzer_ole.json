@@ -13,49 +13,59 @@
  },
  "aktionen": {
   "block": {
-   "bilder": 6,
-   "rate": 12,
+   "bilder": 25,
+   "rate": 24,
    "schleife": false
   },
   "gehen": {
-   "bilder": 8,
-   "rate": 8,
+   "bilder": 33,
+   "rate": 24,
    "schleife": true
   },
   "hieb2h": {
-   "bilder": 8,
-   "rate": 14,
-   "schleife": false
+   "bilder": 29,
+   "rate": 24,
+   "schleife": false,
+   "mehr": {
+    "treffer": 17
+   }
   },
   "laufen": {
-   "bilder": 8,
-   "rate": 11,
+   "bilder": 21,
+   "rate": 24,
    "schleife": true
   },
   "ruf": {
-   "bilder": 12,
-   "rate": 10,
+   "bilder": 41,
+   "rate": 24,
    "schleife": false
   },
   "ruhe": {
-   "bilder": 6,
-   "rate": 6,
+   "bilder": 65,
+   "rate": 24,
    "schleife": true
   },
   "rundumschlag": {
-   "bilder": 12,
-   "rate": 14,
-   "schleife": false
+   "bilder": 37,
+   "rate": 24,
+   "schleife": false,
+   "mehr": {
+    "treffer": 20
+   }
   },
   "tod": {
-   "bilder": 8,
-   "rate": 10,
-   "schleife": false
+   "bilder": 49,
+   "rate": 24,
+   "schleife": false,
+   "mehr": {
+    "halten": 48
+   }
   },
   "treffer": {
-   "bilder": 5,
-   "rate": 12,
+   "bilder": 13,
+   "rate": 24,
    "schleife": false
   }
- }
+ },
+ "hoehe": 1.7999999523162842
 }

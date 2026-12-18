@@ -2,6 +2,20 @@
   "hinweis": "Neuigkeiten und Nachrichten der Landing-Page (willkommen.html). Neueste zuerst. bild: Datei in img/echtzeit/start/ (kristall, rabe, lager, burg, insel). Nachrichten: art system (roter Punkt) oder info (goldener Punkt); jede id wird einmal als ungelesen gezählt.",
   "neuigkeiten": [
     {
+      "id": "n-etappe1-teaser",
+      "datum": "2026-12-07",
+      "bild": "kristall",
+      "titel": "Bald in Riftmere: Die Wacht ruft – ab Montag, 14. Dezember, 19 Uhr",
+      "aufhaenger": "Die alten Splittersteine vor den Toren erwachen. Bind dich an sie und reise durch das Splitternetz quer durchs Land.",
+      "text": "Die alten Splittersteine vor den Toren erwachen. Bind dich an sie und reise durch das Splitternetz quer durchs Land.",
+      "artikel": [
+        "Die alten Splittersteine vor den Toren erwachen. Bind dich an sie und reise durch das Splitternetz quer durchs Land.",
+        "An den neuen Jagdtafeln in Weidenhain, Grauwacht und Glutbrunn warten Aufträge der Wacht: Jag die Beute, die dir zugeteilt wird, und sammle Jagdmarken, während jeder Treffer mehr Erfahrung bringt.",
+        "Dazu kommen Amulette und Ringe als seltene Beute, Lagerscheine für volle Rucksäcke, ein Sammelbuch für deine Funde und neue Kapitel aus der Geschichte des Seelensterns.",
+        "Und für alle, die von Anfang an dabei sind: Wer bis zum 31. Dezember seinen Helden in die Welt schickt, erhält den Splitterfuchs als Gründer-Begleiter."
+      ]
+    },
+    {
       "id": "n-fahrplan-1",
       "datum": "2026-11-30",
       "bild": "kristall",
@@ -43,7 +57,7 @@
         "Neue Helden: Heldinnen und Helden haben einen neuen Körper und tragen ihre Rüstung jetzt in drei Teilen: Kopf, Oberteil und Beine sind einzeln sichtbar und lassen sich frei kombinieren. Helme blenden Haare und Bart aus, damit nichts durchsticht. Deine Frisur, dein Bart und deine Farben bleiben, wie du sie gewählt hast.",
         "Die Welt wird dichter: Über 300 neue kleine Orte sind in den Glutsanden, an der Küste, im Süden, im Westen und in den Hochlanden entstanden, darunter der Adlerhorst, das Eiserne Kreuz, der Schlafende Riese und das Gläserne Feld. Die Wege sind jetzt sicher: Auf Straßen und Pfaden greift dich kein Gegner mehr an. Gebäude stehen nicht mehr mitten im Weg. Die Fahlen Weiten sind lichter und laufen flüssiger.",
         "Der Tod hat Folgen: Wer fällt, erwacht in der Waldmark und behält seine fünf wertvollsten Plätze, dazu alles Gebundene und alle Questgegenstände. Splitter fallen immer. Der Rest bleibt auf einem Todeshaufen: 30 Minuten nur für dich, danach 30 Minuten für alle. Deine Bank ist immer sicher. Federmutter, Wrackkapitän, Tjark und die Kammer des Rotmantels sind sichere Bosse. Grauer Hauptmann, Oberster Rabenpriester, Sandmutter, Grumhold, Sturmschwinge und Frostwitwe sind gefährlich: Dort verlierst du alles außer dem Nicht-Handelbaren. Ein Warnschild am Eingang und eine Rückfrage zeigen dir, worauf du dich einlässt.",
-        "Handwerk mit Gegnerbeute: Krebsscheren, Federn, Wolfsfell, Chitin, Wachtstein und Grünlicht-Kerne haben endlich eine Verwendung. Kochen: Krebsscheren in Salzkruste und Scherenragout. Kräuterkunde: Panzersud, Steinhaut (sehr stark) und der Leichtfuß-Trank (10 % schneller laufen). Fischen: Federköder für Hering, Klippenbarsch und Seeaal. Handwerk: die Fellhaube und Fellfutter für legendäre Jägerrüstung. Schmieden: Chitinplatten für den Sternenschild und Wachtstahl für Eisenwacht. Splitterbinden: das Wachtsiegel (einmal zum Hafen von Grauwacht) und die grüne Ladung, deren Treffer manchmal heilen. Mit sehr viel Glück schenkt dir der Oberste Rabenpriester ein Rabenküken, den Begleiter der Splitterbinder.",
+        "Handwerk mit Gegnerbeute: Krebsscheren, Federn, Wolfsfell, Chitin, Wachtstein und Grünlicht-Kerne haben endlich eine Verwendung. Kochen: Krebsscheren in Salzkruste und Scherenragout. Kräuterkunde: Panzersud, Steinhaut (sehr stark) und der Leichtfuß-Trank (10 % schneller laufen). Fischen: Federköder für Hering, Klippenbarsch und Seeaal. Handwerk: die Fellhaube und Fellfutter für legendäre Jägerrüstung. Schmieden: Chitinplatten für den Kernholzschild und Wachtstahl für die Splittereisen-Rüstung. Splitterbinden: das Wachtsiegel (einmal zum Hafen von Grauwacht) und die grüne Ladung, deren Treffer manchmal heilen. Mit sehr viel Glück schenkt dir der Oberste Rabenpriester ein Rabenküken, den Begleiter der Splitterbinder.",
         "Kleiner, aber feiner: Schmieden ab Stufe 1 mit Trainingsschwert und Trainingsschild aus einem Kupferbarren. Kräuter pflückst du jetzt mit der Hand, die Sichel brauchst du nicht mehr. Fischschwärme ziehen unregelmäßig weiter. Holz-, Erz-, Kräuter- und Fischplätze sind weniger, aber besser verteilt."
       ]
     },

@@ -3,8 +3,10 @@
  * der Browser zeigt beim „Reiben“ die freigeschalteten Ziele, der Server prüft das Ziel, zieht eine Ladung ab und setzt die Position.
  * Neue Ziele kommen nur als Eintrag dazu (Rabenmoor nach C1, Graufurt …).
  */
+import { teilAn } from "./etappen";
 import type { Bed } from "./questbau";
 import { H_QUESTS } from "./hochlande";
+import { ETAPPE1_AN } from "./etappe1";
 
 export interface WegZiel { id: string; name: string; /** Ankunft (Weltfelder) */ x: number; y: number; region: string; /** freigeschaltet, wenn diese Bedingung für die Quest gilt */ quest: string; wenn: Bed; /** Hinweis, solange gesperrt */ sperre: string }
 export const B1_ID = "weidenhain_der_wegstein";
@@ -14,8 +16,9 @@ export const WEGSTEIN_ZIELE: WegZiel[] = [
   { id: "weidenhain_linde", name: "Weidenhain – die Linde", x: 6452.5, y: 6684.5, region: "weidenhain", quest: B1_ID, wenn: { phase: ["fertig"] }, sperre: "Agnes an der Linde in Weidenhain weiß, wie man einen Wegstein macht." },
   { id: "osthof_muehle", name: "Osthof – die Windmühle", x: 6562.5, y: 6429.5, region: "osthof", quest: "osthof_die_muehle_steht_still", wenn: { phase: ["fertig"] }, sperre: "Die Mühle im Osthof steht still – Till Mahler braucht Hilfe." },
   /* Phase 7 (#40): D2-Lohn – vor dem Turm am Ostufer */
-  /* Phase 10 (#118): G1-Lohn – am Wegstein von Kielmund (Welt: kielmund_wegstein, fl_186_225 468,5 | 171,5), Ankunft zwei Felder südlich */
-  { id: "kielmund", name: "Kielmund – der Wegstein", x: 6420.5, y: 7373.5, region: "fl_186_225", quest: "kueste_die_suedstrasse", wenn: { phase: ["fertig"] }, sperre: "Kielmund liegt am Ende der Südstraße. Wer den Frachtbrief dorthin bringt, findet den Weg zurück." },
+  /* Phase 10 (#118): G1-Lohn – am Wegstein von Kielmund. Nutzer 16.12. (Welt #609): der Stein steht auf dem Molenkopf (6353,3|7338,3), Ankunft = Stehplatz „binden“
+     1 Feld nördlich (Hafenseite; südlich liegt die Brüstung). Freischaltungen hängen an der Kennung „kielmund“, nicht an der Stelle – nichts geht verloren */
+  { id: "kielmund", name: "Kielmund – der Wegstein", x: 6353.3, y: 7337.3, region: "fl_186_225", quest: "kueste_die_suedstrasse", wenn: { phase: ["fertig"] }, sperre: "Kielmund liegt am Ende der Südstraße. Wer den Frachtbrief dorthin bringt, findet den Weg zurück." },
   /* Phase 11, vorbereitet: Steinhag am Wegstein des Markts (Welt: steinhag_wegstein, 6984,5 | 5889,5), Ankunft zwei Felder südlich. Gesperrt, bis H1 „Über den Pass“
      im Spiel ist (Quest-Id vorläufig, Block H wartet auf die Freigabe des Nutzers) – soll es vorher frei sein, genügt quest/wenn auf eine abgeschlossene Quest zu setzen */
   { id: "steinhag", name: "Steinhag – der Markt", x: 6984.5, y: 5891.5, region: "fl_216_183", quest: STEINHAG_QUEST, wenn: { phase: ["fertig"] }, sperre: "Steinhag liegt hinter der Brücke zur Furt, hoch in den Bergen. Wer einmal dort war, findet den Weg zurück." },
@@ -30,5 +33,16 @@ export function reiseTag(ms = Date.now()): string { try { return new Intl.DateTi
 export const reiseMerker = (tag: string): string => "reisekarte_" + tag;
 /** eigene Abklingzeit des Wegsteins (unabhängig vom Heim-Teleport) */
 export const WEGSTEIN_PAUSE_MS = 2 * 60 * 1000;
+/** Entscheidung des Nutzers 02.12.: Wegstein, Splitternetz und Reise-Schmuck ohne Abklingzeit – nur eine kurze Sperre gegen doppelte Sprünge beim Zonenwechsel.
+ *  Schalter: geht mit ETAPPE1_AN an (Nutzer 03.12.: am 14.12. zusammen mit Etappe 1); bis dahin wie heute (2 min). Der Server schaltet ihn einzeln über REISE_OHNE_PAUSE = an/aus.
+ *  Mit dem Schalter an fällt auch die Kampfsperre weg (Flucht immer möglich). Der Heim-Teleport behält seine 5 min (Nutzer 02.12.). */
+export const REISE_OHNE_PAUSE = ETAPPE1_AN, REISE_SPERRE_MS = 3000;
+/** Abklingzeit von Wegstein, Splitternetz und Reise-Schmuck (ms). env: REISE_OHNE_PAUSE ("an"/"aus"/leer); pauseEnv: WEGSTEIN_PAUSE_MS (nur Tests, gewinnt immer) */
+/** Schalter an? (env: REISE_OHNE_PAUSE "an"/"aus"/leer) */
+export const reiseOhnePauseAn = (env?: string, welt?: string): boolean => teilAn(1, env, welt); /* Etappen je Welt (etappen.ts): welt fehlt = diese Seite (Browser) */
+export function reisePauseMs(env?: string, pauseEnv?: string, welt?: string): number {
+  if (pauseEnv) return Number(pauseEnv); return reiseOhnePauseAn(env, welt) ? REISE_SPERRE_MS : WEGSTEIN_PAUSE_MS; }
+/** Entscheidung des Nutzers 02.12. („Eine Flucht sollte immer möglich sein.“): mit dem Schalter an springen Wegstein, Splitternetz und Schmuck auch mitten im Kampf */
+export const reiseKampfGesperrt = (env?: string, welt?: string): boolean => !reiseOhnePauseAn(env, welt);
 /** Heim-Teleport (Taste T): Startpunkt der Waldmark (wie welt.json regionen.waldmark.start[0], test/wegstein-ui prüft das) */
 export const HEIM = { x: 6448, y: 6437.5, region: "waldmark" };

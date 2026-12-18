@@ -17,7 +17,7 @@ const ziele = d.spiel.interaktionen.map((i) => ({ id: i.id, x: i.x, y: i.y })), 
 check(nicht.length === 0, `erreichbar: ${ziele.map((z) => z.id).join(", ")}`, nicht.map((z) => z.id));
 const fig = d.spiel.figuren.filter((f) => !R.begehbar(...Object.values(w(f.x, f.y))) || !nah(f.x, f.y, 1));
 check(fig.length === 0, `Dorfbewohner stehen frei und erreichbar (${d.spiel.figuren.map((f) => f.id).join(", ")})`, fig.map((f) => f.id));
-const dinge = ["weidenhain_kornspeicher_01", "weidenhain_bauernhaus_01", "weidenhain_muehle_01", "dorf_festfeuer_01", "dorf_wehr_01", "dorf_steinring_01"].filter((id) => !d.objekte.some((o) => o.objekt === id));
+const dinge = ["weidenhain_kornspeicher_01", "weidenhain_bauernhaus_holz_01", "weidenhain_muehle_01", "dorf_festfeuer_01", "dorf_wehr_01", "dorf_steinring_01"].filter((id) => !d.objekte.some((o) => o.objekt === id));
 check(dinge.length === 0, "Kornspeicher, Bauernhaus, Mühle, Erntefeuer, Wehr und Linde im Steinring stehen im Dorf", dinge);
 const def = new Map(bib.objekte.objekte.map((x) => [x.id, x])), haeuser = d.objekte.filter((x) => (def.get(x.objekt) || {}).kategorie === "gebaeude");
 const tueren = haeuser.map((h) => { const i = def.get(h.objekt).interaktion || { dx: 0, dy: 0.7 }; return { id: h.id, x: h.x + i.dx, y: h.y + i.dy }; }), zu = tueren.filter((t) => !nah(t.x, t.y, 1.2));

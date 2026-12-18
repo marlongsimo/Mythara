@@ -1,0 +1,138 @@
+# Riftmere Werkstatt für den Mac (Rolle Werkstatt): eigene App zum Weltbauen per Drag and Drop, gleicher Godot-Code wie die Spiel-App.
+# Nur von Hand (Actions → „Werkstatt macOS“ → Run workflow) – kein Auslöser bei Push, kein Bau ohne Wort der Leitstelle bzw. des Nutzers.
+# Ergebnis: Riftmere-Werkstatt-Mac.zip als Artefakt und (auf Wunsch) als Download im Release „werkstatt“ (feste Adresse für den Nutzer).
+# Ad-hoc signiert, solange es kein „Developer ID Application“-Zertifikat gibt: Start beim ersten Mal per Rechtsklick → Öffnen
+# (meldet macOS trotzdem „beschädigt“: im Terminal  xattr -cr "/Applications/Riftmere Werkstatt.app"  und erneut öffnen).
+# Öffentlich (kein Geheimnis): Client-ID der GitHub App „Riftmere Werkstatt“ (Device Flow, nur auf diesem Repo installiert) in godot/werkstatt/github_client.json, optional überschrieben von vars.WERKSTATT_GITHUB_CLIENT_ID, vars.ASSET_BASIS = Inhaltspakete.
+# Die Spiel-App bleibt unberührt: die Werkstatt startet nur über das Feature „werkstatt“ des Presets „Werkstatt macOS“ (project.godot: run/main_scene.werkstatt).
+name: Werkstatt macOS
+on:
+  workflow_dispatch:
+    inputs:
+      quelle:
+        description: "Zweig mit godot/werkstatt"
+        default: "feature/realtime-engine"
+      godot:
+        description: "Godot-Version"
+        default: "4.6.2"
+      release:
+        description: "ja = Zip als Download im Release „werkstatt“ ablegen"
+        default: "nein"
+permissions:
+  contents: write
+concurrency:
+  group: werkstatt-macos
+  cancel-in-progress: false
+jobs:
+  bauen:
+    runs-on: macos-26
+    timeout-minutes: 90
+    env:
+      V: ${{ inputs.godot || '4.6.2' }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.quelle || 'feature/realtime-engine' }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Godot und Vorlagen holen
+        run: |
+          B="https://github.com/godotengine/godot-builds/releases/download/${V}-stable"
+          curl -fsSL -o "$RUNNER_TEMP/godot.zip" "$B/Godot_v${V}-stable_macos.universal.zip"
+          curl -fsSL -o "$RUNNER_TEMP/tpz.zip" "$B/Godot_v${V}-stable_export_templates.tpz"
+          unzip -q "$RUNNER_TEMP/godot.zip" -d "$RUNNER_TEMP/g"
+          T="$HOME/Library/Application Support/Godot/export_templates/${V}.stable"; mkdir -p "$T"
+          unzip -q "$RUNNER_TEMP/tpz.zip" -d "$RUNNER_TEMP/t"; cp -R "$RUNNER_TEMP"/t/templates/* "$T/"
+          echo "GODOT=$RUNNER_TEMP/g/Godot.app/Contents/MacOS/Godot" >> "$GITHUB_ENV"
+      - name: Daten und Modelle bauen
+        working-directory: godot
+        run: bash ci/daten_bauen.sh
+      - name: Werkstatt-Modelle ohne Spielmodell entpacken (z. B. Hafenbaukasten) und importieren
+        working-directory: godot
+        run: |
+          python3 werkstatt/modelle_roh.py
+          "$GODOT" --headless --path . --import > /dev/null 2>&1 || true
+      - name: Bodenbaukasten mitliefern (nur Werkstatt)
+        run: |
+          mkdir -p godot/werkstatt/boden3d
+          cp img/echtzeit/boden3d/boden_farbe_512.webp img/echtzeit/boden3d/boden_hoehe_512.webp godot/werkstatt/boden3d/ 2>/dev/null || echo "Bodenbaukasten fehlt – Werkstatt zeigt den bisherigen Boden"
+          (cd godot && "$GODOT" --headless --path . --import > /dev/null 2>&1 || true)
+      - name: Weltquellen mitliefern (Schnappschuss realtime/welt, nur .json/.txt) und Client-ID eintragen
+        run: |
+          set -euo pipefail
+          Z=godot/werkstatt/welt_basis
+          rm -rf "$Z"; mkdir -p "$Z"
+          git ls-files realtime/welt | grep -E '\.(json|txt)$' > "$RUNNER_TEMP/welt.txt"
+          git ls-files img/objekte3d/stil/huellen.json >> "$RUNNER_TEMP/welt.txt"   # Liste der neuen Teile (Palette)
+          git ls-files realtime/werkzeug/welt/bodenbaukasten/boden_schichten.json >> "$RUNNER_TEMP/welt.txt"
+          # Rohstoffe und Kochstellen, die die Werkstatt bearbeitet, liegen in realtime/shared (sonst zeigt sie nur Kräuter)
+          git ls-files realtime/shared/holz_standorte.json realtime/shared/bergbau_standorte.json realtime/shared/seelenlicht_standorte.json realtime/shared/fanggruende.json realtime/shared/kochstellen.json realtime/shared/tierplaetze.json >> "$RUNNER_TEMP/welt.txt"
+          git ls-files realtime/shared/config.ts >> "$RUNNER_TEMP/welt.txt"   # Angriffsweiten der Gegner (Warnung „zu nah am Weg“ im Reiter Lager)
+          rsync -a --files-from="$RUNNER_TEMP/welt.txt" ./ "$Z/"
+          # Stand (Blob-sha je Datei): „Aktualisieren“ lädt danach nur Geändertes
+          python3 - "$Z/stand.json" <<'PY'
+          import json, subprocess, sys
+          commit = subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip()
+          d = {}
+          for z in subprocess.check_output(["git", "ls-tree", "-r", "HEAD", "realtime/welt"], text=True).splitlines():
+              meta, pfad = z.split("\t", 1)
+              if pfad.endswith((".json", ".txt")):
+                  d[pfad] = meta.split()[2]
+          json.dump({"commit": commit, "dateien": d}, open(sys.argv[1], "w"))
+          print(len(d), "Weltdateien, Stand", commit[:8])
+          PY
+          # Client-ID der GitHub App steht öffentlich in godot/werkstatt/github_client.json; die Variable überschreibt sie nur, wenn gesetzt
+          if [ -n "${CID}" ]; then echo "{\"client_id\": \"${CID}\"}" > godot/werkstatt/github_client.json; fi
+          cat godot/werkstatt/github_client.json
+        env:
+          CID: ${{ vars.WERKSTATT_GITHUB_CLIENT_ID }}
+      - name: Adresse der Inhalte-Pakete eintragen (öffentlich)
+        working-directory: godot
+        env:
+          ASSET_BASIS: ${{ vars.ASSET_BASIS }}
+        run: bash ci/basis_schreiben.sh
+      - name: Inhalte-Pakete des Stands bauen und Basis-Manifest einbetten (wie die Spiel-App)
+        working-directory: godot
+        run: bash ci/basis_manifest.sh macos "$RUNNER_TEMP/pakete"
+      - name: Format-Prüfung der Werkstatt (schreibt die Weltdateien Zeichen für Zeichen gleich zurück)
+        working-directory: godot
+        run: |
+          "$GODOT" --headless --path . --import > /dev/null 2>&1 || true
+          "$GODOT" --headless --path . -s res://werkstatt/test_format.gd 2>&1 | tee "$RUNNER_TEMP/format.log" | grep FORMAT
+          grep -q "verschieden: 0" "$RUNNER_TEMP/format.log"
+      - name: Werkstatt exportieren
+        working-directory: godot
+        run: |
+          mkdir -p build
+          "$GODOT" --headless --path . --export-release "Werkstatt macOS" build/Riftmere-Werkstatt-Mac.zip
+          ls -la build
+      - name: Ad-hoc signieren und mit ditto packen (sonst meldet macOS „beschädigt“)
+        # Ohne Developer-ID-Zertifikat: Ad-hoc-Signatur (codesign -s -). Ein unsigniertes bzw. beim Packen zerstörtes Bundle lehnt macOS auf
+        # Apple Silicon als „beschädigt“ ab. ditto erhält Symlinks, Rechte und Signatur (ein normales zip zerstört das Bundle).
+        working-directory: godot/build
+        run: |
+          set -euo pipefail
+          rm -rf app && mkdir app && ditto -x -k Riftmere-Werkstatt-Mac.zip app
+          APP=$(ls -d app/*.app | head -1)
+          xattr -cr "$APP"
+          codesign --force --deep --sign - "$APP"
+          codesign --verify --deep --strict --verbose=2 "$APP"
+          rm -f Riftmere-Werkstatt-Mac.zip
+          (cd app && ditto -c -k --sequesterRsrc --keepParent "$(basename "$APP")" ../Riftmere-Werkstatt-Mac.zip)
+          ls -la Riftmere-Werkstatt-Mac.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: riftmere-werkstatt-mac
+          path: godot/build/Riftmere-Werkstatt-Mac.zip
+      - name: Als Download ablegen (Release „werkstatt“)
+        if: ${{ inputs.release == 'ja' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release view werkstatt >/dev/null 2>&1 || gh release create werkstatt --prerelease --title "Riftmere Werkstatt (Mac)" --notes "Zum Weltbauen. Erstes Öffnen: Rechtsklick auf die App → Öffnen." --target "${{ inputs.quelle || 'feature/realtime-engine' }}"
+          gh release upload werkstatt godot/build/Riftmere-Werkstatt-Mac.zip --clobber
+          echo "Download: https://github.com/${{ github.repository }}/releases/download/werkstatt/Riftmere-Werkstatt-Mac.zip"

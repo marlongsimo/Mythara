@@ -1,0 +1,22 @@
+{
+ "g": "frau",
+ "kleidung": [
+  "Hemd_Langarm",
+  "Rock_Lang",
+  "Stiefel",
+  "Kopftuch"
+ ],
+ "haut": "Mittel",
+ "morphs": {
+  "Kantig": 0.2
+ },
+ "farben": {
+  "Hemd_Langarm_Farbe": "#4a6a8a",
+  "Rock_Lang_Farbe": "#34465a",
+  "Kopftuch_Farbe": "#c8c0b0"
+ },
+ "bewegungen": [
+  "ruhe",
+  "gehen"
+ ]
+}

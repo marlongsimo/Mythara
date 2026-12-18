@@ -1,0 +1,205 @@
+# Riftmere (Godot) für Android: baut godot auf einem Linux-Runner und exportiert
+#   · eine AAB für den Play Store (Export-Preset „Android AAB“, Paketname de.riftmere.godot – VOR dem ersten Upload mit dem Nutzer klären) und
+#   · eine APK zum direkten Testen (Preset „Android“, de.riftmere.godotprobe).
+# Nur von Hand (Actions → „Android Godot“ → Run workflow) – kein Auslöser bei Push, kein Bau ohne Wort des Nutzers.
+# GEHEIMNISSE (alle freiwillig; es steht nichts davon in Dateien): ANDROID_KEYSTORE (Schlüsseldatei .jks, base64), ANDROID_KEYSTORE_PASSWORD,
+# ANDROID_KEY_ALIAS (sonst „riftmere“) – dieselben Namen wie im Desktop-Build. Ohne sie wird mit einem Test-Schlüssel signiert: installierbar,
+# aber der Play Store nimmt nur eine mit dem eigenen Schlüssel signierte AAB (Play App Signing) an. Der Upload selbst geschieht von Hand
+# (Play Console) – ein Dienstkonto-Schlüssel (GOOGLE_PLAY_SERVICE_ACCOUNT_JSON) ist dafür noch NICHT eingerichtet.
+# STAND: nicht ausgeführt/getestet (kein Android-SDK in der Entwicklungsumgebung). Der erste Lauf zeigt, welche SDK-/NDK-Version Godot 4.6.2 verlangt.
+name: Android Godot
+on:
+  workflow_dispatch:
+    inputs:
+      quelle:
+        description: "Zweig mit godot"
+        default: "feature/realtime-engine"
+      version:
+        description: "Versionsnummer (wie iOS)"
+        default: "2.0"
+      release:
+        description: "ja = als Download im Release „spiel“ ablegen (feste Links für die Webseite)"
+        default: "nein"
+      godot:
+        description: "Godot-Version"
+        default: "4.6.2"
+permissions:
+  contents: write   # Release „spiel“
+concurrency:
+  group: android-godot-${{ inputs.quelle || github.ref_name }}
+  cancel-in-progress: false
+jobs:
+  bauen:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    env:
+      V: ${{ inputs.godot || '4.6.2' }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.quelle || 'feature/realtime-engine' }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - name: Godot und Android-Vorlagen holen
+        run: |
+          B="https://github.com/godotengine/godot-builds/releases/download/${V}-stable"
+          curl -fsSL -o "$RUNNER_TEMP/godot.zip" "$B/Godot_v${V}-stable_linux.x86_64.zip"
+          curl -fsSL -o "$RUNNER_TEMP/tpz.zip" "$B/Godot_v${V}-stable_export_templates.tpz"
+          unzip -q "$RUNNER_TEMP/godot.zip" -d "$RUNNER_TEMP/g"
+          T="$HOME/.local/share/godot/export_templates/${V}.stable"; mkdir -p "$T"
+          unzip -q "$RUNNER_TEMP/tpz.zip" -d "$RUNNER_TEMP/t"; cp -R "$RUNNER_TEMP"/t/templates/* "$T/"
+          chmod +x "$RUNNER_TEMP/g/Godot_v${V}-stable_linux.x86_64"
+          echo "GODOT=$RUNNER_TEMP/g/Godot_v${V}-stable_linux.x86_64" >> "$GITHUB_ENV"
+      - name: Android-SDK einrichten
+        run: |
+          export SDK="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
+          yes | "$SDK/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
+          "$SDK/cmdline-tools/latest/bin/sdkmanager" "platform-tools" "build-tools;35.0.1" "platforms;android-35" "cmake;3.10.2.4988404" "ndk;28.1.13356709"
+          mkdir -p "$HOME/.config/godot"
+          printf '[gd_resource type="EditorSettings" format=3]\n\n[resource]\nexport/android/android_sdk_path = "%s"\nexport/android/java_sdk_path = "%s"\n' "$SDK" "$JAVA_HOME" > "$HOME/.config/godot/editor_settings-4.6.tres"
+      - name: Schlüssel bereitstellen
+        env:
+          KS: ${{ secrets.ANDROID_KEYSTORE }}
+          KSP: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KSA: ${{ secrets.ANDROID_KEY_ALIAS }}
+        run: |
+          # Test-Schlüssel (Debug) immer; eigener Schlüssel nur, wenn die Geheimnisse gesetzt sind
+          keytool -genkeypair -v -keystore "$RUNNER_TEMP/debug.keystore" -storepass android -alias androiddebugkey -keypass android -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US" > /dev/null
+          echo "GODOT_ANDROID_KEYSTORE_DEBUG_PATH=$RUNNER_TEMP/debug.keystore" >> "$GITHUB_ENV"
+          echo "GODOT_ANDROID_KEYSTORE_DEBUG_USER=androiddebugkey" >> "$GITHUB_ENV"
+          echo "GODOT_ANDROID_KEYSTORE_DEBUG_PASSWORD=android" >> "$GITHUB_ENV"
+          if [ -n "$KS" ] && [ -n "$KSP" ]; then
+            echo "$KS" | base64 -d > "$RUNNER_TEMP/release.jks"
+            echo "GODOT_ANDROID_KEYSTORE_RELEASE_PATH=$RUNNER_TEMP/release.jks" >> "$GITHUB_ENV"
+            echo "GODOT_ANDROID_KEYSTORE_RELEASE_USER=${KSA:-riftmere}" >> "$GITHUB_ENV"
+            echo "GODOT_ANDROID_KEYSTORE_RELEASE_PASSWORD=$KSP" >> "$GITHUB_ENV"
+            echo "SCHLUESSEL=eigener" >> "$GITHUB_ENV"
+          else
+            echo "SCHLUESSEL=test" >> "$GITHUB_ENV"
+            echo "GODOT_ANDROID_KEYSTORE_RELEASE_PATH=$RUNNER_TEMP/debug.keystore" >> "$GITHUB_ENV"
+            echo "GODOT_ANDROID_KEYSTORE_RELEASE_USER=androiddebugkey" >> "$GITHUB_ENV"
+            echo "GODOT_ANDROID_KEYSTORE_RELEASE_PASSWORD=android" >> "$GITHUB_ENV"
+          fi
+      - name: Riftmere-Symbol einsetzen (statt Godot-Platzhalter, aus app/ios wie bei iOS)
+        working-directory: godot
+        run: |
+          python3 -m pip install --quiet pillow
+          python3 - <<'PY'
+          from PIL import Image
+          q = Image.open("../app/ios/App/App/Assets.xcassets/AppIcon.appiconset/AppIcon-512@2x.png").convert("RGBA")
+          q.save("symbol_riftmere.png")
+          q.resize((256, 256), Image.LANCZOS).save("symbol_riftmere.ico", sizes=[(16, 16), (32, 32), (48, 48), (64, 64), (128, 128), (256, 256)])
+          q.resize((192, 192), Image.LANCZOS).save("symbol_riftmere_192.png")
+          # Android adaptiv: Vordergrund mit Rand (sicherer Bereich), Hintergrund schwarz
+          v = Image.new("RGBA", (432, 432), (0, 0, 0, 0)); v.paste(q.resize((288, 288), Image.LANCZOS), (72, 72)); v.save("symbol_riftmere_vorne.png")
+          Image.new("RGBA", (432, 432), (0, 0, 0, 255)).save("symbol_riftmere_hinten.png")
+          p = open("project.godot", encoding="utf8").read()
+          p = p.replace('config/icon="res://symbol.svg"', 'config/icon="res://symbol_riftmere.png"')
+          open("project.godot", "w", encoding="utf8").write(p)
+          print("Symbol eingesetzt")
+          PY
+      - name: Daten und Modelle bauen
+        working-directory: godot
+        env:
+          HELD_HALB: "1"   # Handy: halbe Held-Modelle
+        run: bash ci/daten_bauen.sh
+      - name: Inhalte-Pakete des Build-Stands bauen und Basis-Manifest einbetten (wie iOS)
+        working-directory: godot
+        run: |
+          set -euo pipefail
+          bash ci/basis_manifest.sh android "$RUNNER_TEMP/pakete"
+          echo "INHALTE_AUS=$RUNNER_TEMP/pakete" >> "$GITHUB_ENV"
+          echo "INHALTE_VER=$(python3 -c "import json;print(json.load(open('daten/inhalte_manifest_basis.json'))['version'])")" >> "$GITHUB_ENV"
+      - name: Pakete dieses Builds nach R2 (nur godot/…, nichts überschreiben)
+        working-directory: godot
+        env:
+          R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
+          AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          R2_BUCKET: ${{ vars.R2_BUCKET }}
+          AWS_DEFAULT_REGION: auto
+        run: |
+          set -euo pipefail
+          if [ -z "${R2_ACCOUNT_ID:-}" ] || [ -z "${AWS_ACCESS_KEY_ID:-}" ]; then echo "::warning::R2-Zugang fehlt – kein Upload, die App lädt dann Abweichendes nicht nach"; exit 0; fi
+          command -v aws >/dev/null || pip install --quiet awscli
+          bash ci/hochladen.sh "$INHALTE_AUS" android "$INHALTE_VER"
+      - name: Name „Riftmere“, Version, Prüf-Build (Debug-HUD aus)
+        working-directory: godot
+        env:
+          VERSION: ${{ inputs.version || '2.0' }}
+          LAUF: ${{ github.run_number }}
+        run: |
+          python3 - <<'PY'
+          import os, re
+          v = os.environ["VERSION"]; lauf = int(os.environ["LAUF"])
+          p = open("project.godot", encoding="utf8").read()
+          p = p.replace('config/name="Riftmere Probe"', 'config/name="Riftmere"')
+          open("project.godot", "w", encoding="utf8").write(p)
+          s = open("export_presets.cfg", encoding="utf8").read()
+          teile = re.split(r'(?m)^(?=\[preset\.\d+\]$)', s)
+          ziel = None
+          for i, t in enumerate(teile):
+              if re.search(r'(?m)^name="Android"$', t): ziel = i
+          assert ziel is not None, "Preset Android fehlt"
+          k = teile[ziel]
+          k = k.replace('custom_features=""', 'custom_features="pruefbuild"')
+          def setze(block, schluessel, wert):
+              zeile = schluessel + "=" + wert
+              if re.search(r'(?m)^' + re.escape(schluessel) + '=', block): return re.sub(r'(?m)^' + re.escape(schluessel) + '=.*$', lambda m: zeile, block)
+              return block.replace("]\n", "]\n" + zeile + "\n", 1) if False else block.rstrip("\n") + "\n" + zeile + "\n\n"
+          # Paketname wie die bisherige Riftmere-App (desktop-v1.0.x, de.riftmere.app, eigener Schlüssel „Riftmere“): die neue APK installiert sich als Update darüber.
+          # versionCode 2000 + Laufnummer: immer höher als die alte App (100 + Laufnummer) und als jeder frühere Lauf.
+          for a, b in (("package/unique_name", '"de.riftmere.app"'), ("package/name", '"Riftmere"'), ("version/name", '"%s"' % v), ("version/code", str(2000 + lauf)),
+                       ("permissions/internet", "true"), ("permissions/access_network_state", "true")):
+              k = setze(k, a, b)
+
+          k = setze(k, "launcher_icons/main_192x192", '"res://symbol_riftmere_192.png"')
+          k = setze(k, "launcher_icons/adaptive_foreground_432x432", '"res://symbol_riftmere_vorne.png"')
+          k = setze(k, "launcher_icons/adaptive_background_432x432", '"res://symbol_riftmere_hinten.png"')
+          teile[ziel] = k
+          open("export_presets.cfg", "w", encoding="utf8").write("".join(teile))
+          print("Preset Android angepasst, Version", v)
+          PY
+      - name: Adresse der Inhalte-Pakete eintragen (öffentlich)
+        working-directory: godot
+        env:
+          ASSET_BASIS: ${{ vars.ASSET_BASIS }}
+        run: bash ci/basis_schreiben.sh
+      - name: Gradle-Vorlage für die AAB einrichten
+        working-directory: godot
+        run: |
+          mkdir -p android/build
+          unzip -q -o "$HOME/.local/share/godot/export_templates/${V}.stable/android_source.zip" -d android/build
+          echo "${V}.stable" > android/.build_version
+      - name: AAB und APK exportieren
+        working-directory: godot
+        run: |
+          mkdir -p build
+          if [ "${{ inputs.release }}" = "ja" ] && [ "$SCHLUESSEL" != "eigener" ]; then echo "::error::Kein eigener Android-Schlüssel (Secrets ANDROID_KEYSTORE/ANDROID_KEYSTORE_PASSWORD) – eine Test-APK wird nicht veröffentlicht"; exit 1; fi
+          "$GODOT" --headless --path . --export-release "Android" build/Riftmere-Android.apk
+          test -s build/Riftmere-Android.apk
+          "$GODOT" --headless --path . --export-release "Android AAB" build/riftmere.aab || echo "::warning::AAB-Export fehlgeschlagen (für die Webseite nicht nötig)"
+          ls -la build
+          echo "SCHLÜSSEL=$SCHLUESSEL (test = nur Testschlüssel, NICHT für den Play Store)"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: riftmere-android
+          path: |
+            godot/build/riftmere.aab
+            godot/build/Riftmere-Android.apk
+      - name: Als Download ablegen (Release „spiel“, feste Links)
+        if: ${{ inputs.release == 'ja' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release view spiel -R "${{ github.repository }}" >/dev/null 2>&1 || gh release create spiel -R "${{ github.repository }}" --title "Riftmere (Windows, Mac, Android)" --notes "Riftmere zum Herunterladen. iPhone und iPad: App Store bzw. TestFlight." --target "${{ inputs.quelle || 'feature/realtime-engine' }}"
+          gh release upload spiel -R "${{ github.repository }}" godot/build/Riftmere-Android.apk --clobber
+          echo "Download: https://github.com/${{ github.repository }}/releases/download/spiel/$(basename godot/build/Riftmere-Android.apk)" >> "$GITHUB_STEP_SUMMARY"

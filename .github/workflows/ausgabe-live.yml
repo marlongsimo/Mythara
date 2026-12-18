@@ -1,7 +1,7 @@
 # Ausgabe live (#209): wird nur von „Update planen“ für genau einen Termin gestartet – kein täglicher Lauf, kein Cron.
 # Wartet bis kurz nach dem Zeitpunkt (ein Lauf höchstens ~5 Stunden, danach startet er sich selbst neu und wartet weiter).
 # Live geht es nur, wenn der Server noch genau diesen Plan hat und alle getrennt hat (GET /update: stand.stufe == "laeuft").
-# Dann wie bisher: welt-live.sh (Zweig → feature/realtime-engine → Render startet den neuen Server; das Spiel → main).
+# Dann wie bisher: welt-live.sh (Zweig → feature/realtime-engine → „Hetzner ausspielen“ stellt den neuen Server nach; das Spiel → main).
 # Abgesagt wird über „Update planen“ (aktion absagen). Bugfixes gehen weiter einzeln über „Welt live“.
 name: Ausgabe live
 
@@ -14,7 +14,7 @@ on:
       quellen:
         description: "Ausgabe-Zweig"
         required: false
-        default: "ausgabe/naechste"
+        default: "feature/realtime-engine"
 
 permissions:
   contents: write
@@ -27,7 +27,7 @@ jobs:
     outputs:
       los: ${{ steps.zeit.outputs.los }}
     env:
-      SERVER: https://mythara-echtzeit.onrender.com
+      SERVER: https://welt.riftmere.de/r1
       GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       UM: ${{ github.event.inputs.um }}
       QUELLEN: ${{ github.event.inputs.quellen }}
@@ -58,9 +58,9 @@ jobs:
       group: welt-live
       cancel-in-progress: false
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 75   # R2-Upload (Welt/Bilder/Musik) vor main
     env:
-      SERVER: https://mythara-echtzeit.onrender.com
+      SERVER: https://welt.riftmere.de/r1
     steps:
       - uses: actions/checkout@v4
         with:
@@ -72,6 +72,13 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           QUELLEN: ${{ github.event.inputs.quellen }}
+          # Cloudflare R2 (Stufe A+B1): wie in welt-live.yml – ohne diese Werte baute die Ausgabe am 03.12. ohne Pakete und Datenbasis
+          R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
+          AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          R2_BUCKET: ${{ vars.R2_BUCKET }}
+          ASSET_BASIS: ${{ vars.ASSET_BASIS }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}   # Cloudflare Pages (riftmere.de seit 05.12.)
         run: bash .github/scripts/welt-live.sh
       - name: Warten, bis der neue Server läuft
         run: |

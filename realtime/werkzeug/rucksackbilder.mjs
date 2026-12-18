@@ -17,14 +17,14 @@ const genutzt = new Map(); for (const [id, g] of Object.entries(G)) if (g.ebenen
 const KOPF_OBEN = /holzbeil|spitzhacke|hammer|angelrute|fischreuse|stab|szepter|fokus/; /* Werkzeuge und Stäbe: Kopf nach oben rechts */
 const liste = Object.entries(G).filter(([id, g]) => g.ebenen && g.bild && (!nur.length || nur.includes(id)) && id !== "messer" /* neu vom 01.12. */
   && (/objekte3d\/(ausruestung|skilling\/utensilien)\//.test(g.bild) || genutzt.get(teilV4(g.ebenen[0], V, g.seltenheit)) === 1))
-  .map(([id, g]) => { const t = teilV4(g.ebenen[0], V, g.seltenheit); return { id, bild: g.bild, url: `/img/figuren-echt3d/held4mann.teile/${t}.glb`, art: g.platz === "waffe" ? "waffe" : g.platz === "nebenhand" ? "schild" : "vorn", kopf: KOPF_OBEN.test(t) }; })
+  .map(([id, g]) => { const t = teilV4(g.ebenen[0], V, g.seltenheit); return { id, bild: g.bild, url: `/img/figuren-echt3d/held4mann.teile/${t}.glb`, art: g.platz === "waffe" ? "waffe" : g.platz === "nebenhand" ? "schild" : "vorn", kopf: KOPF_OBEN.test(t), helm: g.platz === "kopf" }; })
   .filter((x) => existsSync(join(WURZEL, x.url)));
 const js = (await build({ entryPoints: [join(HIER, "rucksackbild-seite.ts")], bundle: true, write: false, format: "iife", logLevel: "error" })).outputFiles[0].text;
 const br = await chromium.launch({ args: ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader"] }), p = await br.newPage(); let n = 0;
 await p.route("http://teile.test/**", (r) => { const u = decodeURIComponent(new URL(r.request().url()).pathname), f = join(WURZEL, u); if (u === "/") return r.fulfill({ contentType: "text/html", body: `<!doctype html><body style="margin:0"><script>${js}</script>` });
   if (!existsSync(f)) return r.fulfill({ status: 404, body: "" }); r.fulfill({ body: readFileSync(f), headers: { "content-type": extname(f) === ".glb" ? "model/gltf-binary" : "application/octet-stream" } }); });
 await p.goto("http://teile.test/");
-for (const x of liste) { try { const d = await p.evaluate(([u, art, k]) => window.malen(u, art, k), [x.url, x.art, x.kopf]);
+for (const x of liste) { try { const d = await p.evaluate(([u, art, k, h]) => window.malen(u, art, k, h), [x.url, x.art, x.kopf, x.helm]);
   const aus = ziel ? join(ziel, basename(x.bild)) : join(WURZEL, x.bild); mkdirSync(dirname(aus), { recursive: true }); writeFileSync(aus, Buffer.from(d.split(",")[1], "base64")); n++; }
   catch (e) { console.log("Fehler bei", x.id, String(e.message).slice(0, 120)); } }
 await br.close(); console.log(`${n} von ${liste.length} Rucksackbildern gemalt${ziel ? " nach " + ziel : ""}`);

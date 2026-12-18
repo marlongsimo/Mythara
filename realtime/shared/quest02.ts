@@ -1,6 +1,6 @@
 /*
  * Riftmere – Quest 02 „Der stille Rain“ (Osthof), als Daten für den Quest-Baukasten (shared/questbau.ts, Fahrplan Phase 1b, 26.11.2026).
- * Grundlage: Questdesign „Der stille Rain“ (23.11.2026). Brida Wegner (Wegwartin in Waldmark), Odo Kern und Wenzel (Hofjunge) in Osthof.
+ * Grundlage: Questdesign „Der stille Rain“ (23.11.2026). Brida Wegner (Wegwartin in der Waldmark), Odo Kern und Wenzel (Hofjunge) im Osthof.
  * Mooshocker: 40 LP, passiv, Trainingsgegner (config.ts).
  *
  * Schritte (Bit i = schritte[i]): odo · zaun1–3 · rute1–4 · abgabe · beobachten · kampf (Zähler 0–3).
@@ -40,20 +40,20 @@ const ENDE = "tschuess";
 export const QUEST2: QuestDef = {
   id: Q2, titel: "Der stille Rain", ort: "Osthof",
   start: "Sprich mit Brida Wegner am Wegposten im Süden der Waldmark.",
-  logNeu: "Brida Wegner wartet am Wegposten im Süden der Waldmark. Sie hat einen Auftrag für jemanden, der nach Osthof geht.",
+  logNeu: "Brida Wegner wartet am Wegposten im Süden der Waldmark. Sie hat einen Auftrag für jemanden, der zum Osthof geht.",
   logFertig: "Der Zaun ist vorläufig gesichert und Odo ist zufrieden. Die Mooshocker bleiben am Moosrain – dort kannst du dich weiter mit ihnen messen.",
   logAbgabe: "Drei Mooshocker sind besiegt. Kehre zu Odo Kern am Hofrain zurück.",
   geber: "brida", abgabe: "odo",
   figuren: [
-    /* Wegposten am Südausgang der Waldmark (der Weg führt durch den Kreuzwald nach Osthof) */
+    /* Wegposten am Südausgang der Waldmark (der Weg führt durch den Kreuzwald zum Osthof) */
     { id: "brida", name: "Brida Wegner", modell: "npcfrau3d", x: 6452.5, y: 6462.5, blick: [-1, 0] },
     /* Hofrain: am Westende der Zaunreihe vor dem großen Feld im Südosten des Osthofs */
     { id: "odo", name: "Odo Kern", modell: "npc.alter_bauer", x: 6546.5, y: 6441.5, blick: [0, -1] },
     { id: "wenzel", name: "Wenzel", modell: "npc.junge", x: 6544.5, y: 6443.5, blick: [1, 0] },
   ],
   schritte: [
-    { id: "odo", text: "Odo Kern am Hofrain in Osthof finden", ereignis: { art: "antwort" }, bei: "odo", wo: "odo",
-      log: "Brida Wegner hat dich gebeten, Odo Kern am Hofrain in Osthof aufzusuchen. Dort ist die Einfriedung beschädigt." },
+    { id: "odo", text: "Odo Kern am Hofrain im Osthof finden", ereignis: { art: "antwort" }, bei: "odo", wo: "odo",
+      log: "Brida Wegner hat dich gebeten, Odo Kern am Hofrain im Osthof aufzusuchen. Dort ist die Einfriedung beschädigt." },
     ...ZAUN.map((id) => ({ id, text: "Die Bruchstellen untersuchen", ereignis: { art: "objekt" as const, id }, nach: ["odo"], gruppe: "zaun", log: SPUREN_LOG })),
     ...RUTEN.map((id) => ({ id, text: "Vier Bündel Weidenruten sammeln", ereignis: { art: "objekt" as const, id }, nach: ["odo"], gruppe: "ruten", log: SPUREN_LOG })),
     { id: "abgabe", text: "Die Ruten bei Odo abgeben", ereignis: { art: "antwort" }, nach: SPUREN, bei: "odo", wo: "odo",
@@ -73,11 +73,11 @@ export const QUEST2: QuestDef = {
   dialoge: {
     brida: {
       reden: [
-        { wenn: NEU, zeilen: ["Du gehst nach Osten? Dann habe ich etwas für dich. Odo Kern aus Osthof hat um Hilfe gebeten. Kein Hilferuf, eher eine Bitte, die er nicht allein erledigt bekommt.",
-          "Am Hofrain ist die Einfriedung an mehreren Stellen offen. Er schreibt von seltsamen Spuren und kleinen Tieren, die sich dort breitmachen. Nimm den Weg nach Osthof und melde dich bei ihm."],
+        { wenn: NEU, zeilen: ["Du gehst nach Osten? Dann habe ich etwas für dich. Odo Kern vom Osthof hat um Hilfe gebeten. Kein Hilferuf, eher eine Bitte, die er nicht allein erledigt bekommt.",
+          "Am Hofrain ist die Einfriedung an mehreren Stellen offen. Er schreibt von seltsamen Spuren und kleinen Tieren, die sich dort breitmachen. Nimm den Weg zum Osthof und melde dich bei ihm."],
           antworten: ["gefahr", "annehmen", "spaeter"] },
         { wenn: FERTIG, zeilen: ["Odo hat mir geschrieben. Der Zaun steht wieder – und er sagt, du hättest dir die Dinge erst angesehen, bevor du draufgehauen hast. Gut so."], antworten: [ENDE] },
-        { zeilen: ["Odo Kern wartet am Hofrain in Osthof. Nimm den Weg durch den Kreuzwald nach Osten – und sag ihm, dass Brida dich schickt."], antworten: [ENDE] },
+        { zeilen: ["Odo Kern wartet am Hofrain im Osthof. Nimm den Weg durch den Kreuzwald nach Osten – und sag ihm, dass Brida dich schickt."], antworten: [ENDE] },
       ],
       optionen: [
         { id: "gefahr", text: "Sind dort gefährliche Kreaturen?", folge: [{ f: { weiter: true, zeilen: ["Nicht nach allem, was ich gehört habe. Sie sollen zäh sein und sich kaum vertreiben lassen. Aber sie jagen niemanden. Odo wird dir zeigen, worauf du achten musst."] } }] },
@@ -88,7 +88,7 @@ export const QUEST2: QuestDef = {
     },
     odo: {
       reden: [
-        { wenn: NEU, zeilen: ["Der Zaun macht mir Sorgen, aber das ist meine Sache. Wenn du helfen willst – in Waldmark am Wegposten weiß Brida Bescheid."], antworten: [ENDE] },
+        { wenn: NEU, zeilen: ["Der Zaun macht mir Sorgen, aber das ist meine Sache. Wenn du helfen willst – in der Waldmark am Wegposten weiß Brida Bescheid."], antworten: [ENDE] },
         { wenn: FERTIG, zeilen: ["Die Ruten halten. Und wenn du deine Waffen ausprobieren willst – die Mooshocker sind am Moosrain. Sie lassen dir Zeit, deinen eigenen Takt zu finden."], antworten: [ENDE] },
         { wenn: { offen: ["odo"] }, zeilen: ["Brida hat dich also geschickt. Gut. Sieh dich um: Der Rain war gestern noch geschlossen. Heute kann man an drei Stellen hindurchgehen.",
           "Keine Stiefelspuren, keine Hufe. Nur runde Schleifspuren im feuchten Boden und Moos, das an den Steinen abgerieben wurde. Die Mooshocker sind wieder da."], antworten: ["mooshocker", "auftrag"] },
@@ -105,7 +105,7 @@ export const QUEST2: QuestDef = {
           "Geh zum Moosrain, nordöstlich der Windmühle, und sieh dir einen von ihnen genau an. Sie greifen nicht von selbst an."] } }] },
         { id: "wieder", text: "Kommen sie wieder?", folge: [{ f: { weiter: true, zeilen: ["Sicher. Der Moosrain gehört nicht nur uns. Wenn es feucht wird, ziehen sie wieder her. Lass sie dort. Auf dem Feld brauchen wir sie nicht, aber ausrotten müssen wir sie auch nicht."] } }] },
         { id: "lohn", text: "Dann ist meine Arbeit hier getan.", folge: [{ f: { abschluss: true, zeilen: ["Du hast heute mehr gelernt als nur, wie man einen Zaun flickt. Wenn du deine Waffen ausprobieren willst, findest du sie dort draußen wieder. Sie sind zäh – aber sie lassen dir Zeit, deinen eigenen Takt zu finden.",
-          "Nimm das hier. Nicht viel, aber ein fairer Lohn. Und wenn du wieder in Osthof bist, weißt du jetzt, wo du mich findest."] } }] },
+          "Nimm das hier. Nicht viel, aber ein fairer Lohn. Und wenn du wieder im Osthof bist, weißt du jetzt, wo du mich findest."] } }] },
         { id: ENDE, text: "Auf Wiedersehen.", folge: [{ f: { zeilen: ["Bis bald."] } }] },
       ],
     },

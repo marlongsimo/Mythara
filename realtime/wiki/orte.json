@@ -1,0 +1,3754 @@
+{
+ "stand": "2026-12-02",
+ "hinweis": "Fußwege in Feldern (Schritte im Gehraster), Zeit beim Gehen (2 Felder/s) und mit Sprint (4 Felder/s, ohne Ausdauer-Grenze). etappe1: erst ab Etappe 1 (bis dahin ausblenden).",
+ "orte": [
+  {
+   "id": "die_waldmark",
+   "name": "Die Waldmark",
+   "art": "Stadt",
+   "region": "waldmark",
+   "x": 6448,
+   "y": 6432,
+   "bank": true,
+   "laeden": 6,
+   "teleports": [
+    {
+     "name": "Heimteleport (Taste T)",
+     "bedingung": "kostenlos, alle 5 Minuten",
+     "ankunft": {
+      "x": 6448,
+      "y": 6437.5
+     },
+     "felder": 5,
+     "sekunden": 3,
+     "sekundenSprint": 1
+    },
+    {
+     "name": "Wegstein: Osthof – die Windmühle",
+     "bedingung": "Quest „Die Mühle steht still“, eine Ladung",
+     "ankunft": {
+      "x": 6562.5,
+      "y": 6429.5
+     },
+     "felder": 113,
+     "sekunden": 57,
+     "sekundenSprint": 28
+    },
+    {
+     "name": "Splitterstein: Graufurt",
+     "bedingung": "einmal binden (250 Splitter), eine Ladung",
+     "ankunft": {
+      "x": 6613.5,
+      "y": 6509.5
+     },
+     "felder": 164,
+     "sekunden": 82,
+     "sekundenSprint": 41,
+     "etappe1": true
+    },
+    {
+     "name": "Amulett der Wacht: Graufurt",
+     "bedingung": "eine Ladung des Schmucks",
+     "ankunft": {
+      "x": 6688.5,
+      "y": 6515.5
+     },
+     "felder": 239,
+     "sekunden": 120,
+     "sekundenSprint": 60,
+     "etappe1": true
+    },
+    {
+     "name": "Splitterstein: Nordsaum",
+     "bedingung": "einmal binden (250 Splitter), eine Ladung",
+     "ankunft": {
+      "x": 6699.5,
+      "y": 6383.5
+     },
+     "felder": 250,
+     "sekunden": 125,
+     "sekundenSprint": 63,
+     "etappe1": true
+    },
+    {
+     "name": "Wegstein: Weidenhain – die Linde",
+     "bedingung": "Quest „Der Wegstein“, eine Ladung",
+     "ankunft": {
+      "x": 6452.5,
+      "y": 6684.5
+     },
+     "felder": 252,
+     "sekunden": 126,
+     "sekundenSprint": 63
+    },
+    {
+     "name": "Wegstein: Ostufer – der Turm",
+     "bedingung": "Quest „Das grüne Licht“, eine Ladung",
+     "ankunft": {
+      "x": 6834.5,
+      "y": 6524.5
+     },
+     "felder": 694,
+     "sekunden": 347,
+     "sekundenSprint": 174
+    },
+    {
+     "name": "Wegstein: Steinhag – der Markt",
+     "bedingung": "Quest „Über den Pass“, eine Ladung",
+     "ankunft": {
+      "x": 6984.5,
+      "y": 5891.5
+     },
+     "felder": 935,
+     "sekunden": 468,
+     "sekundenSprint": 234
+    }
+   ],
+   "fusswege": [
+    {
+     "von": "weidenhain",
+     "name": "Weidenhain",
+     "felder": 270,
+     "sekunden": 135,
+     "sekundenSprint": 68
+    },
+    {
+     "von": "graufurt",
+     "name": "Graufurt",
+     "felder": 271,
+     "sekunden": 136,
+     "sekundenSprint": 68
+    }
+   ]
+  },
+  {
+   "id": "weidenhain",
+   "name": "Weidenhain",
+   "art": "Dorf",
+   "region": "weidenhain",
+   "x": 6464,
+   "y": 6704,
+   "bank": true,
+   "laeden": 2,
+   "teleports": [
+    {
+     "name": "Wegstein: Weidenhain – die Linde",
+     "bedingung": "Quest „Der Wegstein“, eine Ladung",
+     "ankunft": {
+      "x": 6452.5,
+      "y": 6684.5
+     },
+     "felder": 22,
+     "sekunden": 11,
+     "sekundenSprint": 6
+    },
+    {
+     "name": "Splitterstein: Weidenhain – die Linde",
+     "bedingung": "Quest „Der Wegstein“, eine Ladung",
+     "ankunft": {
+      "x": 6452.5,
+      "y": 6684.5
+     },
+     "felder": 22,
+     "sekunden": 11,
+     "sekundenSprint": 6,
+     "etappe1": true
+    },
+    {
+     "name": "Splitterstein: Graufurt",
+     "bedingung": "einmal binden (250 Splitter), eine Ladung",
+     "ankunft": {
+      "x": 6613.5,
+      "y": 6509.5
+     },
+     "felder": 193,
+     "sekunden": 97,
+     "sekundenSprint": 48,
+     "etappe1": true
+    },
+    {
+     "name": "Amulett der Wacht: Graufurt",
+     "bedingung": "eine Ladung des Schmucks",
+     "ankunft": {
+      "x": 6688.5,
+      "y": 6515.5
+     },
+     "felder": 234,
+     "sekunden": 117,
+     "sekundenSprint": 59,
+     "etappe1": true
+    },
+    {
+     "name": "Heimteleport (Taste T)",
+     "bedingung": "kostenlos, alle 5 Minuten",
+     "ankunft": {
+      "x": 6448,
+      "y": 6437.5
+     },
+     "felder": 265,
+     "sekunden": 133,
+     "sekundenSprint": 66
+    },
+    {
+     "name": "Wegstein: Osthof – die Windmühle",
+     "bedingung": "Quest „Die Mühle steht still“, eine Ladung",
+     "ankunft": {
+      "x": 6562.5,
+      "y": 6429.5
+     },
+     "felder": 273,
+     "sekunden": 137,
+     "sekundenSprint": 68
+    },
+    {
+     "name": "Wegstein: Ostufer – der Turm",
+     "bedingung": "Quest „Das grüne Licht“, eine Ladung",
+     "ankunft": {
+      "x": 6834.5,
+      "y": 6524.5
+     },
+     "felder": 598,
+     "sekunden": 299,
+     "sekundenSprint": 150
+    },
+    {
+     "name": "Wegstein: Kielmund – der Wegstein",
+     "bedingung": "Quest „Die Südstraße“, eine Ladung",
+     "ankunft": {
+      "x": 6420.5,
+      "y": 7373.5
+     },
+     "felder": 674,
+     "sekunden": 337,
+     "sekundenSprint": 169
+    }
+   ],
+   "fusswege": [
+    {
+     "von": "die_waldmark",
+     "name": "Die Waldmark",
+     "felder": 270,
+     "sekunden": 135,
+     "sekundenSprint": 68
+    },
+    {
+     "von": "rabenmoor",
+     "name": "Rabenmoor",
+     "felder": 134,
+     "sekunden": 67,
+     "sekundenSprint": 34
+    },
+    {
+     "von": "graufurt",
+     "name": "Graufurt",
+     "felder": 256,
+     "sekunden": 128,
+     "sekundenSprint": 64
+    }
+   ]
+  },
+  {
+   "id": "rabenmoor",
+   "name": "Rabenmoor",
+   "art": "Dorf",
+   "region": "rabenmoor",
+   "x": 6336,
+   "y": 6704,
+   "laeden": 1,
+   "teleports": [
+    {
+     "name": "Wegstein: Weidenhain – die Linde",
+     "bedingung": "Quest „Der Wegstein“, eine Ladung",
+     "ankunft": {
+      "x": 6452.5,
+      "y": 6684.5
+     },
+     "felder": 116,
+     "sekunden": 58,
+     "sekundenSprint": 29
+    },
+    {
+     "name": "Splitterstein: Weidenhain – die Linde",
+     "bedingung": "Quest „Der Wegstein“, eine Ladung",
+     "ankunft": {
+      "x": 6452.5,
+      "y": 6684.5
+     },
+     "felder": 116,
+     "sekunden": 58,
+     "sekundenSprint": 29,
+     "etappe1": true
+    },
+    {
+     "name": "Heimteleport (Taste T)",
+     "bedingung": "kostenlos, alle 5 Minuten",
+     "ankunft": {
+      "x": 6448,
+      "y": 6437.5
+     },
+     "felder": 267,
+     "sekunden": 134,
+     "sekundenSprint": 67
+    },
+    {
+     "name": "Splitterstein: Graufurt",
+     "bedingung": "einmal binden (250 Splitter), eine Ladung",
+     "ankunft": {
+      "x": 6613.5,
+      "y": 6509.5
+     },
+     "felder": 278,
+     "sekunden": 139,
+     "sekundenSprint": 70,
+     "etappe1": true
+    },
+    {
+     "name": "Wegstein: Osthof – die Windmühle",
+     "bedingung": "Quest „Die Mühle steht still“, eine Ladung",
+     "ankunft": {
+      "x": 6562.5,
+      "y": 6429.5
+     },
+     "felder": 295,
+     "sekunden": 148,
+     "sekundenSprint": 74
+    },
+    {
+     "name": "Splitterstein: Erlengrund",
+     "bedingung": "einmal binden (250 Splitter), eine Ladung",
+     "ankunft": {
+      "x": 6446.5,
+      "y": 7006.5
+     },
+     "felder": 335,
+     "sekunden": 168,
+     "sekundenSprint": 84,
+     "etappe1": true
+    },
+    {
+     "name": "Wegstein: Kielmund – der Wegstein",
+     "bedingung": "Quest „Die Südstraße“, eine Ladung",
+     "ankunft": {
+      "x": 6420.5,
+      "y": 7373.5
+     },
+     "felder": 702,
+     "sekunden": 351,
+     "sekundenSprint": 176
+    },
+    {
+     "name": "Wegstein: Ostufer – der Turm",
+     "bedingung": "Quest „Das grüne Licht“, eine Ladung",
+     "ankunft": {
+      "x": 6834.5,
+      "y": 6524.5
+     },
+     "felder": 726,
+     "sekunden": 363,
+     "sekundenSprint": 182
+    }
+   ],
+   "fusswege": [
+    {
+     "von": "die_waldmark",
+     "name": "Die Waldmark",
+     "felder": 272,
+     "sekunden": 136,
+     "sekundenSprint": 68
+    },
+    {
+     "von": "weidenhain",
+     "name": "Weidenhain",
+     "felder": 134,
+     "sekunden": 67,
+     "sekundenSprint": 34
+    },
+    {
+     "von": "haferstedt",
+     "name": "Haferstedt",
+     "felder": 309,
+     "sekunden": 155,
+     "sekundenSprint": 77
+    }
+   ]
+  },
+  {
+   "id": "graufurt",
+   "name": "Graufurt",
+   "art": "Stadt",
+   "region": "graufurt",
+   "x": 6720,
+   "y": 6576,
+   "bank": true,
+   "laeden": 2,
+   "teleports": [
+    {
+     "name": "Amulett der Wacht: Graufurt",
+     "bedingung": "eine Ladung des Schmucks",
+     "ankunft": {
+      "x": 6688.5,
+      "y": 6515.5
+     },
+     "felder": 91,
+     "sekunden": 46,
+     "sekundenSprint": 23,
+     "etappe1": true
+    },
+    {
+     "name": "Splitterstein: Graufurt",
+     "bedingung": "einmal binden (250 Splitter), eine Ladung",
+     "ankunft": {
+      "x": 6613.5,
+      "y": 6509.5
+     },
+     "felder": 120,
+     "sekunden": 60,
+     "sekundenSprint": 30,
+     "etappe1": true
+    },
+    {
+     "name": "Wegstein: Osthof – die Windmühle",
+     "bedingung": "Quest „Die Mühle steht still“, eine Ladung",
+     "ankunft": {
+      "x": 6562.5,
+      "y": 6429.5
+     },
+     "felder": 200,
+     "sekunden": 100,
+     "sekundenSprint": 50
+    },
+    {
+     "name": "Splitterstein: Nordsaum",
+     "bedingung": "einmal binden (250 Splitter), eine Ladung",
+     "ankunft": {
+      "x": 6699.5,
+      "y": 6383.5
+     },
+     "felder": 224,
+     "sekunden": 112,
+     "sekundenSprint": 56,
+     "etappe1": true
+    },
+    {
+     "name": "Wegstein: Weidenhain – die Linde",
+     "bedingung": "Quest „Der Wegstein“, eine Ladung",
+     "ankunft": {
+      "x": 6452.5,
+      "y": 6684.5
+     },
+     "felder": 270,
+     "sekunden": 135,
+     "sekundenSprint": 68
+    },
+    {
+     "name": "Heimteleport (Taste T)",
+     "bedingung": "kostenlos, alle 5 Minuten",
+     "ankunft": {
+      "x": 6448,
+      "y": 6437.5
+     },
+     "felder": 272,
+     "sekunden": 136,
+     "sekundenSprint": 68
+    },
+    {
+     "name": "Wegstein: Ostufer – der Turm",
+     "bedingung": "Quest „Das grüne Licht“, eine Ladung",
+     "ankunft": {
+      "x": 6834.5,
+      "y": 6524.5
+     },
+     "felder": 547,
+     "sekunden": 274,
+     "sekundenSprint": 137
+    },
+    {
+     "name": "Wegstein: Kielmund – der Wegstein",
+     "bedingung": "Quest „Die Südstraße“, eine Ladung",
+     "ankunft": {
+      "x": 6420.5,
+      "y": 7373.5
+     },
+     "felder": 797,
+     "sekunden": 399,
+     "sekundenSprint": 199
+    }
+   ],
+   "fusswege": [
+    {
+     "von": "die_waldmark",
+     "name": "Die Waldmark",
+     "felder": 271,
+     "sekunden": 136,
+     "sekundenSprint": 68
+    },
+    {
+     "von": "weidenhain",
+     "name": "Weidenhain",
+     "felder": 256,
+     "sekunden": 128,
+     "sekundenSprint": 64
+    },
+    {
+     "von": "rabenmoor",
+     "name": "Rabenmoor",
+     "felder": 384,
+     "sekunden": 192,
+     "sekundenSprint": 96
+    }
+   ]
+  },
+  {
+   "id": "heidrast",
+   "name": "Heidrast",
+   "art": "Dorf",
+   "region": "fl_201_183",
+   "x": 6596,
+   "y": 5872,
+   "laeden": 2,
+   "teleports": [
+    {
+     "name": "Splitterstein: Grauwacht",
+     "bedingung": "einmal binden (250 Splitter), eine Ladung",
+     "ankunft": {
+      "x": 6740.5,
+      "y": 5806.5
+     },
+     "felder": 143,
+     "sekunden": 72,
+     "sekundenSprint": 36,
+     "etappe1": true
+    },
+    {
+     "name": "Amulett der Wacht: Grauwacht",
+     "bedingung": "eine Ladung des Schmucks",
+     "ankunft": {
+      "x": 6704.5,
+      "y": 5716.5
+     },
+     "felder": 157,
+     "sekunden": 79,
+     "sekundenSprint": 39,
+     "etappe1": true
+    },
+    {
+     "name": "Splitterstein: Hochpass",
+     "bedingung": "einmal binden (250 Splitter), eine Ladung",
+     "ankunft": {
+      "x": 6958.5,
+      "y": 5643.5
+     },
+     "felder": 368,
+     "sekunden": 184,
+     "sekundenSprint": 92,
+     "etappe1": true
+    },
+    {
+     "name": "Wegstein: Steinhag – der Markt",
+     "bedingung": "Quest „Über den Pass“, eine Ladung",
+     "ankunft": {
+      "x": 6984.5,
+      "y": 5891.5
+     },
+     "felder": 410,
+     "sekunden": 205,
+     "sekundenSprint": 103
+    },
+    {
+     "name": "Wegstein: Osthof – die Windmühle",
+     "bedingung": "Quest „Die Mühle steht still“, eine Ladung",
+     "ankunft": {
+      "x": 6562.5,
+      "y": 6429.5
+     },
+     "felder": 557,
+     "sekunden": 279,
+     "sekundenSprint": 139
+    },
+    {
+     "name": "Heimteleport (Taste T)",
+     "bedingung": "kostenlos, alle 5 Minuten",
+     "ankunft": {
+      "x": 6448,
+      "y": 6437.5
+     },
+     "felder": 565,
+     "sekunden": 283,
+     "sekundenSprint": 141
+    },
+    {
+     "name": "Wegstein: Weidenhain – die Linde",
+     "bedingung": "Quest „Der Wegstein“, eine Ladung",
+     "ankunft": {
+      "x": 6452.5,
+      "y": 6684.5
+     },
+     "felder": 812,
+     "sekunden": 406,
+     "sekundenSprint": 203
+    },
+    {
+     "name": "Wegstein: Ostufer – der Turm",
+     "bedingung": "Quest „Das grüne Licht“, eine Ladung",
+     "ankunft": {
+      "x": 6834.5,
+      "y": 6524.5
+     },
+     "felder": 1251,
+     "sekunden": 626,
+     "sekundenSprint": 313
+    }
+   ],
+   "fusswege": [
+    {
+     "von": "die_waldmark",
+     "name": "Die Waldmark",
+     "felder": 560,
+     "sekunden": 280,
+     "sekundenSprint": 140
+    },
+    {
+     "von": "grauwacht",
+     "name": "Grauwacht",
+     "felder": 133,
+     "sekunden": 67,
+     "sekundenSprint": 33
+    },
+    {
+     "von": "wollhag",
+     "name": "Wollhag",
+     "felder": 134,
+     "sekunden": 67,
+     "sekundenSprint": 34
+    }
+   ]
+  },
+  {
+   "id": "grauwacht",
+   "name": "Grauwacht",
+   "art": "Stadt",
+   "region": "fl_201_169",
+   "x": 6706,
+   "y": 5740,
+   "bank": true,
+   "laeden": 10,
+   "teleports": [
+    {
+     "name": "Amulett der Wacht: Grauwacht",
+     "bedingung": "eine Ladung des Schmucks",
+     "ankunft": {
+      "x": 6704.5,
+      "y": 5716.5
+     },
+     "felder": 24,
+     "sekunden": 12,
+     "sekundenSprint": 6,
+     "etappe1": true
+    },
+    {
+     "name": "Splitterstein: Grauwacht",
+     "bedingung": "einmal binden (250 Splitter), eine Ladung",
+     "ankunft": {
+      "x": 6740.5,
+      "y": 5806.5
+     },
+     "felder": 66,
+     "sekunden": 33,
+     "sekundenSprint": 17,
+     "etappe1": true
+    },
+    {
+     "name": "Splitterstein: Hochpass",
+     "bedingung": "einmal binden (250 Splitter), eine Ladung",
+     "ankunft": {
+      "x": 6958.5,
+      "y": 5643.5
+     },
+     "felder": 259,
+     "sekunden": 130,
+     "sekundenSprint": 65,
+     "etappe1": true
+    },
+    {
+     "name": "Wegstein: Steinhag – der Markt",
+     "bedingung": "Quest „Über den Pass“, eine Ladung",
+     "ankunft": {
+      "x": 6984.5,
+      "y": 5891.5
+     },
+     "felder": 301,
+     "sekunden": 151,
+     "sekundenSprint": 75
+    },
+    {
+     "name": "Wegstein: Osthof – die Windmühle",
+     "bedingung": "Quest „Die Mühle steht still“, eine Ladung",
+     "ankunft": {
+      "x": 6562.5,
+      "y": 6429.5
+     },
+     "felder": 689,
+     "sekunden": 345,
+     "sekundenSprint": 172
+    },
+    {
+     "name": "Heimteleport (Taste T)",
+     "bedingung": "kostenlos, alle 5 Minuten",
+     "ankunft": {
+      "x": 6448,
+      "y": 6437.5
+     },
+     "felder": 697,
+     "sekunden": 349,
+     "sekundenSprint": 174
+    },
+    {
+     "name": "Wegstein: Weidenhain – die Linde",
+     "bedingung": "Quest „Der Wegstein“, eine Ladung",
+     "ankunft": {
+      "x": 6452.5,
+      "y": 6684.5
+     },
+     "felder": 944,
+     "sekunden": 472,
+     "sekundenSprint": 236
+    },
+    {
+     "name": "Wegstein: Ostufer – der Turm",
+     "bedingung": "Quest „Das grüne Licht“, eine Ladung",
+     "ankunft": {
+      "x": 6834.5,
+      "y": 6524.5
+     },
+     "felder": 1383,
+     "sekunden": 692,
+     "sekundenSprint": 346
+    }
+   ],
+   "fusswege": [
+    {
+     "von": "die_waldmark",
+     "name": "Die Waldmark",
+     "felder": 692,
+     "sekunden": 346,
+     "sekundenSprint": 173
+    },
+    {
+     "von": "heidrast",
+     "name": "Heidrast",
+     "felder": 133,
+     "sekunden": 67,
+     "sekundenSprint": 33
+    },
+    {
+     "von": "wollhag",
+     "name": "Wollhag",
+     "felder": 136,
+     "sekunden": 68,
+     "sekundenSprint": 34
+    }
+   ]
+  },
+  {
+   "id": "glutbrunn",
+   "name": "Glutbrunn",
+   "art": "Stadt",
+   "region": "fl_216_211",
+   "x": 7160,
+   "y": 6950,
+   "bank": true,
+   "laeden": 1,
+   "teleports": [
+    {
+     "name": "Splitterstein: Glutbrunn",
+     "bedingung": "einmal binden (250 Splitter), eine Ladung",
+     "ankunft": {
+      "x": 7093.5,
+      "y": 6933.5
+     },
+     "felder": 67,
+     "sekunden": 34,
+     "sekundenSprint": 17,
+     "etappe1": true
+    },
+    {
+     "name": "Wegstein: Ostufer – der Turm",
+     "bedingung": "Quest „Das grüne Licht“, eine Ladung",
+     "ankunft": {
+      "x": 6834.5,
+      "y": 6524.5
+     },
+     "felder": 462,
+     "sekunden": 231,
+     "sekundenSprint": 116
+    },
+    {
+     "name": "Amulett der Wacht: Graufurt",
+     "bedingung": "eine Ladung des Schmucks",
+     "ankunft": {
+      "x": 6688.5,
+      "y": 6515.5
+     },
+     "felder": 706,
+     "sekunden": 353,
+     "sekundenSprint": 177,
+     "etappe1": true
+    },
+    {
+     "name": "Wegstein: Weidenhain – die Linde",
+     "bedingung": "Quest „Der Wegstein“, eine Ladung",
+     "ankunft": {
+      "x": 6452.5,
+      "y": 6684.5
+     },
+     "felder": 710,
+     "sekunden": 355,
+     "sekundenSprint": 178
+    },
+    {
+     "name": "Splitterstein: Weidenhain – die Linde",
+     "bedingung": "Quest „Der Wegstein“, eine Ladung",
+     "ankunft": {
+      "x": 6452.5,
+      "y": 6684.5
+     },
+     "felder": 710,
+     "sekunden": 355,
+     "sekundenSprint": 178,
+     "etappe1": true
+    },
+    {
+     "name": "Heimteleport (Taste T)",
+     "bedingung": "kostenlos, alle 5 Minuten",
+     "ankunft": {
+      "x": 6448,
+      "y": 6437.5
+     },
+     "felder": 787,
+     "sekunden": 394,
+     "sekundenSprint": 197
+    },
+    {
+     "name": "Wegstein: Osthof – die Windmühle",
+     "bedingung": "Quest „Die Mühle steht still“, eine Ladung",
+     "ankunft": {
+      "x": 6562.5,
+      "y": 6429.5
+     },
+     "felder": 792,
+     "sekunden": 396,
+     "sekundenSprint": 198
+    },
+    {
+     "name": "Wegstein: Kielmund – der Wegstein",
+     "bedingung": "Quest „Die Südstraße“, eine Ladung",
+     "ankunft": {
+      "x": 6420.5,
+      "y": 7373.5
+     },
+     "felder": 1017,
+     "sekunden": 509,
+     "sekundenSprint": 254
+    }
+   ],
+   "fusswege": [
+    {
+     "von": "die_waldmark",
+     "name": "Die Waldmark",
+     "felder": 792,
+     "sekunden": 396,
+     "sekundenSprint": 198
+    },
+    {
+     "von": "sandquell",
+     "name": "Sandquell",
+     "felder": 224,
+     "sekunden": 112,
+     "sekundenSprint": 56
+    },
+    {
+     "von": "tonbrenn",
+     "name": "Tonbrenn",
+     "felder": 603,
+     "sekunden": 302,
+     "sekundenSprint": 151
+    }
+   ]
+  },
+  {
+   "id": "kielmund",
+   "name": "Kielmund",
+   "art": "Stadt",
+   "region": "fl_186_225",
+   "x": 6426,
+   "y": 7314,
+   "bank": true,
+   "laeden": 18,
+   "teleports": [
+    {
+     "name": "Hafenanhänger: Kielmund",
+     "bedingung": "eine Ladung des Schmucks",
+     "ankunft": {
+      "x": 6425.5,
+      "y": 7326.5
+     },
+     "felder": 12,
+     "sekunden": 6,
+     "sekundenSprint": 3,
+     "etappe1": true
+    },
+    {
+     "name": "Wegstein: Kielmund – der Wegstein",
+     "bedingung": "Quest „Die Südstraße“, eine Ladung",
+     "ankunft": {
+      "x": 6420.5,
+      "y": 7373.5
+     },
+     "felder": 59,
+     "sekunden": 30,
+     "sekundenSprint": 15
+    },
+    {
+     "name": "Splitterstein: Kielmund – der Wegstein",
+     "bedingung": "Quest „Die Südstraße“, eine Ladung",
+     "ankunft": {
+      "x": 6420.5,
+      "y": 7373.5
+     },
+     "felder": 59,
+     "sekunden": 30,
+     "sekundenSprint": 15,
+     "etappe1": true
+    },
+    {
+     "name": "Splitterstein: Erlengrund",
+     "bedingung": "einmal binden (250 Splitter), eine Ladung",
+     "ankunft": {
+      "x": 6446.5,
+      "y": 7006.5
+     },
+     "felder": 308,
+     "sekunden": 154,
+     "sekundenSprint": 77,
+     "etappe1": true
+    },
+    {
+     "name": "Wegstein: Weidenhain – die Linde",
+     "bedingung": "Quest „Der Wegstein“, eine Ladung",
+     "ankunft": {
+      "x": 6452.5,
+      "y": 6684.5
+     },
+     "felder": 630,
+     "sekunden": 315,
+     "sekundenSprint": 158
+    },
+    {
+     "name": "Wegstein: Ostufer – der Turm",
+     "bedingung": "Quest „Das grüne Licht“, eine Ladung",
+     "ankunft": {
+      "x": 6834.5,
+      "y": 6524.5
+     },
+     "felder": 860,
+     "sekunden": 430,
+     "sekundenSprint": 215
+    },
+    {
+     "name": "Heimteleport (Taste T)",
+     "bedingung": "kostenlos, alle 5 Minuten",
+     "ankunft": {
+      "x": 6448,
+      "y": 6437.5
+     },
+     "felder": 877,
+     "sekunden": 439,
+     "sekundenSprint": 219
+    },
+    {
+     "name": "Wegstein: Osthof – die Windmühle",
+     "bedingung": "Quest „Die Mühle steht still“, eine Ladung",
+     "ankunft": {
+      "x": 6562.5,
+      "y": 6429.5
+     },
+     "felder": 885,
+     "sekunden": 443,
+     "sekundenSprint": 221
+    }
+   ],
+   "fusswege": [
+    {
+     "von": "die_waldmark",
+     "name": "Die Waldmark",
+     "felder": 882,
+     "sekunden": 441,
+     "sekundenSprint": 221
+    },
+    {
+     "von": "lehmfurt",
+     "name": "Lehmfurt",
+     "felder": 70,
+     "sekunden": 35,
+     "sekundenSprint": 18
+    },
+    {
+     "von": "moewenbucht",
+     "name": "Möwenbucht",
+     "felder": 218,
+     "sekunden": 109,
+     "sekundenSprint": 55
+    }
+   ]
+  },
+  {
+   "id": "moewenbucht",
+   "name": "Möwenbucht",
+   "art": "Dorf",
+   "region": "fl_186_211",
+   "x": 6214,
+   "y": 7160,
+   "laeden": 1,
+   "teleports": [
+    {
+     "name": "Hafenanhänger: Kielmund",
+     "bedingung": "eine Ladung des Schmucks",
+     "ankunft": {
+      "x": 6425.5,
+      "y": 7326.5
+     },
+     "felder": 215,
+     "sekunden": 108,
+     "sekundenSprint": 54,
+     "etappe1": true
+    },
+    {
+     "name": "Splitterstein: Erlengrund",
+     "bedingung": "einmal binden (250 Splitter), eine Ladung",
+     "ankunft": {
+      "x": 6446.5,
+      "y": 7006.5
+     },
+     "felder": 232,
+     "sekunden": 116,
+     "sekundenSprint": 58,
+     "etappe1": true
+    },
+    {
+     "name": "Wegstein: Kielmund – der Wegstein",
+     "bedingung": "Quest „Die Südstraße“, eine Ladung",
+     "ankunft": {
+      "x": 6420.5,
+      "y": 7373.5
+     },
+     "felder": 254,
+     "sekunden": 127,
+     "sekundenSprint": 64
+    },
+    {
+     "name": "Splitterstein: Kielmund – der Wegstein",
+     "bedingung": "Quest „Die Südstraße“, eine Ladung",
+     "ankunft": {
+      "x": 6420.5,
+      "y": 7373.5
+     },
+     "felder": 254,
+     "sekunden": 127,
+     "sekundenSprint": 64,
+     "etappe1": true
+    },
+    {
+     "name": "Wegstein: Weidenhain – die Linde",
+     "bedingung": "Quest „Der Wegstein“, eine Ladung",
+     "ankunft": {
+      "x": 6452.5,
+      "y": 6684.5
+     },
+     "felder": 476,
+     "sekunden": 238,
+     "sekundenSprint": 119
+    },
+    {
+     "name": "Heimteleport (Taste T)",
+     "bedingung": "kostenlos, alle 5 Minuten",
+     "ankunft": {
+      "x": 6448,
+      "y": 6437.5
+     },
+     "felder": 723,
+     "sekunden": 362,
+     "sekundenSprint": 181
+    },
+    {
+     "name": "Wegstein: Osthof – die Windmühle",
+     "bedingung": "Quest „Die Mühle steht still“, eine Ladung",
+     "ankunft": {
+      "x": 6562.5,
+      "y": 6429.5
+     },
+     "felder": 731,
+     "sekunden": 366,
+     "sekundenSprint": 183
+    },
+    {
+     "name": "Wegstein: Ostufer – der Turm",
+     "bedingung": "Quest „Das grüne Licht“, eine Ladung",
+     "ankunft": {
+      "x": 6834.5,
+      "y": 6524.5
+     },
+     "felder": 848,
+     "sekunden": 424,
+     "sekundenSprint": 212
+    }
+   ],
+   "fusswege": [
+    {
+     "von": "die_waldmark",
+     "name": "Die Waldmark",
+     "felder": 728,
+     "sekunden": 364,
+     "sekundenSprint": 182
+    },
+    {
+     "von": "erlengrund",
+     "name": "Erlengrund",
+     "felder": 178,
+     "sekunden": 89,
+     "sekundenSprint": 45
+    },
+    {
+     "von": "haferstedt",
+     "name": "Haferstedt",
+     "felder": 180,
+     "sekunden": 90,
+     "sekundenSprint": 45
+    }
+   ]
+  },
+  {
+   "id": "erlengrund",
+   "name": "Erlengrund",
+   "art": "Dorf",
+   "region": "fl_186_211",
+   "x": 6392,
+   "y": 7004,
+   "laeden": 3,
+   "teleports": [
+    {
+     "name": "Splitterstein: Erlengrund",
+     "bedingung": "einmal binden (250 Splitter), eine Ladung",
+     "ankunft": {
+      "x": 6446.5,
+      "y": 7006.5
+     },
+     "felder": 54,
+     "sekunden": 27,
+     "sekundenSprint": 14,
+     "etappe1": true
+    },
+    {
+     "name": "Wegstein: Weidenhain – die Linde",
+     "bedingung": "Quest „Der Wegstein“, eine Ladung",
+     "ankunft": {
+      "x": 6452.5,
+      "y": 6684.5
+     },
+     "felder": 320,
+     "sekunden": 160,
+     "sekundenSprint": 80
+    },
+    {
+     "name": "Splitterstein: Weidenhain – die Linde",
+     "bedingung": "Quest „Der Wegstein“, eine Ladung",
+     "ankunft": {
+      "x": 6452.5,
+      "y": 6684.5
+     },
+     "felder": 320,
+     "sekunden": 160,
+     "sekundenSprint": 80,
+     "etappe1": true
+    },
+    {
+     "name": "Hafenanhänger: Kielmund",
+     "bedingung": "eine Ladung des Schmucks",
+     "ankunft": {
+      "x": 6425.5,
+      "y": 7326.5
+     },
+     "felder": 322,
+     "sekunden": 161,
+     "sekundenSprint": 81,
+     "etappe1": true
+    },
+    {
+     "name": "Wegstein: Kielmund – der Wegstein",
+     "bedingung": "Quest „Die Südstraße“, eine Ladung",
+     "ankunft": {
+      "x": 6420.5,
+      "y": 7373.5
+     },
+     "felder": 369,
+     "sekunden": 185,
+     "sekundenSprint": 92
+    },
+    {
+     "name": "Heimteleport (Taste T)",
+     "bedingung": "kostenlos, alle 5 Minuten",
+     "ankunft": {
+      "x": 6448,
+      "y": 6437.5
+     },
+     "felder": 567,
+     "sekunden": 284,
+     "sekundenSprint": 142
+    },
+    {
+     "name": "Wegstein: Osthof – die Windmühle",
+     "bedingung": "Quest „Die Mühle steht still“, eine Ladung",
+     "ankunft": {
+      "x": 6562.5,
+      "y": 6429.5
+     },
+     "felder": 575,
+     "sekunden": 288,
+     "sekundenSprint": 144
+    },
+    {
+     "name": "Wegstein: Ostufer – der Turm",
+     "bedingung": "Quest „Das grüne Licht“, eine Ladung",
+     "ankunft": {
+      "x": 6834.5,
+      "y": 6524.5
+     },
+     "felder": 670,
+     "sekunden": 335,
+     "sekundenSprint": 168
+    }
+   ],
+   "fusswege": [
+    {
+     "von": "die_waldmark",
+     "name": "Die Waldmark",
+     "felder": 572,
+     "sekunden": 286,
+     "sekundenSprint": 143
+    },
+    {
+     "von": "haferstedt",
+     "name": "Haferstedt",
+     "felder": 177,
+     "sekunden": 89,
+     "sekundenSprint": 44
+    },
+    {
+     "von": "moewenbucht",
+     "name": "Möwenbucht",
+     "felder": 178,
+     "sekunden": 89,
+     "sekundenSprint": 45
+    }
+   ]
+  },
+  {
+   "id": "lehmfurt",
+   "name": "Lehmfurt",
+   "art": "Dorf",
+   "region": "fl_201_225",
+   "x": 6466,
+   "y": 7244,
+   "laeden": 2,
+   "teleports": [
+    {
+     "name": "Hafenanhänger: Kielmund",
+     "bedingung": "eine Ladung des Schmucks",
+     "ankunft": {
+      "x": 6425.5,
+      "y": 7326.5
+     },
+     "felder": 82,
+     "sekunden": 41,
+     "sekundenSprint": 21,
+     "etappe1": true
+    },
+    {
+     "name": "Wegstein: Kielmund – der Wegstein",
+     "bedingung": "Quest „Die Südstraße“, eine Ladung",
+     "ankunft": {
+      "x": 6420.5,
+      "y": 7373.5
+     },
+     "felder": 129,
+     "sekunden": 65,
+     "sekundenSprint": 32
+    },
+    {
+     "name": "Splitterstein: Kielmund – der Wegstein",
+     "bedingung": "Quest „Die Südstraße“, eine Ladung",
+     "ankunft": {
+      "x": 6420.5,
+      "y": 7373.5
+     },
+     "felder": 129,
+     "sekunden": 65,
+     "sekundenSprint": 32,
+     "etappe1": true
+    },
+    {
+     "name": "Splitterstein: Erlengrund",
+     "bedingung": "einmal binden (250 Splitter), eine Ladung",
+     "ankunft": {
+      "x": 6446.5,
+      "y": 7006.5
+     },
+     "felder": 238,
+     "sekunden": 119,
+     "sekundenSprint": 60,
+     "etappe1": true
+    },
+    {
+     "name": "Wegstein: Weidenhain – die Linde",
+     "bedingung": "Quest „Der Wegstein“, eine Ladung",
+     "ankunft": {
+      "x": 6452.5,
+      "y": 6684.5
+     },
+     "felder": 560,
+     "sekunden": 280,
+     "sekundenSprint": 140
+    },
+    {
+     "name": "Wegstein: Ostufer – der Turm",
+     "bedingung": "Quest „Das grüne Licht“, eine Ladung",
+     "ankunft": {
+      "x": 6834.5,
+      "y": 6524.5
+     },
+     "felder": 790,
+     "sekunden": 395,
+     "sekundenSprint": 198
+    },
+    {
+     "name": "Heimteleport (Taste T)",
+     "bedingung": "kostenlos, alle 5 Minuten",
+     "ankunft": {
+      "x": 6448,
+      "y": 6437.5
+     },
+     "felder": 807,
+     "sekunden": 404,
+     "sekundenSprint": 202
+    },
+    {
+     "name": "Wegstein: Osthof – die Windmühle",
+     "bedingung": "Quest „Die Mühle steht still“, eine Ladung",
+     "ankunft": {
+      "x": 6562.5,
+      "y": 6429.5
+     },
+     "felder": 815,
+     "sekunden": 408,
+     "sekundenSprint": 204
+    }
+   ],
+   "fusswege": [
+    {
+     "von": "die_waldmark",
+     "name": "Die Waldmark",
+     "felder": 812,
+     "sekunden": 406,
+     "sekundenSprint": 203
+    },
+    {
+     "von": "kielmund",
+     "name": "Kielmund",
+     "felder": 70,
+     "sekunden": 35,
+     "sekundenSprint": 18
+    },
+    {
+     "von": "erlengrund",
+     "name": "Erlengrund",
+     "felder": 240,
+     "sekunden": 120,
+     "sekundenSprint": 60
+    }
+   ]
+  },
+  {
+   "id": "haferstedt",
+   "name": "Haferstedt",
+   "art": "Dorf",
+   "region": "fl_186_211",
+   "x": 6215,
+   "y": 6980,
+   "bank": true,
+   "laeden": 11,
+   "teleports": [
+    {
+     "name": "Splitterstein: Erlengrund",
+     "bedingung": "einmal binden (250 Splitter), eine Ladung",
+     "ankunft": {
+      "x": 6446.5,
+      "y": 7006.5
+     },
+     "felder": 231,
+     "sekunden": 116,
+     "sekundenSprint": 58,
+     "etappe1": true
+    },
+    {
+     "name": "Wegstein: Weidenhain – die Linde",
+     "bedingung": "Quest „Der Wegstein“, eine Ladung",
+     "ankunft": {
+      "x": 6452.5,
+      "y": 6684.5
+     },
+     "felder": 305,
+     "sekunden": 153,
+     "sekundenSprint": 76
+    },
+    {
+     "name": "Splitterstein: Weidenhain – die Linde",
+     "bedingung": "Quest „Der Wegstein“, eine Ladung",
+     "ankunft": {
+      "x": 6452.5,
+      "y": 6684.5
+     },
+     "felder": 305,
+     "sekunden": 153,
+     "sekundenSprint": 76,
+     "etappe1": true
+    },
+    {
+     "name": "Hafenanhänger: Kielmund",
+     "bedingung": "eine Ladung des Schmucks",
+     "ankunft": {
+      "x": 6425.5,
+      "y": 7326.5
+     },
+     "felder": 358,
+     "sekunden": 179,
+     "sekundenSprint": 90,
+     "etappe1": true
+    },
+    {
+     "name": "Wegstein: Kielmund – der Wegstein",
+     "bedingung": "Quest „Die Südstraße“, eine Ladung",
+     "ankunft": {
+      "x": 6420.5,
+      "y": 7373.5
+     },
+     "felder": 397,
+     "sekunden": 199,
+     "sekundenSprint": 99
+    },
+    {
+     "name": "Heimteleport (Taste T)",
+     "bedingung": "kostenlos, alle 5 Minuten",
+     "ankunft": {
+      "x": 6448,
+      "y": 6437.5
+     },
+     "felder": 543,
+     "sekunden": 272,
+     "sekundenSprint": 136
+    },
+    {
+     "name": "Wegstein: Osthof – die Windmühle",
+     "bedingung": "Quest „Die Mühle steht still“, eine Ladung",
+     "ankunft": {
+      "x": 6562.5,
+      "y": 6429.5
+     },
+     "felder": 551,
+     "sekunden": 276,
+     "sekundenSprint": 138
+    },
+    {
+     "name": "Wegstein: Ostufer – der Turm",
+     "bedingung": "Quest „Das grüne Licht“, eine Ladung",
+     "ankunft": {
+      "x": 6834.5,
+      "y": 6524.5
+     },
+     "felder": 847,
+     "sekunden": 424,
+     "sekundenSprint": 212
+    }
+   ],
+   "fusswege": [
+    {
+     "von": "die_waldmark",
+     "name": "Die Waldmark",
+     "felder": 548,
+     "sekunden": 274,
+     "sekundenSprint": 137
+    },
+    {
+     "von": "erlengrund",
+     "name": "Erlengrund",
+     "felder": 177,
+     "sekunden": 89,
+     "sekundenSprint": 44
+    },
+    {
+     "von": "moewenbucht",
+     "name": "Möwenbucht",
+     "felder": 180,
+     "sekunden": 90,
+     "sekundenSprint": 45
+    }
+   ]
+  },
+  {
+   "id": "sandquell",
+   "name": "Sandquell",
+   "art": "Dorf",
+   "region": "fl_216_198",
+   "x": 7384,
+   "y": 6740,
+   "bank": true,
+   "laeden": 4,
+   "teleports": [
+    {
+     "name": "Splitterstein: Glutbrunn",
+     "bedingung": "einmal binden (250 Splitter), eine Ladung",
+     "ankunft": {
+      "x": 7093.5,
+      "y": 6933.5
+     },
+     "felder": 291,
+     "sekunden": 146,
+     "sekundenSprint": 73,
+     "etappe1": true
+    },
+    {
+     "name": "Wegstein: Ostufer – der Turm",
+     "bedingung": "Quest „Das grüne Licht“, eine Ladung",
+     "ankunft": {
+      "x": 6834.5,
+      "y": 6524.5
+     },
+     "felder": 686,
+     "sekunden": 343,
+     "sekundenSprint": 172
+    },
+    {
+     "name": "Splitterstein: Tafelrast",
+     "bedingung": "einmal binden (250 Splitter), eine Ladung",
+     "ankunft": {
+      "x": 7442.5,
+      "y": 7492.5
+     },
+     "felder": 833,
+     "sekunden": 417,
+     "sekundenSprint": 208,
+     "etappe1": true
+    },
+    {
+     "name": "Amulett der Wacht: Graufurt",
+     "bedingung": "eine Ladung des Schmucks",
+     "ankunft": {
+      "x": 6688.5,
+      "y": 6515.5
+     },
+     "felder": 930,
+     "sekunden": 465,
+     "sekundenSprint": 233,
+     "etappe1": true
+    },
+    {
+     "name": "Wegstein: Weidenhain – die Linde",
+     "bedingung": "Quest „Der Wegstein“, eine Ladung",
+     "ankunft": {
+      "x": 6452.5,
+      "y": 6684.5
+     },
+     "felder": 934,
+     "sekunden": 467,
+     "sekundenSprint": 234
+    },
+    {
+     "name": "Heimteleport (Taste T)",
+     "bedingung": "kostenlos, alle 5 Minuten",
+     "ankunft": {
+      "x": 6448,
+      "y": 6437.5
+     },
+     "felder": 1011,
+     "sekunden": 506,
+     "sekundenSprint": 253
+    },
+    {
+     "name": "Wegstein: Osthof – die Windmühle",
+     "bedingung": "Quest „Die Mühle steht still“, eine Ladung",
+     "ankunft": {
+      "x": 6562.5,
+      "y": 6429.5
+     },
+     "felder": 1016,
+     "sekunden": 508,
+     "sekundenSprint": 254
+    },
+    {
+     "name": "Wegstein: Kielmund – der Wegstein",
+     "bedingung": "Quest „Die Südstraße“, eine Ladung",
+     "ankunft": {
+      "x": 6420.5,
+      "y": 7373.5
+     },
+     "felder": 1241,
+     "sekunden": 621,
+     "sekundenSprint": 310
+    }
+   ],
+   "fusswege": [
+    {
+     "von": "die_waldmark",
+     "name": "Die Waldmark",
+     "felder": 1016,
+     "sekunden": 508,
+     "sekundenSprint": 254
+    },
+    {
+     "von": "glutbrunn",
+     "name": "Glutbrunn",
+     "felder": 224,
+     "sekunden": 112,
+     "sekundenSprint": 56
+    },
+    {
+     "von": "tonbrenn",
+     "name": "Tonbrenn",
+     "felder": 576,
+     "sekunden": 288,
+     "sekundenSprint": 144
+    }
+   ]
+  },
+  {
+   "id": "steinhag",
+   "name": "Steinhag",
+   "art": "Stadt",
+   "region": "fl_216_183",
+   "x": 6990,
+   "y": 5892,
+   "bank": true,
+   "laeden": 23,
+   "teleports": [
+    {
+     "name": "Wegstein: Steinhag – der Markt",
+     "bedingung": "Quest „Über den Pass“, eine Ladung",
+     "ankunft": {
+      "x": 6984.5,
+      "y": 5891.5
+     },
+     "felder": 6,
+     "sekunden": 3,
+     "sekundenSprint": 2
+    },
+    {
+     "name": "Splitterstein: Steinhag – der Markt",
+     "bedingung": "Quest „Über den Pass“, eine Ladung",
+     "ankunft": {
+      "x": 6984.5,
+      "y": 5891.5
+     },
+     "felder": 6,
+     "sekunden": 3,
+     "sekundenSprint": 2,
+     "etappe1": true
+    },
+    {
+     "name": "Splitterstein: Hochpass",
+     "bedingung": "einmal binden (250 Splitter), eine Ladung",
+     "ankunft": {
+      "x": 6958.5,
+      "y": 5643.5
+     },
+     "felder": 254,
+     "sekunden": 127,
+     "sekundenSprint": 64,
+     "etappe1": true
+    },
+    {
+     "name": "Amulett der Wacht: Passwacht",
+     "bedingung": "eine Ladung des Schmucks",
+     "ankunft": {
+      "x": 6962.5,
+      "y": 5608.5
+     },
+     "felder": 289,
+     "sekunden": 145,
+     "sekundenSprint": 72,
+     "etappe1": true
+    },
+    {
+     "name": "Wegstein: Osthof – die Windmühle",
+     "bedingung": "Quest „Die Mühle steht still“, eine Ladung",
+     "ankunft": {
+      "x": 6562.5,
+      "y": 6429.5
+     },
+     "felder": 938,
+     "sekunden": 469,
+     "sekundenSprint": 235
+    },
+    {
+     "name": "Heimteleport (Taste T)",
+     "bedingung": "kostenlos, alle 5 Minuten",
+     "ankunft": {
+      "x": 6448,
+      "y": 6437.5
+     },
+     "felder": 946,
+     "sekunden": 473,
+     "sekundenSprint": 237
+    },
+    {
+     "name": "Wegstein: Weidenhain – die Linde",
+     "bedingung": "Quest „Der Wegstein“, eine Ladung",
+     "ankunft": {
+      "x": 6452.5,
+      "y": 6684.5
+     },
+     "felder": 1193,
+     "sekunden": 597,
+     "sekundenSprint": 298
+    },
+    {
+     "name": "Wegstein: Ostufer – der Turm",
+     "bedingung": "Quest „Das grüne Licht“, eine Ladung",
+     "ankunft": {
+      "x": 6834.5,
+      "y": 6524.5
+     },
+     "felder": 1632,
+     "sekunden": 816,
+     "sekundenSprint": 408
+    }
+   ],
+   "fusswege": [
+    {
+     "von": "die_waldmark",
+     "name": "Die Waldmark",
+     "felder": 941,
+     "sekunden": 471,
+     "sekundenSprint": 235
+    },
+    {
+     "von": "erzberg_bergwerk",
+     "name": "Erzberg-Bergwerk",
+     "felder": 175,
+     "sekunden": 88,
+     "sekundenSprint": 44
+    },
+    {
+     "von": "hohe_alm",
+     "name": "Hohe Alm",
+     "felder": 216,
+     "sekunden": 108,
+     "sekundenSprint": 54
+    }
+   ]
+  },
+  {
+   "id": "huegelgrund",
+   "name": "Hügelgrund",
+   "art": "Dorf",
+   "region": "fl_186_169",
+   "x": 6165,
+   "y": 5800,
+   "laeden": 1,
+   "teleports": [
+    {
+     "name": "Splitterstein: Hügelgrund",
+     "bedingung": "einmal binden (250 Splitter), eine Ladung",
+     "ankunft": {
+      "x": 6208.5,
+      "y": 5841.5
+     },
+     "felder": 45,
+     "sekunden": 23,
+     "sekundenSprint": 11,
+     "etappe1": true
+    },
+    {
+     "name": "Amulett der Wacht: Grauwacht",
+     "bedingung": "eine Ladung des Schmucks",
+     "ankunft": {
+      "x": 6704.5,
+      "y": 5716.5
+     },
+     "felder": 539,
+     "sekunden": 270,
+     "sekundenSprint": 135,
+     "etappe1": true
+    },
+    {
+     "name": "Splitterstein: Grauwacht",
+     "bedingung": "einmal binden (250 Splitter), eine Ladung",
+     "ankunft": {
+      "x": 6740.5,
+      "y": 5806.5
+     },
+     "felder": 575,
+     "sekunden": 288,
+     "sekundenSprint": 144,
+     "etappe1": true
+    },
+    {
+     "name": "Wegstein: Osthof – die Windmühle",
+     "bedingung": "Quest „Die Mühle steht still“, eine Ladung",
+     "ankunft": {
+      "x": 6562.5,
+      "y": 6429.5
+     },
+     "felder": 629,
+     "sekunden": 315,
+     "sekundenSprint": 157
+    },
+    {
+     "name": "Heimteleport (Taste T)",
+     "bedingung": "kostenlos, alle 5 Minuten",
+     "ankunft": {
+      "x": 6448,
+      "y": 6437.5
+     },
+     "felder": 637,
+     "sekunden": 319,
+     "sekundenSprint": 159
+    },
+    {
+     "name": "Wegstein: Steinhag – der Markt",
+     "bedingung": "Quest „Über den Pass“, eine Ladung",
+     "ankunft": {
+      "x": 6984.5,
+      "y": 5891.5
+     },
+     "felder": 842,
+     "sekunden": 421,
+     "sekundenSprint": 211
+    },
+    {
+     "name": "Wegstein: Weidenhain – die Linde",
+     "bedingung": "Quest „Der Wegstein“, eine Ladung",
+     "ankunft": {
+      "x": 6452.5,
+      "y": 6684.5
+     },
+     "felder": 884,
+     "sekunden": 442,
+     "sekundenSprint": 221
+    },
+    {
+     "name": "Wegstein: Ostufer – der Turm",
+     "bedingung": "Quest „Das grüne Licht“, eine Ladung",
+     "ankunft": {
+      "x": 6834.5,
+      "y": 6524.5
+     },
+     "felder": 1323,
+     "sekunden": 662,
+     "sekundenSprint": 331
+    }
+   ],
+   "fusswege": [
+    {
+     "von": "die_waldmark",
+     "name": "Die Waldmark",
+     "felder": 632,
+     "sekunden": 316,
+     "sekundenSprint": 158
+    },
+    {
+     "von": "kohlstatt",
+     "name": "Kohlstatt",
+     "felder": 255,
+     "sekunden": 128,
+     "sekundenSprint": 64
+    },
+    {
+     "von": "reifbach",
+     "name": "Reifbach",
+     "felder": 273,
+     "sekunden": 137,
+     "sekundenSprint": 68
+    }
+   ]
+  },
+  {
+   "id": "kohlstatt",
+   "name": "Kohlstatt",
+   "art": "Dorf",
+   "region": "fl_186_183",
+   "x": 6420,
+   "y": 5878,
+   "laeden": 2,
+   "teleports": [
+    {
+     "name": "Splitterstein: Hügelgrund",
+     "bedingung": "einmal binden (250 Splitter), eine Ladung",
+     "ankunft": {
+      "x": 6208.5,
+      "y": 5841.5
+     },
+     "felder": 212,
+     "sekunden": 106,
+     "sekundenSprint": 53,
+     "etappe1": true
+    },
+    {
+     "name": "Amulett der Wacht: Grauwacht",
+     "bedingung": "eine Ladung des Schmucks",
+     "ankunft": {
+      "x": 6704.5,
+      "y": 5716.5
+     },
+     "felder": 284,
+     "sekunden": 142,
+     "sekundenSprint": 71,
+     "etappe1": true
+    },
+    {
+     "name": "Splitterstein: Grauwacht",
+     "bedingung": "einmal binden (250 Splitter), eine Ladung",
+     "ankunft": {
+      "x": 6740.5,
+      "y": 5806.5
+     },
+     "felder": 320,
+     "sekunden": 160,
+     "sekundenSprint": 80,
+     "etappe1": true
+    },
+    {
+     "name": "Wegstein: Osthof – die Windmühle",
+     "bedingung": "Quest „Die Mühle steht still“, eine Ladung",
+     "ankunft": {
+      "x": 6562.5,
+      "y": 6429.5
+     },
+     "felder": 554,
+     "sekunden": 277,
+     "sekundenSprint": 139
+    },
+    {
+     "name": "Heimteleport (Taste T)",
+     "bedingung": "kostenlos, alle 5 Minuten",
+     "ankunft": {
+      "x": 6448,
+      "y": 6437.5
+     },
+     "felder": 562,
+     "sekunden": 281,
+     "sekundenSprint": 141
+    },
+    {
+     "name": "Wegstein: Steinhag – der Markt",
+     "bedingung": "Quest „Über den Pass“, eine Ladung",
+     "ankunft": {
+      "x": 6984.5,
+      "y": 5891.5
+     },
+     "felder": 587,
+     "sekunden": 294,
+     "sekundenSprint": 147
+    },
+    {
+     "name": "Wegstein: Weidenhain – die Linde",
+     "bedingung": "Quest „Der Wegstein“, eine Ladung",
+     "ankunft": {
+      "x": 6452.5,
+      "y": 6684.5
+     },
+     "felder": 809,
+     "sekunden": 405,
+     "sekundenSprint": 202
+    },
+    {
+     "name": "Wegstein: Ostufer – der Turm",
+     "bedingung": "Quest „Das grüne Licht“, eine Ladung",
+     "ankunft": {
+      "x": 6834.5,
+      "y": 6524.5
+     },
+     "felder": 1248,
+     "sekunden": 624,
+     "sekundenSprint": 312
+    }
+   ],
+   "fusswege": [
+    {
+     "von": "die_waldmark",
+     "name": "Die Waldmark",
+     "felder": 557,
+     "sekunden": 279,
+     "sekundenSprint": 139
+    },
+    {
+     "von": "wollhag",
+     "name": "Wollhag",
+     "felder": 150,
+     "sekunden": 75,
+     "sekundenSprint": 38
+    },
+    {
+     "von": "reifbach",
+     "name": "Reifbach",
+     "felder": 155,
+     "sekunden": 78,
+     "sekundenSprint": 39
+    }
+   ]
+  },
+  {
+   "id": "pechtann",
+   "name": "Pechtann",
+   "art": "Dorf",
+   "region": "fl_201_183",
+   "x": 6470,
+   "y": 6095,
+   "teleports": [
+    {
+     "name": "Splitterstein: Hügelgrund",
+     "bedingung": "einmal binden (250 Splitter), eine Ladung",
+     "ankunft": {
+      "x": 6208.5,
+      "y": 5841.5
+     },
+     "felder": 264,
+     "sekunden": 132,
+     "sekundenSprint": 66,
+     "etappe1": true
+    },
+    {
+     "name": "Splitterstein: Grauwacht",
+     "bedingung": "einmal binden (250 Splitter), eine Ladung",
+     "ankunft": {
+      "x": 6740.5,
+      "y": 5806.5
+     },
+     "felder": 289,
+     "sekunden": 145,
+     "sekundenSprint": 72,
+     "etappe1": true
+    },
+    {
+     "name": "Splitterstein: Nordsaum",
+     "bedingung": "einmal binden (250 Splitter), eine Ladung",
+     "ankunft": {
+      "x": 6699.5,
+      "y": 6383.5
+     },
+     "felder": 290,
+     "sekunden": 145,
+     "sekundenSprint": 73,
+     "etappe1": true
+    },
+    {
+     "name": "Wegstein: Osthof – die Windmühle",
+     "bedingung": "Quest „Die Mühle steht still“, eine Ladung",
+     "ankunft": {
+      "x": 6562.5,
+      "y": 6429.5
+     },
+     "felder": 336,
+     "sekunden": 168,
+     "sekundenSprint": 84
+    },
+    {
+     "name": "Heimteleport (Taste T)",
+     "bedingung": "kostenlos, alle 5 Minuten",
+     "ankunft": {
+      "x": 6448,
+      "y": 6437.5
+     },
+     "felder": 344,
+     "sekunden": 172,
+     "sekundenSprint": 86
+    },
+    {
+     "name": "Wegstein: Weidenhain – die Linde",
+     "bedingung": "Quest „Der Wegstein“, eine Ladung",
+     "ankunft": {
+      "x": 6452.5,
+      "y": 6684.5
+     },
+     "felder": 591,
+     "sekunden": 296,
+     "sekundenSprint": 148
+    },
+    {
+     "name": "Wegstein: Steinhag – der Markt",
+     "bedingung": "Quest „Über den Pass“, eine Ladung",
+     "ankunft": {
+      "x": 6984.5,
+      "y": 5891.5
+     },
+     "felder": 598,
+     "sekunden": 299,
+     "sekundenSprint": 150
+    },
+    {
+     "name": "Wegstein: Ostufer – der Turm",
+     "bedingung": "Quest „Das grüne Licht“, eine Ladung",
+     "ankunft": {
+      "x": 6834.5,
+      "y": 6524.5
+     },
+     "felder": 1030,
+     "sekunden": 515,
+     "sekundenSprint": 258
+    }
+   ],
+   "fusswege": [
+    {
+     "von": "die_waldmark",
+     "name": "Die Waldmark",
+     "felder": 339,
+     "sekunden": 170,
+     "sekundenSprint": 85
+    },
+    {
+     "von": "kohlstatt",
+     "name": "Kohlstatt",
+     "felder": 220,
+     "sekunden": 110,
+     "sekundenSprint": 55
+    },
+    {
+     "von": "heidrast",
+     "name": "Heidrast",
+     "felder": 223,
+     "sekunden": 112,
+     "sekundenSprint": 56
+    }
+   ]
+  },
+  {
+   "id": "rotlehm",
+   "name": "Rotlehm",
+   "art": "Stadt",
+   "region": "fl_201_225",
+   "x": 6830,
+   "y": 7340,
+   "laeden": 7,
+   "teleports": [
+    {
+     "name": "Splitterstein: Rotlehm",
+     "bedingung": "einmal binden (250 Splitter), eine Ladung",
+     "ankunft": {
+      "x": 6825.5,
+      "y": 7270.5
+     },
+     "felder": 71,
+     "sekunden": 36,
+     "sekundenSprint": 18,
+     "etappe1": true
+    },
+    {
+     "name": "Splitterstein: Erlengrund",
+     "bedingung": "einmal binden (250 Splitter), eine Ladung",
+     "ankunft": {
+      "x": 6446.5,
+      "y": 7006.5
+     },
+     "felder": 420,
+     "sekunden": 210,
+     "sekundenSprint": 105,
+     "etappe1": true
+    },
+    {
+     "name": "Hafenanhänger: Kielmund",
+     "bedingung": "eine Ladung des Schmucks",
+     "ankunft": {
+      "x": 6425.5,
+      "y": 7326.5
+     },
+     "felder": 441,
+     "sekunden": 221,
+     "sekundenSprint": 110,
+     "etappe1": true
+    },
+    {
+     "name": "Wegstein: Kielmund – der Wegstein",
+     "bedingung": "Quest „Die Südstraße“, eine Ladung",
+     "ankunft": {
+      "x": 6420.5,
+      "y": 7373.5
+     },
+     "felder": 488,
+     "sekunden": 244,
+     "sekundenSprint": 122
+    },
+    {
+     "name": "Wegstein: Weidenhain – die Linde",
+     "bedingung": "Quest „Der Wegstein“, eine Ladung",
+     "ankunft": {
+      "x": 6452.5,
+      "y": 6684.5
+     },
+     "felder": 657,
+     "sekunden": 329,
+     "sekundenSprint": 164
+    },
+    {
+     "name": "Wegstein: Ostufer – der Turm",
+     "bedingung": "Quest „Das grüne Licht“, eine Ladung",
+     "ankunft": {
+      "x": 6834.5,
+      "y": 6524.5
+     },
+     "felder": 887,
+     "sekunden": 444,
+     "sekundenSprint": 222
+    },
+    {
+     "name": "Heimteleport (Taste T)",
+     "bedingung": "kostenlos, alle 5 Minuten",
+     "ankunft": {
+      "x": 6448,
+      "y": 6437.5
+     },
+     "felder": 904,
+     "sekunden": 452,
+     "sekundenSprint": 226
+    },
+    {
+     "name": "Wegstein: Osthof – die Windmühle",
+     "bedingung": "Quest „Die Mühle steht still“, eine Ladung",
+     "ankunft": {
+      "x": 6562.5,
+      "y": 6429.5
+     },
+     "felder": 912,
+     "sekunden": 456,
+     "sekundenSprint": 228
+    }
+   ],
+   "fusswege": [
+    {
+     "von": "die_waldmark",
+     "name": "Die Waldmark",
+     "felder": 909,
+     "sekunden": 455,
+     "sekundenSprint": 227
+    },
+    {
+     "von": "brunnenkreis",
+     "name": "Brunnenkreis",
+     "felder": 242,
+     "sekunden": 121,
+     "sekundenSprint": 61
+    },
+    {
+     "von": "lehmfurt",
+     "name": "Lehmfurt",
+     "felder": 364,
+     "sekunden": 182,
+     "sekundenSprint": 91
+    }
+   ]
+  },
+  {
+   "id": "dornhag",
+   "name": "Dornhag",
+   "art": "Dorf",
+   "region": "fl_216_225",
+   "x": 7290,
+   "y": 7404,
+   "laeden": 1,
+   "teleports": [
+    {
+     "name": "Splitterstein: Tafelrast",
+     "bedingung": "einmal binden (250 Splitter), eine Ladung",
+     "ankunft": {
+      "x": 7442.5,
+      "y": 7492.5
+     },
+     "felder": 152,
+     "sekunden": 76,
+     "sekundenSprint": 38,
+     "etappe1": true
+    },
+    {
+     "name": "Splitterstein: Rotlehm",
+     "bedingung": "einmal binden (250 Splitter), eine Ladung",
+     "ankunft": {
+      "x": 6825.5,
+      "y": 7270.5
+     },
+     "felder": 465,
+     "sekunden": 233,
+     "sekundenSprint": 116,
+     "etappe1": true
+    },
+    {
+     "name": "Wegstein: Weidenhain – die Linde",
+     "bedingung": "Quest „Der Wegstein“, eine Ladung",
+     "ankunft": {
+      "x": 6452.5,
+      "y": 6684.5
+     },
+     "felder": 842,
+     "sekunden": 421,
+     "sekundenSprint": 211
+    },
+    {
+     "name": "Splitterstein: Weidenhain – die Linde",
+     "bedingung": "Quest „Der Wegstein“, eine Ladung",
+     "ankunft": {
+      "x": 6452.5,
+      "y": 6684.5
+     },
+     "felder": 842,
+     "sekunden": 421,
+     "sekundenSprint": 211,
+     "etappe1": true
+    },
+    {
+     "name": "Wegstein: Kielmund – der Wegstein",
+     "bedingung": "Quest „Die Südstraße“, eine Ladung",
+     "ankunft": {
+      "x": 6420.5,
+      "y": 7373.5
+     },
+     "felder": 948,
+     "sekunden": 474,
+     "sekundenSprint": 237
+    },
+    {
+     "name": "Wegstein: Ostufer – der Turm",
+     "bedingung": "Quest „Das grüne Licht“, eine Ladung",
+     "ankunft": {
+      "x": 6834.5,
+      "y": 6524.5
+     },
+     "felder": 973,
+     "sekunden": 487,
+     "sekundenSprint": 243
+    },
+    {
+     "name": "Heimteleport (Taste T)",
+     "bedingung": "kostenlos, alle 5 Minuten",
+     "ankunft": {
+      "x": 6448,
+      "y": 6437.5
+     },
+     "felder": 990,
+     "sekunden": 495,
+     "sekundenSprint": 248
+    },
+    {
+     "name": "Wegstein: Osthof – die Windmühle",
+     "bedingung": "Quest „Die Mühle steht still“, eine Ladung",
+     "ankunft": {
+      "x": 6562.5,
+      "y": 6429.5
+     },
+     "felder": 998,
+     "sekunden": 499,
+     "sekundenSprint": 250
+    }
+   ],
+   "fusswege": [
+    {
+     "von": "die_waldmark",
+     "name": "Die Waldmark",
+     "felder": 995,
+     "sekunden": 498,
+     "sekundenSprint": 249
+    },
+    {
+     "von": "tonbrenn",
+     "name": "Tonbrenn",
+     "felder": 198,
+     "sekunden": 99,
+     "sekundenSprint": 50
+    },
+    {
+     "von": "tafelrast",
+     "name": "Tafelrast",
+     "felder": 200,
+     "sekunden": 100,
+     "sekundenSprint": 50
+    }
+   ]
+  },
+  {
+   "id": "tafelrast",
+   "name": "Tafelrast",
+   "art": "Dorf",
+   "region": "fl_231_225",
+   "x": 7490,
+   "y": 7520,
+   "laeden": 1,
+   "teleports": [
+    {
+     "name": "Splitterstein: Tafelrast",
+     "bedingung": "einmal binden (250 Splitter), eine Ladung",
+     "ankunft": {
+      "x": 7442.5,
+      "y": 7492.5
+     },
+     "felder": 48,
+     "sekunden": 24,
+     "sekundenSprint": 12,
+     "etappe1": true
+    },
+    {
+     "name": "Splitterstein: Rotlehm",
+     "bedingung": "einmal binden (250 Splitter), eine Ladung",
+     "ankunft": {
+      "x": 6825.5,
+      "y": 7270.5
+     },
+     "felder": 665,
+     "sekunden": 333,
+     "sekundenSprint": 166,
+     "etappe1": true
+    },
+    {
+     "name": "Splitterstein: Glutbrunn",
+     "bedingung": "einmal binden (250 Splitter), eine Ladung",
+     "ankunft": {
+      "x": 7093.5,
+      "y": 6933.5
+     },
+     "felder": 956,
+     "sekunden": 478,
+     "sekundenSprint": 239,
+     "etappe1": true
+    },
+    {
+     "name": "Wegstein: Weidenhain – die Linde",
+     "bedingung": "Quest „Der Wegstein“, eine Ladung",
+     "ankunft": {
+      "x": 6452.5,
+      "y": 6684.5
+     },
+     "felder": 1040,
+     "sekunden": 520,
+     "sekundenSprint": 260
+    },
+    {
+     "name": "Wegstein: Kielmund – der Wegstein",
+     "bedingung": "Quest „Die Südstraße“, eine Ladung",
+     "ankunft": {
+      "x": 6420.5,
+      "y": 7373.5
+     },
+     "felder": 1148,
+     "sekunden": 574,
+     "sekundenSprint": 287
+    },
+    {
+     "name": "Wegstein: Ostufer – der Turm",
+     "bedingung": "Quest „Das grüne Licht“, eine Ladung",
+     "ankunft": {
+      "x": 6834.5,
+      "y": 6524.5
+     },
+     "felder": 1148,
+     "sekunden": 574,
+     "sekundenSprint": 287
+    },
+    {
+     "name": "Heimteleport (Taste T)",
+     "bedingung": "kostenlos, alle 5 Minuten",
+     "ankunft": {
+      "x": 6448,
+      "y": 6437.5
+     },
+     "felder": 1165,
+     "sekunden": 583,
+     "sekundenSprint": 291
+    },
+    {
+     "name": "Wegstein: Osthof – die Windmühle",
+     "bedingung": "Quest „Die Mühle steht still“, eine Ladung",
+     "ankunft": {
+      "x": 6562.5,
+      "y": 6429.5
+     },
+     "felder": 1173,
+     "sekunden": 587,
+     "sekundenSprint": 293
+    }
+   ],
+   "fusswege": [
+    {
+     "von": "die_waldmark",
+     "name": "Die Waldmark",
+     "felder": 1170,
+     "sekunden": 585,
+     "sekundenSprint": 293
+    },
+    {
+     "von": "dornhag",
+     "name": "Dornhag",
+     "felder": 200,
+     "sekunden": 100,
+     "sekundenSprint": 50
+    },
+    {
+     "von": "schneerast",
+     "name": "Schneerast",
+     "felder": 201,
+     "sekunden": 101,
+     "sekundenSprint": 50
+    }
+   ]
+  },
+  {
+   "id": "rotbucht",
+   "name": "Rotbucht",
+   "art": "Stadt",
+   "region": "fl_231_225",
+   "x": 7842,
+   "y": 7388,
+   "teleports": [
+    {
+     "name": "Splitterstein: Tafelrast",
+     "bedingung": "einmal binden (250 Splitter), eine Ladung",
+     "ankunft": {
+      "x": 7442.5,
+      "y": 7492.5
+     },
+     "felder": 416,
+     "sekunden": 208,
+     "sekundenSprint": 104,
+     "etappe1": true
+    },
+    {
+     "name": "Splitterstein: Glutbrunn",
+     "bedingung": "einmal binden (250 Splitter), eine Ladung",
+     "ankunft": {
+      "x": 7093.5,
+      "y": 6933.5
+     },
+     "felder": 954,
+     "sekunden": 477,
+     "sekundenSprint": 239,
+     "etappe1": true
+    },
+    {
+     "name": "Splitterstein: Rotlehm",
+     "bedingung": "einmal binden (250 Splitter), eine Ladung",
+     "ankunft": {
+      "x": 6825.5,
+      "y": 7270.5
+     },
+     "felder": 1033,
+     "sekunden": 517,
+     "sekundenSprint": 258,
+     "etappe1": true
+    },
+    {
+     "name": "Wegstein: Ostufer – der Turm",
+     "bedingung": "Quest „Das grüne Licht“, eine Ladung",
+     "ankunft": {
+      "x": 6834.5,
+      "y": 6524.5
+     },
+     "felder": 1349,
+     "sekunden": 675,
+     "sekundenSprint": 337
+    },
+    {
+     "name": "Wegstein: Weidenhain – die Linde",
+     "bedingung": "Quest „Der Wegstein“, eine Ladung",
+     "ankunft": {
+      "x": 6452.5,
+      "y": 6684.5
+     },
+     "felder": 1408,
+     "sekunden": 704,
+     "sekundenSprint": 352
+    },
+    {
+     "name": "Wegstein: Kielmund – der Wegstein",
+     "bedingung": "Quest „Die Südstraße“, eine Ladung",
+     "ankunft": {
+      "x": 6420.5,
+      "y": 7373.5
+     },
+     "felder": 1516,
+     "sekunden": 758,
+     "sekundenSprint": 379
+    },
+    {
+     "name": "Heimteleport (Taste T)",
+     "bedingung": "kostenlos, alle 5 Minuten",
+     "ankunft": {
+      "x": 6448,
+      "y": 6437.5
+     },
+     "felder": 1533,
+     "sekunden": 767,
+     "sekundenSprint": 383
+    },
+    {
+     "name": "Wegstein: Osthof – die Windmühle",
+     "bedingung": "Quest „Die Mühle steht still“, eine Ladung",
+     "ankunft": {
+      "x": 6562.5,
+      "y": 6429.5
+     },
+     "felder": 1541,
+     "sekunden": 771,
+     "sekundenSprint": 385
+    }
+   ],
+   "fusswege": [
+    {
+     "von": "die_waldmark",
+     "name": "Die Waldmark",
+     "felder": 1538,
+     "sekunden": 769,
+     "sekundenSprint": 385
+    },
+    {
+     "von": "tafelrast",
+     "name": "Tafelrast",
+     "felder": 368,
+     "sekunden": 184,
+     "sekundenSprint": 92
+    },
+    {
+     "von": "tonbrenn",
+     "name": "Tonbrenn",
+     "felder": 388,
+     "sekunden": 194,
+     "sekundenSprint": 97
+    }
+   ]
+  },
+  {
+   "id": "tonbrenn",
+   "name": "Tonbrenn",
+   "art": "Dorf",
+   "region": "fl_231_225",
+   "x": 7470,
+   "y": 7210,
+   "teleports": [
+    {
+     "name": "Splitterstein: Tafelrast",
+     "bedingung": "einmal binden (250 Splitter), eine Ladung",
+     "ankunft": {
+      "x": 7442.5,
+      "y": 7492.5
+     },
+     "felder": 282,
+     "sekunden": 141,
+     "sekundenSprint": 71,
+     "etappe1": true
+    },
+    {
+     "name": "Splitterstein: Rotlehm",
+     "bedingung": "einmal binden (250 Splitter), eine Ladung",
+     "ankunft": {
+      "x": 6825.5,
+      "y": 7270.5
+     },
+     "felder": 645,
+     "sekunden": 323,
+     "sekundenSprint": 161,
+     "etappe1": true
+    },
+    {
+     "name": "Splitterstein: Glutbrunn",
+     "bedingung": "einmal binden (250 Splitter), eine Ladung",
+     "ankunft": {
+      "x": 7093.5,
+      "y": 6933.5
+     },
+     "felder": 670,
+     "sekunden": 335,
+     "sekundenSprint": 168,
+     "etappe1": true
+    },
+    {
+     "name": "Wegstein: Weidenhain – die Linde",
+     "bedingung": "Quest „Der Wegstein“, eine Ladung",
+     "ankunft": {
+      "x": 6452.5,
+      "y": 6684.5
+     },
+     "felder": 1020,
+     "sekunden": 510,
+     "sekundenSprint": 255
+    },
+    {
+     "name": "Wegstein: Ostufer – der Turm",
+     "bedingung": "Quest „Das grüne Licht“, eine Ladung",
+     "ankunft": {
+      "x": 6834.5,
+      "y": 6524.5
+     },
+     "felder": 1065,
+     "sekunden": 533,
+     "sekundenSprint": 266
+    },
+    {
+     "name": "Wegstein: Kielmund – der Wegstein",
+     "bedingung": "Quest „Die Südstraße“, eine Ladung",
+     "ankunft": {
+      "x": 6420.5,
+      "y": 7373.5
+     },
+     "felder": 1128,
+     "sekunden": 564,
+     "sekundenSprint": 282
+    },
+    {
+     "name": "Heimteleport (Taste T)",
+     "bedingung": "kostenlos, alle 5 Minuten",
+     "ankunft": {
+      "x": 6448,
+      "y": 6437.5
+     },
+     "felder": 1145,
+     "sekunden": 573,
+     "sekundenSprint": 286
+    },
+    {
+     "name": "Wegstein: Osthof – die Windmühle",
+     "bedingung": "Quest „Die Mühle steht still“, eine Ladung",
+     "ankunft": {
+      "x": 6562.5,
+      "y": 6429.5
+     },
+     "felder": 1153,
+     "sekunden": 577,
+     "sekundenSprint": 288
+    }
+   ],
+   "fusswege": [
+    {
+     "von": "die_waldmark",
+     "name": "Die Waldmark",
+     "felder": 1150,
+     "sekunden": 575,
+     "sekundenSprint": 288
+    },
+    {
+     "von": "dornhag",
+     "name": "Dornhag",
+     "felder": 198,
+     "sekunden": 99,
+     "sekundenSprint": 50
+    },
+    {
+     "von": "tafelrast",
+     "name": "Tafelrast",
+     "felder": 311,
+     "sekunden": 156,
+     "sekundenSprint": 78
+    }
+   ]
+  },
+  {
+   "id": "schneerast",
+   "name": "Schneerast",
+   "art": "Dorf",
+   "region": "fl_216_239",
+   "x": 7300,
+   "y": 7715,
+   "teleports": [
+    {
+     "name": "Splitterstein: Tafelrast",
+     "bedingung": "einmal binden (250 Splitter), eine Ladung",
+     "ankunft": {
+      "x": 7442.5,
+      "y": 7492.5
+     },
+     "felder": 223,
+     "sekunden": 112,
+     "sekundenSprint": 56,
+     "etappe1": true
+    },
+    {
+     "name": "Splitterstein: Rotlehm",
+     "bedingung": "einmal binden (250 Splitter), eine Ladung",
+     "ankunft": {
+      "x": 6825.5,
+      "y": 7270.5
+     },
+     "felder": 519,
+     "sekunden": 260,
+     "sekundenSprint": 130,
+     "etappe1": true
+    },
+    {
+     "name": "Splitterstein: Erlengrund",
+     "bedingung": "einmal binden (250 Splitter), eine Ladung",
+     "ankunft": {
+      "x": 6446.5,
+      "y": 7006.5
+     },
+     "felder": 890,
+     "sekunden": 445,
+     "sekundenSprint": 223,
+     "etappe1": true
+    },
+    {
+     "name": "Wegstein: Kielmund – der Wegstein",
+     "bedingung": "Quest „Die Südstraße“, eine Ladung",
+     "ankunft": {
+      "x": 6420.5,
+      "y": 7373.5
+     },
+     "felder": 958,
+     "sekunden": 479,
+     "sekundenSprint": 240
+    },
+    {
+     "name": "Wegstein: Weidenhain – die Linde",
+     "bedingung": "Quest „Der Wegstein“, eine Ladung",
+     "ankunft": {
+      "x": 6452.5,
+      "y": 6684.5
+     },
+     "felder": 1031,
+     "sekunden": 516,
+     "sekundenSprint": 258
+    },
+    {
+     "name": "Wegstein: Ostufer – der Turm",
+     "bedingung": "Quest „Das grüne Licht“, eine Ladung",
+     "ankunft": {
+      "x": 6834.5,
+      "y": 6524.5
+     },
+     "felder": 1261,
+     "sekunden": 631,
+     "sekundenSprint": 315
+    },
+    {
+     "name": "Heimteleport (Taste T)",
+     "bedingung": "kostenlos, alle 5 Minuten",
+     "ankunft": {
+      "x": 6448,
+      "y": 6437.5
+     },
+     "felder": 1278,
+     "sekunden": 639,
+     "sekundenSprint": 320
+    },
+    {
+     "name": "Wegstein: Osthof – die Windmühle",
+     "bedingung": "Quest „Die Mühle steht still“, eine Ladung",
+     "ankunft": {
+      "x": 6562.5,
+      "y": 6429.5
+     },
+     "felder": 1286,
+     "sekunden": 643,
+     "sekundenSprint": 322
+    }
+   ],
+   "fusswege": [
+    {
+     "von": "die_waldmark",
+     "name": "Die Waldmark",
+     "felder": 1283,
+     "sekunden": 642,
+     "sekundenSprint": 321
+    },
+    {
+     "von": "tafelrast",
+     "name": "Tafelrast",
+     "felder": 201,
+     "sekunden": 101,
+     "sekundenSprint": 50
+    },
+    {
+     "von": "dornhag",
+     "name": "Dornhag",
+     "felder": 311,
+     "sekunden": 156,
+     "sekundenSprint": 78
+    }
+   ]
+  },
+  {
+   "id": "wollhag",
+   "name": "Wollhag",
+   "art": "Ort",
+   "region": "fl_201_169",
+   "x": 6570,
+   "y": 5738,
+   "laeden": 1,
+   "teleports": [
+    {
+     "name": "Amulett der Wacht: Grauwacht",
+     "bedingung": "eine Ladung des Schmucks",
+     "ankunft": {
+      "x": 6704.5,
+      "y": 5716.5
+     },
+     "felder": 134,
+     "sekunden": 67,
+     "sekundenSprint": 34,
+     "etappe1": true
+    },
+    {
+     "name": "Splitterstein: Grauwacht",
+     "bedingung": "einmal binden (250 Splitter), eine Ladung",
+     "ankunft": {
+      "x": 6740.5,
+      "y": 5806.5
+     },
+     "felder": 170,
+     "sekunden": 85,
+     "sekundenSprint": 43,
+     "etappe1": true
+    },
+    {
+     "name": "Splitterstein: Hügelgrund",
+     "bedingung": "einmal binden (250 Splitter), eine Ladung",
+     "ankunft": {
+      "x": 6208.5,
+      "y": 5841.5
+     },
+     "felder": 362,
+     "sekunden": 181,
+     "sekundenSprint": 91,
+     "etappe1": true
+    },
+    {
+     "name": "Wegstein: Steinhag – der Markt",
+     "bedingung": "Quest „Über den Pass“, eine Ladung",
+     "ankunft": {
+      "x": 6984.5,
+      "y": 5891.5
+     },
+     "felder": 437,
+     "sekunden": 219,
+     "sekundenSprint": 109
+    },
+    {
+     "name": "Wegstein: Osthof – die Windmühle",
+     "bedingung": "Quest „Die Mühle steht still“, eine Ladung",
+     "ankunft": {
+      "x": 6562.5,
+      "y": 6429.5
+     },
+     "felder": 691,
+     "sekunden": 346,
+     "sekundenSprint": 173
+    },
+    {
+     "name": "Heimteleport (Taste T)",
+     "bedingung": "kostenlos, alle 5 Minuten",
+     "ankunft": {
+      "x": 6448,
+      "y": 6437.5
+     },
+     "felder": 699,
+     "sekunden": 350,
+     "sekundenSprint": 175
+    },
+    {
+     "name": "Wegstein: Weidenhain – die Linde",
+     "bedingung": "Quest „Der Wegstein“, eine Ladung",
+     "ankunft": {
+      "x": 6452.5,
+      "y": 6684.5
+     },
+     "felder": 946,
+     "sekunden": 473,
+     "sekundenSprint": 237
+    },
+    {
+     "name": "Wegstein: Ostufer – der Turm",
+     "bedingung": "Quest „Das grüne Licht“, eine Ladung",
+     "ankunft": {
+      "x": 6834.5,
+      "y": 6524.5
+     },
+     "felder": 1385,
+     "sekunden": 693,
+     "sekundenSprint": 346
+    }
+   ],
+   "fusswege": [
+    {
+     "von": "die_waldmark",
+     "name": "Die Waldmark",
+     "felder": 694,
+     "sekunden": 347,
+     "sekundenSprint": 174
+    },
+    {
+     "von": "heidrast",
+     "name": "Heidrast",
+     "felder": 134,
+     "sekunden": 67,
+     "sekundenSprint": 34
+    },
+    {
+     "von": "grauwacht",
+     "name": "Grauwacht",
+     "felder": 136,
+     "sekunden": 68,
+     "sekundenSprint": 34
+    }
+   ]
+  },
+  {
+   "id": "reifbach",
+   "name": "Reifbach",
+   "art": "Ort",
+   "region": "fl_186_169",
+   "x": 6424,
+   "y": 5722,
+   "laeden": 1,
+   "teleports": [
+    {
+     "name": "Splitterstein: Hügelgrund",
+     "bedingung": "einmal binden (250 Splitter), eine Ladung",
+     "ankunft": {
+      "x": 6208.5,
+      "y": 5841.5
+     },
+     "felder": 230,
+     "sekunden": 115,
+     "sekundenSprint": 58,
+     "etappe1": true
+    },
+    {
+     "name": "Amulett der Wacht: Grauwacht",
+     "bedingung": "eine Ladung des Schmucks",
+     "ankunft": {
+      "x": 6704.5,
+      "y": 5716.5
+     },
+     "felder": 281,
+     "sekunden": 141,
+     "sekundenSprint": 70,
+     "etappe1": true
+    },
+    {
+     "name": "Splitterstein: Grauwacht",
+     "bedingung": "einmal binden (250 Splitter), eine Ladung",
+     "ankunft": {
+      "x": 6740.5,
+      "y": 5806.5
+     },
+     "felder": 317,
+     "sekunden": 159,
+     "sekundenSprint": 79,
+     "etappe1": true
+    },
+    {
+     "name": "Wegstein: Steinhag – der Markt",
+     "bedingung": "Quest „Über den Pass“, eine Ladung",
+     "ankunft": {
+      "x": 6984.5,
+      "y": 5891.5
+     },
+     "felder": 584,
+     "sekunden": 292,
+     "sekundenSprint": 146
+    },
+    {
+     "name": "Wegstein: Osthof – die Windmühle",
+     "bedingung": "Quest „Die Mühle steht still“, eine Ladung",
+     "ankunft": {
+      "x": 6562.5,
+      "y": 6429.5
+     },
+     "felder": 707,
+     "sekunden": 354,
+     "sekundenSprint": 177
+    },
+    {
+     "name": "Heimteleport (Taste T)",
+     "bedingung": "kostenlos, alle 5 Minuten",
+     "ankunft": {
+      "x": 6448,
+      "y": 6437.5
+     },
+     "felder": 715,
+     "sekunden": 358,
+     "sekundenSprint": 179
+    },
+    {
+     "name": "Wegstein: Weidenhain – die Linde",
+     "bedingung": "Quest „Der Wegstein“, eine Ladung",
+     "ankunft": {
+      "x": 6452.5,
+      "y": 6684.5
+     },
+     "felder": 962,
+     "sekunden": 481,
+     "sekundenSprint": 241
+    },
+    {
+     "name": "Wegstein: Ostufer – der Turm",
+     "bedingung": "Quest „Das grüne Licht“, eine Ladung",
+     "ankunft": {
+      "x": 6834.5,
+      "y": 6524.5
+     },
+     "felder": 1401,
+     "sekunden": 701,
+     "sekundenSprint": 350
+    }
+   ],
+   "fusswege": [
+    {
+     "von": "die_waldmark",
+     "name": "Die Waldmark",
+     "felder": 710,
+     "sekunden": 355,
+     "sekundenSprint": 178
+    },
+    {
+     "von": "wollhag",
+     "name": "Wollhag",
+     "felder": 147,
+     "sekunden": 74,
+     "sekundenSprint": 37
+    },
+    {
+     "von": "kohlstatt",
+     "name": "Kohlstatt",
+     "felder": 155,
+     "sekunden": 78,
+     "sekundenSprint": 39
+    }
+   ]
+  },
+  {
+   "id": "brunnenkreis",
+   "name": "Brunnenkreis",
+   "art": "Ort",
+   "region": "fl_216_211",
+   "x": 7070,
+   "y": 7180,
+   "laeden": 1,
+   "teleports": [
+    {
+     "name": "Splitterstein: Rotlehm",
+     "bedingung": "einmal binden (250 Splitter), eine Ladung",
+     "ankunft": {
+      "x": 6825.5,
+      "y": 7270.5
+     },
+     "felder": 247,
+     "sekunden": 124,
+     "sekundenSprint": 62,
+     "etappe1": true
+    },
+    {
+     "name": "Splitterstein: Tafelrast",
+     "bedingung": "einmal binden (250 Splitter), eine Ladung",
+     "ankunft": {
+      "x": 7442.5,
+      "y": 7492.5
+     },
+     "felder": 371,
+     "sekunden": 186,
+     "sekundenSprint": 93,
+     "etappe1": true
+    },
+    {
+     "name": "Wegstein: Weidenhain – die Linde",
+     "bedingung": "Quest „Der Wegstein“, eine Ladung",
+     "ankunft": {
+      "x": 6452.5,
+      "y": 6684.5
+     },
+     "felder": 624,
+     "sekunden": 312,
+     "sekundenSprint": 156
+    },
+    {
+     "name": "Splitterstein: Weidenhain – die Linde",
+     "bedingung": "Quest „Der Wegstein“, eine Ladung",
+     "ankunft": {
+      "x": 6452.5,
+      "y": 6684.5
+     },
+     "felder": 624,
+     "sekunden": 312,
+     "sekundenSprint": 156,
+     "etappe1": true
+    },
+    {
+     "name": "Wegstein: Kielmund – der Wegstein",
+     "bedingung": "Quest „Die Südstraße“, eine Ladung",
+     "ankunft": {
+      "x": 6420.5,
+      "y": 7373.5
+     },
+     "felder": 730,
+     "sekunden": 365,
+     "sekundenSprint": 183
+    },
+    {
+     "name": "Wegstein: Ostufer – der Turm",
+     "bedingung": "Quest „Das grüne Licht“, eine Ladung",
+     "ankunft": {
+      "x": 6834.5,
+      "y": 6524.5
+     },
+     "felder": 750,
+     "sekunden": 375,
+     "sekundenSprint": 188
+    },
+    {
+     "name": "Heimteleport (Taste T)",
+     "bedingung": "kostenlos, alle 5 Minuten",
+     "ankunft": {
+      "x": 6448,
+      "y": 6437.5
+     },
+     "felder": 767,
+     "sekunden": 384,
+     "sekundenSprint": 192
+    },
+    {
+     "name": "Wegstein: Osthof – die Windmühle",
+     "bedingung": "Quest „Die Mühle steht still“, eine Ladung",
+     "ankunft": {
+      "x": 6562.5,
+      "y": 6429.5
+     },
+     "felder": 775,
+     "sekunden": 388,
+     "sekundenSprint": 194
+    }
+   ],
+   "fusswege": [
+    {
+     "von": "die_waldmark",
+     "name": "Die Waldmark",
+     "felder": 772,
+     "sekunden": 386,
+     "sekundenSprint": 193
+    },
+    {
+     "von": "dornhag",
+     "name": "Dornhag",
+     "felder": 230,
+     "sekunden": 115,
+     "sekundenSprint": 58
+    },
+    {
+     "von": "rotlehm",
+     "name": "Rotlehm",
+     "felder": 242,
+     "sekunden": 121,
+     "sekundenSprint": 61
+    }
+   ]
+  },
+  {
+   "id": "erzberg_bergwerk",
+   "name": "Erzberg-Bergwerk",
+   "art": "Ort",
+   "region": "fl_216_169",
+   "x": 7128,
+   "y": 5808,
+   "laeden": 3,
+   "teleports": [
+    {
+     "name": "Wegstein: Steinhag – der Markt",
+     "bedingung": "Quest „Über den Pass“, eine Ladung",
+     "ankunft": {
+      "x": 6984.5,
+      "y": 5891.5
+     },
+     "felder": 181,
+     "sekunden": 91,
+     "sekundenSprint": 45
+    },
+    {
+     "name": "Splitterstein: Steinhag – der Markt",
+     "bedingung": "Quest „Über den Pass“, eine Ladung",
+     "ankunft": {
+      "x": 6984.5,
+      "y": 5891.5
+     },
+     "felder": 181,
+     "sekunden": 91,
+     "sekundenSprint": 45,
+     "etappe1": true
+    },
+    {
+     "name": "Splitterstein: Hochpass",
+     "bedingung": "einmal binden (250 Splitter), eine Ladung",
+     "ankunft": {
+      "x": 6958.5,
+      "y": 5643.5
+     },
+     "felder": 185,
+     "sekunden": 93,
+     "sekundenSprint": 46,
+     "etappe1": true
+    },
+    {
+     "name": "Amulett der Wacht: Passwacht",
+     "bedingung": "eine Ladung des Schmucks",
+     "ankunft": {
+      "x": 6962.5,
+      "y": 5608.5
+     },
+     "felder": 202,
+     "sekunden": 101,
+     "sekundenSprint": 51,
+     "etappe1": true
+    },
+    {
+     "name": "Wegstein: Osthof – die Windmühle",
+     "bedingung": "Quest „Die Mühle steht still“, eine Ladung",
+     "ankunft": {
+      "x": 6562.5,
+      "y": 6429.5
+     },
+     "felder": 1064,
+     "sekunden": 532,
+     "sekundenSprint": 266
+    },
+    {
+     "name": "Heimteleport (Taste T)",
+     "bedingung": "kostenlos, alle 5 Minuten",
+     "ankunft": {
+      "x": 6448,
+      "y": 6437.5
+     },
+     "felder": 1072,
+     "sekunden": 536,
+     "sekundenSprint": 268
+    },
+    {
+     "name": "Wegstein: Weidenhain – die Linde",
+     "bedingung": "Quest „Der Wegstein“, eine Ladung",
+     "ankunft": {
+      "x": 6452.5,
+      "y": 6684.5
+     },
+     "felder": 1319,
+     "sekunden": 660,
+     "sekundenSprint": 330
+    },
+    {
+     "name": "Wegstein: Ostufer – der Turm",
+     "bedingung": "Quest „Das grüne Licht“, eine Ladung",
+     "ankunft": {
+      "x": 6834.5,
+      "y": 6524.5
+     },
+     "felder": 1758,
+     "sekunden": 879,
+     "sekundenSprint": 440
+    }
+   ],
+   "fusswege": [
+    {
+     "von": "die_waldmark",
+     "name": "Die Waldmark",
+     "felder": 1067,
+     "sekunden": 534,
+     "sekundenSprint": 267
+    },
+    {
+     "von": "steinhag",
+     "name": "Steinhag",
+     "felder": 175,
+     "sekunden": 88,
+     "sekundenSprint": 44
+    },
+    {
+     "von": "hohe_alm",
+     "name": "Hohe Alm",
+     "felder": 197,
+     "sekunden": 99,
+     "sekundenSprint": 49
+    }
+   ]
+  },
+  {
+   "id": "passwacht",
+   "name": "Passwacht",
+   "art": "Ort",
+   "region": "fl_216_169",
+   "x": 6962,
+   "y": 5608,
+   "laeden": 2,
+   "teleports": [
+    {
+     "name": "Amulett der Wacht: Passwacht",
+     "bedingung": "eine Ladung des Schmucks",
+     "ankunft": {
+      "x": 6962.5,
+      "y": 5608.5
+     },
+     "felder": 0,
+     "sekunden": 0,
+     "sekundenSprint": 0,
+     "etappe1": true
+    },
+    {
+     "name": "Splitterstein: Hochpass",
+     "bedingung": "einmal binden (250 Splitter), eine Ladung",
+     "ankunft": {
+      "x": 6958.5,
+      "y": 5643.5
+     },
+     "felder": 35,
+     "sekunden": 18,
+     "sekundenSprint": 9,
+     "etappe1": true
+    },
+    {
+     "name": "Amulett der Wacht: Grauwacht",
+     "bedingung": "eine Ladung des Schmucks",
+     "ankunft": {
+      "x": 6704.5,
+      "y": 5716.5
+     },
+     "felder": 269,
+     "sekunden": 135,
+     "sekundenSprint": 67,
+     "etappe1": true
+    },
+    {
+     "name": "Wegstein: Steinhag – der Markt",
+     "bedingung": "Quest „Über den Pass“, eine Ladung",
+     "ankunft": {
+      "x": 6984.5,
+      "y": 5891.5
+     },
+     "felder": 287,
+     "sekunden": 144,
+     "sekundenSprint": 72
+    },
+    {
+     "name": "Wegstein: Osthof – die Windmühle",
+     "bedingung": "Quest „Die Mühle steht still“, eine Ladung",
+     "ankunft": {
+      "x": 6562.5,
+      "y": 6429.5
+     },
+     "felder": 893,
+     "sekunden": 447,
+     "sekundenSprint": 223
+    },
+    {
+     "name": "Heimteleport (Taste T)",
+     "bedingung": "kostenlos, alle 5 Minuten",
+     "ankunft": {
+      "x": 6448,
+      "y": 6437.5
+     },
+     "felder": 901,
+     "sekunden": 451,
+     "sekundenSprint": 225
+    },
+    {
+     "name": "Wegstein: Weidenhain – die Linde",
+     "bedingung": "Quest „Der Wegstein“, eine Ladung",
+     "ankunft": {
+      "x": 6452.5,
+      "y": 6684.5
+     },
+     "felder": 1148,
+     "sekunden": 574,
+     "sekundenSprint": 287
+    },
+    {
+     "name": "Wegstein: Ostufer – der Turm",
+     "bedingung": "Quest „Das grüne Licht“, eine Ladung",
+     "ankunft": {
+      "x": 6834.5,
+      "y": 6524.5
+     },
+     "felder": 1587,
+     "sekunden": 794,
+     "sekundenSprint": 397
+    }
+   ],
+   "fusswege": [
+    {
+     "von": "die_waldmark",
+     "name": "Die Waldmark",
+     "felder": 896,
+     "sekunden": 448,
+     "sekundenSprint": 224
+    },
+    {
+     "von": "erzberg_bergwerk",
+     "name": "Erzberg-Bergwerk",
+     "felder": 202,
+     "sekunden": 101,
+     "sekundenSprint": 51
+    },
+    {
+     "von": "grauwacht",
+     "name": "Grauwacht",
+     "felder": 262,
+     "sekunden": 131,
+     "sekundenSprint": 66
+    }
+   ]
+  },
+  {
+   "id": "hohe_alm",
+   "name": "Hohe Alm",
+   "art": "Gehöft",
+   "region": "fl_216_183",
+   "x": 7190,
+   "y": 6000,
+   "laeden": 2,
+   "teleports": [
+    {
+     "name": "Wegstein: Steinhag – der Markt",
+     "bedingung": "Quest „Über den Pass“, eine Ladung",
+     "ankunft": {
+      "x": 6984.5,
+      "y": 5891.5
+     },
+     "felder": 222,
+     "sekunden": 111,
+     "sekundenSprint": 56
+    },
+    {
+     "name": "Splitterstein: Steinhag – der Markt",
+     "bedingung": "Quest „Über den Pass“, eine Ladung",
+     "ankunft": {
+      "x": 6984.5,
+      "y": 5891.5
+     },
+     "felder": 222,
+     "sekunden": 111,
+     "sekundenSprint": 56,
+     "etappe1": true
+    },
+    {
+     "name": "Splitterstein: Hochpass",
+     "bedingung": "einmal binden (250 Splitter), eine Ladung",
+     "ankunft": {
+      "x": 6958.5,
+      "y": 5643.5
+     },
+     "felder": 377,
+     "sekunden": 189,
+     "sekundenSprint": 94,
+     "etappe1": true
+    },
+    {
+     "name": "Amulett der Wacht: Passwacht",
+     "bedingung": "eine Ladung des Schmucks",
+     "ankunft": {
+      "x": 6962.5,
+      "y": 5608.5
+     },
+     "felder": 393,
+     "sekunden": 197,
+     "sekundenSprint": 98,
+     "etappe1": true
+    },
+    {
+     "name": "Wegstein: Osthof – die Windmühle",
+     "bedingung": "Quest „Die Mühle steht still“, eine Ladung",
+     "ankunft": {
+      "x": 6562.5,
+      "y": 6429.5
+     },
+     "felder": 1148,
+     "sekunden": 574,
+     "sekundenSprint": 287
+    },
+    {
+     "name": "Heimteleport (Taste T)",
+     "bedingung": "kostenlos, alle 5 Minuten",
+     "ankunft": {
+      "x": 6448,
+      "y": 6437.5
+     },
+     "felder": 1156,
+     "sekunden": 578,
+     "sekundenSprint": 289
+    },
+    {
+     "name": "Wegstein: Weidenhain – die Linde",
+     "bedingung": "Quest „Der Wegstein“, eine Ladung",
+     "ankunft": {
+      "x": 6452.5,
+      "y": 6684.5
+     },
+     "felder": 1403,
+     "sekunden": 702,
+     "sekundenSprint": 351
+    },
+    {
+     "name": "Wegstein: Ostufer – der Turm",
+     "bedingung": "Quest „Das grüne Licht“, eine Ladung",
+     "ankunft": {
+      "x": 6834.5,
+      "y": 6524.5
+     },
+     "felder": 1842,
+     "sekunden": 921,
+     "sekundenSprint": 461
+    }
+   ],
+   "fusswege": [
+    {
+     "von": "die_waldmark",
+     "name": "Die Waldmark",
+     "felder": 1151,
+     "sekunden": 576,
+     "sekundenSprint": 288
+    },
+    {
+     "von": "erzberg_bergwerk",
+     "name": "Erzberg-Bergwerk",
+     "felder": 197,
+     "sekunden": 99,
+     "sekundenSprint": 49
+    },
+    {
+     "von": "steinhag",
+     "name": "Steinhag",
+     "felder": 216,
+     "sekunden": 108,
+     "sekundenSprint": 54
+    }
+   ]
+  },
+  {
+   "id": "einsiedelei",
+   "name": "Einsiedelei",
+   "art": "Ort",
+   "region": "fl_216_169",
+   "x": 7340,
+   "y": 5664,
+   "laeden": 1,
+   "teleports": [
+    {
+     "name": "Wegstein: Steinhag – der Markt",
+     "bedingung": "Quest „Über den Pass“, eine Ladung",
+     "ankunft": {
+      "x": 6984.5,
+      "y": 5891.5
+     },
+     "felder": 356,
+     "sekunden": 178,
+     "sekundenSprint": 89
+    },
+    {
+     "name": "Splitterstein: Steinhag – der Markt",
+     "bedingung": "Quest „Über den Pass“, eine Ladung",
+     "ankunft": {
+      "x": 6984.5,
+      "y": 5891.5
+     },
+     "felder": 356,
+     "sekunden": 178,
+     "sekundenSprint": 89,
+     "etappe1": true
+    },
+    {
+     "name": "Amulett der Wacht: Passwacht",
+     "bedingung": "eine Ladung des Schmucks",
+     "ankunft": {
+      "x": 6962.5,
+      "y": 5608.5
+     },
+     "felder": 378,
+     "sekunden": 189,
+     "sekundenSprint": 95,
+     "etappe1": true
+    },
+    {
+     "name": "Splitterstein: Hochpass",
+     "bedingung": "einmal binden (250 Splitter), eine Ladung",
+     "ankunft": {
+      "x": 6958.5,
+      "y": 5643.5
+     },
+     "felder": 382,
+     "sekunden": 191,
+     "sekundenSprint": 96,
+     "etappe1": true
+    },
+    {
+     "name": "Wegstein: Osthof – die Windmühle",
+     "bedingung": "Quest „Die Mühle steht still“, eine Ladung",
+     "ankunft": {
+      "x": 6562.5,
+      "y": 6429.5
+     },
+     "felder": 1265,
+     "sekunden": 633,
+     "sekundenSprint": 316
+    },
+    {
+     "name": "Heimteleport (Taste T)",
+     "bedingung": "kostenlos, alle 5 Minuten",
+     "ankunft": {
+      "x": 6448,
+      "y": 6437.5
+     },
+     "felder": 1273,
+     "sekunden": 637,
+     "sekundenSprint": 318
+    },
+    {
+     "name": "Wegstein: Weidenhain – die Linde",
+     "bedingung": "Quest „Der Wegstein“, eine Ladung",
+     "ankunft": {
+      "x": 6452.5,
+      "y": 6684.5
+     },
+     "felder": 1520,
+     "sekunden": 760,
+     "sekundenSprint": 380
+    },
+    {
+     "name": "Wegstein: Ostufer – der Turm",
+     "bedingung": "Quest „Das grüne Licht“, eine Ladung",
+     "ankunft": {
+      "x": 6834.5,
+      "y": 6524.5
+     },
+     "felder": 1959,
+     "sekunden": 980,
+     "sekundenSprint": 490
+    }
+   ],
+   "fusswege": [
+    {
+     "von": "die_waldmark",
+     "name": "Die Waldmark",
+     "felder": 1268,
+     "sekunden": 634,
+     "sekundenSprint": 317
+    },
+    {
+     "von": "erzberg_bergwerk",
+     "name": "Erzberg-Bergwerk",
+     "felder": 212,
+     "sekunden": 106,
+     "sekundenSprint": 53
+    },
+    {
+     "von": "hohe_alm",
+     "name": "Hohe Alm",
+     "felder": 336,
+     "sekunden": 168,
+     "sekundenSprint": 84
+    }
+   ]
+  }
+ ]
+}

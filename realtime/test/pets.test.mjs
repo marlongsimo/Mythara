@@ -11,7 +11,7 @@ await build({ stdin: { contents: 'export * from "./shared/pets"; export { beruf 
 const M = await import(datei), { PETS, petFuerBeruf, petNenner, petChance, petAnsage, petFolgen, PET_FOLGE, beruf } = M;
 let f = 0; const check = (ok, t) => { console.log((ok ? "  ✓ " : "  ✗ ") + t); if (!ok) f++; };
 console.log("\nPets");
-check(petFuerBeruf("holzfaellerei").id === "nagbert" && petFuerBeruf("bergbau").id === "steinbert" && Object.values(PETS).every((p) => beruf(p.beruf)), "Nagbert (Holzfällerei), Steinbert (Bergbau)");
+check(petFuerBeruf("holzfaellerei").id === "nagbert" && petFuerBeruf("bergbau").id === "steinbert" && Object.values(PETS).every((p) => p.gruender || beruf(p.beruf)) /* Gründer-Pet ohne Beruf */, "Nagbert (Holzfällerei), Steinbert (Bergbau)");
 { const { GEGENSTAENDE: G, petGegenstand, petAusGegenstand } = M; check(Object.values(PETS).every((p) => { const g = G[petGegenstand(p.id)]; return g && g.art === "Begleiter" && g.untauschbar && g.bild === p.bild && !g.symbol && petAusGegenstand(petGegenstand(p.id)) === p.id; }),
   "jedes Pet ist ein Gegenstand (KANON fd1014fd0): pet_nagbert, pet_steinbert – gebunden, festes Bild"); }
 check(PETS.nagbert.datei === "pet.nagbert" && PETS.steinbert.datei === "pet.steinbert", `Modelle pet.nagbert / pet.steinbert (Figuren, #170)${Object.values(PETS).every((p) => existsSync(join(WURZEL, "..", "img", "figuren-echt3d", p.datei + ".glb"))) ? "" : " – Dateien kommen mit Figuren (41e453333)"}`);

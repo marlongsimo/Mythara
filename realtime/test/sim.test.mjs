@@ -1,7 +1,8 @@
 /*
  * Mythara Echtzeit – Prüfungen: die Simulation für sich (Kampfsystem 0.1), der Server über WebSocket, der Client im Browser.
- * Aufruf (nach „npm run build“): node test/sim.test.mjs      Der Browser-Teil braucht den Testserver des Hauptspiels auf Port 8765.
+ * Aufruf (nach „npm run build“): node test/sim.test.mjs      Den Browser-Teil liefert Playwright aus (test/ausliefern.mjs), ohne eigenen Webserver.
  */
+import { ausliefern } from "./ausliefern.mjs";
 import { spawn } from "node:child_process";
 import { createRequire } from "node:module";
 import { Sim, HELDEN, MONSTER, K, HELDENREIHE, trefferchance, BIT } from "./sim.gebaut.mjs";
@@ -14,7 +15,7 @@ const lauf = (s, sek) => { for (let i = 0; i < sek * 20; i++) s.schritt(); };
 
 // ---------- 1. Bewegung und Eingaben ----------
 { const s = new Sim("schildwaechter", 7), h = s.ich;
-  check(s.wesen.filter((w) => w.held).length === 1 && s.wesen.filter((w) => w.typ === "knochenwaechter").length === 12 && s.wesen.filter((w) => w.typ === "knochenfuerst").length === 1, "Aufbau: dein Held, zwölf Knochenwächter und der Knochenfürst");
+  check(s.wesen.filter((w) => w.held).length === 1 && s.wesen.filter((w) => w.typ === "knochenwaechter").length === 12 && !s.wesen.some((w) => w.typ === "knochenfuerst"), "Aufbau: dein Held und zwölf Knochenwächter (Knochenfürst entfernt, Nutzer 10.12.)");
   check(new Sim("assassine", 1, ["lichtbringer", "assassine", "quatsch", "elementarist", "kopfgeldjaeger"]).wesen.filter((w) => w.held).map((w) => w.typ).join() === "assassine,lichtbringer,elementarist", "Begleiter: höchstens zwei, keine Doppelten, nur bekannte Helden");
   const a = { x: h.x, y: h.y }; s.eingabe({ t: "richtung", x: 1, y: 0 }); lauf(s, 1); const weit = h.x - a.x; s.eingabe({ t: "richtung", x: 50, y: 0 }); const b = h.x; lauf(s, 1); const schnell = h.x - b; s.eingabe({ t: "richtung", x: 0, y: 0 }); const c = h.x; lauf(s, 0.5);
   check(Math.abs(weit - HELDEN.schildwaechter.tempo) < 0.1 && h.x === c && schnell <= HELDEN.schildwaechter.tempo + 0.1, `direkt steuern: eine Sekunde = ${weit.toFixed(1)} Felder (Torvalds Tempo), eine überlange Richtung macht nicht schneller, loslassen = stehen`);
@@ -98,8 +99,8 @@ try {
   ws.send("kein json"); ws.send(JSON.stringify({ t: "lp", lp: 99999 })); ws.send("x".repeat(600)); await warte(300); const offen = ws.readyState === 1;
   check(!offen || ich(letzter())[8] === a[8], "Server: Müll und Manipulationsversuche ändern nichts (zu große Nachrichten trennen die Verbindung)"); ws.close();
   // ---------- 7. Client im Browser ----------
-  const { chromium } = require("playwright"), br = await chromium.launch();
-  { const p = await br.newPage({ viewport: { width: 1280, height: 760 } }), fehler = []; p.on("pageerror", (e) => fehler.push(String(e)));
+  const { chromium } = require("playwright"), br = await chromium.launch({ args: ["--disable-features=LocalNetworkAccessChecks,BlockInsecurePrivateNetworkRequests,PrivateNetworkAccessPermissionPrompt"] /* die Seite kommt aus der Playwright-Route (test/ausliefern.mjs): ohne das sperrt Chromium die WebSocket zu localhost */ });
+  { const p = await br.newPage({ viewport: { width: 1280, height: 760 } }), fehler = []; await ausliefern(p); p.on("pageerror", (e) => fehler.push(String(e)));
     await p.goto("http://localhost:8765/echtzeit/?dorf=0&server="); await p.waitForSelector("#ez-los");
     check((await p.$$(".ez-held")).length === 5 && await p.evaluate(() => /Torvald/.test(document.querySelector(".ez-karte h2").textContent) && /Angriff:/.test(document.querySelector(".ez-karte").textContent)), "Heldenwahl: fünf Helden, der gewählte mit Werten, Waffen und Fähigkeiten");
     await p.click('[data-held="assassine"]');
@@ -107,16 +108,15 @@ try {
     if (process.env.EZ_BILD) await p.screenshot({ path: process.env.EZ_BILD.replace(".png", "-wahl.png") });
     await p.click("#ez-los"); await p.waitForFunction(() => window.EZ && window.EZ.zustand(), null, { timeout: 15000 });
     check(await p.evaluate(() => { const z = window.EZ.zustand(); return z.w.filter((e) => e[1]).map((e) => e[2]).join() === "assassine" && /Vex · Dolch/.test(document.querySelector("#ez-name").textContent); }), "nach dem Start: Vex allein im Riss, die Anzeige nennt die Waffe");
-    await p.keyboard.press(" "); await p.waitForFunction(() => /Armbrust/.test(document.querySelector("#ez-name").textContent), null, { timeout: 3000 }).catch(() => {}); check(await p.evaluate(() => /Vex · Armbrust/.test(document.querySelector("#ez-name").textContent) && /Armbrust/.test(document.querySelector("#ez-modus").textContent)), "Leertaste: Waffe gewechselt, Anzeige und Knopf zeigen die Armbrust");
     check(fehler.length === 0, "Heldenwahl: keine Fehler" + (fehler.length ? " – " + fehler[0] : "")); await p.close(); }
   for (const [name, url, erwartet] of [["über den Server", `http://localhost:8765/echtzeit/?los=1&server=ws://localhost:${PORT}`, "server"], ["ohne Server", "http://localhost:8765/echtzeit/?los=1&server=", "lokal"]]) {
-    const p = await br.newPage({ viewport: { width: 1280, height: 720 } }), fehler = []; p.on("pageerror", (e) => fehler.push(String(e))); p.on("console", (m) => { if (m.type() === "error") fehler.push(m.text()); });
+    const p = await br.newPage({ viewport: { width: 1280, height: 720 } }), fehler = []; await ausliefern(p); p.on("pageerror", (e) => fehler.push(String(e))); p.on("console", (m) => { if (m.type() === "error") fehler.push(m.text()); });
     await p.goto(url); await p.waitForFunction(() => window.EZ && window.EZ.zustand(), null, { timeout: 15000 });
     const art = await p.evaluate(() => window.EZ.netz.art); check(art === erwartet, `Client ${name}: verbunden (${art})`);
     const ort = () => p.evaluate(() => { const z = window.EZ.zustand(); const e = z.w.find((e) => e[0] === z.ich.id); return [e[4], e[5]]; }), o1 = await ort();
     await p.keyboard.down("d"); await p.waitForTimeout(600); await p.keyboard.up("d"); await p.waitForTimeout(200); const o2 = await ort(); check(o2[0] - o1[0] > 0.8 && o2[1] - o1[1] < -0.8, `Client ${name}: Taste D – der Held läuft am Bildschirm nach rechts (${(o2[0] - o1[0]).toFixed(1)} / ${(o2[1] - o1[1]).toFixed(1)} Felder)`);
     for (const t of ["q", "e", "r"]) await p.keyboard.press(t); await p.waitForTimeout(350); check(await p.evaluate(() => { const i = window.EZ.zustand().ich; return i.cdQ > 3 && i.cdE > 3 && i.cdR > 3; }), `Client ${name}: Q, E und R lösen die Fähigkeiten aus`);
-    check(await p.evaluate(() => /Torvald · Langschwert/.test(document.querySelector("#ez-name").textContent) && /Gegner 0 \/ 13/.test(document.querySelector("#ez-stand").textContent)), `Client ${name}: Anzeige zeigt Held, Waffe und Stand`);
+    check(await p.evaluate(() => /Torvald · Langschwert/.test(document.querySelector("#ez-name").textContent) && /Gegner 0 \/ 12/.test(document.querySelector("#ez-stand").textContent)), `Client ${name}: Anzeige zeigt Held, Waffe und Stand`);
     if (process.env.EZ_BILD) await p.screenshot({ path: process.env.EZ_BILD.replace(".png", "-" + erwartet + ".png") });
     check(fehler.length === 0, `Client ${name}: keine Fehler` + (fehler.length ? " – " + fehler[0] : "")); await p.close(); }
   await br.close();

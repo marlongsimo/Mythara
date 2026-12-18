@@ -39,6 +39,7 @@ export interface AnsageWirkung { /** so viele Felder vom Boss weg schieben (Stur
   /** wer schon verlangsamt ist, erstarrt so viele Sekunden (kann nicht laufen und nicht angreifen) */ erstarren?: number }
 export interface Ansage {
   name: string;
+  /** Effekt-Rezept der App (netz/effekte.json, 17.12.) – nur, wenn es vom Namen abweicht (zwei Bosse, gleicher Name, anderer Effekt) */ fx?: string;
   /** nach so vielen Grundangriffen des Bosses … */ alle?: number;
   /** … oder alle so viele Sekunden im Kampf */ sek?: number;
   felder: AnsageFelder; /** Felder um den Boss bzw. das Ziel (Standard 1) */ weite?: number;
@@ -60,6 +61,7 @@ export interface BossPhase { /** gilt ab diesem Anteil des Lebens abwärts (erst
   /** Schweben: so viele Sekunden ab Eintritt in die Phase für Nahkampf unerreichbar (schlägt selbst nicht zu) */ schweben?: number; /** Text beim Landen */ landen?: string;
   /** Treffer je Grundangriff (Doppelhieb: 2) */ hiebe?: number;
   /** #160 Flug (Sturmschwinge): der Boss kreist für Nahkampf unerreichbar (wie schweben), bis eine Ansage mit landen ihn landen lässt; danach steigt er wieder auf */ flug?: boolean;
+  /** Etappe 2 (Skilling-Bosse): Berufsphase – der Boss ist unverwundbar, bis n Aufgaben erledigt sind (Rindenplatten fällen, Erzplatten abbauen). Jede Aufgabe braucht schlaege × (1 − Berufslevel ÷ 200) Schläge mit dem Werkzeug (aufgerundet, mindestens 1); alle im Umkreis helfen mit. Der Boss greift weiter an. */ aufgaben?: { beruf: string; n: number; schlaege: number; /** Berufs-XP je Schlag */ xp: number; text?: string };
   /** Eingraben (#102, Sandmutter): so viele Sekunden ab Eintritt in die Phase für alles unangreifbar, dann taucht er wieder auf (Ansagen nach sek laufen weiter) */ eingraben?: number }
 export interface BossDef { /** Gegnerart in MONSTER */ typ: string; phasen: BossPhase[];
   /** #175 Boss-Regeln: Schläger (hoher Grundschaden, ein gemeisterter Großangriff macht 0 Schaden) oder Taktiker (schwächere Grundangriffe,

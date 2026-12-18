@@ -1,11 +1,11 @@
 /*
- * Riftmere – Block E (Phase 8, Grauwacht), E3 „Fahnenflucht“ auf beiden Wegen (Ida: Glocke und Eid, Tom: „Ergib dich“) Ende zu Ende: echter Spielserver (localhost:8844), nachgebildete Supabase (localhost:8843), echte Kampfwelt, Lohn mit „abholen“.
- * Block E ist in fünf Tests geteilt (unter 400 s je Test): e-welt (E1, E2), e2-welt (Schafe, Gräber), e3-welt (E3), e4-welt (E4 bis zum Siegel), e4b-welt (E4 ab dem Siegel).
+ * Riftmere – Block E (Phase 8, Grauwacht), Teil 1 von E4 (früher E3 „Fahnenflucht“, seit dem Questumbau 09.12. in „Das Grab des Grauen Hauptmanns“) auf beiden Wegen (Ida: Glocke und Eid, Tom: „Ergib dich“) Ende zu Ende: echter Spielserver (localhost:8844), nachgebildete Supabase (localhost:8843), echte Kampfwelt, Lohn mit „abholen“.
+ * Block E ist in fünf Tests geteilt (unter 400 s je Test): e-welt (E1, E2), e2-welt (Schafe, Gräber), e3-welt (E4 Teil 1: Fahnenflucht), e4-welt (E4 bis zum Siegel), e4b-welt (E4 ab dem Siegel).
  * Aufruf: node test/e3-welt.test.mjs   (nach node build.mjs und python3 werkzeug/weltzonen.py)
  */
 import { starte, starkerHeld, QUESTS, QB } from "./questwelt.mjs";
 const Q = (id) => QUESTS.find((q) => q.id === id);
-const E1 = Q("grauwacht_der_weg"), E2 = Q("grauwacht_die_glocke"), E3 = Q("grauwacht_fahnenflucht"), E4 = Q("grauwacht_grab_des_hauptmanns");
+const E1 = Q("grauwacht_der_weg"), E2 = Q("grauwacht_die_glocke"), E4 = Q("grauwacht_grab_des_hauptmanns"), E3 = E4; /* Fahnenflucht ist Teil 1 von E4 */
 const SCHAFE = Q("heidrast_mettes_schafe"), GRAEBER = Q("grauwacht_ruhelose_graeber");
 const BERUFE = { holzfaellerei: 40, schmieden: 45, kochen: 45, splitterbinden: 35, handwerk: 30 }; /* Kochen 45: die Glocke gießt man am Herd (Rezept glocke, Station herd) */
 const viel = (g, n) => Array.from({ length: n }, () => g);
@@ -27,17 +27,19 @@ async function sprichImKampf(s, q, npc, a) { const F = q.figuren.find((x) => x.i
 const wach = (s) => { const t = setInterval(() => { try { sende(s, { t: "da" }); } catch { /* zu */ } }, 10000); t.unref(); return s; };
 try {
   const ida = wach(await spieler("ida"));
-  check([E1, E2, E3, E4, SCHAFE, GRAEBER].every(Boolean), "E1–E4, Mettes Schafe und Ruhelose Gräber sind im Spiel");
+  check([E1, E2, E4, SCHAFE, GRAEBER].every(Boolean) && !Q("grauwacht_fahnenflucht"), "E1, E2, E4, Mettes Schafe und Ruhelose Gräber sind im Spiel; „Fahnenflucht“ ist in E4 aufgegangen");
 
-  console.log("E3 „Fahnenflucht“ – Weg der Glocke (Ida)");
+  console.log("E4 Teil 1 „Fahnenflucht“ – Weg der Glocke (Ida)");
   check(await sprichImKampf(ida, E3, "wigand", "annehmen") && stand(ida, E3).phase === "laeuft", "Wigand Fels (ab Stufe „abtei“): angenommen (Heldenlevel 42)");
   await objekt(ida, E3, "e3_lager"); check(erl(ida, E3, "lager"), "Das Lager am Grenzposten ausgekundschaftet");
   check(await sprich(ida, E3, "tjark", "glocke") && erl(ida, E3, "tjark") && anzahl(ida, "tjarks_eid") === 1, "„Die Glocke läutet wieder“: Tjark gibt seinen Eid");
-  check(await sprich(ida, E3, "wigand", "eid_zeigen") && fertig(ida, E3) && an(ida, E3, "grauwacht_burg"), "E3 fertig, Lohn abgeholt; grauwacht_burg an");
+  check(!an(ida, E3, "grauwacht_burg") && !an(ida, E3, "hauptmann_gruft"), "Vor dem Bericht: Burg noch leer, die Gruft noch nicht als Kopie");
+  check(await sprich(ida, E3, "wigand", "eid_zeigen") && erl(ida, E3, "bericht") && stand(ida, E3).phase === "laeuft" && anzahl(ida, "tjarks_eid") === 0, "Eid übergeben: Teil 1 erledigt, die Quest läuft weiter (das Grab)");
+  check(an(ida, E3, "grauwacht_burg") && an(ida, E3, "hauptmann_gruft"), "grauwacht_burg an; hauptmann_gruft an (Kopie der Gruft für Teil 2)");
 
-  console.log("E3 „Fahnenflucht“ – Weg des Kampfs (Tom)");
+  console.log("E4 Teil 1 „Fahnenflucht“ – Weg des Kampfs (Tom)");
   const tom = wach(await spieler("tom")); /* erst jetzt anmelden (eine lange stille Verbindung schläft ein) */
-  check(await sprichImKampf(tom, E3, "wigand", "annehmen") && stand(tom, E3).phase === "laeuft", "Tom nimmt E3 an");
+  check(await sprichImKampf(tom, E3, "wigand", "annehmen") && stand(tom, E3).phase === "laeuft", "Tom nimmt E4 an");
   await objekt(tom, E3, "e3_lager");
   { const T = E3.figuren.find((x) => x.id === "tjark"); await stelle(tom, T.x + 1, T.y); const z = await kampf("tom", T.x + 1, T.y); await schlaf(800);
     const ok = await sprich(tom, E3, "tjark", "kampf"); await schlaf(1500);
@@ -56,7 +58,7 @@ try {
     await schlaf(1500);
     check(erl(tom, E3, "tjark") && anzahl(tom, "tjarks_eid") === 0, `Tjark besiegt, sein Tod erledigt den Schritt (${s} Siege${weg ? `, ${weg}× war Tjark wieder fort und wurde neu angesprochen` : ""})`);
     if (z) { z.ws.close(); await schlaf(2500); } }
-  check(await sprich(tom, E3, "wigand", "bericht") && fertig(tom, E3) && an(tom, E3, "grauwacht_burg"), "Tom: E3 über „Bericht erstatten“ fertig; grauwacht_burg an");
+  check(await sprich(tom, E3, "wigand", "bericht") && erl(tom, E3, "bericht") && stand(tom, E3).phase === "laeuft" && an(tom, E3, "grauwacht_burg"), "Tom: Teil 1 über „Bericht erstatten“ erledigt; grauwacht_burg an");
 
 } catch (e) { console.error(e); check(false, "Ausnahme: " + e.message); }
-W.ende("Block E (Grauwacht, Teil 3: E3)");
+W.ende("Block E (Grauwacht, Teil 3: E4 Teil 1, Fahnenflucht)");

@@ -1,0 +1,55 @@
+{
+ "name": "tor_holz",
+ "beschreibung": "Hoftor über zwei Kacheln: zwei Pfeiler, Sturz mit Ziegeldach, zwei Holzflügel (Knoten tor.links / tor.rechts, Scharnier im Ursprung)",
+ "dreiecke": 54,
+ "dreiecke_je_knoten": {
+  "tor_holz": 30,
+  "tor.links": 12,
+  "tor.rechts": 12
+ },
+ "einheit": "1 = 1 Feld = 1 m",
+ "raster_m": 2,
+ "kacheln": [
+  2,
+  1
+ ],
+ "koordinaten": "Blender: x rechts, y nach innen/hinten, z oben. Im glb (Y oben): x, y=z, z=-y. Vorderseite/außen (Zinnen) = -Y Blender = +Z glb.",
+ "ursprung": "auf der Kachelgrenze zwischen den beiden Kacheln, Boden",
+ "anschluesse": [
+  {
+   "punkt": [
+    -2,
+    0
+   ],
+   "hinweis": "offenes Mauerende auf der Kachelkante"
+  },
+  {
+   "punkt": [
+    2,
+    0
+   ],
+   "hinweis": "offenes Mauerende auf der Kachelkante"
+  }
+ ],
+ "kollision": {
+  "art": "rechteck",
+  "x": -2.06,
+  "y": -0.38,
+  "b": 4.12,
+  "h": 0.76,
+  "hinweis": "Blender-Koordinaten in Feldern"
+ },
+ "materialien": {
+  "stein": "kachelndes Mauerwerk, 128 px = 2 m, Bild „stein“",
+  "farben": "Farbtafel 8 Spalten, Bild „farben“: holz, holz_dunkel, metall, kappe, akzent, dach, schatten, kante"
+ },
+ "knoten": [
+  "tor_holz",
+  "tor.links",
+  "tor.rechts"
+ ],
+ "animation": {
+  "tor_links": "Drehung um die Hochachse am Ursprung (Scharnier), auf -90° öffnen",
+  "tor_rechts": "auf +90°"
+ }
+}

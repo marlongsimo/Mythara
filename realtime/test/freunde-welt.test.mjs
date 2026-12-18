@@ -39,7 +39,7 @@ try {
   const b = l && l.liste.find((x) => x.n === "Ben"), d = l && l.liste.find((x) => x.n === "Dora");
   check(l && l.liste.length === 2 && b && b.online && b.ort === "waldweg" && !b.kampf && d && !d.online && d.zuletzt && !l.liste.some((x) => x.n === "Cora"), `Anna sieht ihre Freunde: Ben online im Waldweg, Dora offline mit „zuletzt“, Cora nicht (${JSON.stringify(l && l.liste)})`);
   sende(anna, { t: "zufreund", n: "Ben" }); const tp = await warte(anna, (m) => m.t === "zufreund");
-  check(tp && tp.ok && tp.x === 6400.5 && tp.y === 6600.5, `Teleport zu Ben: erlaubt, an seiner Stelle (${JSON.stringify(tp)})`);
+  check(tp && tp.ok && Math.floor(tp.x) >= 6398 && Math.floor(tp.x) <= 6401 && Math.floor(tp.y) >= 6597 && Math.floor(tp.y) <= 6602, `Teleport zu Ben: erlaubt, neben ihm (Bereich 4 × 6, Bot-Schutz) (${JSON.stringify(tp)})`);
   sende(anna, { t: "zufreund", n: "Dora" }); const tpd = await warte(anna, (m) => m.t === "zufreund");
   check(tpd && !tpd.ok && /nicht online/.test(tpd.text), `Teleport zu Dora (offline): abgelehnt – ${tpd && tpd.text}`);
   sende(cora, { t: "zufreund", n: "Ben" }); const tpc = await warte(cora, (m) => m.t === "zufreund");

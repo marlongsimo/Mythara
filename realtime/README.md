@@ -36,7 +36,7 @@ Geheime Schlüssel (etwa ein Supabase-Service-Schlüssel, sobald Ergebnisse gesp
 
 Alle Werte stehen in `shared/config.ts`. Wer am Balancing dreht, ändert nur diese Datei, baut neu (`npm run build`) und misst mit `node test/messen.mjs`.
 
-- **Zwei Würfe wie bei Old School RuneScape:** Angriffswurf (0 bis Angriffswert) gegen Verteidigungswurf (0 bis Verteidigungswert für genau diese Angriffsart: Nahkampf, Fernkampf oder Magie). Trifft der Angriff, wird der Schaden zwischen Mindest- und Höchstschaden der Waffe gewürfelt.
+- **Zwei Würfe wie bei klassischen Online-Rollenspielen:** Angriffswurf (0 bis Angriffswert) gegen Verteidigungswurf (0 bis Verteidigungswert für genau diese Angriffsart: Nahkampf, Fernkampf oder Magie). Trifft der Angriff, wird der Schaden zwischen Mindest- und Höchstschaden der Waffe gewürfelt.
 - **Zwei Waffen je Held** als Kippschalter; es gilt immer nur die gewählte.
 - **Fernkämpfer** schießen nur im Stehen und holen kurz aus; Nahkämpfer schlagen auch im Laufen.
 - **Fähigkeiten Q, E, R** haben nur Abklingzeiten. Flächen und Sprünge treffen räumlich, ohne Trefferwurf.

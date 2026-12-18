@@ -280,7 +280,7 @@ orte.pechtann = PT.dorf; orte.harzlichtung = PT.lichtung;
   lies("pechtann", cx + 2.5, cy + 0.4, "Pechtann. Ein Dorf der Harzsammler mitten im Westwald – die Kiefern weinen hier Harz, und die Leute machen Pech daraus.");
   const jh = objekte.find((o) => o.id === "pechtann_jaegerhuette"); if (jh) lies("pechtann_jaegerhuette", jh.x, jh.y + 1.4, "Die Hütte der Jägerin. Felle hängen zum Trocknen, an der Wand lehnt ein Bogen.");
   npc.push({ id: "jaegerin_pechtann", rolle: "Jägerin (Aufgabe: Wildschweine)", x: (jh?.x ?? cx + 10) + 1.5, y: (jh?.y ?? cy - 8) + 2.2 },
-    { id: "pechsieder_pechtann", rolle: "Pechsieder (Aufgabe: Harzeimer)", x: kessel.x - 1.5, y: kessel.y + 1.6 }, { id: "haendlerin_pechtann", rolle: "Händlerin (Laden)", x: laden.x, y: laden.y + 1.2 });
+    { id: "pechsieder_pechtann", rolle: "Pechsieder (Aufgabe: Harzeimer)", x: kessel.x - 1.5, y: kessel.y + 1.6 }, { id: "haendler_pechtann", rolle: "Händler (Laden; Figur von Integration: Wigbert Sud)", x: laden.x, y: laden.y + 1.2 });
   namen.push(["Pechtann", "Dorf", cx, cy]);
   kraut("pechtann_moorgloeckchen_1", "moorgloeckchen", cx - 18, cy - 4); kraut("pechtann_eisenhut_1", "eisenhut", cx + 18, cy + 8); }
 /* Harzlichtung am Harzpfad: Lichtung (Holz setzt sammelstellen.mjs), Kräuter, ein Rastplatz */

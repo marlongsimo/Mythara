@@ -7,10 +7,18 @@
   }
  },
  "aktionen": {
+  "gehen": {
+   "bilder": 23,
+   "rate": 30,
+   "schleife": true
+  },
   "ruhe": {
-   "bilder": 6,
-   "rate": 6,
+   "bilder": 193,
+   "rate": 30,
    "schleife": true
   }
- }
+ },
+ "hoehe": 1.8,
+ "dreiecke": 3467,
+ "baukasten": "v4"
 }

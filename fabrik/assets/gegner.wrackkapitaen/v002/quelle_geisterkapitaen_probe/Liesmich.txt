@@ -1,0 +1,27 @@
+Geisterkapitän (Wrackkapitän v2) – Gegner für Riftmere
+======================================================
+Datei: Gegner_Geisterkapitaen.glb  (~13.100 Dreiecke, 21 Knochen, ~8 MB)
+Größe ca. 1,86 m (mit Dreispitz ca. 2,0 m), schwebt ca. 10 cm. Blick -Y, Z oben, Meter, 30 fps.
+
+Aussehen: alter Kapitän mit langem Rauschebart und zurückfallendem Haar, leuchtende Augen,
+dunkelblauer Gehrock mit Goldborten, Messingknöpfen, großen Goldmanschetten und Epauletten mit Fransen,
+Weste, Schulterriemen mit Totenkopf, Gürtel mit Messingschnalle, Stulpenstiefel.
+Mantelschöße und Ärmel zerfetzt (Alpha-Textur mit Rissen und Löchern, Risskanten leuchten türkis).
+Dreispitz mit Goldtresse und Totenkopf. Krummsäbel mit Ringgefäß, Klinge leuchtet türkis.
+Türkiser Nebel um die Füße, Beine verblassen nach unten.
+
+Objekte / Materialien (alle Alpha-Blend, PBR mit Normal-, Roughness/Metal- und Leuchttextur):
+  Kapitaen_Body (2048er Texturen), Kapitaen_Mantelschoss + Kapitaen_Lumpen (Mantelstoff),
+  Kapitaen_Fransen, Kapitaen_Hut, Kapitaen_Huttresse, Kapitaen_Totenkopf, Kapitaen_Saebel,
+  Kapitaen_Nebel (am Root-Knochen).
+Speicher sparen: Texturen auf 1024 verkleinern oder in der Engine komprimieren (KTX2/BC7),
+dann ca. 2–3 MB.
+
+Animationen
+  Idle          3,0 s  Schleife  schwebt, wiegt sich, Säbel tief
+  Glide         1,2 s  Schleife  gleitet vorgebeugt
+  Attack_Slash  1,1 s            Hieb über die Schulter (Treffer ca. 0,5 s)
+  Attack_Lunge  1,0 s            Stoß, schießt ca. 0,8 m vor und zurück (Treffer ca. 0,43 s)
+  Taunt         2,0 s            Säbelgruß, zeigt dann auf den Spieler
+  Hit           0,5 s
+  Death         2,0 s            steigt auf und verweht (Root skaliert auf 0, Nebel inklusive)

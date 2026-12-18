@@ -22,9 +22,12 @@ export const BERUFE: Beruf[] = [
   { id: "schmieden", name: "Schmieden", symbol: S + "schmieden_2.webp", symbolKlein: S + "schmieden_2_klein.webp" /* eigenes Symbol (26.11.2026) */, stationen: ["esse", "amboss"],
     wofuer: "Aus Erz wird Metall: Barren an der Esse, Waffen, Rüstungen und Werkzeuge am Amboss. Esse und Amboss stehen in der Schmiede der Waldmark.",
     aufstieg: "An der Esse oder am Amboss ein Rezept wählen (oder Erz bzw. einen Barren im Rucksack benutzen und die Werkstatt antippen). Am Amboss braucht man einen Hammer im Rucksack. Jedes Stück braucht seine Ticks, auch bei „Alle“." },
-  { id: "handwerk", name: "Handwerk", symbol: S + "handwerk.webp", symbolKlein: S + "handwerk_klein.webp", stationen: ["werkbank", "hand"],
-    wofuer: "Bogensehnen, Garn, Leder, Stoff und Holzwaren an der Werkbank im Osthof – und was sich im Rucksack zusammensetzen lässt (Sehne auf Bogen).",
-    aufstieg: "An der Werkbank ein Rezept wählen (oder einen Rohstoff im Rucksack benutzen und die Werkbank antippen): Bogensehne und Garn ab Level 1, Leder und Stoff je Stufe. Jedes Stück braucht seine Ticks, auch bei „Alle“." },
+  { id: "holzkunst", name: "Holzkunst", symbol: S + "holzkunst.webp", symbolKlein: S + "holzkunst_klein.webp", stationen: ["werkbank", "hand"],
+    wofuer: "Bögen, Armbrüste, Stäbe und Bogensehnen aus Stämmen an der Werkbank – und was sich im Rucksack zusammensetzen lässt (Sehne auf Bogen). Waffen für Fernkampf und Magie.",
+    aufstieg: "An der Werkbank ein Rezept wählen (oder Holz im Rucksack benutzen und die Werkbank antippen): Jagdbogen und Bogensehne ab Level 1, Kurz- und Langbogen, Stäbe und Armbrüste je Stufe. Jedes Stück braucht seine Ticks, auch bei „Alle“." },
+  { id: "schneiderei", name: "Schneiderei", symbol: S + "schneiderei.webp", symbolKlein: S + "schneiderei_klein.webp", stationen: ["schneidertisch"],
+    wofuer: "Garn, Stoff und Leder am Schneidertisch, daraus Roben, Kapuzen und leichte Rüstung für Magie und Fernkampf.",
+    aufstieg: "Am Schneidertisch ein Rezept wählen (oder Garn, Hanf oder eine Haut im Rucksack benutzen und den Schneidertisch antippen): Garn, Stoff und Leder ab Level 1, Kapuzen, Hosen, Röcke und Wämser je Stufe. Jedes Stück braucht seine Ticks, auch bei „Alle“." },
   { id: "splitterbinden", name: "Splitterbinden", symbol: S + "splitterbinden.webp", symbolKlein: S + "splitterbinden_klein.webp", stationen: ["bindestein"],
     wofuer: "Splitter tragen Kraft. Am Bindestein legst du sie in den Wegstein: jede Ladung bringt dich einmal zu einem Ziel, das du freigeschaltet hast. Der erste Bindestein steht an der Linde in Weidenhain.",
     aufstieg: "Am Bindestein den Wegstein laden: 2 Splitter je Ladung (2 XP) – oder 1 Splitter und 1 Seelenlicht. Seelenlichter fängst du ohne Werkzeug: Mattes Licht ab Level 1 um die Linde (8 XP), Wiesenlicht ab 10 in den Riedwiesen und an der Quelle der Obstwiesen (15). Schwingt der Stein (Resonanz), tipp schnell: doppelt so viele Ladungen." },
@@ -40,10 +43,15 @@ export const BERUFE: Beruf[] = [
 ];
 export const beruf = (id: string): Beruf | undefined => BERUFE.find((b) => b.id === id);
 /** Welcher Beruf bekommt die XP an dieser Werkstatt? */
-export const berufAn = (station: StationId): string => (BERUFE.find((b) => b.stationen.includes(station)) || { id: "handwerk" }).id;
+export const berufAn = (station: StationId): string => (BERUFE.find((b) => b.stationen.includes(station)) || { id: "holzkunst" }).id;
 /** Einmalige Umstellungen gespeicherter Berufe (Merker im Inventar): Schmieden startet mit dem Stand des Handwerks, damit niemand Stufen verliert */
 export const UMSTELLUNG_SCHMIEDEN = "schmieden";
+/** Handwerk ist in Holzkunst und Schneiderei geteilt (Nutzer 09.12.2026): beide starten mit dem Stand des alten Handwerks, niemand verliert Stufen */
+export const UMSTELLUNG_HANDWERKSTEILUNG = "handwerkteilung";
 export function berufeUmstellen(b: Record<string, number>, merker: string[]): { berufe: Record<string, number>; merker: string[]; geaendert: boolean } {
-  if (merker.includes(UMSTELLUNG_SCHMIEDEN)) return { berufe: b, merker, geaendert: false };
-  const n = { ...b }; if ((n.handwerk || 0) > (n.schmieden || 0)) n.schmieden = n.handwerk;
-  return { berufe: n, merker: [...merker, UMSTELLUNG_SCHMIEDEN], geaendert: true }; }
+  let n = b, m = merker, geaendert = false;
+  if (!m.includes(UMSTELLUNG_SCHMIEDEN)) { n = { ...n }; if ((n.handwerk || 0) > (n.schmieden || 0)) n.schmieden = n.handwerk; m = [...m, UMSTELLUNG_SCHMIEDEN]; geaendert = true; }
+  if (!m.includes(UMSTELLUNG_HANDWERKSTEILUNG)) { n = { ...n }; const alt = n.handwerk || 0;
+    if (alt > (n.holzkunst || 0)) n.holzkunst = alt; if (alt > (n.schneiderei || 0)) n.schneiderei = alt; /* der alte Eintrag bleibt stehen (Rückbau) */
+    m = [...m, UMSTELLUNG_HANDWERKSTEILUNG]; geaendert = true; }
+  return { berufe: n, merker: m, geaendert }; }

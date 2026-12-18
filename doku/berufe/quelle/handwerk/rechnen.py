@@ -1,6 +1,6 @@
 """Mythara – Handwerk: Rezepte, XP und Spielzeit aus einer Quelle. Schreibt zahlen.json für pdf_handwerk.py.
 Regeln (Konzept): XP fürs Verarbeiten = 50 % der Sammel-XP, die in den Zutaten steckt (Barren zählt als seine Erze), Schmelzen = 30 % der Erz-XP.
-XP-Kurve wie alle Skills (85 % OSRS)."""
+XP-Kurve wie alle Skills (85 % der klassischen XP-Kurve)."""
 import json, math
 STUFEN = ["Training", "Einfach", "Selten", "Episch", "Legendär", "Mythisch"]; LV = [1, 10, 20, 35, 45, 65]
 HOLZ = ["Eichenstamm", "Tannenstamm", "Eibenstamm", "Moorweidenstamm", "Kernbaumstamm", "Weltenbaumstamm"]; HXP = [25, 40, 70, 110, 175, 260]

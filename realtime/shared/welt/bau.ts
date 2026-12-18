@@ -36,14 +36,19 @@ export function sperrFelder(p: Platzierung, def: ObjektDef | undefined): number[
   if (k.art === "gebaeude") { const f = gebaeudeFelder(p, k); if (!d) return f; /* #148: die Felder des ungedrehten Gebäudes um den Fußpunkt drehen (Feldmitten) */
     const da = new Set<string>(); for (const [i, j] of f) { const [cx, cy] = drehe(i + 0.5 - p.x, j + 0.5 - p.y, d); da.add(Math.floor(p.x + cx) + "," + Math.floor(p.y + cy)); }
     return [...da].map((x) => x.split(",").map(Number)); }
-  const s = p.s ?? 1, sp = p.spiegeln ? -1 : 1, [x0, y0, x1, y1] = rahmen(k), aus: number[][] = [];
+  const s = p.s ?? 1, sp = p.spiegeln ? -1 : 1, [x0, y0, x1, y1] = rahmen(k), aus: number[][] = [], teil: number[][] = [];
   /* örtlich (spiegeln, Maßstab) → gedreht → Welt; Messpunkte rückwärts: Welt → zurückgedreht → örtlich */
   const ecken = [[x0, y0], [x1, y0], [x0, y1], [x1, y1]].map(([x, y]) => drehe(x * s * sp, y * s, d));
   const ax = p.x + Math.min(...ecken.map((e) => e[0])), bx = p.x + Math.max(...ecken.map((e) => e[0])), ay = p.y + Math.min(...ecken.map((e) => e[1])), by = p.y + Math.max(...ecken.map((e) => e[1]));
   for (let j = Math.floor(ay); j <= Math.floor(by); j++) for (let i = Math.floor(ax); i <= Math.floor(bx); i++) {
     let n = 0; for (let a = 0; a < 3; a++) for (let b = 0; b < 3; b++) { const [ux, uy] = drehe(i + (a + 0.5) / 3 - p.x, j + (b + 0.5) / 3 - p.y, 360 - d); if (trifft(k, ux / (s * sp), uy / s)) n++; }
-    if (n >= 4) aus.push([i, j]);
+    if (n >= 4) aus.push([i, j]); else if (n) teil.push([i, j, n]);
   }
+  /* Hotfix 11.12.: dünne Wände (Palisaden 0,8 Felder) auf einer Feldgrenze trafen keine Zeile mit 4 von 9 Punkten – die Mauer hatte Lücken.
+     Längs der langen Seite bekommt jede Spalte (bzw. Zeile) ohne gesperrtes Feld das Feld mit den meisten Treffern (ab 3), bei Gleichstand das an der Mittellinie. */
+  if (k.art !== "kreis" && teil.length) { const quer = bx - ax >= by - ay, mitte = Math.floor(quer ? (ay + by) / 2 : (ax + bx) / 2);
+    const linien = new Map<number, number[]>(); for (const t of teil) { const l = quer ? t[0] : t[1], q = quer ? t[1] : t[0], alt = linien.get(l); if (t[2] >= 3 && (!alt || t[2] > alt[1] || (t[2] === alt[1] && q === mitte))) linien.set(l, [q, t[2]]); }
+    for (const [l, [q]] of linien) if (!aus.some((a) => (quer ? a[0] : a[1]) === l)) aus.push(quer ? [l, q] : [q, l]); }
   if (k.art === "kreis") { const [cx, cy] = drehe((k.dx || 0) * s * sp, (k.dy || 0) * s, d), i = Math.floor(p.x + cx), j = Math.floor(p.y + cy); if (!aus.some((f) => f[0] === i && f[1] === j)) aus.push([i, j]); }
   return aus;
 }
@@ -77,9 +82,12 @@ export function gehRaster(d: RegionDaten, gelaende: GelaendeBibliothek, objekte:
   const [B, H] = regionFelder(d.region), art = new Map(gelaende.arten.map((a) => [a.zeichen, a])), def = new Map(objekte.objekte.map((o) => [o.id, o]));
   const g: string[][] = d.gelaende.map((z) => [...z].map((c) => { const a = art.get(c); return !a ? "#" : a.wasser ? "~" : a.begehbar ? "." : "#"; }));
   const setze = (i: number, j: number, c: string) => { if (i >= 0 && j >= 0 && i < B && j < H) g[j][i] = c; };
-  for (const p of d.objekte) if (!p.ausbau && !p.ausbau_bis) for (const [i, j] of sperrFelder(p, def.get(p.objekt))) setze(i, j, "#"); /* Stadtstufen: sperren je Spieler (ChunkDaten.ausbau) */
   const flaeche = (z: { x0: number; y0: number; x1: number; y1: number }, c: string) => {
     for (let j = Math.floor(z.y0); j < Math.ceil(z.y1); j++) for (let i = Math.floor(z.x0); i < Math.ceil(z.x1); i++) if (i + 0.5 >= z.x0 && i + 0.5 <= z.x1 && j + 0.5 >= z.y0 && j + 0.5 <= z.y1) setze(i, j, c); };
+  /* Hafenstege und Plattformen (ObjektDef.lauf): ihre Lauffläche ist begehbar, auch über Wasser – vor den Objekt-Sperren, damit Poller und Kräne darauf sperren */
+  for (const p of d.objekte) { const l = def.get(p.objekt)?.lauf; if (!l || p.ausbau || p.ausbau_bis) continue; const s = p.s ?? 1, e = [drehe(l[0] * s, l[1] * s, p.dreh || 0), drehe(l[2] * s, l[3] * s, p.dreh || 0)];
+    flaeche({ x0: p.x + Math.min(e[0][0], e[1][0]), y0: p.y + Math.min(e[0][1], e[1][1]), x1: p.x + Math.max(e[0][0], e[1][0]), y1: p.y + Math.max(e[0][1], e[1][1]) }, "."); }
+  for (const p of d.objekte) if (!p.ausbau && !p.ausbau_bis) for (const [i, j] of sperrFelder(p, def.get(p.objekt))) setze(i, j, "#"); /* Stadtstufen: sperren je Spieler (ChunkDaten.ausbau) */
   for (const z of d.spiel.kollision.sperren) if (!(z as { schalter?: string }).schalter || !TUER_SCHALTER.has((z as { schalter?: string }).schalter!)) flaeche(z, "#");
   /* #160: Sperren mit Schalter, für die es eine Tür gibt (shared/bosse.ts TUEREN – eingestürzter Stollen, Lehmfurt), bleiben im Raster frei:
      die Tür sperrt sie je Spieler, bis sein Schalter an ist. Ohne Tür bleibt die Sperre fest (sicher). */
@@ -106,7 +114,9 @@ export function chunksBauen(d: RegionDaten, gelaende: GelaendeBibliothek, objekt
   { const def = new Map(objekte.objekte.map((o) => [o.id, o])); for (const p of d.objekte) { if (!p.ausbau && !p.ausbau_bis) continue; const f = sperrFelder(p, def.get(p.objekt)); if (!f.length) continue; /* Stadtstufen */
     const c = heim(p.x, p.y); (c.ausbau || (c.ausbau = [])).push({ m: `${p.ausbau || ""}|${p.ausbau_bis || ""}`, f: f.map(([i, j]) => [i + ox, j + oy]) }); } }
   for (const f of d.spiel.figuren) heim(f.x, f.y).figuren.push({ ...f, x: rund(f.x + ox), y: rund(f.y + oy) } as Figur);
-  for (const a of d.spiel.interaktionen) heim(a.x, a.y).interaktionen.push({ ...a, x: rund(a.x + ox), y: rund(a.y + oy) } as Interaktion);
+  { const stufe = new Map(d.objekte.filter((p) => p.ausbau || p.ausbau_bis).map((p) => [p.id, p])); /* Stadtstufen: die Interaktion erbt die Stufe ihres Objekts */
+    for (const a of d.spiel.interaktionen) { const P = a.objekt ? stufe.get(a.objekt) : undefined;
+      heim(a.x, a.y).interaktionen.push({ ...a, ...(P && !a.ausbau && !a.ausbau_bis ? { ...(P.ausbau ? { ausbau: P.ausbau } : {}), ...(P.ausbau_bis ? { ausbau_bis: P.ausbau_bis } : {}) } : {}), x: rund(a.x + ox), y: rund(a.y + oy) } as Interaktion); } }
   for (const c of chunks.values()) c.objekte.sort((a, b) => a.y - b.y);
   const zone = <Z extends Zone>(z: Z): Z => (z.art === "kreis" ? { ...z, x: z.x + ox, y: z.y + oy } : { ...z, x0: z.x0 + ox, y0: z.y0 + oy, x1: z.x1 + ox, y1: z.y1 + oy });
   void B; void H;

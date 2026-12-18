@@ -42,6 +42,8 @@ for (const g of fisch) { const [x, y] = mitte(g.felder.map(([x, y]) => ({ x, y }
 for (const k of kraut) jetzt.add(`${landVon(k.x, k.y)}|kraut/${k.art}`);
 const leer = Object.entries(A.land_arten).flatMap(([l, arten]) => arten.filter((a) => !jetzt.has(`${l}|${a}`)).map((a) => `${l}: ${a}`));
 check(!leer.length, "jedes Land hat von jeder Art, die es vorher hatte, noch mindestens eine Stelle", leer);
+const LA = A.land_arten_ausnahmen || []; if (LA.length) console.log(`  (bewusst weggefallen: ${LA.map((x) => x.land + " " + x.art).join(", ")})`);
+check(LA.every((x) => x.grund && x.grund.length > 10 && !(A.land_arten[x.land] || []).includes(x.art)), "jede weggefallene Art hat einen Grund und steht nicht mehr in land_arten");
 const n = holz.length + erz.length + fisch.length + kraut.length;
 check(n <= A.vorher * 0.6, `ausgedünnt: ${n} von ${A.vorher} (höchstens 60 %)`);
 console.log(ok ? "\nSkilling-Orte: alles in Ordnung" : "\nSkilling-Orte: FEHLER"); process.exit(ok ? 0 : 1);

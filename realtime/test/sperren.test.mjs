@@ -10,7 +10,8 @@ import { join } from "node:path";
 const datei = join(tmpdir(), `riftmere-sperren-${process.pid}.mjs`);
 await build({ stdin: { contents: 'export * from "./shared/sperren"; export * from "./shared/stadtstufen";',
   resolveDir: new URL("..", import.meta.url).pathname, loader: "ts" }, bundle: true, platform: "node", format: "esm", outfile: datei, logLevel: "error" });
-const { WELT_SPERREN, sperrAbstand, sturmStaerke, STAEDTE, ausbauDa, markeDa, ausbauMarke, stufenSchluessel } = await import(datei);
+const { WELT_SPERREN, sperrAbstand, sturmStaerke, STAEDTE, ausbauDa, markeDa, ausbauMarke, stufenSchluessel, etappe1SichtSetzen } = await import(datei);
+etappe1SichtSetzen(false); /* Etappe 1 aus: unabhängig von ETAPPE1_AN (vor und nach dem 14.12. gleich geprüft) */
 let f = 0; const check = (ok, t) => { console.log((ok ? "  ✓ " : "  ✗ ") + t); if (!ok) f++; };
 const an = (...s) => (x) => s.includes(x), keiner = () => false;
 const D = WELT_SPERREN.find((s) => s.id === "drachenarm"), F = WELT_SPERREN.find((s) => s.id === "frostkrone");

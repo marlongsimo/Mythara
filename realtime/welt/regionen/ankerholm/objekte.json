@@ -35,12 +35,12 @@
  {"id":"ankerholm_kupfer_2","objekt":"berg_kupferstein_01","x":124.5,"y":67},
  {"id":"ankerholm_schmiede","objekt":"dorf_schmiede_01","x":116,"y":74},
  {"id":"ankerholm_schmiede_kiste","objekt":"k_kiste","x":120,"y":75},
- {"id":"ankerholm_leuchtfeuer","objekt":"kueste_leuchtturm","x":84,"y":24},
  {"id":"ankerholm_haukes_huette","objekt":"dorf_huette_holz_02","x":96,"y":30},
  {"id":"ankerholm_pluenderer_zelt_1","objekt":"welt_zelt_01","x":49,"y":42},
  {"id":"ankerholm_pluenderer_zelt_2","objekt":"welt_zelt_01","x":56,"y":40,"spiegeln":true},
  {"id":"ankerholm_pluenderer_feuer","objekt":"dorf_festfeuer_01","x":53,"y":46.25},
  {"id":"ankerholm_pluenderer_beute","objekt":"k_kiste","x":58,"y":45},
  {"id":"ankerholm_pluenderer_splitter","objekt":"kueste_wrackkiste","x":47.5,"y":46.5},
- {"id":"ankerholm_pluenderer_boot","objekt":"kueste_ruderboot","x":50,"y":34.5}
+ {"id":"ankerholm_pluenderer_boot","objekt":"kueste_ruderboot","x":50,"y":34.5},
+ {"id":"wz_leuchtfeuer","objekt":"wz_leuchtfeuer","x":84.16,"y":24.12}
 ]

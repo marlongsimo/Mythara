@@ -18,7 +18,7 @@ function hauptachsen(p: THREE.Vector3[]): THREE.Vector3[] { const c = new THREE.
   return [0, 1, 2].sort((x, y) => a[y][y] - a[x][x]).map((i) => new THREE.Vector3(e[0][i], e[1][i], e[2][i]).normalize()); }
 const klein = document.createElement("canvas"); klein.width = W; klein.height = W;
 
-(window as unknown as { malen: (url: string, art: string, kopfOben: boolean) => Promise<string> }).malen = async (url, art, kopfOben) => {
+(window as unknown as { malen: (url: string, art: string, kopfOben: boolean, kopf: boolean) => Promise<string> }).malen = async (url, art, kopfOben, kopf) => {
   const g = await lader.loadAsync(url), s = new THREE.Scene(), halter = new THREE.Group(), m = g.scene; halter.add(m); s.add(halter);
   m.traverse((o) => { const x = o as THREE.SkinnedMesh; if (x.isSkinnedMesh) x.frustumCulled = false; });
   m.updateMatrixWorld(true); let b = new THREE.Box3().setFromObject(m); const mitte = b.getCenter(new THREE.Vector3()); m.position.sub(mitte); m.updateMatrixWorld(true); b = new THREE.Box3().setFromObject(m);
@@ -35,8 +35,17 @@ const klein = document.createElement("canvas"); klein.width = W; klein.height = 
     const ziel = new THREE.Matrix4().makeBasis(d1, d2, z), quelle = new THREE.Matrix4().makeBasis(L, M, S); halter.quaternion.setFromRotationMatrix(ziel.multiply(quelle.transpose()));
     if (art === "schild") { const q = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), -0.3); halter.quaternion.premultiply(q); }
   } else halter.rotation.y = -0.38; /* Rüstung und Helme von vorn, ein wenig gedreht */
+  if (kopf) { /* Helme und Kapuzen: manche Teile haben innen ein Gesicht (im Spiel vom Kopf des Helden verdeckt) – ein dunkler Kopf davor, wie die bisherigen Bilder */
+    const k = new THREE.Mesh(new THREE.SphereGeometry(Math.min(gr.x, gr.z) * 0.4, 24, 16), new THREE.MeshBasicMaterial({ color: 0x0b0806 })); k.scale.set(1, 1.3, 1); k.position.set(0, -gr.y * 0.14, 0); halter.add(k); /* Mitte des Teils (es ist schon zentriert) */ }
   void gr; void achsen; void mass;
   halter.updateMatrixWorld(true); const bb = new THREE.Box3().setFromObject(halter), gg = bb.getSize(new THREE.Vector3()), mm = bb.getCenter(new THREE.Vector3());
   s.add(new THREE.HemisphereLight(0xfff1dc, 0x4a3a2a, 2.2)); const l = new THREE.DirectionalLight(0xfff0d8, 3.4); l.position.set(-2, 3, 4); s.add(l); const l2 = new THREE.DirectionalLight(0x9fb8ff, 0.9); l2.position.set(3, -1, -2); s.add(l2);
   const rand = 1.12, h = Math.max(gg.x, gg.y) * rand / 2, k = new THREE.OrthographicCamera(-h, h, h, -h, -100, 100); k.position.set(mm.x, mm.y, mm.z + 10); k.lookAt(mm);
-  r.render(s, k); const c = klein.getContext("2d")!; c.clearRect(0, 0, W, W); c.drawImage(r.domElement, 0, 0, W, W); return klein.toDataURL("image/webp", 0.92); };
+  r.render(s, k);
+  /* knapp zuschneiden: was nicht durchsichtig ist, füllt das Fach (Rand 6 %) – dünne Bögen und Stäbe wirken sonst klein */
+  const q = r.domElement, n = q.width, roh = document.createElement("canvas"); roh.width = n; roh.height = n; const rc = roh.getContext("2d")!; rc.drawImage(q, 0, 0);
+  const px = rc.getImageData(0, 0, n, n).data; let x0 = n, y0 = n, x1 = -1, y1 = -1;
+  for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) if (px[(y * n + x) * 4 + 3] > 8) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+  const c = klein.getContext("2d")!; c.clearRect(0, 0, W, W);
+  if (x1 >= 0) { const sx = x1 - x0 + 1, sy = y1 - y0 + 1, seite = Math.max(sx, sy) / 0.88, f = W / seite; c.imageSmoothingQuality = "high"; c.drawImage(roh, x0, y0, sx, sy, (W - sx * f) / 2, (W - sy * f) / 2, sx * f, sy * f); }
+  return klein.toDataURL("image/webp", 0.92); };

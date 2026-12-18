@@ -129,7 +129,8 @@ for (const [i, [o, x, y]] of [["dorf_marktstand_02", 6440, 7306], ["dorf_marktst
   laeden.push({ id: st.id, viertel: "Kaufmannsviertel", art: "Marktstand", x: st.x, y: +(st.y + 1.2).toFixed(1), blick: [0, -1] }); }
 { const k = baue("hand_kessel_01", 6472, 7364, { id: "kielmund_fischerkessel", rand: 0 }, 5); stationen.push({ id: "kessel_kielmund", station: "kessel", x: k.x, y: k.y + 1.4 });
   for (const [x, y] of [[6456, 7366], [6482, 7368]]) baue("kueste_netze", x, y, { rand: 0 }, 4);
-  stationen.push({ id: "esse_kielmund", station: "esse", x: 6447.5, y: 7325.4, vorhanden: true }, { id: "amboss_kielmund", station: "amboss", x: 6450.5, y: 7325.4, vorhanden: true }, { id: "werkbank_kielmund", station: "werkbank", x: 6456, y: 7327.4, vorhanden: true }, { id: "herd_kielmund_taverne", station: "herd", x: 6440, y: 7297.4 }); }
+  stationen.push({ id: "esse_kielmund", station: "esse", x: 6447.4, y: 7321.8, vorhanden: true }, { id: "amboss_kielmund", station: "amboss", x: 6450.4, y: 7321.6, vorhanden: true },   /* #228: am Modell der Schmiede, nicht in der Tür */
+    { id: "werkbank_kielmund", station: "werkbank", x: 6456, y: 7327.4, vorhanden: true }, { id: "herd_kielmund_taverne", station: "herd", x: 6440, y: 7297.4 }); }
 
 /* ═══════ Häuser je Viertel bis zur Sollzahl ═══════ */
 const istGeb = (o) => BIB.get(o.objekt)?.kategorie === "gebaeude";

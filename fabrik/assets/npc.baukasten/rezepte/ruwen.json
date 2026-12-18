@@ -1,0 +1,25 @@
+{
+ "g": "mann",
+ "kleidung": [
+  "Hemd_Langarm",
+  "Hose_Lang",
+  "Kopftuch",
+  "Guerteltasche"
+ ],
+ "bart": "Beard_Short",
+ "haarfarbe": "#4a3a2a",
+ "narbe": true,
+ "haut": "Oliv",
+ "morphs": {
+  "Kantig": 0.5
+ },
+ "farben": {
+  "Hemd_Langarm_Farbe": "#d8d2c4",
+  "Hose_Lang_Farbe": "#c0b498",
+  "Kopftuch_Farbe": "#8a7a60"
+ },
+ "bewegungen": [
+  "ruhe",
+  "gehen"
+ ]
+}

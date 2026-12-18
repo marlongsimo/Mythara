@@ -2,7 +2,7 @@
 
 | Datei | Inhalt |
 |---|---|
-| `Mythara-Kampfsystem-v4.pdf` | Das gesamte Kampfsystem, wie es im Spiel steckt: Treffer und Abwehr nach OSRS-Rechnung, Max Hit, Stile, XP, Heldenlevel, Startausrüstung, alle Waffen und Rüstungen bis Selten, Gegner (Bandit), Bewegung, Tränke, Beute, Datenvorlage für neue Ausrüstung und Gegner |
+| `Mythara-Kampfsystem-v4.pdf` | Das gesamte Kampfsystem, wie es im Spiel steckt: Treffer und Abwehr nach Wurf-Rechnung, Max Hit, Stile, XP, Heldenlevel, Startausrüstung, alle Waffen und Rüstungen bis Selten, Gegner (Bandit), Bewegung, Tränke, Beute, Datenvorlage für neue Ausrüstung und Gegner |
 
 Stand 23.11.2026. Ersetzt alle früheren Fassungen (v2, v3 und die alten Datenvorlagen).
 Quelle der Regeln im Code: `realtime/shared/kampfwerte.ts`, `gegenstaende.ts`, `config.ts`, `sim.ts`.

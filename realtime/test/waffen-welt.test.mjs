@@ -5,12 +5,13 @@
  * Tom (Heldenlevel 1) ist die Gegenprobe. Lohn mit „abholen“.
  * Aufruf: node test/waffen-welt.test.mjs   (nach node build.mjs und python3 werkzeug/weltzonen.py)
  */
+import { stationLage } from "./stationen_lage.mjs";
 import { starte, starkerHeld, roh, QUESTS } from "./questwelt.mjs";
 
 const viel = (g, n) => Array.from({ length: n }, () => g);
 const W = await starte({ sb: 8881, srv: 8882, helden: { /* localhost:8881 · localhost:8882 */
-  ida: starkerHeld({ fertig: ["nordwald_waldsaebel"] /* Hartwig bietet sonst zuerst den Waldsäbel (Q3) an */, berufe: { holzfaellerei: 40, handwerk: 10 }, rucksack: ["holzbeil_einfach", "flachs", ...viel("moorgloeckchen", 2)] }),
-  cora: starkerHeld({ berufe: { splitterbinden: 40 }, rucksack: ["heiltrank"] }),
+  ida: starkerHeld({ fertig: ["nordwald_waldsaebel", "waldmark_sehnen_fuer_den_wachturm" /* Zielscheibe (Questumbau 09.12.) */] /* Hartwig bietet sonst zuerst den Waldsäbel (Q3) an */, berufe: { holzfaellerei: 40, handwerk: 10 }, rucksack: ["holzbeil_einfach", "flachs", ...viel("moorgloeckchen", 2)] }),
+  cora: starkerHeld({ fertig: ["waldmark_sehnen_fuer_den_wachturm"], berufe: { splitterbinden: 40 }, rucksack: ["heiltrank"] }),
   tom: { ...roh(), inventar: { angelegt: { waffe: "trainingsschwert" }, rucksack: [], v: 2 } } } });
 const { check, spieler, sprich, objekt, stand, erl, fertig, kampf, anzahl, schlaf, sammeln, herstellen, sende, stelle } = W;
 const Q = (id) => QUESTS.find((q) => q.id === id);
@@ -35,7 +36,7 @@ try {
     console.log("„Hartwigs Eibenbogen“");
     check(await mitHeld(ida, BOGEN, "foerster", "annehmen") && stand(ida, BOGEN).phase === "laeuft", "Ida nimmt die Quest bei Förster Hartwig an (Heldenlevel 25, Fernkampf 30)");
     check(await sammeln(ida, "holz", "eibe_1", 6498.5, 6525.5, "stamm_eibe", 1, 120000) && erl(ida, BOGEN, "eibe"), "Einen Eibenstamm am Waldweg gefällt");
-    { const r = await herstellen(ida, 6530.5, 6426.5 + 1.2, "bogensehne"); check(r === "ok" && erl(ida, BOGEN, "sehne"), `Eine Bogensehne an der Werkbank (${r})`); }
+    { const r = await herstellen(ida, stationLage("werkbank_osthof")[0], stationLage("werkbank_osthof")[1] + 1.2, "bogensehne"); check(r === "ok" && erl(ida, BOGEN, "sehne"), `Eine Bogensehne an der Werkbank (${r})`); }
     check(await sprich(ida, BOGEN, "hedda", "federn_tauschen") && erl(ida, BOGEN, "federn") && anzahl(ida, "rabenfedern") >= 1, "Quer: Mutter Hedda tauscht Rabenfedern gegen zwei Moorglöckchen");
     check(await sprich(ida, BOGEN, "foerster", "bauen") && erl(ida, BOGEN, "bauen") && anzahl(ida, "eibenbogen_hartwig") === 1, "Hartwig baut den Eibenbogen");
     check(await anlegen(ida, "eibenbogen_hartwig"), "Den Eibenbogen angelegt (Fernkampf 30)");

@@ -112,7 +112,15 @@ export interface ObjektDef {
    *  farbton/saett/hell färben nur die grünen Teile (Blätter) um; wind: Ausschlag der Krone in Metern */
   modell3d?: { url: string; farbton?: number; saett?: number; hell?: number; wind?: number; /** graue Stellen (Blattunterseiten) grün färben */ grau?: boolean;
     /** welche Farbe pulsiert (Farbton in Grad, Standard 210 = Blau) und wie breit der Bereich ist (Standard 28°) */ puls_ton?: number; puls_breite?: number; /** ab welcher Helligkeit (0–1) es pulsiert, Standard 0,3 */ puls_hell?: number; /** keine zufällige Drehung: Vorderseite zur Kamera (flache Steine, Schilder) */ fest?: boolean;
-    /** schwebt (flache Lichter, Geister): Höhe über dem Boden und Hub in m, Takt in s, Pendeln in Bogenmaß – zeigt dabei immer zur Kamera */ schweben?: { hoehe: number; hub: number; takt: number; pendel: number } };
+    /** schwebt (flache Lichter, Geister): Höhe über dem Boden und Hub in m, Takt in s, Pendeln in Bogenmaß – zeigt dabei immer zur Kamera */ schweben?: { hoehe: number; hub: number; takt: number; pendel: number };
+    /** Nullpunkt des Modells ist der Fuß (Lauffläche z = 0, Pfähle hängen darunter) – nicht mit der Unterkante auf den Boden stellen; Wert = Anhebung in m */ ursprung?: number };
+  /** Begehbare Fläche über Wasser (Hafenstege, Plattformen): [x0, y0, x1, y1, Höhe] in Feldern um den Fußpunkt (y nach Süden), Höhe der Lauffläche über dem Fuß in m.
+   *  Das Gehraster gibt die Felder frei (vor den Objekt-Sperren), der Client stellt den Helden auf die Höhe (wie STEGE in natur.ts). */
+  lauf?: [number, number, number, number, number];
+  /** Palettengruppe in der Werkstatt, z. B. „Mauern & Zäune“, „Brücken & Wasser“ (Baukästen) */
+  gruppe?: string;
+  /** Baukastenteile: Länge entlang x in ganzen Rasterschritten (m) und Modellgrenzen [x0, y0, x1, y1] in Feldern */
+  raster?: { laenge: number; grenzen: [number, number, number, number] };
   /** Herkunft und Lizenz */
   herkunft: string;
   /** Räumliches Gebäude (Standard, werkzeug/welt/gebaeude.py): die Ebenen; `bild` ist dann nur das Gesamtbild für Katalog und Vorschau */
@@ -213,6 +221,8 @@ export interface Interaktion {
   objekt?: string;
   abgleich: Abgleich;
   daten?: Record<string, unknown>;
+  /** Stadtstufen: beim Bau vom Objekt (objekt) übernommen oder selbst gesetzt – fehlt das Objekt für den Spieler, ist auch die Interaktion weg */
+  ausbau?: string; ausbau_bis?: string;
 }
 /** Wohin ein Ausgang führt */
 export type Reiseziel =

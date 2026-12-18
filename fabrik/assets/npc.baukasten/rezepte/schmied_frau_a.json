@@ -1,0 +1,22 @@
+{
+ "basis": "NPC_Basis/NPC_Basis_Frau.glb",
+ "teile": [
+  "Schmied/NPC_Schmied_Frau.glb"
+ ],
+ "weg": [
+  "Base_PlainFemale_Hands"
+ ],
+ "frisur": null,
+ "bart": null,
+ "haut": "NPC_Basis/Hauttoene/PlainFemale_Skin_Hell.jpg",
+ "morphs": {
+  "Schmal": 0.4
+ },
+ "farben": {},
+ "bewegungen": [
+  "ruhe",
+  "gehen",
+  "laufen",
+  "werk_hammer"
+ ]
+}

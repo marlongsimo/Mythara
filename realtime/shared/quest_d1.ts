@@ -66,7 +66,7 @@ export const QUEST_D1: QuestDef = {
   dialoge: {
     kord: {
       reden: [
-        { wenn: { ...NEU, voraussetzungen: true }, zeilen: ["Riss im Frühjahr. Einfach so. Die Kette hat dreißig Jahre gehalten, und dann – plopp.",
+        { wenn: { ...NEU, voraussetzungen: true }, zeilen: ["Riss im Frühjahr. Einfach so. Die Kette hat dreißig Jahre gehalten, und dann – riss sie.",
           "Seitdem steht die Fähre. Und drüben brennt dieses Licht."], antworten: ["annehmen", "licht", "spaeter"] },
         { wenn: NEU, zeilen: ["Die Fähre fährt nicht. Siehst du doch.", "Wer die Kette neu machen will, muss Splittereisen schmieden können. Und abbauen. Das kannst du nicht. Noch nicht."], antworten: ["was_fehlt", "licht", "tschuess"] },
         { wenn: FERTIG, zeilen: ["Übersetzen? Steig ein. Für dich fahr ich immer."], antworten: ["licht", "tschuess"] },

@@ -8,22 +8,22 @@
  },
  "aktionen": {
   "angriff": {
-   "bilder": 10,
+   "bilder": 18,
    "rate": 12,
    "schleife": false
   },
   "ruhe": {
-   "bilder": 17,
+   "bilder": 20,
    "rate": 10,
    "schleife": true
   },
   "tod": {
-   "bilder": 12,
+   "bilder": 15,
    "rate": 10,
    "schleife": false
   },
   "treffer": {
-   "bilder": 6,
+   "bilder": 28,
    "rate": 14,
    "schleife": false
   }

@@ -1,0 +1,275 @@
+{
+ "_hinweis": "Nachladbare Einstellwerte (Nutzer 16.12.): ändern ohne App-Build. Fehlt ein Schlüssel, gilt der Standardwert im Code (hud/werte.gd). Felder in CSS-Punkten bzw. Bildpunkten (tipp.*), Feldern (… _felder), Sekunden (npc.*).",
+ "tipp": {
+  "figur": 60.0,
+  "figur_hoehen": [
+   0.3,
+   1.0,
+   1.7
+  ],
+  "gegner": 70.0,
+  "sammelstelle": 60.0,
+  "werkstatt": 70.0,
+  "wegstein": 70.0,
+  "bodending": 60.0,
+  "bank": 70.0,
+  "schild_zusatz": 0.4,
+  "schild_max": 1.0,
+  "kontor_felder": 1.8,
+  "irrwisch": 60.0
+ },
+ "npc": {
+  "rede_warten": 2.5,
+  "blase_grund": 3.5,
+  "blase_je_zeichen": 0.06,
+  "blase_max": 9.0,
+  "blase_zeichen": 60,
+  "blase_pixel": 0.0055,
+  "blase_schrift": 44,
+  "blase_hoehe": 2.7,
+  "saetze": {
+   "wache": [
+    "Alles ruhig hier. Halt die Augen offen, Wanderer. | All quiet here. Keep your eyes open, traveller.",
+    "Die Wacht hält. Geh mit Bedacht. | The Watch holds. Tread carefully.",
+    "Keine Sorge, ich pass schon auf. | Don't worry, I'm keeping watch."
+   ],
+   "haendler": [
+    "Schön, dich zu sehen. Komm ruhig wieder, wenn du etwas brauchst. | Good to see you. Come back whenever you need something.",
+    "Die Geschäfte laufen, danke der Nachfrage. | Business is going well, thanks for asking.",
+    "Heute ist ein guter Tag zum Handeln. | Today is a good day for trading."
+   ],
+   "tier": [
+    "Mäh! | Baa!",
+    "Määääh. | Baaaa.",
+    "*kaut zufrieden weiter* | *keeps chewing contentedly*"
+   ],
+   "bewohner": [
+    "Schöner Tag heute, nicht wahr? | Lovely day today, isn't it?",
+    "Ah, ein Wanderer. Pass auf dich auf da draußen. | Ah, a traveller. Take care out there.",
+    "Ich hab gerade alle Hände voll zu tun. Ein andermal, ja? | My hands are full right now. Another time, all right?",
+    "Man hört so einiges in letzter Zeit … | You hear all sorts of things lately …"
+   ]
+  },
+  "rede_weit": 3.5
+ },
+ "haltung": {
+  "_hinweis": "art.<Waffenart> bzw. start.<schwert|bogen|stab> bzw. waffe.<Gegenstand-id> (Vorrang): {ruhe, lauf, angriff} – Namen der Bewegungen des Helden v5 (z. B. ruhe_2h, laufen_2h, zauber_stab); dazu {versatz: [x, y, z] in Feldern, dreh: [x, y, z] in Grad} für den Griff in der Hand (Standard [0, 0, 0]). Jeder Eintrag ist einzeln optional.",
+  "art": {},
+  "start": {},
+  "waffe": {}
+ },
+ "modelle": {
+  "_hinweis": "<Objektart>: {hoehe (Felder, z. B. -0.2), skala, dreh (Grad)}",
+  "knoten_aus": [
+   "Leuchtfeuer.licht_erwacht"
+  ],
+  "material_deckend": []
+ },
+ "minikarte": {
+  "zoom": [
+   1.6,
+   2.4,
+   3.6,
+   5.0
+  ],
+  "ohne_symbole": [],
+  "finger_zoom": false,
+  "karte_knopf": [
+   0.0,
+   84.0
+  ]
+ },
+ "ui": {
+  "minikarte_oeffnet_karte": false,
+  "grotte_leiste": true
+ },
+ "dialog": {
+  "groesse": [
+   420,
+   172
+  ],
+  "schrift": 12,
+  "schrift_name": 13,
+  "zeilenhoehe": 1.35,
+  "antwort_rand": 3.5,
+  "npc_bild": false
+ },
+ "werte": {
+  "links": 14.0,
+  "breite_max": 460.0,
+  "hoehe_max": 330.0,
+  "feld": 34.0,
+  "zeile": 15.0
+ },
+ "boss": {
+  "arbeit_takt": 1.5,
+  "arbeit_unten": 150.0,
+  "arbeit_dauer": true
+ },
+ "fenster": {
+  "_hinweis": "Maße der Fenster in CSS-Punkten (1 = 3 Bildpunkte im Rahmenbild), Zeiten in ms, Schriftgrößen in Bildpunkten. Standardwerte = bisheriges Aussehen; fehlt ein Schlüssel, gilt der Wert im Code.",
+  "laden": {
+   "breite": 440.2,
+   "links": 26.0,
+   "kopf_unten": 42.3,
+   "ware_h": 67.3,
+   "luecke": 4.2,
+   "raster_max": 273.0
+  },
+  "bank": {
+   "breite": 539.6,
+   "kopf_unten": 50.4,
+   "fuss": 37.2,
+   "zieh_ms": 160,
+   "zieh_weg": 18.0
+  },
+  "inventar": {
+   "feld_x": 104.0,
+   "feld_y": 85.5,
+   "abstand_x": 12.4,
+   "abstand_y": 10.3,
+   "raster_x": 37.2,
+   "raster_y": 96.6,
+   "elem_b": 177.0,
+   "elem_h": 232.5
+  },
+  "chat": {
+   "lang_ms": 450,
+   "lang_weg": 18.0,
+   "kasten_x": 284.0,
+   "kasten_y": 106.0
+  },
+  "skills": {
+   "kw": 48.6,
+   "kh": 28.6,
+   "gap_x": 3.5,
+   "gap_y": 3.6,
+   "elem_b": 177.0,
+   "elem_h": 232.5
+  },
+  "quests": {
+   "elem_b": 177.0,
+   "elem_h": 232.5,
+   "detail_breite": 539.6,
+   "detail_hoehe_max": 380.0,
+   "filter_x": 12.4,
+   "filter_schritt_x": 78.5,
+   "filter_y": 35.9,
+   "filter_schritt_y": 20.9
+  },
+  "stil": {
+   "elem_b": 177.0,
+   "elem_h": 232.5,
+   "feld_b": 74.3,
+   "raster_x": 12.4,
+   "luecke_x": 4.2,
+   "raster_y": 76.8,
+   "feld_h": 36.5,
+   "luecke_y": 4.3
+  },
+  "einstellungen": {
+   "zp": 32.65,
+   "spalte": 204.9,
+   "tafel_x": 440.2,
+   "tafel_y": 259.1
+  },
+  "karte": {
+   "halten_s": 0.45,
+   "schrift_ich": 11,
+   "schrift_schild": 13,
+   "schrift_stufe": 10,
+   "schrift_liste": 12,
+   "schrift_zahl": 11
+  },
+  "aktionsmenue": {
+   "breite_min": 176.0,
+   "breite_max": 266.0,
+   "kopf_hoehe": 27.3
+  },
+  "zu_weit": 3.0
+ },
+ "amulett": {
+  "hoch": 0.1,
+  "abstand": 0.004,
+  "schnur_abstand": 0.012,
+  "ueber": 0.04,
+  "uebergang": 0.05,
+  "schnur_ab": 0.12
+ },
+ "bild": {
+  "_hinweis": "Farbwirkung der 3D-Welt: saettigung/kontrast/helligkeit als Faktor (1.0 = unverändert, z. B. saettigung 1.2 = kräftiger), waerme −1…1 (0 = unverändert)",
+  "saettigung": 1.2,
+  "kontrast": 1.05,
+  "helligkeit": 1.0,
+  "waerme": 0.0
+ },
+ "neuigkeiten": {
+  "url": "https://riftmere.de/echtzeit/neuigkeiten.json"
+ },
+ "start": {
+  "_hinweis": "zeitgrenze: Sekunden ohne Fortschritt beim Inhalte-Abgleich, bis „Die Verbindung ist gerade langsam“ mit „Erneut versuchen“ erscheint",
+  "zeitgrenze": 8.0
+ },
+ "kampf": {
+  "_hinweis": "Kampfanzeige: tot_nachlauf = Sekunden, die ein Gegner nach dem tödlichen Treffer (tot) stehen bleibt; tot_kippen = Grad, um die ein Modell ohne Todesbewegung kippt; angriff_sperre = Mindestabstand zweier Angriffsbewegungen derselben Figur (Netzruckler); angriff_dauer / gegner_angriff_dauer = Länge der Angriffsbewegung (s); texte_erlaubt = nur diese Server-Texte erscheinen über Figuren (Anfang genügt, „Eisenschuss“ passt auf „Eisenschuss +4“) – alte Würfelspiel-Texte bleiben weg",
+  "tot_nachlauf": 1.6,
+  "tot_kippen": 80.0,
+  "angriff_sperre": 0.35,
+  "angriff_dauer": 0.6,
+  "gegner_angriff_dauer": 0.7,
+  "texte_erlaubt": ["Wirbelwind", "Arkan-Siegel", "Eisenschuss", "Rankengriff", "Steinbruch", "Kämpft schon mit jemand anderem", "unerreichbar", "Nachhall", "Seelenzug", "Seelenbrand"]
+ },
+ "ueberkopf": {
+  "_hinweis": "Trefferzahlen: held_versatz/gegner_versatz = fester Versatz [x, y] in Punkten (× Maßstab), stapel = Abstand nach oben je weiterer Zahl an derselben Figur, abstand = Mindestabstand zwischen Zahlen verschiedener Figuren (werden seitlich auseinandergeschoben)",
+  "held_versatz": [-26.0, 0.0],
+  "gegner_versatz": [26.0, 0.0],
+  "stapel": 26.0,
+  "abstand": 34.0,
+  "farbe_heil": "#7dff9a",
+  "farbe_text": "#ffd98a",
+  "farbe_splitter": "#8fd8ff",
+  "text_splitter": "◈ +{n}"
+ },
+ "app": {
+  "_hinweis": "Start: Abfrage <Server>/app.json (Wartung, Mindestversion, Hinweis). warten = Sekunden bis zum normalen Start ohne Antwort; url leer = aus der Serveradresse",
+  "warten": 3.0,
+  "url": ""
+ },
+ "spezial": {
+  "_hinweis": "Spezialknopf im Kampfstil (Build 120): schwelle = Energie in % ab der er geht, halb = Durchsichtigkeit wenn nicht bereit, kosten = angezeigte Kosten in %, halten_s = Gedrückthalten bis zur Info-Blase, leuchten_s = Aufleuchten, texte = Texte der Blase („Deutsch | English“, %d = Zahl)",
+  "schwelle": 50.0,
+  "halb": 0.45,
+  "kosten": 50.0,
+  "halten_s": 0.45,
+  "leuchten_s": 0.6,
+  "text_mass": 0.86,
+  "texte": {}
+ },
+ "chat": {
+  "_hinweis": "Sprechblase bei Chat-Nachrichten über dem Sprecher (figuren.gd): blase_kanaele = Kanäle mit Blase (oeffentlich, gruppe, fluestern), Größe (pixel, schrift, hoehe in Feldern), Länge (zeichen) und Dauer (grund + je_zeichen, höchstens max, Sekunden)",
+  "blase_kanaele": ["oeffentlich"],
+  "blase_zeichen": 60,
+  "blase_pixel": 0.0055,
+  "blase_schrift": 44,
+  "blase_hoehe": 2.7,
+  "blase_grund": 3.5,
+  "blase_je_zeichen": 0.06,
+  "blase_max": 9.0
+ },
+ "effekte": {
+  "_hinweis": "Effekt-Baukasten (figuren/effekte.gd, Rezepte netz/effekte.json): an = alle Kampf-Effekte, wackeln = Kamerawackeln (dazu die Schalter des Spielers in den Einstellungen)",
+  "an": true,
+  "wackeln": true,
+  "szene_ordner": ["res://effekte/"]
+ },
+ "aktionen": {
+  "_hinweis": "Langdruck-Menü vom Server: so lange (Sekunden) wartet die App auf die Antwort, danach zeigt sie ihr eigenes Menü",
+  "warten": 0.6
+ },
+ "server": {
+  "_hinweis": "kann = Merkmale des Servers, die die App zusätzlich zu denen aus der Begrüßung annimmt (z. B. [\"auftrag\"]); leer = nur was der Server selbst meldet",
+  "kann": [],
+  "_hinweis_aus": "aus = Merkmale, die die App nicht nutzt, auch wenn der Server sie meldet (Notschalter ohne Build, z. B. [\"auftrag_ohne_dann\"])",
+  "aus": []
+ }
+}

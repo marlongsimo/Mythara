@@ -1,0 +1,1609 @@
+[
+ {
+  "name": "Heidrast",
+  "art": "Dorf",
+  "material": "Palisade",
+  "fam": "frost",
+  "gebaeude": 8,
+  "ring": [
+   6571,
+   5854,
+   6619,
+   5891
+  ],
+  "umfang": 170,
+  "natuerlich": 0,
+  "tore": [
+   {
+    "x": 6599.5,
+    "y": 5891,
+    "seite": "S",
+    "breite": 4
+   },
+   {
+    "x": 6571,
+    "y": 5865.5,
+    "seite": "W",
+    "breite": 6
+   }
+  ],
+  "abkuerzungen": [
+   {
+    "x": 6619,
+    "y": 5879.5,
+    "seite": "O"
+   }
+  ],
+  "eingeschlossen": [
+   [
+    "baum",
+    "Bäume am Weg (Fahle Weiten 1)",
+    6584,
+    5890
+   ],
+   [
+    "kraut",
+    "heidrast_wegerich_1",
+    6588,
+    5884
+   ],
+   [
+    "kraut",
+    "heidrast_ringelblume_1",
+    6604,
+    5884
+   ],
+   [
+    "baum",
+    "Bäume am Weg (Fahle Weiten 1)",
+    6584,
+    5890
+   ]
+  ],
+  "an_wand": [
+   [
+    "baum",
+    "Bäume am Weg (Fahle Weiten 1)",
+    6584,
+    5890
+   ],
+   [
+    "baum",
+    "Bäume am Weg (Fahle Weiten 1)",
+    6584,
+    5890
+   ]
+  ],
+  "innen": [
+   [
+    "laden",
+    "heidrast_laden"
+   ],
+   [
+    "troedler",
+    "troedler_heidrast"
+   ]
+  ]
+ },
+ {
+  "name": "Grauwacht",
+  "art": "Stadt",
+  "material": "Steinmauer",
+  "fam": "stein",
+  "gebaeude": 40,
+  "ring": [
+   6646,
+   5698,
+   6746,
+   5804
+  ],
+  "umfang": 412,
+  "natuerlich": 28,
+  "tore": [
+   {
+    "x": 6706.5,
+    "y": 5698,
+    "seite": "N",
+    "breite": 18
+   },
+   {
+    "x": 6746,
+    "y": 5786.5,
+    "seite": "O",
+    "breite": 2
+   },
+   {
+    "x": 6697.5,
+    "y": 5804,
+    "seite": "S",
+    "breite": 99
+   },
+   {
+    "x": 6646,
+    "y": 5758.5,
+    "seite": "W",
+    "breite": 91
+   },
+   {
+    "x": 6646,
+    "y": 5709.5,
+    "seite": "W",
+    "breite": 3
+   }
+  ],
+  "abkuerzungen": [
+   {
+    "x": 6670.5,
+    "y": 5698,
+    "seite": "N"
+   },
+   {
+    "x": 6730.5,
+    "y": 5804,
+    "seite": "S"
+   }
+  ],
+  "eingeschlossen": [],
+  "an_wand": [],
+  "innen": [
+   [
+    "laden",
+    "grauwacht_kraemer"
+   ]
+  ]
+ },
+ {
+  "name": "Glutbrunn",
+  "art": "Stadt",
+  "material": "Sandstein",
+  "fam": "sand",
+  "gebaeude": 9,
+  "ring": [
+   7110,
+   6920,
+   7212,
+   6980
+  ],
+  "umfang": 324,
+  "natuerlich": 2,
+  "tore": [
+   {
+    "x": 7152.5,
+    "y": 6920,
+    "seite": "N",
+    "breite": 4
+   },
+   {
+    "x": 7212,
+    "y": 6943.5,
+    "seite": "O",
+    "breite": 6
+   },
+   {
+    "x": 7177.5,
+    "y": 6980,
+    "seite": "S",
+    "breite": 12
+   },
+   {
+    "x": 7138.5,
+    "y": 6980,
+    "seite": "S",
+    "breite": 18
+   },
+   {
+    "x": 7117.5,
+    "y": 6980,
+    "seite": "S",
+    "breite": 5
+   },
+   {
+    "x": 7110,
+    "y": 6949.5,
+    "seite": "W",
+    "breite": 12
+   }
+  ],
+  "abkuerzungen": [],
+  "eingeschlossen": [
+   [
+    "baum",
+    "Bäume im Flusstal bei Glutbrunn",
+    7210,
+    6938
+   ],
+   [
+    "baum",
+    "Bäume im Flusstal bei Glutbrunn",
+    7206,
+    6938
+   ],
+   [
+    "baum",
+    "Bäume im Flusstal bei Glutbrunn",
+    7206,
+    6932
+   ],
+   [
+    "baum",
+    "Bäume im Flusstal bei Glutbrunn",
+    7210,
+    6934
+   ],
+   [
+    "baum",
+    "Bäume am Weg (Ockerlande 1)",
+    7114,
+    6976
+   ],
+   [
+    "baum",
+    "Bäume am Weg (Ockerlande 1)",
+    7112,
+    6970
+   ],
+   [
+    "ader",
+    "Senke über Glutbrunn",
+    7196,
+    6920
+   ],
+   [
+    "ader",
+    "Senke über Glutbrunn",
+    7192,
+    6920
+   ],
+   [
+    "baum",
+    "Bäume im Flusstal bei Glutbrunn",
+    7210,
+    6938
+   ],
+   [
+    "baum",
+    "Bäume im Flusstal bei Glutbrunn",
+    7206,
+    6938
+   ],
+   [
+    "baum",
+    "Bäume im Flusstal bei Glutbrunn",
+    7206,
+    6932
+   ],
+   [
+    "baum",
+    "Bäume im Flusstal bei Glutbrunn",
+    7210,
+    6934
+   ],
+   [
+    "baum",
+    "Bäume am Weg (Ockerlande 1)",
+    7114,
+    6976
+   ],
+   [
+    "baum",
+    "Bäume am Weg (Ockerlande 1)",
+    7112,
+    6970
+   ],
+   [
+    "ader",
+    "Senke über Glutbrunn",
+    7196,
+    6920
+   ],
+   [
+    "ader",
+    "Senke über Glutbrunn",
+    7192,
+    6920
+   ]
+  ],
+  "an_wand": [
+   [
+    "wegweiser",
+    "glutbrunn_west",
+    7108,
+    6934
+   ],
+   [
+    "baum",
+    "Bäume im Flusstal bei Glutbrunn",
+    7210,
+    6938
+   ],
+   [
+    "baum",
+    "Bäume im Flusstal bei Glutbrunn",
+    7210,
+    6934
+   ],
+   [
+    "baum",
+    "Bäume am Weg (Ockerlande 1)",
+    7108,
+    6974
+   ],
+   [
+    "baum",
+    "Bäume am Weg (Ockerlande 1)",
+    7112,
+    6970
+   ],
+   [
+    "ader",
+    "Senke über Glutbrunn",
+    7196,
+    6920
+   ],
+   [
+    "ader",
+    "Senke über Glutbrunn",
+    7192,
+    6920
+   ],
+   [
+    "baum",
+    "Bäume im Flusstal bei Glutbrunn",
+    7210,
+    6938
+   ],
+   [
+    "baum",
+    "Bäume im Flusstal bei Glutbrunn",
+    7210,
+    6934
+   ],
+   [
+    "baum",
+    "Bäume am Weg (Ockerlande 1)",
+    7108,
+    6974
+   ],
+   [
+    "baum",
+    "Bäume am Weg (Ockerlande 1)",
+    7112,
+    6970
+   ],
+   [
+    "ader",
+    "Senke über Glutbrunn",
+    7196,
+    6920
+   ],
+   [
+    "ader",
+    "Senke über Glutbrunn",
+    7192,
+    6920
+   ]
+  ],
+  "innen": [
+   [
+    "troedler",
+    "troedler_karawanenrast_glutbrunn"
+   ]
+  ]
+ },
+ {
+  "name": "Kielmund",
+  "art": "Stadt",
+  "material": "Steinmauer",
+  "fam": "stein",
+  "gebaeude": 82,
+  "ring": [
+   6374,
+   7267,
+   6500,
+   7378
+  ],
+  "umfang": 474,
+  "natuerlich": 14,
+  "tore": [
+   {
+    "x": 6450.5,
+    "y": 7267,
+    "seite": "N",
+    "breite": 5
+   },
+   {
+    "x": 6486.5,
+    "y": 7267,
+    "seite": "N",
+    "breite": 2
+   },
+   {
+    "x": 6500,
+    "y": 7276.5,
+    "seite": "O",
+    "breite": 5
+   },
+   {
+    "x": 6500,
+    "y": 7300.5,
+    "seite": "O",
+    "breite": 2
+   },
+   {
+    "x": 6500,
+    "y": 7321.5,
+    "seite": "O",
+    "breite": 4
+   },
+   {
+    "x": 6465.5,
+    "y": 7378,
+    "seite": "S",
+    "breite": 2
+   },
+   {
+    "x": 6425.5,
+    "y": 7378,
+    "seite": "S",
+    "breite": 2
+   },
+   {
+    "x": 6374,
+    "y": 7337.5,
+    "seite": "W",
+    "breite": 5
+   },
+   {
+    "x": 6374,
+    "y": 7293.5,
+    "seite": "W",
+    "breite": 6
+   }
+  ],
+  "abkuerzungen": [
+   {
+    "x": 6398.5,
+    "y": 7267,
+    "seite": "N"
+   },
+   {
+    "x": 6388.5,
+    "y": 7378,
+    "seite": "S"
+   },
+   {
+    "x": 6500,
+    "y": 7350.5,
+    "seite": "O"
+   }
+  ],
+  "eingeschlossen": [],
+  "an_wand": [],
+  "innen": []
+ },
+ {
+  "name": "Lehmfurt",
+  "art": "Dorf",
+  "material": "Lehmmauer",
+  "fam": "lehm",
+  "gebaeude": 2,
+  "ring": [
+   6453,
+   7234,
+   6474,
+   7248
+  ],
+  "umfang": 70,
+  "natuerlich": 0,
+  "tore": [],
+  "abkuerzungen": [],
+  "eingeschlossen": [],
+  "an_wand": [
+   [
+    "baum",
+    "Wäldchen bei Lehmfurt",
+    6450,
+    7250
+   ],
+   [
+    "ader",
+    "Tiefe Senke bei Lehmfurt",
+    6476,
+    7234
+   ],
+   [
+    "ader",
+    "Tiefe Senke bei Lehmfurt",
+    6474,
+    7232
+   ],
+   [
+    "baum",
+    "Wäldchen bei Lehmfurt",
+    6450,
+    7250
+   ],
+   [
+    "ader",
+    "Tiefe Senke bei Lehmfurt",
+    6476,
+    7234
+   ],
+   [
+    "ader",
+    "Tiefe Senke bei Lehmfurt",
+    6474,
+    7232
+   ]
+  ],
+  "innen": []
+ },
+ {
+  "name": "Haferstedt",
+  "art": "Dorf",
+  "material": "Palisade",
+  "fam": "holz",
+  "gebaeude": 23,
+  "ring": [
+   6169,
+   6914,
+   6261,
+   7041
+  ],
+  "umfang": 438,
+  "natuerlich": 0,
+  "tore": [
+   {
+    "x": 6261,
+    "y": 6980.5,
+    "seite": "O",
+    "breite": 6
+   },
+   {
+    "x": 6203.5,
+    "y": 7041,
+    "seite": "S",
+    "breite": 4
+   },
+   {
+    "x": 6169,
+    "y": 6968.5,
+    "seite": "W",
+    "breite": 28
+   }
+  ],
+  "abkuerzungen": [
+   {
+    "x": 6220.5,
+    "y": 6914,
+    "seite": "N"
+   },
+   {
+    "x": 6261,
+    "y": 6926.5,
+    "seite": "O"
+   },
+   {
+    "x": 6169,
+    "y": 7022.5,
+    "seite": "W"
+   }
+  ],
+  "eingeschlossen": [
+   [
+    "ader",
+    "Klippenadern am Leuchtturm",
+    6190,
+    7024
+   ],
+   [
+    "ader",
+    "Klippenadern am Leuchtturm",
+    6186,
+    7024
+   ],
+   [
+    "ader",
+    "Klippenadern am Leuchtturm",
+    6184,
+    7022
+   ],
+   [
+    "ader",
+    "Klippenadern am Leuchtturm",
+    6188,
+    7020
+   ],
+   [
+    "ader",
+    "Senke bei Haferstedt",
+    6188,
+    6948
+   ],
+   [
+    "ader",
+    "Senke bei Haferstedt",
+    6184,
+    6950
+   ],
+   [
+    "ader",
+    "Senke bei Haferstedt",
+    6184,
+    6946
+   ],
+   [
+    "ader",
+    "Senke bei Haferstedt",
+    6186,
+    6944
+   ],
+   [
+    "ader",
+    "Schwarzeisen an der Bucht",
+    6194,
+    6920
+   ],
+   [
+    "ader",
+    "Klippenadern am Leuchtturm",
+    6190,
+    7024
+   ],
+   [
+    "ader",
+    "Klippenadern am Leuchtturm",
+    6186,
+    7024
+   ],
+   [
+    "ader",
+    "Klippenadern am Leuchtturm",
+    6184,
+    7022
+   ],
+   [
+    "ader",
+    "Klippenadern am Leuchtturm",
+    6188,
+    7020
+   ],
+   [
+    "ader",
+    "Senke bei Haferstedt",
+    6188,
+    6948
+   ],
+   [
+    "ader",
+    "Senke bei Haferstedt",
+    6184,
+    6950
+   ],
+   [
+    "ader",
+    "Senke bei Haferstedt",
+    6184,
+    6946
+   ],
+   [
+    "ader",
+    "Senke bei Haferstedt",
+    6186,
+    6944
+   ],
+   [
+    "ader",
+    "Schwarzeisen an der Bucht",
+    6194,
+    6920
+   ]
+  ],
+  "an_wand": [],
+  "innen": []
+ },
+ {
+  "name": "Sandquell",
+  "art": "Dorf",
+  "material": "Sandstein",
+  "fam": "sand",
+  "gebaeude": 9,
+  "ring": [
+   7354,
+   6714,
+   7415,
+   6764
+  ],
+  "umfang": 222,
+  "natuerlich": 25,
+  "tore": [
+   {
+    "x": 7372.5,
+    "y": 6714,
+    "seite": "N",
+    "breite": 6
+   }
+  ],
+  "abkuerzungen": [
+   {
+    "x": 7415,
+    "y": 6746.5,
+    "seite": "O"
+   }
+  ],
+  "eingeschlossen": [],
+  "an_wand": [],
+  "innen": []
+ },
+ {
+  "name": "Steinhag",
+  "art": "Stadt",
+  "material": "Steinmauer",
+  "fam": "stein",
+  "gebaeude": 82,
+  "ring": [
+   6940,
+   5827,
+   7071,
+   5950
+  ],
+  "umfang": 508,
+  "natuerlich": 16,
+  "tore": [
+   {
+    "x": 6980.5,
+    "y": 5827,
+    "seite": "N",
+    "breite": 34
+   },
+   {
+    "x": 7012.5,
+    "y": 5827,
+    "seite": "N",
+    "breite": 21
+   },
+   {
+    "x": 7054.5,
+    "y": 5827,
+    "seite": "N",
+    "breite": 33
+   },
+   {
+    "x": 7071,
+    "y": 5840.5,
+    "seite": "O",
+    "breite": 25
+   },
+   {
+    "x": 7071,
+    "y": 5901.5,
+    "seite": "O",
+    "breite": 4
+   },
+   {
+    "x": 7071,
+    "y": 5928.5,
+    "seite": "O",
+    "breite": 11
+   },
+   {
+    "x": 7060.5,
+    "y": 5950,
+    "seite": "S",
+    "breite": 2
+   },
+   {
+    "x": 6940,
+    "y": 5886.5,
+    "seite": "W",
+    "breite": 120
+   },
+   {
+    "x": 6940.0,
+    "y": 5918.0,
+    "seite": "W",
+    "breite": 3,
+    "weg": "?"
+   }
+  ],
+  "abkuerzungen": [
+   {
+    "x": 6968.5,
+    "y": 5950,
+    "seite": "S"
+   },
+   {
+    "x": 7014.5,
+    "y": 5950,
+    "seite": "S"
+   },
+   {
+    "x": 6940,
+    "y": 5932.5,
+    "seite": "W"
+   }
+  ],
+  "eingeschlossen": [],
+  "an_wand": [],
+  "innen": []
+ },
+ {
+  "name": "Hügelgrund",
+  "art": "Dorf",
+  "material": "Palisade",
+  "fam": "holz",
+  "gebaeude": 12,
+  "ring": [
+   6140,
+   5753,
+   6202,
+   5822
+  ],
+  "umfang": 262,
+  "natuerlich": 0,
+  "tore": [
+   {
+    "x": 6202,
+    "y": 5814.5,
+    "seite": "O",
+    "breite": 16
+   },
+   {
+    "x": 6150.5,
+    "y": 5822,
+    "seite": "S",
+    "breite": 2
+   },
+   {
+    "x": 6140,
+    "y": 5805.5,
+    "seite": "W",
+    "breite": 2
+   }
+  ],
+  "abkuerzungen": [
+   {
+    "x": 6175.5,
+    "y": 5753,
+    "seite": "N"
+   },
+   {
+    "x": 6202,
+    "y": 5770.5,
+    "seite": "O"
+   }
+  ],
+  "eingeschlossen": [
+   [
+    "baum",
+    "Eichen bei Hügelgrund",
+    6196,
+    5794
+   ],
+   [
+    "baum",
+    "Eichen bei Hügelgrund",
+    6202,
+    5790
+   ],
+   [
+    "ader",
+    "Kupfersenke bei Hügelgrund",
+    6190,
+    5776
+   ],
+   [
+    "ader",
+    "Kupfersenke bei Hügelgrund",
+    6186,
+    5776
+   ],
+   [
+    "ader",
+    "Kupfersenke bei Hügelgrund",
+    6188,
+    5772
+   ],
+   [
+    "kraut",
+    "huegelgrund_wegerich_1",
+    6160,
+    5816
+   ],
+   [
+    "kraut",
+    "huegelgrund_ringelblume_2",
+    6162,
+    5816
+   ],
+   [
+    "baum",
+    "Eichen bei Hügelgrund",
+    6196,
+    5794
+   ],
+   [
+    "baum",
+    "Eichen bei Hügelgrund",
+    6202,
+    5790
+   ],
+   [
+    "ader",
+    "Kupfersenke bei Hügelgrund",
+    6190,
+    5776
+   ],
+   [
+    "ader",
+    "Kupfersenke bei Hügelgrund",
+    6186,
+    5776
+   ],
+   [
+    "ader",
+    "Kupfersenke bei Hügelgrund",
+    6188,
+    5772
+   ]
+  ],
+  "an_wand": [
+   [
+    "baum",
+    "Eichen bei Hügelgrund",
+    6202,
+    5796
+   ],
+   [
+    "baum",
+    "Eichen bei Hügelgrund",
+    6202,
+    5790
+   ],
+   [
+    "baum",
+    "Eichen bei Hügelgrund",
+    6202,
+    5796
+   ],
+   [
+    "baum",
+    "Eichen bei Hügelgrund",
+    6202,
+    5790
+   ]
+  ],
+  "innen": []
+ },
+ {
+  "name": "Pechtann",
+  "art": "Dorf",
+  "material": "Palisade",
+  "fam": "holz",
+  "gebaeude": 7,
+  "ring": [
+   6448,
+   6079,
+   6491,
+   6113
+  ],
+  "umfang": 154,
+  "natuerlich": 0,
+  "tore": [
+   {
+    "x": 6477.5,
+    "y": 6079,
+    "seite": "N",
+    "breite": 4
+   },
+   {
+    "x": 6491,
+    "y": 6093.5,
+    "seite": "O",
+    "breite": 2
+   },
+   {
+    "x": 6460.5,
+    "y": 6113,
+    "seite": "S",
+    "breite": 6
+   },
+   {
+    "x": 6448.0,
+    "y": 6097.2,
+    "seite": "W",
+    "breite": 3,
+    "weg": "?"
+   }
+  ],
+  "abkuerzungen": [],
+  "eingeschlossen": [
+   [
+    "kraut",
+    "pechtann_moorgloeckchen_1",
+    6452,
+    6092
+   ]
+  ],
+  "an_wand": [],
+  "innen": []
+ },
+ {
+  "name": "Rotlehm",
+  "art": "Stadt",
+  "material": "Sandstein",
+  "fam": "sand",
+  "gebaeude": 47,
+  "ring": [
+   6768,
+   7291,
+   6903,
+   7381
+  ],
+  "umfang": 450,
+  "natuerlich": 0,
+  "tore": [
+   {
+    "x": 6832.5,
+    "y": 7291,
+    "seite": "N",
+    "breite": 6
+   },
+   {
+    "x": 6903,
+    "y": 7340.5,
+    "seite": "O",
+    "breite": 2
+   },
+   {
+    "x": 6837.5,
+    "y": 7381,
+    "seite": "S",
+    "breite": 118
+   },
+   {
+    "x": 6768,
+    "y": 7339.5,
+    "seite": "W",
+    "breite": 2
+   },
+   {
+    "x": 6790.0,
+    "y": 7381.0,
+    "seite": "S",
+    "breite": 3,
+    "weg": "?"
+   },
+   {
+    "x": 6870.0,
+    "y": 7381.0,
+    "seite": "S",
+    "breite": 3,
+    "weg": "?"
+   }
+  ],
+  "abkuerzungen": [
+   {
+    "x": 6775.5,
+    "y": 7291,
+    "seite": "N"
+   },
+   {
+    "x": 6890.5,
+    "y": 7381,
+    "seite": "S"
+   }
+  ],
+  "eingeschlossen": [],
+  "an_wand": [],
+  "innen": [
+   [
+    "laden",
+    "rotlehm_kraemer"
+   ]
+  ]
+ },
+ {
+  "name": "Dornhag",
+  "art": "Dorf",
+  "material": "Sandstein",
+  "fam": "sand",
+  "gebaeude": 9,
+  "ring": [
+   7270,
+   7388,
+   7313,
+   7424
+  ],
+  "umfang": 158,
+  "natuerlich": 0,
+  "tore": [
+   {
+    "x": 7279.5,
+    "y": 7388,
+    "seite": "N",
+    "breite": 6
+   },
+   {
+    "x": 7270,
+    "y": 7410.5,
+    "seite": "W",
+    "breite": 4
+   }
+  ],
+  "abkuerzungen": [],
+  "eingeschlossen": [],
+  "an_wand": [],
+  "innen": []
+ },
+ {
+  "name": "Rotbucht",
+  "art": "Stadt",
+  "material": "Planken",
+  "fam": "plank",
+  "gebaeude": 15,
+  "ring": [
+   7818,
+   7364,
+   7876,
+   7418
+  ],
+  "umfang": 224,
+  "natuerlich": 17,
+  "tore": [
+   {
+    "x": 7842.5,
+    "y": 7364,
+    "seite": "N",
+    "breite": 3
+   },
+   {
+    "x": 7818,
+    "y": 7387.5,
+    "seite": "W",
+    "breite": 2
+   }
+  ],
+  "abkuerzungen": [],
+  "eingeschlossen": [
+   [
+    "ader",
+    "Adern am Weg (Ockerlande 44)",
+    7840,
+    7416
+   ],
+   [
+    "ader",
+    "Adern am Weg (Ockerlande 44)",
+    7840,
+    7416
+   ]
+  ],
+  "an_wand": [
+   [
+    "ader",
+    "Adern am Weg (Ockerlande 44)",
+    7842,
+    7418
+   ],
+   [
+    "ader",
+    "Adern am Weg (Ockerlande 44)",
+    7838,
+    7420
+   ],
+   [
+    "ader",
+    "Adern am Weg (Ockerlande 44)",
+    7840,
+    7416
+   ],
+   [
+    "ader",
+    "Adern am Weg (Ockerlande 44)",
+    7842,
+    7418
+   ],
+   [
+    "ader",
+    "Adern am Weg (Ockerlande 44)",
+    7838,
+    7420
+   ],
+   [
+    "ader",
+    "Adern am Weg (Ockerlande 44)",
+    7840,
+    7416
+   ]
+  ],
+  "innen": []
+ },
+ {
+  "name": "Waldmark",
+  "art": "Stadt",
+  "material": "Palisade",
+  "fam": "holz",
+  "gebaeude": 18,
+  "ring": [
+   6414,
+   6412,
+   6486,
+   6461
+  ],
+  "umfang": 242,
+  "natuerlich": 0,
+  "tore": [
+   {
+    "x": 6447.5,
+    "y": 6461,
+    "seite": "S",
+    "breite": 2
+   }
+  ],
+  "abkuerzungen": [
+   {
+    "x": 6452.5,
+    "y": 6412,
+    "seite": "N"
+   },
+   {
+    "x": 6486,
+    "y": 6438.5,
+    "seite": "O"
+   }
+  ],
+  "eingeschlossen": [
+   [
+    "kraut",
+    "wegerich_1",
+    6458,
+    6430
+   ],
+   [
+    "kraut",
+    "wegerich_3",
+    6424,
+    6432
+   ],
+   [
+    "kraut",
+    "wegerich_4",
+    6436,
+    6438
+   ],
+   [
+    "kraut",
+    "wegerich_5",
+    6436,
+    6428
+   ],
+   [
+    "kraut",
+    "kraeutergarten_mondsalbei_1",
+    6464,
+    6438
+   ],
+   [
+    "kraut",
+    "kraeutergarten_glutwurz_1",
+    6466,
+    6438
+   ],
+   [
+    "kraut",
+    "kraeutergarten_splitterlilie_1",
+    6468,
+    6438
+   ],
+   [
+    "kraut",
+    "kraeutergarten_mondsalbei_2",
+    6464,
+    6441
+   ],
+   [
+    "kraut",
+    "kraeutergarten_glutwurz_2",
+    6466,
+    6441
+   ],
+   [
+    "kraut",
+    "kraeutergarten_splitterlilie_2",
+    6468,
+    6441
+   ]
+  ],
+  "an_wand": [],
+  "innen": [
+   [
+    "station",
+    "esse"
+   ],
+   [
+    "station",
+    "amboss"
+   ],
+   [
+    "station",
+    "brunnen_waldmark"
+   ],
+   [
+    "station",
+    "herd_taverne"
+   ],
+   [
+    "station",
+    "kessel_taverne"
+   ],
+   [
+    "station",
+    "huette_o_kessel"
+   ],
+   [
+    "station",
+    "kraeuterhaus_kessel"
+   ],
+   [
+    "station",
+    "baeckerei_ofen"
+   ],
+   [
+    "station",
+    "kraeutergarten_kessel"
+   ],
+   [
+    "laden",
+    "waldmark_kraemer"
+   ],
+   [
+    "kessel",
+    "kessel_kraeuterhaus"
+   ]
+  ]
+ },
+ {
+  "name": "Weidenhain",
+  "art": "Dorf",
+  "material": "Palisade",
+  "fam": "holz",
+  "gebaeude": 35,
+  "ring": [
+   6405,
+   6659,
+   6521,
+   6742
+  ],
+  "umfang": 398,
+  "natuerlich": 2,
+  "tore": [
+   {
+    "x": 6447.5,
+    "y": 6659,
+    "seite": "N",
+    "breite": 5
+   },
+   {
+    "x": 6521,
+    "y": 6686.5,
+    "seite": "O",
+    "breite": 2
+   },
+   {
+    "x": 6438.5,
+    "y": 6742,
+    "seite": "S",
+    "breite": 19
+   },
+   {
+    "x": 6405,
+    "y": 6696.5,
+    "seite": "W",
+    "breite": 4
+   },
+   {
+    "x": 6405,
+    "y": 6667.5,
+    "seite": "W",
+    "breite": 2
+   }
+  ],
+  "abkuerzungen": [
+   {
+    "x": 6481.5,
+    "y": 6742,
+    "seite": "S"
+   },
+   {
+    "x": 6484.5,
+    "y": 6659,
+    "seite": "N"
+   }
+  ],
+  "eingeschlossen": [
+   [
+    "baum",
+    "Linde im Steinring",
+    6446,
+    6678
+   ],
+   [
+    "licht",
+    "matt_1",
+    6448,
+    6680
+   ],
+   [
+    "licht",
+    "matt_2",
+    6456,
+    6680
+   ],
+   [
+    "licht",
+    "matt_3",
+    6450,
+    6684
+   ],
+   [
+    "licht",
+    "matt_4",
+    6456,
+    6682
+   ],
+   [
+    "kraut",
+    "lindenbluete_1",
+    6452,
+    6681
+   ]
+  ],
+  "an_wand": [],
+  "innen": [
+   [
+    "station",
+    "bindestein"
+   ],
+   [
+    "station",
+    "feuer_weidenhain"
+   ],
+   [
+    "station",
+    "huette_holz_51_kessel"
+   ],
+   [
+    "station",
+    "bauernhaus_52_ofen"
+   ],
+   [
+    "station",
+    "kraeuterhaus_54_kessel"
+   ],
+   [
+    "station",
+    "fachwerk_49_ofen"
+   ],
+   [
+    "station",
+    "huette_holz_63_kessel"
+   ],
+   [
+    "station",
+    "fachwerk_61_ofen"
+   ],
+   [
+    "station",
+    "bauernhaus_64_ofen"
+   ],
+   [
+    "station",
+    "kraeuterhaus_66_kessel"
+   ],
+   [
+    "station",
+    "bauernhaus_2_ofen"
+   ],
+   [
+    "station",
+    "fachwerk_73_ofen"
+   ],
+   [
+    "station",
+    "bauernhaus_76_ofen"
+   ],
+   [
+    "station",
+    "huette_holz_75_kessel"
+   ],
+   [
+    "station",
+    "ort_schuppen_werkbank"
+   ]
+  ]
+ },
+ {
+  "name": "Graufurt",
+  "art": "Stadt",
+  "material": "Steinmauer",
+  "fam": "stein",
+  "gebaeude": 6,
+  "ring": [
+   6664,
+   6516,
+   6712,
+   6571
+  ],
+  "umfang": 206,
+  "natuerlich": 0,
+  "tore": [
+   {
+    "x": 6689.5,
+    "y": 6516,
+    "seite": "N",
+    "breite": 20
+   },
+   {
+    "x": 6712,
+    "y": 6552.5,
+    "seite": "O",
+    "breite": 2
+   },
+   {
+    "x": 6664,
+    "y": 6551.5,
+    "seite": "W",
+    "breite": 2
+   },
+   {
+    "x": 6664,
+    "y": 6523.5,
+    "seite": "W",
+    "breite": 16
+   }
+  ],
+  "abkuerzungen": [
+   {
+    "x": 6687.5,
+    "y": 6571,
+    "seite": "S"
+   }
+  ],
+  "eingeschlossen": [],
+  "an_wand": [
+   [
+    "troedler",
+    "troedler_faehrhafen_graufurt",
+    6708,
+    6516
+   ]
+  ],
+  "innen": [
+   [
+    "station",
+    "schmiede_163_amboss"
+   ],
+   [
+    "station",
+    "herd_178"
+   ],
+   [
+    "station",
+    "werkbank_177"
+   ],
+   [
+    "station",
+    "kessel_179"
+   ],
+   [
+    "station",
+    "steinhaus_166_ofen"
+   ],
+   [
+    "station",
+    "steinhaus_167_ofen"
+   ]
+  ]
+ }
+]

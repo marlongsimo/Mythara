@@ -1,3 +1,6 @@
 __pycache__/
 node_modules/
 img/objekte3d/schriften/_tex/
+
+# Download-Pakete (PAKETE=1) gehen nur nach Cloudflare R2, nie ins Repo oder nach main (R2 Stufe A, 02.12.)
+echtzeit/pakete/
