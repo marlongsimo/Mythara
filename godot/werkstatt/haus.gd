@@ -208,7 +208,7 @@ func ui_bauen(c: VBoxContainer) -> void:
 	_ui.clear()
 	var t := Label.new()
 	t.text = "Haus bauen"
-	t.add_theme_font_size_override("font_size", 16)
+	t.theme_type_variation = "Kartentitel"
 	c.add_child(t)
 	var info := Label.new()
 	info.autowrap_mode = TextServer.AUTOWRAP_WORD
@@ -249,7 +249,7 @@ func ui_bauen(c: VBoxContainer) -> void:
 	g.add_child(ne)
 	_ui["name"] = ne
 	var sp := _knopf("💾 Speichern und setzen", speichern_und_setzen)
-	sp.add_theme_color_override("font_color", Color(0.7, 1.0, 0.7))
+	sp.theme_type_variation = "Haupt"
 	c.add_child(sp)
 	var h := Label.new()
 	h.text = "Das Haus steht in der Mitte des Bildes und hat Wand und Dach der Region. Nach dem Speichern klickst du es in die Welt; R dreht es (Tür in alle vier Richtungen)."

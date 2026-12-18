@@ -643,7 +643,7 @@ func speichern() -> void:
 func ui_bauen(c: VBoxContainer) -> void:
 	var t := Label.new()
 	t.text = titel
-	t.add_theme_font_size_override("font_size", 16)
+	t.theme_type_variation = "Kartentitel"
 	c.add_child(t)
 	var h := Label.new()
 	h.text = ("Grün Holz · braun Erz · hellblau Seelenlicht · blau Fisch · rosa Kräuter." if titel != "Stationen" else "Orange = Kochstellen, gelb = Werkstätten, Bank, Bankkisten, Friseur, lila = Kräuterkessel. Neue Kennungen ws_…; braucht eine Quest die Station, warnt Entf zuerst. „◆ Kartensymbol“ zeigt, wo das Symbol landet (setzt das Spiel selbst).") + "\nAnklicken = wählen, ziehen = verschieben, Entf = löschen.\nNeue Stelle: unter „Neu setzen“ die Art wählen oder eine Stelle wählen und „Gleiche dazu“, dann klicken."
@@ -703,7 +703,7 @@ func ui_bauen(c: VBoxContainer) -> void:
 	hw.text = "Diese Lagen liest der Server: nach dem Merge braucht es „Welt live“." + ("\nNach Verschieben von Esse, Amboss, Werkbank oder Bindestein erzeugt die Prüfung bedienstellen.json neu (steht im PR)." if titel == "Stationen" else "")
 	hw.autowrap_mode = TextServer.AUTOWRAP_WORD
 	hw.custom_minimum_size.x = 220
-	hw.modulate = Color(1, 1, 1, 0.7)
+	hw.theme_type_variation = "Leise"
 	c.add_child(hw)
 	_leiste_fuellen()
 
