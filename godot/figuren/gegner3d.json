@@ -304,30 +304,11 @@
   },
   "wegelagerer_knueppel": {
    "datei": "wegelagerer_knueppel3d",
-   "angriff": "angriff_axt",
-   "v2": {
-    "datei": "bandit_v2_knueppel",
-    "angriff": "angriff",
-    "modellHoehe": 1.85,
-    "kampf": {
-     "dauer": 1.5,
-     "kontakt": 1.04
-    }
-   }
+   "angriff": "angriff_axt"
   },
   "wegelagerer_schleuder": {
    "datei": "wegelagerer_schleuder3d",
-   "angriff": "dolchwurf",
-   "v2": {
-    "datei": "bandit_v2_bogen",
-    "angriff": "angriff",
-    "modellHoehe": 1.85,
-    "kampf": {
-     "dauer": 1.5,
-     "kontakt": 0.78
-    },
-    "hinweis": "Schleuder-Modell steht noch aus: bis dahin das Bogen-Modell (Banditen V2)"
-   }
+   "angriff": "dolchwurf"
   },
   "steinschlucker": {
    "datei": "steinschlucker3d",
