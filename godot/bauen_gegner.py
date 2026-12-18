@@ -13,11 +13,18 @@ modelle = {}; einzel = {}
 for _art, _e in json.load(open(os.path.join(HIER, "figuren", "gegner3d.json"), encoding="utf8"))["arten"].items():
     modelle[_art] = _e["datei"]
     einzel[_art] = {"angriff": _e.get("angriff", "angriff"), "variante": _e.get("variante", ""), "teile": list(_e.get("teile", [])),
-                    "mass": _e.get("mass"), "modellHoehe": _e.get("modellHoehe")}
+                    "mass": _e.get("mass"), "modellHoehe": _e.get("modellHoehe"), "kampf": _e.get("kampf"), "v2": _e.get("v2")}
 # alle Gegnerarten des Servers (MONSTER in config.ts) plus die der Plätze: auch Tiere (Kuh, Schaf …), die der Server überall aufstellen kann
 monster = set(re.findall(r'\n  ([a-z_0-9]+): \{ name:', cfg))
 monster |= set(re.findall(r"\n\s*MONSTER\.([a-z_0-9]+) = \{ name:", cfg))
 typen = sorted({a for p in g["plaetze"] for a in p["gegner"]} | (monster & set(modelle)))
+def _modell_kopieren(datei, quelle):
+    ziel = f"modelle/figuren/{os.path.basename(datei)}.glb"
+    if not os.path.exists(ziel):
+        os.makedirs("modelle/figuren", exist_ok=True); shutil.copy(quelle, ziel); tmp = ziel + ".tmp.glb"
+        subprocess.run(GT + ["dequantize", ziel, tmp], check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL); os.replace(tmp, ziel)
+    return ziel
+
 aus = {}; fehlt = []
 for t in typen:
     m = re.search(r'\n\s*(?:MONSTER\.)?' + re.escape(t) + r'(?::|\s*=)\s*\{[^\n]*?hoehe:\s*(\d+(?:\.\d+)?)[^\n]*?tempo:\s*(\d+(?:\.\d+)?)', cfg)
@@ -28,10 +35,7 @@ for t in typen:
         quelle = os.path.join(W, "img/figuren-echt3d", (datei or "") + ".glb")
     if not datei or not os.path.exists(quelle):
         fehlt.append(t); continue
-    ziel = f"modelle/figuren/{os.path.basename(datei)}.glb"
-    if not os.path.exists(ziel):
-        os.makedirs("modelle/figuren", exist_ok=True); shutil.copy(quelle, ziel); tmp = ziel + ".tmp.glb"
-        subprocess.run(GT + ["dequantize", ziel, tmp], check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL); os.replace(tmp, ziel)
+    ziel = _modell_kopieren(datei, quelle)
     # Größe wie das Web (held3d.ts, Maßstab = (mass || h) / (modellHoehe || json.hoehe || 1,8)); Godot skaliert mit h / basis (main._figur_bauen),
     # darum stehen hier Zielhöhe h (Meter, auch Trefferhöhe) und Modellhöhe basis; Maßstab = h / basis. Vorher fehlten mass und die echte Modellhöhe: Kühe, Wölfe usw. halb so groß, neue Bosse zu groß (Build 106).
     ev0 = einzel.get(t, {})
@@ -49,6 +53,14 @@ for t in typen:
             sicht = list(json.load(open(jf)).get("varianten", {}).get(ev["variante"], []))
     if sicht:
         aus[t]["sicht"] = sicht
+    # Banditen V2: Angriffsdauer und Kontaktzeitpunkt (Sekunden) nachladbar
+    if ev.get("kampf"):
+        aus[t]["angriff_dauer"] = ev["kampf"]["dauer"]; aus[t]["kontakt"] = ev["kampf"]["kontakt"]
+    # „v2“: neues Modell für in main.gd fest eingebaute Arten (App-Code nimmt es, sobald er „v2“ kennt; ältere Stände ignorieren den Schlüssel)
+    if ev.get("v2"):
+        v = ev["v2"]; vq = os.path.join(W, "img/figuren-echt3d", v["datei"] + ".glb")
+        aus[t]["v2"] = {"pfad": "res://" + _modell_kopieren(v["datei"], vq), "basis": v["modellHoehe"], "angriff": v.get("angriff", "angriff"),
+                        "angriff_dauer": v["kampf"]["dauer"], "kontakt": v["kampf"]["kontakt"]}
 ALIAS = {"karawanenraeuber": "bandit_dolch", "strandraeuber": "bandit_dolch", "wegelagerer": "wegelagerer_knueppel", "wolf": "steppenwolf"}   # im Spiel nur 2D-Ersatz: Probe nimmt ein ähnliches 3D-Modell
 plaetze = [[round(p["x"] - 6400, 1), round(p["y"] - 6400, 1), [ALIAS.get(a, a) for a in p["gegner"] if a in aus or a in ALIAS], str(p.get("stufe", ""))] for p in g["plaetze"]]
 plaetze = [p for p in plaetze if p[2]]
