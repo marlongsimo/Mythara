@@ -277,14 +277,14 @@
    "datei": "fuchs3d",
    "angriff": "angriff"
  ,
-   "mass": 1.042,
+   "mass": 1.89,
    "tempo": 2.0
   },
   "wildschwein": {
    "datei": "wildschwein3d",
    "angriff": "angriff"
  ,
-   "mass": 1.458,
+   "mass": 2.31,
    "tempo": 1.7
   },
   "wegelagerer_knueppel": {
