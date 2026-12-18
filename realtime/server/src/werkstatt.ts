@@ -1,6 +1,7 @@
 /*
  * Riftmere – Werkstatt-Schnittstelle (Leitstelle/Welt & Werkstatt 18.12., „Server statt App“): nur lesend und rechnend, ohne Spielerdaten.
- *  GET  /werkstatt/daten?art=gegner|beute|laeden → die WIRKSAMEN Werte (TS + Anpassung) und je angepasstem Pfad { ts, wert } (woher er kommt)
+ *  GET  /werkstatt/daten?art=gegner|beute|laeden → die WIRKSAMEN Werte (TS + Anpassung), je angepasstem Pfad { ts, wert } (woher er kommt)
+ *       und rahmen: { "<feldpfad ohne Id>": { min, max, ganz?, paar? } } (Eingabegrenzen)
  *  POST /werkstatt/pruefen  { datei: "gegner"|"beute"|"laeden", inhalt } → { ok, fehler: [{ pfad, text }], warnungen } (Werkstatt blockiert bei ok:false)
  * Zugang: Kopf „authorization: Bearer <WERKSTATT_SCHLUESSEL>“ (Umgebung des Servers; fehlt er dort, ist die Schnittstelle aus: 503).
  * Bremse: 60 Anfragen je Minute und Adresse, Body höchstens 256 KB. Texte „Deutsch | English“.
@@ -9,7 +10,7 @@ import type { IncomingMessage, ServerResponse } from "node:http";
 import { timingSafeEqual } from "node:crypto";
 import { MONSTER } from "../../shared/config";
 import { LAEDEN } from "../../shared/laeden";
-import { anpassungPruefen, ANPASSUNG_BASIS, type AnpassungsDatei } from "../../shared/anpassung";
+import { anpassungPruefen, ANPASSUNG_BASIS, ANPASSUNG_FELDER, type AnpassungsDatei } from "../../shared/anpassung";
 
 const DATEIEN: AnpassungsDatei[] = ["gegner", "beute", "laeden"], BODY_MAX = 256 * 1024, JE_MINUTE = 60;
 const quelle = (d: AnpassungsDatei) => (d === "laeden" ? LAEDEN : MONSTER) as unknown as Record<string, unknown>;
@@ -19,7 +20,12 @@ function schluesselOk(req: IncomingMessage): boolean { const soll = process.env.
   if (!soll || ist.length !== soll.length) return false; return timingSafeEqual(Buffer.from(ist), Buffer.from(soll)); }
 
 /** Die wirksamen Werte einer Datei – und woher die angepassten kommen */
-export function werkstattDaten(d: AnpassungsDatei): { art: AnpassungsDatei; werte: Record<string, unknown>; angepasst: Record<string, { ts: unknown; wert: unknown }> } {
+/** Erlaubter Rahmen je Feldpfad (ohne Id), z. B. "v2.staerke" → { min, max, ganz } – die Werkstatt zeigt ihn als Eingabegrenze */
+export function werkstattRahmen(d: AnpassungsDatei): Record<string, { min: number; max: number; ganz?: boolean; paar?: boolean }> {
+  const aus: Record<string, { min: number; max: number; ganz?: boolean; paar?: boolean }> = {}, geh = (o: Record<string, unknown>, p: string[]) => {
+    for (const [k, v] of Object.entries(o)) { if (v && typeof v === "object" && "min" in v && "max" in v) aus[[...p, k].join(".")] = v as never; else if (v && typeof v === "object") geh(v as Record<string, unknown>, [...p, k]); } };
+  geh(ANPASSUNG_FELDER[d], []); return aus; }
+export function werkstattDaten(d: AnpassungsDatei): { art: AnpassungsDatei; werte: Record<string, unknown>; angepasst: Record<string, { ts: unknown; wert: unknown }>; rahmen: ReturnType<typeof werkstattRahmen> } {
   const werte: Record<string, unknown> = {};
   if (d === "gegner") for (const [k, M] of Object.entries(MONSTER)) werte[k] = { name: M.name, stufe: M.stufe, lp: M.lp, tempo: M.tempo, ...(M.v2 ? { v2: M.v2 } : {}), ...(M.widerstand ? { widerstand: M.widerstand } : {}) };
   else if (d === "beute") for (const [k, M] of Object.entries(MONSTER)) { if (!M.drops) continue; const je = new Map<string, { g: string; chance: number; anzahl: [number, number] }>();
@@ -30,7 +36,7 @@ export function werkstattDaten(d: AnpassungsDatei): { art: AnpassungsDatei; wert
     if (d === "gegner") { wert = MONSTER[teile[0]] as unknown; for (const k of teile.slice(1)) wert = wert && (wert as Record<string, unknown>)[k]; }
     else { const L = (werte[teile[0]] || []) as Record<string, unknown>[], e = L.find((x) => x.g === teile[1]); wert = e && e[teile[2]]; }
     angepasst[p] = { ts, wert }; }
-  return { art: d, werte, angepasst }; }
+  return { art: d, werte, angepasst, rahmen: werkstattRahmen(d) }; }
 
 /** Antwortet auf /werkstatt/…; false: nicht zuständig */
 export function werkstattAnfrage(req: IncomingMessage, res: ServerResponse): boolean {
