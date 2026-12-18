@@ -55,7 +55,7 @@ const schutz = [];
 for (const n of DOERFER) { const g = REG[n]; for (const i of g.spiel.interaktionen) schutz.push([g.x0 + i.x, g.y0 + i.y, 3]); for (const f of g.spiel.figuren || []) schutz.push([g.x0 + f.x, g.y0 + f.y, 3]);
   for (const s of g.spiel.kollision?.sperren || []) schutz.push([g.x0 + (s.x0 + s.x1) / 2, g.y0 + (s.y0 + s.y1) / 2, Math.hypot(s.x1 - s.x0, s.y1 - s.y0) / 2 + 2]); }
 for (const s of BED) schutz.push([s.x, s.y, 3]);
-for (const f of ["kraeuter_standorte.json", "troedler_standorte.json", "seelenlicht_standorte.json"]) if (existsSync(join(WELT, f))) { const j = JSON.parse(readFileSync(join(WELT, f), "utf8")); for (const p of [...(j.stellen || []), ...(j.standorte || []), ...(j.lichter || [])]) schutz.push([p.x, p.y, 3]); }
+for (const f of ["kraeuter_standorte.json", "troedler_standorte.json", "../shared/seelenlicht_standorte.json"]) if (existsSync(join(WELT, f))) { const j = JSON.parse(readFileSync(join(WELT, f), "utf8")); for (const p of [...(j.stellen || []), ...(j.standorte || []), ...(j.lichter || [])]) schutz.push([p.x, p.y, 3]); }
 for (const f of ["../shared/bergbau_standorte.json", "../shared/holz_standorte.json"]) if (existsSync(join(WELT, f))) { const s = JSON.stringify(JSON.parse(readFileSync(join(WELT, f), "utf8"))); for (const m of s.matchAll(/"x":([\d.]+),"y":([\d.]+)/g)) schutz.push([+m[1], +m[2], 3.5]); }
 const alleObj = []; for (const n of DOERFER) { const g = REG[n]; for (const o of g.obj) if (!o.id.startsWith("ort_d_")) alleObj.push([g.x0 + o.x, g.y0 + o.y, o]); }
 const neu = [], flaechen = [];
