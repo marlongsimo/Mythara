@@ -15,6 +15,7 @@
   "bank": 70.0,
   "schild_zusatz": 0.4,
   "schild_max": 1.0,
+  "besonders_vorrang": 0.5,
   "kontor_felder": 1.8,
   "irrwisch": 60.0
  },

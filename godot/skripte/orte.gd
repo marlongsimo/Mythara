@@ -242,7 +242,7 @@ func tipp(bild: Vector2, p: Vector3, kamera: Camera3D, held_pos: Vector3) -> boo
 	var best = _interaktion_bei(p)
 	if best != null:
 		var tuer: bool = best.size() > 6 and best[6] is Dictionary
-		if not tuer and String(best[1]) != "eingang":
+		if not tuer and String(best[1]) != "eingang" and not besonders(best):
 			_chat(String(best[5]))   # Schild/Hausinschrift: Text zeigen, der Held läuft trotzdem dorthin (kein toter Tipp)
 			return false
 		_interaktion_tun(best, held)
@@ -304,20 +304,56 @@ func npc_bei(p: Vector2) -> String:
 
 ## Interaktion (Schild, Stein, Eingang, Tür) am Bodenpunkt p; null = keine
 func _interaktion_bei(p: Vector3):
-	var best = null
-	var bd := 1e9
+	var alle := _interaktionen_bei(p)
+	return alle[0] if not alle.is_empty() else null
+
+## Besondere Interaktionen mit eigener Handlung (Jagdtafel, Splitterstein, Lichtergrotte): Vorrang vor Lesetexten und Tippweite wie Türen.
+## Fehler Build 2.2 (Nutzer 18.12.): in Weidenhain steht die Jagdtafel 2,5 Felder neben der Mühlentür – der Tipp auf die Tafel traf die Tür
+## („Muehle tuer“ / „Lesen“ → Jagdmeisterin → Jagd-Laden), und ein kurzer Tipp auf die Tafel zeigte nur ihren Text.
+static func besonders(ia: Array) -> bool:
+	var n := String(ia[0])
+	return n.begins_with("jagdtafel_") or n.begins_with("splitterstein_") or n.begins_with("lichtergrotte_")
+
+## Alle Interaktionen unter dem Bodenpunkt, nach Abstand; besondere bekommen tipp.besonders_vorrang (Felder) gutgeschrieben.
+## Jagdtafel: Abstand auch zum Modell (netz/jagd.json tafeln x/y) – der Interaktionspunkt liegt 1,2 Felder vor dem Brett, und der Finger auf dem
+## hohen Brett trifft den Boden dahinter (Kamera von Süden).
+func _interaktionen_bei(p: Vector3) -> Array:
+	var treffer: Array = []
+	var tafeln := _tafel_orte()
+	var vorrang := Werte.zahl("tipp.besonders_vorrang", 0.5)
 	for ia in interaktionen:
 		if String(ia[0]).contains("bankschalter"):
 			continue   # die Bankschalter sind Stationen mit eigenem Treffer (tipp/ziele), kein Lesetext
 		var d := Vector2(float(ia[2]) - p.x, float(ia[3]) - p.z).length()
+		if tafeln.has(String(ia[0])):
+			d = minf(d, (tafeln[String(ia[0])] as Vector2).distance_to(Vector2(p.x, p.z)))
 		var tuer: bool = ia.size() > 6 and ia[6] is Dictionary
 		# Lesetexte (Schilder, Haustüren) fangen nur einen Tipp ganz nah am Ding ab; sonst schluckten sie jeden Tipp im Haus ohne Ziel (Fehlerliste B1)
 		var zu := Werte.zahl("tipp.schild_zusatz", 0.4)
-		var radius := float(ia[4]) + zu if (tuer or String(ia[1]) == "eingang") else minf(float(ia[4]) + zu, Werte.zahl("tipp.schild_max", 1.0))
-		if d <= radius and d < bd:
-			bd = d
-			best = ia
-	return best
+		var radius := float(ia[4]) + zu if (tuer or String(ia[1]) == "eingang" or besonders(ia)) else minf(float(ia[4]) + zu, Werte.zahl("tipp.schild_max", 1.0))
+		if d <= radius:
+			treffer.append([d - (vorrang if besonders(ia) else 0.0), ia])
+	treffer.sort_custom(func(a, b): return a[0] < b[0])
+	return treffer.map(func(t): return t[1])
+
+var _tafeln = null
+## Lage der Jagdtafel-Modelle (netz/jagd.json, Godot-Felder): id → Vector2
+func _tafel_orte() -> Dictionary:
+	if _tafeln == null:
+		_tafeln = {}
+		var j = JSON.parse_string(FileAccess.get_file_as_string("res://netz/jagd.json")) if FileAccess.file_exists("res://netz/jagd.json") else null
+		if j is Dictionary:
+			for t in j.get("tafeln", []):
+				_tafeln[String(t.get("id", ""))] = Vector2(float(t["x"]), float(t["y"]))
+	return _tafeln
+
+## Anzeigename eines Lesetexts: erster Satz des Texts (kurz), sonst die Kennung lesbar
+static func lese_name(ia: Array) -> String:
+	var t := Tx.wahl(String(ia[5])) if ia.size() > 5 else ""
+	var satz := t.get_slice(".", 0).strip_edges()
+	if satz != "" and satz.length() <= 40:
+		return satz
+	return String(ia[0]).capitalize().replace("_", " ").replace("Tuer", "Tür").replace("Muehle", "Mühle")
 
 ## Text lesen bzw. bei Türen/Treppen/Höhleneingängen: erst hinlaufen, dann (bei Boss-Räumen: Wahlfenster) hineinspringen. Netz.hingehen verwirft die Ankunft bei neuem Ziel.
 func _interaktion_tun(ia: Array, held: Vector2) -> void:
@@ -458,8 +494,9 @@ func ziele(bild: Vector2, p: Vector3, kamera: Camera3D, held_pos: Vector3) -> Ar
 	var ko := kontor_bei(p)
 	if not ko.is_empty():
 		aus.append({"art": "bank", "name": String(ko.get("name", Tx.t("Handelskontor"))), "farbe": "objekt", "server_ziel": FigurenMenue.objekt_ziel("kontor", String(ko.get("id", "")), Vector2.INF), "aktionen": [{"text": Tx.t("Handelskontor öffnen"), "sym": "⚖", "haupt": true, "tat": func(): _kontor_oeffnen(ko, held)}]})
-	var ia = _interaktion_bei(p)
-	if ia != null and not str(ia[0]).contains("wegstein"):
+	for ia in _interaktionen_bei(p).slice(0, 3):
+		if str(ia[0]).contains("wegstein"):
+			continue
 		var tuer: bool = ia.size() > 6 and ia[6] is Dictionary
 		var knopf: String = String(ia[6].get("knopf", "")) if tuer else ""
 		var iaa: Array = ia
@@ -476,7 +513,7 @@ func ziele(bild: Vector2, p: Vector3, kamera: Camera3D, held_pos: Vector3) -> Ar
 			aus.append({"art": "schild", "name": String(st.get("name", "")), "farbe": "objekt", "server_ziel": FigurenMenue.objekt_ziel("bindestein", str(ia[0]), Vector2.INF),
 				"aktionen": [{"text": Tx.t("Gebunden") if frei else (Tx.t("Binden (%d Splitter)") % int(Netz.splitternetz().get("preis", 250))), "sym": "💎", "haupt": true, "tat": func(): _interaktion_tun(iaa, held)}]})
 		else:
-			aus.append({"art": "tuer" if tuer else "schild", "name": str(ia[0]).capitalize().replace("_", " "), "farbe": "objekt", "server_ziel": FigurenMenue.objekt_ziel("tuer" if tuer else "schild", str(ia[0]), Vector2.INF),
+			aus.append({"art": "tuer" if tuer else "schild", "name": lese_name(ia), "farbe": "objekt", "server_ziel": FigurenMenue.objekt_ziel("tuer" if tuer else "schild", str(ia[0]), Vector2.INF),
 				"aktionen": [{"text": knopf if knopf != "" else ("Eintreten" if tuer else "Lesen"), "sym": "🚪" if tuer else "📜", "haupt": true, "tat": func(): _interaktion_tun(iaa, held)}]})
 	return aus
 
