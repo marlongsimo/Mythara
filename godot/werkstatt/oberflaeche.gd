@@ -45,6 +45,7 @@ const REITER := [
 	["haus", "🏡", "Haus", "9", "Größe, Geschosse, Dach und Anbau einstellen – das Haus erscheint in der Mitte. „Speichern und setzen“, dann in die Welt klicken."],
 	["stationen", "🔨", "Stationen", "8", "Station unter „Neu setzen“ wählen → in die Welt klicken. Vorhandene anklicken zum Verschieben oder Löschen."],
 	["einstellungen", "⚙", "Einstellungen", "0", "Werte der App ändern (Tippflächen, Bildfarbe, Fenster …), ohne neuen Build: ändern → Veröffentlichen → Nachladen."],
+	["neuigkeiten", "📰", "Neuigkeiten", "-", "Meldungen für die Willkommensseite schreiben: Titel, Datum, Bild, Text. Veröffentlichen → Merge → erscheint auf riftmere.de (Web, Desktop, App)."],
 ]
 const BREITE_REITER := 92
 const BREITE_LINKS := 280
@@ -99,6 +100,7 @@ func _ready() -> void:
 	_status.add_theme_constant_override("outline_size", 5)
 	ebene.add_child(_status)
 	w.einstellungen.ui_seite(ebene)
+	w.neuigkeiten.ui_seite(ebene)
 
 func _panel(farbe := Color(0.11, 0.1, 0.09, 0.88)) -> PanelContainer:
 	var p := PanelContainer.new()
@@ -331,6 +333,7 @@ func modus_setzen(m: String) -> void:
 	w.stationen.sichtbar(m == "stationen")
 	w.hausgen.sichtbar(m == "haus")
 	w.einstellungen.sichtbar(m == "einstellungen")
+	w.neuigkeiten.sichtbar(m == "neuigkeiten")
 
 ## Einheitlich: Knöpfe zum Anlegen („Neu …“, „Gleiche dazu“) groß und grün, oben in der linken Leiste
 func _neu_knoepfe_gross(c: Node) -> void:
@@ -761,6 +764,10 @@ func _aktualisieren() -> void:
 func _datei_name(p: String) -> String:
 	if p == "godot/netz/einstellungen.json":
 		return "Einstellungen (App-Werte)"
+	if p == "echtzeit/neuigkeiten.json":
+		return "Neuigkeiten (Willkommensseite)"
+	if p.begins_with("img/echtzeit/start/"):
+		return "Neuigkeiten-Bild " + p.get_file()
 	var arten := {"gelaende.txt": "Boden", "hoehen.json": "Höhen", "objekte.json": "Objekte", "spiel.json": "Figuren/Spiel"}
 	if p.begins_with("realtime/welt/regionen/"):
 		var teile := p.trim_prefix("realtime/welt/regionen/").split("/")

@@ -313,7 +313,8 @@ func veroeffentlichen(quelle, beschreibung: String, melde: Callable, pfade: Arra
 	for p in pfade:
 		i += 1
 		melde.call("Sende %d von %d …" % [i, pfade.size()])
-		var b := await _anfrage(HTTPClient.METHOD_POST, API + "/git/blobs", {"content": quelle.text(p), "encoding": "utf-8"})
+		var inhalt: Dictionary = {"content": Marshalls.raw_to_base64(quelle.roh(p)), "encoding": "base64"} if quelle.ist_binaer(p) else {"content": quelle.text(p), "encoding": "utf-8"}
+		var b := await _anfrage(HTTPClient.METHOD_POST, API + "/git/blobs", inhalt)
 		if b["code"] != 201:
 			return {"ok": false, "fehler": "Datei %s nicht gesendet (%d)" % [p, b["code"]]}
 		eintraege.append({"path": p, "mode": "100644", "type": "blob", "sha": String(b["json"]["sha"])})
