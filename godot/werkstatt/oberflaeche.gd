@@ -50,6 +50,7 @@ const REITER := [
 	["einstellungen", "⚙", "Einstellungen", "0", "Werte der App ändern (Tippflächen, Bildfarbe, Fenster …), ohne neuen Build: ändern → Veröffentlichen → Nachladen."],
 	["neuigkeiten", "📰", "Neuigkeiten", "-", "Meldungen für die Willkommensseite schreiben: Titel, Datum, Bild, Text. Veröffentlichen → Merge → erscheint auf riftmere.de (Web, Desktop, App)."],
 	["gegner", "👹", "Gegner", "=", "Gegner links wählen, Werte rechts ändern (Leben, Tempo, Kampfwerte, Abwehr). Nur Abweichungen vom Grundwert werden gespeichert. Prüfen → Veröffentlichen."],
+	["spawn", "🗺", "Spawn-Gebiete", "[", "Wo welche Gegner stehen: Reichweite, Stufenband je Land, Gegnerarten je Gelände. Nach dem Merge läuft gegnerplaetze.py."],
 ]
 const Stil := preload("res://werkstatt/stil.gd")
 const BREITE_REITER := 172
@@ -95,6 +96,7 @@ func _ready() -> void:
 	w.einstellungen.ui_seite(ebene)
 	w.neuigkeiten.ui_seite(ebene)
 	w.gegner.ui_seite(ebene)
+	w.spawn.ui_seite(ebene)
 
 func _panel(_farbe := Color(0, 0, 0, 0)) -> PanelContainer:
 	var p := PanelContainer.new()
@@ -203,7 +205,7 @@ func _reiter_bauen() -> void:
 	var gruppe := ButtonGroup.new()
 	var abschnitt := ""
 	for r in REITER:
-		var a := "App und Inhalte" if r[0] in ["einstellungen", "neuigkeiten", "gegner"] else "Welt"
+		var a := "App und Inhalte" if r[0] in ["einstellungen", "neuigkeiten", "gegner", "spawn"] else "Welt"
 		if a != abschnitt:
 			abschnitt = a
 			var l := Label.new()
@@ -366,6 +368,7 @@ func modus_setzen(m: String) -> void:
 	w.einstellungen.sichtbar(m == "einstellungen")
 	w.neuigkeiten.sichtbar(m == "neuigkeiten")
 	w.gegner.sichtbar(m == "gegner")
+	w.spawn.sichtbar(m == "spawn")
 	statusleiste_aktualisieren()
 
 ## Einheitlich: Knöpfe zum Anlegen („Neu …“, „Gleiche dazu“) groß und grün, oben in der linken Leiste
@@ -791,6 +794,8 @@ func _aktualisieren() -> void:
 func _datei_name(p: String) -> String:
 	if p == "godot/netz/einstellungen.json":
 		return "Einstellungen (App-Werte)"
+	if p == "realtime/welt/gegnerplaetze_regeln.json":
+		return "Spawn-Gebiete (Regeln)"
 	if p == "realtime/shared/anpassung/gegner.json":
 		return "Gegner-Werte (Anpassung)"
 	if p == "echtzeit/neuigkeiten.json":

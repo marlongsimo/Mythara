@@ -21,6 +21,7 @@ const Mauern := preload("res://werkstatt/mauern.gd")
 const EinstellungenSeite := preload("res://werkstatt/einstellungen.gd")
 const NeuigkeitenSeite := preload("res://werkstatt/neuigkeiten.gd")
 const GegnerSeite := preload("res://werkstatt/gegner.gd")
+const SpawnSeite := preload("res://werkstatt/spawn.gd")
 const ServerZugang := preload("res://werkstatt/server.gd")
 
 var quelle: Quelle
@@ -40,6 +41,7 @@ var github: GitHub
 var einstellungen: EinstellungenSeite   ## Reiter „Einstellungen“ (einstellungen.gd)
 var neuigkeiten: NeuigkeitenSeite       ## Reiter „Neuigkeiten“ (neuigkeiten.gd)
 var gegner: GegnerSeite                 ## Reiter „Gegner“ (gegner.gd)
+var spawn: SpawnSeite                   ## Reiter „Spawn-Gebiete“ (spawn.gd)
 var server: ServerZugang                ## Werkstatt-Schnittstelle des Spielservers (server.gd)
 var haupt: Node3D        ## main.gd (Spielwelt)
 var bib := {}            ## Bibliothek: id -> Eintrag
@@ -133,6 +135,8 @@ func _ready() -> void:
 	gegner = GegnerSeite.new(self)
 	gegner.server = server
 	add_child(gegner)
+	spawn = SpawnSeite.new(self)
+	add_child(spawn)
 	github = GitHub.new()
 	add_child(github)
 	ui = Oberflaeche.new(self)
@@ -1005,6 +1009,8 @@ func _taste(k: InputEventKey) -> bool:
 			ui.modus_setzen("neuigkeiten"); return true
 		KEY_EQUAL:
 			ui.modus_setzen("gegner"); return true
+		KEY_BRACKETLEFT:
+			ui.modus_setzen("spawn"); return true
 	return false
 
 # ───────────────────────── Auswahl-Rahmen in 3D ─────────────────────────
