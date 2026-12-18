@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Gegner der ganzen Welt: Gegnerplätze (realtime/welt/gegnerplaetze.json) + Modelle der Gegnerarten (client/src/welt3d/held3d.ts GEGNER3D) + Werte
+"""Gegner der ganzen Welt: Gegnerplätze (realtime/welt/gegnerplaetze.json) + Modelle der Gegnerarten (figuren/gegner3d.json) + Werte
 (shared/config.ts MONSTER). Schreibt daten/welt/gegner.json und kopiert die glb-Modelle nach modelle/figuren/ (entpackt).
 Aufruf: python3 bauen_gegner.py"""
 import json, os, re, shutil, subprocess
@@ -7,21 +7,13 @@ HIER = os.path.dirname(os.path.abspath(__file__)); os.chdir(HIER)
 import sys as _sys; _sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); from pfade import WURZEL as W
 GT = os.environ.get("GLTF_TRANSFORM", "npx --yes @gltf-transform/cli@4").split()
 g = json.load(open(os.path.join(W, "realtime/welt/gegnerplaetze.json")))
-held = open(os.path.join(W, "realtime/client/src/welt3d/held3d.ts"), encoding="utf8").read()
 cfg = open(os.path.join(W, "realtime/shared/config.ts"), encoding="utf8").read()
+# Modelle der Gegnerarten: eigene Quelle figuren/gegner3d.json (Aufräumen 18.12.; vorher Regex über den eingefrorenen Web-Client held3d.ts GEGNER3D)
 modelle = {}; einzel = {}
-for m in re.finditer(r'\b([a-z_0-9]+):\s*\{\s*datei:\s*"([^"]+)"([^}]*)\}', held):
-    modelle[m.group(1)] = m.group(2); rest = m.group(3)
-    a = re.search(r'angriff:\s*"([^"]+)"', rest); v = re.search(r'variante:\s*"([^"]+)"', rest); t = re.search(r'teile:\s*\[([^\]]*)\]', rest)
-    einzel[m.group(1)] = {"angriff": a.group(1) if a else "angriff", "variante": v.group(1) if v else "", "teile": re.findall(r'"([^"]+)"', t.group(1)) if t else []}
-    ms = re.search(r'\bmass:\s*(\d+(?:\.\d+)?)', rest); mh = re.search(r'\bmodellHoehe:\s*(\d+(?:\.\d+)?)', rest)
-    einzel[m.group(1)]["mass"] = float(ms.group(1)) if ms else None
-    einzel[m.group(1)]["modellHoehe"] = float(mh.group(1)) if mh else None
-# Bosse ohne Eintrag in held3d.ts (Web zeigt sie nur 2D): Godot nimmt die fertigen Modelle aus img/figuren-echt3d (Etappe 2, Skilling-Bosse)
-# Modellhöhe im Bild gemessen (Godot, Maßstab 1 neben 1,8-m-Kapsel): Kernbaum ca. 8 m, Steinbohrer ca. 4,7 m; Zielhöhe aus MONSTER.hoehe (3,5 m bzw. 3,3 m)
-for _t, (_d, _mh) in {"kernbaum": ("kranker_kernbaum3d", 8.0), "bohrwurm": ("steinbohrer3d", 4.7)}.items():
-    if _t not in modelle:
-        modelle[_t] = _d; einzel[_t] = {"angriff": "angriff", "variante": "", "teile": [], "mass": None, "modellHoehe": _mh}
+for _art, _e in json.load(open(os.path.join(HIER, "figuren", "gegner3d.json"), encoding="utf8"))["arten"].items():
+    modelle[_art] = _e["datei"]
+    einzel[_art] = {"angriff": _e.get("angriff", "angriff"), "variante": _e.get("variante", ""), "teile": list(_e.get("teile", [])),
+                    "mass": _e.get("mass"), "modellHoehe": _e.get("modellHoehe")}
 # alle Gegnerarten des Servers (MONSTER in config.ts) plus die der Plätze: auch Tiere (Kuh, Schaf …), die der Server überall aufstellen kann
 monster = set(re.findall(r'\n  ([a-z_0-9]+): \{ name:', cfg))
 monster |= set(re.findall(r"\n\s*MONSTER\.([a-z_0-9]+) = \{ name:", cfg))

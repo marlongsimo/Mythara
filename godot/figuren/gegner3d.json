@@ -1,0 +1,391 @@
+{
+ "_hinweis": "Modelle der Gegnerarten für Godot (bauen_gegner.py liest NUR diese Datei; Aufräumen 18.12.: vorher aus dem eingefrorenen Web-Client held3d.ts GEGNER3D). Je Art: datei (Modell unter img/figuren-echt3d ohne .glb), angriff (Animation, Standard „angriff“), variante (Baukasten-Variante), teile (sichtbare Teile), mass (Zielhöhe in Metern statt MONSTER.hoehe), modellHoehe (Höhe des Modells). Neue Gegnerart: hier eintragen.",
+ "arten": {
+  "bandit_dolch": {
+   "datei": "bandit_baukasten3d",
+   "angriff": "stich",
+   "variante": "messerstecher"
+  },
+  "mooshocker": {
+   "datei": "mooshocker3d",
+   "angriff": "kopfstoss",
+   "mass": 2.0
+  },
+  "schlammkroete": {
+   "datei": "schlammkroete3d",
+   "angriff": "zunge"
+  },
+  "kroetchen": {
+   "datei": "schlammkroete3d",
+   "angriff": "zunge"
+  },
+  "irrlicht": {
+   "datei": "irrlicht3d",
+   "angriff": "angriff"
+  },
+  "moorleiche": {
+   "datei": "moorleiche3d",
+   "angriff": "faustschlag"
+  },
+  "alte_unke": {
+   "datei": "alte_unke3d",
+   "angriff": "zunge"
+  },
+  "kornsack": {
+   "datei": "kornsack3d",
+   "angriff": "treffer"
+  },
+  "alwine": {
+   "datei": "alwine3d",
+   "angriff": "zauber"
+  },
+  "pluenderer": {
+   "datei": "bandit_baukasten3d",
+   "angriff": "stich",
+   "variante": "messerstecher"
+  },
+  "schwarzer_ole": {
+   "datei": "bandit3d_schwarzer_ole",
+   "angriff": "hieb2h"
+  },
+  "waldgolem": {
+   "datei": "waldgolem3d",
+   "angriff": "faustschlag"
+  },
+  "bandit_spaeher": {
+   "datei": "bandit_baukasten3d",
+   "angriff": "bogen",
+   "variante": "bogenschuetze"
+  },
+  "bandit_schlaeger": {
+   "datei": "bandit_baukasten3d",
+   "angriff": "hieb1h",
+   "variante": "schwertkaempfer"
+  },
+  "bandit_armbrust": {
+   "datei": "bandit_baukasten3d",
+   "angriff": "schiessen",
+   "variante": "armbrustschuetze"
+  },
+  "rotmantel": {
+   "datei": "banditenboss3d",
+   "angriff": "hieb2h",
+   "modellHoehe": 2.28
+  },
+  "kuh": {
+   "datei": "kuh3d",
+   "angriff": "angriff",
+   "mass": 2.0
+  },
+  "zielscheibe": {
+   "datei": "zielscheibe3d",
+   "angriff": "angriff",
+   "mass": 2.0
+  },
+  "puppe_nah": {
+   "datei": "../objekte3d/ankerholm/uebungspuppe_rot",
+   "angriff": "angriff",
+   "mass": 1.8
+  },
+  "puppe_fern": {
+   "datei": "../objekte3d/ankerholm/uebungspuppe_gruen",
+   "angriff": "angriff",
+   "mass": 1.8
+  },
+  "puppe_magie": {
+   "datei": "../objekte3d/ankerholm/uebungspuppe_blau",
+   "angriff": "angriff",
+   "mass": 1.8
+  },
+  "moorrabe": {
+   "datei": "moorrabe3d",
+   "angriff": "sturz"
+  },
+  "rabenpriester_novize": {
+   "datei": "rabenpriester_novize3d",
+   "angriff": "zauber_stab"
+  },
+  "rabenpriester_akoluth": {
+   "datei": "rabenpriester_akoluth3d",
+   "angriff": "bogen"
+  },
+  "rabenpriester_akoluth_speer": {
+   "datei": "rabenpriester_akoluth_speer3d",
+   "angriff": "stich2h"
+  },
+  "kerkermeister": {
+   "datei": "kerkermeister3d",
+   "angriff": "stich2h"
+  },
+  "federmutter": {
+   "datei": "rabenpriester_federmutter3d",
+   "angriff": "zauber_stab",
+   "modellHoehe": 3.73
+  },
+  "oberster_rabenpriester": {
+   "datei": "oberster_rabenpriester3d",
+   "angriff": "doppelhieb",
+   "mass": 2.2,
+   "modellHoehe": 2.17
+  },
+  "schlickkrebs": {
+   "datei": "schlickkrebs3d",
+   "angriff": "angriff"
+  },
+  "splitterreiher": {
+   "datei": "splitterreiher3d",
+   "angriff": "angriff"
+  },
+  "turmwaechter": {
+   "datei": "turmwaechter3d",
+   "angriff": "stich2h"
+  },
+  "gruenlicht": {
+   "datei": "gruenlicht3d",
+   "angriff": "angriff"
+  },
+  "heidewolf": {
+   "datei": "heidewolf3d",
+   "angriff": "angriff"
+  },
+  "rudelfuehrer": {
+   "datei": "rudelfuehrer3d",
+   "angriff": "angriff"
+  },
+  "wiedergaenger": {
+   "datei": "wiedergaenger3d",
+   "angriff": "stich2h"
+  },
+  "deserteur_schwert": {
+   "datei": "deserteur3d",
+   "angriff": "stich",
+   "variante": "deserteur_schwert"
+  },
+  "deserteur_armbrust": {
+   "datei": "deserteur3d",
+   "angriff": "schiessen",
+   "variante": "deserteur_armbrust"
+  },
+  "tjark": {
+   "datei": "tjark3d",
+   "angriff": "hieb2h",
+   "modellHoehe": 3.18
+  },
+  "grabwaechter": {
+   "datei": "grabwaechter3d",
+   "angriff": "stich2h"
+  },
+  "grauer_hauptmann": {
+   "datei": "grauer_hauptmann3d",
+   "angriff": "stich2h",
+   "modellHoehe": 3.28
+  },
+  "sandkriecher": {
+   "datei": "sandkriecher3d",
+   "angriff": "angriff"
+  },
+  "glutskorpion": {
+   "datei": "glutskorpion3d",
+   "angriff": "angriff"
+  },
+  "karawanenraeuber_saebel": {
+   "datei": "wuestenkaempfer3d",
+   "angriff": "hieb1h",
+   "variante": "saebelkaempfer"
+  },
+  "karawanenraeuber_bogen": {
+   "datei": "wuestenkaempfer3d",
+   "angriff": "bogen",
+   "variante": "bogenschuetze"
+  },
+  "glutgeist": {
+   "datei": "glutgeist3d",
+   "angriff": "angriff"
+  },
+  "sandfuerst": {
+   "datei": "sandfuerst3d",
+   "angriff": "angriff"
+  },
+  "turmmeister": {
+   "datei": "turmmeister3d",
+   "angriff": "angriff"
+  },
+  "sandmutter": {
+   "datei": "sandmutter3d",
+   "angriff": "angriff",
+   "mass": 2.4,
+   "modellHoehe": 1.71
+  },
+  "strandkrabbe": {
+   "datei": "strandkrabbe3d",
+   "angriff": "angriff"
+  },
+  "riesenkrabbe": {
+   "datei": "riesenkrabbe3d",
+   "angriff": "angriff"
+  },
+  "seevogel": {
+   "datei": "seevogel3d",
+   "angriff": "sturz"
+  },
+  "strandraeuber_saebel": {
+   "datei": "strandraeuber_saebel3d",
+   "angriff": "angriff"
+  },
+  "strandraeuber_armbrust": {
+   "datei": "strandraeuber_armbrust3d",
+   "angriff": "schiessen"
+  },
+  "mangrovenlurch": {
+   "datei": "mangrovenlurch3d",
+   "angriff": "angriff"
+  },
+  "wrackkapitaen": {
+   "datei": "wrackkapitaen3d",
+   "angriff": "angriff",
+   "modellHoehe": 3.09
+  },
+  "feldhase": {
+   "datei": "feldhase3d",
+   "angriff": "angriff",
+   "mass": 1.33
+  },
+  "kraehenschwarm": {
+   "datei": "kraehe3d",
+   "angriff": "sturz"
+  },
+  "wildbienen_schwarm": {
+   "datei": "wildbienen3d",
+   "angriff": "angriff"
+  },
+  "schilfkroete": {
+   "datei": "schilfkroete3d",
+   "angriff": "kopfstoss"
+  },
+  "fuchs": {
+   "datei": "fuchs3d",
+   "angriff": "angriff",
+   "mass": 1.89
+  },
+  "wildschwein": {
+   "datei": "wildschwein3d",
+   "angriff": "angriff",
+   "mass": 2.31
+  },
+  "wegelagerer_knueppel": {
+   "datei": "wegelagerer_knueppel3d",
+   "angriff": "angriff_axt"
+  },
+  "wegelagerer_schleuder": {
+   "datei": "wegelagerer_schleuder3d",
+   "angriff": "dolchwurf"
+  },
+  "steinschlucker": {
+   "datei": "steinschlucker3d",
+   "angriff": "faustschlag"
+  },
+  "graupelz": {
+   "datei": "graupelz3d",
+   "angriff": "angriff"
+  },
+  "schaf": {
+   "datei": "schaf3d",
+   "angriff": "treffer",
+   "mass": 2.64
+  },
+  "ente": {
+   "datei": "ente3d",
+   "angriff": "laufen",
+   "mass": 1.56
+  },
+  "steppenwolf": {
+   "datei": "steppenwolf3d",
+   "angriff": "angriff",
+   "mass": 2.0
+  },
+  "ockerhyaene": {
+   "datei": "ockerhyaene3d",
+   "angriff": "angriff",
+   "mass": 2.0
+  },
+  "hochlandwidder": {
+   "datei": "hochlandwidder3d",
+   "angriff": "angriff",
+   "mass": 2.0
+  },
+  "hochlandbaer": {
+   "datei": "hochlandbaer3d",
+   "angriff": "angriff",
+   "mass": 2.59
+  },
+  "klippenadler": {
+   "datei": "klippenadler3d",
+   "angriff": "sturz",
+   "mass": 2.0
+  },
+  "grumhold": {
+   "datei": "grumhold3d",
+   "angriff": "angriff",
+   "mass": 2.0,
+   "modellHoehe": 1.76
+  },
+  "felsbrocken_waechter": {
+   "datei": "felsbrocken_waechter3d",
+   "angriff": "faustschlag",
+   "mass": 2.0
+  },
+  "sturmschwinge": {
+   "datei": "sturmschwinge3d",
+   "angriff": "angriff",
+   "mass": 2.0
+  },
+  "frostwitwe": {
+   "datei": "frostwitwe3d",
+   "angriff": "zauber",
+   "mass": 2.0,
+   "modellHoehe": 3.16
+  },
+  "eissplitter_waechter": {
+   "datei": "eissplitter_waechter3d",
+   "angriff": "faustschlag",
+   "mass": 2.0
+  },
+  "bergtroll": {
+   "datei": "bergtroll3d",
+   "angriff": "faustschlag",
+   "mass": 2.38
+  },
+  "tundraelch": {
+   "datei": "tundraelch3d",
+   "angriff": "angriff",
+   "mass": 2.0
+  },
+  "frostwolf": {
+   "datei": "frostwolf3d",
+   "angriff": "angriff",
+   "mass": 2.0
+  },
+  "eisgolem": {
+   "datei": "eisgolem3d",
+   "angriff": "faustschlag",
+   "mass": 2.0
+  },
+  "knochenwaechter": {
+   "datei": "knochenwaechter3d",
+   "angriff": "angriff"
+  },
+  "drakling": {
+   "datei": "drakling3d",
+   "angriff": "angriff",
+   "mass": 2.0
+  },
+  "kernbaum": {
+   "datei": "kranker_kernbaum3d",
+   "modellHoehe": 8.0
+  },
+  "bohrwurm": {
+   "datei": "steinbohrer3d",
+   "modellHoehe": 4.7
+  }
+ }
+}
