@@ -36,7 +36,7 @@ console.log("\nWüstenwind");
 console.log("\nNischenwaffen (Nutzer 18.12.)");
 { const N = (id, ref, g) => geo(g.map((x) => dps(id, x))) / geo(g.map((x) => dps(ref, x))), NAH = ["mooshocker", "splitterreiher", "turmwaechter"], FERN = ["bandit_dolch", "gruenlicht", "turmwaechter"];
   for (const [id, ref, g, lo, hi, t] of [["klinge_hauptmann", "eidschwert", NAH, 1.05, 1.2, 4], ["echoschneide", "eidschwert_mythisch", NAH, 1.1, 1.25, 3], ["rabenschwinge", "eidschwert_episch", NAH, 0.85, 0.98, 4],
-    ["eisenwacht_schildbogen", "sternarmbrust_episch", FERN, 0.9, 1.0, 5], ["seelenbogen", "mondkurzbogen_mythisch", FERN, 1.1, 1.25, 4], ["steingolembogen", "mondlangbogen_legendaer", FERN, 0.98, 1.1, 6]]) {
+    ["eisenwacht_schildbogen", "sternarmbrust_episch", FERN, 0.9, 1.0, 6], ["seelenbogen", "mondkurzbogen_mythisch", FERN, 1.1, 1.25, 4], ["steingolembogen", "mondlangbogen_legendaer", FERN, 0.98, 1.1, 6]]) {
     const v = N(id, ref, g), T = M.GEGENSTAENDE[id].waffe.ticks; check(v >= lo && v <= hi && T === t, `${id}: Takt ${T}, ${pct(v)} % ggü. ${ref} (${pct(lo)} … ${pct(hi)} %)`); } }
 console.log("\nStil-Sets (mythisch)");
 { const s = "_mythisch", GEG = ["bergtroll", "turmwaechter", "eisgolem", "splitterreiher", "glutgeist"];
