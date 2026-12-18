@@ -655,6 +655,78 @@
    "art": "zahl",
    "standard": 9.0
   },
+  "interaktion.regeln": {
+   "art": "liste",
+   "standard": [
+    {
+     "wenn": {
+      "praefix": "jagdtafel_"
+     },
+     "radius": "voll",
+     "vorrang": 0.5,
+     "tipp": "handlung",
+     "modell": "jagd"
+    },
+    {
+     "wenn": {
+      "praefix": "splitterstein_"
+     },
+     "radius": "voll",
+     "vorrang": 0.5,
+     "tipp": "handlung"
+    },
+    {
+     "wenn": {
+      "praefix": "brunnen_"
+     },
+     "radius": 2.2,
+     "vorrang": 0.0,
+     "tipp": "text"
+    },
+    {
+     "wenn": {
+      "praefix": "lichtergrotte_"
+     },
+     "radius": "voll",
+     "vorrang": 0.5,
+     "tipp": "handlung"
+    },
+    {
+     "wenn": {
+      "tuer": true
+     },
+     "radius": "voll",
+     "vorrang": 0.0,
+     "tipp": "handlung"
+    },
+    {
+     "wenn": {
+      "art": "eingang"
+     },
+     "radius": "voll",
+     "vorrang": 0.0,
+     "tipp": "handlung"
+    },
+    {
+     "wenn": {},
+     "radius": "eng",
+     "vorrang": 0.0,
+     "tipp": "text"
+    }
+   ]
+  },
+  "interaktion.versatz": {
+   "art": "wert",
+   "standard": {}
+  },
+  "interaktion.radius": {
+   "art": "wert",
+   "standard": {}
+  },
+  "interaktion.namen": {
+   "art": "wert",
+   "standard": {}
+  },
   "effekte.an": {
    "art": "an",
    "standard": true

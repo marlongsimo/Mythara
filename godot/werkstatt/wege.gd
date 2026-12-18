@@ -345,7 +345,7 @@ func speichern() -> void:
 func ui_bauen(c: VBoxContainer) -> void:
 	var t := Label.new()
 	t.text = "Wege"
-	t.add_theme_font_size_override("font_size", 16)
+	t.theme_type_variation = "Kartentitel"
 	c.add_child(t)
 	var h := Label.new()
 	h.text = "Fluss: Weg mit Boden „Wasser“ ziehen.\nPunkt ziehen = verschieben\nAlt+Klick auf Linie = Punkt einfügen\nShift+Klick = verlängern bzw. abzweigen\nEntf = Punkt (oder Weg) löschen\nGrau = Wege der Welt-Skripte (nur Anzeige)\nDein Weg wird in den Boden gemalt."
