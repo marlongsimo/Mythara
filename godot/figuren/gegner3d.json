@@ -1,17 +1,19 @@
 {
- "_hinweis": "Modelle der Gegnerarten für Godot (bauen_gegner.py liest NUR diese Datei; Aufräumen 18.12.: vorher aus dem eingefrorenen Web-Client held3d.ts GEGNER3D). Je Art: datei (Modell unter img/figuren-echt3d ohne .glb), angriff (Animation, Standard „angriff“), variante (Baukasten-Variante), teile (sichtbare Teile), mass (Zielhöhe in Metern statt MONSTER.hoehe), modellHoehe (Höhe des Modells). Neue Gegnerart: hier eintragen.",
+ "_hinweis": "Modelle der Gegnerarten für Godot (bauen_gegner.py liest NUR diese Datei; Aufräumen 18.12.: vorher aus dem eingefrorenen Web-Client held3d.ts GEGNER3D). Je Art: datei (Modell unter img/figuren-echt3d ohne .glb), angriff (Animation, Standard „angriff“), variante (Baukasten-Variante), teile (sichtbare Teile), mass (Zielhöhe in Metern statt MONSTER.hoehe), modellHoehe (Höhe des Modells). Neue Gegnerart: hier eintragen. Banditen V2 (18.12.): datei „bandit_v2_*“, Bewegungen heißen ruhe/gehen/angriff/treffer/tod (Umbenennung durch fabrik/banditen_v2.py). kampf.dauer = Länge des Angriffs in Sekunden, kampf.kontakt = Zeitpunkt von Treffer bzw. Schussauslösung ab Clipbeginn (nachladbar, kommen in gegner.json).",
  "arten": {
   "bandit_dolch": {
-   "datei": "bandit_baukasten3d",
-   "angriff": "stich",
-   "variante": "messerstecher"
- ,
+   "datei": "bandit_v2_dolch",
+   "angriff": "angriff",
+   "modellHoehe": 1.85,
+   "kampf": {
+    "dauer": 0.75,
+    "kontakt": 0.29
+   },
    "tempo": 1.5
   },
   "mooshocker": {
    "datei": "mooshocker3d",
-   "angriff": "kopfstoss"
- ,
+   "angriff": "kopfstoss",
    "mass": 2.0,
    "tempo": 0.8
   },
@@ -44,9 +46,13 @@
    "angriff": "zauber"
   },
   "pluenderer": {
-   "datei": "bandit_baukasten3d",
-   "angriff": "stich",
-   "variante": "messerstecher"
+   "datei": "bandit_v2_schwert",
+   "angriff": "angriff",
+   "modellHoehe": 1.85,
+   "kampf": {
+    "dauer": 1.083,
+    "kontakt": 0.54
+   }
   },
   "schwarzer_ole": {
    "datei": "bandit3d_schwarzer_ole",
@@ -54,29 +60,37 @@
   },
   "waldgolem": {
    "datei": "waldgolem3d",
-   "angriff": "faustschlag"
- ,
+   "angriff": "faustschlag",
    "mass": 2.792,
    "tempo": 0.8
   },
   "bandit_spaeher": {
-   "datei": "bandit_baukasten3d",
-   "angriff": "bogen",
-   "variante": "bogenschuetze"
- ,
-   "tempo": 1.6,
-   "ruhe": "ruhe_bogen",
-   "lauf": "gehen_bogen"
+   "datei": "bandit_v2_bogen",
+   "angriff": "angriff",
+   "modellHoehe": 1.85,
+   "kampf": {
+    "dauer": 1.5,
+    "kontakt": 0.78
+   },
+   "tempo": 1.6
   },
   "bandit_schlaeger": {
-   "datei": "bandit_baukasten3d",
-   "angriff": "hieb1h",
-   "variante": "schwertkaempfer"
+   "datei": "bandit_v2_knueppel",
+   "angriff": "angriff",
+   "modellHoehe": 1.85,
+   "kampf": {
+    "dauer": 1.5,
+    "kontakt": 1.04
+   }
   },
   "bandit_armbrust": {
-   "datei": "bandit_baukasten3d",
-   "angriff": "schiessen",
-   "variante": "armbrustschuetze"
+   "datei": "bandit_v2_armbrust",
+   "angriff": "angriff",
+   "modellHoehe": 1.85,
+   "kampf": {
+    "dauer": 1.5,
+    "kontakt": 0.78
+   }
   },
   "rotmantel": {
    "datei": "banditenboss3d",
@@ -275,28 +289,24 @@
   },
   "fuchs": {
    "datei": "fuchs3d",
-   "angriff": "angriff"
- ,
+   "angriff": "angriff",
    "mass": 1.89,
    "tempo": 2.0
   },
   "wildschwein": {
    "datei": "wildschwein3d",
-   "angriff": "angriff"
- ,
+   "angriff": "angriff",
    "mass": 2.31,
    "tempo": 1.7
   },
   "wegelagerer_knueppel": {
    "datei": "wegelagerer_knueppel3d",
-   "angriff": "angriff_axt"
- ,
+   "angriff": "angriff_axt",
    "tempo": 1.5
   },
   "wegelagerer_schleuder": {
    "datei": "wegelagerer_schleuder3d",
-   "angriff": "dolchwurf"
- ,
+   "angriff": "dolchwurf",
    "tempo": 1.5
   },
   "steinschlucker": {

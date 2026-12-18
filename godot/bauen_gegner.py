@@ -13,7 +13,7 @@ modelle = {}; einzel = {}
 for _art, _e in json.load(open(os.path.join(HIER, "figuren", "gegner3d.json"), encoding="utf8"))["arten"].items():
     modelle[_art] = _e["datei"]
     einzel[_art] = {"angriff": _e.get("angriff", "angriff"), "variante": _e.get("variante", ""), "teile": list(_e.get("teile", [])),
-                    "mass": _e.get("mass"), "modellHoehe": _e.get("modellHoehe"), "tempo": _e.get("tempo"), "ruhe": _e.get("ruhe"), "lauf": _e.get("lauf")}
+                    "mass": _e.get("mass"), "modellHoehe": _e.get("modellHoehe"), "tempo": _e.get("tempo"), "ruhe": _e.get("ruhe"), "lauf": _e.get("lauf"), "kampf": _e.get("kampf")}
 # alle Gegnerarten des Servers (MONSTER in config.ts) plus die der Plätze: auch Tiere (Kuh, Schaf …), die der Server überall aufstellen kann
 monster = set(re.findall(r'\n  ([a-z_0-9]+): \{ name:', cfg))
 monster |= set(re.findall(r"\n\s*MONSTER\.([a-z_0-9]+) = \{ name:", cfg))
@@ -52,6 +52,8 @@ for t in typen:
     for k in ("ruhe", "lauf"):   # eigene Ruhe-/Laufbewegung je Art (z. B. Späher mit Bogen), sonst ruhe/gehen
         if ev.get(k):
             aus[t][k] = ev[k]
+    if ev.get("kampf"):   # Banditen V2 u. a.: Länge des Angriffs und Zeitpunkt von Treffer/Schussauslösung (Sekunden ab Clipbeginn), die App liest sie je Art
+        aus[t]["angriff_dauer"] = ev["kampf"]["dauer"]; aus[t]["kontakt"] = ev["kampf"]["kontakt"]
 ALIAS = {"karawanenraeuber": "bandit_dolch", "strandraeuber": "bandit_dolch", "wegelagerer": "wegelagerer_knueppel", "wolf": "steppenwolf"}   # im Spiel nur 2D-Ersatz: Probe nimmt ein ähnliches 3D-Modell
 plaetze = [[round(p["x"] - 6400, 1), round(p["y"] - 6400, 1), [ALIAS.get(a, a) for a in p["gegner"] if a in aus or a in ALIAS], str(p.get("stufe", ""))] for p in g["plaetze"]]
 plaetze = [p for p in plaetze if p[2]]
