@@ -942,3 +942,4 @@ Ersetzt die bisherige Beute-Regel für die Skilling-Bosse. Axt und Spitzhacke al
 - **Klickflächen ohne Build** (Nutzer 18.12., nach dem Jagdtafel-Fehler): Trefferradien, Vorrang zwischen Objekten, Klickflächen je Objekt, Standard-Aktion beim Tippen und Anzeigenamen sind nachladbare Daten statt fester Werte im Code. Eine CI-Prüfung stellt sicher, dass jede Interaktion in ihrem Modell bzw. ihrer Klickfläche liegt.
 - **Werkstatt-Aussehen** (Nutzer 18.12.): schöner, moderner, übersichtlicher; ein gemeinsamer Stil für alle Reiter (zentrale Theme-Datei). Erst ein Entwurfsbild, dann umstellen. Der Mac-Build der Werkstatt kommt erst, wenn alle Editoren fertig sind.
 - **Werkstatt-Stil freigegeben** (Nutzer 18.12., „Stil passt gut“): Seitenleiste mit Symbolen, Karten, Statusleiste, hell und dunkel.
+- **Dreiecks-Budget in Godot** (Nutzer 18.12., ersetzt die 1.000–1.200 vom 08.12. aus der Web-Zeit): normale Gegner **4.000–6.000** Dreiecke, Bosse **10.000–15.000**.
