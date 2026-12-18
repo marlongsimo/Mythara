@@ -14,7 +14,7 @@ func _ready() -> void:
 	_pruef(Spielzustand.jagd.get("auftrag", {}).get("ist") == 4 and int(Spielzustand.jagd.marken) == 9, "Stand übernommen")
 	Netz._jagd({"t": "jagd", "abschuss": {"typ": "wolf", "ist": 5, "soll": 12}})
 	_pruef(int(Spielzustand.jagd.auftrag.ist) == 5, "Abschuss zählt hoch")
-	Netz._jagd({"t": "jagd", "angebote": [{"nr": 0, "typ": "wolf", "name": "Wolf", "stufe": 6, "n": 12, "lohn": {"splitter": 180, "marken": 3}, "regionen": []}, {"nr": 1, "typ": "alte_unke", "name": "Alte Unke", "stufe": 9, "n": 5, "lohn": {"splitter": 240, "marken": 4}, "regionen": []}, {"nr": 2, "typ": "alwine", "name": "Alwine", "stufe": 11, "n": 3, "lohn": {"splitter": 300, "marken": 5}, "regionen": []}]})
+	Netz._jagd({"t": "jagd", "angebote": [{"nr": 0, "typ": "wolf", "name": "Wolf", "stufe": 6, "n": 12, "lohn": {"splitter": 180, "marken": 3}, "regionen": []}, {"nr": 1, "typ": "mooshocker", "name": "Mooshocker", "stufe": 9, "n": 5, "lohn": {"splitter": 240, "marken": 4}, "regionen": []}, {"nr": 2, "typ": "waldgolem", "name": "Waldgolem", "stufe": 11, "n": 3, "lohn": {"splitter": 300, "marken": 5}, "regionen": []}]})
 	_pruef(String(gezeigt[0].get("art", "")) == "angebote" and (gezeigt[0].angebote as Array).size() == 3, "Angebote → Fenster")
 	Netz._jagd({"t": "jagd", "dialog": "schonAuftrag", "tafel": "jagdtafel_weidenhain", "auftrag": A, "kosten": 5, "genug": true, "marken": 9})
 	_pruef(String(gezeigt[0].get("art", "")) == "dialog" and String(gezeigt[0].tafel) == "jagdtafel_weidenhain", "schonAuftrag → Dialog der Jagdmeisterin")

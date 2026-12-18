@@ -272,7 +272,7 @@ static func testdaten(v: String) -> Dictionary:
 		return {"art": "angebote", "angebote": [
 			{"nr": 0, "typ": "wolf", "name": "Wolf", "stufe": 6, "n": 12, "lohn": {"splitter": 180, "marken": 3}, "regionen": ["waldweg"]},
 			{"nr": 1, "typ": "bandit_armbrust", "name": "Armbrust-Bandit", "stufe": 9, "n": 8, "lohn": {"splitter": 240, "marken": 4}, "regionen": []},
-			{"nr": 2, "typ": "alte_unke", "name": "Alte Unke", "stufe": 11, "n": 5, "lohn": {"splitter": 300, "marken": 5}, "regionen": []}]}
+			{"nr": 2, "typ": "mooshocker", "name": "Mooshocker", "stufe": 11, "n": 5, "lohn": {"splitter": 300, "marken": 5}, "regionen": []}]}
 	if v == "dialog":
 		return {"art": "dialog", "tafel": "jagdtafel_weidenhain", "kosten": 5, "genug": true}
 	return {"art": "stand"}
