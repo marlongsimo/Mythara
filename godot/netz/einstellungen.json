@@ -23,6 +23,10 @@
   "blase_grund": 3.5,
   "blase_je_zeichen": 0.06,
   "blase_max": 9.0,
+  "blase_zeichen": 60,
+  "blase_pixel": 0.0055,
+  "blase_schrift": 44,
+  "blase_hoehe": 2.7,
   "saetze": {
    "wache": [
     "Alles ruhig hier. Halt die Augen offen, Wanderer. | All quiet here. Keep your eyes open, traveller.",
@@ -239,6 +243,17 @@
   "leuchten_s": 0.6,
   "text_mass": 0.86,
   "texte": {}
+ },
+ "chat": {
+  "_hinweis": "Sprechblase bei Chat-Nachrichten über dem Sprecher (figuren.gd): blase_kanaele = Kanäle mit Blase (oeffentlich, gruppe, fluestern), Größe (pixel, schrift, hoehe in Feldern), Länge (zeichen) und Dauer (grund + je_zeichen, höchstens max, Sekunden)",
+  "blase_kanaele": ["oeffentlich"],
+  "blase_zeichen": 60,
+  "blase_pixel": 0.0055,
+  "blase_schrift": 44,
+  "blase_hoehe": 2.7,
+  "blase_grund": 3.5,
+  "blase_je_zeichen": 0.06,
+  "blase_max": 9.0
  },
  "effekte": {
   "_hinweis": "Effekt-Baukasten (figuren/effekte.gd, Rezepte netz/effekte.json): an = alle Kampf-Effekte, wackeln = Kamerawackeln (dazu die Schalter des Spielers in den Einstellungen)",

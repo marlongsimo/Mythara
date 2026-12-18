@@ -22,22 +22,36 @@ func starten(h) -> void:
 	kampf.starten(h, self)
 
 ## Sprechblase über dem Sprecher bei öffentlichem Chat (Web: blase3d in welt3d/mitspieler.ts – höchstens 60 Zeichen, 3,5 s + 60 ms je Zeichen, höchstens 9 s).
-## Die Kennung des Senders kommt als Zahl (JSON-Zahl kann Float sein) – deshalb int(): Schlüssel von Spielzustand.spieler und Netz._held_id sind int.
+## Fehler bis Build 121 (Mitschnitt 18.12.): der Server schickt {t:"chat", kanal:"oeffentlich", i:<Welt-Kennung>, von:<Name>}. Die Figuren stehen aber unter
+## der Kampfwelt-Kennung (Held: Netz._held_id, Mitspieler: Spieler_<id>) – die Nummern passten nie, die Blase brach still ab.
+## Jetzt: eigene Nachricht über die Welt-Kennung aus „ich“ (Netz._ich.id) oder den eigenen Namen, Mitspieler über den Namen (von).
+## Nachladbar: chat.blase_kanaele (welche Kanäle eine Blase bekommen), Größe und Dauer (chat.blase_*).
 func _blase(zeile: Dictionary) -> void:
-	if String(zeile.get("kanal", "")) != "oeffentlich" or haupt == null:
+	if haupt == null or not (String(zeile.get("kanal", "")) in Werte.liste("chat.blase_kanaele", ["oeffentlich"])):
 		return
+	var wurzel := blase_ziel(zeile)
+	if wurzel != null:
+		_blase_an(wurzel, String(zeile.get("text", "")), "chat")
+
+## Figur zum Sprecher einer Chat-Zeile oder null
+func blase_ziel(zeile: Dictionary) -> Node3D:
+	var von := String(zeile.get("von", ""))
 	var idr = zeile.get("id", -1)
-	if not (idr is int or idr is float) or int(idr) < 0:
-		return
-	var sid := int(idr)
-	var wurzel: Node3D = null
-	if sid == Netz._held_id and haupt.held != null and not haupt.held.is_empty():
-		wurzel = haupt.held["wurzel"]
-	elif knoten.has("Spieler_%s" % str(sid)):
-		wurzel = (knoten["Spieler_%s" % str(sid)]["fg"] as Dictionary)["wurzel"]
-	if wurzel == null or not is_instance_valid(wurzel):
-		return
-	_blase_an(wurzel, String(zeile.get("text", "")))
+	var nr := int(idr) if (idr is int or idr is float) else -1
+	var ich: Dictionary = Netz._ich if Netz._ich is Dictionary else {}
+	var eigen := (nr >= 0 and ich.has("id") and nr == int(ich["id"])) or (von != "" and von == String(ich.get("name", "")))
+	var wurzel = null
+	if eigen:
+		if haupt.held != null and not haupt.held.is_empty():
+			wurzel = haupt.held["wurzel"]
+	else:
+		for id in Spielzustand.spieler:
+			if von != "" and String((Spielzustand.spieler[id] as Dictionary).get("name", "")) == von and knoten.has("Spieler_%s" % str(id)):
+				wurzel = (knoten["Spieler_%s" % str(id)]["fg"] as Dictionary)["wurzel"]
+				break
+	if wurzel is Node3D and is_instance_valid(wurzel):
+		return wurzel
+	return null
 
 ## Sprechblase über einer festen Figur (Npc_<id>), z. B. ihr Spruch beim Ansprechen
 func npc_blase(id: String, text: String) -> void:
@@ -47,8 +61,10 @@ func npc_blase(id: String, text: String) -> void:
 		if w is Node3D and is_instance_valid(w):
 			_blase_an(w, text)
 
-func _blase_an(wurzel: Node3D, text: String) -> void:
-	text = text.substr(0, 58) + "…" if text.length() > 60 else text
+## art: "npc" (Spruch beim Ansprechen) oder "chat" – Größe und Dauer je Art nachladbar (npc.blase_* bzw. chat.blase_*)
+func _blase_an(wurzel: Node3D, text: String, art := "npc") -> void:
+	var mx := int(Werte.zahl(art + ".blase_zeichen", 60.0))
+	text = text.substr(0, mx - 2) + "…" if text.length() > mx else text
 	if text.strip_edges() == "":
 		return
 	var alt := wurzel.get_node_or_null("Sprechblase")
@@ -60,17 +76,17 @@ func _blase_an(wurzel: Node3D, text: String) -> void:
 	l.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	l.no_depth_test = true
 	l.fixed_size = false
-	l.pixel_size = 0.0055
-	l.font_size = 44
+	l.pixel_size = Werte.zahl(art + ".blase_pixel", 0.0055)
+	l.font_size = int(Werte.zahl(art + ".blase_schrift", 44.0))
 	l.outline_size = 14
 	l.outline_modulate = Color(0.12, 0.07, 0.03, 0.95)
 	l.modulate = Color("fff3d8")
 	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	l.width = 520.0
-	l.position = Vector3(0, 2.7, 0)
+	l.position = Vector3(0, Werte.zahl(art + ".blase_hoehe", 2.7), 0)
 	l.render_priority = 10
 	wurzel.add_child(l)
-	var dauer := minf(Werte.zahl("npc.blase_max", 9.0), Werte.zahl("npc.blase_grund", 3.5) + float(text.length()) * Werte.zahl("npc.blase_je_zeichen", 0.06))
+	var dauer := minf(Werte.zahl(art + ".blase_max", 9.0), Werte.zahl(art + ".blase_grund", 3.5) + float(text.length()) * Werte.zahl(art + ".blase_je_zeichen", 0.06))
 	var tw := l.create_tween()
 	tw.tween_interval(dauer)
 	tw.tween_property(l, "modulate:a", 0.0, 0.4)
