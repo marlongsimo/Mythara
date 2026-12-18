@@ -64,14 +64,48 @@ func _boss_effekt(art: String, e: Dictionary) -> void:
 		effekte.ausloesen("ereignis", fx if fx != "" else art, ctx)
 
 ## eine Bewegung für kurze Zeit über die Grundbewegung legen
-func _bewegung(fg: Dictionary, name: String, dauer: float) -> void:
+func _bewegung(fg: Dictionary, name: String, dauer: float, tempo: float = 1.0) -> void:
 	if fg.is_empty() or fg.get("ap") == null:
 		return
 	var ap: AnimationPlayer = fg["ap"]
 	if not ap.has_animation(name):
 		return
 	fg["ueber"] = name
-	fg["ueber_bis"] = Time.get_ticks_msec() + int(dauer * 1000.0)
+	fg["ueber_tempo"] = tempo   # main._anim spielt die Bewegung mit diesem Tempo (Gegner: gegner_tempo)
+	fg["ueber_bis"] = Time.get_ticks_msec() + int(dauer / maxf(tempo, 0.05) * 1000.0)
+
+## Abspieltempo einer Gegnerbewegung (was = angriff | treffer | tod), nachladbar (Wunsch des Nutzers 18.12., Banditen V2):
+## 1. einstellungen.json kampf.gegner_tempo[art][was], 2. gegner.json typen[art].<was>_tempo, 3. automatisch:
+## Angriff so schnell, dass der Kontakt (typen.kontakt, s ab Clipbeginn) nach kampf.kontakt_ziel liegt und der Clip nie länger ist als der
+## Angriffstakt (typen.takt, sonst Server-Takt aus netz/gegner_info.json, sonst kampf.gegner_takt); Treffer so, dass er in kampf.treffer_dauer passt; Tod 1,0. Nie langsamer als 1,0 (automatisch).
+static func gegner_tempo(f: Dictionary, art: String, was: String, clip_s: float) -> float:
+	var ueber = Werte.wert("kampf.gegner_tempo", {})
+	if ueber is Dictionary and ueber.get(art) is Dictionary and (ueber[art] as Dictionary).has(was):
+		return clampf(float(ueber[art][was]), 0.1, 5.0)
+	if f.has(was + "_tempo"):
+		return clampf(float(f[was + "_tempo"]), 0.1, 5.0)
+	var t := 1.0
+	if was == "angriff":
+		var k := float(f.get("kontakt", 0.0))
+		var ziel := Werte.zahl("kampf.kontakt_ziel", 0.5)
+		if k > 0.0 and ziel > 0.0:
+			t = maxf(t, k / ziel)
+		var takt := float(f.get("takt", 0.0))
+		if takt <= 0.0 and art != "":
+			takt = Netz.gegner_takt(art)   # Server-Takt (netz/gegner_info.json, erzeugt aus config.ts)
+		if takt <= 0.0:
+			takt = Werte.zahl("kampf.gegner_takt", 1.2)
+		if takt > 0.0:
+			t = maxf(t, clip_s / takt)
+	elif was == "treffer":
+		var td := Werte.zahl("kampf.treffer_dauer", 0.45)
+		if td > 0.0:
+			t = maxf(t, clip_s / td)
+	return clampf(t, 1.0, Werte.zahl("kampf.tempo_max", 3.0))
+
+func _clip_s(fg: Dictionary, name: String) -> float:
+	var ap = fg.get("ap")
+	return (ap as AnimationPlayer).get_animation(name).length if ap is AnimationPlayer and (ap as AnimationPlayer).has_animation(name) else 0.0
 	fg["anim"] = ""     # erzwingt das Neustarten derselben Bewegung
 
 func _gegner_fg(id) -> Dictionary:
@@ -227,7 +261,10 @@ func _ereignis(e: Dictionary) -> void:
 			# Treffer am Gegner: nur die Trefferbewegung. Die Angriffsbewegung kommt vom Ereignis „hieb“ des Angreifers (_hieb) – bisher spielte
 			# JEDER Schaden am Gegner (auch von Mitspielern) und jeder „hieb“ eines Gegners den Angriff des eigenen Helden (Build 118: Wüstenwind „zu schnell“)
 			if art != "verfehlt":
-				_bewegung(_gegner_fg(ziel), "treffer", 0.45)
+				var tfg := _gegner_fg(ziel)
+				var tf: Dictionary = haupt.FIG.get(String(Spielzustand.gegner[ziel].get("art", "")), {})
+				var tl := _clip_s(tfg, "treffer")
+				_bewegung(tfg, "treffer", tl if tl > 0.0 else Werte.zahl("kampf.treffer_dauer", 0.45), gegner_tempo(tf, String(Spielzustand.gegner[ziel].get("art", "")), "treffer", tl))
 
 ## Angriffsbewegung (sim.ts: {a:"hieb", id: ANGREIFER} bei jedem Angriff, wie im Web kampf.ts hieb(id)). Eigener Held: Bewegung nach Waffe,
 ## Blick zum eigenen Ziel; Gegner: seine Angriffsbewegung, Blick zum Helden, wenn der in Reichweite steht.
@@ -284,7 +321,10 @@ func _hieb(e: Dictionary) -> void:
 			var gclip := String(e.get("b", ""))
 			if gclip == "" or not _hat_clip(gfg, gclip):
 				gclip = String(haupt.FIG.get(String(g.get("art", "")), {}).get("angriff", "angriff"))
-			_bewegung(gfg, gclip, Werte.zahl("kampf.gegner_angriff_dauer", 0.7))
+			# Länge je Art aus den Gegnerdaten (typen[t].angriff_dauer, z. B. Knüppel/Bogen 1,5 s), sonst der allgemeine Wert; Tempo nach gegner_tempo
+			var gf: Dictionary = haupt.FIG.get(String(g.get("art", "")), {})
+			var gd := float(gf.get("angriff_dauer", Werte.zahl("kampf.gegner_angriff_dauer", 0.7)))
+			_bewegung(gfg, gclip, gd, gegner_tempo(gf, String(g.get("art", "")), "angriff", gd))
 		if g.has("pos") and Spielzustand.held.has("pos") and (g["pos"] as Vector2).distance_to(Spielzustand.held["pos"]) < 4.5:
 			_zuwenden(_gegner_fg(wer), g["pos"], Spielzustand.held["pos"])
 			if not haupt.held.is_empty():

@@ -11,7 +11,7 @@ const PFAD := "godot/netz/einstellungen.json"
 const TEXTE := "godot/netz/einstellungen_texte.json"
 const STANDARD := "godot/netz/einstellungen_standard.json"
 const ALS_TEXT := ["npc.saetze", "haltung.art", "haltung.start", "haltung.waffe", "spezial.texte"]   ## Tabellen: als Text (JSON) bearbeiten
-const ORANGE := Color(1.0, 0.75, 0.3)
+const Stil := preload("res://werkstatt/stil.gd")
 
 var w
 var daten: Dictionary = {}          ## aktueller Stand (wird bearbeitet)
@@ -136,9 +136,8 @@ func ui_seite(ebene: Control) -> void:
 	_seite.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_seite.offset_left = w.ui.BREITE_REITER
 	_seite.offset_top = w.ui.HOEHE_OBEN
-	var sb := StyleBoxFlat.new()
-	sb.bg_color = Color(0.1, 0.11, 0.13, 1.0)
-	_seite.add_theme_stylebox_override("panel", sb)
+	_seite.theme_type_variation = "Seite"
+	_seite.offset_bottom = -w.ui.STATUS_HOEHE
 	_seite.visible = false
 	ebene.add_child(_seite)
 
@@ -154,32 +153,18 @@ func _aufbauen() -> void:
 	for k in _seite.get_children():
 		k.queue_free()
 	var v := VBoxContainer.new()
-	v.add_theme_constant_override("separation", 8)
+	v.add_theme_constant_override("separation", Stil.LUFT)
 	_seite.add_child(v)
-	var kopf := HBoxContainer.new()
-	var t := Label.new()
-	t.text = "Einstellungen"
-	t.add_theme_font_size_override("font_size", 20)
-	kopf.add_child(t)
+	var kopf := Stil.kopf("Einstellungen", "Werte der App ohne neuen Build: ändern → Veröffentlichen → Nachladen")
 	_suche = LineEdit.new()
-	_suche.placeholder_text = "Suchen (Name oder Beschreibung) …"
-	_suche.custom_minimum_size.x = 320
-	_suche.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_suche.placeholder_text = "🔍  Suchen …"
+	_suche.custom_minimum_size.x = 260
 	_suche.text_changed.connect(func(_x): _inhalt_fuellen())
 	kopf.add_child(_suche)
-	var alle := Button.new()
-	alle.text = "Alles zurücknehmen"
-	alle.tooltip_text = "Alle Werte auf den Stand beim Öffnen zurück"
-	alle.focus_mode = Control.FOCUS_NONE
-	alle.pressed.connect(_alles_zurueck)
-	kopf.add_child(alle)
+	kopf.add_child(Stil.knopf("Alles zurück", _alles_zurueck, "", "Alle Werte auf den Stand beim Öffnen zurücknehmen"))
 	v.add_child(kopf)
-	var h := Label.new()
-	h.text = "Diese Werte gelten im Spiel ohne neuen App-Build: ändern → „Veröffentlichen“ (Vorschlag/PR) → nach dem Merge Nachladen. Orange = geändert. „Standard“ = Wert im Code."
-	h.autowrap_mode = TextServer.AUTOWRAP_WORD
-	h.add_theme_color_override("font_color", Color(0.75, 0.8, 0.86))
-	v.add_child(h)
-	var mitte := HSplitContainer.new()
+	var mitte := HBoxContainer.new()
+	mitte.add_theme_constant_override("separation", Stil.LUFT)
 	mitte.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	v.add_child(mitte)
 	_liste = ItemList.new()
@@ -193,10 +178,10 @@ func _aufbauen() -> void:
 	mitte.add_child(rolle)
 	_inhalt = VBoxContainer.new()
 	_inhalt.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_inhalt.add_theme_constant_override("separation", 6)
+	_inhalt.add_theme_constant_override("separation", Stil.LUFT)
 	rolle.add_child(_inhalt)
 	_status = Label.new()
-	_status.add_theme_color_override("font_color", Color(0.8, 0.9, 0.7))
+	_status.theme_type_variation = "Leise"
 	v.add_child(_status)
 	if _gruppe == "" and not _gruppen.is_empty():
 		_gruppe = String(_gruppen[0])
@@ -210,7 +195,7 @@ func _liste_fuellen() -> void:
 		var n := _geaendert_in(g)
 		_liste.add_item(("● " if n > 0 else "") + _gruppenname(g))
 		if n > 0:
-			_liste.set_item_custom_fg_color(i, ORANGE)
+			_liste.set_item_custom_fg_color(i, Stil.farbe("geaendert"))
 		if g == _gruppe:
 			_liste.select(i)
 
@@ -221,20 +206,11 @@ func _inhalt_fuellen() -> void:
 	if _gruppe == "" or not daten.has(_gruppe):
 		return
 	var such := _suche.text.strip_edges().to_lower() if _suche != null else ""
-	var t := Label.new()
-	t.text = _gruppenname(_gruppe)
-	t.add_theme_font_size_override("font_size", 18)
-	_inhalt.add_child(t)
-	var hinweis := String((daten[_gruppe] as Dictionary).get("_hinweis", ""))
-	if hinweis != "":
-		var hl := Label.new()
-		hl.text = hinweis
-		hl.autowrap_mode = TextServer.AUTOWRAP_WORD
-		hl.add_theme_color_override("font_color", Color(0.7, 0.76, 0.84))
-		_inhalt.add_child(hl)
 	var flach: Array = []
 	_flach(daten[_gruppe], [_gruppe], flach)
-	var letzte := ""
+	var hinweis := String((daten[_gruppe] as Dictionary).get("_hinweis", ""))
+	var karte := {}
+	var letzte := "\u0001"
 	for e in flach:
 		var key: String = e["key"]
 		var tx: Dictionary = _text(key)
@@ -242,17 +218,14 @@ func _inhalt_fuellen() -> void:
 		if such != "" and not (key.to_lower().contains(such) or beschr.to_lower().contains(such)):
 			continue
 		var teile: Array = e["teile"]
-		if teile.size() > 2:   # Untergruppe (z. B. fenster › laden)
-			var sg := " › ".join(PackedStringArray(teile.slice(1, teile.size() - 1)))
-			if sg != letzte:
-				letzte = sg
-				var sl := Label.new()
-				sl.text = sg.capitalize()
-				sl.add_theme_font_size_override("font_size", 15)
-				sl.add_theme_color_override("font_color", Color(0.85, 0.85, 0.7))
-				_inhalt.add_child(HSeparator.new())
-				_inhalt.add_child(sl)
-		_inhalt.add_child(_zeile_bauen(e, beschr, tx))
+		var sg := " › ".join(PackedStringArray(teile.slice(1, teile.size() - 1))) if teile.size() > 2 else ""
+		if karte.is_empty() or sg != letzte:   # neue Karte je Untergruppe
+			letzte = sg
+			var titel := _gruppenname(_gruppe) if sg == "" else _gruppenname(_gruppe) + " › " + sg.capitalize()
+			karte = Stil.karte(titel, hinweis if (sg == "" or letzte == "\u0001") and hinweis != "" else "")
+			hinweis = ""
+			_inhalt.add_child(karte["karte"])
+		(karte["inhalt"] as VBoxContainer).add_child(_zeile_bauen(e, beschr, tx))
 	_status.text = "%d Werte in dieser Gruppe." % flach.size()
 
 func _zeile_bauen(e: Dictionary, beschr: String, tx: Dictionary) -> Control:
@@ -260,12 +233,13 @@ func _zeile_bauen(e: Dictionary, beschr: String, tx: Dictionary) -> Control:
 	var teile: Array = e["teile"]
 	var art := _art(key, e["wert"])
 	var z := VBoxContainer.new()
+	z.add_theme_constant_override("separation", 2)
 	var oben := HBoxContainer.new()
-	oben.add_theme_constant_override("separation", 8)
+	oben.add_theme_constant_override("separation", 10)
 	var name := Label.new()
 	name.text = beschr if beschr != "" else String(teile[teile.size() - 1])
 	name.autowrap_mode = TextServer.AUTOWRAP_WORD
-	name.custom_minimum_size.x = 300
+	name.custom_minimum_size.x = 200
 	name.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	name.tooltip_text = key
 	oben.add_child(name)
@@ -274,19 +248,21 @@ func _zeile_bauen(e: Dictionary, beschr: String, tx: Dictionary) -> Control:
 	oben.add_child(st["knoten"])
 	lesen = st["setzen"]
 	var einheit := String(tx.get("einheit", ""))
-	if einheit != "":
-		var el := Label.new()
-		el.text = einheit
-		el.add_theme_color_override("font_color", Color(0.6, 0.65, 0.7))
-		oben.add_child(el)
+	var el := Label.new()
+	el.text = einheit
+	el.theme_type_variation = "Leise"
+	el.custom_minimum_size.x = 40
+	oben.add_child(el)
 	var std := Button.new()
 	std.text = "Standard"
+	std.theme_type_variation = "Flach"
 	std.focus_mode = Control.FOCUS_NONE
 	std.tooltip_text = "Wert im Code (Rückfall)"
 	std.pressed.connect(func(): _wert_neu(key, teile, standard.get(key, {}).get("standard"), lesen, true))
 	oben.add_child(std)
 	var zur := Button.new()
 	zur.text = "↶"
+	zur.theme_type_variation = "Flach"
 	zur.focus_mode = Control.FOCUS_NONE
 	zur.tooltip_text = "Zurück auf den Stand beim Öffnen"
 	zur.pressed.connect(func(): _wert_neu(key, teile, _holen(basis, teile), lesen, true))
@@ -294,9 +270,9 @@ func _zeile_bauen(e: Dictionary, beschr: String, tx: Dictionary) -> Control:
 	z.add_child(oben)
 	var sub := Label.new()
 	sub.text = key
-	sub.add_theme_font_size_override("font_size", 11)
-	sub.add_theme_color_override("font_color", Color(0.5, 0.55, 0.6))
+	sub.theme_type_variation = "Klein"
 	z.add_child(sub)
+	z.add_child(HSeparator.new())
 	_zeilen[key] = {"name": name, "std": std, "zur": zur}
 	_zeile_faerben(key, teile)
 	return z
@@ -308,7 +284,7 @@ func _zeile_faerben(key: String, teile: Array) -> void:
 	var z: Dictionary = _zeilen[key]
 	var jetzt = _holen(daten, teile)
 	var geaendert := not _gleich(jetzt, _holen(basis, teile))
-	(z["name"] as Label).add_theme_color_override("font_color", ORANGE if geaendert else Color(0.92, 0.93, 0.95))
+	(z["name"] as Label).theme_type_variation = "Geaendert" if geaendert else ""
 	var s: Dictionary = standard.get(key, {})
 	_knopf_zeigen(z["zur"], geaendert)
 	_knopf_zeigen(z["std"], s.has("standard") and not _gleich(jetzt, s["standard"]))
@@ -337,7 +313,7 @@ func _steuerung(key: String, teile: Array, art: String, wert: Variant, tx: Dicti
 		sp.step = 1.0 if ganz else (schritt if schritt > 0.0 else (0.001 if absf(float(wert)) < 1.0 and not is_zero_approx(float(wert)) else 0.1))
 		sp.allow_greater = false
 		sp.allow_lesser = false
-		sp.custom_minimum_size.x = 130
+		sp.custom_minimum_size.x = 120
 		sp.value = float(wert)
 		sp.value_changed.connect(func(x): _wert_neu(key, teile, int(x) if ganz else snappedf(x, 0.000001), Callable(), false))
 		return {"knoten": sp, "setzen": func(v): sp.set_value_no_signal(float(v))}
@@ -364,7 +340,7 @@ func _steuerung(key: String, teile: Array, art: String, wert: Variant, tx: Dicti
 			sp.min_value = min_w
 			sp.max_value = max_w
 			sp.step = schritt if schritt > 0.0 else 0.1
-			sp.custom_minimum_size.x = 100
+			sp.custom_minimum_size.x = 84
 			sp.value = float(wert[i])
 			sp.allow_greater = false
 			sp.allow_lesser = false
@@ -420,7 +396,7 @@ func _wert_neu(key: String, teile: Array, v: Variant, lesen: Callable, anzeigen:
 	_speichern()
 	_zeile_faerben(key, teile)
 	_liste_fuellen_still()
-	_status.add_theme_color_override("font_color", Color(0.8, 0.9, 0.7))
+	_status.theme_type_variation = "Leise"
 	_status.text = "Geändert: %s. Zum Übernehmen im Spiel: Veröffentlichen." % key
 
 func _liste_fuellen_still() -> void:
@@ -429,7 +405,7 @@ func _liste_fuellen_still() -> void:
 	for i in _gruppen.size():
 		var n := _geaendert_in(_gruppen[i])
 		_liste.set_item_text(i, ("● " if n > 0 else "") + _gruppenname(_gruppen[i]))
-		_liste.set_item_custom_fg_color(i, ORANGE if n > 0 else Color(1, 1, 1))
+		_liste.set_item_custom_fg_color(i, Stil.farbe("geaendert") if n > 0 else Stil.farbe("leise"))
 
 func _speichern() -> void:
 	w.quelle.schreiben(PFAD, _text_neu(_basis_text), "Einstellungen")
