@@ -104,6 +104,8 @@ jobs:
           "$GODOT" --headless --path . --import > /dev/null 2>&1 || true
           "$GODOT" --headless --path . -s res://werkstatt/test_format.gd 2>&1 | tee "$RUNNER_TEMP/format.log" | grep FORMAT
           grep -q "verschieden: 0" "$RUNNER_TEMP/format.log"
+          "$GODOT" --headless --path . -s res://werkstatt/test_einstellungen.gd 2>&1 | tee "$RUNNER_TEMP/einstellungen.log" | grep -E "ok|FEHLER|WERKSTATT_EINSTELLUNGEN"
+          grep -q "WERKSTATT_EINSTELLUNGEN: ok" "$RUNNER_TEMP/einstellungen.log"
       - name: Werkstatt exportieren
         working-directory: godot
         run: |
