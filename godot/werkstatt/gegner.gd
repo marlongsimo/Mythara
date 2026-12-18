@@ -44,6 +44,14 @@ var _form: VBoxContainer
 var _status: Label
 var _felder := {}                       ## Feldpfad → {"name", "spin", "ts"}
 var _lade_text := ""
+var rahmen: Dictionary = {}             ## Grenzen je Feldpfad vom Server ({min, max, ganz})
+var bal_jetzt: Dictionary = {}          ## Balance-Antwort „jetzt im Spiel“ (wirksame Werte)
+var bal_neu: Dictionary = {}            ## Balance-Antwort „mit deinen Änderungen“
+var _bal_inhalt: VBoxContainer
+var _bal_timer: Timer
+var _bal_status: Label
+const HELD_STUFEN := [10, 30, 50, 70, 90]
+const GEFAHR := {"gruen": Color("4fc08d"), "gelb": Color("e6c84a"), "orange": Color("f08a3c"), "rot": Color("f0685c")}
 
 func _init(werkstatt) -> void:
 	w = werkstatt
@@ -53,6 +61,7 @@ func _init(werkstatt) -> void:
 func daten_setzen(antwort: Dictionary) -> void:
 	werte = antwort.get("werte", {})
 	ang_server = antwort.get("angepasst", {})
+	rahmen = antwort.get("rahmen", {})
 	_ids = werte.keys()
 	_ids.sort_custom(func(a, b):
 		var sa := int((werte[a] as Dictionary).get("stufe", 0))
@@ -172,6 +181,97 @@ func pruefen() -> Dictionary:
 		return {"ok": bool(j.get("ok", false)), "fehler": j.get("fehler", []), "warnungen": j.get("warnungen", []), "meldung": String(r.get("fehler", ""))}
 	return {"ok": false, "fehler": [], "warnungen": [], "meldung": String(r.get("fehler", "Keine Antwort."))}
 
+## Grenzen eines Feldes: vom Server (rahmen), sonst die Anzeigegrenzen in FELDER
+func grenzen(f: Array) -> Dictionary:
+	var r: Dictionary = rahmen.get(f[0], {})
+	return {"min": float(r.get("min", f[1])), "max": float(r.get("max", f[2])), "ganz": bool(r.get("ganz", f[4]))}
+
+## Balance-Zeilen einer Art aus der Antwort des Rechners (ohne leere Zeilen): [{held, siegSek, todSek, verhaeltnis, farbe, dpsHeld, dpsGegner}]
+static func balance_zeilen(antwort: Variant, id: String) -> Array:
+	var aus: Array = []
+	if antwort is Dictionary and (antwort as Dictionary).get("arten") is Dictionary:
+		var A: Dictionary = antwort["arten"]
+		if A.get(id) is Dictionary:
+			for z in (A[id] as Dictionary).get("zeilen", []):
+				if z is Dictionary:
+					aus.append(z)
+	return aus
+
+## Rechnet „jetzt“ und „mit Änderungen“ für den gewählten Gegner (zwei Aufrufe; ohne Änderungen nur einen)
+func balance_holen() -> void:
+	if _sel == "" or server == null:
+		return
+	var id := _sel
+	var r1: Dictionary = await server.rechner_balance({}, [id], HELD_STUFEN)
+	if id != _sel:
+		return
+	bal_jetzt = r1.get("json", {}) if r1.get("json") is Dictionary else {}
+	if anp.is_empty():
+		bal_neu = bal_jetzt
+	else:
+		var r2: Dictionary = await server.rechner_balance(anp, [id], HELD_STUFEN)
+		if id != _sel:
+			return
+		bal_neu = r2.get("json", {}) if r2.get("json") is Dictionary else {}
+	var meldung := ""
+	if not r1.get("ok", false):
+		meldung = String(r1.get("fehler", "Der Rechner antwortet nicht."))
+	_balance_zeigen(id, meldung)
+
+func balance_planen() -> void:
+	if _bal_timer != null and is_inside_tree():
+		_bal_timer.start()
+
+func _balance_zeigen(id: String, meldung := "") -> void:
+	if _bal_inhalt == null or not is_instance_valid(_bal_inhalt) or id != _sel:
+		return
+	for k in _bal_inhalt.get_children():
+		k.queue_free()
+	var jetzt := balance_zeilen(bal_jetzt, id)
+	var neu := balance_zeilen(bal_neu, id)
+	if jetzt.is_empty():
+		var l := Stil.leise(meldung if meldung != "" else "Keine Kampfwerte (v2) – dafür gibt es keine Rechnung.")
+		_bal_inhalt.add_child(l)
+		return
+	var g := GridContainer.new()
+	g.columns = 7
+	g.add_theme_constant_override("h_separation", 22)
+	g.add_theme_constant_override("v_separation", 6)
+	for t in ["Heldenstufe", "Sieg in", "Tod in", "Gefahr jetzt", "Gefahr mit Änderung", "Schaden/s Held", "Schaden/s Gegner"]:
+		var h := Label.new()
+		h.text = t
+		h.theme_type_variation = "Klein"
+		g.add_child(h)
+	for i in jetzt.size():
+		var a: Dictionary = jetzt[i]
+		var b: Dictionary = neu[i] if i < neu.size() else a
+		g.add_child(_zelle("Stufe %d" % int(a.get("held", 0))))
+		g.add_child(_zelle(_sek(b.get("siegSek"))))
+		g.add_child(_zelle(_sek(b.get("todSek"))))
+		g.add_child(_gefahr(a))
+		g.add_child(_gefahr(b, not _gleich(a.get("verhaeltnis"), b.get("verhaeltnis"))))
+		g.add_child(_zelle(_zahl(b.get("dpsHeld"))))
+		g.add_child(_zelle(_zahl(b.get("dpsGegner"))))
+	_bal_inhalt.add_child(g)
+	_bal_inhalt.add_child(Stil.leise("Probeheld: Kampfskills und Verteidigung = Stufe, Einhandschwert, Schild und Eisenwacht der Seltenheit. Gefahr = Verhältnis Gegner/Held (grün sicher … rot tödlich) wie die Gefahranzeige im Spiel."))
+
+func _zelle(t: String) -> Label:
+	var l := Label.new()
+	l.text = t
+	return l
+
+static func _sek(v: Variant) -> String:
+	return "–" if v == null else ("%s s" % _zahl(v))
+
+func _gefahr(z: Dictionary, geaendert := false) -> Control:
+	var l := Label.new()
+	var farbe := String(z.get("farbe", ""))
+	l.text = "● %s" % _zahl(z.get("verhaeltnis")) if z.get("verhaeltnis") != null else "–"
+	l.add_theme_color_override("font_color", GEFAHR.get(farbe, Stil.farbe("leise")))
+	if geaendert:
+		l.text += "  ◂ geändert"
+	return l
+
 # ───────────────────────── Oberfläche ─────────────────────────
 
 func ui_seite(ebene: Control) -> void:
@@ -183,6 +283,11 @@ func ui_seite(ebene: Control) -> void:
 	_seite.offset_bottom = -w.ui.STATUS_HOEHE
 	_seite.visible = false
 	ebene.add_child(_seite)
+	_bal_timer = Timer.new()
+	_bal_timer.one_shot = true
+	_bal_timer.wait_time = 0.7
+	_bal_timer.timeout.connect(func(): balance_holen())
+	add_child(_bal_timer)
 
 func sichtbar(an: bool) -> void:
 	if _seite == null:
@@ -285,6 +390,13 @@ func _waehlen(id: String) -> void:
 	var W: Dictionary = werte[id]
 	var kopf := Stil.karte("%s  ·  Stufe %d" % [String(W.get("name", id)), int(W.get("stufe", 0))], "Kennung: %s" % id)
 	_form.add_child(kopf["karte"])
+	var bk := Stil.karte("Balance", "Gefahr gegen einen Probehelden je Stufe – rechnet der Server mit den echten Kampfregeln")
+	_form.add_child(bk["karte"])
+	_bal_inhalt = VBoxContainer.new()
+	_bal_inhalt.add_theme_constant_override("separation", 8)
+	(bk["inhalt"] as VBoxContainer).add_child(_bal_inhalt)
+	_bal_inhalt.add_child(Stil.leise("Rechne …"))
+	balance_planen()
 	var karte := {}
 	var gruppe := ""
 	for f in FELDER:
@@ -308,9 +420,10 @@ func _zeile(id: String, f: Array, teile: Array) -> Control:
 	name.custom_minimum_size.x = 170
 	h.add_child(name)
 	var sp := SpinBox.new()
-	sp.min_value = float(f[1])
-	sp.max_value = float(f[2])
-	sp.step = float(f[3])
+	var gr := grenzen(f)
+	sp.min_value = gr["min"]
+	sp.max_value = gr["max"]
+	sp.step = 1.0 if gr["ganz"] else float(f[3])
 	sp.allow_greater = false
 	sp.allow_lesser = false
 	sp.custom_minimum_size.x = 130
@@ -348,6 +461,7 @@ func _aenderung(id: String, teile: Array, name: Label, ts: Label, zur: Button, s
 	if schreiben:
 		speichern()
 		_liste_fuellen()
+		balance_planen()
 
 static func _zahl(v: Variant) -> String:
 	if v is float or v is int:

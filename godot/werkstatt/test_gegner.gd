@@ -92,6 +92,35 @@ func _initialize() -> void:
 	s.anfrage_hook = func(_m, _p, _b): return {"code": 403, "json": {"ok": false}}
 	r = await g.pruefen()
 	_pruef(not r["ok"] and String(r["meldung"]).contains("Schlüssel"), "falscher Schlüssel (403): verständliche Meldung")
+	# Balance-Rechner (nachgestellt) und Grenzen vom Server
+	var aufrufe: Array = []
+	s.anfrage_hook = func(_m, pfad, body):
+		aufrufe.append({"pfad": pfad, "body": body})
+		if pfad == "/werkstatt/rechner/balance":
+			var mit: bool = body.has("gegner")
+			return {"code": 200, "json": {"ok": true, "arten": {"wolf": {"name": "Wolf", "stufe": 2, "zeilen": [
+				{"held": 10, "siegSek": 6.5, "todSek": 30.0 if not mit else 20.0, "verhaeltnis": 0.4 if not mit else 0.6, "farbe": "gruen" if not mit else "gelb", "dpsHeld": 9.0, "dpsGegner": 3.0},
+				null,
+				{"held": 50, "siegSek": 2.0, "todSek": 90.0, "verhaeltnis": 0.1, "farbe": "gruen", "dpsHeld": 30.0, "dpsGegner": 1.0}]}}}}
+		return {"code": 404, "json": {"ok": false}}
+	g.anp = {}
+	g._sel = "wolf"
+	await g.balance_holen()
+	_pruef(aufrufe.size() == 1 and not aufrufe[0]["body"].has("gegner") and aufrufe[0]["body"]["arten"] == ["wolf"], "Balance ohne Änderungen: ein Aufruf mit den wirksamen Werten")
+	_pruef(GegnerSeite.balance_zeilen(g.bal_jetzt, "wolf").size() == 2, "leere Zeilen werden übersprungen")
+	g.setzen("wolf", ["v2", "staerke"], 15.0)
+	aufrufe.clear()
+	await g.balance_holen()
+	_pruef(aufrufe.size() == 2 and aufrufe[1]["body"].has("gegner") and aufrufe[1]["body"]["gegner"]["wolf"]["v2"]["staerke"]["wert"] == 15, "Balance mit Änderungen: zweiter Aufruf mit der Anpassung im Body")
+	var vor: Dictionary = GegnerSeite.balance_zeilen(g.bal_jetzt, "wolf")[0]
+	var nach: Dictionary = GegnerSeite.balance_zeilen(g.bal_neu, "wolf")[0]
+	_pruef(vor["farbe"] == "gruen" and nach["farbe"] == "gelb" and is_equal_approx(float(nach["todSek"]), 20.0), "Vorher/Nachher unterscheiden sich")
+	g.rahmen = {"v2.staerke": {"min": 5, "max": 500, "ganz": true}}
+	var gr := g.grenzen(["v2.staerke", 0.0, 1000.0, 1.0, false, "", ""])
+	_pruef(gr["min"] == 5.0 and gr["max"] == 500.0 and gr["ganz"], "Grenzen kommen vom Server (rahmen)")
+	var gr2 := g.grenzen(["lp", 1.0, 99.0, 1.0, true, "", ""])
+	_pruef(gr2["max"] == 99.0, "ohne rahmen: Anzeigegrenzen")
+	g.anp = {}
 	# Oberfläche aufbauen (ohne Absturz)
 	var host := Control.new()
 	root.add_child(host)

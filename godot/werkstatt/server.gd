@@ -126,3 +126,12 @@ func daten(art: String) -> Dictionary:
 
 func pruefen(datei: String, inhalt: Variant) -> Dictionary:
 	return await anfrage(HTTPClient.METHOD_POST, "/werkstatt/pruefen", {"datei": datei, "inhalt": inhalt})
+
+## Balance-Rechner (Probeheld je Stufe): gegner = Anpassung wie gegner.json ({} = die wirksamen Werte), arten = Ids (höchstens 30), stufen optional
+func rechner_balance(gegner: Dictionary, arten: Array, stufen: Array = []) -> Dictionary:
+	var body := {"arten": arten}
+	if not gegner.is_empty():
+		body["gegner"] = gegner
+	if not stufen.is_empty():
+		body["held"] = {"stufen": stufen}
+	return await anfrage(HTTPClient.METHOD_POST, "/werkstatt/rechner/balance", body)
