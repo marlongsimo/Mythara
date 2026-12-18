@@ -1,5 +1,7 @@
 # Übergabe Worldbuilding (Rolle `rolle:welt`)
 
+> **Hinweis (Leitstelle, 18.12.2026):** `ausgabe/naechste` und der Ausgaben-Ablauf sind abgeschafft. Einziger Zielzweig ist `feature/realtime-engine` (PR, nur die Integration mergt). Gespielt wird in der Godot-App (`godot/`), der Web-Client ist eingefroren. Abschnitte, die `ausgabe/naechste` nennen, sind Verlauf. Aktuell gilt `doku/STAND.md` und `CLAUDE.md`.
+
 Stand: 08.12.2026. Verfasst von der bisherigen Welt-Sitzung (Zweig `claude/mythara-world-pipeline-z4ynx5`).
 Alle Pfade relativ zum Repo; Skripte werden **im Ordner `realtime/`** aufgerufen.
 

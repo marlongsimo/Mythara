@@ -25,19 +25,30 @@ Jeder Beruf bekommt etwas. Einige Beuteteile haben zwei Wege, damit sie gefragt 
 |---|---|---|---|---|
 | Krebsschere | **Kochen** | Krebsscheren in Salzkruste (Feuer, + Salz) | 38 | heilt wie Fisch dieser Stufe |
 | Krebsschere | **Kräuterkunde** | Scherenpulver für einen „Panzersud“ (mit Eisenhut) | 42 | Defense +3, 5 min |
-| Federn | **Fischen** | Federköder (Werkbank, Federn + Garn) | 25 | an der Küste mehr Fang, seltener Fisch etwas häufiger |
+| Federn | **Fischen** | Federköder (Werkbank, Federn + Garn) | 25 | **zweiter Köder neben dem Wurm** für Küstenfische (Hering, Klippenbarsch, Seeaal): etwas mehr Fang; das Spiel kennt Köder je Fisch schon (`FischDef.koeder`) |
 | Federn | **Kräuterkunde** | Leichtfuß-Trank (Federn + Wegerich) | 30 | 10 % schneller laufen, 3 min |
 | Wolfsfell | **Handwerk** | Fellhaube (Kopf, leichte Fernkampf-Rüstung) | 40 | eigene Haube zwischen den vorhandenen Stufen |
 | Wolfsfell | **Handwerk** | Fellfutter für Lederrüstung (Rüstung +1 Stufe Abwehr) | 55 | Aufwertung, keine neue Rüstung |
 | Chitin | **Schmieden** | Chitinplatten auf Schilde schmieden (Schild +Fernkampf-Abwehr) | 60 | Aufwertung |
 | Chitin | **Kräuterkunde** | Steinhaut (sehr stark) mit Chitin statt Golemstein | 65 | Defense +6, 5 min |
 | Giftdrüse | *(später)* | Klingengift und Gegengift, **erst wenn es Gift im Kampf gibt** (Nutzer: vorerst nicht) | – | – |
-| Wachtstein | **Schmieden** | Wachtstahl (Eisenbarren + Wachtstein) für die Wachtrüstung (Phase 8) als Aufwertung | 60 | Wachtrüstung +1 Stufe |
+| Wachtstein | **Schmieden** | Wachtstahl (Eisenbarren + Wachtstein) als Aufwertung der **Eisenwacht-Rüstung** (Helm, Brustpanzer, Beinschienen; heißt im Spiel so) | 60 | Eisenwacht +1 Stufe |
 | Wachtstein | **Splitterbinden** | Wachtsiegel (Wachtstein + Splitter): Teleport nach Grauwacht | 50 | einmal nutzbar |
 | Grüner Splitterkern | **Splitterbinden** | grüne Ladung für geladene Waffen | 55 | Treffer heilen 1 LP (selten) |
 | Rabenküken | **(kein Beruf)** | wird ein **Haustier** (Pets gibt es seit Steinhag) | – | Begleiter, kosmetisch |
 
 **Verteilung:** Kochen 1 · Kräuterkunde 3 (+2 später mit Gift) · Fischen 1 · Handwerk 2 · Schmieden 2 · Splitterbinden 2. Holzfällerei und Bergbau liefern schon Rohstoffe und bekommen nichts.
+
+## Abgleich mit dem Stand vom 28.11. (nach Ausgabe 2, Zweig `ausgabe/naechste`)
+
+Nachgesehen: 221 Rezepte an Werkbank, Esse, Amboss, Feuer, Herd, Kessel, Räucherhütte, Backofen, Brunnen und Bindestein; die Berufe sind Holzfällerei, Bergbau, Schmieden, Handwerk, Splitterbinden, Fischen, Kochen, Kräuterkunde.
+
+- **Weiter ungenutzt** (fallen, werden aber in keinem Rezept gebraucht): Krebsschere, Federn (nur Quests), Wolfsfell, Chitin, Giftdrüse, Wachtstein, Grüner Splitterkern (nur Quest D2). Der Vorschlag oben gilt also unverändert.
+- **Neue Beute seit dem 27.11.:** Die Ockerlande-Gegner und die Midgame-Bosse (Ausgabe 2) bringen keine neuen Rohstoffe, nur Ausrüstung (z. B. Rabenfokus, Rabenschwinge, Glutsteinschild). Es kommt also nichts dazu.
+- **Rabenküken:** Es ist heute ein legendäres Sammelstück (Oberster Rabenpriester, 1 : 2000). Pets gibt es inzwischen als Gegenstände, und **jedes Pet gehört zu einem Beruf** (Nagbert beim Holzfällen, Steinbert beim Bergbau). Vorschlag: Das Rabenküken wird das **Pet des Splitterbindens**.
+- **Eisenwacht:** Die „Wachtrüstung“ heißt im Spiel **Eisenwacht** (schwere Rüstung in mehreren Stufen). Wachtstahl wertet sie auf (oben angepasst).
+- **Köder:** Das Fischen kennt Köder je Fisch schon. Der Federköder ist damit ein zweiter Köder für die Küstenfische (oben angepasst).
+- **Werte für den Tod (`tod.md`):** Etwa **50 Rohstoffe** haben noch **keinen Ladenwert** (Stämme, Barren, Erze, Leder, Stoffe, rohe Fische, Mehl, Garn, ungespannte Bögen …). Für „die 5 wertvollsten“ brauchen sie einen internen Wert. Vorschlag: **Wert ≈ 2 × Berufsstufe** des Rohstoffs (Kupfererz 2, Eisenerz 30, Ureisen 170 usw.), Barren und Leder das Doppelte ihres Rohstoffs.
 
 ## Regeln
 - Es kommen **keine neuen Rohstoffe** dazu, nur neue Rezepte und Ergebnisse.
@@ -47,3 +58,10 @@ Jeder Beruf bekommt etwas. Einige Beuteteile haben zwei Wege, damit sie gefragt 
 ## Offen
 - Genaue Werte, XP und Stufen der Rezepte (Integration/Systeme).
 - Giftdrüse bleibt bis zu einem Gift-System ohne Verwendung.
+
+### Entschieden (Nutzer, 28.11.)
+1. Das **Rabenküken** wird das Pet des **Splitterbindens**.
+2. Rohstoffe ohne Ladenwert bekommen einen internen Wert von **etwa 2 × Berufsstufe**, Barren und Leder das Doppelte ihres Rohstoffs.
+3. **Kochen** bekommt ein zweites Rezept: **„Scherenragout“** (Kessel, Stufe 55, Krebsschere + Wolfsfleisch).
+
+4. Das Rabenküken bleibt **nur beim Obersten Rabenpriester** (1 : 2000), es wandert nicht zur Federmutter.
