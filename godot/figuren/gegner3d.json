@@ -5,11 +5,15 @@
    "datei": "bandit_baukasten3d",
    "angriff": "stich",
    "variante": "messerstecher"
+ ,
+   "tempo": 1.5
   },
   "mooshocker": {
    "datei": "mooshocker3d",
-   "angriff": "kopfstoss",
-   "mass": 2.0
+   "angriff": "kopfstoss"
+ ,
+   "mass": 2.0,
+   "tempo": 0.8
   },
   "schlammkroete": {
    "datei": "schlammkroete3d",
@@ -51,11 +55,18 @@
   "waldgolem": {
    "datei": "waldgolem3d",
    "angriff": "faustschlag"
+ ,
+   "mass": 2.792,
+   "tempo": 0.8
   },
   "bandit_spaeher": {
    "datei": "bandit_baukasten3d",
    "angriff": "bogen",
    "variante": "bogenschuetze"
+ ,
+   "tempo": 1.6,
+   "ruhe": "ruhe_bogen",
+   "lauf": "gehen_bogen"
   },
   "bandit_schlaeger": {
    "datei": "bandit_baukasten3d",
@@ -264,21 +275,29 @@
   },
   "fuchs": {
    "datei": "fuchs3d",
-   "angriff": "angriff",
-   "mass": 1.89
+   "angriff": "angriff"
+ ,
+   "mass": 1.042,
+   "tempo": 2.0
   },
   "wildschwein": {
    "datei": "wildschwein3d",
-   "angriff": "angriff",
-   "mass": 2.31
+   "angriff": "angriff"
+ ,
+   "mass": 1.458,
+   "tempo": 1.7
   },
   "wegelagerer_knueppel": {
    "datei": "wegelagerer_knueppel3d",
    "angriff": "angriff_axt"
+ ,
+   "tempo": 1.5
   },
   "wegelagerer_schleuder": {
    "datei": "wegelagerer_schleuder3d",
    "angriff": "dolchwurf"
+ ,
+   "tempo": 1.5
   },
   "steinschlucker": {
    "datei": "steinschlucker3d",

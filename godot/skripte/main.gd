@@ -8,10 +8,6 @@ var FIG := {
 	"held": {"pfad": "res://modelle/figuren/held5mann.glb", "h": 2.0, "tempo": 5.0, "ruhe": "ruhe", "lauf": "laufen",
 		"aus": ["kopf.haar.", "kopf.bart."], "sicht": ["kopf.haar.slickback"], "haar": Color8(72, 46, 28), "haar_gebaut": Color8(143, 144, 141),
 		"teile": ["waffe.schwert.ritter", "schild.rund"]},
-	"wildschwein": {"pfad": "res://modelle/figuren/wildschwein3d.glb", "h": 2.0 * 70.0 / 96.0, "tempo": 1.7, "ruhe": "ruhe", "lauf": "gehen"},
-	"mooshocker": {"pfad": "res://modelle/figuren/mooshocker3d.glb", "h": 2.0, "tempo": 0.8, "ruhe": "ruhe", "lauf": "gehen"},
-	"waldgolem": {"pfad": "res://modelle/figuren/waldgolem3d.glb", "h": 2.0 * 134.0 / 96.0, "tempo": 0.8, "ruhe": "ruhe", "lauf": "gehen"},
-	"fuchs": {"pfad": "res://modelle/figuren/fuchs3d.glb", "h": 2.0 * 50.0 / 96.0, "tempo": 2.0, "ruhe": "ruhe", "lauf": "gehen"},
 	"npc_nia": {"pfad": "res://modelle/figuren/npc_nia.glb", "h": 2.0, "tempo": 2.0, "ruhe": "ruhe", "lauf": "gehen"},
 	"npc_buergermeister_waldmark": {"pfad": "res://modelle/figuren/npc_buergermeister_waldmark.glb", "h": 2.0, "tempo": 2.0, "ruhe": "ruhe", "lauf": "gehen"},
 	"npc_marktfrau": {"pfad": "res://modelle/figuren/npc_marktfrau.glb", "h": 2.0, "tempo": 2.0, "ruhe": "ruhe", "lauf": "gehen"},
@@ -342,7 +338,7 @@ func _ready() -> void:
 			if v == "getrennt" or v == "angemeldet":
 				get_tree().change_scene_to_file("res://start.tscn"))
 	# Gegnermodelle kommen aus daten/welt/gegner.json (Quelle figuren/gegner3d.json, nachladbar); Banditen und Wegelagerer stehen
-	# seit Build 124 nicht mehr fest in FIG (Grundsatz „ohne Build“, 18.12.). Feste Einträge bleiben nur für Tiere mit eigener Größe.
+	# seit Build 124 nicht mehr fest in FIG (Grundsatz „ohne Build“, 18.12.). Kein Gegner steht mehr fest in FIG (ci/gegner_daten_test).
 	var gj: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://daten/welt/gegner.json"))
 	for t in gj["typen"]:
 		if not FIG.has(t):
