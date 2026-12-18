@@ -15,7 +15,7 @@ ZIEL = os.path.join(WURZEL, "img", "figuren-echt3d")
 MODELLE = {"Bandit_Dolch": "bandit_v2_dolch", "Bandit_Schwert": "bandit_v2_schwert", "Bandit_Knueppel": "bandit_v2_knueppel",
            "Bandit_Bogen": "bandit_v2_bogen", "Bandit_Armbrust": "bandit_v2_armbrust"}
 BEWEGUNGEN = {"Idle": "ruhe", "Walk": "gehen", "Attack": "angriff", "Hit": "treffer", "Death": "tod"}
-KOERPER_OHNE = ("Weapon", "Arrow", "Draw")   # Waffenteile zählen nicht zur Körperhöhe
+KOERPER_OHNE = ("Weapon", "Arrow", "Draw", "String", "Zauber")   # Waffenteile zählen nicht zur Körperhöhe
 
 
 def lesen(pfad):
@@ -52,14 +52,14 @@ def laengen(j):
     return {a["name"]: round(max(j["accessors"][s["input"]]["max"][0] for s in a["samplers"]), 3) for a in j.get("animations", [])}
 
 
-def main(quelle):
+def main(quelle, modelle=MODELLE):
     if os.path.isdir(quelle):
         ordner = quelle
     else:
         ordner = tempfile.mkdtemp(prefix="banditen_v2_")
         zipfile.ZipFile(quelle).extractall(ordner)
     ausgabe = {}
-    for alt, neu in MODELLE.items():
+    for alt, neu in modelle.items():
         treffer = glob.glob(os.path.join(ordner, "**", alt + ".glb"), recursive=True)
         assert treffer, "fehlt im Paket: %s.glb" % alt
         j, rest = lesen(treffer[0])
