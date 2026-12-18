@@ -1,8 +1,32 @@
 # Stand – wo wir im Fahrplan stehen
 
-Gepflegt von der Leitstelle. Zuletzt aktualisiert: **09.12.2026, abends**. Ältere Abschnitte weiter unten sind Verlauf.
+Gepflegt von der Leitstelle. Zuletzt aktualisiert: **18.12.2026, abends**. Ältere Abschnitte weiter unten sind Verlauf.
 
-## Aktuell (09.12.2026)
+## Aktuell (18.12.2026)
+
+**Die App ist das Spiel**
+- Gespielt wird in der **Godot-App Riftmere** (`godot/`, iOS, Android, Mac, Windows). Der Web-Client (`realtime/client`, `echtzeit/`) ist eingefroren und wird nur noch mitgebaut.
+- **App Store:** 2.0 (114) live. **2.1 (122) am 18.12. vom Nutzer eingereicht**, wartet auf die Prüfung. Test-Builds laufen jetzt als **2.2** (erster: 123, interne TestFlight-Gruppe). Status bei Apple: Workflow „ASC Status“ (nur lesend).
+- **Nachladen ohne Build:** Inhalte, Modelle, Welt, Werte und Texte kommen per Nachlade-Paket (godot-inhalte, pflicht=nein), Basis je Build in `godot/ci/pakete_vergleich.json`. Einstellungen in `netz/einstellungen.json`.
+- **Grundsätze (KANON 17./18.12.):** Server statt App-Code; die App fragt überall das Aktionsmenü beim Server an (2.2); neue Fenster als Server-Fenster; Effekte als nachladbare Rezepte und Szenen (keine Skripte, Apple 2.5.2); jeder Bugfix möglichst gleich nachladbar.
+
+**Ablauf**
+- Ein Zielzweig: `feature/realtime-engine`, alles per PR, nur die Integration mergt. Ein Merge stellt den Server (welt.riftmere.de) automatisch nach. `ausgabe/naechste` ist abgeschafft.
+- Sichtbares erst nach Vorschau und Wort des Nutzers, Bugfixe sofort.
+
+**Live auf dem Server (Stand 18.12.)**
+- Etappe 1 und 2 (Jagd, Kontor, Lagerscheine, Lichtergrotte, Skilling-Bosse, Ringe und Amulette, Wahrzeichen) **nur in der Admin-Welt**. Freischalten für alle: Server-Schalter auf Wort „Etappen freischalten“, ohne Build.
+- Kampf-Fixes (Trefferzahlen, Tod, Tempo), Effekt-Baukasten mit roten Warnfeldern, Spezialknopf.
+- **Waffen- und Stil-Balance** (#691): Rollen je Waffenklasse über Stärke, Takte siehe KANON 18.12.
+
+**Gerade in Arbeit**
+- **Aufräumen** (Vorrang, KANON 18.12.): veraltete App-Daten neu erzeugen und per CI „Daten frisch“ absichern (Godot-Spiel), Würfelspiel-Reste, alte Bodenbilder, render.yaml und alte Zweige löschen (Integration), Doku auf Stand bringen (Leitstelle).
+- Gegenstand-Info, Aktionsmenü überall, Effekt-Baustein „szene“: in Build 2.2 (123).
+
+**Konzepte, noch nicht beauftragt**
+- Rissgrube neu als „Die Echogräber“ (`doku/konzepte/rissgrube.md`, Fassung 3), Raid „Das Sternwerk“ (`raid-sternwerk.md`), Dungeons im Untergrund (Lücke bei Gegnern der Stufe 40–59).
+
+## Stand 09.12.2026 (Verlauf)
 
 **Technik**
 - Spielserver: VPS des Nutzers bei one.com (welt.riftmere.de, 4 vCPU, 8 GB). Render ist angehalten. Die Workflows heißen historisch „hetzner-…“.
