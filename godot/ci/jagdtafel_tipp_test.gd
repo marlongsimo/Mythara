@@ -23,6 +23,19 @@ func _ready() -> void:
 	var muehle = O.interaktionen.filter(func(ia): return String(ia[0]) == "muehle_tuer" and absf(float(ia[3]) - 289.2) < 0.1)[0]
 	_pruef(O.lese_name(muehle) == "Die Wassermühle am Mühlgraben", "Name statt „Muehle tuer“: %s" % O.lese_name(muehle))
 	_pruef(O.besonders(["jagdtafel_x"]) and not O.besonders(["muehle_tuer"]), "Jagdtafel gilt als besonders (Tipp führt die Handlung aus, nicht nur Text)")
+	# nachladbar (Grundsatz 18.12.): Namen, Versatz, Radius, Regeln aus einstellungen.json
+	var D: Dictionary = (Werte._daten() as Dictionary).duplicate(true)
+	D["interaktion"]["namen"] = {"muehle_tuer": "Wassermühle | Water mill"}
+	Werte.setzen(D)
+	_pruef(O.lese_name(muehle) == Tx.wahl("Wassermühle | Water mill"), "interaktion.namen: fester Anzeigename")
+	D["interaktion"]["versatz"] = {"jagdtafel_weidenhain": [0.0, -1.2]}
+	D["interaktion"]["regeln"] = [{"wenn": {"praefix": "jagdtafel_"}, "radius": "eng", "vorrang": 0.0, "tipp": "text"}, {"wenn": {}, "radius": "eng", "tipp": "text"}]
+	Werte.setzen(D)
+	_pruef(name_bei.call(60.5, 290.5) == "jagdtafel_weidenhain" and not O.besonders(["jagdtafel_x"]), "Regeln und Versatz ersetzbar: Tafel per Versatz aufs Brett, kurzer Tipp nur Text")
+	D["interaktion"]["radius"] = {"muehle_tuer": 0.0}
+	Werte.setzen(D)
+	_pruef(name_bei.call(60.4, 289.4) != "muehle_tuer", "interaktion.radius je Objekt (0 = praktisch nicht antippbar)")
+	Werte.setzen(null)
 	O.free()
 	print("JAGDTAFEL_TIPP: ", "ok" if fehler == 0 else "FEHLER")
 	get_tree().quit(fehler)
