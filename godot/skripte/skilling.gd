@@ -642,7 +642,8 @@ func ziel_stelle(bild: Vector2, kamera: Camera3D, held_pos: Vector3) -> Dictiona
 		return {}
 	var o: Array = objekte[best]
 	var n: String = String(o[9]) if o.size() > 9 and String(o[9]) != "" else String(o[0])
-	return {"art": "stelle", "name": n, "farbe": "objekt", "aktionen": [{"text": _tun_text(o), "sym": "⛏", "haupt": true, "tat": func(): _stelle_tun(best, held_pos)}]}
+	return {"art": "stelle", "name": n, "farbe": "objekt", "server_ziel": {"art": "objekt", "typ": "sammel", "id": String(o[7]) if o.size() > 7 else ""},
+		"aktionen": [{"text": _tun_text(o), "sym": "⛏", "haupt": true, "tat": func(): _stelle_tun(best, held_pos)}]}
 
 ## Text der Tätigkeit wie live (sammeln3d.ts texte.tun / leerKnopf): „Eiche fällen“, „Eisenader abbauen“ …
 func _tun_text(o: Array) -> String:
@@ -725,7 +726,8 @@ func ziel_werkstatt(bild: Vector2, kamera: Camera3D, held_pos: Vector3) -> Dicti
 	if best.is_empty():
 		return {}
 	var n := String(best.get("name", best["station"]))
-	return {"art": "station", "name": n, "farbe": "objekt", "aktionen": [{"text": "%s benutzen" % n, "sym": "🔨", "haupt": true, "tat": func(): _werkstatt_tun(best, held_pos)}]}
+	return {"art": "station", "name": n, "farbe": "objekt", "server_ziel": {"art": "objekt", "typ": "station", "id": String(best.get("id", best.get("station", "")))},
+		"aktionen": [{"text": "%s benutzen" % n, "sym": "🔨", "haupt": true, "tat": func(): _werkstatt_tun(best, held_pos)}]}
 
 ## Wegsteine in der Welt (Interaktionen „…wegstein…“ aus daten/welt/interaktionen.json): Tipp darauf öffnet das Wegstein-Menü (Wunsch des Nutzers 14.12.;
 ## im Web kommt das Menü sonst aus dem Rucksack). Meldet wie eine Werkstatt: werkstatt_gewaehlt("wegstein", name, stand); main.gd öffnet das Teleport-Menü.
@@ -773,7 +775,8 @@ func ziel_wegstein(bild: Vector2, kamera: Camera3D, held_pos: Vector3) -> Dictio
 	var best := _wegstein_finden(bild, kamera, held_pos)
 	if best.is_empty():
 		return {}
-	return {"art": "station", "name": "Wegstein", "farbe": "objekt", "aktionen": [{"text": "Wegstein benutzen", "sym": "🧭", "haupt": true, "tat": func(): _wegstein_tun(best, held_pos)}]}
+	return {"art": "station", "name": "Wegstein", "farbe": "objekt", "server_ziel": {"art": "objekt", "typ": "wegstein", "id": String(best.get("id", ""))},
+		"aktionen": [{"text": "Wegstein benutzen", "sym": "🧭", "haupt": true, "tat": func(): _wegstein_tun(best, held_pos)}]}
 
 ## Standplatz höchstens 2,6 Felder an der Werkstatt, begehbar, dem Helden am nächsten (nicht durch eine Wand: freie Linie zur Werkstatt UND
 ## vom Server aus erreichbar, gel.erreichbar = werkstattErreichbar). Steht die Werkstatt in einem Haus, liegt der Platz drinnen; die Wegsuche des Servers führt durch die Tür.

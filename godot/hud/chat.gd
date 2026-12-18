@@ -271,10 +271,14 @@ func zeilen_menue(pos: Vector2) -> bool:
 	if not bool(karte.get("gast", true)):
 		var blockiert := Netz.ist_blockiert(name)
 		akt.append({"text": Tx.t("Blockierung aufheben") if blockiert else Tx.t("Blockieren"), "sym": "✋", "tat": func(): Netz.blockieren(name, not blockiert)})
-	if akt.is_empty():
+	if akt.is_empty() and (name == "" or not Netz.kann("aktionen_alle")):
 		return false
 	_menue_p = (hud.get_global_transform_with_canvas().affine_inverse() * _liste.get_global_transform_with_canvas()) * pos
-	hud.fenster_oeffnen("aktionsmenue", "aktionsmenue", {"x": _menue_p.x, "y": _menue_p.y, "gruppen": [{"kopf": name, "farbe": Color("ffffff"), "aktionen": akt}]})
+	var mp := _menue_p
+	# Server-Einträge zum Spieler anhängen (Grundsatz 18.12., Merkmal aktionen_alle)
+	FigurenMenue.ziel_anhaengen({"art": "spieler", "id": name, "name": name}, akt, func(a: Array):
+		if not a.is_empty():
+			hud.fenster_oeffnen("aktionsmenue", "aktionsmenue", {"x": mp.x, "y": mp.y, "gruppen": [{"kopf": name, "farbe": Color("ffffff"), "aktionen": a}]}))
 	return true
 
 ## Zweiter Schritt: Grund wählen (dieselben Gründe wie die Spielerkarte); die gemeldete Zeile geht mit

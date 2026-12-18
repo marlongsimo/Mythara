@@ -136,7 +136,7 @@ func _auftraege(inh: Control, st: Dictionary) -> void:
 		k.position = Vector2(x, y) * P
 		k.size = Vector2(kb, kh) * P
 		k.set_meta("auftrag", true)
-		k.pressed.connect(func(): _menue(Bhl.name_von(g), [{"text": Tx.t("Zurückziehen (Rest in die Ablage)"), "sym": "↩", "haupt": true, "tat": func(): Netz.markt_senden({"tat": "zurueck", "id": id})}]))
+		k.pressed.connect(func(): _menue(Bhl.name_von(g), [{"text": Tx.t("Zurückziehen (Rest in die Ablage)"), "sym": "↩", "haupt": true, "tat": func(): Netz.markt_senden({"tat": "zurueck", "id": id})}], g))
 		inh.add_child(k)
 
 ## Rechts: neuer Auftrag
@@ -239,15 +239,20 @@ func _ablage(inh: Control, st: Dictionary) -> void:
 		k.set_meta("ablage", true)
 		k.pressed.connect(func(): _menue("%s × %s" % [zahl(n), Bhl.name_von(g)], [
 			{"text": Tx.t("In den Rucksack"), "sym": "🎒", "haupt": true, "tat": func(): Netz.markt_senden({"tat": "abholen", "g": g, "ziel": "rucksack"})},
-			{"text": Tx.t("In die Bank"), "sym": "🏦", "tat": func(): Netz.markt_senden({"tat": "abholen", "g": g, "ziel": "bank"})}]))
+			{"text": Tx.t("In die Bank"), "sym": "🏦", "tat": func(): Netz.markt_senden({"tat": "abholen", "g": g, "ziel": "bank"})}], g))
 		inh.add_child(k)
 
-func _menue(kopf: String, akt: Array) -> void:
+## g: Gegenstand – dann hängt die App die Server-Einträge an (ding, platz „markt“, Gegenstand-Info #694)
+func _menue(kopf: String, akt: Array, g := "") -> void:
 	var h := GhHilfe.hud_von(self)
 	if h == null or not h.has_method("fenster_oeffnen"):
 		return
 	var p: Vector2 = h.get_local_mouse_position()
-	h.fenster_oeffnen("aktionsmenue", "aktionsmenue", {"x": p.x, "y": p.y, "gruppen": [{"kopf": kopf, "farbe": GOLD, "aktionen": akt}]})
+	var zeig := func(a: Array): h.fenster_oeffnen("aktionsmenue", "aktionsmenue", {"x": p.x, "y": p.y, "gruppen": [{"kopf": kopf, "farbe": GOLD, "aktionen": a}]})
+	if g == "":
+		zeig.call(akt)
+	else:
+		FigurenMenue.ding_anhaengen("markt", g, akt, zeig)
 
 ## Gegenstand wählen: Verkauf = was im Rucksack liegt (handelbar), Kauf = alles Handelbare aus Rucksack und Bank (Suche folgt)
 func _waehlen() -> void:

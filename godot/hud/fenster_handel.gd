@@ -306,7 +306,8 @@ func _rucksack_tipp(i: int, id: String, lang: bool) -> void:
 		var hd := Bhl.hud_von(self)
 		if hd != null and hd.has_method("fenster_oeffnen"):
 			var p: Vector2 = hd.get_local_mouse_position()
-			hd.fenster_oeffnen("aktionsmenue", "aktionsmenue", {"x": p.x, "y": p.y, "gruppen": [{"kopf": Tx.t("{1} anbieten", [Bhl.name_von(id)]), "farbe": Bhl.name_farbe(Bhl.seltenheit(id)), "aktionen": akt}]})
+			FigurenMenue.ding_anhaengen("rucksack", str(i), akt, func(a: Array):   # Gegenstand-Info u. a. vom Server
+				hd.fenster_oeffnen("aktionsmenue", "aktionsmenue", {"x": p.x, "y": p.y, "gruppen": [{"kopf": Tx.t("{1} anbieten", [Bhl.name_von(id)]), "farbe": Bhl.name_farbe(Bhl.seltenheit(id)), "aktionen": a}]}))
 	else:
 		_anbieten(id, 1)
 

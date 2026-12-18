@@ -77,12 +77,68 @@ static func oeffnen(haupt: Node, hud: Node, pos: Vector2) -> bool:
 	if hud == null or not hud.has_method("fenster_oeffnen"):
 		return false
 	var alle := finden_alle(haupt, pos)
-	var fragen: Array = []
-	for f in alle:
-		if SERVER_ARTEN.has(String(f["art"])):
-			fragen.append({"art": SERVER_ARTEN[String(f["art"])], "id": String(f["id"])})
-	Netz.aktionen_fragen(fragen, func(antworten: Dictionary): _zeigen(haupt, hud, pos, alle, antworten))
+	var objekte: Array = haupt.ziele_bei(pos) if haupt.has_method("ziele_bei") else []
+	var boden = _boden(haupt, pos)
+	Netz.aktionen_fragen(fragen_liste(alle, objekte, boden), func(antworten: Dictionary): _zeigen(haupt, hud, pos, alle, objekte, boden, antworten))
 	return true
+
+## Alles, was der Server zum Langdruck gefragt wird. NPC, Gegner, Bankier immer (#681, die Server-Liste ERSETZT die eigene);
+## mit Merkmal „aktionen_alle“ (Grundsatz des Nutzers 18.12.: alles Antippbare fragt den Server) auch Mitspieler, Welt-Objekte (server_ziel der Blöcke)
+## und der Boden – deren Server-Einträge werden ANGEHÄNGT.
+static func fragen_liste(alle: Array, objekte: Array, boden) -> Array:
+	var fragen: Array = []
+	var weit := Netz.kann("aktionen_alle")
+	for f in alle:
+		var a := String(f["art"])
+		if SERVER_ARTEN.has(a):
+			fragen.append({"art": SERVER_ARTEN[a], "id": String(f["id"])})
+		elif a == "spieler" and weit:
+			fragen.append(spieler_ziel(String(f["id"])))
+	if weit:
+		for g in objekte:
+			if g is Dictionary and g.get("server_ziel") is Dictionary and String(g["server_ziel"].get("id", "")) != "":
+				fragen.append(g["server_ziel"])
+		if boden is Vector2:
+			fragen.append(stelle_ziel(boden))
+	return fragen
+
+## Mitspieler: id = Name (die Figuren stehen unter der Kampfwelt-Kennung, der Name ist eindeutig), name dazu
+static func spieler_ziel(kampf_id: String) -> Dictionary:
+	var s: Dictionary = Spielzustand.spieler.get(int(kampf_id), Spielzustand.spieler.get(kampf_id, {}))
+	var n := String(s.get("name", kampf_id))
+	return {"art": "spieler", "id": n, "name": n}
+
+## Welt-Objekt {art:"objekt", typ, id}; ohne eigene Kennung die Stelle „x,y“ in Welt-Feldern
+static func objekt_ziel(typ: String, id: String, ort: Vector2) -> Dictionary:
+	if id == "" and ort != Vector2.INF:
+		id = "%.1f,%.1f" % [ort.x + Netz.URSPRUNG, ort.y + Netz.URSPRUNG]
+	return {"art": "objekt", "typ": typ, "id": id}
+
+## Boden (Godot-Felder) → {art:"stelle", id:"x,y", x, y} in Welt-Feldern
+static func stelle_ziel(p: Vector2) -> Dictionary:
+	var x := snappedf(p.x + Netz.URSPRUNG, 0.1)
+	var y := snappedf(p.y + Netz.URSPRUNG, 0.1)
+	return {"art": "stelle", "id": "%.1f,%.1f" % [x, y], "x": x, "y": y}
+
+## Server-Einträge an eine Gruppe anhängen (leere Liste: nichts)
+static func anhaengen(g: Dictionary, m) -> Dictionary:
+	if not (m is Dictionary) or (m.get("liste", []) as Array).is_empty():
+		return g
+	var gg := g.duplicate()
+	gg["aktionen"] = (g.get("aktionen", []) as Array) + server_gruppe(m, {})["aktionen"]
+	return gg
+
+static func _schluessel(z: Dictionary) -> String:
+	return "%s:%s" % [z.get("art", ""), z.get("id", "")]
+
+## Allgemein (Merkmal „aktionen_alle“): beliebiges Ziel fragen und die Server-Einträge an das eigene Menü hängen
+static func ziel_anhaengen(ziel: Dictionary, eigen: Array, fertig: Callable) -> void:
+	if not Netz.kann("aktionen_alle"):
+		fertig.call(eigen)
+		return
+	Netz.aktionen_fragen([ziel], func(antworten: Dictionary):
+		var m = antworten.get(_schluessel(ziel))
+		fertig.call(eigen + (server_gruppe(m, {})["aktionen"] if m is Dictionary and (m.get("liste", []) as Array).size() > 0 else [])))
 
 ## Block aus der Server-Antwort {ziel, kopf?, liste:[{id,text,sym?,haupt?}]}; die eigene Gruppe liefert Kopf/Farbe/Stufe als Rückfall
 static func server_gruppe(m: Dictionary, eigen: Dictionary) -> Dictionary:
@@ -128,27 +184,35 @@ static func ding_anhaengen(platz: String, id: String, eigen: Array, fertig: Call
 		else:
 			fertig.call(eigen))
 
-static func _zeigen(haupt: Node, hud: Node, pos: Vector2, alle: Array, antworten: Dictionary) -> void:
+static func _zeigen(haupt: Node, hud: Node, pos: Vector2, alle: Array, objekte: Array, boden, antworten: Dictionary) -> void:
 	var gruppen: Array = []
 	for f in alle:
 		var g := _gruppe(haupt, hud, String(f["art"]), String(f["id"]))
-		var k := "%s:%s" % [SERVER_ARTEN.get(String(f["art"]), ""), f["id"]]
-		if antworten.has(k) and (antworten[k].get("liste", []) as Array).size() > 0:
-			g = server_gruppe(antworten[k], g)
+		var a := String(f["art"])
+		if SERVER_ARTEN.has(a):
+			var k := "%s:%s" % [SERVER_ARTEN[a], f["id"]]
+			if antworten.has(k) and (antworten[k].get("liste", []) as Array).size() > 0:
+				g = server_gruppe(antworten[k], g)
+		elif a == "spieler" and not g.is_empty():
+			g = anhaengen(g, antworten.get(_schluessel(spieler_ziel(String(f["id"])))))
 		if not g.is_empty():
 			gruppen.append(g)
-	if haupt.has_method("ziele_bei"):
-		for g in haupt.ziele_bei(pos):
-			if g is Dictionary and not (g.get("aktionen", []) as Array).is_empty():
-				var gg: Dictionary = (g as Dictionary).duplicate()
-				if not gg.has("kopf") and gg.has("name"):
-					gg["kopf"] = gg["name"]          # Format der Lead: name statt kopf
-				var fa = gg.get("farbe")
-				if fa is String and FARBEN.has(fa):
-					gg["farbe"] = FARBEN[fa]          # Kurzname („objekt“, „ding“ …) → Farbe
-				gruppen.append(gg)
-	# immer zuletzt: Hierhin laufen (spielwelt.ts: { kopf: "", aktionen: [gehen] })
-	gruppen.append({"kopf": "", "aktionen": [{"text": Tx.t("Hierhin laufen"), "sym": "👣", "tat": func(): _hierhin(haupt, pos)}]})
+	for g in objekte:
+		if g is Dictionary and not (g.get("aktionen", []) as Array).is_empty():
+			var gg: Dictionary = (g as Dictionary).duplicate()
+			if not gg.has("kopf") and gg.has("name"):
+				gg["kopf"] = gg["name"]          # Format der Lead: name statt kopf
+			var fa = gg.get("farbe")
+			if fa is String and FARBEN.has(fa):
+				gg["farbe"] = FARBEN[fa]          # Kurzname („objekt“, „ding“ …) → Farbe
+			if gg.get("server_ziel") is Dictionary:
+				gg = anhaengen(gg, antworten.get(_schluessel(gg["server_ziel"])))
+			gruppen.append(gg)
+	# immer zuletzt: Hierhin laufen (spielwelt.ts: { kopf: "", aktionen: [gehen] }) – dahinter, was der Server für diese Stelle anbietet
+	var hier := {"kopf": "", "aktionen": [{"text": Tx.t("Hierhin laufen"), "sym": "👣", "tat": func(): _hierhin(haupt, pos)}]}
+	if boden is Vector2:
+		hier = anhaengen(hier, antworten.get(_schluessel(stelle_ziel(boden))))
+	gruppen.append(hier)
 	var lokal: Vector2 = (hud as Control).get_global_transform().affine_inverse() * pos if hud is Control else pos
 	hud.fenster_oeffnen("aktionsmenue", "aktionsmenue", {"x": lokal.x, "y": lokal.y, "gruppen": gruppen})
 

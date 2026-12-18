@@ -70,5 +70,30 @@ func _ready() -> void:
 	await get_tree().create_timer(Werte.zahl("aktionen.warten", 0.6) + 0.15).timeout
 	_pruef(r5[0] is Array and r5[0].size() == 1, "keine Antwort: eigenes Menü nach aktionen.warten")
 	Netz._kann = {}
+	# 6) Grundsatz 18.12. (Merkmal aktionen_alle): Mitspieler, Welt-Objekte, Boden, Chat-Name, Karte
+	Spielzustand.spieler = {1837: {"name": "Ben"}}
+	var alle6 := [{"art": "npc", "id": "odo"}, {"art": "spieler", "id": "1837"}]
+	var obj6 := [{"name": "Bankschalter", "aktionen": [{"text": "Bank öffnen"}], "server_ziel": F2.objekt_ziel("bankschalter", "", Vector2(39.5, 36.5))},
+		{"name": "Schild", "aktionen": [{"text": "Lesen"}]}]
+	Netz._kann = {"aktionen": true}
+	var f6: Array = F2.fragen_liste(alle6, obj6, Vector2(10, 20))
+	_pruef(f6.size() == 1 and f6[0]["art"] == "figur", "ohne aktionen_alle: nur NPC/Gegner/Bankier wie bisher")
+	Netz._kann = {"aktionen": true, "aktionen_alle": true}
+	f6 = F2.fragen_liste(alle6, obj6, Vector2(10, 20))
+	var arten: Array = f6.map(func(z): return z["art"])
+	_pruef(arten == ["figur", "spieler", "objekt", "stelle"], "mit aktionen_alle: NPC, Spieler, Objekt (mit server_ziel), Boden: %s" % str(arten))
+	_pruef(f6[1] == {"art": "spieler", "id": "Ben", "name": "Ben"} and f6[2] == {"art": "objekt", "typ": "bankschalter", "id": "6439.5,6436.5"} and f6[3]["id"] == "6410.0,6420.0" and is_equal_approx(float(f6[3]["x"]), 6410.0), "Ziele im vereinbarten Format (Welt-Felder): %s" % str(f6.slice(1)))
+	var gg: Dictionary = F2.anhaengen({"kopf": "Bankschalter", "aktionen": [{"text": "Bank öffnen"}]}, {"ziel": f6[2], "liste": [{"id": "info", "text": "Info | Info", "sym": "info"}]})
+	_pruef(gg["aktionen"].size() == 2 and gg["aktionen"][0]["text"] == "Bank öffnen" and gg["aktionen"][1]["text"] == "Info", "Objekt: Server-Eintrag hinten angehängt")
+	_pruef(F2.anhaengen({"aktionen": [{"text": "x"}]}, {"liste": []})["aktionen"].size() == 1 and F2.anhaengen({"aktionen": [{"text": "x"}]}, null)["aktionen"].size() == 1, "leere oder fehlende Antwort: eigene Gruppe unverändert")
+	Netz.gesendet.clear()
+	var r6 = [null]
+	F2.ziel_anhaengen({"art": "spieler", "id": "Ben", "name": "Ben"}, [{"text": "Melden"}], func(a): r6[0] = a)
+	Netz._nachricht(JSON.stringify({"t": "aktionen", "ziel": {"art": "spieler", "id": "Ben", "name": "Ben"}, "liste": [{"id": "duell", "text": "Duell | Duel"}]}))
+	_pruef(r6[0] is Array and (r6[0] as Array).map(func(x): return x["text"]) == ["Melden", "Duell"], "Chat-Name: Server-Eintrag an „Melden“ angehängt")
+	var K = load("res://hud/fenster_karte.gd")
+	var kz: Dictionary = K.karte_ziel(Vector2(6480.24, 6440.0), {"s": "bank", "n": "Bank"})
+	_pruef(kz["art"] == "karte" and kz["id"] == "6480,6440" and kz["punkt"] == "bank" and kz["name"] == "Bank", "Karte: {art:karte, id, x, y, punkt}: %s" % str(kz))
+	Netz._kann = {}
 	print("AKTIONEN: ", "ok" if fehler == 0 else "FEHLER")
 	get_tree().quit(fehler)

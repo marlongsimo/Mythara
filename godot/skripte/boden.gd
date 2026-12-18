@@ -142,4 +142,4 @@ func ziel_bei(bild: Vector2, kamera: Camera3D) -> Dictionary:
 	if t.is_empty():
 		return {}
 	var gn: String = t["name"] if String(t["name"]) != "" else "Gegenstand"
-	return {"art": "boden", "name": gn, "farbe": "ding", "aktionen": [{"text": "%s aufheben" % gn if (t["ids"] as Array).size() == 1 else "Alles aufheben", "sym": "✋", "haupt": true, "tat": func(): _aufheben(t)}]}
+	return {"art": "boden", "name": gn, "farbe": "ding", "server_ziel": {"art": "objekt", "typ": "boden", "id": str((t["ids"] as Array)[0]) if (t["ids"] as Array).size() > 0 else ""}, "aktionen": [{"text": "%s aufheben" % gn if (t["ids"] as Array).size() == 1 else "Alles aufheben", "sym": "✋", "haupt": true, "tat": func(): _aufheben(t)}]}
