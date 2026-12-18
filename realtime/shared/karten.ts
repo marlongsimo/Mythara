@@ -140,15 +140,14 @@ export const KARTEN: Record<string, KampfKarte> = {
     zeilen: ["~~~~~~~~~~~~", "~T~~~~TT~~T~", ".T..~T....M.", "...T~..K.~..", "............", "...~T..~~..T", "TK.....~~.KT", "T~~~~~~T.~~T", "~~~~~~~~~~~~"],
     start: [[1, 4], [0, 4], [1, 3]],
     lager: [L("moorleiche", 5, 4, 1), L("moorleiche", 6, 3, 1), L("irrlicht", 8, 2, 2), L("moorleiche", 9, 4, 2), L("moorleiche", 10, 3, 2), L("irrlicht", 11, 4, 2)] },
-  /* Der versunkene Schrein: Alwine, die Stumme, zwischen sechs Spiralsteinen. Ihre Wehklage trifft alles in der Nähe; sie ruft Irrlichter. */
+  /* Der versunkene Schrein: zwischen sechs Spiralsteinen (alte 2D-Kampagne) */
   schrein: { name: "Der versunkene Schrein", bild: "img/rabenmoor/schrein.webp",
     zeilen: ["~~~~~~~~~~~~", "~~~~.....T~~", "~~T.M...M.~~", "~~...MM....~", "~~M..KK..M.~", "~T........K~", "~~..M..M.T~~", "~~~T....T~~~", "~~~~~~~~~~~~"],
     start: [[5, 7], [6, 7], [4, 7]],
-    lager: [L("alwine", 6, 2, 1), L("moorleiche", 3, 3, 1), L("moorleiche", 8, 3, 1), L("irrlicht", 5, 1, 1)] },
+    lager: [L("moorleiche", 3, 3, 1), L("moorleiche", 8, 3, 1), L("irrlicht", 5, 1, 1)] }, /* Alwine entfernt (Aufräumen 18.12., im Spiel nirgends erreichbar) */
   /* Das alte Wehr: ein Streifen Ufer zwischen Mühlteich oben und dem Abfluss unten */
   wehr: { name: "Das alte Wehr", bild: "img/weidenhain/wehr.webp",
     zeilen: ["TT~~~~~~~~~T", "TTT~~~~~~MMT", ".TT......MM.", "............", ".T..........", "TTT.......K.", "............", "MMMMMMMMMMMM", "T~~~~~~~~~~~"],
     start: [[0, 3], [1, 3], [0, 4]],
-    lager: [L("alte_unke", 9, 4, 1), L("irrlicht", 8, 2, 1), L("irrlicht", 10, 6, 1), L("schlammkroete", 7, 5, 1)],
-    probe: { text: "Kein Held vom Giftschwall getroffen", art: "ausweichen" } },
+    lager: [L("irrlicht", 8, 2, 1), L("irrlicht", 10, 6, 1), L("schlammkroete", 7, 5, 1)] }, /* die alte Unke (und ihre Probe „Giftschwall“) entfernt (Aufräumen 18.12.) */
 };
