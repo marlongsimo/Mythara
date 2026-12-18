@@ -10,7 +10,7 @@ const PFAD := "echtzeit/neuigkeiten.json"
 const BILD_ORDNER := "img/echtzeit/start/"
 const EINGEBAUT := ["kristall", "rabe", "lager", "burg", "insel", "stein"]   ## Bilder der Willkommensseite (res://hud/bilder/start_<name>.webp)
 const MAX_KANTE := 1024
-const ORANGE := Color(1.0, 0.75, 0.3)
+const Stil := preload("res://werkstatt/stil.gd")
 
 var w
 var daten: Dictionary = {}
@@ -119,9 +119,8 @@ func ui_seite(ebene: Control) -> void:
 	_seite.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_seite.offset_left = w.ui.BREITE_REITER
 	_seite.offset_top = w.ui.HOEHE_OBEN
-	var sb := StyleBoxFlat.new()
-	sb.bg_color = Color(0.1, 0.11, 0.13, 1.0)
-	_seite.add_theme_stylebox_override("panel", sb)
+	_seite.theme_type_variation = "Seite"
+	_seite.offset_bottom = -w.ui.STATUS_HOEHE
 	_seite.visible = false
 	ebene.add_child(_seite)
 
@@ -134,12 +133,7 @@ func sichtbar(an: bool) -> void:
 		_aufbauen()
 
 func _knopf(text: String, f: Callable, tipp := "") -> Button:
-	var b := Button.new()
-	b.text = text
-	b.tooltip_text = tipp
-	b.focus_mode = Control.FOCUS_NONE
-	b.pressed.connect(f)
-	return b
+	return Stil.knopf(text, f, "", tipp)
 
 func _feld(beschriftung: String, steuer: Control, hoch := false) -> Control:
 	var h := HBoxContainer.new()
@@ -156,28 +150,17 @@ func _aufbauen() -> void:
 	for k in _seite.get_children():
 		k.queue_free()
 	var v := VBoxContainer.new()
-	v.add_theme_constant_override("separation", 8)
+	v.add_theme_constant_override("separation", Stil.LUFT)
 	_seite.add_child(v)
-	var kopf := HBoxContainer.new()
-	var t := Label.new()
-	t.text = "Neuigkeiten"
-	t.add_theme_font_size_override("font_size", 20)
-	kopf.add_child(t)
-	var sp := Control.new()
-	sp.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	kopf.add_child(sp)
-	kopf.add_child(_knopf("＋ Neue Neuigkeit", _neu))
-	kopf.add_child(_knopf("↑", func(): _verschieben(-1), "Nach oben (neuer)"))
-	kopf.add_child(_knopf("↓", func(): _verschieben(1), "Nach unten (älter)"))
-	kopf.add_child(_knopf("Löschen", _loeschen_fragen))
-	kopf.add_child(_knopf("Artikel ansehen", _artikel_ansehen, "Vollbild-Ansicht wie auf der Willkommensseite"))
+	var kopf := Stil.kopf("Neuigkeiten", "Meldungen der Willkommensseite – Web, Desktop und App lesen dieselbe Datei")
+	kopf.add_child(Stil.knopf("＋ Neue Neuigkeit", _neu, "Haupt"))
+	kopf.add_child(Stil.knopf("↑", func(): _verschieben(-1), "", "Nach oben (neuer)"))
+	kopf.add_child(Stil.knopf("↓", func(): _verschieben(1), "", "Nach unten (älter)"))
+	kopf.add_child(Stil.knopf("Artikel ansehen", _artikel_ansehen, "", "Vollbild-Ansicht wie auf der Willkommensseite"))
+	kopf.add_child(Stil.knopf("Löschen", _loeschen_fragen))
 	v.add_child(kopf)
-	var h := Label.new()
-	h.text = "Neueste oben. Veröffentlichen schickt die Datei (und neue Bilder) als Vorschlag (PR); nach dem Merge erscheint es auf riftmere.de – Web, Desktop und App lesen dieselbe Datei."
-	h.autowrap_mode = TextServer.AUTOWRAP_WORD
-	h.add_theme_color_override("font_color", Color(0.75, 0.8, 0.86))
-	v.add_child(h)
-	var mitte := HSplitContainer.new()
+	var mitte := HBoxContainer.new()
+	mitte.add_theme_constant_override("separation", Stil.LUFT)
 	mitte.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	v.add_child(mitte)
 	_liste = ItemList.new()
@@ -191,75 +174,56 @@ func _aufbauen() -> void:
 	mitte.add_child(rolle)
 	_form = VBoxContainer.new()
 	_form.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_form.add_theme_constant_override("separation", 8)
+	_form.add_theme_constant_override("separation", Stil.LUFT)
 	rolle.add_child(_form)
 	_formular_bauen()
 	_status = Label.new()
-	_status.add_theme_color_override("font_color", Color(0.8, 0.9, 0.7))
+	_status.theme_type_variation = "Leise"
 	v.add_child(_status)
 	_liste_fuellen()
 	_waehlen(0 if not liste().is_empty() else -1)
 
+func _feld_karte(titel: String) -> VBoxContainer:
+	var k := Stil.karte(titel)
+	_form.add_child(k["karte"])
+	return k["inhalt"]
+
 func _formular_bauen() -> void:
+	var c := _feld_karte("Inhalt")
 	_t_titel = LineEdit.new()
 	_t_titel.placeholder_text = "Überschrift"
 	_t_titel.text_changed.connect(func(_x): _uebernehmen())
-	_form.add_child(_feld("Titel", _t_titel))
+	c.add_child(_feld("Titel", _t_titel))
 	_t_datum = LineEdit.new()
 	_t_datum.placeholder_text = "JJJJ-MM-TT"
 	_t_datum.custom_minimum_size.x = 140
 	_t_datum.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	_t_datum.text_changed.connect(func(_x): _uebernehmen())
-	_form.add_child(_feld("Datum", _t_datum))
+	c.add_child(_feld("Datum", _t_datum))
 	var bild_zeile := HBoxContainer.new()
+	bild_zeile.add_theme_constant_override("separation", 10)
 	_t_bild = OptionButton.new()
 	_t_bild.focus_mode = Control.FOCUS_NONE
 	_t_bild.item_selected.connect(func(_i): _uebernehmen())
 	bild_zeile.add_child(_t_bild)
 	bild_zeile.add_child(_knopf("Eigenes Bild …", _bild_waehlen, "Bild aussuchen (PNG, JPG, WebP); wird verkleinert und als WebP gespeichert"))
-	_form.add_child(_feld("Bild", bild_zeile))
+	c.add_child(_feld("Bild", bild_zeile))
 	_t_aufh = LineEdit.new()
 	_t_aufh.placeholder_text = "Ein Satz, der in der Liste unter dem Titel steht"
 	_t_aufh.text_changed.connect(func(_x): _uebernehmen())
-	_form.add_child(_feld("Aufhänger", _t_aufh))
+	c.add_child(_feld("Aufhänger", _t_aufh))
 	_t_text = TextEdit.new()
 	_t_text.custom_minimum_size.y = 220
 	_t_text.wrap_mode = TextEdit.LINE_WRAPPING_BOUNDARY
 	_t_text.placeholder_text = "Artikeltext. Eine Leerzeile trennt die Absätze."
 	_t_text.text_changed.connect(_uebernehmen)
-	_form.add_child(_feld("Artikel", _t_text, true))
-	_form.add_child(HSeparator.new())
-	var en := Label.new()
-	en.text = "English (optional – leer = deutscher Text)"
-	en.add_theme_color_override("font_color", Color(0.7, 0.76, 0.84))
-	_form.add_child(en)
-	_t_en_titel = LineEdit.new()
-	_t_en_titel.text_changed.connect(func(_x): _uebernehmen())
-	_form.add_child(_feld("Title", _t_en_titel))
-	_t_en_aufh = LineEdit.new()
-	_t_en_aufh.text_changed.connect(func(_x): _uebernehmen())
-	_form.add_child(_feld("Teaser", _t_en_aufh))
-	_t_en_text = TextEdit.new()
-	_t_en_text.custom_minimum_size.y = 120
-	_t_en_text.wrap_mode = TextEdit.LINE_WRAPPING_BOUNDARY
-	_t_en_text.text_changed.connect(_uebernehmen)
-	_form.add_child(_feld("Article", _t_en_text, true))
-	_form.add_child(HSeparator.new())
+	c.add_child(_feld("Artikel", _t_text, true))
 	# Vorschau wie die Liste der Willkommensseite
-	var vl := Label.new()
-	vl.text = "Vorschau in der Liste"
-	vl.add_theme_color_override("font_color", Color(0.7, 0.76, 0.84))
-	_form.add_child(vl)
+	var cv := _feld_karte("Vorschau in der Liste")
 	_vorschau = PanelContainer.new()
-	var vsb := StyleBoxFlat.new()
-	vsb.bg_color = Color(0.17, 0.13, 0.09)
-	vsb.border_color = Color(0.55, 0.43, 0.2)
-	vsb.set_border_width_all(1)
-	vsb.set_corner_radius_all(6)
-	vsb.set_content_margin_all(10)
-	_vorschau.add_theme_stylebox_override("panel", vsb)
+	_vorschau.theme_type_variation = "Eingebettet"
 	var vh := HBoxContainer.new()
-	vh.add_theme_constant_override("separation", 12)
+	vh.add_theme_constant_override("separation", 14)
 	_vor_bild = TextureRect.new()
 	_vor_bild.custom_minimum_size = Vector2(168, 112)
 	_vor_bild.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
@@ -268,19 +232,31 @@ func _formular_bauen() -> void:
 	var vv := VBoxContainer.new()
 	vv.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_vor_titel = Label.new()
-	_vor_titel.add_theme_font_size_override("font_size", 17)
-	_vor_titel.add_theme_color_override("font_color", Color(1.0, 0.85, 0.5))
+	_vor_titel.theme_type_variation = "Kartentitel"
 	_vor_titel.autowrap_mode = TextServer.AUTOWRAP_WORD
 	vv.add_child(_vor_titel)
 	_vor_aufh = Label.new()
 	_vor_aufh.autowrap_mode = TextServer.AUTOWRAP_WORD
 	vv.add_child(_vor_aufh)
 	_vor_datum = Label.new()
-	_vor_datum.add_theme_color_override("font_color", Color(0.65, 0.6, 0.5))
+	_vor_datum.theme_type_variation = "Klein"
 	vv.add_child(_vor_datum)
 	vh.add_child(vv)
 	_vorschau.add_child(vh)
-	_form.add_child(_vorschau)
+	cv.add_child(_vorschau)
+	# Englisch (optional)
+	var ce := _feld_karte("English (optional – leer = deutscher Text)")
+	_t_en_titel = LineEdit.new()
+	_t_en_titel.text_changed.connect(func(_x): _uebernehmen())
+	ce.add_child(_feld("Title", _t_en_titel))
+	_t_en_aufh = LineEdit.new()
+	_t_en_aufh.text_changed.connect(func(_x): _uebernehmen())
+	ce.add_child(_feld("Teaser", _t_en_aufh))
+	_t_en_text = TextEdit.new()
+	_t_en_text.custom_minimum_size.y = 120
+	_t_en_text.wrap_mode = TextEdit.LINE_WRAPPING_BOUNDARY
+	_t_en_text.text_changed.connect(_uebernehmen)
+	ce.add_child(_feld("Article", _t_en_text, true))
 
 func _liste_fuellen() -> void:
 	_liste.clear()
@@ -371,7 +347,7 @@ func _uebernehmen() -> void:
 	else:
 		n["artikel_en"] = ab_en
 	var fehler := pruefen_eintrag(n, liste())
-	_status.add_theme_color_override("font_color", Color(1.0, 0.55, 0.45) if fehler != "" else Color(0.8, 0.9, 0.7))
+	_status.theme_type_variation = "Fehler" if fehler != "" else "Leise"
 	_status.text = ("Noch nicht in Ordnung: " + fehler) if fehler != "" else "Gespeichert (offene Änderung). Zum Übernehmen: Veröffentlichen."
 	if fehler == "":
 		_speichern()
@@ -483,8 +459,7 @@ func _artikel_ansehen() -> void:
 	tv.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	var t := Label.new()
 	t.text = String(n.get("titel", ""))
-	t.add_theme_font_size_override("font_size", 22)
-	t.add_theme_color_override("font_color", Color(1.0, 0.85, 0.5))
+	t.theme_type_variation = "Titel"
 	t.autowrap_mode = TextServer.AUTOWRAP_WORD
 	tv.add_child(t)
 	var d := Label.new()
@@ -499,7 +474,6 @@ func _artikel_ansehen() -> void:
 		var l := Label.new()
 		l.text = String(a)
 		l.autowrap_mode = TextServer.AUTOWRAP_WORD
-		l.add_theme_font_size_override("font_size", 16)
 		v.add_child(l)
 	dlg.add_child(rolle)
 	_seite.add_child(dlg)

@@ -12,6 +12,7 @@ var fehler := 0
 class UiAttrappe extends RefCounted:
 	var BREITE_REITER := 92
 	var HOEHE_OBEN := 56
+	var STATUS_HOEHE := 34
 	func titel_aktualisieren() -> void:
 		pass
 

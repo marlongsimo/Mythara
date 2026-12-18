@@ -7,7 +7,7 @@ extends Node
 ## Geprüft wird beim Speichern und vor dem Veröffentlichen über POST /werkstatt/pruefen (Fehler blockieren, Warnungen nicht). Schreibstil: 2 Leerzeichen.
 
 const PFAD := "realtime/shared/anpassung/gegner.json"
-const ORANGE := Color(1.0, 0.75, 0.3)
+const Stil := preload("res://werkstatt/stil.gd")
 ## Anzeigegrenzen der Felder (der Server prüft verbindlich): [Pfad ab Art, min, max, Schritt, ganz, Beschriftung, Erklärung]
 const FELDER := [
 	["lp", 1.0, 1000000.0, 1.0, true, "Leben", "Lebenspunkte"],
@@ -179,9 +179,8 @@ func ui_seite(ebene: Control) -> void:
 	_seite.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_seite.offset_left = w.ui.BREITE_REITER
 	_seite.offset_top = w.ui.HOEHE_OBEN
-	var sb := StyleBoxFlat.new()
-	sb.bg_color = Color(0.1, 0.11, 0.13, 1.0)
-	_seite.add_theme_stylebox_override("panel", sb)
+	_seite.theme_type_variation = "Seite"
+	_seite.offset_bottom = -w.ui.STATUS_HOEHE
 	_seite.visible = false
 	ebene.add_child(_seite)
 
@@ -201,13 +200,13 @@ func _vom_server_holen() -> void:
 		return
 	var r: Dictionary = await server.daten("gegner")
 	if not r.get("ok", false) or not (r.get("json") is Dictionary):
-		_status.add_theme_color_override("font_color", Color(1.0, 0.55, 0.45))
+		_status.theme_type_variation = "Fehler"
 		_status.text = String(r.get("fehler", "Fehler")) + "  (Reiter erneut öffnen zum Wiederholen)"
 		return
 	daten_setzen(r["json"])
 	datei_laden()
 	_geladen = true
-	_status.add_theme_color_override("font_color", Color(0.8, 0.9, 0.7))
+	_status.theme_type_variation = "Leise"
 	_status.text = "%d Gegner. Werte ändern → Prüfen → Veröffentlichen." % _ids.size()
 	_liste_fuellen()
 	if _sel == "" and not _ids.is_empty():
@@ -225,28 +224,19 @@ func _aufbauen() -> void:
 	for k in _seite.get_children():
 		k.queue_free()
 	var v := VBoxContainer.new()
-	v.add_theme_constant_override("separation", 8)
+	v.add_theme_constant_override("separation", Stil.LUFT)
 	_seite.add_child(v)
-	var kopf := HBoxContainer.new()
-	var t := Label.new()
-	t.text = "Gegner"
-	t.add_theme_font_size_override("font_size", 20)
-	kopf.add_child(t)
+	var kopf := Stil.kopf("Gegner", "Werte feinjustieren – gespeichert wird nur die Abweichung")
 	_suche = LineEdit.new()
-	_suche.placeholder_text = "Suchen (Name) …"
-	_suche.custom_minimum_size.x = 260
-	_suche.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_suche.placeholder_text = "🔍  Gegner suchen"
+	_suche.custom_minimum_size.x = 220
 	_suche.text_changed.connect(func(_x): _liste_fuellen())
 	kopf.add_child(_suche)
-	kopf.add_child(_knopf("Prüfen", _pruefen_zeigen, "Werte beim Server prüfen (Wertebereiche, Grundwerte)"))
-	kopf.add_child(_knopf("Alle Anpassungen verwerfen", _alle_verwerfen))
+	kopf.add_child(Stil.knopf("Prüfen", _pruefen_zeigen, "", "Werte beim Server prüfen (Wertebereiche, Grundwerte)"))
+	kopf.add_child(Stil.knopf("Alle verwerfen", _alle_verwerfen, "", "Alle Anpassungen verwerfen (Datei = {})"))
 	v.add_child(kopf)
-	var h := Label.new()
-	h.text = "Orange = gegenüber dem Grundwert (TS-Code) geändert. Es wird nur die Abweichung gespeichert; steht ein Wert wieder auf dem Grundwert, verschwindet der Eintrag."
-	h.autowrap_mode = TextServer.AUTOWRAP_WORD
-	h.add_theme_color_override("font_color", Color(0.75, 0.8, 0.86))
-	v.add_child(h)
-	var mitte := HSplitContainer.new()
+	var mitte := HBoxContainer.new()
+	mitte.add_theme_constant_override("separation", Stil.LUFT)
 	mitte.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	v.add_child(mitte)
 	_liste = ItemList.new()
@@ -260,10 +250,10 @@ func _aufbauen() -> void:
 	mitte.add_child(rolle)
 	_form = VBoxContainer.new()
 	_form.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_form.add_theme_constant_override("separation", 6)
+	_form.add_theme_constant_override("separation", Stil.LUFT)
 	rolle.add_child(_form)
 	_status = Label.new()
-	_status.add_theme_color_override("font_color", Color(0.8, 0.9, 0.7))
+	_status.theme_type_variation = "Leise"
 	_status.autowrap_mode = TextServer.AUTOWRAP_WORD
 	v.add_child(_status)
 	_liste_fuellen()
@@ -278,10 +268,10 @@ func _liste_fuellen() -> void:
 		var name := String(W.get("name", id))
 		if such != "" and not (name.to_lower().contains(such) or String(id).to_lower().contains(such)):
 			continue
-		var i := _liste.add_item("%s%s  (Stufe %d)" % ["● " if ist_angepasst(id) else "", name, int(W.get("stufe", 0))])
+		var i := _liste.add_item("%s%s  ·  Stufe %d" % ["● " if ist_angepasst(id) else "", name, int(W.get("stufe", 0))])
 		_liste.set_item_metadata(i, id)
 		if ist_angepasst(id):
-			_liste.set_item_custom_fg_color(i, ORANGE)
+			_liste.set_item_custom_fg_color(i, Stil.farbe("geaendert"))
 		if id == _sel:
 			_liste.select(i)
 
@@ -293,10 +283,9 @@ func _waehlen(id: String) -> void:
 	if not werte.has(id):
 		return
 	var W: Dictionary = werte[id]
-	var t := Label.new()
-	t.text = "%s  (%s, Stufe %d)" % [String(W.get("name", id)), id, int(W.get("stufe", 0))]
-	t.add_theme_font_size_override("font_size", 18)
-	_form.add_child(t)
+	var kopf := Stil.karte("%s  ·  Stufe %d" % [String(W.get("name", id)), int(W.get("stufe", 0))], "Kennung: %s" % id)
+	_form.add_child(kopf["karte"])
+	var karte := {}
 	var gruppe := ""
 	for f in FELDER:
 		var teile := _teile(f[0])
@@ -305,21 +294,18 @@ func _waehlen(id: String) -> void:
 		var g: String = "Leben und Tempo" if teile[0] in ["lp", "tempo"] else ("Kampfwerte (v2)" if teile[0] == "v2" and teile.size() == 2 else ("Abwehr (v2)" if teile[0] == "v2" else "Widerstand"))
 		if g != gruppe:
 			gruppe = g
-			var gl := Label.new()
-			gl.text = g
-			gl.add_theme_color_override("font_color", Color(0.85, 0.85, 0.7))
-			_form.add_child(HSeparator.new())
-			_form.add_child(gl)
-		_form.add_child(_zeile(id, f, teile))
+			karte = Stil.karte(g)
+			_form.add_child(karte["karte"])
+		(karte["inhalt"] as VBoxContainer).add_child(_zeile(id, f, teile))
 	_liste_fuellen()
 
 func _zeile(id: String, f: Array, teile: Array) -> Control:
 	var h := HBoxContainer.new()
-	h.add_theme_constant_override("separation", 8)
+	h.add_theme_constant_override("separation", 12)
 	var name := Label.new()
 	name.text = String(f[5])
 	name.tooltip_text = String(f[6])
-	name.custom_minimum_size.x = 150
+	name.custom_minimum_size.x = 170
 	h.add_child(name)
 	var sp := SpinBox.new()
 	sp.min_value = float(f[1])
@@ -331,10 +317,12 @@ func _zeile(id: String, f: Array, teile: Array) -> Control:
 	sp.set_value_no_signal(float(aktuell(id, teile)))
 	h.add_child(sp)
 	var ts := Label.new()
-	ts.add_theme_color_override("font_color", Color(0.6, 0.65, 0.7))
+	ts.theme_type_variation = "Leise"
+	ts.custom_minimum_size.x = 130
 	h.add_child(ts)
 	var zur := Button.new()
 	zur.text = "↶"
+	zur.theme_type_variation = "Flach"
 	zur.tooltip_text = "Zurück auf den Grundwert"
 	zur.focus_mode = Control.FOCUS_NONE
 	zur.pressed.connect(func():
@@ -342,11 +330,6 @@ func _zeile(id: String, f: Array, teile: Array) -> Control:
 		sp.set_value_no_signal(float(aktuell(id, teile)))
 		_aenderung(id, teile, name, ts, zur))
 	h.add_child(zur)
-	var hinweis := Label.new()
-	hinweis.text = String(f[6])
-	hinweis.add_theme_font_size_override("font_size", 12)
-	hinweis.add_theme_color_override("font_color", Color(0.5, 0.55, 0.6))
-	h.add_child(hinweis)
 	sp.value_changed.connect(func(x):
 		setzen(id, teile, x)
 		_aenderung(id, teile, name, ts, zur))
@@ -358,7 +341,7 @@ func _aenderung(id: String, teile: Array, name: Label, ts: Label, zur: Button, s
 	var t = ts_wert(id, teile)
 	var jetzt = aktuell(id, teile)
 	var anders := not _gleich(t, jetzt)
-	name.add_theme_color_override("font_color", ORANGE if anders else Color(0.92, 0.93, 0.95))
+	name.theme_type_variation = "Geaendert" if anders else ""
 	ts.text = "Grundwert %s" % _zahl(t)
 	zur.modulate = Color(1, 1, 1, 1.0 if anders else 0.0)
 	zur.disabled = not anders
@@ -387,7 +370,7 @@ func _pruefen_zeigen() -> void:
 		teile.append("✗ %s: %s" % [String(f.get("pfad", "")), String(f.get("text", "")).get_slice(" | ", 0)])
 	for f in r["warnungen"]:
 		teile.append("⚠ %s: %s" % [String(f.get("pfad", "")), String(f.get("text", "")).get_slice(" | ", 0)])
-	_status.add_theme_color_override("font_color", Color(0.8, 0.9, 0.7) if r["ok"] else Color(1.0, 0.55, 0.45))
+	_status.theme_type_variation = "Leise" if r["ok"] else "Fehler"
 	if r["meldung"] != "" and not r["ok"] and teile.is_empty():
 		_status.text = r["meldung"]
 	else:

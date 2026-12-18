@@ -30,6 +30,9 @@ var _neu_fuellen: Array = []     ## [fuellen, suche] je Liste
 var boden_knopf: CheckButton
 var _sogeht: Label               ## Zeile „So geht’s“ über der Welt
 var _offen_chip: Label           ## „n Änderungen noch nicht veröffentlicht“
+var _st_github: Label
+var _st_server: Label
+var _st_aenderungen: Label
 var _eigen_titel: Label
 var _modul_leiste: VBoxContainer ## rechts: Eigenschaften der anderen Reiter (Leiste des Moduls)
 
@@ -48,7 +51,9 @@ const REITER := [
 	["neuigkeiten", "📰", "Neuigkeiten", "-", "Meldungen für die Willkommensseite schreiben: Titel, Datum, Bild, Text. Veröffentlichen → Merge → erscheint auf riftmere.de (Web, Desktop, App)."],
 	["gegner", "👹", "Gegner", "=", "Gegner links wählen, Werte rechts ändern (Leben, Tempo, Kampfwerte, Abwehr). Nur Abweichungen vom Grundwert werden gespeichert. Prüfen → Veröffentlichen."],
 ]
-const BREITE_REITER := 92
+const Stil := preload("res://werkstatt/stil.gd")
+const BREITE_REITER := 172
+const STATUS_HOEHE := 34
 const BREITE_LINKS := 280
 const BREITE_RECHTS := 300
 const HOEHE_OBEN := 56
@@ -66,20 +71,7 @@ func _init(werkstatt) -> void:
 	layer = 10
 
 func _ready() -> void:
-	var thema := Theme.new()
-	thema.default_font_size = 15
-	var kb := StyleBoxFlat.new()
-	kb.bg_color = Color(0.22, 0.25, 0.29)
-	kb.set_corner_radius_all(7)
-	kb.content_margin_left = 12; kb.content_margin_right = 12; kb.content_margin_top = 7; kb.content_margin_bottom = 7
-	var kh := kb.duplicate() as StyleBoxFlat
-	kh.bg_color = Color(0.29, 0.33, 0.38)
-	var kd := kb.duplicate() as StyleBoxFlat
-	kd.bg_color = Color(0.24, 0.42, 0.31)
-	thema.set_stylebox("normal", "Button", kb)
-	thema.set_stylebox("hover", "Button", kh)
-	thema.set_stylebox("pressed", "Button", kd)
-	thema.set_stylebox("hover_pressed", "Button", kd)
+	var thema := Stil.theme(true)   # gemeinsamer Werkstatt-Stil (werkstatt/stil.gd)
 	ebene = Control.new()
 	ebene.set_anchors_preset(Control.PRESET_FULL_RECT)
 	ebene.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -104,12 +96,15 @@ func _ready() -> void:
 	w.neuigkeiten.ui_seite(ebene)
 	w.gegner.ui_seite(ebene)
 
-func _panel(farbe := Color(0.11, 0.1, 0.09, 0.88)) -> PanelContainer:
+func _panel(_farbe := Color(0, 0, 0, 0)) -> PanelContainer:
 	var p := PanelContainer.new()
+	var c := Stil.farben(true)
 	var sb := StyleBoxFlat.new()
-	sb.bg_color = farbe
-	sb.set_corner_radius_all(6)
-	sb.set_content_margin_all(8)
+	sb.bg_color = Color(c["flaeche"].r, c["flaeche"].g, c["flaeche"].b, 0.96)
+	sb.border_color = c["rand"]
+	sb.set_border_width_all(1)
+	sb.set_corner_radius_all(10)
+	sb.set_content_margin_all(10)
 	p.add_theme_stylebox_override("panel", sb)
 	return p
 
@@ -122,17 +117,10 @@ func _knopf(text: String, f: Callable, tipp := "") -> Button:
 	return b
 
 # ───────────────────────── Leiste oben ─────────────────────────
-func _farbknopf(text: String, f: Callable, farbe: Color, tipp := "") -> Button:
+func _farbknopf(text: String, f: Callable, _farbe: Color, tipp := "") -> Button:
 	var b := _knopf(text, f, tipp)
-	for zustand in ["normal", "hover", "pressed"]:
-		var sb := StyleBoxFlat.new()
-		sb.bg_color = farbe.lightened(0.12 if zustand == "hover" else 0.0)
-		sb.set_corner_radius_all(7)
-		sb.content_margin_left = 14
-		sb.content_margin_right = 14
-		sb.content_margin_top = 8
-		sb.content_margin_bottom = 8
-		b.add_theme_stylebox_override(zustand, sb)
+	if text.contains("Veröffentlichen"):
+		b.theme_type_variation = "Haupt"   # die eine Hauptaktion
 	return b
 
 func _oben_bauen() -> void:
@@ -184,14 +172,16 @@ func _oben_bauen() -> void:
 	_offen_chip = Label.new()
 	_offen_chip.add_theme_font_size_override("font_size", 14)
 	var cs := StyleBoxFlat.new()
-	cs.bg_color = Color(0.35, 0.29, 0.11)
+	cs.bg_color = Color(0.25, 0.19, 0.07)
+	cs.border_color = Stil.farbe("geaendert")
+	cs.set_border_width_all(1)
 	cs.set_corner_radius_all(14)
 	cs.content_margin_left = 12
 	cs.content_margin_right = 12
-	cs.content_margin_top = 5
-	cs.content_margin_bottom = 5
+	cs.content_margin_top = 4
+	cs.content_margin_bottom = 4
 	_offen_chip.add_theme_stylebox_override("normal", cs)
-	_offen_chip.add_theme_color_override("font_color", Color(1, 0.91, 0.66))
+	_offen_chip.add_theme_color_override("font_color", Stil.farbe("geaendert"))
 	_offen_chip.visible = false
 	h.add_child(_offen_chip)
 	h.add_child(_farbknopf("💾 Speichern", w.speichern, Color(0.18, 0.44, 0.31), "Speichert deine Änderungen auf diesem Mac (⌘S)"))
@@ -200,24 +190,37 @@ func _oben_bauen() -> void:
 
 ## Reiter links als senkrechte Leiste: Symbol und Name
 func _reiter_bauen() -> void:
-	var p := _panel(Color(0.09, 0.1, 0.12, 1.0))
+	var p := PanelContainer.new()
+	p.theme_type_variation = "Seitenleiste"
 	p.anchor_bottom = 1.0
 	p.offset_top = HOEHE_OBEN
+	p.offset_bottom = -STATUS_HOEHE
 	p.offset_right = BREITE_REITER
 	ebene.add_child(p)
 	var v := VBoxContainer.new()
-	v.add_theme_constant_override("separation", 4)
+	v.add_theme_constant_override("separation", 3)
 	p.add_child(v)
 	var gruppe := ButtonGroup.new()
+	var abschnitt := ""
 	for r in REITER:
+		var a := "App und Inhalte" if r[0] in ["einstellungen", "neuigkeiten", "gegner"] else "Welt"
+		if a != abschnitt:
+			abschnitt = a
+			var l := Label.new()
+			l.text = a.to_upper()
+			l.theme_type_variation = "Klein"
+			l.custom_minimum_size.y = 26
+			l.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM
+			v.add_child(l)
 		var b := Button.new()
-		b.text = "%s\n%s" % [r[1], r[2]]
+		b.theme_type_variation = "Flach"
+		b.text = "%s   %s" % [r[1], r[2]]
+		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		b.tooltip_text = "%s (Taste %s)\n%s" % [r[2], r[3], r[4]]
 		b.toggle_mode = true
 		b.button_group = gruppe
 		b.focus_mode = Control.FOCUS_NONE
-		b.custom_minimum_size = Vector2(BREITE_REITER - 16, 62)
-		b.add_theme_font_size_override("font_size", 14)
+		b.custom_minimum_size = Vector2(BREITE_REITER - 20, 40)
 		b.pressed.connect(modus_setzen.bind(r[0]))
 		_modus_knoepfe[r[0]] = b
 		v.add_child(b)
@@ -235,21 +238,46 @@ func _sogeht_bauen() -> void:
 	_sogeht.add_theme_color_override("font_color", Color(0.87, 0.91, 0.95))
 	p.add_child(_sogeht)
 
-## Tastenleiste unten
+## Statusleiste unten (volle Breite): Tastenhinweis links; rechts GitHub, Server-Schlüssel, offene Änderungen
 func _unten_bauen() -> void:
-	var p := _panel(Color(0.09, 0.1, 0.12, 0.95))
+	var p := PanelContainer.new()
+	p.theme_type_variation = "Leiste"
 	p.anchor_top = 1.0
 	p.anchor_bottom = 1.0
 	p.anchor_right = 1.0
-	p.offset_left = BREITE_REITER + BREITE_LINKS
-	p.offset_right = -BREITE_RECHTS
-	p.offset_top = -30
+	p.offset_top = -STATUS_HOEHE
 	ebene.add_child(p)
+	var h := HBoxContainer.new()
+	h.add_theme_constant_override("separation", 18)
+	p.add_child(h)
 	var l := Label.new()
-	l.text = "Klick wählen  ·  Ziehen verschieben  ·  R drehen  ·  T anhängen  ·  Entf löschen  ·  ⌘Z zurück  ·  rechte Maus Blick drehen  ·  Rad Zoom  ·  F Gewähltes zeigen"
-	l.add_theme_font_size_override("font_size", 13)
-	l.modulate = Color(1, 1, 1, 0.75)
-	p.add_child(l)
+	l.text = "Klick wählen  ·  Ziehen verschieben  ·  R drehen  ·  T anhängen  ·  Entf löschen  ·  ⌘Z zurück  ·  rechte Maus Blick drehen"
+	l.theme_type_variation = "Klein"
+	l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	l.clip_text = true
+	h.add_child(l)
+	_st_github = Label.new()
+	_st_github.theme_type_variation = "Klein"
+	h.add_child(_st_github)
+	_st_server = Label.new()
+	_st_server.theme_type_variation = "Klein"
+	h.add_child(_st_server)
+	_st_aenderungen = Label.new()
+	_st_aenderungen.theme_type_variation = "Klein"
+	h.add_child(_st_aenderungen)
+	statusleiste_aktualisieren()
+
+## Zustand der Verbindungen und der offenen Änderungen (nach Moduswechsel, Speichern, Veröffentlichen)
+func statusleiste_aktualisieren() -> void:
+	if _st_github == null:
+		return
+	var gh: bool = w.github != null and w.github.get("_token") != null and String(w.github.get("_token")) != ""
+	_st_github.text = ("● GitHub verbunden" if gh else "○ GitHub nicht angemeldet")
+	var srv: bool = w.get("server") != null and String(w.server.get("_schluessel")) != ""
+	_st_server.text = ("● Server-Schlüssel gesetzt" if srv else "○ Server-Schlüssel fehlt")
+	var n: int = w.quelle.geaendert.size()
+	_st_aenderungen.text = ("%d offene %s" % [n, "Änderung" if n == 1 else "Änderungen"]) if n > 0 else "keine offenen Änderungen"
+	_st_aenderungen.theme_type_variation = "Geaendert" if n > 0 else "Klein"
 
 func region_geladen() -> void:
 	if _regionen.is_empty():
@@ -267,6 +295,7 @@ func region_geladen() -> void:
 	modus_setzen(w.modus)
 
 func titel_aktualisieren() -> void:
+	statusleiste_aktualisieren()
 	var n = w.quelle.geaendert.size()
 	_titel.text = "Riftmere Werkstatt" + (" •" if w.ungespeichert else "")
 	if _offen_chip != null:
@@ -337,6 +366,7 @@ func modus_setzen(m: String) -> void:
 	w.einstellungen.sichtbar(m == "einstellungen")
 	w.neuigkeiten.sichtbar(m == "neuigkeiten")
 	w.gegner.sichtbar(m == "gegner")
+	statusleiste_aktualisieren()
 
 ## Einheitlich: Knöpfe zum Anlegen („Neu …“, „Gleiche dazu“) groß und grün, oben in der linken Leiste
 func _neu_knoepfe_gross(c: Node) -> void:
@@ -349,13 +379,7 @@ func _neu_knoepfe_gross(c: Node) -> void:
 			b.text = "＋ " + t.trim_prefix("+ ")
 			b.custom_minimum_size.y = 44
 			b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-			for zustand in ["normal", "hover", "pressed"]:
-				var sb := StyleBoxFlat.new()
-				sb.bg_color = Color(0.18, 0.44, 0.31).lightened(0.12 if zustand == "hover" else 0.0)
-				sb.set_corner_radius_all(9)
-				sb.content_margin_left = 12
-				sb.content_margin_right = 12
-				b.add_theme_stylebox_override(zustand, sb)
+			b.theme_type_variation = "Haupt"
 			b.add_theme_font_size_override("font_size", 16)
 
 func meldung(text: String, fehler := false) -> void:
