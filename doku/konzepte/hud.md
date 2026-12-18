@@ -1,5 +1,7 @@
 # HUD und Fenster überarbeiten – kompakt, einfach, ohne Scrollen
 
+> **Hinweis (Leitstelle, 18.12.2026):** Diese Datei beschreibt das HUD des eingefrorenen Web-Clients. Das HUD der App liegt in `godot/hud/` (Fenster `fenster_*.gd`, Werte nachladbar über `netz/einstellungen.json`).
+
 Wunsch des Nutzers (26.11.2026): Das HUD wird überarbeitet. Alles **möglichst kompakt**, **einfach** und **am liebsten ohne Scrollen**.
 Zuständig: Chat **„Riftmere · Oberfläche“** (`rolle:ui`). Die neuen Symbole aus #30 (Skills), #32 (Menüleiste) und #33 (Karte) bleiben die Grundlage.
 

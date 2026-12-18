@@ -1,5 +1,7 @@
 # Prompt für „Claude Code Projekte (Beta)“: Entwicklungsabteilung Riftmere
 
+> **Hinweis (Leitstelle, 18.12.2026):** `ausgabe/naechste` und der Ausgaben-Ablauf sind abgeschafft. Einziger Zielzweig ist `feature/realtime-engine` (PR, nur die Integration mergt). Gespielt wird in der Godot-App (`godot/`), der Web-Client ist eingefroren. Abschnitte, die `ausgabe/naechste` nennen, sind Verlauf. Aktuell gilt `doku/STAND.md` und `CLAUDE.md`.
+
 Den Block unten als **Projekt-Anweisung** bzw. erste Nachricht ins neue Projekt kopieren. Repository: `marlongsimo/Mythara`.
 
 ---
