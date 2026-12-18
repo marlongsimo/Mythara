@@ -22,6 +22,7 @@ const EinstellungenSeite := preload("res://werkstatt/einstellungen.gd")
 const NeuigkeitenSeite := preload("res://werkstatt/neuigkeiten.gd")
 const GegnerSeite := preload("res://werkstatt/gegner.gd")
 const SpawnSeite := preload("res://werkstatt/spawn.gd")
+const BeuteSeite := preload("res://werkstatt/beute.gd")
 const ServerZugang := preload("res://werkstatt/server.gd")
 
 var quelle: Quelle
@@ -42,6 +43,7 @@ var einstellungen: EinstellungenSeite   ## Reiter „Einstellungen“ (einstellu
 var neuigkeiten: NeuigkeitenSeite       ## Reiter „Neuigkeiten“ (neuigkeiten.gd)
 var gegner: GegnerSeite                 ## Reiter „Gegner“ (gegner.gd)
 var spawn: SpawnSeite                   ## Reiter „Spawn-Gebiete“ (spawn.gd)
+var beute: BeuteSeite                   ## Reiter „Beute und Läden“ (beute.gd)
 var server: ServerZugang                ## Werkstatt-Schnittstelle des Spielservers (server.gd)
 var haupt: Node3D        ## main.gd (Spielwelt)
 var bib := {}            ## Bibliothek: id -> Eintrag
@@ -137,6 +139,9 @@ func _ready() -> void:
 	add_child(gegner)
 	spawn = SpawnSeite.new(self)
 	add_child(spawn)
+	beute = BeuteSeite.new(self)
+	beute.server = server
+	add_child(beute)
 	github = GitHub.new()
 	add_child(github)
 	ui = Oberflaeche.new(self)
@@ -1011,6 +1016,8 @@ func _taste(k: InputEventKey) -> bool:
 			ui.modus_setzen("gegner"); return true
 		KEY_BRACKETLEFT:
 			ui.modus_setzen("spawn"); return true
+		KEY_BRACKETRIGHT:
+			ui.modus_setzen("beute"); return true
 	return false
 
 # ───────────────────────── Auswahl-Rahmen in 3D ─────────────────────────

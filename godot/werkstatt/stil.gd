@@ -208,9 +208,10 @@ static func knopf(text: String, f: Callable, variante := "", tipp := "") -> Butt
 	b.pressed.connect(f)
 	return b
 
-static func leise(text: String) -> Label:
+static func leise(text: String, umbrechen := true) -> Label:
 	var l := Label.new()
 	l.text = text
 	l.theme_type_variation = "Leise"
-	l.autowrap_mode = TextServer.AUTOWRAP_WORD
+	if umbrechen:
+		l.autowrap_mode = TextServer.AUTOWRAP_WORD
 	return l

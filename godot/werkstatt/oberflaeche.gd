@@ -51,6 +51,7 @@ const REITER := [
 	["neuigkeiten", "📰", "Neuigkeiten", "-", "Meldungen für die Willkommensseite schreiben: Titel, Datum, Bild, Text. Veröffentlichen → Merge → erscheint auf riftmere.de (Web, Desktop, App)."],
 	["gegner", "👹", "Gegner", "=", "Gegner links wählen, Werte rechts ändern (Leben, Tempo, Kampfwerte, Abwehr). Nur Abweichungen vom Grundwert werden gespeichert. Prüfen → Veröffentlichen."],
 	["spawn", "🗺", "Spawn-Gebiete", "[", "Wo welche Gegner stehen: Reichweite, Stufenband je Land, Gegnerarten je Gelände. Nach dem Merge läuft gegnerplaetze.py."],
+	["beute", "💰", "Beute und Läden", "]", "Wurfchancen, Stückzahlen und Ladenpreise feinjustieren, mit Drop-Simulation. Nur Abweichungen vom Grundwert werden gespeichert."],
 ]
 const Stil := preload("res://werkstatt/stil.gd")
 const BREITE_REITER := 172
@@ -97,6 +98,7 @@ func _ready() -> void:
 	w.neuigkeiten.ui_seite(ebene)
 	w.gegner.ui_seite(ebene)
 	w.spawn.ui_seite(ebene)
+	w.beute.ui_seite(ebene)
 
 func _panel(_farbe := Color(0, 0, 0, 0)) -> PanelContainer:
 	var p := PanelContainer.new()
@@ -205,7 +207,7 @@ func _reiter_bauen() -> void:
 	var gruppe := ButtonGroup.new()
 	var abschnitt := ""
 	for r in REITER:
-		var a := "App und Inhalte" if r[0] in ["einstellungen", "neuigkeiten", "gegner", "spawn"] else "Welt"
+		var a := "App und Inhalte" if r[0] in ["einstellungen", "neuigkeiten", "gegner", "spawn", "beute"] else "Welt"
 		if a != abschnitt:
 			abschnitt = a
 			var l := Label.new()
@@ -369,6 +371,7 @@ func modus_setzen(m: String) -> void:
 	w.neuigkeiten.sichtbar(m == "neuigkeiten")
 	w.gegner.sichtbar(m == "gegner")
 	w.spawn.sichtbar(m == "spawn")
+	w.beute.sichtbar(m == "beute")
 	statusleiste_aktualisieren()
 
 ## Einheitlich: Knöpfe zum Anlegen („Neu …“, „Gleiche dazu“) groß und grün, oben in der linken Leiste
@@ -796,6 +799,10 @@ func _datei_name(p: String) -> String:
 		return "Einstellungen (App-Werte)"
 	if p == "realtime/welt/gegnerplaetze_regeln.json":
 		return "Spawn-Gebiete (Regeln)"
+	if p == "realtime/shared/anpassung/beute.json":
+		return "Beute-Werte (Anpassung)"
+	if p == "realtime/shared/anpassung/laeden.json":
+		return "Laden-Preise (Anpassung)"
 	if p == "realtime/shared/anpassung/gegner.json":
 		return "Gegner-Werte (Anpassung)"
 	if p == "echtzeit/neuigkeiten.json":
@@ -880,6 +887,20 @@ func _veroeffentlichen() -> void:
 					z.append("%s: %s" % [String(f.get("pfad", "")), String(f.get("text", "")).get_slice(" | ", 0)])
 				meldung("Gegner-Werte nicht in Ordnung – nichts gesendet. " + (String(pr["meldung"]) if z.is_empty() else "; ".join(z)), true)
 				return
+		for art in ["beute", "laeden"]:   # Beute- und Laden-Anpassungen: der Server prüft vor dem Senden
+			if gewaehlt.has(w.beute.PFADE[art]):
+				meldung("Prüfe die %s beim Server …" % ("Beute-Werte" if art == "beute" else "Laden-Preise"))
+				if not await w.server.schluessel_abfragen(ebene):
+					meldung("Ohne Schlüssel kann ich nicht prüfen – nichts gesendet.", true)
+					return
+				w.beute.datei_laden(art)
+				var pb: Dictionary = await w.beute.pruefen(art)
+				if not pb["ok"]:
+					var zb: PackedStringArray = []
+					for f in pb["fehler"]:
+						zb.append("%s: %s" % [String(f.get("pfad", "")), String(f.get("text", "")).get_slice(" | ", 0)])
+					meldung("%s nicht in Ordnung – nichts gesendet. %s" % ["Beute-Werte" if art == "beute" else "Laden-Preise", String(pb["meldung"]) if zb.is_empty() else "; ".join(zb)], true)
+					return
 		var r: Dictionary = await w.github.veroeffentlichen(w.quelle, text.text, func(t): meldung(t), gewaehlt)
 		if r.get("ok", false):
 			w.quelle.aenderungen_leeren(gewaehlt)

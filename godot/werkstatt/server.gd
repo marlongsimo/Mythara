@@ -135,3 +135,12 @@ func rechner_balance(gegner: Dictionary, arten: Array, stufen: Array = []) -> Di
 	if not stufen.is_empty():
 		body["held"] = {"stufen": stufen}
 	return await anfrage(HTTPClient.METHOD_POST, "/werkstatt/rechner/balance", body)
+
+## Beute-Rechner (Drop-Simulation): beute = Anpassung wie beute.json ({} = wirksame Werte), arten = Ids, drei = die Drei-Würfe-Tabelle
+func rechner_beute(beute: Dictionary, arten: Array, drei := false) -> Dictionary:
+	var body := {"arten": arten}
+	if not beute.is_empty():
+		body["beute"] = beute
+	if drei:
+		body["drei"] = true
+	return await anfrage(HTTPClient.METHOD_POST, "/werkstatt/rechner/beute", body)
