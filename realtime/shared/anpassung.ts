@@ -7,7 +7,7 @@
  *  · hat sich der TS-Wert seither geändert (ts ≠ heutiger TS-Wert): Warnung „die Anpassung überdeckt eine TS-Änderung“.
  * Formate (Pfad = JSON-Pfad, z. B. „wolf.v2.staerke“):
  *  gegner.json { "<art>": { lp?, tempo?, v2?: { geschick?, staerke?, fernkampf?, magie?, defense?, angriffBonus?, staerkeBonus?, ticks?, abwehr?: { nah?, fern?, magie? } }, widerstand?: { nah?, fern?, magie? } } }
- *  beute.json  { "<art>": { "<gegenstand>": { chance?, anzahl? } } }   (ändert vorhandene Würfe; chance 0–1, anzahl [min, max])
+ *  beute.json  { "<art>": { "<gegenstand>": { chance?, anzahl? } } }   (ändert vorhandene Würfe; chance in Prozent 0–100, anzahl [min, max])
  *  laeden.json { "<ladenId>": { "<gegenstand>": { preis? } } }          (ändert vorhandene Waren)
  * Werkzeug zum Übernehmen in die TS-Daten: werkzeug/anpassung_uebernehmen.mjs.
  */
@@ -22,7 +22,7 @@ const ABWEHR = { nah: R(-200, 2000), fern: R(-200, 2000), magie: R(-200, 2000) }
 export const ANPASSUNG_FELDER: Record<AnpassungsDatei, Record<string, unknown>> = {
   gegner: { lp: R(1, 1e6, true), tempo: R(0.1, 20), v2: { geschick: R(0, 1000, true), staerke: R(0, 1000, true), fernkampf: R(0, 1000, true), magie: R(0, 1000, true), defense: R(0, 1000, true),
     angriffBonus: R(-200, 1000, true), staerkeBonus: R(-200, 1000, true), ticks: R(1, 40, true), abwehr: ABWEHR }, widerstand: WIDER },
-  beute: { chance: R(0.000001, 1), anzahl: { min: 1, max: 1e6, ganz: true, paar: true } as Rahmen },
+  beute: { chance: R(0.000001, 100) /* Prozent, wie im Spiel (Sim: zf() × 100 < chance) */, anzahl: { min: 1, max: 1e6, ganz: true, paar: true } as Rahmen },
   laeden: { preis: R(0, 1e9, true) } };
 const istRahmen = (x: unknown): x is Rahmen => !!x && typeof x === "object" && "min" in (x as object) && "max" in (x as object);
 const gleich = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);

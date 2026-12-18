@@ -30,9 +30,9 @@ check(A.anpassungPruefen("gegner", {}, A.MONSTER).ok && A.anpassungAnwenden("geg
   check(m.length === 0 && M.lp === lp * 3 && A.ANPASSUNG_BASIS.gegner.get(art + ".lp") === lp, `Anpassung wirkt (LP ${lp} → ${M.lp}), TS-Wert gemerkt`);
   const P = A.anpassungPruefen("gegner", { [art]: { lp: { wert: lp, ts: lp } } }, A.MONSTER); check(!P.ok && /Wiederholt/.test(P.fehler[0].text), "nach dem Anwenden prüft die Werkstatt weiter gegen den TS-Wert, nicht gegen den angepassten");
   void vorher; }
-{ const P = A.anpassungPruefen("beute", { [art]: { [w0.g]: { chance: { wert: 1.5, ts: w0.chance } }, gibtsnicht: { chance: { wert: 0.1, ts: 0.2 } } } }, A.MONSTER);
-  check(!P.ok && P.fehler.some((x) => x.pfad === `${art}.${w0.g}.chance`) && P.fehler.some((x) => x.pfad === `${art}.gibtsnicht.chance` && /verwaist/.test(x.text)), "Beute: Chance über 1 und nicht geworfener Gegenstand: Fehler");
-  const neu = w0.chance === 0.5 ? 0.4 : 0.5, m = A.anpassungAnwenden("beute", { [art]: { [w0.g]: { chance: { wert: neu, ts: w0.chance } } } }, A.MONSTER);
+{ const P = A.anpassungPruefen("beute", { [art]: { [w0.g]: { chance: { wert: 150, ts: w0.chance } }, gibtsnicht: { chance: { wert: 0.1, ts: 0.2 } } } }, A.MONSTER);
+  check(!P.ok && P.fehler.some((x) => x.pfad === `${art}.${w0.g}.chance`) && P.fehler.some((x) => x.pfad === `${art}.gibtsnicht.chance` && /verwaist/.test(x.text)), "Beute: Chance über 100 % und nicht geworfener Gegenstand: Fehler");
+  const neu = w0.chance === 50 ? 40 : 50, m = A.anpassungAnwenden("beute", { [art]: { [w0.g]: { chance: { wert: neu, ts: w0.chance } } } }, A.MONSTER);
   check(m.length === 0 && w0.chance === neu, `Beute: Chance von ${w0.g} angepasst`); }
 { const L = Object.values(A.LAEDEN).find((x) => x.waren && x.waren.length), w = L.waren[0], P = A.anpassungPruefen("laeden", { [L.id]: { [w.g]: { preis: { wert: w.preis + 1, ts: w.preis } }, gibtsnicht: { preis: { wert: 1, ts: 2 } } } }, A.LAEDEN);
   check(!P.ok && P.fehler.length === 1 && P.fehler[0].pfad === `${L.id}.gibtsnicht.preis`, "Läden: Preisänderung ok, nicht geführte Ware verwaist"); }
