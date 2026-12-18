@@ -1,5 +1,7 @@
 # Übergabe Rolle **Systeme** (Stand Mo 07.12.2026, Abend)
 
+> **Hinweis (Leitstelle, 18.12.2026):** `ausgabe/naechste` und der Ausgaben-Ablauf sind abgeschafft. Einziger Zielzweig ist `feature/realtime-engine` (PR, nur die Integration mergt). Gespielt wird in der Godot-App (`godot/`), der Web-Client ist eingefroren. Abschnitte, die `ausgabe/naechste` nennen, sind Verlauf. Aktuell gilt `doku/STAND.md` und `CLAUDE.md`.
+
 Sitzung: `session_01TxcDgD1WWMr3RapebrCS9c`. Die Vorgänger-Übergabe (alte Sitzung `session_01TxcDgE5j3LqSdTzrgFQR7Y`) liegt auf `claude/systeme`. Ihr Teil zu Architektur, Werkzeugen und Stolperfallen (Abschnitte 1 und 4 dort) gilt weiter. Dieses Dokument ersetzt sie.
 Regeln stehen in `CLAUDE.md` und `doku/ARBEITSWEISE.md`, Entscheidungen des Nutzers in `doku/KANON.md`.
 

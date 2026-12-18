@@ -2,7 +2,7 @@
 
 Mehrere Claude-Sitzungen arbeiten parallel, jede mit einer festen **Rolle**: Leitstelle (Koordination), Integration, Systeme, Oberfläche, Bugs, Quests, Figuren, Welt.
 Jede Rolle liefert ihre Arbeit **per Pull-Request** auf `feature/realtime-engine`; **nur die Integration mergt**.
-Stand der Regeln: 8.12.2026 (Rückkehr zu den Rollen-Chats). Ausführlicher: `doku/ARBEITSWEISE.md`.
+Stand der Regeln: 8.12.2026 (Rückkehr zu den Rollen-Chats), Oberfläche 18.12.2026 auf die Godot-App umgestellt. Grundsätze für Server statt App-Code, Nachladen und Aufräumen stehen in `doku/KANON.md` (17./18.12.). Ausführlicher: `doku/ARBEITSWEISE.md`.
 
 ## Vor jeder Arbeit
 1. `doku/STAND.md` (wo stehen wir) und `doku/KANON.md` (Namen, Entscheidungen) lesen.
@@ -29,7 +29,7 @@ Jede Datei hat einen Bereich; wer in einem fremden Bereich etwas braucht, schrei
 | Bereich | Ordner |
 |---|---|
 | Server und Spielsysteme | `realtime/server/src`, System-Dateien in `realtime/shared`, `supabase/` (neue Migrationen) |
-| Oberfläche | `realtime/client/index.html` (HUD, Fenster; Dateien in `doku/konzepte/hud.md`) |
+| Oberfläche | App: `godot/hud/` (Fenster, HUD, Werte nachladbar in `godot/netz/einstellungen.json`). Der Web-Client `realtime/client` ist eingefroren. |
 | Inhalte und Quests | Inhaltsdaten in `realtime/shared` (Gegner, Beute, Läden, Karten, Gegenstände), `shared/quest*.ts`, `doku/quests/` |
 | Figuren und 3D | `fabrik/`, `img/figuren-*`, `img/objekte3d/` |
 | Welt | `realtime/welt/`, Weltkarte, Gelände |

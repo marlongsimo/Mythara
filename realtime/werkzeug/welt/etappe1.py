@@ -17,6 +17,9 @@ STEINE = [('graufurt', 'Graufurt', 6613.5, 6507.5), ('nordsaum', 'Nordsaum', 669
           # Weidenhain (Nutzer 4.12. „Ja bitte“): auf dem Platz an der Linde neben dem Bindestein; die Ankunft bleibt die der Quest (6452.5|6684.5), 2,8 Felder entfernt
           ('weidenhain_linde', 'Weidenhain', 6454.5, 6682.5)]
 ANKUNFT = {'weidenhain_linde': [6452.5, 6684.5]}   # sonst Stein + 2 nach Süden (shared/splitternetz.ts)
+# Interaktion der Jagdtafel AUF dem Brett (Fehler Build 2.2, 18.12.: 1,2 Felder davor war das Brett selbst nicht antippbar und die
+# Mühlentür in Weidenhain lag näher; Grundsatz Leitstelle: Klickflächen aus den Daten, nicht aus festen Abständen im Code)
+TAFEL_VOR = 0.0
 TAFELN = [('jagdtafel_weidenhain', 'Weidenhain', 6460.5, 6690.5), ('jagdtafel_grauwacht', 'Grauwacht', 6712.5, 5754.5), ('jagdtafel_glutbrunn', 'Glutbrunn', 7154.5, 6956.5)]
 # Quest-Steine des Netzes (bestehende Wegsteine der Generatoren): bekommen das Splitterstein-Modell und die Umschalt-Marken; Weidenhain hat an der Linde
 # einen Bindestein (andere Station) und bleibt wie er ist
@@ -71,9 +74,9 @@ if '--entfernen' not in sys.argv:
     for tid, ort, wx, wy in TAFELN:
         n = region_bei(wx, wy); ux, uy = REG[n]['ursprung'][0] * C, REG[n]['ursprung'][1] * C; obj, sp = region_daten(n)
         obj.append({'id': tid, 'objekt': 'jagdtafel', 'x': wx - ux, 'y': wy - uy, 'ausbau': E1})
-        sp['interaktionen'].append({'id': tid, 'art': 'lesen', 'objekt': tid, 'x': wx - ux, 'y': wy - uy + 1.2, 'radius': 1.8, 'abgleich': 'keiner',
+        sp['interaktionen'].append({'id': tid, 'art': 'lesen', 'objekt': tid, 'x': wx - ux, 'y': wy - uy + TAFEL_VOR, 'radius': 1.8, 'abgleich': 'keiner',
                                     'daten': {'art': 'jagdtafel', 'tafel': tid, 'text': f'Die Jagdtafel von {ort}.'}})
-        liste['tafeln'].append({'id': tid, 'ort': ort, 'region': n, 'tafel': [wx, wy], 'interaktion': [wx, wy + 1.2]})
+        liste['tafeln'].append({'id': tid, 'ort': ort, 'region': n, 'tafel': [wx, wy], 'interaktion': [wx, wy + TAFEL_VOR]})
 for n, (obj, sp) in daten.items():
     d = os.path.join(W, 'regionen', n); schreibe_obj(d, obj); json.dump(sp, open(os.path.join(d, 'spiel.json'), 'w', encoding='utf8'), indent=1, ensure_ascii=False)
 if '--entfernen' in sys.argv: print('Etappe 1: entfernt'); sys.exit(0)
