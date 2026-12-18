@@ -290,7 +290,7 @@ GEGENSTAENDE.arkanum = { id: "arkanum", bild: "img/objekte3d/ausruestung/bilder/
   anforderung: { skill: "magie", level: 55 }, waffe: { art: "magie", ticks: 5, reich: 7, flug: 13, genau: 22, magieStaerke: 184 }, spezial: "arkansiegel",
   text: "Das Zauberbuch des Turmmeisters. Spezialangriff Arkan-Siegel: das Ziel wehrt Magie 8 Sekunden lang um 10 % schlechter ab." };
 GEGENSTAENDE.eisenwacht_schildbogen = { id: "eisenwacht_schildbogen", bild: "img/objekte3d/ausruestung/bilder/eisenwacht_schildbogen.webp", name: "Eisenwacht-Schildbogen", platz: "waffe", art: "Schildbogen", seltenheit: "episch", ebenen: ["waffe.bogen.eisenwacht"],
-  anforderung: { skill: "fernkampf", level: 55 }, waffe: { art: "fern", ticks: 4, reich: 6, flug: 18, fernAngriff: 50, fernStaerke: 56 }, spezial: "eisenschuss",
+  anforderung: { skill: "fernkampf", level: 55 }, waffe: { art: "fern", ticks: 5, reich: 6, flug: 18, fernAngriff: 23, fernStaerke: 48 } /* Nischenwaffen 18.12.: Takt wie Langbogen, DPS auf dem Niveau der epischen Armbrust */, spezial: "eisenschuss",
   text: "Ein Bogen mit eisernem Schild am Griff, Tjark Söldes Erbe. Spezialangriff Eisenschuss: trifft er, steigt deine Abwehr 15 Sekunden lang um den verursachten Schaden." };
 /** Angriffsbewegung der 3D-Figur je Waffenart (nur Darstellung – der Kampf rechnet weiter mit dem Ausrüstungssatz der Startwaffe) */
 export const ANGRIFF_JE_ART: Record<string, string> = { Holzbeil: "angriff", Spitzhacke: "angriff", Einhandschwert: "hieb1h", /* 1.12.: seitlicher Hieb (Figuren, held4 „hieb1h“); ohne die Bewegung: stich (ANGRIFF_ERSATZ) */ Streitkolben: "hieb_kolben", /* 1.12.: Rückhand von links unten nach rechts oben; ohne die Bewegung: angriff */ Speer: "stich2h", Dolch: "stich", Zweihandschwert: "hieb2h", Bogen: "bogen", Kurzbogen: "bogen", Stab: "zauber_stab", Armbrust: "armbrust1h", Sense: "hieb1h" /* Einhandwaffe: der normale Säbel-Hieb (Nutzer 07.12.) */, Zauberbuch: "zauber_buch", Schildbogen: "bogen" };
@@ -571,7 +571,7 @@ export const trankHeilungBei = (v: Verbrauch, lp: number, maxLp: number) => Math
   GEGENSTAENDE.splitterkern = { id: "splitterkern", name: "Splitterkern", art: "Splitterbinden", seltenheit: "episch", bild: B + "splitterkern.webp",
     text: "Das pochende Herz eines großen Splitters. Am Bindestein in den Wegstein gesetzt, fasst er 200 statt 100 Ladungen – einmal je Held." };
   GEGENSTAENDE.rabenschwinge = { id: "rabenschwinge", name: "Rabenschwinge", platz: "waffe", art: "Einhandschwert", seltenheit: "episch", ebenen: ["waffe.eidschwert"], bild: B + "rabenschwinge.webp",
-    anforderung: { skill: "geschick", level: 35 }, waffe: { art: "nah", ticks: 3, reich: 1, geschick: 30, staerke: 29 }, abwehr: { nah: 0, fern: 0, magie: 12 },
+    anforderung: { skill: "geschick", level: 35 }, waffe: { art: "nah", ticks: 4, reich: 1, geschick: 29, staerke: 16 } /* Nischenwaffen 18.12.: ~−7 % ggü. epischem Schwert (mit Takt 3 nicht erreichbar), Vorteil über die Passive */, abwehr: { nah: 0, fern: 0, magie: 12 },
     text: "Eine Klinge, schwarz wie eine Feder, aus dem Hort des Obersten Rabenpriesters. Sie fängt Zauber, als wären sie Wind." };
   GEGENSTAENDE.rabenkueken = { id: "rabenkueken", name: "Raveolo", art: "Sammelstück", seltenheit: "legendaer", bild: B + "rabenkueken.webp",
     text: "Ein winziger Rabe mit viel zu großen Augen. Er hat sich dich ausgesucht – ein Andenken, kein Begleiter. Den lebenden Raben bewacht der Oberste Rabenpriester." };
@@ -606,10 +606,10 @@ export const SEELENBRAND = { jeSek: 1.5, dauer: 6 };
 export const WAFFEN_STUFE70 = ["echoschneide", "seelenbogen", "seelenfokus"];
 { const B = "img/objekte3d/ausruestung/stufe70/", T = "Mit Splittern geladen erwacht in ihr eine Kraft – solange die Ladung reicht.";
   GEGENSTAENDE.echoschneide = { id: "echoschneide", name: "Echoschneide", platz: "waffe", art: "Einhandschwert", seltenheit: "mythisch", ebenen: ["waffe.echoschneide"], bild: B + "echoschneide.webp",
-    anforderung: { skill: "geschick", level: 70 }, waffe: { art: "nah", ticks: 3, reich: 1, geschick: 75, staerke: 77 }, passiv: PASSIVE.nachhall,
+    anforderung: { skill: "geschick", level: 70 }, waffe: { art: "nah", ticks: 3, reich: 1, geschick: 64, staerke: 51 } /* Nischenwaffen 18.12.: ~+18 % ggü. mythischem Schwert, Passive obendrauf */, passiv: PASSIVE.nachhall,
     text: "Eine Klinge, die nachklingt. Jeder Hieb hallt in ihr wider. " + T };
   GEGENSTAENDE.seelenbogen = { id: "seelenbogen", name: "Seelenbogen", platz: "waffe", art: "Kurzbogen", seltenheit: "mythisch", ebenen: ["waffe.seelenbogen"], bild: B + "seelenbogen.webp", zweihand: true,
-    anforderung: { skill: "fernkampf", level: 70 }, waffe: { art: "fern", ticks: 4, reich: 5, flug: 18, fernAngriff: 75, fernStaerke: 66 }, passiv: PASSIVE.seelenzug,
+    anforderung: { skill: "fernkampf", level: 70 }, waffe: { art: "fern", ticks: 4, reich: 5, flug: 18, fernAngriff: 74, fernStaerke: 75 } /* Nischenwaffen 18.12.: ~+17 % ggü. mythischem Kurzbogen, Passive obendrauf */, passiv: PASSIVE.seelenzug,
     text: "Die Sehne summt wie ein Atemzug. Was der Pfeil nimmt, gibt er dem Schützen zurück. " + T };
   GEGENSTAENDE.seelenfokus = { id: "seelenfokus", name: "Seelenfokus", platz: "waffe", art: "Stab", seltenheit: "mythisch", ebenen: ["waffe.seelenfokus"], bild: B + "seelenfokus.webp", zweihand: true /* Zweihand-Stab (Figuren) */,
     anforderung: { skill: "magie", level: 70 }, waffe: { art: "magie", ticks: 5, reich: 6, flug: 13, genau: 30, magieStaerke: 188 }, passiv: PASSIVE.seelenbrand,
@@ -755,7 +755,7 @@ export function beuteAufloesen(g: string, zufall: () => number = Math.random): s
   GEGENSTAENDE.kloeppel = { id: "kloeppel", name: "Klöppel", art: "Questgegenstand", seltenheit: "gewoehnlich", untauschbar: true, bild: G8 + "kloeppel.webp",
     text: "Ein Klöppel aus Kernbaum, schwer und gerade. Er gehört in die Glocke von Grauwacht." };
   GEGENSTAENDE.klinge_hauptmann = { id: "klinge_hauptmann", name: "Klinge des Grauen Hauptmanns", platz: "waffe", art: "Einhandschwert", seltenheit: "selten", untauschbar: true, ebenen: ["waffe.klinge_hauptmann"], bild: G8 + "klinge_hauptmann.webp",
-    anforderung: { skill: "geschick", level: 40 }, waffe: { art: "nah", ticks: 3, reich: 1, geschick: 33, staerke: 34 } /* Balancing 27.11.: zwischen Stufe 35 und 45, nur Lohn aus E4 */,
+    anforderung: { skill: "geschick", level: 40 }, waffe: { art: "nah", ticks: 4, reich: 1, geschick: 20, staerke: 30 } /* Nischenwaffen 18.12.: Takt 4, ~+13 % ggü. seltenem Schwert */ /* Balancing 27.11.: zwischen Stufe 35 und 45, nur Lohn aus E4 */,
     text: "Das Langschwert des letzten Hauptmanns von Grauwacht. Grau wie Nebel – und doch scharf wie am ersten Tag." }; }
 /* Ausgabe 1: zwei Quest-Waffen (Entscheidung des Nutzers, Quests 9d3174ba2, doku/quests/waffen-bausteine.md; Bilder und Handteile von Figuren) –
    Questlohn, nicht handelbar; gegen: Schaden gegen eine Gegnerfamilie (config.ts → familie) wie beim Waldsäbel */
@@ -1057,7 +1057,7 @@ GEGENSTAENDE.schiffsbeschlaege = { id: "schiffsbeschlaege", name: "Schiffsbeschl
     anforderung: { skill: "magie", level: 60 }, waffe: { art: "magie", ticks: 5, reich: 6, flug: 13, genau: 22, magieStaerke: 172 },
     text: "Ein Stab aus dem Holz des Waldgottes. Spezialangriff Rankengriff: Ranken halten das Ziel 4 Sekunden fest, der Treffer macht dafür nur drei Viertel Schaden." };
   GEGENSTAENDE.steingolembogen = { id: "steingolembogen", name: "Steingolembogen", platz: "waffe", art: "Bogen", seltenheit: "legendaer", zweihand: true, ebenen: ["waffe.mondbogen.lang"], bild: B2 + "mondlangbogen.webp", spezial: "bruch",
-    anforderung: { skill: "fernkampf", level: 60 }, waffe: { art: "fern", ticks: 6, reich: 8, flug: 18, fernAngriff: 52, fernStaerke: 78 },
+    anforderung: { skill: "fernkampf", level: 60 }, waffe: { art: "fern", ticks: 6, reich: 8, flug: 18, fernAngriff: 55, fernStaerke: 128 } /* Nischenwaffen 18.12.: Takt 6 bleibt, härter: ~+3 % ggü. legendärem Langbogen */,
     text: "Ein schwerer Bogen aus Golemstein und Eibe. Weiter und härter als ein Langbogen, aber einen Tick langsamer. Spezialangriff Steinbruch: senkt alle Verteidigungen des Ziels 10 Sekunden lang um 15 %." };
   const T = (id: string, name: string, platz: "brust" | "beine", art: string, ebene: string, ab: [number, number, number], bonus: Gegenstand["bonus"], beruf: string, text: string) => {
     GEGENSTAENDE[id] = { id, name, platz, art, seltenheit: "episch", ebenen: [ebene], anforderung: { skill: "defense", level: 55 }, abwehr: { nah: ab[0], fern: ab[1], magie: ab[2] }, bonus, berufXp: { beruf, anteil: 0.005 }, text, bild: B2 + "magierrobe.webp" }; };

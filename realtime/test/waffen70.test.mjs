@@ -20,8 +20,8 @@ const laden = async (nutzer, inventar) => { ROW = [{ waffe: "schwert", inventar 
 
 console.log("\nWerte");
 { const E = G.echoschneide, B = G.seelenbogen, F = G.seelenfokus;
-  check(E && E.waffe.art === "nah" && E.waffe.ticks === 3 && E.waffe.geschick === 75 && E.waffe.staerke === 77 && E.anforderung.skill === "geschick" && E.anforderung.level === 70 && E.passiv.id === "nachhall", "Echoschneide: Schwert, 3 Ticks, Geschick 75 / Stärke 77, Geschick 70, Nachhall");
-  check(B && B.waffe.art === "fern" && B.waffe.ticks === 4 && B.waffe.fernAngriff === 75 && B.waffe.fernStaerke === 66 && B.anforderung.level === 70 && B.zweihand && B.passiv.id === "seelenzug", "Seelenbogen: Kurzbogen, 4 Ticks, 75 / 66, Fernkampf 70, zweihändig, Seelenzug");
+  check(E && E.waffe.art === "nah" && E.waffe.ticks === 3 && E.waffe.geschick === 64 && E.waffe.staerke === 51 && E.anforderung.skill === "geschick" && E.anforderung.level === 70 && E.passiv.id === "nachhall", "Echoschneide: Schwert, 3 Ticks, Geschick 64 / Stärke 51, Geschick 70, Nachhall");
+  check(B && B.waffe.art === "fern" && B.waffe.ticks === 4 && B.waffe.fernAngriff === 74 && B.waffe.fernStaerke === 75 && B.anforderung.level === 70 && B.zweihand && B.passiv.id === "seelenzug", "Seelenbogen: Kurzbogen, 4 Ticks, 74 / 75, Fernkampf 70, zweihändig, Seelenzug");
   check(F && F.art === "Stab" && F.waffe.art === "magie" && F.waffe.ticks === 5 && F.waffe.genau === 30 && F.waffe.magieStaerke === 188 && F.anforderung.level === 70 && F.passiv.id === "seelenbrand", "Seelenfokus: Stab, 5 Ticks, genau 30 / magieStaerke 188, Magie 70, Seelenbrand");
   check(Object.values(PASSIVE).every((p) => p.chance === 0.15), "alle Passive mit 15 % je Treffer");
   const gezogen = new Set(); for (let i = 0; i < 400; i++) { gezogen.add(beuteAufloesen("@mythisch", Math.random)); gezogen.add(beuteAufloesen("@mythisch:Bogen", Math.random)); }
