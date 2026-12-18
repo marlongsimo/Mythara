@@ -7,6 +7,8 @@ import { GEGENSTAENDE, Seltenheit, handelbar, type Daten } from "./gegenstaende"
 import { H_QUESTS } from "./hochlande";
 import TROEDLER_STANDORTE from "../welt/troedler_standorte.json";
 import { NPC_ORTE, ortSetzen } from "./npc_orte";
+import { anpassungAnwenden, type AnpassungsMeldung } from "./anpassung";
+import ANP_LAEDEN from "./anpassung/laeden.json";
 
 export type LadenId = "waffen" | "ruestung" | "traenke" | "handwerker" | "baeckerei" | "kornspeicher" | "obstwiesen" | "imme" | `troedler_${string}` | `haferstedt_${string}` | `netzbucht_${string}` | `sandquell_${string}` | `graufurt_${string}` | `steinhag_${string}` | `kontor_${string}` | `hochland_${string}` | `zunft_${string}` | `fahleweiten_${string}` | `kielmund_${string}` | `grauwacht_${string}` | `rotlehm_${string}` | `brunnenkreis_${string}` | `dornhag_${string}` | `tafelrast_${string}` | `weidenhain_${string}` | `rabenmoor_${string}` | `heidrast_${string}` | `pechtann_${string}` | `glutbrunn_${string}` | `moewenbucht_${string}` | `rotbucht_${string}` | `tonbrenn_${string}` | `schneerast_${string}` | `kraemer_${string}`;
 export interface Ware { g: string; preis: number }
@@ -443,3 +445,5 @@ const deckeln = (g: string, p: number): number => { const b = billigsterPreis(g)
 export const KAUF_WEIT = 4;
 /* Positionen aus realtime/welt/npc_orte.json (Leitstelle 15.12., Werkstatt): Stelle, Blickrichtung und Kundenstelle je Händler */
 for (const L of Object.values(LAEDEN)) ortSetzen(L, NPC_ORTE.laeden[L.id], true);
+/** Werkstatt-Anpassungen der Ladenpreise (shared/anpassung.ts, 18.12.) – Meldungen fürs Server-Log */
+export const ANPASSUNG_MELDUNGEN_LAEDEN: AnpassungsMeldung[] = anpassungAnwenden("laeden", ANP_LAEDEN, LAEDEN as unknown as Record<string, unknown>);

@@ -1,0 +1,777 @@
+{
+ "_hinweis": "Erzeugt von ci/einstellungen_standard.py – Standardwerte (Rückfall im Code) und Art je Schlüssel von einstellungen.json. Nicht von Hand ändern.",
+ "werte": {
+  "tipp.figur": {
+   "art": "zahl",
+   "standard": 60.0
+  },
+  "tipp.figur_hoehen": {
+   "art": "liste",
+   "standard": [
+    0.3,
+    1.0,
+    1.7
+   ]
+  },
+  "tipp.gegner": {
+   "art": "zahl",
+   "standard": 70.0
+  },
+  "tipp.sammelstelle": {
+   "art": "zahl",
+   "standard": 60.0
+  },
+  "tipp.werkstatt": {
+   "art": "zahl",
+   "standard": 70.0
+  },
+  "tipp.wegstein": {
+   "art": "zahl",
+   "standard": 70.0
+  },
+  "tipp.bodending": {
+   "art": "zahl",
+   "standard": 60.0
+  },
+  "tipp.bank": {
+   "art": "zahl",
+   "standard": 70.0
+  },
+  "tipp.schild_zusatz": {
+   "art": "zahl",
+   "standard": 0.4
+  },
+  "tipp.schild_max": {
+   "art": "zahl",
+   "standard": 1.0
+  },
+  "tipp.kontor_felder": {
+   "art": "zahl",
+   "standard": 1.8
+  },
+  "tipp.irrwisch": {
+   "art": "zahl",
+   "standard": 60.0
+  },
+  "npc.rede_warten": {
+   "art": "zahl",
+   "standard": 2.5
+  },
+  "npc.blase_grund": {
+   "art": "zahl",
+   "standard": 3.5
+  },
+  "npc.blase_je_zeichen": {
+   "art": "zahl",
+   "standard": 0.06
+  },
+  "npc.blase_max": {
+   "art": "zahl",
+   "standard": 9.0
+  },
+  "npc.blase_zeichen": {
+   "art": "zahl",
+   "standard": 60
+  },
+  "npc.blase_pixel": {
+   "art": "zahl",
+   "standard": 0.0055
+  },
+  "npc.blase_schrift": {
+   "art": "zahl",
+   "standard": 44
+  },
+  "npc.blase_hoehe": {
+   "art": "zahl",
+   "standard": 2.7
+  },
+  "npc.saetze": {
+   "art": "tabelle",
+   "standard": {
+    "wache": [
+     "Alles ruhig hier. Halt die Augen offen, Wanderer. | All quiet here. Keep your eyes open, traveller.",
+     "Die Wacht hält. Geh mit Bedacht. | The Watch holds. Tread carefully.",
+     "Keine Sorge, ich pass schon auf. | Don't worry, I'm keeping watch."
+    ],
+    "haendler": [
+     "Schön, dich zu sehen. Komm ruhig wieder, wenn du etwas brauchst. | Good to see you. Come back whenever you need something.",
+     "Die Geschäfte laufen, danke der Nachfrage. | Business is going well, thanks for asking.",
+     "Heute ist ein guter Tag zum Handeln. | Today is a good day for trading."
+    ],
+    "tier": [
+     "Mäh! | Baa!",
+     "Määääh. | Baaaa.",
+     "*kaut zufrieden weiter* | *keeps chewing contentedly*"
+    ],
+    "bewohner": [
+     "Schöner Tag heute, nicht wahr? | Lovely day today, isn't it?",
+     "Ah, ein Wanderer. Pass auf dich auf da draußen. | Ah, a traveller. Take care out there.",
+     "Ich hab gerade alle Hände voll zu tun. Ein andermal, ja? | My hands are full right now. Another time, all right?",
+     "Man hört so einiges in letzter Zeit … | You hear all sorts of things lately …"
+    ]
+   }
+  },
+  "npc.rede_weit": {
+   "art": "zahl",
+   "standard": 3.5
+  },
+  "haltung.art": {
+   "art": "tabelle",
+   "standard": {}
+  },
+  "haltung.start": {
+   "art": "tabelle",
+   "standard": {}
+  },
+  "haltung.waffe": {
+   "art": "tabelle",
+   "standard": {}
+  },
+  "modelle.knoten_aus": {
+   "art": "liste",
+   "standard": [
+    "Leuchtfeuer.licht_erwacht"
+   ]
+  },
+  "modelle.material_deckend": {
+   "art": "liste",
+   "standard": []
+  },
+  "minikarte.zoom": {
+   "art": "liste",
+   "standard": [
+    1.6,
+    2.4,
+    3.6,
+    5.0
+   ]
+  },
+  "minikarte.ohne_symbole": {
+   "art": "liste",
+   "standard": []
+  },
+  "minikarte.finger_zoom": {
+   "art": "an",
+   "standard": false
+  },
+  "minikarte.karte_knopf": {
+   "art": "liste",
+   "standard": [
+    0.0,
+    84.0
+   ]
+  },
+  "ui.minikarte_oeffnet_karte": {
+   "art": "an",
+   "standard": false
+  },
+  "ui.grotte_leiste": {
+   "art": "an",
+   "standard": true
+  },
+  "dialog.groesse": {
+   "art": "liste",
+   "standard": [
+    420,
+    172
+   ]
+  },
+  "dialog.schrift": {
+   "art": "ganz",
+   "standard": 12
+  },
+  "dialog.schrift_name": {
+   "art": "ganz",
+   "standard": 13
+  },
+  "dialog.zeilenhoehe": {
+   "art": "zahl",
+   "standard": 1.35
+  },
+  "dialog.antwort_rand": {
+   "art": "zahl",
+   "standard": 3.5
+  },
+  "dialog.npc_bild": {
+   "art": "an",
+   "standard": false
+  },
+  "werte.links": {
+   "art": "zahl",
+   "standard": 14.0
+  },
+  "werte.breite_max": {
+   "art": "zahl",
+   "standard": 460.0
+  },
+  "werte.hoehe_max": {
+   "art": "zahl",
+   "standard": 330.0
+  },
+  "werte.feld": {
+   "art": "zahl",
+   "standard": 34.0
+  },
+  "werte.zeile": {
+   "art": "zahl",
+   "standard": 15.0
+  },
+  "boss.arbeit_takt": {
+   "art": "zahl",
+   "standard": 1.5
+  },
+  "boss.arbeit_unten": {
+   "art": "zahl",
+   "standard": 150.0
+  },
+  "boss.arbeit_dauer": {
+   "art": "an",
+   "standard": true
+  },
+  "fenster.laden.breite": {
+   "art": "zahl",
+   "standard": 440.2
+  },
+  "fenster.laden.links": {
+   "art": "zahl",
+   "standard": 26.0
+  },
+  "fenster.laden.kopf_unten": {
+   "art": "zahl",
+   "standard": 42.3
+  },
+  "fenster.laden.ware_h": {
+   "art": "zahl",
+   "standard": 67.3
+  },
+  "fenster.laden.luecke": {
+   "art": "zahl",
+   "standard": 4.2
+  },
+  "fenster.laden.raster_max": {
+   "art": "zahl",
+   "standard": 273.0
+  },
+  "fenster.bank.breite": {
+   "art": "zahl",
+   "standard": 539.6
+  },
+  "fenster.bank.kopf_unten": {
+   "art": "zahl",
+   "standard": 50.4
+  },
+  "fenster.bank.fuss": {
+   "art": "zahl",
+   "standard": 37.2
+  },
+  "fenster.bank.zieh_ms": {
+   "art": "ganz",
+   "standard": 160
+  },
+  "fenster.bank.zieh_weg": {
+   "art": "zahl",
+   "standard": 18.0
+  },
+  "fenster.inventar.feld_x": {
+   "art": "zahl",
+   "standard": 104.0
+  },
+  "fenster.inventar.feld_y": {
+   "art": "zahl",
+   "standard": 85.5
+  },
+  "fenster.inventar.abstand_x": {
+   "art": "zahl",
+   "standard": 12.4
+  },
+  "fenster.inventar.abstand_y": {
+   "art": "zahl",
+   "standard": 10.3
+  },
+  "fenster.inventar.raster_x": {
+   "art": "zahl",
+   "standard": 37.2
+  },
+  "fenster.inventar.raster_y": {
+   "art": "zahl",
+   "standard": 96.6
+  },
+  "fenster.inventar.elem_b": {
+   "art": "zahl",
+   "standard": 177.0
+  },
+  "fenster.inventar.elem_h": {
+   "art": "zahl",
+   "standard": 232.5
+  },
+  "fenster.chat.lang_ms": {
+   "art": "ganz",
+   "standard": 450
+  },
+  "fenster.chat.lang_weg": {
+   "art": "zahl",
+   "standard": 18.0
+  },
+  "fenster.chat.kasten_x": {
+   "art": "zahl",
+   "standard": 284.0
+  },
+  "fenster.chat.kasten_y": {
+   "art": "zahl",
+   "standard": 106.0
+  },
+  "fenster.skills.kw": {
+   "art": "zahl",
+   "standard": 48.6
+  },
+  "fenster.skills.kh": {
+   "art": "zahl",
+   "standard": 28.6
+  },
+  "fenster.skills.gap_x": {
+   "art": "zahl",
+   "standard": 3.5
+  },
+  "fenster.skills.gap_y": {
+   "art": "zahl",
+   "standard": 3.6
+  },
+  "fenster.skills.elem_b": {
+   "art": "zahl",
+   "standard": 177.0
+  },
+  "fenster.skills.elem_h": {
+   "art": "zahl",
+   "standard": 232.5
+  },
+  "fenster.quests.elem_b": {
+   "art": "zahl",
+   "standard": 177.0
+  },
+  "fenster.quests.elem_h": {
+   "art": "zahl",
+   "standard": 232.5
+  },
+  "fenster.quests.detail_breite": {
+   "art": "zahl",
+   "standard": 539.6
+  },
+  "fenster.quests.detail_hoehe_max": {
+   "art": "zahl",
+   "standard": 380.0
+  },
+  "fenster.quests.filter_x": {
+   "art": "zahl",
+   "standard": 12.4
+  },
+  "fenster.quests.filter_schritt_x": {
+   "art": "zahl",
+   "standard": 78.5
+  },
+  "fenster.quests.filter_y": {
+   "art": "zahl",
+   "standard": 35.9
+  },
+  "fenster.quests.filter_schritt_y": {
+   "art": "zahl",
+   "standard": 20.9
+  },
+  "fenster.stil.elem_b": {
+   "art": "zahl",
+   "standard": 177.0
+  },
+  "fenster.stil.elem_h": {
+   "art": "zahl",
+   "standard": 232.5
+  },
+  "fenster.stil.feld_b": {
+   "art": "zahl",
+   "standard": 74.3
+  },
+  "fenster.stil.raster_x": {
+   "art": "zahl",
+   "standard": 12.4
+  },
+  "fenster.stil.luecke_x": {
+   "art": "zahl",
+   "standard": 4.2
+  },
+  "fenster.stil.raster_y": {
+   "art": "zahl",
+   "standard": 76.8
+  },
+  "fenster.stil.feld_h": {
+   "art": "zahl",
+   "standard": 36.5
+  },
+  "fenster.stil.luecke_y": {
+   "art": "zahl",
+   "standard": 4.3
+  },
+  "fenster.einstellungen.zp": {
+   "art": "zahl",
+   "standard": 32.65
+  },
+  "fenster.einstellungen.spalte": {
+   "art": "zahl",
+   "standard": 204.9
+  },
+  "fenster.einstellungen.tafel_x": {
+   "art": "zahl",
+   "standard": 440.2
+  },
+  "fenster.einstellungen.tafel_y": {
+   "art": "zahl",
+   "standard": 259.1
+  },
+  "fenster.karte.halten_s": {
+   "art": "zahl",
+   "standard": 0.45
+  },
+  "fenster.karte.schrift_ich": {
+   "art": "ganz",
+   "standard": 11
+  },
+  "fenster.karte.schrift_schild": {
+   "art": "ganz",
+   "standard": 13
+  },
+  "fenster.karte.schrift_stufe": {
+   "art": "ganz",
+   "standard": 10
+  },
+  "fenster.karte.schrift_liste": {
+   "art": "ganz",
+   "standard": 12
+  },
+  "fenster.karte.schrift_zahl": {
+   "art": "ganz",
+   "standard": 11
+  },
+  "fenster.aktionsmenue.breite_min": {
+   "art": "zahl",
+   "standard": 176.0
+  },
+  "fenster.aktionsmenue.breite_max": {
+   "art": "zahl",
+   "standard": 266.0
+  },
+  "fenster.aktionsmenue.kopf_hoehe": {
+   "art": "zahl",
+   "standard": 27.3
+  },
+  "fenster.zu_weit": {
+   "art": "zahl",
+   "standard": 3.0
+  },
+  "amulett.hoch": {
+   "art": "zahl",
+   "standard": 0.1
+  },
+  "amulett.abstand": {
+   "art": "zahl",
+   "standard": 0.004
+  },
+  "amulett.schnur_abstand": {
+   "art": "zahl",
+   "standard": 0.012
+  },
+  "amulett.ueber": {
+   "art": "zahl",
+   "standard": 0.04
+  },
+  "amulett.uebergang": {
+   "art": "zahl",
+   "standard": 0.05
+  },
+  "amulett.schnur_ab": {
+   "art": "zahl",
+   "standard": 0.12
+  },
+  "bild.saettigung": {
+   "art": "zahl",
+   "standard": 1.2
+  },
+  "bild.kontrast": {
+   "art": "zahl",
+   "standard": 1.05
+  },
+  "bild.helligkeit": {
+   "art": "zahl",
+   "standard": 1.0
+  },
+  "bild.waerme": {
+   "art": "zahl",
+   "standard": 0.0
+  },
+  "neuigkeiten.url": {
+   "art": "wert",
+   "standard": "https://riftmere.de/echtzeit/neuigkeiten.json"
+  },
+  "start.zeitgrenze": {
+   "art": "zahl",
+   "standard": 8.0
+  },
+  "kampf.tot_nachlauf": {
+   "art": "zahl",
+   "standard": 1.6
+  },
+  "kampf.tot_kippen": {
+   "art": "zahl",
+   "standard": 80.0
+  },
+  "kampf.angriff_sperre": {
+   "art": "zahl",
+   "standard": 0.35
+  },
+  "kampf.angriff_dauer": {
+   "art": "zahl",
+   "standard": 0.6
+  },
+  "kampf.gegner_angriff_dauer": {
+   "art": "zahl",
+   "standard": 0.7
+  },
+  "kampf.gegner_tempo": {
+   "art": "wert",
+   "standard": {}
+  },
+  "kampf.kontakt_ziel": {
+   "art": "zahl",
+   "standard": 0.5
+  },
+  "kampf.gegner_takt": {
+   "art": "zahl",
+   "standard": 1.2
+  },
+  "kampf.treffer_dauer": {
+   "art": "zahl",
+   "standard": 0.45
+  },
+  "kampf.tempo_max": {
+   "art": "zahl",
+   "standard": 3.0
+  },
+  "kampf.texte_erlaubt": {
+   "art": "liste",
+   "standard": [
+    "Wirbelwind",
+    "Arkan-Siegel",
+    "Eisenschuss",
+    "Rankengriff",
+    "Steinbruch",
+    "Kämpft schon mit jemand anderem",
+    "unerreichbar",
+    "Nachhall",
+    "Seelenzug",
+    "Seelenbrand"
+   ]
+  },
+  "ueberkopf.held_versatz": {
+   "art": "liste",
+   "standard": [
+    -26.0,
+    0.0
+   ]
+  },
+  "ueberkopf.gegner_versatz": {
+   "art": "liste",
+   "standard": [
+    26.0,
+    0.0
+   ]
+  },
+  "ueberkopf.stapel": {
+   "art": "zahl",
+   "standard": 26.0
+  },
+  "ueberkopf.abstand": {
+   "art": "zahl",
+   "standard": 34.0
+  },
+  "ueberkopf.farbe_heil": {
+   "art": "wert",
+   "standard": "#7dff9a"
+  },
+  "ueberkopf.farbe_text": {
+   "art": "wert",
+   "standard": "#ffd98a"
+  },
+  "ueberkopf.farbe_splitter": {
+   "art": "wert",
+   "standard": "#8fd8ff"
+  },
+  "ueberkopf.text_splitter": {
+   "art": "wert",
+   "standard": "◈ +{n}"
+  },
+  "app.warten": {
+   "art": "zahl",
+   "standard": 3.0
+  },
+  "app.url": {
+   "art": "wert",
+   "standard": ""
+  },
+  "spezial.schwelle": {
+   "art": "zahl",
+   "standard": 50.0
+  },
+  "spezial.halb": {
+   "art": "zahl",
+   "standard": 0.45
+  },
+  "spezial.kosten": {
+   "art": "zahl",
+   "standard": 50.0
+  },
+  "spezial.halten_s": {
+   "art": "zahl",
+   "standard": 0.45
+  },
+  "spezial.leuchten_s": {
+   "art": "zahl",
+   "standard": 0.6
+  },
+  "spezial.text_mass": {
+   "art": "zahl",
+   "standard": 0.86
+  },
+  "spezial.texte": {
+   "art": "wert",
+   "standard": {}
+  },
+  "chat.blase_kanaele": {
+   "art": "liste",
+   "standard": [
+    "oeffentlich"
+   ]
+  },
+  "chat.blase_zeichen": {
+   "art": "zahl",
+   "standard": 60
+  },
+  "chat.blase_pixel": {
+   "art": "zahl",
+   "standard": 0.0055
+  },
+  "chat.blase_schrift": {
+   "art": "zahl",
+   "standard": 44
+  },
+  "chat.blase_hoehe": {
+   "art": "zahl",
+   "standard": 2.7
+  },
+  "chat.blase_grund": {
+   "art": "zahl",
+   "standard": 3.5
+  },
+  "chat.blase_je_zeichen": {
+   "art": "zahl",
+   "standard": 0.06
+  },
+  "chat.blase_max": {
+   "art": "zahl",
+   "standard": 9.0
+  },
+  "interaktion.regeln": {
+   "art": "liste",
+   "standard": [
+    {
+     "wenn": {
+      "praefix": "jagdtafel_"
+     },
+     "radius": "voll",
+     "vorrang": 0.5,
+     "tipp": "handlung",
+     "modell": "jagd"
+    },
+    {
+     "wenn": {
+      "praefix": "splitterstein_"
+     },
+     "radius": "voll",
+     "vorrang": 0.5,
+     "tipp": "handlung"
+    },
+    {
+     "wenn": {
+      "praefix": "brunnen_"
+     },
+     "radius": 2.2,
+     "vorrang": 0.0,
+     "tipp": "text"
+    },
+    {
+     "wenn": {
+      "praefix": "lichtergrotte_"
+     },
+     "radius": "voll",
+     "vorrang": 0.5,
+     "tipp": "handlung"
+    },
+    {
+     "wenn": {
+      "tuer": true
+     },
+     "radius": "voll",
+     "vorrang": 0.0,
+     "tipp": "handlung"
+    },
+    {
+     "wenn": {
+      "art": "eingang"
+     },
+     "radius": "voll",
+     "vorrang": 0.0,
+     "tipp": "handlung"
+    },
+    {
+     "wenn": {},
+     "radius": "eng",
+     "vorrang": 0.0,
+     "tipp": "text"
+    }
+   ]
+  },
+  "interaktion.versatz": {
+   "art": "wert",
+   "standard": {}
+  },
+  "interaktion.radius": {
+   "art": "wert",
+   "standard": {}
+  },
+  "interaktion.namen": {
+   "art": "wert",
+   "standard": {}
+  },
+  "effekte.an": {
+   "art": "an",
+   "standard": true
+  },
+  "effekte.wackeln": {
+   "art": "an",
+   "standard": true
+  },
+  "effekte.szene_ordner": {
+   "art": "liste",
+   "standard": [
+    "res://effekte/"
+   ]
+  },
+  "aktionen.warten": {
+   "art": "zahl",
+   "standard": 0.6
+  },
+  "server.kann": {
+   "art": "liste",
+   "standard": []
+  },
+  "server.aus": {
+   "art": "liste",
+   "standard": []
+  }
+ }
+}

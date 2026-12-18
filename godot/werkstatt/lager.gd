@@ -390,7 +390,7 @@ func speichern() -> void:
 func ui_bauen(c: VBoxContainer) -> void:
 	var t := Label.new()
 	t.text = "Gegnerlager"
-	t.add_theme_font_size_override("font_size", 16)
+	t.theme_type_variation = "Kartentitel"
 	c.add_child(t)
 	var h := Label.new()
 	h.text = "Rot = Lager, gelb = einzelne Tiere.\nAnklicken = wählen, ziehen = verschieben, Entf = löschen."
@@ -493,13 +493,13 @@ func _leiste_fuellen() -> void:
 	if ww != "":
 		var wl := Label.new()
 		wl.text = "⚠ " + ww
-		wl.modulate = Color(1, 0.7, 0.4)
+		wl.theme_type_variation = "Geaendert"
 		wl.autowrap_mode = TextServer.AUTOWRAP_WORD
 		wl.custom_minimum_size.x = 220
 		_leiste.add_child(wl)
 	var legende := Label.new()
 	legende.text = "Kreise: rot = Aufstellung, orange = Umherstreifen, lila = Verfolgen."
-	legende.modulate = Color(1, 1, 1, 0.6)
+	legende.theme_type_variation = "Leise"
 	legende.autowrap_mode = TextServer.AUTOWRAP_WORD
 	legende.custom_minimum_size.x = 220
 	_leiste.add_child(legende)
@@ -508,12 +508,12 @@ func _leiste_fuellen() -> void:
 		n += int(e["g"][a])
 	var hw := Label.new()
 	hw.text = "%d Gegner (Lagerplan: 6–12 je Lager)" % n
-	hw.modulate = Color(1, 0.6, 0.5) if (n < 6 or n > 12) else Color(1, 1, 1, 0.7)
+	hw.theme_type_variation = "Fehler" if (n < 6 or n > 12) else "Leise"
 	_leiste.add_child(hw)
 	for f in regeln(e):
 		var fl := Label.new()
 		fl.text = "✖ " + f
-		fl.modulate = Color(1, 0.55, 0.5)
+		fl.theme_type_variation = "Fehler"
 		fl.autowrap_mode = TextServer.AUTOWRAP_WORD
 		_leiste.add_child(fl)
 
@@ -547,7 +547,6 @@ func _arten_wahl(jetzt: String, f: Callable, leer := "") -> OptionButton:
 func _titel(t: String) -> Label:
 	var l := Label.new()
 	l.text = t
-	l.add_theme_font_size_override("font_size", 15)
 	return l
 
 func _k(text: String, f: Callable) -> Button:

@@ -68,6 +68,8 @@ func _basis_text(pfad: String) -> String:
 func _aufraeumen() -> void:
 	var weg := false
 	for pfad in geaendert.keys():
+		if ist_binaer(pfad):
+			continue   # Bilder: offene Änderung bleibt, bis sie veröffentlicht oder verworfen wird
 		var c := _lesen_roh_aus(CACHE + pfad)
 		if c == "" or _wie_vorher(pfad, c):
 			geaendert.erase(pfad)
@@ -75,6 +77,28 @@ func _aufraeumen() -> void:
 			weg = true
 	if weg:
 		_aenderungen_sichern()
+
+## Bilder und andere Binärdateien: nicht als Text lesen/schreiben, beim Veröffentlichen als base64 senden
+static func ist_binaer(pfad: String) -> bool:
+	return pfad.get_extension().to_lower() in ["webp", "png", "jpg", "jpeg"]
+
+## Inhalt einer Binärdatei (Zwischenspeicher, mitgeliefert, Repo) oder leer
+func roh(pfad: String) -> PackedByteArray:
+	for d in [CACHE + pfad, BASIS + pfad, repo_pfad(pfad)]:
+		if d != "" and FileAccess.file_exists(d):
+			return FileAccess.get_file_as_bytes(d)
+	return PackedByteArray()
+
+## Binärdatei in den Zwischenspeicher schreiben und für „Veröffentlichen“ merken
+func schreiben_roh(pfad: String, inhalt: PackedByteArray, grund: String) -> void:
+	var ziel := CACHE + pfad
+	DirAccess.make_dir_recursive_absolute(ziel.get_base_dir())
+	var f := FileAccess.open(ziel, FileAccess.WRITE)
+	f.store_buffer(inhalt)
+	f.close()
+	geaendert[pfad] = grund
+	zeiten[pfad] = Time.get_unix_time_from_system()
+	_aenderungen_sichern()
 
 ## Pfad im Repo (godot/..) – nur in der Entwicklung vorhanden
 static func repo_pfad(pfad: String) -> String:

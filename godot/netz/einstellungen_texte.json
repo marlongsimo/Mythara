@@ -1,0 +1,574 @@
+{
+ "_hinweis": "Beschreibungen der Einstellwerte für den Werkstatt-Reiter „Einstellungen“ (nur Text und Grenzen, keine Werte). Schlüssel wie in einstellungen.json; fehlt ein Eintrag, zeigt die Werkstatt den Schlüssel.",
+ "gruppen": {
+  "tipp": "Tippflächen",
+  "npc": "Sprechblasen der Figuren (NPC)",
+  "haltung": "Haltung und Griff der Waffen",
+  "modelle": "Modelle",
+  "minikarte": "Minikarte",
+  "ui": "Oberfläche",
+  "dialog": "Gesprächsfenster",
+  "werte": "Werte-Fenster",
+  "boss": "Arbeitsknopf (Bosse)",
+  "fenster": "Fenstermaße",
+  "amulett": "Amulette am Helden",
+  "bild": "Bildfarbe (Sättigung, Kontrast …)",
+  "neuigkeiten": "Neuigkeiten",
+  "start": "Start",
+  "kampf": "Kampfanzeige",
+  "ueberkopf": "Trefferzahlen über den Figuren",
+  "app": "App-Start",
+  "spezial": "Spezialknopf",
+  "chat": "Sprechblase bei Chat",
+  "effekte": "Effekte",
+  "aktionen": "Langdruck-Menü",
+  "server": "Server-Merkmale (Notschalter)"
+ },
+ "werte": {
+  "tipp.figur": {
+   "text": "Tippfläche Figuren (Bewohner, Händler)",
+   "min": 20,
+   "max": 150,
+   "schritt": 1,
+   "einheit": "Pt"
+  },
+  "tipp.figur_hoehen": {
+   "text": "Höhen (in Feldern) an denen eine Figur angetippt werden kann – Füße, Körper, Kopf",
+   "einheit": "Felder"
+  },
+  "tipp.gegner": {
+   "text": "Tippfläche Gegner",
+   "min": 20,
+   "max": 150,
+   "schritt": 1,
+   "einheit": "Pt"
+  },
+  "tipp.sammelstelle": {
+   "text": "Tippfläche Sammelstellen (Bäume, Erz, Kräuter)",
+   "min": 20,
+   "max": 150,
+   "schritt": 1,
+   "einheit": "Pt"
+  },
+  "tipp.werkstatt": {
+   "text": "Tippfläche Werkstätten",
+   "min": 20,
+   "max": 150,
+   "schritt": 1,
+   "einheit": "Pt"
+  },
+  "tipp.wegstein": {
+   "text": "Tippfläche Wegsteine und Splittersteine",
+   "min": 20,
+   "max": 150,
+   "schritt": 1,
+   "einheit": "Pt"
+  },
+  "tipp.bodending": {
+   "text": "Tippfläche Dinge am Boden",
+   "min": 20,
+   "max": 150,
+   "schritt": 1,
+   "einheit": "Pt"
+  },
+  "tipp.bank": {
+   "text": "Tippfläche Bank",
+   "min": 20,
+   "max": 150,
+   "schritt": 1,
+   "einheit": "Pt"
+  },
+  "tipp.schild_zusatz": {
+   "text": "Zusatz-Tippbereich der Namensschilder",
+   "min": 0,
+   "max": 2,
+   "schritt": 0.05,
+   "einheit": "Felder"
+  },
+  "tipp.schild_max": {
+   "text": "Höchstgröße des Tippbereichs eines Schilds",
+   "min": 0,
+   "max": 3,
+   "schritt": 0.05,
+   "einheit": "Felder"
+  },
+  "tipp.kontor_felder": {
+   "text": "Tippweite am Handelskontor-Tresen",
+   "min": 0.5,
+   "max": 5,
+   "schritt": 0.1,
+   "einheit": "Felder"
+  },
+  "tipp.irrwisch": {
+   "text": "Tippfläche Irrwisch (Grotte)",
+   "min": 20,
+   "max": 150,
+   "schritt": 1,
+   "einheit": "Pt"
+  },
+  "npc.rede_warten": {
+   "text": "Wie lange ein Händler/Figur nach dem Ansprechen wartet, bevor es losgeht",
+   "min": 0,
+   "max": 10,
+   "schritt": 0.1,
+   "einheit": "s"
+  },
+  "npc.rede_weit": {
+   "text": "So weit darf man beim Ansprechen weg sein",
+   "min": 1,
+   "max": 10,
+   "schritt": 0.1,
+   "einheit": "Felder"
+  },
+  "npc.blase_grund": {
+   "text": "Sprechblase: Mindestdauer",
+   "min": 0.5,
+   "max": 20,
+   "schritt": 0.1,
+   "einheit": "s"
+  },
+  "npc.blase_je_zeichen": {
+   "text": "Sprechblase: Zusatzdauer je Zeichen",
+   "min": 0,
+   "max": 0.5,
+   "schritt": 0.01,
+   "einheit": "s"
+  },
+  "npc.blase_max": {
+   "text": "Sprechblase: Höchstdauer",
+   "min": 1,
+   "max": 30,
+   "schritt": 0.5,
+   "einheit": "s"
+  },
+  "npc.blase_zeichen": {
+   "text": "Sprechblase: längste Zeichenzahl",
+   "min": 10,
+   "max": 300,
+   "schritt": 1
+  },
+  "npc.blase_pixel": {
+   "text": "Sprechblase: Größe (Feld je Bildpunkt)",
+   "min": 0.001,
+   "max": 0.02,
+   "schritt": 0.0005
+  },
+  "npc.blase_schrift": {
+   "text": "Sprechblase: Schriftgröße",
+   "min": 12,
+   "max": 120,
+   "schritt": 1,
+   "einheit": "px"
+  },
+  "npc.blase_hoehe": {
+   "text": "Sprechblase: Höhe über der Figur",
+   "min": 0.5,
+   "max": 6,
+   "schritt": 0.1,
+   "einheit": "Felder"
+  },
+  "npc.saetze": {
+   "text": "Zufallssätze der Figuren je Art (Deutsch | English), als Liste je Art"
+  },
+  "haltung.art": {
+   "text": "Haltungen je Waffenart (Einträge wie im Hinweis oben)"
+  },
+  "haltung.start": {
+   "text": "Haltungen der Start-Waffen"
+  },
+  "haltung.waffe": {
+   "text": "Haltungen je Gegenstand (Vorrang)"
+  },
+  "modelle.knoten_aus": {
+   "text": "Teile von Modellen, die nicht gezeigt werden (Modell.Knoten)"
+  },
+  "modelle.material_deckend": {
+   "text": "Modelle, deren Material undurchsichtig sein soll"
+  },
+  "minikarte.zoom": {
+   "text": "Zoomstufen der Minikarte (Felder je 100 px, aufsteigend)"
+  },
+  "minikarte.ohne_symbole": {
+   "text": "Symbolarten, die die Minikarte nicht zeigt"
+  },
+  "minikarte.finger_zoom": {
+   "text": "Zoomen mit zwei Fingern an der Minikarte"
+  },
+  "minikarte.karte_knopf": {
+   "text": "Lage des Karten-Knopfs [x, y]",
+   "einheit": "Pt"
+  },
+  "ui.minikarte_oeffnet_karte": {
+   "text": "Tipp auf die Minikarte öffnet die Weltkarte"
+  },
+  "ui.grotte_leiste": {
+   "text": "Leiste in der Lichtergrotte zeigen"
+  },
+  "dialog.groesse": {
+   "text": "Größe des Gesprächsfensters [Breite, Höhe]",
+   "einheit": "Pt"
+  },
+  "dialog.schrift": {
+   "text": "Schriftgröße Gespräch",
+   "min": 8,
+   "max": 30,
+   "schritt": 1,
+   "einheit": "px"
+  },
+  "dialog.schrift_name": {
+   "text": "Schriftgröße Name des Sprechers",
+   "min": 8,
+   "max": 30,
+   "schritt": 1,
+   "einheit": "px"
+  },
+  "dialog.zeilenhoehe": {
+   "text": "Zeilenabstand (Faktor)",
+   "min": 1,
+   "max": 2.5,
+   "schritt": 0.05
+  },
+  "dialog.antwort_rand": {
+   "text": "Rand um die Antwortknöpfe",
+   "min": 0,
+   "max": 20,
+   "schritt": 0.5,
+   "einheit": "Pt"
+  },
+  "dialog.npc_bild": {
+   "text": "Bild der Figur im Gespräch zeigen"
+  },
+  "werte.links": {
+   "text": "Werte-Fenster: Abstand links",
+   "min": 0,
+   "max": 100,
+   "schritt": 1,
+   "einheit": "Pt"
+  },
+  "werte.breite_max": {
+   "text": "Werte-Fenster: größte Breite",
+   "min": 200,
+   "max": 900,
+   "schritt": 5,
+   "einheit": "Pt"
+  },
+  "werte.hoehe_max": {
+   "text": "Werte-Fenster: größte Höhe",
+   "min": 100,
+   "max": 700,
+   "schritt": 5,
+   "einheit": "Pt"
+  },
+  "werte.feld": {
+   "text": "Werte-Fenster: Feldgröße",
+   "min": 10,
+   "max": 100,
+   "schritt": 1,
+   "einheit": "Pt"
+  },
+  "werte.zeile": {
+   "text": "Werte-Fenster: Zeilenhöhe",
+   "min": 8,
+   "max": 40,
+   "schritt": 0.5,
+   "einheit": "Pt"
+  },
+  "boss.arbeit_takt": {
+   "text": "Arbeitsknopf: Takt der Anzeige",
+   "min": 0.2,
+   "max": 5,
+   "schritt": 0.1,
+   "einheit": "s"
+  },
+  "boss.arbeit_unten": {
+   "text": "Arbeitsknopf: Abstand vom unteren Rand",
+   "min": 0,
+   "max": 500,
+   "schritt": 5,
+   "einheit": "Pt"
+  },
+  "boss.arbeit_dauer": {
+   "text": "Arbeitsknopf: Dauer anzeigen"
+  },
+  "fenster.zu_weit": {
+   "text": "Meldung „zu weit weg“: Abstand ab dem sie erscheint",
+   "min": 1,
+   "max": 10,
+   "schritt": 0.1,
+   "einheit": "Felder"
+  },
+  "amulett.hoch": {
+   "text": "Amulett: Höhe am Hals",
+   "min": -0.5,
+   "max": 0.5,
+   "schritt": 0.005,
+   "einheit": "Felder"
+  },
+  "amulett.abstand": {
+   "text": "Amulett: Abstand zum Körper",
+   "min": -0.1,
+   "max": 0.1,
+   "schritt": 0.001,
+   "einheit": "Felder"
+  },
+  "amulett.schnur_abstand": {
+   "text": "Amulett: Abstand der Schnur",
+   "min": -0.1,
+   "max": 0.1,
+   "schritt": 0.001,
+   "einheit": "Felder"
+  },
+  "amulett.ueber": {
+   "text": "Amulett: wie weit es über die Kleidung steht",
+   "min": -0.1,
+   "max": 0.2,
+   "schritt": 0.001,
+   "einheit": "Felder"
+  },
+  "amulett.uebergang": {
+   "text": "Amulett: weicher Übergang",
+   "min": 0,
+   "max": 0.3,
+   "schritt": 0.005,
+   "einheit": "Felder"
+  },
+  "amulett.schnur_ab": {
+   "text": "Amulett: wo die Schnur ansetzt",
+   "min": 0,
+   "max": 0.5,
+   "schritt": 0.005,
+   "einheit": "Felder"
+  },
+  "bild.saettigung": {
+   "text": "Farbsättigung (1 = neutral)",
+   "min": 0,
+   "max": 2.5,
+   "schritt": 0.05
+  },
+  "bild.kontrast": {
+   "text": "Kontrast (1 = neutral)",
+   "min": 0.5,
+   "max": 2,
+   "schritt": 0.01
+  },
+  "bild.helligkeit": {
+   "text": "Helligkeit (1 = neutral)",
+   "min": 0.5,
+   "max": 1.8,
+   "schritt": 0.01
+  },
+  "bild.waerme": {
+   "text": "Wärme der Farben (0 = neutral, + wärmer, − kühler)",
+   "min": -1,
+   "max": 1,
+   "schritt": 0.01
+  },
+  "neuigkeiten.url": {
+   "text": "Adresse der Neuigkeiten-Datei (nur ändern, wenn nötig)"
+  },
+  "start.zeitgrenze": {
+   "text": "Wartezeit im Start, bis „Verbindung langsam“ erscheint",
+   "min": 2,
+   "max": 60,
+   "schritt": 1,
+   "einheit": "s"
+  },
+  "kampf.tot_nachlauf": {
+   "text": "Gegner bleibt nach dem tödlichen Treffer so lange stehen",
+   "min": 0,
+   "max": 5,
+   "schritt": 0.1,
+   "einheit": "s"
+  },
+  "kampf.tot_kippen": {
+   "text": "Kippwinkel eines Modells ohne Todesbewegung",
+   "min": 0,
+   "max": 120,
+   "schritt": 1,
+   "einheit": "Grad"
+  },
+  "kampf.angriff_sperre": {
+   "text": "Mindestabstand zweier Angriffsbewegungen",
+   "min": 0,
+   "max": 2,
+   "schritt": 0.05,
+   "einheit": "s"
+  },
+  "kampf.angriff_dauer": {
+   "text": "Länge der Angriffsbewegung (Held)",
+   "min": 0.1,
+   "max": 3,
+   "schritt": 0.05,
+   "einheit": "s"
+  },
+  "kampf.gegner_angriff_dauer": {
+   "text": "Länge der Angriffsbewegung (Gegner)",
+   "min": 0.1,
+   "max": 3,
+   "schritt": 0.05,
+   "einheit": "s"
+  },
+  "kampf.texte_erlaubt": {
+   "text": "Nur diese Server-Texte erscheinen über Figuren (Anfang genügt)"
+  },
+  "ueberkopf.held_versatz": {
+   "text": "Trefferzahlen am Helden: fester Versatz [x, y]",
+   "einheit": "Pt"
+  },
+  "ueberkopf.gegner_versatz": {
+   "text": "Trefferzahlen an Gegnern: fester Versatz [x, y]",
+   "einheit": "Pt"
+  },
+  "ueberkopf.stapel": {
+   "text": "Abstand nach oben je weitere Zahl an derselben Figur",
+   "min": 5,
+   "max": 80,
+   "schritt": 1,
+   "einheit": "Pt"
+  },
+  "ueberkopf.abstand": {
+   "text": "Mindestabstand zwischen Zahlen verschiedener Figuren",
+   "min": 5,
+   "max": 100,
+   "schritt": 1,
+   "einheit": "Pt"
+  },
+  "ueberkopf.farbe_heil": {
+   "text": "Farbe der Heilungszahlen"
+  },
+  "ueberkopf.farbe_text": {
+   "text": "Farbe der Kampftexte"
+  },
+  "ueberkopf.farbe_splitter": {
+   "text": "Farbe der Splitterzahlen"
+  },
+  "ueberkopf.text_splitter": {
+   "text": "Text der Splitterzahl ({n} = Zahl)"
+  },
+  "app.warten": {
+   "text": "Wartezeit auf die Antwort des Servers beim Start",
+   "min": 1,
+   "max": 30,
+   "schritt": 0.5,
+   "einheit": "s"
+  },
+  "app.url": {
+   "text": "Adresse der App-Abfrage (leer = aus der Serveradresse)"
+  },
+  "spezial.schwelle": {
+   "text": "Energie in %, ab der der Spezialknopf geht",
+   "min": 0,
+   "max": 100,
+   "schritt": 1,
+   "einheit": "%"
+  },
+  "spezial.halb": {
+   "text": "Durchsichtigkeit, wenn nicht bereit",
+   "min": 0,
+   "max": 1,
+   "schritt": 0.05
+  },
+  "spezial.kosten": {
+   "text": "Angezeigte Kosten in %",
+   "min": 0,
+   "max": 100,
+   "schritt": 1,
+   "einheit": "%"
+  },
+  "spezial.halten_s": {
+   "text": "Gedrückthalten bis zur Info-Blase",
+   "min": 0.1,
+   "max": 3,
+   "schritt": 0.05,
+   "einheit": "s"
+  },
+  "spezial.leuchten_s": {
+   "text": "Dauer des Aufleuchtens",
+   "min": 0.1,
+   "max": 3,
+   "schritt": 0.05,
+   "einheit": "s"
+  },
+  "spezial.text_mass": {
+   "text": "Textgröße der Info-Blase (Faktor)",
+   "min": 0.5,
+   "max": 1.5,
+   "schritt": 0.01
+  },
+  "spezial.texte": {
+   "text": "Texte der Info-Blase („Deutsch | English“, %d = Zahl)"
+  },
+  "chat.blase_kanaele": {
+   "text": "Kanäle mit Sprechblase (oeffentlich, gruppe, fluestern)"
+  },
+  "chat.blase_zeichen": {
+   "text": "Chatblase: längste Zeichenzahl",
+   "min": 10,
+   "max": 300,
+   "schritt": 1
+  },
+  "chat.blase_pixel": {
+   "text": "Chatblase: Größe (Feld je Bildpunkt)",
+   "min": 0.001,
+   "max": 0.02,
+   "schritt": 0.0005
+  },
+  "chat.blase_schrift": {
+   "text": "Chatblase: Schriftgröße",
+   "min": 12,
+   "max": 120,
+   "schritt": 1,
+   "einheit": "px"
+  },
+  "chat.blase_hoehe": {
+   "text": "Chatblase: Höhe über dem Sprecher",
+   "min": 0.5,
+   "max": 6,
+   "schritt": 0.1,
+   "einheit": "Felder"
+  },
+  "chat.blase_grund": {
+   "text": "Chatblase: Mindestdauer",
+   "min": 0.5,
+   "max": 20,
+   "schritt": 0.1,
+   "einheit": "s"
+  },
+  "chat.blase_je_zeichen": {
+   "text": "Chatblase: Zusatzdauer je Zeichen",
+   "min": 0,
+   "max": 0.5,
+   "schritt": 0.01,
+   "einheit": "s"
+  },
+  "chat.blase_max": {
+   "text": "Chatblase: Höchstdauer",
+   "min": 1,
+   "max": 30,
+   "schritt": 0.5,
+   "einheit": "s"
+  },
+  "effekte.an": {
+   "text": "Kampf-Effekte an"
+  },
+  "effekte.wackeln": {
+   "text": "Kamerawackeln"
+  },
+  "effekte.szene_ordner": {
+   "text": "Ordner mit fertigen Effekt-Szenen"
+  },
+  "aktionen.warten": {
+   "text": "Wartezeit auf das Langdruck-Menü des Servers",
+   "min": 0.1,
+   "max": 5,
+   "schritt": 0.1,
+   "einheit": "s"
+  },
+  "server.kann": {
+   "text": "Zusätzliche Merkmale, die die App annimmt"
+  },
+  "server.aus": {
+   "text": "Merkmale, die die App nicht nutzt (Notschalter)"
+  }
+ }
+}

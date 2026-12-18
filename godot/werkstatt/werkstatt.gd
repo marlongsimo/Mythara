@@ -18,6 +18,12 @@ const Pruefungen := preload("res://werkstatt/pruefungen.gd")
 const GitHub := preload("res://werkstatt/github.gd")
 const Boden3D := preload("res://werkstatt/boden3d.gd")
 const Mauern := preload("res://werkstatt/mauern.gd")
+const EinstellungenSeite := preload("res://werkstatt/einstellungen.gd")
+const NeuigkeitenSeite := preload("res://werkstatt/neuigkeiten.gd")
+const GegnerSeite := preload("res://werkstatt/gegner.gd")
+const SpawnSeite := preload("res://werkstatt/spawn.gd")
+const BeuteSeite := preload("res://werkstatt/beute.gd")
+const ServerZugang := preload("res://werkstatt/server.gd")
 
 var quelle: Quelle
 var modelle: Modelle
@@ -33,6 +39,12 @@ var skilling: Skilling
 var stationen: Skilling
 var pruefungen: Pruefungen
 var github: GitHub
+var einstellungen: EinstellungenSeite   ## Reiter „Einstellungen“ (einstellungen.gd)
+var neuigkeiten: NeuigkeitenSeite       ## Reiter „Neuigkeiten“ (neuigkeiten.gd)
+var gegner: GegnerSeite                 ## Reiter „Gegner“ (gegner.gd)
+var spawn: SpawnSeite                   ## Reiter „Spawn-Gebiete“ (spawn.gd)
+var beute: BeuteSeite                   ## Reiter „Beute und Läden“ (beute.gd)
+var server: ServerZugang                ## Werkstatt-Schnittstelle des Spielservers (server.gd)
 var haupt: Node3D        ## main.gd (Spielwelt)
 var bib := {}            ## Bibliothek: id -> Eintrag
 var bereit := false
@@ -116,6 +128,20 @@ func _ready() -> void:
 	stationen = Skilling.new(self, true)
 	add_child(stationen)
 	pruefungen = Pruefungen.new(self)
+	einstellungen = EinstellungenSeite.new(self)
+	add_child(einstellungen)
+	neuigkeiten = NeuigkeitenSeite.new(self)
+	add_child(neuigkeiten)
+	server = ServerZugang.new()
+	add_child(server)
+	gegner = GegnerSeite.new(self)
+	gegner.server = server
+	add_child(gegner)
+	spawn = SpawnSeite.new(self)
+	add_child(spawn)
+	beute = BeuteSeite.new(self)
+	beute.server = server
+	add_child(beute)
 	github = GitHub.new()
 	add_child(github)
 	ui = Oberflaeche.new(self)
@@ -982,6 +1008,16 @@ func _taste(k: InputEventKey) -> bool:
 			ui.modus_setzen("skilling"); return true
 		KEY_8:
 			ui.modus_setzen("stationen"); return true
+		KEY_0:
+			ui.modus_setzen("einstellungen"); return true
+		KEY_MINUS:
+			ui.modus_setzen("neuigkeiten"); return true
+		KEY_EQUAL:
+			ui.modus_setzen("gegner"); return true
+		KEY_BRACKETLEFT:
+			ui.modus_setzen("spawn"); return true
+		KEY_BRACKETRIGHT:
+			ui.modus_setzen("beute"); return true
 	return false
 
 # ───────────────────────── Auswahl-Rahmen in 3D ─────────────────────────

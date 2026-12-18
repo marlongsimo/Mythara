@@ -9,6 +9,9 @@
  */
 import { gegnerStufe, type GegnerV3 } from "./kampfwerte";
 import { etappeIrgendwo } from "./etappen";
+import { anpassungAnwenden, type AnpassungsMeldung } from "./anpassung";
+import ANP_GEGNER from "./anpassung/gegner.json";
+import ANP_BEUTE from "./anpassung/beute.json";
 /** Etappe 1 (Nutzer 02.12.: Schmuck nur als Drop): Amulett der Wacht von den Deserteuren der Wacht, etwa 1 : 200 – erst mit dem Etappe-1-Schalter */
 /** Etappe 1 (Nutzer 02.12., über die Leitstelle): Trollzahn-Amulett (T70) vom Bergtroll, etwa 1 : 300 – erst mit dem Etappe-1-Schalter */
 /* Etappen je Welt (shared/etappen.ts): in den Tabellen, sobald Etappe 1 irgendwo an ist; „nur: etappe1“ – fallen nur für Spieler, in deren Welt sie an ist (server: BEDINGUNGEN) */
@@ -712,6 +715,8 @@ export function aggroBisStufe(art: string): number { const M = MONSTER[art]; if 
 /** Greift diese Gegnerart einen Helden dieser Kampfstufe von selbst an? */
 export const aggroGegen = (art: string, heldenlevel: number): boolean => heldenlevel <= aggroBisStufe(art);
 /* die gesetzte Stufe bleibt als planStufe (Stufe des Gebiets im Konzept, für die Planung und die Inhaltstests) */
+/** Werkstatt-Anpassungen (shared/anpassung.ts, 18.12.): Gegnerwerte vor allem Abgeleiteten (Stufe aus v2 …); Meldungen fürs Server-Log */
+export const ANPASSUNG_MELDUNGEN: AnpassungsMeldung[] = anpassungAnwenden("gegner", ANP_GEGNER, MONSTER as unknown as Record<string, unknown>);
 for (const art of Object.keys(MONSTER)) { const M = MONSTER[art]; if (M.v2) { M.planStufe = M.stufe; M.stufe = stufeVon(art); } }
 /* ───── Ausgabe 1: Gegnerfamilien für die Quest-Waffen (gegen: wild / untot, Quests 9d3174ba2). Hier gesetzt und nicht im Eintrag selbst –
    Werkzeuge der Welt (gegnerplaetze) und Tests lesen die Einträge als Text und erwarten „name:“ vorn. ───── */
@@ -838,4 +843,5 @@ export function dreiWuerfe(drops: NonNullable<MonsterDef["drops"]>): NonNullable
   while (haupt.reduce((a, d) => a + d.chance, 0) > 100) { haupt.sort((a, b) => b.chance - a.chance); immer.push(haupt.shift()!); }
   return [{ alle: true, wurf: immer }, ...(haupt.length ? [{ wurf: haupt }] : []), ...(extra.length ? [{ wurf: extra }] : [])]; }
 /* Nur in den Welten mit dem Schalter (Server: Sim.beuteDrei, je Welt wie Etappe 1; Umgebung BEUTE_DREI=an|aus): die neue Tabelle liegt NEBEN der alten (drops bleibt, wie sie war – normale Welten und das Wiki ändern sich nicht). */
+ANPASSUNG_MELDUNGEN.push(...anpassungAnwenden("beute", ANP_BEUTE, MONSTER as unknown as Record<string, unknown>)); /* Werkstatt: Beute nach allen Erweiterungen, vor den drei Würfen */
 for (const M of Object.values(MONSTER)) if (M.drops) M.dropsDrei = dreiWuerfe(M.drops);

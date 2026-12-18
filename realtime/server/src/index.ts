@@ -16,6 +16,10 @@ import { LP_REGEN_SEK, maxLp, SKILLS, levelAus, heldenlevel } from "../../shared
 import { SPRINT_TICK, erholungJeTick } from "../../shared/sprint";
 import { deltaVon, zdPacken, type DeltaStand } from "../../shared/zdelta";
 import { appSteuerung } from "./appsteuerung";
+import { werkstattAnfrage } from "./werkstatt";
+import { ANPASSUNG_MELDUNGEN } from "../../shared/config";
+import { ANPASSUNG_MELDUNGEN_LAEDEN } from "../../shared/laeden";
+for (const m of [...ANPASSUNG_MELDUNGEN, ...ANPASSUNG_MELDUNGEN_LAEDEN]) console.warn("Anpassung:", m.pfad, "–", m.text.split(" | ")[0]); /* Werkstatt-Anpassungen: Fehler und Warnungen ins Log */
 import { SERVER_KANN } from "./auftrag";
 import { SPEZ_ALLE_S, SPEZ_PLUS, istSpezial } from "../../shared/spezial";
 import { wirkungenAktiv } from "../../shared/wirkungen";
@@ -361,6 +365,7 @@ const http = createServer((req, res) => { // Lebenszeichen für den Anbieter
         res.writeHead(200, kopf); res.end(JSON.stringify({ ok: true, von, tabelle: herkunftTabelle(zeilen || []) })); })
         .catch(() => { res.writeHead(503, kopf); res.end(JSON.stringify({ ok: false })); }); });
     return; }
+  if (req.url?.startsWith("/werkstatt/") && werkstattAnfrage(req, res)) return; /* Werkstatt-Schnittstelle (18.12., server/src/werkstatt.ts): Werte, Prüfung – nur mit Schlüssel */
   if (req.url === "/app.json" || req.url?.startsWith("/app.json?")) { /* App-Steuerung beim Start (17.12., server/src/appsteuerung.ts): Wartung, Mindestversion, Hinweis – ohne Build änderbar */
     res.writeHead(200, { "content-type": "application/json", "access-control-allow-origin": "*", "cache-control": "no-store" }); res.end(JSON.stringify(appSteuerung())); return; }
   if (req.url === "/gaeste") { /* Schalter Gastzugang (shared/gaeste.ts): darf man als Gast spielen? Die Anmeldeseite blendet „Als Gast spielen“ sonst aus */

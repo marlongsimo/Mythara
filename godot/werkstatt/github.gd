@@ -15,6 +15,10 @@ const STAND := "user://werkstatt/stand.json"            ## {"commit": sha, "date
 const BASIS_STAND := "res://werkstatt/welt_basis/stand.json"   ## vom Mac-Build mitgeliefert
 const SCHLUESSEL_DATEI := "user://werkstatt/zugang.bin"
 const BUND := "riftmere-werkstatt"
+## Dateien außerhalb von realtime/welt, die die Werkstatt liest bzw. bearbeitet (Einstellungen und Neuigkeiten: Reiter; der Rest: Listen/Rohstoffe)
+const ZUSATZ := ["img/objekte3d/stil/huellen.json", "realtime/shared/holz_standorte.json", "realtime/shared/bergbau_standorte.json", "realtime/shared/seelenlicht_standorte.json", "realtime/shared/fanggruende.json", "realtime/shared/kochstellen.json", "realtime/shared/config.ts",
+	"godot/netz/einstellungen.json", "godot/netz/einstellungen_texte.json", "godot/netz/einstellungen_standard.json", "echtzeit/neuigkeiten.json",
+	"realtime/shared/anpassung/gegner.json", "realtime/shared/anpassung/beute.json", "realtime/shared/anpassung/laeden.json"]
 
 var _token := ""
 
@@ -108,7 +112,7 @@ func welt_holen(quelle, melde: Callable) -> Dictionary:
 		neu += 1
 	# Listen der neuen Teile (Palette „nur neue Teile“) liegen außerhalb von realtime/welt
 	# … ebenso Rohstoffe und Kochstellen (realtime/shared), die die Werkstatt bearbeitet – eigene Änderungen bleiben
-	for p in ["img/objekte3d/stil/huellen.json", "realtime/shared/holz_standorte.json", "realtime/shared/bergbau_standorte.json", "realtime/shared/seelenlicht_standorte.json", "realtime/shared/fanggruende.json", "realtime/shared/kochstellen.json", "realtime/shared/config.ts"]:
+	for p in ZUSATZ:
 		if quelle.geaendert.has(p):
 			continue
 		var r := await _anfrage(HTTPClient.METHOD_GET, RAW + commit + "/" + p, null, [], false)
@@ -118,6 +122,7 @@ func welt_holen(quelle, melde: Callable) -> Dictionary:
 			var f := FileAccess.open(ziel, FileAccess.WRITE)
 			f.store_buffer(r["roh"])
 			f.close()
+			alt[p] = quelle.blob_sha((r["roh"] as PackedByteArray).get_string_from_utf8())   # Stand merken: „unverändert“ und „anderswo geändert“ lassen sich so erkennen
 	for p in baum["dateien"]:
 		if not quelle.geaendert.has(p):
 			alt[p] = baum["dateien"][p]
@@ -292,7 +297,13 @@ func veroeffentlichen(quelle, beschreibung: String, melde: Callable, pfade: Arra
 	var stand: Dictionary = _stand().get("dateien", {})
 	var konflikt: Array = []
 	for p in pfade:
-		if stand.has(p) and String(baum["dateien"].get(p, "")) != String(stand[p]):
+		if baum["dateien"].has(p) or not stand.has(p):
+			if stand.has(p) and String(baum["dateien"].get(p, "")) != String(stand[p]):
+				konflikt.append(p)
+			continue
+		# Zusatzdatei (außerhalb von realtime/welt): aktuelle Kennung beim Repo erfragen
+		var inf := await _anfrage(HTTPClient.METHOD_GET, API + "/contents/" + p.uri_encode().replace("%2F", "/") + "?ref=" + basis, null, [], false)
+		if inf["code"] == 200 and inf["json"] is Dictionary and String(inf["json"].get("sha", "")) != String(stand[p]):
 			konflikt.append(p)
 	if not konflikt.is_empty():
 		return {"ok": false, "fehler": "Diese Dateien hat inzwischen jemand anders geändert: %s. Bitte die Leitstelle fragen." % ", ".join(PackedStringArray(konflikt))}
@@ -303,7 +314,8 @@ func veroeffentlichen(quelle, beschreibung: String, melde: Callable, pfade: Arra
 	for p in pfade:
 		i += 1
 		melde.call("Sende %d von %d …" % [i, pfade.size()])
-		var b := await _anfrage(HTTPClient.METHOD_POST, API + "/git/blobs", {"content": quelle.text(p), "encoding": "utf-8"})
+		var inhalt: Dictionary = {"content": Marshalls.raw_to_base64(quelle.roh(p)), "encoding": "base64"} if quelle.ist_binaer(p) else {"content": quelle.text(p), "encoding": "utf-8"}
+		var b := await _anfrage(HTTPClient.METHOD_POST, API + "/git/blobs", inhalt)
 		if b["code"] != 201:
 			return {"ok": false, "fehler": "Datei %s nicht gesendet (%d)" % [p, b["code"]]}
 		eintraege.append({"path": p, "mode": "100644", "type": "blob", "sha": String(b["json"]["sha"])})
