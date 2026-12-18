@@ -15,7 +15,7 @@ ZIEL = os.path.join(WURZEL, "img", "figuren-echt3d")
 MODELLE = {"Bandit_Dolch": "bandit_v2_dolch", "Bandit_Schwert": "bandit_v2_schwert", "Bandit_Knueppel": "bandit_v2_knueppel",
            "Bandit_Bogen": "bandit_v2_bogen", "Bandit_Armbrust": "bandit_v2_armbrust"}
 BEWEGUNGEN = {"Idle": "ruhe", "Walk": "gehen", "Attack": "angriff", "Hit": "treffer", "Death": "tod"}
-KOERPER_OHNE = ("Weapon", "Arrow", "Draw", "String", "Zauber")   # Waffenteile zählen nicht zur Körperhöhe
+KOERPER_OHNE = ("Weapon", "Arrow", "Draw", "String", "Zauber", "Stone")   # Waffenteile zählen nicht zur Körperhöhe
 
 
 def lesen(pfad):
