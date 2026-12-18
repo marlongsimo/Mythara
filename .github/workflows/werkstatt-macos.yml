@@ -106,6 +106,14 @@ jobs:
           grep -q "verschieden: 0" "$RUNNER_TEMP/format.log"
           "$GODOT" --headless --path . -s res://werkstatt/test_einstellungen.gd 2>&1 | tee "$RUNNER_TEMP/einstellungen.log" | grep -E "ok|FEHLER|WERKSTATT_EINSTELLUNGEN"
           grep -q "WERKSTATT_EINSTELLUNGEN: ok" "$RUNNER_TEMP/einstellungen.log"
+          "$GODOT" --headless --path . -s res://werkstatt/test_neuigkeiten.gd 2>&1 | tee "$RUNNER_TEMP/neuigkeiten.log" | grep -E "ok|FEHLER|WERKSTATT_NEUIGKEITEN"
+          grep -q "WERKSTATT_NEUIGKEITEN: ok" "$RUNNER_TEMP/neuigkeiten.log"
+          "$GODOT" --headless --path . -s res://werkstatt/test_gegner.gd 2>&1 | tee "$RUNNER_TEMP/gegner.log" | grep -E "ok|FEHLER|WERKSTATT_GEGNER"
+          grep -q "WERKSTATT_GEGNER: ok" "$RUNNER_TEMP/gegner.log"
+          "$GODOT" --headless --path . -s res://werkstatt/test_spawn.gd 2>&1 | tee "$RUNNER_TEMP/spawn.log" | grep -E "ok|FEHLER|WERKSTATT_SPAWN"
+          grep -q "WERKSTATT_SPAWN: ok" "$RUNNER_TEMP/spawn.log"
+          "$GODOT" --headless --path . -s res://werkstatt/test_beute.gd 2>&1 | tee "$RUNNER_TEMP/beute.log" | grep -E "ok|FEHLER|WERKSTATT_BEUTE"
+          grep -q "WERKSTATT_BEUTE: ok" "$RUNNER_TEMP/beute.log"
       - name: Werkstatt exportieren
         working-directory: godot
         run: |
