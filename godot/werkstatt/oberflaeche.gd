@@ -46,6 +46,7 @@ const REITER := [
 	["stationen", "🔨", "Stationen", "8", "Station unter „Neu setzen“ wählen → in die Welt klicken. Vorhandene anklicken zum Verschieben oder Löschen."],
 	["einstellungen", "⚙", "Einstellungen", "0", "Werte der App ändern (Tippflächen, Bildfarbe, Fenster …), ohne neuen Build: ändern → Veröffentlichen → Nachladen."],
 	["neuigkeiten", "📰", "Neuigkeiten", "-", "Meldungen für die Willkommensseite schreiben: Titel, Datum, Bild, Text. Veröffentlichen → Merge → erscheint auf riftmere.de (Web, Desktop, App)."],
+	["gegner", "👹", "Gegner", "=", "Gegner links wählen, Werte rechts ändern (Leben, Tempo, Kampfwerte, Abwehr). Nur Abweichungen vom Grundwert werden gespeichert. Prüfen → Veröffentlichen."],
 ]
 const BREITE_REITER := 92
 const BREITE_LINKS := 280
@@ -101,6 +102,7 @@ func _ready() -> void:
 	ebene.add_child(_status)
 	w.einstellungen.ui_seite(ebene)
 	w.neuigkeiten.ui_seite(ebene)
+	w.gegner.ui_seite(ebene)
 
 func _panel(farbe := Color(0.11, 0.1, 0.09, 0.88)) -> PanelContainer:
 	var p := PanelContainer.new()
@@ -334,6 +336,7 @@ func modus_setzen(m: String) -> void:
 	w.hausgen.sichtbar(m == "haus")
 	w.einstellungen.sichtbar(m == "einstellungen")
 	w.neuigkeiten.sichtbar(m == "neuigkeiten")
+	w.gegner.sichtbar(m == "gegner")
 
 ## Einheitlich: Knöpfe zum Anlegen („Neu …“, „Gleiche dazu“) groß und grün, oben in der linken Leiste
 func _neu_knoepfe_gross(c: Node) -> void:
@@ -764,6 +767,8 @@ func _aktualisieren() -> void:
 func _datei_name(p: String) -> String:
 	if p == "godot/netz/einstellungen.json":
 		return "Einstellungen (App-Werte)"
+	if p == "realtime/shared/anpassung/gegner.json":
+		return "Gegner-Werte (Anpassung)"
 	if p == "echtzeit/neuigkeiten.json":
 		return "Neuigkeiten (Willkommensseite)"
 	if p.begins_with("img/echtzeit/start/"):
@@ -833,6 +838,19 @@ func _veroeffentlichen() -> void:
 		if gewaehlt.is_empty():
 			meldung("Nichts angehakt – nichts gesendet.", true)
 			return
+		if gewaehlt.has(w.gegner.PFAD):   # Gegner-Werte: der Server prüft vor dem Senden, Fehler blockieren
+			meldung("Prüfe die Gegner-Werte beim Server …")
+			if not await w.server.schluessel_abfragen(ebene):
+				meldung("Ohne Schlüssel kann ich die Gegner-Werte nicht prüfen – nichts gesendet.", true)
+				return
+			w.gegner.datei_laden()
+			var pr: Dictionary = await w.gegner.pruefen()
+			if not pr["ok"]:
+				var z: PackedStringArray = []
+				for f in pr["fehler"]:
+					z.append("%s: %s" % [String(f.get("pfad", "")), String(f.get("text", "")).get_slice(" | ", 0)])
+				meldung("Gegner-Werte nicht in Ordnung – nichts gesendet. " + (String(pr["meldung"]) if z.is_empty() else "; ".join(z)), true)
+				return
 		var r: Dictionary = await w.github.veroeffentlichen(w.quelle, text.text, func(t): meldung(t), gewaehlt)
 		if r.get("ok", false):
 			w.quelle.aenderungen_leeren(gewaehlt)

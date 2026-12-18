@@ -108,6 +108,8 @@ jobs:
           grep -q "WERKSTATT_EINSTELLUNGEN: ok" "$RUNNER_TEMP/einstellungen.log"
           "$GODOT" --headless --path . -s res://werkstatt/test_neuigkeiten.gd 2>&1 | tee "$RUNNER_TEMP/neuigkeiten.log" | grep -E "ok|FEHLER|WERKSTATT_NEUIGKEITEN"
           grep -q "WERKSTATT_NEUIGKEITEN: ok" "$RUNNER_TEMP/neuigkeiten.log"
+          "$GODOT" --headless --path . -s res://werkstatt/test_gegner.gd 2>&1 | tee "$RUNNER_TEMP/gegner.log" | grep -E "ok|FEHLER|WERKSTATT_GEGNER"
+          grep -q "WERKSTATT_GEGNER: ok" "$RUNNER_TEMP/gegner.log"
       - name: Werkstatt exportieren
         working-directory: godot
         run: |

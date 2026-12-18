@@ -17,7 +17,8 @@ const SCHLUESSEL_DATEI := "user://werkstatt/zugang.bin"
 const BUND := "riftmere-werkstatt"
 ## Dateien außerhalb von realtime/welt, die die Werkstatt liest bzw. bearbeitet (Einstellungen und Neuigkeiten: Reiter; der Rest: Listen/Rohstoffe)
 const ZUSATZ := ["img/objekte3d/stil/huellen.json", "realtime/shared/holz_standorte.json", "realtime/shared/bergbau_standorte.json", "realtime/shared/seelenlicht_standorte.json", "realtime/shared/fanggruende.json", "realtime/shared/kochstellen.json", "realtime/shared/config.ts",
-	"godot/netz/einstellungen.json", "godot/netz/einstellungen_texte.json", "godot/netz/einstellungen_standard.json", "echtzeit/neuigkeiten.json"]
+	"godot/netz/einstellungen.json", "godot/netz/einstellungen_texte.json", "godot/netz/einstellungen_standard.json", "echtzeit/neuigkeiten.json",
+	"realtime/shared/anpassung/gegner.json", "realtime/shared/anpassung/beute.json", "realtime/shared/anpassung/laeden.json"]
 
 var _token := ""
 
