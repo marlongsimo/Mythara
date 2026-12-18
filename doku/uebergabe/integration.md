@@ -1,5 +1,7 @@
 # Übergabe Integration & Inhalte (Stand Mo 07.12.2026, ~09:30)
 
+> **Hinweis (Leitstelle, 18.12.2026):** `ausgabe/naechste` und der Ausgaben-Ablauf sind abgeschafft. Einziger Zielzweig ist `feature/realtime-engine` (PR, nur die Integration mergt). Gespielt wird in der Godot-App (`godot/`), der Web-Client ist eingefroren. Abschnitte, die `ausgabe/naechste` nennen, sind Verlauf. Aktuell gilt `doku/STAND.md` und `CLAUDE.md`.
+
 Alte Sitzung: `session_01TxcDgE19T8YxoXVtM1YLbF`. Die neue Sitzung liest zuerst `CLAUDE.md`, `doku/STAND.md`, `doku/KANON.md` und dann diese Datei.
 
 ## 0. Auftrag und feste Regeln (vom Nutzer, gelten weiter)
