@@ -1,7 +1,7 @@
 /*
  * Riftmere – Server-Fenster (Auftrag des Nutzers 17.12., „Server statt App-Code“, Teil 1; Format von Godot-Spiel, App-Seite PR #676).
  * Der Server beschreibt ein einfaches Fenster, die App zeichnet es – neue Fenster (Belohnung wählen, Event, Auskunft …) brauchen keinen Build.
- * Server → App: { t: "fenster", id, titel, breite?, schliessbar?, teile: [ …Bausteine… ] } · schließen: { t: "fenster", id, zu: true }
+ * Server → App: { t: "fenster", id, titel, farbe?: "#rrggbb" (Titelfarbe, 18.12.), breite?, schliessbar?, teile: [ …Bausteine… ] } · schließen: { t: "fenster", id, zu: true }
  * App → Server: { t: "fenster", id, knopf, werte: { <eingabe-/liste-id>: wert } } bzw. { t: "fenster", id, zu: true }
  * Bausteine: text (stil titel|klein|hinweis) · bild (ding | gegner | url aus vorhandenen Paketen) · liste (eintraege, wahl) · knopf (stil haupt|neben|gefahr, zu)
  *            · eingabe (zahl, min, max) · trenner · reihe (teile). Texte zweisprachig als „Deutsch | English“.
@@ -17,7 +17,7 @@ export type Baustein =
   | { art: "eingabe"; id: string; text?: string; wert?: string | number; zahl?: boolean; min?: number; max?: number }
   | { art: "trenner" }
   | { art: "reihe"; teile: Baustein[] };
-export interface FensterDef { id: string; titel: string; breite?: "schmal" | "mittel" | "breit"; schliessbar?: boolean; teile: Baustein[] }
+export interface FensterDef { id: string; titel: string; /** Titelfarbe „#rrggbb“ (App #695) */ farbe?: string; breite?: "schmal" | "mittel" | "breit"; schliessbar?: boolean; teile: Baustein[] }
 export interface FensterWahl { knopf: string; werte: Record<string, string | number> }
 /** Grenzen gegen Überlauf: Bausteine je Fenster, Listeneinträge, Textlänge */
 export const FENSTER_GRENZEN = { teile: 40, eintraege: 60, text: 600, id: 40 };
@@ -43,7 +43,7 @@ export function fensterPruefen(f: FensterDef): FensterDef | string {
       default: return null; } };
   const teile = (Array.isArray(f.teile) ? f.teile : []).map((b) => baustein(b)).filter((x): x is Baustein => Boolean(x));
   if (!teile.length) return "Fenster ohne Inhalt";
-  return { id: f.id, titel: t(f.titel, 120), ...(f.breite && ["schmal", "mittel", "breit"].includes(f.breite) ? { breite: f.breite } : {}), ...(f.schliessbar === false ? { schliessbar: false } : {}), teile }; }
+  return { id: f.id, titel: t(f.titel, 120), ...(typeof f.farbe === "string" && /^#[0-9a-fA-F]{6}$/.test(f.farbe) ? { farbe: f.farbe } : {}), ...(f.breite && ["schmal", "mittel", "breit"].includes(f.breite) ? { breite: f.breite } : {}), ...(f.schliessbar === false ? { schliessbar: false } : {}), teile }; }
 
 /** Welche Werte darf die Antwort tragen? Nur die ids der Eingaben und Listen dieses Fensters; Zahlen in ihren Grenzen; Listenwahl nur aus den Einträgen */
 export function werteSaeubern(f: FensterDef, roh: unknown): Record<string, string | number> {

@@ -32,5 +32,5 @@ export function gegenstandInfo(g: string, d?: Daten): FensterDef | null {
   eintraege.push({ id: "handel", text: "Handelbar | Tradeable", rechts: handelbar(g, d) ? "ja | yes" : "nein | no" });
   if (eintraege.length) teile.push({ art: "trenner" }, { art: "liste", id: "werte", eintraege });
   teile.push({ art: "reihe", teile: [{ art: "knopf", id: "zu", text: "Schließen | Close", stil: "neben", zu: true }] });
-  return { id: "info_" + g.slice(0, 30), titel: G.name, breite: "mittel", schliessbar: true, teile };
+  return { id: "info_" + g.slice(0, 30), titel: G.name, ...(S && /^#[0-9a-fA-F]{6}$/.test(S.farbe) ? { farbe: S.farbe } : {}), breite: "mittel", schliessbar: true, teile };
 }
