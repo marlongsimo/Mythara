@@ -127,12 +127,12 @@ def vergleich_laden(plattform):
             if not url.startswith(_w):
                 raise ValueError("Adresse nicht unter der Inhalte-Basis")
             import time
-            for versuch in range(4):   # einzelne Lesefehler (Code 1) kommen vor, dann kurz warten und noch einmal; ein fehlendes Objekt bleibt nach 4 Versuchen ein Fehler
+            for versuch in range(7):   # einzelne Lesefehler (Code 1) kommen vor, dann kurz warten und noch einmal; ein fehlendes Objekt bleibt nach 7 Versuchen ein Fehler
                 r = subprocess.run(["aws", "s3", "cp", "s3://%s/%s" % (_b, url[len(_w):]), "-", "--endpoint-url", _ep, "--only-show-errors"],
                                    capture_output=True, timeout=120, env=dict(os.environ, **_z))
                 if r.returncode == 0:
                     return r.stdout
-                time.sleep(3 * (versuch + 1))
+                time.sleep(5 * (versuch + 1))
             raise OSError("R2 lesen fehlgeschlagen (Code %d)" % r.returncode)   # keine Fehlertexte ausgeben
     wurzel = "%s/%s/" % (basis, plattform)
     versionen = []
