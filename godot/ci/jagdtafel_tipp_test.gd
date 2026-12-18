@@ -1,6 +1,6 @@
 extends Node
 ## Test (godot --headless --path godot res://ci/jagdtafel_tipp_test.tscn): Jagdtafel Weidenhain gegen die Mühlentür daneben (Fehler Build 2.2, 18.12.).
-## Echte Lage (daten/welt/interaktionen.json, netz/jagd.json): Tafel-Modell 60,5/290,5, Tafel-Interaktion 60,5/291,7, Mühlentür 60,4/289,2.
+## Echte Lage (daten/welt/interaktionen.json, netz/jagd.json): Tafel-Modell 60,5/290,5, Tafel-Interaktion 60,5/290,5 (seit #716 auf dem Brett), Mühlentür 60,4/289,2.
 ## Vorher: Tipp aufs Brett traf die Mühlentür („Muehle tuer“ → Lesen → Jagdmeisterin → Jagd-Laden), die Tafel war praktisch nicht antippbar.
 var fehler := 0
 func _pruef(ok: bool, was: String) -> void:
@@ -28,10 +28,10 @@ func _ready() -> void:
 	D["interaktion"]["namen"] = {"muehle_tuer": "Wassermühle | Water mill"}
 	Werte.setzen(D)
 	_pruef(O.lese_name(muehle) == Tx.wahl("Wassermühle | Water mill"), "interaktion.namen: fester Anzeigename")
-	D["interaktion"]["versatz"] = {"jagdtafel_weidenhain": [0.0, -1.2]}
+	D["interaktion"]["versatz"] = {"jagdtafel_weidenhain": [0.0, 0.3]}
 	D["interaktion"]["regeln"] = [{"wenn": {"praefix": "jagdtafel_"}, "radius": "eng", "vorrang": 0.0, "tipp": "text"}, {"wenn": {}, "radius": "eng", "tipp": "text"}]
 	Werte.setzen(D)
-	_pruef(name_bei.call(60.5, 290.5) == "jagdtafel_weidenhain" and not O.besonders(["jagdtafel_x"]), "Regeln und Versatz ersetzbar: Tafel per Versatz aufs Brett, kurzer Tipp nur Text")
+	_pruef(name_bei.call(60.5, 290.5) == "jagdtafel_weidenhain" and not O.besonders(["jagdtafel_x"]), "Regeln und Versatz ersetzbar: Tafel per Versatz verschoben, kurzer Tipp nur Text")
 	D["interaktion"]["radius"] = {"muehle_tuer": 0.0}
 	Werte.setzen(D)
 	_pruef(name_bei.call(60.4, 289.4) != "muehle_tuer", "interaktion.radius je Objekt (0 = praktisch nicht antippbar)")
