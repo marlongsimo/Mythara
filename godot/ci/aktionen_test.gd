@@ -50,5 +50,25 @@ func _ready() -> void:
 	Netz._kann = {}
 	F2.ding_fragen("rucksack", "4", [], [{"text": "eigen"}], func(a, k): r2[0] = a)
 	_pruef(r2[0].size() == 1 and r2[0][0]["text"] == "eigen", "Schmuck ohne Merkmal: eigene Einträge")
+	# 5) Gegenstand-Info (#694, Merkmal ding_info): Server-Einträge werden ANGEHÄNGT
+	var r5 = [null]
+	Netz._kann = {"aktionen": true}
+	F2.ding_anhaengen("rucksack", "3", [{"text": "Benutzen"}], func(a): r5[0] = a)
+	_pruef(r5[0] is Array and r5[0].size() == 1, "ohne ding_info: nur das eigene Menü, keine Frage")
+	Netz._kann = {"aktionen": true, "ding_info": true}
+	Netz.gesendet.clear()
+	r5[0] = null
+	F2.ding_anhaengen("bank", "7", [{"text": "Abheben: 1"}, {"text": "Abheben: Alle"}], func(a): r5[0] = a)
+	_pruef(Netz.gesendet.size() == 1 and Netz.gesendet[0]["ziel"] == {"art": "ding", "platz": "bank", "id": "7"}, "mit ding_info: fragt {art:ding, platz:bank, id:7}")
+	Netz._nachricht(JSON.stringify({"t": "aktionen", "ziel": {"art": "ding", "platz": "bank", "id": "7"}, "liste": [{"id": "info", "text": "Info | Info", "sym": "info"}]}))
+	_pruef(r5[0] is Array and r5[0].size() == 3 and r5[0][0]["text"] == "Abheben: 1" and r5[0][2]["text"] == "Info" and r5[0][2]["sym"] == "ℹ️", "Info hinten angehängt, eigenes Menü bleibt: %s" % str((r5[0] as Array).map(func(x): return x["text"]) if r5[0] is Array else "–"))
+	Netz.gesendet.clear()
+	r5[0][2]["tat"].call()
+	_pruef(Netz.gesendet.size() == 1 and Netz.gesendet[0] == {"t": "aktion", "ziel": {"art": "ding", "platz": "bank", "id": "7"}, "id": "info"}, "Info gewählt: {t:aktion, ziel, id:info}")
+	r5[0] = null
+	F2.ding_anhaengen("laden", "eiddolch", [{"text": "Kaufen"}], func(a): r5[0] = a)
+	await get_tree().create_timer(Werte.zahl("aktionen.warten", 0.6) + 0.15).timeout
+	_pruef(r5[0] is Array and r5[0].size() == 1, "keine Antwort: eigenes Menü nach aktionen.warten")
+	Netz._kann = {}
 	print("AKTIONEN: ", "ok" if fehler == 0 else "FEHLER")
 	get_tree().quit(fehler)

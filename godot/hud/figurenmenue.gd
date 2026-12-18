@@ -71,7 +71,7 @@ static func _hierhin(haupt: Node, pos: Vector2) -> void:
 ## Server #681 kennt bisher „figur“ (NPC); Gegner/Bankier antworten mit leerer Liste → eigenes Menü.
 const SERVER_ARTEN := {"npc": "figur", "gegner": "gegner", "bank": "bank"}
 ## sym vom Server ist ein Name; unbekannte Namen ohne Zeichen
-const SYMBOLE := {"reden": "💬", "reise": "🧭", "handeln": "🛒", "kaufen": "🛒", "bank": "🏦", "angriff": "⚔️", "untersuchen": "🔍", "gehen": "👣", "aussehen": "💇", "beten": "🙏", "sammeln": "✋"}
+const SYMBOLE := {"reden": "💬", "reise": "🧭", "handeln": "🛒", "kaufen": "🛒", "bank": "🏦", "angriff": "⚔️", "untersuchen": "🔍", "gehen": "👣", "aussehen": "💇", "beten": "🙏", "sammeln": "✋", "info": "ℹ️"}
 
 static func oeffnen(haupt: Node, hud: Node, pos: Vector2) -> bool:
 	if hud == null or not hud.has_method("fenster_oeffnen"):
@@ -112,6 +112,21 @@ static func ding_fragen(platz: String, id: String, fest: Array, eigen: Array, fe
 			fertig.call(fest + g["aktionen"], String(g.get("kopf", "")))
 		else:
 			fertig.call(eigen, ""))
+
+## Gegenstand-Info (Server #694, Merkmal „ding_info“, Nutzer 18.12.): fragt für JEDEN Gegenstand {art:"ding", platz, id} und hängt die
+## Server-Einträge (z. B. „Info“) an das eigene Menü an. platz: „rucksack“ (Fach), „ausruestung“ (Platz), „bank“ (Fach), „laden“ (Gegenstands-id).
+## Ohne Merkmal oder Antwort: nur das eigene Menü. fertig(aktionen).
+static func ding_anhaengen(platz: String, id: String, eigen: Array, fertig: Callable) -> void:
+	if not Netz.kann("ding_info"):
+		fertig.call(eigen)
+		return
+	var ziel := {"art": "ding", "platz": platz, "id": id}
+	Netz.aktionen_fragen([ziel], func(antworten: Dictionary):
+		var m = antworten.get("ding:" + id)
+		if m is Dictionary and (m.get("liste", []) as Array).size() > 0:
+			fertig.call(eigen + server_gruppe(m, {})["aktionen"])
+		else:
+			fertig.call(eigen))
 
 static func _zeigen(haupt: Node, hud: Node, pos: Vector2, alle: Array, antworten: Dictionary) -> void:
 	var gruppen: Array = []

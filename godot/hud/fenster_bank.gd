@@ -505,12 +505,17 @@ func _leiste_bauen(o: Vector2) -> void:
 	pz.pressed.connect(func(): _senden({"tat": "platzhalter", "platzhalter": not pa}))
 
 # ── Menüs (Aktionsmenü des HUD) ──
-func _menue_zeigen(kopf: String, farbe: Color, akt: Array) -> void:
+## ding = {platz, id}: Server-Einträge zum Gegenstand anhängen (Gegenstand-Info, #694)
+func _menue_zeigen(kopf: String, farbe: Color, akt: Array, ding := {}) -> void:
 	var h := Bhl.hud_von(self)
 	if h == null or not h.has_method("fenster_oeffnen"):
 		return
 	var p: Vector2 = h.get_local_mouse_position()
-	h.fenster_oeffnen("aktionsmenue", "aktionsmenue", {"x": p.x, "y": p.y, "gruppen": [{"kopf": kopf, "farbe": farbe, "aktionen": akt}]})
+	var zeig := func(liste: Array): h.fenster_oeffnen("aktionsmenue", "aktionsmenue", {"x": p.x, "y": p.y, "gruppen": [{"kopf": kopf, "farbe": farbe, "aktionen": liste}]})
+	if ding.is_empty():
+		zeig.call(akt)
+	else:
+		FigurenMenue.ding_anhaengen(String(ding["platz"]), String(ding["id"]), akt, zeig)
 
 func _menge_name(m: String) -> String:
 	return "X" if m == "x" else (Tx.t("Alle") if m == "alle" else m)
@@ -548,7 +553,7 @@ func _fach_menue(e: Dictionary) -> void:
 		akt.append({"text": Tx.t("In neuen Reiter"), "sym": "➕", "tat": func(): _senden({"tat": "tab", "g": g, "tab": nr + 1})})
 	if jetzt != 0:
 		akt.append({"text": Tx.t("Aus dem Reiter nehmen"), "sym": "↩", "tat": func(): _senden({"tat": "tab", "g": g, "tab": 0})})
-	_menue_zeigen(Bhl.name_von(g), farbe, akt)
+	_menue_zeigen(Bhl.name_von(g), farbe, akt, {"platz": "bank", "id": str(int(e.get("i", -1)))})
 
 # ── Rucksack rechts daneben ──
 func _andocken() -> void:
@@ -574,4 +579,4 @@ func _rucksack_tipp(i: int, id: String, lang: bool) -> void:
 	for m in MENGEN:
 		var mm: String = m
 		akt.append({"text": "%s: %s" % [Tx.t("Einzahlen"), _menge_name(mm)], "sym": "⬆", "tat": func(): _mit_menge("ein", id, mm, _reiter), "haupt": mm == "1"})
-	_menue_zeigen(Bhl.name_von(id), Bhl.name_farbe(Bhl.seltenheit(id)), akt)
+	_menue_zeigen(Bhl.name_von(id), Bhl.name_farbe(Bhl.seltenheit(id)), akt, {"platz": "rucksack", "id": str(i)})

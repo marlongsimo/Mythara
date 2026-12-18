@@ -1,6 +1,6 @@
 extends Control
 ## Server-Fenster (Auftrag des Nutzers 17.12., Grundsatz „Server statt App-Code“): ein allgemeines Fenster, das der Server aus Bausteinen beschreibt.
-## Server → App: {t:"fenster", id, titel, breite?: "schmal"|"mittel"|"breit", schliessbar?: true, teile:[…]}
+## Server → App: {t:"fenster", id, titel, farbe?: "#rrggbb" (Titel), breite?: "schmal"|"mittel"|"breit", schliessbar?: true, teile:[…]}
 ##   Teile: {art:"text", text, stil?: "titel"|"klein"|"hinweis"} · {art:"bild", url|ding|gegner, hoehe?} · {art:"liste", id, eintraege:[{id, text, bild?, rechts?}], wahl?}
 ##          {art:"knopf", id, text, stil?: "haupt"|"neben"|"gefahr", zu?} · {art:"eingabe", id, text?, wert?, zahl?, min?, max?} · {art:"trenner"} · {art:"reihe", teile:[…]}
 ## App → Server: {t:"fenster", id, knopf, werte:{eingabe-id: wert, liste-id: gewählte id}}; schließt der Spieler: {t:"fenster", id, zu:true}.
@@ -43,7 +43,10 @@ func _bauen() -> void:
 	var h := clampf(80.0 + _hoehe(daten.get("teile", [])), 120.0, 340.0)
 	var inh := RTafel.tafel(self, "SetRahmen", Vector2(b, h), RAND)
 	_wurzel = inh.get_parent()
-	inh.add_child(RTafel.label("FensterTitel", _t(daten.get("titel", "")).to_upper(), Vector2(10.9, 6.6)))
+	var tl = RTafel.label("FensterTitel", _t(daten.get("titel", "")).to_upper(), Vector2(10.9, 6.6))
+	if String(daten.get("farbe", "")) != "" and tl is Control:   # optional: Titelfarbe (z. B. Seltenheit, Gegenstand-Info #694)
+		(tl as Control).add_theme_color_override("font_color", Color.from_string(String(daten["farbe"]), Color("ffd36a")))
+	inh.add_child(tl)
 	RTafel.zierlinie(inh, 10.9, 31.6, b - 21.8)
 	if bool(daten.get("schliessbar", true)):
 		var z := RTafel.knopf("SetZu", Rect2(b - 31.0, 9.6 - 3.0, 21.3, 21.3), 3.0)
@@ -127,7 +130,9 @@ func _teil(t: Dictionary) -> Control:
 			var v := VBoxContainer.new()
 			v.add_theme_constant_override("separation", int(3.0 * P))
 			var lid := String(t.get("id", ""))
-			var waehlbar := bool(t.get("wahl", true))
+			# Werte-Tabelle (Gegenstand-Info #694): Einträge mit „rechts“ und ohne ausdrückliche Wahl sind nicht anklickbar
+			var tabelle: bool = not t.has("wahl") and (t.get("eintraege", []) as Array).any(func(x): return x is Dictionary and x.has("rechts"))
+			var waehlbar := bool(t.get("wahl", not tabelle))
 			for e in t.get("eintraege", []):
 				if not (e is Dictionary): continue
 				var eid := String(e.get("id", ""))
@@ -135,7 +140,20 @@ func _teil(t: Dictionary) -> Control:
 				zeile.theme_type_variation = "AdBtn"
 				zeile.focus_mode = Control.FOCUS_NONE
 				zeile.alignment = HORIZONTAL_ALIGNMENT_LEFT
-				zeile.text = _t(e.get("text", "")) + (("   " + _t(e["rechts"])) if e.has("rechts") else "")
+				zeile.text = _t(e.get("text", ""))
+				if e.has("rechts"):   # Wert rechtsbündig, golden
+					var r := Label.new()
+					r.theme_type_variation = "SkZeile"
+					r.text = _t(e["rechts"])
+					r.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+					r.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+					r.add_theme_color_override("font_color", Color("ffd36a"))
+					r.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+					r.offset_right = -11.0 * P
+					r.mouse_filter = Control.MOUSE_FILTER_IGNORE
+					zeile.add_child(r)
+				if tabelle:
+					zeile.mouse_filter = Control.MOUSE_FILTER_IGNORE
 				zeile.toggle_mode = waehlbar
 				zeile.button_pressed = waehlbar and _wahl.get(lid, "") == eid
 				zeile.custom_minimum_size.x = (_b() - 46.0) * P

@@ -318,4 +318,4 @@ func _menue(i: int, id: String, nur_fallen: bool) -> void:
 		var ende: Array = [akt[akt.size() - 1]]
 		FigurenMenue.ding_fragen("rucksack", str(i), fest, akt, func(a: Array, kopf: String): zeigen.call(a if a == akt else a + ende, kopf))
 	else:
-		zeigen.call(akt, "")
+		FigurenMenue.ding_anhaengen("rucksack", str(i), akt, func(a: Array): zeigen.call(a, ""))   # Gegenstand-Info vom Server (#694)
