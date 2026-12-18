@@ -8,19 +8,19 @@ let ok = true; const check = (b, t) => { console.log(`  ${b ? "✓" : "✗"} ${t
 /* Held 5 EP vor Stufe 2, Begleiter weit davon entfernt */
 setzeKarte(KARTEN.muehle, FEIN); setzeStaerke(1, 2);
 for (const k of Object.keys(HELDENEP)) delete HELDENEP[k]; for (const k of Object.keys(HELDENSTUFE)) delete HELDENSTUFE[k];
-HELDENEP.schildwaechter = EP_BIS[2] - 5; HELDENEP.lichtbringer = 0; for (const [k, v] of Object.entries(HELDENEP)) HELDENSTUFE[k] = stufeAusEp(v);
+HELDENEP.schildwaechter = EP_BIS[2] - 1; /* 18.12.: die Gegner der Mühle haben Kampfwerte (v2) und weniger LP – also weniger alte EP */ HELDENEP.lichtbringer = 0; for (const [k, v] of Object.entries(HELDENEP)) HELDENSTUFE[k] = stufeAusEp(v);
 const s = new Sim("schildwaechter", 3, ["lichtbringer"]), h = s.ich, b = s.wesen.find((w) => w.held && w !== h);
 const max1 = h.max; h.lp = 40; s.zustand();
-check(s.zustand().ich.stufe === 1 && s.zustand().ich.ep === EP_BIS[2] - 5, "Vorher: Stufe 1, Erfahrung aus dem Spielstand im Zustand");
+check(s.zustand().ich.stufe === 1 && s.zustand().ich.ep === EP_BIS[2] - 1, "Vorher: Stufe 1, Erfahrung aus dem Spielstand im Zustand");
 
 /* einen Gegner sofort besiegen */
 const m = s.wesen.find((w) => !w.held && !w.tot); m.lp = 1;
 const schaden = "abziehen"; /* die Schadensfunktion der Simulation */
 s[schaden](m, 50, h, "nah"); const z = s.zustand(), ev = z.ev;
 const epEv = ev.find((e) => e.a === "ep"), st = ev.filter((e) => e.a === "stufe");
-check(Boolean(epEv) && epEv.n >= 5, `EP-Ereignis: +${epEv && epEv.n} EP`);
+check(Boolean(epEv) && epEv.n >= 1, `EP-Ereignis: +${epEv && epEv.n} EP`);
 check(st.length === 1 && st[0].id === h.id && st[0].s === 2, "Nur der Held steigt auf (Stufe-Ereignis mit seiner Kennung)");
-check(z.ich.stufe === 2 && z.ich.ep === EP_BIS[2] - 5 + epEv.n, `Danach: Stufe ${z.ich.stufe}, ${z.ich.ep} EP`);
+check(z.ich.stufe === 2 && z.ich.ep === EP_BIS[2] - 1 + epEv.n, `Danach: Stufe ${z.ich.stufe}, ${z.ich.ep} EP`);
 const max2 = Math.round(HELDEN.schildwaechter.lp * (1 + STUFENBONUS(2).lp));
 check(h.max === max2 && max2 > max1 && h.lp === max2, `Mehr Leben sofort: ${max1} → ${max2}, voll geheilt`);
 check(HELDENSTUFE.schildwaechter === 2, "Stufenboni (Angriff, Abwehr, Schaden) gelten ab sofort");
