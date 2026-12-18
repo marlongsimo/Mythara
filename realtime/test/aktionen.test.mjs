@@ -26,6 +26,12 @@ check0(!A.aktionenFuer({ art: "gegner", id: "x" }, null).liste.length && !A.akti
   H.wahl(s, { ziel: { art: "ding", id: "0", platz: "rucksack" }, id: m.liste[0].id }); check0(nachrichten.at(-1)?.t === "schmuck" && nachrichten.at(-1).ziel === "kielmund", "Wahl: der Server schickt „schmuck“ an sich selbst");
   H.wahl(s, { ziel: { art: "ding", id: "1", platz: "rucksack" }, id: m.liste[0].id }); check0(gesendet.at(-1).t === "aktion" && gesendet.at(-1).ok === false && nachrichten.length === 1, "Wahl zu einem anderen Ziel als dem gezeigten: abgelehnt");
   H.frage(s, { ziel: { art: "figur", id: "odo" } }); H.wahl(s, { ziel: { art: "figur", id: "odo" }, id: "reden" }); check0(auftraege.at(-1)?.dann.t === "rede", "Figur: Wahl startet den Auftrag"); }
+console.log("\nAlle Zielarten (Format Godot-Spiel 18.12., aktionen_alle)");
+{ const st = A.zielPruefen({ art: "stelle", x: 6440.5, y: 6436 }), ka = A.zielPruefen({ art: "karte", x: 10, y: 20, punkt: "Osthof" }), ob = A.zielPruefen({ art: "objekt", typ: "wegstein", id: "6440,6436" }), sp = A.zielPruefen({ art: "spieler", id: 42, name: "Kai" });
+  check0(st && st.id === "6440.5,6436" && st.x === 6440.5 && ka && ka.punkt === "Osthof" && ob && ob.typ === "wegstein" && sp && sp.id === "42" && sp.name === "Kai", "stelle/karte (id = „x,y“), objekt mit typ, spieler mit name: angenommen, Felder bleiben");
+  check0([st, ka, ob, sp].every((z) => Array.isArray(A.aktionenFuer(z, null).liste)) && !A.zielPruefen({ art: "stelle" }) && !A.zielPruefen({ art: "karte", x: "a", y: 1 }), "jede Zielart bekommt eine Liste (heute leer = eigenes Menü); kaputte Stellen: abgelehnt");
+  const m = A.aktionenFuer({ art: "ding", id: "eidschwert", platz: "markt" }, null), h = A.zielPruefen({ art: "ding", id: "3", platz: "handel" });
+  check0(m.liste.length === 1 && m.liste[0].id === "info" && h && h.platz === "handel" && Array.isArray(A.aktionenFuer(h, null).liste), "Marktangebot (platz markt): Info; Handelsfach (platz handel): angenommen"); }
 console.log("\nGegenstand-Info (18.12.)");
 { const inv = { angelegt: { waffe: "eidschwert_episch" }, rucksack: ["heiltrank", { g: "echoschneide", d: { ladungen: 12 } }], bank: [["sternenszepter_mythisch", 1]] };
   const w = A.aktionenFuer({ art: "ding", id: "waffe", platz: "ausruestung" }, inv), r = A.aktionenFuer({ art: "ding", id: "0", platz: "rucksack" }, inv), e = A.aktionenFuer({ art: "ding", id: "1", platz: "rucksack" }, inv);
@@ -43,7 +49,7 @@ const W = await starte({ sb: 8945, srv: 8946, helden: { kai: starkerHeld({ rucks
 const { check, spieler, sende, schlaf, warte } = W; if (f0) check(false, `${f0} Fehler im Teil ohne Server`);
 const s = await spieler("kai", "osthof"); await warte(s, (m) => m.t === "inventar"); await schlaf(300);
 console.log("\nMit dem Spielserver");
-check((s.msgs.ich || []).some((m) => Array.isArray(m.kann) && m.kann.includes("aktionen")), "kann enthält „aktionen“");
+check((s.msgs.ich || []).some((m) => Array.isArray(m.kann) && m.kann.includes("aktionen") && m.kann.includes("aktionen_alle")), "kann enthält „aktionen“ und „aktionen_alle“");
 { const fach = s.inv.rucksack.findIndex((x) => x && (x === "ring_waage" || x.g === "ring_waage")); sende(s, { t: "aktionen", ziel: { art: "ding", id: String(fach), platz: "rucksack" } });
   const a = await warte(s, (m) => m.t === "aktionen", 3000); check(a && a.liste.length === 3 && a.liste.slice(0, 2).every((x) => x.id.startsWith("reise:")) && a.liste[2].id === "info", `Ring der Waage im Rucksack: ${a && a.liste.map((x) => x.text.split(" |")[0]).join(", ")}`);
   sende(s, { t: "aktion", ziel: { art: "ding", id: String(fach), platz: "rucksack" }, id: a.liste[0].id }); const r = await warte(s, (m) => m.t === "schmuck", 3000);
