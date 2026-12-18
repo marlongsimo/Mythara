@@ -1365,6 +1365,11 @@ func gegner_info(typ: String) -> String:
 			if d is Dictionary: _gegner_info = d
 	return String(_gegner_info.get(typ, {}).get("info", ""))
 
+## Angriffstakt der Gegnerart in Sekunden (Server config.ts, über netz/gegner_info.json); 0 = unbekannt
+func gegner_takt(typ: String) -> float:
+	gegner_info(typ)
+	return float(_gegner_info.get(typ, {}).get("takt", 0.0))
+
 ## Gegner untersuchen: schreibt „Name (Lvl …): Text“ in den Chat und meldet es dem Server ({t:"untersucht", typ, x, y}; zählt für Quests, z. B. Mooshocker).
 ## kopf: Name mit Stufe wie im Menü, z. B. „Mooshocker (Lvl 3)“; ohne Angabe der Name der Gegnerart. Zurück: false, wenn es keinen Text gibt.
 func gegner_untersuchen(typ: String, kopf := "") -> bool:

@@ -77,7 +77,7 @@ func _bewegung(fg: Dictionary, name: String, dauer: float, tempo: float = 1.0) -
 ## Abspieltempo einer Gegnerbewegung (was = angriff | treffer | tod), nachladbar (Wunsch des Nutzers 18.12., Banditen V2):
 ## 1. einstellungen.json kampf.gegner_tempo[art][was], 2. gegner.json typen[art].<was>_tempo, 3. automatisch:
 ## Angriff so schnell, dass der Kontakt (typen.kontakt, s ab Clipbeginn) nach kampf.kontakt_ziel liegt und der Clip nie länger ist als der
-## Angriffstakt (typen.takt bzw. kampf.gegner_takt); Treffer so, dass er in kampf.treffer_dauer passt; Tod 1,0. Nie langsamer als 1,0 (automatisch).
+## Angriffstakt (typen.takt, sonst Server-Takt aus netz/gegner_info.json, sonst kampf.gegner_takt); Treffer so, dass er in kampf.treffer_dauer passt; Tod 1,0. Nie langsamer als 1,0 (automatisch).
 static func gegner_tempo(f: Dictionary, art: String, was: String, clip_s: float) -> float:
 	var ueber = Werte.wert("kampf.gegner_tempo", {})
 	if ueber is Dictionary and ueber.get(art) is Dictionary and (ueber[art] as Dictionary).has(was):
@@ -90,7 +90,11 @@ static func gegner_tempo(f: Dictionary, art: String, was: String, clip_s: float)
 		var ziel := Werte.zahl("kampf.kontakt_ziel", 0.5)
 		if k > 0.0 and ziel > 0.0:
 			t = maxf(t, k / ziel)
-		var takt := float(f.get("takt", Werte.zahl("kampf.gegner_takt", 1.2)))
+		var takt := float(f.get("takt", 0.0))
+		if takt <= 0.0 and art != "":
+			takt = Netz.gegner_takt(art)   # Server-Takt (netz/gegner_info.json, erzeugt aus config.ts)
+		if takt <= 0.0:
+			takt = Werte.zahl("kampf.gegner_takt", 1.2)
 		if takt > 0.0:
 			t = maxf(t, clip_s / takt)
 	elif was == "treffer":

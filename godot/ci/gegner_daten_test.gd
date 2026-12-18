@@ -27,6 +27,7 @@ func _ready() -> void:
 	var K = load("res://figuren/kampf.gd")
 	_pruef(is_equal_approx(K.gegner_tempo({"kontakt": 1.0}, "x", "angriff", 1.5), 2.0), "Angriff automatisch: Kontakt 1,0 s → Tempo 2 (Kontakt nach 0,5 s)")
 	_pruef(is_equal_approx(K.gegner_tempo({"kontakt": 0.2}, "x", "angriff", 2.4), 2.0), "Angriff automatisch: Clip 2,4 s nie länger als Takt 1,2 s")
+	_pruef(Netz.gegner_takt("bandit_dolch") > 0.0 and is_equal_approx(K.gegner_tempo({}, "bandit_dolch", "angriff", Netz.gegner_takt("bandit_dolch") * 1.5), 1.5), "Takt vom Server (gegner_info.json): Clip 1,5 × Takt läuft ×1,5")
 	_pruef(is_equal_approx(K.gegner_tempo({}, "x", "angriff", 0.6), 1.0), "Kurzer Angriff ohne Kontakt: Tempo 1")
 	_pruef(is_equal_approx(K.gegner_tempo({"angriff_tempo": 1.3}, "x", "angriff", 1.5), 1.3), "gegner.json angriff_tempo gilt")
 	_pruef(is_equal_approx(K.gegner_tempo({}, "x", "treffer", 0.9), 2.0), "Treffer passt in 0,45 s")
