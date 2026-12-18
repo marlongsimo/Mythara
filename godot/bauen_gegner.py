@@ -13,7 +13,7 @@ modelle = {}; einzel = {}
 for _art, _e in json.load(open(os.path.join(HIER, "figuren", "gegner3d.json"), encoding="utf8"))["arten"].items():
     modelle[_art] = _e["datei"]
     einzel[_art] = {"angriff": _e.get("angriff", "angriff"), "variante": _e.get("variante", ""), "teile": list(_e.get("teile", [])),
-                    "mass": _e.get("mass"), "modellHoehe": _e.get("modellHoehe")}
+                    "mass": _e.get("mass"), "modellHoehe": _e.get("modellHoehe"), "tempo": _e.get("tempo"), "ruhe": _e.get("ruhe"), "lauf": _e.get("lauf")}
 # alle Gegnerarten des Servers (MONSTER in config.ts) plus die der Plätze: auch Tiere (Kuh, Schaf …), die der Server überall aufstellen kann
 monster = set(re.findall(r'\n  ([a-z_0-9]+): \{ name:', cfg))
 monster |= set(re.findall(r"\n\s*MONSTER\.([a-z_0-9]+) = \{ name:", cfg))
@@ -39,7 +39,7 @@ for t in typen:
     jh = json.load(open(jf0)).get("hoehe") if os.path.exists(jf0) else None
     basis = ev0.get("modellHoehe") or (float(jh) if isinstance(jh, (int, float)) and jh > 0.05 else None) or 1.8
     h_ziel = ev0.get("mass") or 2.0 * hoehe / 96.0
-    aus[t] = {"pfad": f"res://{ziel}", "h": round(h_ziel, 3), "basis": round(basis, 3), "tempo": round(max(0.7, min(2.4, tempo / 2.6)), 2), "angriff": einzel.get(t, {}).get("angriff", "angriff")}
+    aus[t] = {"pfad": f"res://{ziel}", "h": round(h_ziel, 3), "basis": round(basis, 3), "tempo": ev0.get("tempo") or round(max(0.7, min(2.4, tempo / 2.6)), 2), "angriff": einzel.get(t, {}).get("angriff", "angriff")}
     # Modelle mit mehreren Waffen/Teilen (Baukasten): nur die Teile der Variante bzw. die genannten Teile zeigen (held3d.ts gegnerTeileSichtbar)
     ev = einzel.get(t, {})
     sicht = list(ev.get("teile", []))
@@ -49,6 +49,9 @@ for t in typen:
             sicht = list(json.load(open(jf)).get("varianten", {}).get(ev["variante"], []))
     if sicht:
         aus[t]["sicht"] = sicht
+    for k in ("ruhe", "lauf"):   # eigene Ruhe-/Laufbewegung je Art (z. B. Späher mit Bogen), sonst ruhe/gehen
+        if ev.get(k):
+            aus[t][k] = ev[k]
 ALIAS = {"karawanenraeuber": "bandit_dolch", "strandraeuber": "bandit_dolch", "wegelagerer": "wegelagerer_knueppel", "wolf": "steppenwolf"}   # im Spiel nur 2D-Ersatz: Probe nimmt ein ähnliches 3D-Modell
 plaetze = [[round(p["x"] - 6400, 1), round(p["y"] - 6400, 1), [ALIAS.get(a, a) for a in p["gegner"] if a in aus or a in ALIAS], str(p.get("stufe", ""))] for p in g["plaetze"]]
 plaetze = [p for p in plaetze if p[2]]

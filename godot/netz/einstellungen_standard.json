@@ -532,6 +532,26 @@
    "art": "zahl",
    "standard": 0.7
   },
+  "kampf.gegner_tempo": {
+   "art": "wert",
+   "standard": {}
+  },
+  "kampf.kontakt_ziel": {
+   "art": "zahl",
+   "standard": 0.5
+  },
+  "kampf.gegner_takt": {
+   "art": "zahl",
+   "standard": 1.2
+  },
+  "kampf.treffer_dauer": {
+   "art": "zahl",
+   "standard": 0.45
+  },
+  "kampf.tempo_max": {
+   "art": "zahl",
+   "standard": 3.0
+  },
   "kampf.texte_erlaubt": {
    "art": "liste",
    "standard": [
