@@ -237,7 +237,7 @@ func _ware(g: String, preis: int, geld: int, wb: float) -> Button:
 func _ware_menue(g: String, preis: int) -> void:
 	_menue_zeigen(Bhl.name_von(g), Bhl.name_farbe(Bhl.seltenheit(g)), [
 		{"text": Tx.t("Kaufen (◆ {1})", [preis]), "sym": "🛒", "tat": func(): _kaufen(g), "haupt": true},
-		{"text": Tx.t("Untersuchen"), "sym": "🔍", "tat": func(): pass}])
+		{"text": Tx.t("Untersuchen"), "sym": "🔍", "tat": func(): pass}], {"platz": "laden", "id": g})
 
 func _kaufen(g: String) -> void:
 	if not Bhl.netz("laden_kaufen", [_id(), g]):
@@ -262,12 +262,17 @@ func _zeile(L: Dictionary, vorname: String) -> String:
 	return Tx.t("Tippe rechts im Rucksack auf einen Gegenstand: {1} sagt dir, was er zahlt.", [vorname])
 
 # ── Menüs und Rucksack ──
-func _menue_zeigen(kopf: String, farbe: Color, akt: Array) -> void:
+## ding = {platz, id}: Server-Einträge zum Gegenstand anhängen (Gegenstand-Info, #694)
+func _menue_zeigen(kopf: String, farbe: Color, akt: Array, ding := {}) -> void:
 	var h := Bhl.hud_von(self)
 	if h == null or not h.has_method("fenster_oeffnen"):
 		return
 	var p: Vector2 = h.get_local_mouse_position()
-	h.fenster_oeffnen("aktionsmenue", "aktionsmenue", {"x": p.x, "y": p.y, "gruppen": [{"kopf": kopf, "farbe": farbe, "aktionen": akt}]})
+	var zeig := func(liste: Array): h.fenster_oeffnen("aktionsmenue", "aktionsmenue", {"x": p.x, "y": p.y, "gruppen": [{"kopf": kopf, "farbe": farbe, "aktionen": liste}]})
+	if ding.is_empty():
+		zeig.call(akt)
+	else:
+		FigurenMenue.ding_anhaengen(String(ding["platz"]), String(ding["id"]), akt, zeig)
 
 ## Breite der Tafel: neben dem angedockten Rucksack, höchstens BREITE
 func _breite_ermitteln() -> float:
@@ -314,4 +319,4 @@ func _rucksack_tipp(i: int, id: String, lang: bool) -> void:
 		else:
 			akt.append({"text": Tx.t("Verkaufen (◆ {1})", [p]), "sym": "💰", "tat": func(): _verkaufen(i, 1), "haupt": true})
 	akt.append({"text": Tx.t("Untersuchen"), "sym": "🔍", "tat": func(): pass})
-	_menue_zeigen(Bhl.name_von(id), Bhl.name_farbe(Bhl.seltenheit(id)), akt)
+	_menue_zeigen(Bhl.name_von(id), Bhl.name_farbe(Bhl.seltenheit(id)), akt, {"platz": "rucksack", "id": str(i)})

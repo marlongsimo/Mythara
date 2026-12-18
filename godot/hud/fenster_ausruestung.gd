@@ -171,7 +171,7 @@ func _menue(pl: String) -> void:
 	var zeigen := func(a: Array, kopf: String):
 		h.fenster_oeffnen("aktionsmenue", "aktionsmenue", {"x": p.x, "y": p.y, "gruppen": [{"kopf": kopf if kopf != "" else Bhl.name_von(id), "farbe": Bhl.name_farbe(Bhl.seltenheit(id)), "aktionen": a}]})
 	if R.is_empty():
-		zeigen.call(akt, "")
+		FigurenMenue.ding_anhaengen("ausruestung", pl, akt, func(a: Array): zeigen.call(a, ""))   # Gegenstand-Info vom Server (#694)
 	else:
 		FigurenMenue.ding_fragen("ausruestung", pl, [ablegen], akt, zeigen)   # Reise-Schmuck: Ziele und Ladungen vom Server
 
