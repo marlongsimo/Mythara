@@ -65,7 +65,7 @@ export const GEGENSTAENDE: Record<string, Gegenstand> = {
   jagdbogen: { id: "jagdbogen", name: "Trainingsbogen", platz: "waffe", art: "Kurzbogen", seltenheit: "anfaenger", ebenen: ["waffe.bogen.jagd"],
     waffe: { art: "fern", ticks: 4, reich: 6, flug: 18, fernAngriff: 10, fernStaerke: 10 }, text: "Ein kurzer Eibenbogen, wie ihn die Jäger des Kreuzwalds führen." },
   hirtenstab: { id: "hirtenstab", name: "Trainingsstab", platz: "waffe", art: "Stab", seltenheit: "anfaenger", ebenen: ["waffe.stab.hirte"],
-    waffe: { art: "magie", ticks: 5, reich: 6, flug: 13, genau: 5, magieStaerke: 10 }, text: "Ein knorriger Stab mit gekrümmtem Kopf. In den richtigen Händen bündelt er die Kräfte der Splitter." },
+    waffe: { art: "magie", ticks: 5, reich: 6, flug: 13, genau: 5, magieStaerke: 9 }, text: "Ein knorriger Stab mit gekrümmtem Kopf. In den richtigen Händen bündelt er die Kräfte der Splitter." },
   rundschild: { id: "rundschild", name: "Trainingsschild", platz: "nebenhand", art: "Schild", seltenheit: "anfaenger", ebenen: ["schild.rund"],
     abwehr: { nah: 3, fern: 3, magie: 2 }, text: "Holz mit Eisenbeschlag. Eine kleine defensive Ergänzung – aus allen Richtungen." },
   lederpanzer: { id: "lederpanzer", name: "Trainings-Lederpanzer", platz: "brust", art: "Leichte Rüstung", seltenheit: "anfaenger", ebenen: ["ruestung.brust.lederpanzer"],
@@ -129,7 +129,7 @@ export const GEGENSTAENDE: Record<string, Gegenstand> = {
     waffe: { art: "fern", ticks: 5, reich: 6, flug: 22, fernAngriff: 12, fernStaerke: 12 }, /* vorläufig: Armbrust – Werte folgen */
     text: "Eine schwere Armbrust mit sternförmigem Bügel und grün lackiertem Schaft." },
   sternenszepter: { id: "sternenszepter", name: "Seltener Zauberstab", platz: "waffe", art: "Stab", seltenheit: "selten", ebenen: ["waffe.sternenszepter"],
-    waffe: { art: "magie", ticks: 5, reich: 6, flug: 13, genau: 5, magieStaerke: 10 }, /* vorläufig wie der Startstab – Werte folgen */
+    waffe: { art: "magie", ticks: 5, reich: 6, flug: 13, genau: 5, magieStaerke: 9 }, /* vorläufig wie der Startstab – Werte folgen */
     text: "Ein schlanker Zauberstab, dessen bronzene Krone einen blau leuchtenden Kristall umfasst." },
   /* Holzfällerei (shared/holz.ts, 24.11.2026): Stämme stapeln nicht; Holzbeile fällen (Holzfällerei-Level, Beilstufe) und taugen als schwache Einhandwaffe (≈ ⅔ der Klinge derselben Stufe) */
   stamm_eiche: { id: "stamm_eiche", name: "Eichenstamm", art: "Rohstoff", seltenheit: "anfaenger", bild: "img/objekte3d/skilling/erzeugnisse/stamm_eiche.webp", text: "Ein frischer Eichenstamm mit hellem Kern. Gutes Holz für Bögen und Stäbe der ersten Stufe – und Brennstoff für die Esse." },
@@ -284,10 +284,10 @@ GEGENSTAENDE.mondsichel = { id: "mondsichel", bild: "img/objekte3d/ausruestung/b
   anforderung: { skill: "staerke", level: 40 }, waffe: { art: "nah", ticks: 4, reich: 1, geschick: 34, staerke: 40, gegen: { untot: 0.25, rabe: 0.25, gebein: 0.25 } },
   text: "Eine lange Sense mit bleicher Klinge, die im Mondlicht schimmert. Untote und Rabenkreaturen fürchten sie – +25 % gegen sie." };
 GEGENSTAENDE.wuestenwind = { id: "wuestenwind", bild: "img/objekte3d/ausruestung/bilder/wuestenwind.webp", name: "Wüstenwind", platz: "waffe", art: "Speer", seltenheit: "episch", zweihand: true, ebenen: ["waffe.speer.wuestenwind"],
-  anforderung: { skill: "geschick", level: 50 }, waffe: { art: "nah", ticks: 4, reich: 2, geschick: 44, staerke: 48 }, spezial: "wirbelwind",
+  anforderung: { skill: "geschick", level: 50 }, waffe: { art: "nah", ticks: 4, reich: 2, geschick: 60, staerke: 58 }, spezial: "wirbelwind",
   text: "Der Speer des Sandfürsten, vom Wind der Glutsande geschliffen. Spezialangriff Wirbelwind: der Speer kreist, dann folgen zwei Stöße." };
 GEGENSTAENDE.arkanum = { id: "arkanum", bild: "img/objekte3d/ausruestung/bilder/arkanum.webp", name: "Arkanum", platz: "waffe", art: "Zauberbuch", seltenheit: "episch", ebenen: ["waffe.buch.arkanum"],
-  anforderung: { skill: "magie", level: 55 }, waffe: { art: "magie", ticks: 5, reich: 7, flug: 13, genau: 22, magieStaerke: 212 }, spezial: "arkansiegel",
+  anforderung: { skill: "magie", level: 55 }, waffe: { art: "magie", ticks: 5, reich: 7, flug: 13, genau: 22, magieStaerke: 184 }, spezial: "arkansiegel",
   text: "Das Zauberbuch des Turmmeisters. Spezialangriff Arkan-Siegel: das Ziel wehrt Magie 8 Sekunden lang um 10 % schlechter ab." };
 GEGENSTAENDE.eisenwacht_schildbogen = { id: "eisenwacht_schildbogen", bild: "img/objekte3d/ausruestung/bilder/eisenwacht_schildbogen.webp", name: "Eisenwacht-Schildbogen", platz: "waffe", art: "Schildbogen", seltenheit: "episch", ebenen: ["waffe.bogen.eisenwacht"],
   anforderung: { skill: "fernkampf", level: 55 }, waffe: { art: "fern", ticks: 4, reich: 6, flug: 18, fernAngriff: 50, fernStaerke: 56 }, spezial: "eisenschuss",
@@ -429,16 +429,16 @@ const BALANCING: Record<string, Bal> = {
   rundschild: { ab: [6, 6, -1], mal: KITE }, lederpanzer: { ab: [9, 9, 4], mal: [2, -2] }, magiepanzer: { ab: [0, 0, 3], mal: [0, 3] }, trainingshose: { ab: [0, 0, 3], mal: [0, 3] },
   /* Nahkampf: Einfach (Level 10) / Selten (Level 20) – Langschwert, Dolch, Zweihänder, Streitkolben, Speer */
   eidschwert_gewoehnlich: { a: ["geschick", 10], w: { ticks: 3, reich: 1, geschick: 18, staerke: 16 } }, eidschwert: { a: ["geschick", 20], w: { ticks: 3, reich: 1, geschick: 22, staerke: 22 } },
-  eiddolch_gewoehnlich: { a: ["geschick", 10], w: { ticks: 2, reich: 1, geschick: 10, staerke: 6 } }, eiddolch: { a: ["geschick", 20], w: { ticks: 2, reich: 1, geschick: 11, staerke: 11 } },
-  eidzweihaender_gewoehnlich: { a: ["staerke", 10], w: { ticks: 4, reich: 1, geschick: 27, staerke: 26 }, zweihand: true }, eidzweihaender: { a: ["staerke", 20], w: { ticks: 4, reich: 1, geschick: 38, staerke: 38 }, zweihand: true },
+  eiddolch_gewoehnlich: { a: ["geschick", 10], w: { ticks: 2, reich: 1, geschick: 13, staerke: 8 } }, eiddolch: { a: ["geschick", 20], w: { ticks: 2, reich: 1, geschick: 15, staerke: 11 } },
+  eidzweihaender_gewoehnlich: { a: ["staerke", 10], w: { ticks: 4, reich: 1, geschick: 17, staerke: 30 }, zweihand: true }, eidzweihaender: { a: ["staerke", 20], w: { ticks: 4, reich: 1, geschick: 20, staerke: 44 }, zweihand: true },
   sternbrecher_gewoehnlich: { a: ["staerke", 10], w: { ticks: 3, reich: 1, geschick: 13, staerke: 14 } }, sternbrecher: { a: ["staerke", 20], w: { ticks: 3, reich: 1, geschick: 16, staerke: 20 } },
-  sterndorn_gewoehnlich: { a: ["geschick", 10], w: { ticks: 4, reich: 2, geschick: 11, staerke: 12 }, ab: [5, 5, 0], zweihand: true }, sterndorn: { a: ["geschick", 20], w: { ticks: 4, reich: 2, geschick: 15, staerke: 17 }, ab: [7, 7, 0], zweihand: true },
+  sterndorn_gewoehnlich: { a: ["geschick", 10], w: { ticks: 4, reich: 2, geschick: 23, staerke: 30 }, ab: [5, 5, 0], zweihand: true }, sterndorn: { a: ["geschick", 20], w: { ticks: 4, reich: 2, geschick: 28, staerke: 44 }, ab: [7, 7, 0], zweihand: true },
   /* Fernkampf: Kurzbögen der Stufen Einfach/Selten mit Eisen-/Stahlpfeilen, Langbogen, Armbrust mit Bolzen */
   mondkurzbogen_gewoehnlich: { a: ["fernkampf", 10], w: { ticks: 3, reich: 5, fernAngriff: 14, fernStaerke: 16 } }, mondkurzbogen: { a: ["fernkampf", 20], w: { ticks: 3, reich: 5, fernAngriff: 20, fernStaerke: 22 } },
-  mondlangbogen_gewoehnlich: { a: ["fernkampf", 10], w: { ticks: 5, reich: 7, fernAngriff: 14, fernStaerke: 20 } }, mondlangbogen: { a: ["fernkampf", 20], w: { ticks: 5, reich: 7, fernAngriff: 20, fernStaerke: 27 } },
-  sternarmbrust_gewoehnlich: { a: ["fernkampf", 10], w: { ticks: 6, reich: 6, fernAngriff: 42, fernStaerke: 46 } }, sternarmbrust: { a: ["fernkampf", 20], w: { ticks: 6, reich: 6, fernAngriff: 54, fernStaerke: 64 } },
+  mondlangbogen_gewoehnlich: { a: ["fernkampf", 10], w: { ticks: 5, reich: 7, fernAngriff: 18, fernStaerke: 27 } }, mondlangbogen: { a: ["fernkampf", 20], w: { ticks: 5, reich: 7, fernAngriff: 25, fernStaerke: 41 } },
+  sternarmbrust_gewoehnlich: { a: ["fernkampf", 10], w: { ticks: 6, reich: 6, fernAngriff: 13, fernStaerke: 34 } }, sternarmbrust: { a: ["fernkampf", 20], w: { ticks: 6, reich: 6, fernAngriff: 19, fernStaerke: 54 } },
   /* Magie: Elementarstab; der eingebaute Zauber in der Magie-Stärke – Einfach trifft auf Magie 10 bis 4, Selten auf Magie 20 bis 8 */
-  sternenszepter_gewoehnlich: { a: ["magie", 10], w: { ticks: 5, reich: 6, genau: 10, magieStaerke: 160 } }, sternenszepter: { a: ["magie", 20], w: { ticks: 5, reich: 6, genau: 12, magieStaerke: 176 } },
+  sternenszepter_gewoehnlich: { a: ["magie", 10], w: { ticks: 5, reich: 6, genau: 10, magieStaerke: 139 } }, sternenszepter: { a: ["magie", 20], w: { ticks: 5, reich: 6, genau: 12, magieStaerke: 153 } },
   /* Schilde und Metallrüstung: Einfach / Selten */
   sternenschild_gewoehnlich: { a: ["defense", 10], ab: [22, 22, -1], mal: KITE }, sternenschild: { a: ["defense", 20], ab: [25, 25, -1], mal: KITE },
   eisenwachthelm_gewoehnlich: { a: ["defense", 10], ab: [12, 12, -1], mal: HELM }, eisenwacht_gewoehnlich: { a: ["defense", 10], ab: [37, 40, -6], mal: PANZER }, eisenbeinschienen_gewoehnlich: { a: ["defense", 10], ab: [20, 20, -4], mal: BEINE },
@@ -453,24 +453,24 @@ const BALANCING: Record<string, Bal> = {
      Nahkampf: Langschwert, Dolch, Zweihänder, Streitkolben, Speer. Fernkampf: Bögen und Armbrüste je Stufe mit Pfeilen bzw. Bolzen der gleichen Stufe.
      Magie: Stäbe mit steigender Genauigkeit je Stufe; die Zauberstärke steigt nur leicht (die Magie-Formel skaliert schon mit dem Level). Rüstung: Metall der drei höchsten Stufen, Leder-Sätze und Roben je Stufe. */
   eidschwert_episch: { a: ["geschick", 35], w: { ticks: 3, reich: 1, geschick: 29, staerke: 28 } }, eidschwert_legendaer: { a: ["geschick", 45], w: { ticks: 3, reich: 1, geschick: 38, staerke: 39 } }, eidschwert_mythisch: { a: ["geschick", 65], w: { ticks: 3, reich: 1, geschick: 69, staerke: 71 } },
-  eiddolch_episch: { a: ["geschick", 35], w: { ticks: 2, reich: 1, geschick: 15, staerke: 14 } }, eiddolch_legendaer: { a: ["geschick", 45], w: { ticks: 2, reich: 1, geschick: 25, staerke: 24 } }, eiddolch_mythisch: { a: ["geschick", 65], w: { ticks: 2, reich: 1, geschick: 40, staerke: 40 } },
-  eidzweihaender_episch: { a: ["staerke", 35], w: { ticks: 4, reich: 1, geschick: 43, staerke: 44 }, zweihand: true }, eidzweihaender_legendaer: { a: ["staerke", 45], w: { ticks: 4, reich: 1, geschick: 69, staerke: 70 }, zweihand: true }, eidzweihaender_mythisch: { a: ["staerke", 65], w: { ticks: 4, reich: 1, geschick: 92, staerke: 93 }, zweihand: true },
+  eiddolch_episch: { a: ["geschick", 35], w: { ticks: 2, reich: 1, geschick: 20, staerke: 14 } }, eiddolch_legendaer: { a: ["geschick", 45], w: { ticks: 2, reich: 1, geschick: 27, staerke: 20 } }, eiddolch_mythisch: { a: ["geschick", 65], w: { ticks: 2, reich: 1, geschick: 48, staerke: 37 } },
+  eidzweihaender_episch: { a: ["staerke", 35], w: { ticks: 4, reich: 1, geschick: 28, staerke: 51 }, zweihand: true }, eidzweihaender_legendaer: { a: ["staerke", 45], w: { ticks: 4, reich: 1, geschick: 35, staerke: 72 }, zweihand: true }, eidzweihaender_mythisch: { a: ["staerke", 65], w: { ticks: 4, reich: 1, geschick: 55, staerke: 121 }, zweihand: true },
   sternbrecher_episch: { a: ["staerke", 35], w: { ticks: 3, reich: 1, geschick: 25, staerke: 23 } }, sternbrecher_legendaer: { a: ["staerke", 45], w: { ticks: 3, reich: 1, geschick: 36, staerke: 39 } }, sternbrecher_mythisch: { a: ["staerke", 65], w: { ticks: 3, reich: 1, geschick: 60, staerke: 55 } },
-  sterndorn_episch: { a: ["geschick", 35], w: { ticks: 4, reich: 2, geschick: 23, staerke: 24 }, ab: [9, 9, 0], zweihand: true }, sterndorn_legendaer: { a: ["geschick", 45], w: { ticks: 4, reich: 2, geschick: 36, staerke: 42 }, ab: [12, 12, 0], zweihand: true }, sterndorn_mythisch: { a: ["geschick", 65], w: { ticks: 4, reich: 2, geschick: 55, staerke: 60 }, ab: [15, 15, 0], zweihand: true },
+  sterndorn_episch: { a: ["geschick", 35], w: { ticks: 4, reich: 2, geschick: 36, staerke: 51 }, ab: [9, 9, 0], zweihand: true }, sterndorn_legendaer: { a: ["geschick", 45], w: { ticks: 4, reich: 2, geschick: 48, staerke: 72 }, ab: [12, 12, 0], zweihand: true }, sterndorn_mythisch: { a: ["geschick", 65], w: { ticks: 4, reich: 2, geschick: 86, staerke: 107 }, ab: [15, 15, 0], zweihand: true },
   mondkurzbogen_episch: { a: ["fernkampf", 35], w: { ticks: 3, reich: 5, fernAngriff: 29, fernStaerke: 31 } }, mondkurzbogen_legendaer: { a: ["fernkampf", 45], w: { ticks: 3, reich: 5, fernAngriff: 47, fernStaerke: 49 } }, mondkurzbogen_mythisch: { a: ["fernkampf", 65], w: { ticks: 3, reich: 5, fernAngriff: 69, fernStaerke: 60 } },
-  mondlangbogen_episch: { a: ["fernkampf", 35], w: { ticks: 5, reich: 7, fernAngriff: 31, fernStaerke: 38 } }, mondlangbogen_legendaer: { a: ["fernkampf", 45], w: { ticks: 5, reich: 7, fernAngriff: 49, fernStaerke: 60 } }, mondlangbogen_mythisch: { a: ["fernkampf", 65], w: { ticks: 5, reich: 7, fernAngriff: 69, fernStaerke: 73 } },
-  sternarmbrust_episch: { a: ["fernkampf", 35], w: { ticks: 6, reich: 6, fernAngriff: 55, fernStaerke: 82 } }, sternarmbrust_legendaer: { a: ["fernkampf", 45], w: { ticks: 6, reich: 6, fernAngriff: 90, fernStaerke: 100 } }, sternarmbrust_mythisch: { a: ["fernkampf", 65], w: { ticks: 6, reich: 6, fernAngriff: 94, fernStaerke: 122 } },
-  sternenszepter_episch: { a: ["magie", 35], w: { ticks: 5, reich: 6, genau: 15, magieStaerke: 184 } }, sternenszepter_legendaer: { a: ["magie", 45], w: { ticks: 5, reich: 6, genau: 20, magieStaerke: 192 } }, sternenszepter_mythisch: { a: ["magie", 65], w: { ticks: 5, reich: 6, genau: 25, magieStaerke: 208 } },
+  mondlangbogen_episch: { a: ["fernkampf", 35], w: { ticks: 5, reich: 7, fernAngriff: 36, fernStaerke: 61 } }, mondlangbogen_legendaer: { a: ["fernkampf", 45], w: { ticks: 5, reich: 7, fernAngriff: 59, fernStaerke: 88 } }, mondlangbogen_mythisch: { a: ["fernkampf", 65], w: { ticks: 5, reich: 7, fernAngriff: 86, fernStaerke: 95 } },
+  sternarmbrust_episch: { a: ["fernkampf", 35], w: { ticks: 6, reich: 6, fernAngriff: 23, fernStaerke: 75 } }, sternarmbrust_legendaer: { a: ["fernkampf", 45], w: { ticks: 6, reich: 6, fernAngriff: 38, fernStaerke: 115 } }, sternarmbrust_mythisch: { a: ["fernkampf", 65], w: { ticks: 6, reich: 6, fernAngriff: 55, fernStaerke: 122 } },
+  sternenszepter_episch: { a: ["magie", 35], w: { ticks: 5, reich: 6, genau: 15, magieStaerke: 160 } }, sternenszepter_legendaer: { a: ["magie", 45], w: { ticks: 5, reich: 6, genau: 20, magieStaerke: 167 } }, sternenszepter_mythisch: { a: ["magie", 65], w: { ticks: 5, reich: 6, genau: 25, magieStaerke: 181 } },
   sternenschild_episch: { a: ["defense", 35], ab: [32, 32, -1], mal: KITE }, sternenschild_legendaer: { a: ["defense", 45], ab: [46, 46, -1], mal: KITE }, sternenschild_mythisch: { a: ["defense", 65], ab: [59, 60, 0], mal: KITE },
   eisenwachthelm_episch: { a: ["defense", 35], ab: [19, 19, -1], mal: HELM }, eisenwacht_episch: { a: ["defense", 35], ab: [61, 63, -6], mal: PANZER }, eisenbeinschienen_episch: { a: ["defense", 35], ab: [31, 31, -4], mal: BEINE },
   eisenwachthelm_legendaer: { a: ["defense", 45], ab: [30, 30, -1], mal: HELM }, eisenwacht_legendaer: { a: ["defense", 45], ab: [78, 80, -6], mal: PANZER }, eisenbeinschienen_legendaer: { a: ["defense", 45], ab: [49, 49, -4], mal: BEINE },
   eisenwachthelm_mythisch: { a: ["defense", 65], ab: [45, 46, -1], mal: HELM }, eisenwacht_mythisch: { a: ["defense", 65], ab: [104, 106, -6], mal: PANZER }, eisenbeinschienen_mythisch: { a: ["defense", 65], ab: [66, 66, -4], mal: BEINE },
-  jaegerkapuze_episch: { a: ["defense", 35], ab: [9, 9, 6], mal: [4, -1] }, jaegerwams_episch: { a: ["defense", 35], ab: [31, 32, 24], mal: [15, -15] }, jaegerhose_episch: { a: ["defense", 35], ab: [18, 18, 10], mal: [8, -10] },
-  jaegerkapuze_legendaer: { a: ["defense", 45], ab: [10, 10, 8], mal: [6, -1] }, jaegerwams_legendaer: { a: ["defense", 45], ab: [40, 40, 40], mal: [20, -15] }, jaegerhose_legendaer: { a: ["defense", 45], ab: [20, 20, 14], mal: [11, -10] },
-  jaegerkapuze_mythisch: { a: ["defense", 65], ab: [12, 12, 10], mal: [10, -1] }, jaegerwams_mythisch: { a: ["defense", 65], ab: [54, 55, 50], mal: [30, -15] }, jaegerhose_mythisch: { a: ["defense", 65], ab: [25, 27, 24], mal: [17, -10] },
+  jaegerkapuze_episch: { a: ["defense", 35], ab: [10, 10, 7], mal: [4, -1] }, jaegerwams_episch: { a: ["defense", 35], ab: [36, 37, 28], mal: [15, -15] }, jaegerhose_episch: { a: ["defense", 35], ab: [21, 21, 12], mal: [8, -10] },
+  jaegerkapuze_legendaer: { a: ["defense", 45], ab: [12, 12, 9], mal: [6, -1] }, jaegerwams_legendaer: { a: ["defense", 45], ab: [46, 46, 46], mal: [20, -15] }, jaegerhose_legendaer: { a: ["defense", 45], ab: [23, 23, 16], mal: [11, -10] },
+  jaegerkapuze_mythisch: { a: ["defense", 65], ab: [14, 14, 12], mal: [10, -1] }, jaegerwams_mythisch: { a: ["defense", 65], ab: [62, 63, 57], mal: [30, -15] }, jaegerhose_mythisch: { a: ["defense", 65], ab: [29, 31, 28], mal: [17, -10] },
   magierkapuze_episch: { a: ["defense", 35], ab: [0, 0, 4], mal: [0, 4] }, magierrobe_episch: { a: ["defense", 35], ab: [0, 0, 20], mal: [0, 20] }, magierrock_episch: { a: ["defense", 35], ab: [0, 0, 15], mal: [0, 15] },
-  magierkapuze_legendaer: { a: ["defense", 45], ab: [6, 6, 6], mal: [0, 6] }, magierrobe_legendaer: { a: ["defense", 45], ab: [10, 10, 22], mal: [0, 22] }, magierrock_legendaer: { a: ["defense", 45], ab: [8, 8, 17], mal: [0, 17] },
-  magierkapuze_mythisch: { a: ["defense", 65], ab: [15, 15, 6], mal: [0, 6] }, magierrobe_mythisch: { a: ["defense", 65], ab: [50, 50, 30], mal: [0, 30] }, magierrock_mythisch: { a: ["defense", 65], ab: [33, 33, 22], mal: [0, 22] },
+  magierkapuze_legendaer: { a: ["defense", 45], ab: [5, 5, 6], mal: [0, 6] }, magierrobe_legendaer: { a: ["defense", 45], ab: [9, 9, 22], mal: [0, 22] }, magierrock_legendaer: { a: ["defense", 45], ab: [7, 7, 17], mal: [0, 17] },
+  magierkapuze_mythisch: { a: ["defense", 65], ab: [11, 11, 6], mal: [0, 6] }, magierrobe_mythisch: { a: ["defense", 65], ab: [35, 35, 30], mal: [0, 30] }, magierrock_mythisch: { a: ["defense", 65], ab: [23, 23, 22], mal: [0, 22] },
 };
 for (const [id, b] of Object.entries(BALANCING)) { const G = GEGENSTAENDE[id]; if (!G) continue;
   if (b.a) G.anforderung = { skill: b.a[0], level: b.a[1] }; if (b.w && G.waffe) G.waffe = { ...G.waffe, ...b.w }; if (b.ab) G.abwehr = { nah: b.ab[0], fern: b.ab[1], magie: b.ab[2] }; if (b.zweihand) G.zweihand = true;
@@ -478,8 +478,8 @@ for (const [id, b] of Object.entries(BALANCING)) { const G = GEGENSTAENDE[id]; i
 /* Bögen (Kurz-, Lang-, Jagdbogen …) brauchen beide Hände: kein Schild dazu – beim Anlegen geht die Nebenhand in den Rucksack (25.11.2026) */
 for (const G of Object.values(GEGENSTAENDE)) if (G.platz === "waffe" && /bogen/i.test(G.art || "") && !/armbrust/i.test(G.art || "")) G.zweihand = true;
 /* Angriffstakt je Waffenart in Ticks (26.11.2026, Vorgabe): gilt für alle Seltenheitsstufen. Der Stil „Schnell“ zieht davon wie bisher 1 Tick ab. */
-const TAKT_JE_ART: [RegExp, number][] = [[/^(hirtenstab|sternenszepter)/, 5], [/^(ritterschwert|eidschwert)/, 4], [/^waldsaebel/, 3], [/^eiddolch/, 3], [/^eidzweihaender/, 7], [/^sterndorn/, 7] /* Speer wie der Zweihänder */,
-  [/^sternbrecher/, 5], [/^(jagdbogen|mondkurzbogen)/, 4], [/^mondlangbogen/, 6], [/^sternarmbrust/, 6]];
+const TAKT_JE_ART: [RegExp, number][] = [[/^(hirtenstab|sternenszepter)/, 5], [/^(ritterschwert|eidschwert)/, 4], [/^waldsaebel/, 3], [/^eiddolch/, 3], [/^eidzweihaender/, 5], [/^sterndorn/, 5] /* Speer wie der Zweihänder (Balance 18.12.: 7 → 5) */,
+  [/^sternbrecher/, 5], [/^(jagdbogen|mondkurzbogen)/, 4], [/^mondlangbogen/, 5] /* Balance 18.12.: 6 → 5 */, [/^sternarmbrust/, 6]];
 for (const G of Object.values(GEGENSTAENDE)) { if (!G.waffe) continue; const t = TAKT_JE_ART.find(([r]) => r.test(G.id)); if (t) G.waffe = { ...G.waffe, ticks: t[1] }; }
 /* Beil und Spitzhacke (26.11.2026, Vorgabe): Kampfwerte wie der Dolch eine Stufe darunter (Selten = Dolch Gewöhnlich …), immer 5 Ticks.
    Training: die halben Werte des Trainingsschwerts. Gewöhnlich: darunter gibt es keinen Dolch – dort die Werte des Trainingsschwerts. */
@@ -612,7 +612,7 @@ export const WAFFEN_STUFE70 = ["echoschneide", "seelenbogen", "seelenfokus"];
     anforderung: { skill: "fernkampf", level: 70 }, waffe: { art: "fern", ticks: 4, reich: 5, flug: 18, fernAngriff: 75, fernStaerke: 66 }, passiv: PASSIVE.seelenzug,
     text: "Die Sehne summt wie ein Atemzug. Was der Pfeil nimmt, gibt er dem Schützen zurück. " + T };
   GEGENSTAENDE.seelenfokus = { id: "seelenfokus", name: "Seelenfokus", platz: "waffe", art: "Stab", seltenheit: "mythisch", ebenen: ["waffe.seelenfokus"], bild: B + "seelenfokus.webp", zweihand: true /* Zweihand-Stab (Figuren) */,
-    anforderung: { skill: "magie", level: 70 }, waffe: { art: "magie", ticks: 5, reich: 6, flug: 13, genau: 30, magieStaerke: 216 }, passiv: PASSIVE.seelenbrand,
+    anforderung: { skill: "magie", level: 70 }, waffe: { art: "magie", ticks: 5, reich: 6, flug: 13, genau: 30, magieStaerke: 188 }, passiv: PASSIVE.seelenbrand,
     text: "Ein Stab mit einem Herz aus kaltem Feuer. Wen er trifft, der brennt von innen. " + T }; }
 /* ───────── #160 (Block H): Rüstung der Stufe 70 – je Hüter der Hochlande ein Satz (doku/konzepte/phase-11.md, Richtwerte aus gipfelgericht.md) ─────────
    Anforderung Defense 70; Entscheidung des Nutzers (27.11.): defensiv etwa 85 % von Mythisch, dafür Angriffsboni in den Teilen, kein Set-Bonus, kein Schild –
@@ -630,16 +630,17 @@ export const RUESTUNG_STUFE70: Record<"steinvogt" | "sturmfeder" | "frostschleie
     GEGENSTAENDE[id] = { id, name, platz, art, seltenheit: "mythisch", ebenen: ebene ? [ebene] : V ? V.ebenen : [], ...(ebene ? { bild: "img/objekte3d/ausruestung/stufe70/" + ebene + ".webp" } : V && V.bild ? { bild: V.bild } : {}), anforderung: { skill: "defense", level: 70 },
       abwehr: { nah: ab[0], fern: ab[1], magie: ab[2] }, bonus, text }; RUESTUNGSGRUPPE[id] = gruppe; };
   const S = "Teil der Löwenwacht. Die Rüstung eines Wacht-Champions, den Grumhold vor Jahrhunderten zerschlug – er bewacht sie mit dem Kern.", F = "Teil der Sturmfeder – aus dem Horst der Sturmschwinge.", E = "Teil des Frostschleiers – kalt wie der Atem der Frostwitwe.";
+  /* Balance 18.12.: Sturmfeder und Frostschleier mit denselben Faktoren wie Jäger- bzw. Magierkleidung, damit sie bei etwa 85 % von Mythisch bleiben */
   /* Entscheidung des Nutzers (27.11.): defensiv etwa 85 % von Mythisch, dafür Angriffsboni in den Teilen (+8 Stärke / +8 Fernkampf-Stärke / +5 % Magieschaden je Satz); Treffer-Boni und Abzüge wie Mythisch */
   T("steinvogt_helm", "Löwenwacht-Helm", "kopf", "Schwere Rüstung", "eisenwachthelm_mythisch", [38, 39, -1], { fernAngriff: -3, genau: -6, staerke: 2 }, "Ein Helm mit Löwenkopf und Lorbeer, schwer wie ein Fels. " + S, "nahkampf");
   T("steinvogt_platte", "Löwenwacht-Harnisch", "brust", "Schwere Rüstung", "eisenwacht_mythisch", [88, 90, -6], { fernAngriff: -15, genau: -30, staerke: 3 }, "Ein Harnisch mit Löwenköpfen auf den Schultern, darüber ein roter Umhang. " + S, "nahkampf");
   T("steinvogt_beinschienen", "Löwenwacht-Beinschutz", "beine", "Schwere Rüstung", "eisenbeinschienen_mythisch", [56, 56, -4], { fernAngriff: -11, genau: -21, staerke: 3 }, "Beinschutz mit goldenem Lorbeer. " + S, "nahkampf");
-  T("sturmfeder_haube", "Sturmfeder-Haube", "kopf", "Leichte Rüstung", "jaegerkapuze_mythisch", [10, 10, 8], { fernAngriff: 10, genau: -1, fernStaerke: 2 }, "Leder mit grauen Schwungfedern, leicht wie ein Windstoß. " + F, "fernkampf");
-  T("sturmfeder_wams", "Sturmfeder-Wams", "brust", "Leichte Rüstung", "jaegerwams_mythisch", [46, 47, 42], { fernAngriff: 30, genau: -15, fernStaerke: 3 }, "Federn in Lagen, die jeden Windhauch spüren. " + F, "fernkampf");
-  T("sturmfeder_hose", "Sturmfeder-Hose", "beine", "Leichte Rüstung", "jaegerhose_mythisch", [21, 23, 20], { fernAngriff: 17, genau: -10, fernStaerke: 3 }, "Gehärtetes Leder, gesäumt mit Sturmfedern. " + F, "fernkampf");
-  T("frostschleier_kapuze", "Frostschleier-Kapuze", "kopf", "Stoffrüstung", "magierkapuze_mythisch", [13, 13, 5], { genau: 6, magieSchaden: 1 }, "Ein Schleier aus Eisfäden, der nie taut. " + E, "magie");
-  T("frostschleier_robe", "Frostschleier-Robe", "brust", "Stoffrüstung", "magierrobe_mythisch", [43, 43, 26], { genau: 30, magieSchaden: 2 }, "Eine Robe, auf der Raureif wächst. " + E, "magie");
-  T("frostschleier_rock", "Frostschleier-Rock", "beine", "Stoffrüstung", "magierrock_mythisch", [28, 28, 19], { genau: 22, magieSchaden: 2 }, "Weißer Stoff, schwer wie Schnee. " + E, "magie"); }
+  T("sturmfeder_haube", "Sturmfeder-Haube", "kopf", "Leichte Rüstung", "jaegerkapuze_mythisch", [12, 12, 9], { fernAngriff: 10, genau: -1, fernStaerke: 2 }, "Leder mit grauen Schwungfedern, leicht wie ein Windstoß. " + F, "fernkampf");
+  T("sturmfeder_wams", "Sturmfeder-Wams", "brust", "Leichte Rüstung", "jaegerwams_mythisch", [53, 54, 48], { fernAngriff: 30, genau: -15, fernStaerke: 3 }, "Federn in Lagen, die jeden Windhauch spüren. " + F, "fernkampf");
+  T("sturmfeder_hose", "Sturmfeder-Hose", "beine", "Leichte Rüstung", "jaegerhose_mythisch", [24, 26, 23], { fernAngriff: 17, genau: -10, fernStaerke: 3 }, "Gehärtetes Leder, gesäumt mit Sturmfedern. " + F, "fernkampf");
+  T("frostschleier_kapuze", "Frostschleier-Kapuze", "kopf", "Stoffrüstung", "magierkapuze_mythisch", [9, 9, 5], { genau: 6, magieSchaden: 1 }, "Ein Schleier aus Eisfäden, der nie taut. " + E, "magie");
+  T("frostschleier_robe", "Frostschleier-Robe", "brust", "Stoffrüstung", "magierrobe_mythisch", [30, 30, 26], { genau: 30, magieSchaden: 2 }, "Eine Robe, auf der Raureif wächst. " + E, "magie");
+  T("frostschleier_rock", "Frostschleier-Rock", "beine", "Stoffrüstung", "magierrock_mythisch", [20, 20, 19], { genau: 22, magieSchaden: 2 }, "Weißer Stoff, schwer wie Schnee. " + E, "magie"); }
 
 /* Glutsteinschild (Entscheidung des Nutzers, 27.11.): seltener Schild, Defense 40, als einziger Schild mit Angriffsboni (+5 Geschick, +3 Stärke), handelbar.
    Nur von der Sandmutter in der starken Fassung (nach F3), etwa 1 : 100 je Sieg (config.ts). Modell von Figuren (#165, e94e69282): Ebene schild.glutstein. */
@@ -763,7 +764,7 @@ export function beuteAufloesen(g: string, zufall: () => number = Math.random): s
     anforderung: { skill: "fernkampf", level: 30 }, waffe: { art: "fern", ticks: 5, reich: 7, flug: 18, fernAngriff: 27, fernStaerke: 29, gegen: { wild: 0.15 } },
     text: "Hartwigs alter Jagdbogen aus Kreuzwald-Eibe. Wolf, Bär und Widder kennen sein Lied – +15 % gegen Wildtiere." };
   GEGENSTAENDE.lindenstab = { id: "lindenstab", name: "Lindenstab", platz: "waffe", art: "Stab", seltenheit: "selten", untauschbar: true, ebenen: ["waffe.lindenstab"], bild: B + "lindenstab.webp",
-    anforderung: { skill: "magie", level: 30 }, waffe: { art: "magie", ticks: 5, reich: 6, flug: 13, genau: 14, magieStaerke: 182, gegen: { untot: 0.15 } },
+    anforderung: { skill: "magie", level: 30 }, waffe: { art: "magie", ticks: 5, reich: 6, flug: 13, genau: 14, magieStaerke: 158, gegen: { untot: 0.15 } },
     text: "Der Stab der Linde, aus dem Holz des alten Baums geschnitten. Was nicht mehr leben sollte, weicht vor ihm – +15 % gegen Untote und den Rabenorden." }; }
 
 /* ───────── Phase 9 (#86): Glutsande und Glutbrunn – Bilder img/objekte3d/glutsande/symbole/, Glutwels img/objekte3d/skilling/angeln/symbole/ (Figuren #75) ───────── */
@@ -1053,7 +1054,7 @@ GEGENSTAENDE.schiffsbeschlaege = { id: "schiffsbeschlaege", name: "Schiffsbeschl
    bis dahin tragen die Teile die Ebenen ähnlicher Stücke (Platzhalter). Gesetzt wird nur, was die Server-Welt per Etappe-2-Bedingung fallen lässt. */
 { const B2 = "img/objekte3d/ausruestung/bilder/";
   GEGENSTAENDE.waldgottstab = { id: "waldgottstab", name: "Waldgottstab", platz: "waffe", art: "Stab", seltenheit: "legendaer", zweihand: true, ebenen: ["waffe.lindenstab"], bild: B2 + "lindenstab.webp", spezial: "ranken",
-    anforderung: { skill: "magie", level: 60 }, waffe: { art: "magie", ticks: 5, reich: 6, flug: 13, genau: 22, magieStaerke: 198 },
+    anforderung: { skill: "magie", level: 60 }, waffe: { art: "magie", ticks: 5, reich: 6, flug: 13, genau: 22, magieStaerke: 172 },
     text: "Ein Stab aus dem Holz des Waldgottes. Spezialangriff Rankengriff: Ranken halten das Ziel 4 Sekunden fest, der Treffer macht dafür nur drei Viertel Schaden." };
   GEGENSTAENDE.steingolembogen = { id: "steingolembogen", name: "Steingolembogen", platz: "waffe", art: "Bogen", seltenheit: "legendaer", zweihand: true, ebenen: ["waffe.mondbogen.lang"], bild: B2 + "mondlangbogen.webp", spezial: "bruch",
     anforderung: { skill: "fernkampf", level: 60 }, waffe: { art: "fern", ticks: 6, reich: 8, flug: 18, fernAngriff: 52, fernStaerke: 78 },

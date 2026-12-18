@@ -12,7 +12,7 @@ const { GEGENSTAENDE: G, SETS, I, SPEZIAL } = await import(datei);
 let f = 0; const check = (ok, t) => { console.log((ok ? "  ✓ " : "  ✗ ") + t); if (!ok) f++; };
 console.log("\nEtappe 2: Beute der Skilling-Bosse");
 const st = G.waldgottstab, bg = G.steingolembogen;
-check(st && st.waffe.ticks === 5 && st.waffe.reich === 6 && st.waffe.genau === 22 && st.waffe.magieStaerke === 198 && st.anforderung.level === 60 && SPEZIAL[st.spezial].fest === 4 && SPEZIAL[st.spezial].schadenMal === 0.75, "Waldgottstab: Takt 5, Reichweite 6, Genauigkeit 22, Stärke 198; Ranken 4 s, 75 % Schaden");
+check(st && st.waffe.ticks === 5 && st.waffe.reich === 6 && st.waffe.genau === 22 && st.waffe.magieStaerke === 172 && st.anforderung.level === 60 && SPEZIAL[st.spezial].fest === 4 && SPEZIAL[st.spezial].schadenMal === 0.75, "Waldgottstab: Takt 5, Reichweite 6, Genauigkeit 22, Stärke 172; Ranken 4 s, 75 % Schaden");
 check(bg && bg.waffe.ticks === 6 && bg.waffe.reich === 8 && bg.waffe.fernAngriff === 52 && bg.waffe.fernStaerke === 78 && SPEZIAL[bg.spezial].senkung === 0.15 && SPEZIAL[bg.spezial].dauer === 10, "Steingolembogen: Takt 6, Reichweite 8, Angriff 52, Stärke 78; Verteidigung −15 % für 10 s");
 check(G.waldmagier_robe.abwehr.magie === 24 && G.bergmann_jacke.abwehr.nah === 55 && G.bergmann_hose.abwehr.nah === 30 && G.waldmagier_rock.abwehr.magie === 18, "Rüstungsteile: Werte nach doku/konzepte/etappe2-werte.md");
 check(SETS.waldmagier.berufStufen.plus === 3 && SETS.bergmann.berufStufen.beruf === "bergbau", "Sets: +3 Stufen Holzfällerei bzw. Bergbau");

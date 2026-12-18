@@ -5,7 +5,7 @@
  *  – „Hartwigs Eibenbogen“ (Fernkampf): Förster Hartwig · ein Eibenstamm vom Waldweg · eine Bogensehne an der Werkbank · QUER Mutter Hedda tauscht Rabenfedern gegen Moorglöckchen ·
  *    Hartwig baut den Bogen · drei Treffer an der Zielscheibe der Waldmark. Lohn-Waffe eibenbogen_hartwig (Fernkampf 30, fernAngriff 27, fernStaerke 29, +15 % gegen Wildtiere).
  *  – „Der Stab der Linde“ (Magie): Agnes an der Linde · den Zweig der Linde nehmen · drei Irrlichter im Rabenmoor (Splitterbinden 20) · QUER Mira Kräuterlieb bindet den Zweig mit einem Heiltrank ·
- *    am Bindestein weihen · drei Treffer mit Magie an der Zielscheibe. Lohn-Waffe lindenstab (Magie 30, genau 14, magieStaerke 182, +15 % gegen Untote und Rabenorden).
+ *    am Bindestein weihen · drei Treffer mit Magie an der Zielscheibe. Lohn-Waffe lindenstab (Magie 30, genau 14, magieStaerke 158, +15 % gegen Untote und Rabenorden).
  * Die Waffe bekommt man vor den Probeschüssen (Folge.geben) – geschossen wird mit ihr; der Abschluss bucht XP, Splitter und Questpunkte.
  * Neu (Integration): Gegenstände eibenbogen_hartwig, lindenstab (Werte oben, Modelle Mondlangbogen bzw. Hirtenstab, Bild von Figuren); Gegnerfamilien „wild“ und „untot“ in config.ts (familie, wie „wald“).
  */

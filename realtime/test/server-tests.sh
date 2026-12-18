@@ -173,6 +173,7 @@ TESTS=(
   auftrag
   fenster
   aktionen
+  balance
   bewegung-fx
   stationen-kollision
   lager-einstellbar
