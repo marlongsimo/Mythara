@@ -284,7 +284,8 @@ func _hieb(e: Dictionary) -> void:
 			var gclip := String(e.get("b", ""))
 			if gclip == "" or not _hat_clip(gfg, gclip):
 				gclip = String(haupt.FIG.get(String(g.get("art", "")), {}).get("angriff", "angriff"))
-			_bewegung(gfg, gclip, Werte.zahl("kampf.gegner_angriff_dauer", 0.7))
+			# Länge je Art aus den Gegnerdaten (typen[t].angriff_dauer, z. B. Knüppel/Bogen 1,5 s), sonst der allgemeine Wert
+			_bewegung(gfg, gclip, float(haupt.FIG.get(String(g.get("art", "")), {}).get("angriff_dauer", Werte.zahl("kampf.gegner_angriff_dauer", 0.7))))
 		if g.has("pos") and Spielzustand.held.has("pos") and (g["pos"] as Vector2).distance_to(Spielzustand.held["pos"]) < 4.5:
 			_zuwenden(_gegner_fg(wer), g["pos"], Spielzustand.held["pos"])
 			if not haupt.held.is_empty():

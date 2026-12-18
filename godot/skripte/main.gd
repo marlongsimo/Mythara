@@ -354,6 +354,8 @@ func _ready() -> void:
 				FIG[t]["sicht"] = gj["typen"][t]["sicht"]
 		elif gj["typen"][t].has("angriff"):
 			FIG[t]["angriff"] = gj["typen"][t]["angriff"]
+		var v2 = gj["typen"][t].get("v2")
+		fig_v2(FIG[t], gj["typen"][t], v2 is Dictionary and ResourceLoader.exists(String(v2.get("pfad", ""))))
 	gegner_plaetze = gj["plaetze"]
 	if _darst_modus():
 		gegner_plaetze = []   # Darsteller-Betrieb: KEINE eigenen Gegner aus den gebackenen Plätzen (Ursache der Osthof-Banditen in Build 85), nur Figuren der Seite
@@ -1778,3 +1780,22 @@ func _fisch_test() -> void:
 	Spielzustand.sammeln["moment_bis"] = float(Time.get_ticks_msec()) + 3000.0
 	await get_tree().create_timer(3.0).timeout
 	Spielzustand.sammel_ereignis.emit({"beruf": "fisch", "tat": "fang"})
+
+## Banditen V2 (W&W #731): Eine Art mit typen[t].v2 bekommt das neue Modell, wenn es auf dem Gerät liegt (v2_da; Paket nachladbar).
+## Neue Modelle heißen ruhe/gehen/angriff/treffer/tod und brauchen kein Ausblenden (aus/sicht). Sonst bleibt das alte Modell.
+## angriff_dauer/kontakt (s) gelten je Art, aus v2 bzw. direkt aus typen[t].
+static func fig_v2(f: Dictionary, typ: Dictionary, v2_da: bool) -> void:
+	var quelle: Dictionary = typ
+	var v2 = typ.get("v2")
+	if v2 is Dictionary and v2_da:
+		quelle = v2
+		f["pfad"] = String(v2.get("pfad", f.get("pfad", "")))
+		f["basis"] = float(v2.get("basis", f.get("basis", 1.8)))
+		f["angriff"] = String(v2.get("angriff", "angriff"))
+		f["ruhe"] = "ruhe"
+		f["lauf"] = "gehen"
+		f.erase("aus")
+		f.erase("sicht")
+	for k in ["angriff_dauer", "kontakt"]:
+		if quelle.has(k):
+			f[k] = float(quelle[k])
