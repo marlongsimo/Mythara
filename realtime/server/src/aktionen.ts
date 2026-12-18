@@ -12,31 +12,35 @@ import { GEGENSTAENDE, fachG, fachD, type Fach, type Platz } from "../../shared/
 import { zielStelle, SERVER_KANN } from "./auftrag";
 import { gegenstandInfo } from "./gegenstandinfo";
 import type { FensterDef } from "./fenster";
-SERVER_KANN.push("aktionen", "ding_info"); /* Merkmal fürs „hallo“/„ich“: Aktionsmenü; ding_info (18.12.): jeder Gegenstand hat „Info“ – die App darf für alle Gegenstände fragen und die Einträge an ihr Menü anhängen */
+SERVER_KANN.push("aktionen", "ding_info", "aktionen_alle"); /* aktionen_alle (18.12.): jede Zielart bekommt eine Antwort (leer = eigenes Menü) */ /* Merkmal fürs „hallo“/„ich“: Aktionsmenü; ding_info (18.12.): jeder Gegenstand hat „Info“ – die App darf für alle Gegenstände fragen und die Einträge an ihr Menü anhängen */
 
-export interface AktionZiel { art: string; id: string; platz?: string }
+export interface AktionZiel { art: string; id: string; platz?: string; /** objekt: Art des Welt-Objekts (bankschalter, station, wegstein …) */ typ?: string; /** stelle, karte: Welt-Felder */ x?: number; y?: number; /** spieler */ name?: string; /** karte: Kartenpunkt */ punkt?: string }
 /** Was eine Wahl auslöst: eine Nachricht wie von der App (über denselben Weg) oder ein Server-Auftrag */
 export type AktionTun = { nachricht: Record<string, unknown> } | { auftrag: { ziel: { art: string; id?: string }; dann: Record<string, unknown> } } | { fenster: FensterDef };
 export interface Aktion { id: string; text: string; sym?: string; haupt?: boolean; tun: AktionTun }
-export const ZIEL_ARTEN_AKTION = ["npc", "figur", "gegner", "bank", "spieler", "objekt", "ding"] as const;
+export const ZIEL_ARTEN_AKTION = ["npc", "figur", "gegner", "bank", "spieler", "objekt", "ding", "stelle", "karte"] as const; /* stelle/karte: Format von Godot-Spiel 18.12. („aktionen_alle“) */
 interface InvSicht { angelegt: Partial<Record<Platz, string>>; angelegtD?: Partial<Record<Platz, unknown>>; rucksack: (Fach | null)[]; bank?: ([string, number, unknown?] | unknown[])[] }
 
-export function zielPruefen(roh: unknown): AktionZiel | null { const z = roh as { art?: unknown; id?: unknown; platz?: unknown } | undefined;
-  if (!z || typeof z !== "object" || !(ZIEL_ARTEN_AKTION as readonly string[]).includes(String(z.art)) || (typeof z.id !== "string" && typeof z.id !== "number")) return null;
-  return { art: String(z.art), id: String(z.id).slice(0, 80), ...(typeof z.platz === "string" && ["rucksack", "ausruestung", "bank", "laden"].includes(z.platz) ? { platz: z.platz } : {}) }; }
+const zahlOk = (v: unknown): v is number => typeof v === "number" && Number.isFinite(v) && Math.abs(v) < 1e6, kurz = (v: unknown, n: number) => (typeof v === "string" && v ? { ok: true, v: v.slice(0, n) } : { ok: false, v: "" });
+export function zielPruefen(roh: unknown): AktionZiel | null { const z = roh as { art?: unknown; id?: unknown; platz?: unknown; typ?: unknown; x?: unknown; y?: unknown; name?: unknown; punkt?: unknown } | undefined;
+  if (!z || typeof z !== "object" || !(ZIEL_ARTEN_AKTION as readonly string[]).includes(String(z.art))) return null;
+  const stelle = zahlOk(z.x) && zahlOk(z.y), id = typeof z.id === "string" || typeof z.id === "number" ? String(z.id).slice(0, 80) : stelle && (z.art === "stelle" || z.art === "karte") ? `${z.x},${z.y}` : null; /* stelle/karte: ohne id gilt „x,y“ */
+  if (id === null) return null; const typ = kurz(z.typ, 30), name = kurz(z.name, 40), punkt = kurz(z.punkt, 40);
+  return { art: String(z.art), id, ...(typeof z.platz === "string" && ["rucksack", "ausruestung", "bank", "laden", "handel", "markt"].includes(z.platz) ? { platz: z.platz } : {}),
+    ...(typ.ok ? { typ: typ.v } : {}), ...(stelle ? { x: z.x as number, y: z.y as number } : {}), ...(name.ok ? { name: name.v } : {}), ...(punkt.ok ? { punkt: punkt.v } : {}) }; }
 
 /** Die Aktionen für ein Ziel (für diesen Spieler). kopf: Überschrift des Menüs */
 export function aktionenFuer(z: AktionZiel, inv: InvSicht | null): { kopf: string; liste: Aktion[] } {
   if (z.art === "figur" || z.art === "npc") { const Z = zielStelle({ art: "npc", id: z.id }); if (!Z) return { kopf: "", liste: [] };
     return { kopf: "", liste: [{ id: "reden", text: "Sprechen | Talk", sym: "reden", haupt: true, tun: { auftrag: { ziel: { art: "npc", id: z.id }, dann: { t: "rede", npc: z.id } } } }] }; }
   /* "bank" (Schalter, Kiste): das Bankfenster öffnet die App selbst – leere Liste, ihr eigenes Menü gilt */
-  if (z.art === "ding" && (inv || z.platz === "laden")) { /* Ladenware braucht kein Inventar */
+  if (z.art === "ding" && (inv || z.platz === "laden" || z.platz === "markt")) { /* Ladenware braucht kein Inventar */
     /* Reise-Schmuck (Ringe, Amulette): je Ziel eine Reise mit den übrigen Ladungen – angelegt (platz) oder aus dem Rucksack (fach) */
     let g = "", d: unknown, wo: Record<string, unknown> = {};
     if (z.platz === "ausruestung" && inv) { g = inv.angelegt[z.id as Platz] || ""; d = (inv.angelegtD || {})[z.id as Platz]; wo = { platz: z.id }; }
     else if (z.platz === "rucksack" && inv) { const i = Number(z.id), f = Number.isInteger(i) ? inv.rucksack[i] : null; if (f) { g = fachG(f); d = fachD(f); wo = { fach: i }; } }
     else if (z.platz === "bank") { const i = Number(z.id), f = Number.isInteger(i) && inv && inv.bank ? inv.bank[i] : null; if (Array.isArray(f) && typeof f[0] === "string") { g = f[0]; d = f[2]; } } /* nur Info (Reisen aus der Bank gibt es nicht) */
-    else if (z.platz === "laden") { if (GEGENSTAENDE[z.id]) g = z.id; } /* Ladenware: nur Info */
+    else if (z.platz === "laden" || z.platz === "markt") { if (GEGENSTAENDE[z.id]) g = z.id; } /* Ladenware, Marktangebot (id = Gegenstand): nur Info */
     const info = g ? gegenstandInfo(g, d as never) : null, I: Aktion[] = info ? [{ id: "info", text: "Info | Info", sym: "info", tun: { fenster: info } }] : []; /* 18.12.: Gegenstand-Info als Server-Fenster */
     const R = g && (z.platz === "ausruestung" || z.platz === "rucksack") ? REISE_SCHMUCK[g] : undefined; if (!R) return { kopf: "", liste: I };
     const rest = reiseRest(g, d as never), G = GEGENSTAENDE[g];
