@@ -217,6 +217,12 @@
   "angriff_sperre": 0.35,
   "angriff_dauer": 0.6,
   "gegner_angriff_dauer": 0.7,
+  "_tempo_hinweis": "Abspieltempo der Gegnerbewegungen: gegner_tempo = {art: {angriff|treffer|tod: Faktor}} überschreibt alles; sonst gegner.json <was>_tempo; sonst automatisch: Kontakt (gegner.json kontakt) nach kontakt_ziel s, Angriff nie länger als der Takt (gegner.json takt bzw. gegner_takt s), Treffer passt in treffer_dauer s; höchstens tempo_max",
+  "gegner_tempo": {},
+  "kontakt_ziel": 0.5,
+  "gegner_takt": 1.2,
+  "treffer_dauer": 0.45,
+  "tempo_max": 3.0,
   "texte_erlaubt": ["Wirbelwind", "Arkan-Siegel", "Eisenschuss", "Rankengriff", "Steinbruch", "Kämpft schon mit jemand anderem", "unerreichbar", "Nachhall", "Seelenzug", "Seelenbrand"]
  },
  "ueberkopf": {

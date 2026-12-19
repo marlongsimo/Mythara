@@ -354,6 +354,13 @@
    ]
   },
   {
+   "name": "banditen_v2",
+   "text": "Banditen V2 (fünf Modelle mit Idle/Walk/Attack/Hit/Death) – eigenes Paket, damit sie ohne Build kommen",
+   "muster": [
+    "modelle/figuren/bandit_v2_*"
+   ]
+  },
+  {
    "name": "gegner",
    "text": "Gegner, Tiere, Bosse",
    "muster": [

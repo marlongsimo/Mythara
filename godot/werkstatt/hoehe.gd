@@ -272,7 +272,7 @@ func _ecken(werte: Dictionary) -> void:
 func ui_bauen(c: VBoxContainer) -> void:
 	var t := Label.new()
 	t.text = "Gelände und Wasser"
-	t.add_theme_font_size_override("font_size", 16)
+	t.theme_type_variation = "Kartentitel"
 	c.add_child(t)
 	var h := Label.new()
 	h.text = "Linke Maus formt. Die Höhe ist nur Aussehen – laufen, kämpfen und Wege bleiben gleich."
@@ -307,7 +307,7 @@ func ui_bauen(c: VBoxContainer) -> void:
 	f.text = "Flüsse: im Reiter „Wege“ einen Weg mit Boden „Wasser“ ziehen – Breite = Flussbreite."
 	f.autowrap_mode = TextServer.AUTOWRAP_WORD
 	f.custom_minimum_size.x = 220
-	f.modulate = Color(1, 1, 1, 0.75)
+	f.theme_type_variation = "Leise"
 	c.add_child(f)
 
 func _regler(text: String, von: float, bis: float, wert: float, f: Callable) -> Control:

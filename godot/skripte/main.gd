@@ -8,13 +8,6 @@ var FIG := {
 	"held": {"pfad": "res://modelle/figuren/held5mann.glb", "h": 2.0, "tempo": 5.0, "ruhe": "ruhe", "lauf": "laufen",
 		"aus": ["kopf.haar.", "kopf.bart."], "sicht": ["kopf.haar.slickback"], "haar": Color8(72, 46, 28), "haar_gebaut": Color8(143, 144, 141),
 		"teile": ["waffe.schwert.ritter", "schild.rund"]},
-	"bandit_spaeher": {"pfad": "res://modelle/figuren/bandit_baukasten3d.glb", "h": 2.0, "tempo": 1.6, "ruhe": "ruhe_bogen", "lauf": "gehen_bogen", "aus": ["waffe.", "schild."], "sicht": ["waffe.bogen"]},
-	"bandit_dolch": {"pfad": "res://modelle/figuren/bandit_baukasten3d.glb", "h": 2.0, "tempo": 1.5, "ruhe": "ruhe", "lauf": "gehen", "aus": ["waffe.", "schild."], "sicht": ["waffe.dolch"]},
-	"wildschwein": {"pfad": "res://modelle/figuren/wildschwein3d.glb", "h": 2.0 * 70.0 / 96.0, "tempo": 1.7, "ruhe": "ruhe", "lauf": "gehen"},
-	"mooshocker": {"pfad": "res://modelle/figuren/mooshocker3d.glb", "h": 2.0, "tempo": 0.8, "ruhe": "ruhe", "lauf": "gehen"},
-	"waldgolem": {"pfad": "res://modelle/figuren/waldgolem3d.glb", "h": 2.0 * 134.0 / 96.0, "tempo": 0.8, "ruhe": "ruhe", "lauf": "gehen"},
-	"fuchs": {"pfad": "res://modelle/figuren/fuchs3d.glb", "h": 2.0 * 50.0 / 96.0, "tempo": 2.0, "ruhe": "ruhe", "lauf": "gehen"},
-	"wegelagerer_knueppel": {"pfad": "res://modelle/figuren/wegelagerer_knueppel3d.glb", "h": 2.0, "tempo": 1.5, "ruhe": "ruhe", "lauf": "gehen"},
 	"npc_nia": {"pfad": "res://modelle/figuren/npc_nia.glb", "h": 2.0, "tempo": 2.0, "ruhe": "ruhe", "lauf": "gehen"},
 	"npc_buergermeister_waldmark": {"pfad": "res://modelle/figuren/npc_buergermeister_waldmark.glb", "h": 2.0, "tempo": 2.0, "ruhe": "ruhe", "lauf": "gehen"},
 	"npc_marktfrau": {"pfad": "res://modelle/figuren/npc_marktfrau.glb", "h": 2.0, "tempo": 2.0, "ruhe": "ruhe", "lauf": "gehen"},
@@ -22,7 +15,6 @@ var FIG := {
 	"npc_junger_knecht": {"pfad": "res://modelle/figuren/npc_junger_knecht.glb", "h": 2.0, "tempo": 2.0, "ruhe": "ruhe", "lauf": "gehen"},
 	"npc_fischer": {"pfad": "res://modelle/figuren/npc_fischer.glb", "h": 2.0, "tempo": 2.0, "ruhe": "ruhe", "lauf": "gehen"},
 	"stadtwache3d": {"pfad": "res://modelle/figuren/stadtwache3d.glb", "h": 2.0, "tempo": 2.0, "ruhe": "ruhe", "lauf": "gehen"},
-	"wegelagerer_schleuder": {"pfad": "res://modelle/figuren/wegelagerer_schleuder3d.glb", "h": 2.0, "tempo": 1.5, "ruhe": "ruhe", "lauf": "gehen"},
 }
 # Mischung wie die Gegnerplätze rund um die Waldmark (realtime/welt/gegnerplaetze.json): Späher 11, Dolch 9, Wildschwein 7, Mooshocker 7, Golem 6, Fuchs 4, Wegelagerer 2
 const GEGNER_MIX := ["bandit_spaeher", "bandit_dolch", "wildschwein", "mooshocker", "waldgolem", "bandit_spaeher", "fuchs", "bandit_dolch", "wildschwein", "mooshocker",
@@ -345,15 +337,19 @@ func _ready() -> void:
 		Spielzustand.verbindung_geaendert.connect(func(v: String):
 			if v == "getrennt" or v == "angemeldet":
 				get_tree().change_scene_to_file("res://start.tscn"))
+	# Gegnermodelle kommen aus daten/welt/gegner.json (Quelle figuren/gegner3d.json, nachladbar); Banditen und Wegelagerer stehen
+	# seit Build 124 nicht mehr fest in FIG (Grundsatz „ohne Build“, 18.12.). Kein Gegner steht mehr fest in FIG (ci/gegner_daten_test).
 	var gj: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://daten/welt/gegner.json"))
 	for t in gj["typen"]:
 		if not FIG.has(t):
-			FIG[t] = {"pfad": gj["typen"][t]["pfad"], "h": gj["typen"][t]["h"], "basis": gj["typen"][t].get("basis", 1.8), "tempo": gj["typen"][t]["tempo"], "ruhe": "ruhe", "lauf": "gehen", "angriff": gj["typen"][t].get("angriff", "angriff")}
+			FIG[t] = {"pfad": gj["typen"][t]["pfad"], "h": gj["typen"][t]["h"], "basis": gj["typen"][t].get("basis", 1.8), "tempo": gj["typen"][t]["tempo"], "ruhe": String(gj["typen"][t].get("ruhe", "ruhe")), "lauf": String(gj["typen"][t].get("lauf", "gehen")), "angriff": gj["typen"][t].get("angriff", "angriff")}
 			if gj["typen"][t].has("sicht"):
 				FIG[t]["aus"] = ["waffe.", "schild."]
 				FIG[t]["sicht"] = gj["typen"][t]["sicht"]
 		elif gj["typen"][t].has("angriff"):
 			FIG[t]["angriff"] = gj["typen"][t]["angriff"]
+		var v2 = gj["typen"][t].get("v2")
+		fig_v2(FIG[t], gj["typen"][t], v2 is Dictionary and ResourceLoader.exists(String(v2.get("pfad", ""))))
 	gegner_plaetze = gj["plaetze"]
 	if _darst_modus():
 		gegner_plaetze = []   # Darsteller-Betrieb: KEINE eigenen Gegner aus den gebackenen Plätzen (Ursache der Osthof-Banditen in Build 85), nur Figuren der Seite
@@ -943,6 +939,14 @@ func _anim(fg: Dictionary, name: String) -> void:
 				ap.get_animation(name).loop_mode = Animation.LOOP_LINEAR
 				break
 		ap.play(name, 0.15)
+		# Gegner: Angriff/Treffer mit dem Tempo aus kampf.gegner_tempo (über _bewegung), Tod nach gegner.json/einstellungen (nachladbar)
+		if not String(fg.get("art", "")).begins_with("held"):
+			var tempo := 1.0
+			if name == String(fg.get("ueber", "")) and int(fg.get("ueber_bis", 0)) > Time.get_ticks_msec():
+				tempo = float(fg.get("ueber_tempo", 1.0))
+			elif name == "tod":
+				tempo = load("res://figuren/kampf.gd").gegner_tempo(FIG.get(String(fg.get("art", "")), {}), String(fg.get("art", "")), "tod", ap.get_animation(name).length)
+			ap.speed_scale = tempo
 		# Abspielgeschwindigkeit des Helden wie im Web (held3d.ts): Gehen ×1,12, Laufen/Rennen ×0,86 – dann gleiten die Füße nicht
 		if String(fg.get("art", "")).begins_with("held"):
 			ap.speed_scale = 1.12 if name.begins_with("gehen") else (0.86 if name.begins_with("laufen") else 1.0)
@@ -1778,3 +1782,22 @@ func _fisch_test() -> void:
 	Spielzustand.sammeln["moment_bis"] = float(Time.get_ticks_msec()) + 3000.0
 	await get_tree().create_timer(3.0).timeout
 	Spielzustand.sammel_ereignis.emit({"beruf": "fisch", "tat": "fang"})
+
+## Banditen V2 (W&W #731): Eine Art mit typen[t].v2 bekommt das neue Modell, wenn es auf dem Gerät liegt (v2_da; Paket nachladbar).
+## Neue Modelle heißen ruhe/gehen/angriff/treffer/tod und brauchen kein Ausblenden (aus/sicht). Sonst bleibt das alte Modell.
+## angriff_dauer/kontakt (s) gelten je Art, aus v2 bzw. direkt aus typen[t].
+static func fig_v2(f: Dictionary, typ: Dictionary, v2_da: bool) -> void:
+	var quelle: Dictionary = typ
+	var v2 = typ.get("v2")
+	if v2 is Dictionary and v2_da:
+		quelle = v2
+		f["pfad"] = String(v2.get("pfad", f.get("pfad", "")))
+		f["basis"] = float(v2.get("basis", f.get("basis", 1.8)))
+		f["angriff"] = String(v2.get("angriff", "angriff"))
+		f["ruhe"] = "ruhe"
+		f["lauf"] = "gehen"
+		f.erase("aus")
+		f.erase("sicht")
+	for k in ["angriff_dauer", "kontakt"]:
+		if quelle.has(k):
+			f[k] = float(quelle[k])

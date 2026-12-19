@@ -17,7 +17,8 @@ const SCHLUESSEL_DATEI := "user://werkstatt/zugang.bin"
 const BUND := "riftmere-werkstatt"
 ## Dateien außerhalb von realtime/welt, die die Werkstatt liest bzw. bearbeitet (Einstellungen und Neuigkeiten: Reiter; der Rest: Listen/Rohstoffe)
 const ZUSATZ := ["img/objekte3d/stil/huellen.json", "realtime/shared/holz_standorte.json", "realtime/shared/bergbau_standorte.json", "realtime/shared/seelenlicht_standorte.json", "realtime/shared/fanggruende.json", "realtime/shared/kochstellen.json", "realtime/shared/config.ts",
-	"godot/netz/einstellungen.json", "godot/netz/einstellungen_texte.json", "godot/netz/einstellungen_standard.json", "echtzeit/neuigkeiten.json"]
+	"godot/netz/einstellungen.json", "godot/netz/einstellungen_texte.json", "godot/netz/einstellungen_standard.json", "echtzeit/neuigkeiten.json",
+	"realtime/shared/anpassung/gegner.json", "realtime/shared/anpassung/beute.json", "realtime/shared/anpassung/laeden.json"]
 
 var _token := ""
 
@@ -313,7 +314,8 @@ func veroeffentlichen(quelle, beschreibung: String, melde: Callable, pfade: Arra
 	for p in pfade:
 		i += 1
 		melde.call("Sende %d von %d …" % [i, pfade.size()])
-		var b := await _anfrage(HTTPClient.METHOD_POST, API + "/git/blobs", {"content": quelle.text(p), "encoding": "utf-8"})
+		var inhalt: Dictionary = {"content": Marshalls.raw_to_base64(quelle.roh(p)), "encoding": "base64"} if quelle.ist_binaer(p) else {"content": quelle.text(p), "encoding": "utf-8"}
+		var b := await _anfrage(HTTPClient.METHOD_POST, API + "/git/blobs", inhalt)
 		if b["code"] != 201:
 			return {"ok": false, "fehler": "Datei %s nicht gesendet (%d)" % [p, b["code"]]}
 		eintraege.append({"path": p, "mode": "100644", "type": "blob", "sha": String(b["json"]["sha"])})
