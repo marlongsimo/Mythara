@@ -18,10 +18,11 @@ import { GEGENSTAENDE } from "../../shared/gegenstaende";
 import { kampfwerte, xpFuer } from "../../shared/kampfwerte";
 import { kampfSchaetzung, gefahr } from "../../shared/gefahr";
 import { LAEDEN } from "../../shared/laeden";
+import { REGELN } from "../../shared/regeln";
 import { anpassungPruefen, anpassungVersuch, ANPASSUNG_BASIS, ANPASSUNG_FELDER, type AnpassungsDatei } from "../../shared/anpassung";
 
-const DATEIEN: AnpassungsDatei[] = ["gegner", "beute", "laeden"], BODY_MAX = 256 * 1024, JE_MINUTE = 60;
-const quelle = (d: AnpassungsDatei) => (d === "laeden" ? LAEDEN : MONSTER) as unknown as Record<string, unknown>;
+const DATEIEN: AnpassungsDatei[] = ["gegner", "beute", "laeden", "regeln"], BODY_MAX = 256 * 1024, JE_MINUTE = 60;
+const quelle = (d: AnpassungsDatei) => (d === "laeden" ? LAEDEN : d === "regeln" ? REGELN : MONSTER) as unknown as Record<string, unknown>;
 const zaehler = new Map<string, { n: number; bis: number }>();
 function bremse(adresse: string): boolean { const j = Date.now(), z = zaehler.get(adresse); if (!z || z.bis < j) { zaehler.set(adresse, { n: 1, bis: j + 60_000 }); if (zaehler.size > 5000) zaehler.clear(); return true; } return ++z.n <= JE_MINUTE; }
 function schluesselOk(req: IncomingMessage): boolean { const soll = process.env.WERKSTATT_SCHLUESSEL || "", ist = String(req.headers.authorization || "").replace(/^Bearer /, "");
@@ -38,10 +39,12 @@ export function werkstattDaten(d: AnpassungsDatei): { art: AnpassungsDatei; wert
   if (d === "gegner") for (const [k, M] of Object.entries(MONSTER)) werte[k] = { name: M.name, stufe: M.stufe, lp: M.lp, tempo: M.tempo, ...(M.v2 ? { v2: M.v2 } : {}), ...(M.widerstand ? { widerstand: M.widerstand } : {}) };
   else if (d === "beute") for (const [k, M] of Object.entries(MONSTER)) { if (!M.drops) continue; const je = new Map<string, { g: string; chance: number; anzahl: [number, number] }>();
     for (const D of M.drops) for (const w of D.wurf) if (!je.has(w.g)) je.set(w.g, { g: w.g, chance: w.chance, anzahl: w.anzahl || [1, 1] }); if (je.size) werte[k] = [...je.values()]; }
+  else if (d === "regeln") for (const [k, B] of Object.entries(REGELN)) werte[k] = { ...B };
   else for (const [k, L] of Object.entries(LAEDEN)) if (L.waren && L.waren.length) werte[k] = L.waren.map((w) => ({ g: w.g, preis: w.preis }));
   const angepasst: Record<string, { ts: unknown; wert: unknown }> = {};
   for (const [p, ts] of ANPASSUNG_BASIS[d]) { const teile = p.split("."); let wert: unknown;
-    if (d === "gegner") { wert = MONSTER[teile[0]] as unknown; for (const k of teile.slice(1)) wert = wert && (wert as Record<string, unknown>)[k]; }
+    if (d === "regeln") wert = (REGELN as unknown as Record<string, Record<string, unknown>>)[teile[0]]?.[teile[1]];
+    else if (d === "gegner") { wert = MONSTER[teile[0]] as unknown; for (const k of teile.slice(1)) wert = wert && (wert as Record<string, unknown>)[k]; }
     else { const L = (werte[teile[0]] || []) as Record<string, unknown>[], e = L.find((x) => x.g === teile[1]); wert = e && e[teile[2]]; }
     angepasst[p] = { ts, wert }; }
   return { art: d, werte, angepasst, rahmen: werkstattRahmen(d) }; }
