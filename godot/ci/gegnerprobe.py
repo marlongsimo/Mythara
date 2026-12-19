@@ -4,16 +4,20 @@ from datetime import datetime, timezone
 import hashlib
 import json
 import os
+import re
 from pathlib import Path
 import sys
 
 import pckwerk
 from inhalte_rollback import R2, fordere, manifest_pruefen, paket_pruefen, paketbasis, version
 
-ALT = "20261219230742"
+ALT = "20261219233556-a0f5338f"
 BASIS = "godot/admin-test/ios/"
 ORDNER = Path(__file__).resolve().parents[1]
-ARTEN = ("bandit_dolch", "frostwolf", "moorleiche")
+OBJEKTE = ("wurfstein", "glutkugel")
+ARTEN = sorted({p.stem.removeprefix("probe126_") for p in
+                (ORDNER.parent / "img/figuren-echt3d").glob("probe126_*.glb")} - set(OBJEKTE))
+fordere(len(ARTEN) == 49, "49 Gegner erwartet")
 META = "daten/welt/gegner.json"
 FX = "netz/effekte.json"
 
@@ -27,7 +31,8 @@ def lesen(r2, ziel):
     r2.lesen(BASIS + rel, ziel)
     m = json.loads(ziel.read_bytes())
     manifest_pruefen(m, "ios", ALT)
-    fordere(len(m["pakete"]) == 50, "Unerwartete Basis")
+    fordere(len(m["pakete"]) == 51 and m["pakete"][-1]["name"] == "gegnerprobe"
+            and m["min_build"] == m["max_build"] == 126, "Unerwartete Basis")
     return etag, m
 
 
@@ -42,21 +47,27 @@ def vorbereiten():
     paket = pckwerk.lesen("modelle.pck")
     for e in paket["eintraege"]:
         name = e["pfad"].removeprefix("res://")
+        if name in {f"effekte/probe126_{art}.tscn.remap" for art in OBJEKTE} or re.fullmatch(
+                r"\.godot/exported/-?\d+/export-[a-f0-9]+-probe126_(wurfstein|glutkugel)\.scn", name):
+            continue
         fordere(name.startswith((".godot/imported/probe126_", "modelle/figuren/probe126_"))
                 and name.endswith((".ctex", ".scn", ".import")), "Unerwartete Ressource " + name)
-    # Nur die drei Darstellungen und das auslösende Rezept in den echten Basisdaten ersetzen.
+    # Nur die Darstellungen und ihre Rezepte in den echten Basisdaten ersetzen.
     for pfad in (META, FX):
         alt = json.loads(daten[pfad])
         neu = json.loads((ORDNER / pfad).read_bytes())
         if pfad == META:
             for art in ARTEN:
                 typ = alt["typen"][art]
+                for k in ("sicht", "variante", "teile", "lauf", "ruhe", "v2", "aus"):
+                    typ.pop(k, None)
                 for k in ("pfad", "basis", "angriff", "angriff_dauer", "kontakt"):
                     typ[k] = neu["typen"][art][k]
                 fordere(typ["pfad"] == f"res://modelle/figuren/probe126_{art}.glb", "Modellpfad")
         else:
             fordere("aufstehen" not in alt["ereignis"], "Effekt bereits vorhanden")
-            alt["ereignis"]["aufstehen"] = neu["ereignis"]["aufstehen"]
+            for name in ("aufstehen", "wurfstein_einschlag", "glutkugel_einschlag"):
+                alt["ereignis"][name] = neu["ereignis"][name]
         paket["eintraege"].append({"pfad": pfad, "daten": json.dumps(alt, ensure_ascii=False,
             separators=(",", ":")).encode(), "md5": b"", "flags": 0})
     pckwerk.schreiben("probe.pck", paket, paket["eintraege"])
@@ -68,7 +79,7 @@ def vorbereiten():
 def eintrag():
     datei = Path("probe.pck")
     sha = hashlib.sha256(datei.read_bytes()).hexdigest()
-    return dict(name="gegnerprobe", text="Dolchbandit, Frostwolf und Moorleiche",
+    return dict(name="gegnerprobe", text="49 Gegner und zwei Einschlageffekte",
                 datei=f"gegnerprobe.{sha[:8]}.pck", sha256=sha, groesse=datei.stat().st_size)
 
 
@@ -95,7 +106,7 @@ def aktivieren():
         r2.lesen(BASIS + key, datei)
         paket_pruefen(p, datei)
     m.update(version=neu, min_build=126, max_build=126, erzeugt=jetzt.isoformat(), pflicht=False)
-    m["pakete"].append(eintrag())
+    m["pakete"][-1] = eintrag()
     manifest_pruefen(m, "ios", neu)
     with ThreadPoolExecutor(max_workers=5) as pool:
         list(pool.map(paket, m["pakete"]))

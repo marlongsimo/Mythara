@@ -74,7 +74,7 @@ const HALBE_SEK = Math.max(1, Math.round(TICK / 2));
 const KAMPAGNE_TICK = 20;
 /** Spieltakt nur in einzelnen Welten (Render, Wunsch des Nutzers 07.12.): SPIELTAKT_WELTEN=admin → die Zonen der Admin-Welt rechnen 2 Schritte/s, Riftmere 1 bleibt unverändert */
 const TAKT_WELTEN = new Set((taktSchalter("TAKT_WELTEN") || "").split(",").map((x) => x.trim()).filter(Boolean));
-import { MoorleichenBlick } from "./moorleiche";
+import { MoorleichenBlick, einschlaegeEinrichten } from "./moorleiche";
 import { ADMIN_PROZESS, adminRest } from "./adminschutz";
 import { weiche, virtuell, sichernAlle } from "./adminstand";
 
@@ -172,6 +172,7 @@ function zoneHolen(karte: string, ort: string, welt = ""): Zone { const key = we
   setzeKarte(KARTEN[karte], FEIN); setzeStaerke(ORTSTUFE[ort] || 1, 1); for (const k of Object.keys(HELDENSTUFE)) delete HELDENSTUFE[k]; for (const k of Object.keys(HELDENEP)) delete HELDENEP[k];
     Z = { karte, sim: Sim.welt((Date.now() ^ (Math.random() * 1e9)) >>> 0, undefined, eigen), spieler: new Set(), leerSeit: Date.now() /* ohne Spieler (Teleport-Streuung) schließt sie nach 2 min */ }; { const U = KARTEN[karte] && KARTEN[karte].ursprung; if (U) { Z.sim.ursprung = [U[0], U[1]]; const sim = Z.sim; if (WIND.regionen.length) sim.windBei = (x, y) => WIND.regionen.includes(weltRegionBei(U[0] + x, U[1] + y)); } } /* Instanzen, Türen, Heilorte stehen in Weltfeldern */
   if (welt && TAKT_WELTEN.has(welt)) Z.sim.taktSetzen(SPIEL_TICK); /* Spieltakt nur in diesen Welten (Riftmere 1 bleibt bei TICK) */
+  einschlaegeEinrichten(Z.sim, ADMIN_PROZESS, welt);
   if (welt) Z.welt = welt; /* #212 Admin-Welt: seit Migration 061 eigener Spielstand – Beute, XP, Splitter, Siege und (seit 07.12.) der Tod zählen dort, am Boden der Admin-Welt */
   Z.sim.beuteDrei = teilAn(1, process.env.BEUTE_DREI, welt); /* Beute in höchstens drei Würfen: nur in den Welten der Etappe 1 */
   Z.sim.spezialAn = teilAn(1, SPEZIAL_ENV, welt); /* Spezialangriffe je Welt (Etappe 1) */

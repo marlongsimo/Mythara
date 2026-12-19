@@ -682,6 +682,30 @@
   }
  },
  "ereignis": {
+  "wurfstein_einschlag": {
+   "teile": [
+    {
+     "art": "szene",
+     "szene": "res://effekte/probe126_wurfstein.tscn",
+     "ort": "quelle",
+     "hoehe": 1.05,
+     "groesse": 1.7,
+     "dauer": 0.22
+    }
+   ]
+  },
+  "glutkugel_einschlag": {
+   "teile": [
+    {
+     "art": "szene",
+     "szene": "res://effekte/probe126_glutkugel.tscn",
+     "ort": "quelle",
+     "hoehe": 1.05,
+     "groesse": 1.7,
+     "dauer": 0.22
+    }
+   ]
+  },
   "aufstehen": {
    "teile": [
     {

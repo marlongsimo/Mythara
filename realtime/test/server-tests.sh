@@ -247,6 +247,7 @@ TESTS=(
   admin-spielstand-welt
   admin-isolation
   moorleiche-aufstehen
+  admin-einschlag
   admin-aktionen
   etappen
   etappen-welt

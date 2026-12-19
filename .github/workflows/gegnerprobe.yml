@@ -1,4 +1,4 @@
-name: Drei Gegner für TestFlight 126
+name: Alle 49 Gegner für TestFlight 126
 on:
   push:
     branches: [codex/riftmere-stufen-1-6]
@@ -26,8 +26,9 @@ jobs:
             /godot/ci/
             /godot/daten/welt/gegner.json
             /godot/netz/effekte.json
+            /godot/effekte/probe126_*.tscn
             /img/figuren-echt3d/probe126_*.glb
-      - name: Drei GLBs ohne App-Export importieren
+      - name: 51 GLBs ohne App-Export importieren
         run: |
           set -euo pipefail
           curl --retry 3 -fsSL https://github.com/godotengine/godot-builds/releases/download/4.6.2-stable/Godot_v4.6.2-stable_linux.x86_64.zip -o "$RUNNER_TEMP/g.zip"

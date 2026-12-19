@@ -1,4 +1,4 @@
-"""Nur die drei Modelle für die TestFlight-Abnahme als Ressourcenpaket exportieren."""
+"""Nur die Modelle für die TestFlight-Abnahme als Ressourcenpaket exportieren."""
 import os
 import shutil
 import subprocess
@@ -10,7 +10,7 @@ from pakete_bauen import preset_text
 from inhalte_rollback import REGELN
 import pckwerk
 
-ARTEN = ("bandit_dolch", "frostwolf", "moorleiche")
+from gegnerprobe import ARTEN, OBJEKTE
 ROOT = Path(__file__).resolve().parents[2]
 
 
@@ -23,7 +23,12 @@ def bauen(ziel):
         ordner = projekt / "modelle/figuren"
         ordner.mkdir(parents=True)
         dateien = []
-        for art in ARTEN:
+        (projekt / "effekte").mkdir()
+        for art in OBJEKTE:
+            szene = f"effekte/probe126_{art}.tscn"
+            shutil.copyfile(ROOT / "godot" / szene, projekt / szene)
+            dateien.append(szene)
+        for art in (*ARTEN, *OBJEKTE):
             name = f"probe126_{art}.glb"
             shutil.copyfile(ROOT / "img/figuren-echt3d" / name, ordner / name)
             dateien.append("modelle/figuren/" + name)

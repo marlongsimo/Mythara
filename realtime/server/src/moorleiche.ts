@@ -1,4 +1,4 @@
-import type { Ereignis, Zustand } from "../../shared/sim";
+import type { Ereignis, Sim, Zustand } from "../../shared/sim";
 
 /** Je Kampfverbindung und Spawn genau ein visueller Impuls. Ein erneuter Sichtkontakt
  * mit demselben lebenden Gegner zählt nicht als neuer Spawn. Kein Simulationsevent. */
@@ -23,7 +23,7 @@ export class MoorleichenBlick {
     const held = sicht.w.find(w => w[0] === sicht.ich.id && w[1] && !w[10]);
     for (const w of sicht.w) {
       const id = w[0];
-      if (w[1] || w[2] !== "moorleiche") continue;
+      if (w[1] || (w[2] !== "moorleiche" && w[2] !== "wiedergaenger")) continue;
       if (w[10]) { this.gezeigt.delete(id); continue; }
       if (!held || Math.hypot(w[4] - held[4], w[5] - held[5]) > 9) continue;
       // Die bestehende Wiederbelebung beim ersten tödlichen Treffer bleibt unverändert.
@@ -38,4 +38,19 @@ export class MoorleichenBlick {
     this.seit = offen;
     return impulse.length ? { ...sicht, ev: [...sicht.ev, ...impulse] } : sicht;
   }
+}
+
+// Gegner treffen direkt, ohne eigenes Geschossobjekt. Die Zuordnung stammt aus dem
+// Treffer selbst. Keine Vermutung anhand von Reihenfolge, Angriffs- oder Geschoss-ID.
+export function einschlaegeEinrichten(sim: Sim, adminProzess: boolean, welt: string): void {
+  if (!adminProzess || welt !== "admin") return;
+  sim.gegnerTrefferBild = (typ, art, zielId) => {
+    let fx: string;
+    if (typ === "glutgeist" && art === "magie") fx = "glutkugel_einschlag";
+    else if ((typ === "felsbrocken_waechter" || typ === "wegelagerer_schleuder") && art === "fern") fx = "wurfstein_einschlag";
+    else return;
+    // Nur Ausgabe. Die normale Sichtfilterung der Zone gilt auch für dieses Ziel.
+    const bild = { a: "flackern" as const, id: zielId, fx, t: 0.35 };
+    sim.ev.push(bild);
+  };
 }

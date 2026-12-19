@@ -12,10 +12,15 @@
    "tempo": 1.5
   },
   "mooshocker": {
-   "datei": "mooshocker3d",
-   "angriff": "kopfstoss",
+   "datei": "probe126_mooshocker",
+   "angriff": "angriff",
    "mass": 2.0,
-   "tempo": 0.8
+   "tempo": 0.8,
+   "modellHoehe": 1.011,
+   "kampf": {
+    "dauer": 1.167,
+    "kontakt": 0.75
+   }
   },
   "schlammkroete": {
    "datei": "schlammkroete3d",
@@ -26,8 +31,13 @@
    "angriff": "zunge"
   },
   "irrlicht": {
-   "datei": "irrlicht3d",
-   "angriff": "angriff"
+   "datei": "probe126_irrlicht",
+   "angriff": "angriff",
+   "modellHoehe": 1.036,
+   "kampf": {
+    "dauer": 1.5,
+    "kontakt": 0.917
+   }
   },
   "moorleiche": {
    "datei": "probe126_moorleiche",
@@ -43,12 +53,12 @@
    "angriff": "treffer"
   },
   "pluenderer": {
-   "datei": "bandit_v2_schwert",
+   "datei": "probe126_pluenderer",
    "angriff": "angriff",
-   "modellHoehe": 1.85,
+   "modellHoehe": 1.814,
    "kampf": {
     "dauer": 1.083,
-    "kontakt": 0.54
+    "kontakt": 0.542
    }
   },
   "schwarzer_ole": {
@@ -56,37 +66,42 @@
    "angriff": "hieb2h"
   },
   "waldgolem": {
-   "datei": "waldgolem3d",
-   "angriff": "faustschlag",
+   "datei": "probe126_waldgolem",
+   "angriff": "angriff",
    "mass": 2.792,
-   "tempo": 0.8
+   "tempo": 0.8,
+   "modellHoehe": 2.942,
+   "kampf": {
+    "dauer": 1.417,
+    "kontakt": 0.792
+   }
   },
   "bandit_spaeher": {
-   "datei": "bandit_v2_bogen",
+   "datei": "probe126_bandit_spaeher",
    "angriff": "angriff",
-   "modellHoehe": 1.85,
+   "modellHoehe": 1.814,
    "kampf": {
     "dauer": 1.5,
-    "kontakt": 0.78
+    "kontakt": 0.833
    },
    "tempo": 1.6
   },
   "bandit_schlaeger": {
-   "datei": "bandit_v2_knueppel",
+   "datei": "probe126_bandit_schlaeger",
    "angriff": "angriff",
-   "modellHoehe": 1.85,
+   "modellHoehe": 1.814,
    "kampf": {
     "dauer": 1.5,
-    "kontakt": 1.04
+    "kontakt": 1.0
    }
   },
   "bandit_armbrust": {
-   "datei": "bandit_v2_armbrust",
+   "datei": "probe126_bandit_armbrust",
    "angriff": "angriff",
-   "modellHoehe": 1.85,
+   "modellHoehe": 1.814,
    "kampf": {
     "dauer": 1.5,
-    "kontakt": 0.78
+    "kontakt": 0.833
    }
   },
   "rotmantel": {
@@ -124,35 +139,40 @@
    "angriff": "sturz"
   },
   "rabenpriester_novize": {
-   "datei": "rabenorden_v2_stab",
+   "datei": "probe126_rabenpriester_novize",
    "angriff": "angriff",
-   "modellHoehe": 1.855,
+   "modellHoehe": 2.124,
    "kampf": {
     "dauer": 1.417,
-    "kontakt": 0.83
+    "kontakt": 0.833
    }
   },
   "rabenpriester_akoluth": {
-   "datei": "rabenorden_v2_bogen",
+   "datei": "probe126_rabenpriester_akoluth",
    "angriff": "angriff",
-   "modellHoehe": 1.942,
+   "modellHoehe": 1.903,
    "kampf": {
     "dauer": 1.5,
-    "kontakt": 0.78
+    "kontakt": 0.833
    }
   },
   "rabenpriester_akoluth_speer": {
-   "datei": "rabenorden_v2_speer",
+   "datei": "probe126_rabenpriester_akoluth_speer",
    "angriff": "angriff",
-   "modellHoehe": 1.958,
+   "modellHoehe": 2.198,
    "kampf": {
     "dauer": 1.042,
-    "kontakt": 0.62
+    "kontakt": 0.625
    }
   },
   "kerkermeister": {
-   "datei": "kerkermeister3d",
-   "angriff": "stich2h"
+   "datei": "probe126_kerkermeister",
+   "angriff": "angriff",
+   "modellHoehe": 1.845,
+   "kampf": {
+    "dauer": 1.5,
+    "kontakt": 1.0
+   }
   },
   "federmutter": {
    "datei": "rabenpriester_federmutter3d",
@@ -166,42 +186,80 @@
    "modellHoehe": 2.17
   },
   "schlickkrebs": {
-   "datei": "schlickkrebs3d",
-   "angriff": "angriff"
+   "datei": "probe126_schlickkrebs",
+   "angriff": "angriff",
+   "modellHoehe": 0.733,
+   "kampf": {
+    "dauer": 1.25,
+    "kontakt": 0.75
+   }
   },
   "splitterreiher": {
    "datei": "splitterreiher3d",
    "angriff": "angriff"
   },
   "turmwaechter": {
-   "datei": "turmwaechter3d",
-   "angriff": "stich2h"
+   "datei": "probe126_turmwaechter",
+   "angriff": "angriff",
+   "modellHoehe": 2.84,
+   "kampf": {
+    "dauer": 1.667,
+    "kontakt": 1.0
+   }
   },
   "gruenlicht": {
-   "datei": "gruenlicht3d",
-   "angriff": "angriff"
+   "datei": "probe126_gruenlicht",
+   "angriff": "angriff",
+   "modellHoehe": 1.917,
+   "kampf": {
+    "dauer": 1.5,
+    "kontakt": 0.917
+   }
   },
   "heidewolf": {
-   "datei": "heidewolf3d",
-   "angriff": "angriff"
+   "datei": "probe126_heidewolf",
+   "angriff": "angriff",
+   "modellHoehe": 1.254,
+   "kampf": {
+    "dauer": 1.167,
+    "kontakt": 0.708
+   }
   },
   "rudelfuehrer": {
-   "datei": "rudelfuehrer3d",
-   "angriff": "angriff"
+   "datei": "probe126_rudelfuehrer",
+   "angriff": "angriff",
+   "modellHoehe": 1.614,
+   "kampf": {
+    "dauer": 1.5,
+    "kontakt": 0.792
+   }
   },
   "wiedergaenger": {
-   "datei": "wiedergaenger3d",
-   "angriff": "stich2h"
+   "datei": "probe126_wiedergaenger",
+   "angriff": "angriff",
+   "modellHoehe": 1.897,
+   "kampf": {
+    "dauer": 1.417,
+    "kontakt": 0.75
+   }
   },
   "deserteur_schwert": {
-   "datei": "deserteur3d",
-   "angriff": "stich",
-   "variante": "deserteur_schwert"
+   "datei": "probe126_deserteur_schwert",
+   "angriff": "angriff",
+   "modellHoehe": 1.855,
+   "kampf": {
+    "dauer": 1.083,
+    "kontakt": 0.542
+   }
   },
   "deserteur_armbrust": {
-   "datei": "deserteur3d",
-   "angriff": "schiessen",
-   "variante": "deserteur_armbrust"
+   "datei": "probe126_deserteur_armbrust",
+   "angriff": "angriff",
+   "modellHoehe": 1.855,
+   "kampf": {
+    "dauer": 2.25,
+    "kontakt": 0.875
+   }
   },
   "tjark": {
    "datei": "tjark3d",
@@ -209,8 +267,13 @@
    "modellHoehe": 3.18
   },
   "grabwaechter": {
-   "datei": "grabwaechter3d",
-   "angriff": "stich2h"
+   "datei": "probe126_grabwaechter",
+   "angriff": "angriff",
+   "modellHoehe": 2.081,
+   "kampf": {
+    "dauer": 1.417,
+    "kontakt": 0.833
+   }
   },
   "grauer_hauptmann": {
    "datei": "grauer_hauptmann3d",
@@ -218,26 +281,49 @@
    "modellHoehe": 3.28
   },
   "sandkriecher": {
-   "datei": "sandkriecher3d",
-   "angriff": "angriff"
+   "datei": "probe126_sandkriecher",
+   "angriff": "angriff",
+   "modellHoehe": 0.602,
+   "kampf": {
+    "dauer": 1.333,
+    "kontakt": 0.792
+   }
   },
   "glutskorpion": {
-   "datei": "glutskorpion3d",
-   "angriff": "angriff"
+   "datei": "probe126_glutskorpion",
+   "angriff": "angriff",
+   "modellHoehe": 1.784,
+   "kampf": {
+    "dauer": 1.667,
+    "kontakt": 1.0
+   }
   },
   "karawanenraeuber_saebel": {
-   "datei": "wuestenkaempfer3d",
-   "angriff": "hieb1h",
-   "variante": "saebelkaempfer"
+   "datei": "probe126_karawanenraeuber_saebel",
+   "angriff": "angriff",
+   "modellHoehe": 1.86,
+   "kampf": {
+    "dauer": 1.083,
+    "kontakt": 0.542
+   }
   },
   "karawanenraeuber_bogen": {
-   "datei": "wuestenkaempfer3d",
-   "angriff": "bogen",
-   "variante": "bogenschuetze"
+   "datei": "probe126_karawanenraeuber_bogen",
+   "angriff": "angriff",
+   "modellHoehe": 1.86,
+   "kampf": {
+    "dauer": 1.833,
+    "kontakt": 1.083
+   }
   },
   "glutgeist": {
-   "datei": "glutgeist3d",
-   "angriff": "angriff"
+   "datei": "probe126_glutgeist",
+   "angriff": "angriff",
+   "modellHoehe": 2.177,
+   "kampf": {
+    "dauer": 1.667,
+    "kontakt": 1.0
+   }
   },
   "sandfuerst": {
    "datei": "sandfuerst3d",
@@ -254,28 +340,53 @@
    "modellHoehe": 1.71
   },
   "strandkrabbe": {
-   "datei": "strandkrabbe3d",
-   "angriff": "angriff"
+   "datei": "probe126_strandkrabbe",
+   "angriff": "angriff",
+   "modellHoehe": 0.466,
+   "kampf": {
+    "dauer": 0.917,
+    "kontakt": 0.5
+   }
   },
   "riesenkrabbe": {
-   "datei": "riesenkrabbe3d",
-   "angriff": "angriff"
+   "datei": "probe126_riesenkrabbe",
+   "angriff": "angriff",
+   "modellHoehe": 0.988,
+   "kampf": {
+    "dauer": 1.5,
+    "kontakt": 0.75
+   }
   },
   "seevogel": {
    "datei": "seevogel3d",
    "angriff": "sturz"
   },
   "strandraeuber_saebel": {
-   "datei": "strandraeuber_saebel3d",
-   "angriff": "angriff"
+   "datei": "probe126_strandraeuber_saebel",
+   "angriff": "angriff",
+   "modellHoehe": 1.829,
+   "kampf": {
+    "dauer": 1.083,
+    "kontakt": 0.542
+   }
   },
   "strandraeuber_armbrust": {
-   "datei": "strandraeuber_armbrust3d",
-   "angriff": "schiessen"
+   "datei": "probe126_strandraeuber_armbrust",
+   "angriff": "angriff",
+   "modellHoehe": 1.829,
+   "kampf": {
+    "dauer": 1.5,
+    "kontakt": 0.833
+   }
   },
   "mangrovenlurch": {
-   "datei": "mangrovenlurch3d",
-   "angriff": "angriff"
+   "datei": "probe126_mangrovenlurch",
+   "angriff": "angriff",
+   "modellHoehe": 0.593,
+   "kampf": {
+    "dauer": 1,
+    "kontakt": 0.542
+   }
   },
   "wrackkapitaen": {
    "datei": "wrackkapitaen3d",
@@ -300,34 +411,64 @@
    "angriff": "kopfstoss"
   },
   "fuchs": {
-   "datei": "fuchs3d",
+   "datei": "probe126_fuchs",
    "angriff": "angriff",
    "mass": 1.89,
-   "tempo": 2.0
+   "tempo": 2.0,
+   "modellHoehe": 0.875,
+   "kampf": {
+    "dauer": 0.833,
+    "kontakt": 0.458
+   }
   },
   "wildschwein": {
-   "datei": "wildschwein3d",
+   "datei": "probe126_wildschwein",
    "angriff": "angriff",
    "mass": 2.31,
-   "tempo": 1.7
+   "tempo": 1.7,
+   "modellHoehe": 1.098,
+   "kampf": {
+    "dauer": 1.167,
+    "kontakt": 0.667
+   }
   },
   "wegelagerer_knueppel": {
-   "datei": "wegelagerer_knueppel3d",
-   "angriff": "angriff_axt",
-   "tempo": 1.5
+   "datei": "probe126_wegelagerer_knueppel",
+   "angriff": "angriff",
+   "tempo": 1.5,
+   "modellHoehe": 1.814,
+   "kampf": {
+    "dauer": 1.5,
+    "kontakt": 1.0
+   }
   },
   "wegelagerer_schleuder": {
-   "datei": "wegelagerer_schleuder3d",
-   "angriff": "dolchwurf",
-   "tempo": 1.5
+   "datei": "probe126_wegelagerer_schleuder",
+   "angriff": "angriff",
+   "tempo": 1.5,
+   "modellHoehe": 1.814,
+   "kampf": {
+    "dauer": 1.5,
+    "kontakt": 0.875
+   }
   },
   "steinschlucker": {
-   "datei": "steinschlucker3d",
-   "angriff": "faustschlag"
+   "datei": "probe126_steinschlucker",
+   "angriff": "angriff",
+   "modellHoehe": 1.551,
+   "kampf": {
+    "dauer": 1.333,
+    "kontakt": 0.75
+   }
   },
   "graupelz": {
-   "datei": "graupelz3d",
-   "angriff": "angriff"
+   "datei": "probe126_graupelz",
+   "angriff": "angriff",
+   "modellHoehe": 1.401,
+   "kampf": {
+    "dauer": 1.333,
+    "kontakt": 0.708
+   }
   },
   "schaf": {
    "datei": "schaf3d",
@@ -340,24 +481,44 @@
    "mass": 1.56
   },
   "steppenwolf": {
-   "datei": "steppenwolf3d",
+   "datei": "probe126_steppenwolf",
    "angriff": "angriff",
-   "mass": 2.0
+   "mass": 2.0,
+   "modellHoehe": 1.338,
+   "kampf": {
+    "dauer": 0.917,
+    "kontakt": 0.5
+   }
   },
   "ockerhyaene": {
-   "datei": "ockerhyaene3d",
+   "datei": "probe126_ockerhyaene",
    "angriff": "angriff",
-   "mass": 2.0
+   "mass": 2.0,
+   "modellHoehe": 1.535,
+   "kampf": {
+    "dauer": 1.583,
+    "kontakt": 0.833
+   }
   },
   "hochlandwidder": {
-   "datei": "hochlandwidder3d",
+   "datei": "probe126_hochlandwidder",
    "angriff": "angriff",
-   "mass": 2.0
+   "mass": 2.0,
+   "modellHoehe": 1.419,
+   "kampf": {
+    "dauer": 1.167,
+    "kontakt": 0.708
+   }
   },
   "hochlandbaer": {
-   "datei": "hochlandbaer3d",
+   "datei": "probe126_hochlandbaer",
    "angriff": "angriff",
-   "mass": 2.59
+   "mass": 2.59,
+   "modellHoehe": 1.736,
+   "kampf": {
+    "dauer": 1.583,
+    "kontakt": 0.875
+   }
   },
   "klippenadler": {
    "datei": "klippenadler3d",
@@ -371,9 +532,14 @@
    "modellHoehe": 1.76
   },
   "felsbrocken_waechter": {
-   "datei": "felsbrocken_waechter3d",
-   "angriff": "faustschlag",
-   "mass": 2.0
+   "datei": "probe126_felsbrocken_waechter",
+   "angriff": "angriff",
+   "mass": 2.0,
+   "modellHoehe": 2.258,
+   "kampf": {
+    "dauer": 1.667,
+    "kontakt": 1.0
+   }
   },
   "sturmschwinge": {
    "datei": "sturmschwinge3d",
@@ -387,19 +553,34 @@
    "modellHoehe": 3.16
   },
   "eissplitter_waechter": {
-   "datei": "eissplitter_waechter3d",
-   "angriff": "faustschlag",
-   "mass": 2.0
+   "datei": "probe126_eissplitter_waechter",
+   "angriff": "angriff",
+   "mass": 2.0,
+   "modellHoehe": 2.539,
+   "kampf": {
+    "dauer": 1.667,
+    "kontakt": 0.875
+   }
   },
   "bergtroll": {
-   "datei": "bergtroll3d",
-   "angriff": "faustschlag",
-   "mass": 2.38
+   "datei": "probe126_bergtroll",
+   "angriff": "angriff",
+   "mass": 2.38,
+   "modellHoehe": 2.459,
+   "kampf": {
+    "dauer": 1.75,
+    "kontakt": 1.042
+   }
   },
   "tundraelch": {
-   "datei": "tundraelch3d",
+   "datei": "probe126_tundraelch",
    "angriff": "angriff",
-   "mass": 2.0
+   "mass": 2.0,
+   "modellHoehe": 2.832,
+   "kampf": {
+    "dauer": 1.583,
+    "kontakt": 0.833
+   }
   },
   "frostwolf": {
    "datei": "probe126_frostwolf",
@@ -412,13 +593,23 @@
    }
   },
   "eisgolem": {
-   "datei": "eisgolem3d",
-   "angriff": "faustschlag",
-   "mass": 2.0
+   "datei": "probe126_eisgolem",
+   "angriff": "angriff",
+   "mass": 2.0,
+   "modellHoehe": 2.95,
+   "kampf": {
+    "dauer": 1.75,
+    "kontakt": 1.042
+   }
   },
   "knochenwaechter": {
-   "datei": "knochenwaechter3d",
-   "angriff": "angriff"
+   "datei": "probe126_knochenwaechter",
+   "angriff": "angriff",
+   "modellHoehe": 1.914,
+   "kampf": {
+    "dauer": 1.25,
+    "kontakt": 0.667
+   }
   },
   "drakling": {
    "datei": "drakling3d",
