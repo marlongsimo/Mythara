@@ -20,7 +20,7 @@ Stand der Regeln: 8.12.2026 (Rückkehr zu den Rollen-Chats), Oberfläche 18.12.2
 - **Inhalte und Sichtbares** (neue Funktionen, Gegenstände, Gegner, Welt, Oberfläche): erst nach Vorschau und **Wort des Nutzers** – direkt oder über die Leitstelle.
 - Rot: erst reparieren. Tests nie überspringen, abschalten oder auskommentieren.
 - Wackelnde Tests (stehen in `realtime/test/wackler.txt`): die CI wiederholt sie bei Rot einmal. Ist der Lauf danach grün, ist der PR frei. Wackelt ein Test immer wieder, ist das ein eigener Fehler: reparieren oder mit kurzer Begründung in `wackler.txt` eintragen – nicht bei Julian um eine Ausnahme bitten.
-- Browser-Tests (Job `browser`) zählen seit 8.12.2026 für die Freigabe: der Job `server` ist nur grün, wenn Server- und Browser-Teile grün sind.
+- Freigabe seit 19.12.2026 (Web-Client abgeschaltet, #747): Es zählen die Server-Tests (Job `server`) und „Godot prüfen“. Der Job `browser` läuft nur noch, wenn die Repository-Variable `BROWSER_TESTS=1` gesetzt ist, und zählt nicht für die Freigabe.
 - Vor dem Push die Tests des eigenen Bereichs lokal laufen lassen (`doku/ARBEITSWEISE.md`, Abschnitt Tests).
 
 ## Wer was ändert
