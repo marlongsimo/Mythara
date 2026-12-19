@@ -261,7 +261,7 @@ server_nachziehen "$STAND" || true
 # Gelöscht wird auf main nur, was in .github/main-loeschen.txt steht (einmalige Freigabe des Nutzers, #157) – nie etwas unter GESCHUETZT.
 MAIN_PFADE="echtzeit img UI wiki schau .github/scripts"   # schau: Filmszenen von Figuren (Nutzer 03.12., noindex, nur aus der Wache verlinkt)
 # Einzeldateien an der Wurzel von main (Quelle=Ziel), siehe seite/LIESMICH.md: die Startseite (#78) und die Weiterleitungen alter Einstiege
-MAIN_DATEIEN="realtime/client/startseite.html=index.html seite/manifest.webmanifest=manifest.webmanifest seite/spiel.html=spiel.html seite/robots.txt=robots.txt seite/sitemap.xml=sitemap.xml seite/bestenliste.html=bestenliste/index.html seite/nutzungsbedingungen.html=nutzungsbedingungen.html seite/datenschutz.html=datenschutz.html"
+MAIN_DATEIEN="realtime/client/startseite.html=index.html seite/manifest.webmanifest=manifest.webmanifest seite/spiel.html=spiel.html seite/robots.txt=robots.txt seite/sitemap.xml=sitemap.xml seite/bestenliste.html=bestenliste/index.html seite/nutzungsbedingungen.html=nutzungsbedingungen.html seite/datenschutz.html=datenschutz.html seite/weiterleitung.html=echtzeit/index.html seite/weiterleitung.html=echtzeit/anmelden.html seite/weiterleitung.html=echtzeit/willkommen.html seite/weiterleitung.html=echtzeit/held.html"   # Web-Client abgeschaltet (Nutzer 18.12.): die Browser-Spielseiten leiten auf main zur Download-Seite weiter
 GESCHUETZT='^(echtzeit/|fonts/|vendor/|supabase/|doku/|realtime/|img/startseite/|img/app/mythara-(180|192|512)|img/app/mythara-maske-512|img/favicon|\.github/|index\.html$|manifest\.webmanifest$|spiel\.html$|CNAME$|robots\.txt$|sitemap\.xml$|nutzungsbedingungen\.html$|datenschutz\.html$|verbindung\.js$|UI/mythara-ui\.css$)'
 # Handy-Fassungen (*.mobil.glb, held3d.ts lädt sie bei Grafik „flüssig“ zuerst): liegt auf main eine, die dieser Stand nicht mehr liefert, die volle Fassung aber schon,
 # bleibt die alte liegen (hier wird nichts gelöscht) und Handys zeigen das alte Modell (29.11.: alter Held). Nur warnen – Abhilfe: neu bauen (Figuren) oder main-loeschen.txt.
@@ -285,7 +285,7 @@ for zeile in sys.stdin:
 fi
 for paar in $MAIN_DATEIEN; do q="${paar%%=*}"; z="${paar#*=}"
   b="$(git rev-parse -q --verify "$STAND:$q" 2>/dev/null)" || continue
-  [ "$b" = "$(git rev-parse -q --verify "origin/main:$z" 2>/dev/null || true)" ] && continue
+  [ "$b" = "$(git ls-files --stage -- "$z" | awk '{print $2}')" ] && continue   # gegen den Index (nicht origin/main): die obige Übernahme aus echtzeit/ kann den Eintrag überschrieben haben (Weiterleitungen, 19.12.)
   git update-index --add --cacheinfo "100644,$b,$z"; n=$((n + 1)); echo "main: $q → $z"
 done
 weg=0
@@ -297,6 +297,7 @@ if git cat-file -e "$STAND:.github/main-loeschen.txt" 2>/dev/null; then
     git update-index --force-remove -- "$f"; weg=$((weg + 1))
   done < <(git show "$STAND:.github/main-loeschen.txt")
 fi
+if [ "$(git write-tree)" = "$(git rev-parse "origin/main^{tree}")" ]; then n=0; weg=0; fi   # kein Commit ohne Änderung (die Weiterleitungen überschreiben die Übernahme aus echtzeit/ bei jedem Lauf wieder)
 if [ "$n" = 0 ] && [ "$weg" = 0 ]; then unset GIT_INDEX_FILE; echo "main: schon aktuell"; cf_pages origin/main; exit 0; fi
 echo "main: $n Dateien neu oder geändert, $weg gelöscht (main-loeschen.txt)"
 BAUM="$(git write-tree)"; unset GIT_INDEX_FILE
