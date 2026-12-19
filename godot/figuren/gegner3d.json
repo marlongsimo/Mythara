@@ -261,12 +261,22 @@
    "angriff": "sturz"
   },
   "strandraeuber_saebel": {
-   "datei": "strandraeuber_saebel3d",
-   "angriff": "angriff"
+   "datei": "strandraeuber_v2_saebel",
+   "angriff": "angriff",
+   "modellHoehe": 1.86,
+   "kampf": {
+    "dauer": 1.083,
+    "kontakt": 0.54
+   }
   },
   "strandraeuber_armbrust": {
-   "datei": "strandraeuber_armbrust3d",
-   "angriff": "schiessen"
+   "datei": "strandraeuber_v2_armbrust",
+   "angriff": "angriff",
+   "modellHoehe": 1.86,
+   "kampf": {
+    "dauer": 1.5,
+    "kontakt": 0.78
+   }
   },
   "mangrovenlurch": {
    "datei": "mangrovenlurch3d",
@@ -307,13 +317,23 @@
    "tempo": 1.7
   },
   "wegelagerer_knueppel": {
-   "datei": "wegelagerer_knueppel3d",
-   "angriff": "angriff_axt",
+   "datei": "wegelagerer_v2_knueppel",
+   "angriff": "angriff",
+   "modellHoehe": 1.85,
+   "kampf": {
+    "dauer": 1.5,
+    "kontakt": 1.04
+   },
    "tempo": 1.5
   },
   "wegelagerer_schleuder": {
-   "datei": "wegelagerer_schleuder3d",
-   "angriff": "dolchwurf",
+   "datei": "wegelagerer_v2_schleuder",
+   "angriff": "angriff",
+   "modellHoehe": 1.85,
+   "kampf": {
+    "dauer": 1.5,
+    "kontakt": 0.78
+   },
    "tempo": 1.5
   },
   "steinschlucker": {

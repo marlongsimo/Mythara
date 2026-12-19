@@ -368,6 +368,14 @@
    ]
   },
   {
+   "name": "wegelagerer_v2",
+   "text": "Wegelagerer und Strandräuber V2 (vier Modelle mit Texturen und Idle/Walk/Attack/Hit/Death) – eigenes Paket, damit sie ohne Build kommen",
+   "muster": [
+    "modelle/figuren/wegelagerer_v2_*",
+    "modelle/figuren/strandraeuber_v2_*"
+   ]
+  },
+  {
    "name": "gegner",
    "text": "Gegner, Tiere, Bosse",
    "muster": [
