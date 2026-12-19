@@ -464,6 +464,19 @@
    "art": "zahl",
    "standard": 3.0
   },
+  "fenster.zu_weit_fenster": {
+   "art": "liste",
+   "standard": [
+    "dialog",
+    "laden",
+    "bank",
+    "kontor",
+    "jagd",
+    "grotte",
+    "herstellen",
+    "salon"
+   ]
+  },
   "amulett.hoch": {
    "art": "zahl",
    "standard": 0.1
