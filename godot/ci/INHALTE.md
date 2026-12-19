@@ -140,3 +140,44 @@ aktiv. Beispiel für eine angekündigte Marktpause
 Lokaler Integrationstest unter Linux mit Godot 4.6.2 im PATH oder als Umgebungsvariable
 `GODOT` über `python3 godot/ci/inhalte_http_test.py`. Der Test nutzt einen lokalen HTTP-Server,
 ein temporäres Projekt und einen eigenen Cache.
+
+## Angriffe ohne neue App-Version variieren
+
+Die Auswahl für normale Hiebe liegt in `realtime/shared/angriffsclips.json`. Leere Gruppen
+behalten alle bisherigen Bewegungen bei. Beispiel für das Trainingsschwert mit zwei
+bereits vorhandenen Clips und den Dolchbanditen mit einer zusätzlichen Animation
+
+```json
+{
+  "waffen": {"ritterschwert": {"modus": "folge", "clips": ["hieb1h", "stich"]}},
+  "gegner": {"bandit_dolch": {"modus": "zufall", "clips": ["angriff", "probe_schnell"]}},
+  "bossphasen": {}
+}
+```
+
+`probe_schnell` ist ein Testname. Vor dem Aktivieren die Bewegung ins Modell einbauen.
+Bei Waffen die männliche und weibliche Heldenfassung einschließlich der reduzierten
+Mobilmodelle aktualisieren. Bei Gegnern auch die bevorzugte `.mobil.glb` prüfen.
+Der gemeinsame Paketbau prüft nach dem Import die tatsächlich vorhandenen Animationen mit
+`ci/angriffsclips_pruefen.gd`. Für reine Serveränderungen den Prüfer separat mit den
+jeweils ausgelieferten Modellen ausführen.
+
+`folge` rotiert pro Angreifer und Auswahl über aufeinanderfolgende Hiebe.
+`zufall` zieht für jeden Hieb neu, Wiederholungen sind möglich. Eine Bossphase wie
+`rotmantel_2` hat Vorrang vor dem Gegnertyp. Der Server sendet den Clipnamen als
+`b` im Ereignis `hieb`. Ein Hieb bleibt ein Hieb, eine Folge erzeugt keine weiteren Treffer.
+
+In `godot/netz/kampfbild.json` können unter `clips` je Rolle (`held`, `spieler`, `gegner`)
+die Bewegungen angepasst werden. Beispiel für einen Eintrag in `clips.gegner`
+
+```json
+{"probe_schnell": {"dauer": 0.75, "kontakt": 0.4, "alias": ["angriff"]}}
+```
+
+`dauer` und `kontakt` sind Sekunden im Clip. Explizites `tempo` (0,1 bis 5) hat Vorrang
+vor der Ausrichtung am visuellen Kontaktziel. Die Trefferberechnung bleibt beim Server.
+Bei fehlenden Clips probiert die App die Ersatznamen in Reihenfolge. Vor der ersten
+Nutzung von Tempo und Alias ist die App mit der neuen Leselogik erforderlich.
+
+Erst die Modell- und gegebenenfalls Datenpakete in der Vorschau prüfen und ausliefern,
+dann die Auswahl mit dem Server veröffentlichen. Zum Rückbau zuerst die Auswahl entfernen.

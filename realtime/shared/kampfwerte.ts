@@ -25,6 +25,7 @@
  */
 import { KAMPFBALANCE as balance } from "./kampfbalance";
 export { pruefeKampfbalance } from "./kampfbalance";
+import { ANGRIFFSCLIPS } from "./angriffsclips";
 import { hiebBewegung } from "./bewegung";
 import type { SpezialId } from "./spezial";
 import { sonderVon } from "./schmuck";
@@ -65,7 +66,7 @@ export interface Kampfwerte {
   /** Etappe 2: Anteil weniger Sprint-Verbrauch durch angelegte Teile (Schuhe der Leichtigkeit) */ sprintSpar?: number;
   /** Trefferwert je Angriffsart (nur die der Waffe zählt) und Verteidigung je Angriffsart */ angriff: Record<Art, number>; abwehr: Record<Art, number>;
   /** schaden: Wurfbereich 1 … Max Hit; plus (Magie): Endschaden = Wurf + plus, gerundet; bonus: seit v3 immer 0 (bleibt für alte Aufrufer); takt in Sekunden = ticks × TICK */
-  waffe: { /** 17.12.: Bewegungsname des Hiebs (Clip im Heldenmodell, shared/bewegung.ts) */ bewegung?: string; art: Art; schaden: [number, number]; plus: number; bonus: number; ticks: number; takt: number; reich: number; flug?: number; /** mehr Max Hit gegen eine Gegnerfamilie */ gegen?: Record<string, number>; /** Fernkampf: was fliegt (Armbrust: Bolzen, sonst Pfeil) – für die Darstellung bei allen Spielern */ geschoss?: "pfeil" | "bolzen"; /** Etappe 2: Spezialangriff der Waffe (shared/spezial.ts) */ spezial?: SpezialId };
+  waffe: { clipWaffe?: string; /** 17.12.: Bewegungsname des Hiebs (Clip im Heldenmodell, shared/bewegung.ts) */ bewegung?: string; art: Art; schaden: [number, number]; plus: number; bonus: number; ticks: number; takt: number; reich: number; flug?: number; /** mehr Max Hit gegen eine Gegnerfamilie */ gegen?: Record<string, number>; /** Fernkampf: was fliegt (Armbrust: Bolzen, sonst Pfeil) – für die Darstellung bei allen Spielern */ geschoss?: "pfeil" | "bolzen"; /** Etappe 2: Spezialangriff der Waffe (shared/spezial.ts) */ spezial?: SpezialId };
   stil: number; max: number; heldenlevel: number; skills: SkillXp;
   /** Set-Bonus (shared/gegenstaende.ts SETS, Phase 5d): Treffer gegen den Helden heilen mit chance um anteil des Schadens */ set?: { chance: number; anteil: number };
   /** die Waffe ist geladen (Splitterbinden, Phase 5b): Angriffs- und Schadensboni der Waffe × 1,1, jeder Angriff kostet eine Ladung */ geladen?: boolean;
@@ -139,7 +140,7 @@ export function kampfwerte(x: SkillXp, angelegt: Partial<Record<Platz, string>>,
   if (W.art === "nah") { angriff.nah = wurfWert(lv.geschick + p("geschick") + balance.heldenBonus, aus.geschick); schaden = [1, maxHit(lv.staerke, p("staerke"), aus.staerke)]; }
   else if (W.art === "fern") { angriff.fern = wurfWert(lv.fernkampf + p("fernkampf") + balance.heldenBonus, aus.fernAngriff); schaden = [1, maxHit(lv.fernkampf, p("fernkampf"), aus.fernStaerke)]; }
   else { angriff.magie = wurfWert(lv.magie + p("magie") + balance.heldenBonus, aus.genau); schaden = [1, Math.round(maxHitMagie(lv.magie, p("magie"), aus.magieStaerke) * (1 + magieSchaden / 100))]; /* #160: % Magieschaden auf den Max Hit (gerundet, damit +2 % schon ab Max Hit 25 zählen) */ }
-  return { angriff, abwehr, waffe: { bewegung: hiebBewegung(WG), art: W.art, schaden, plus, bonus: 0, ticks, takt: ticks * TICK, reich, ...(W.flug ? { flug: W.flug } : {}), ...(W.gegen ? { gegen: { ...W.gegen } } : {}), ...(W.art === "fern" ? { geschoss: angelegt.waffe && GEGENSTAENDE[angelegt.waffe] && GEGENSTAENDE[angelegt.waffe].art === "Armbrust" ? "bolzen" as const : "pfeil" as const } : {}), ...(WG && WG.spezial ? { spezial: WG.spezial } : {}) }, stil: s, max: maxLp(x.lp), heldenlevel: hl, skills: { ...NULL_XP, ...x },
+  return { angriff, abwehr, waffe: { ...(angelegt.waffe && ANGRIFFSCLIPS.hatWaffe(angelegt.waffe) ? { clipWaffe: angelegt.waffe } : {}), bewegung: hiebBewegung(WG), art: W.art, schaden, plus, bonus: 0, ticks, takt: ticks * TICK, reich, ...(W.flug ? { flug: W.flug } : {}), ...(W.gegen ? { gegen: { ...W.gegen } } : {}), ...(W.art === "fern" ? { geschoss: angelegt.waffe && GEGENSTAENDE[angelegt.waffe] && GEGENSTAENDE[angelegt.waffe].art === "Armbrust" ? "bolzen" as const : "pfeil" as const } : {}), ...(WG && WG.spezial ? { spezial: WG.spezial } : {}) }, stil: s, max: maxLp(x.lp), heldenlevel: hl, skills: { ...NULL_XP, ...x },
     ...(() => { const sp = ALLE_PLAETZE.reduce((a, pl) => a + ((angelegt[pl] && GEGENSTAENDE[angelegt[pl]!] && GEGENSTAENDE[angelegt[pl]!].sprintSpar) || 0), 0); return sp ? { sprintSpar: sp } : {}; })(),
     ...(sonderVon(angelegt).wut ? { wut: sonderVon(angelegt).wut } : {}), /* Etappe 1: Schmuck mit Sonderwirkung */
     ...(lade > 1 || passiv ? { geladen: true } : {}), ...(passiv ? { passiv } : {}), ...(extra.geladen && extra.gruen ? { gruen: { ...GRUENE_LADUNG } } : {}), ...(extra.bemerken !== undefined && extra.bemerken !== 1 ? { bemerken: extra.bemerken } : {}), ...(() => { const S0 = sets.find((s) => s.heilung); return S0 ? { set: { ...S0.heilung! } } : {}; })() };

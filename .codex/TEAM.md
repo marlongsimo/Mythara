@@ -18,3 +18,9 @@ Inhalte in der Vorschau mit den tatsächlich installierten Builds je Plattform p
 Kein Upload und kein Deployment erfolgt. Die Laufnummern der Plattformen sind unabhängig.
 Der zusätzliche Test handwerkteilung meldet auch am Ausgangsstand 16 Felder Abstand
 zwischen Werkbank und Schneidertisch im Osthof. Platzierung separat mit der Weltplanung abgleichen.
+
+## Angriffsanimationen
+
+Die dritte Ausbaustufe ergänzt Clipfolgen, Zufallsauswahl, Bossphasen und visuelles Timing.
+Die Tabellen sind zunächst leer. Bei neuen Zuordnungen beide Heldenmodelle und die
+Mobilvarianten prüfen. Anleitung in `godot/ci/INHALTE.md`. Keine produktiven Modelle geändert.

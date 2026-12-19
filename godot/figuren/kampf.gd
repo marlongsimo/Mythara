@@ -9,8 +9,40 @@ var bild: Dictionary = _bild_laden()
 static func _zahl(v, klein: float, gross: float) -> bool:
 	return (v is float or v is int) and v >= klein and v <= gross
 
+## Beispiel clips.held.stich = {"dauer":0.8, "kontakt":0.4, "tempo":1.2, "alias":["hieb"]}.
+## Zeit in Clipsekunden. Ohne explizites Tempo richtet kontakt den Hieb an kampf.kontakt_ziel aus.
+static func _clips_gueltig(clips) -> bool:
+	if not clips is Dictionary:
+		return false
+	for rolle in clips:
+		if rolle not in ["held", "spieler", "gegner"] or not clips[rolle] is Dictionary:
+			return false
+		for clip in clips[rolle]:
+			var regel = clips[rolle][clip]
+			if not clip is String or clip.strip_edges().is_empty() or not regel is Dictionary:
+				return false
+			for feld in regel:
+				match feld:
+					"dauer":
+						if not _zahl(regel.dauer, 0.01, 10): return false
+					"tempo":
+						if not _zahl(regel.tempo, 0.1, 5): return false
+					"kontakt":
+						if not _zahl(regel.kontakt, 0, 10): return false
+					"alias":
+						if not regel.alias is Array or regel.alias.size() > 8: return false
+						for a in regel.alias:
+							if not a is String or a.strip_edges().is_empty(): return false
+					_:
+						return false
+			if regel.get("kontakt", 0) > regel.get("dauer", 10):
+				return false
+	return true
+
 static func bild_gueltig(d) -> bool:
 	if not d is Dictionary or not _zahl(d.get("blick_ms"), 0, 10000) or not _zahl(d.get("blick_reichweite"), 0, 100) or not _zahl(d.get("spezial_dauer"), 0.01, 10):
+		return false
+	if not _clips_gueltig(d.get("clips", {})):
 		return false
 	for gruppe in ["waffen", "spezial"]:
 		if not d.get(gruppe) is Dictionary:
@@ -110,16 +142,38 @@ func _boss_effekt(art: String, e: Dictionary) -> void:
 	else:
 		effekte.ausloesen("ereignis", fx if fx != "" else art, ctx)
 
-## eine Bewegung für kurze Zeit über die Grundbewegung legen
-func _bewegung(fg: Dictionary, name: String, dauer: float, tempo: float = 1.0) -> void:
-	if fg.is_empty() or fg.get("ap") == null:
-		return
-	var ap: AnimationPlayer = fg["ap"]
-	if not ap.has_animation(name):
-		return
-	fg["ueber"] = name
-	fg["ueber_tempo"] = tempo   # main._anim spielt die Bewegung mit diesem Tempo (Gegner: gegner_tempo)
+## Ein Durchlauf in Listenreihenfolge, ohne rekursive Alias-Ketten.
+func _clip_name(fg: Dictionary, rolle: String, name: String) -> String:
+	if _hat_clip(fg, name):
+		return name
+	for a in bild.get("clips", {}).get(rolle, {}).get(name, {}).get("alias", []):
+		if _hat_clip(fg, a):
+			return a
+	return ""
+
+## Rückgabe ist die visuelle Kontaktzeit in echten Sekunden für Effektrezepte.
+func _bewegung(fg: Dictionary, name: String, dauer: float, tempo: float = 1.0, rolle := "") -> float:
+	var clip := _clip_name(fg, rolle, name)
+	if clip == "":
+		return 0.0
+	var regeln: Dictionary = bild.get("clips", {}).get(rolle, {})
+	var regel: Dictionary = regeln.get(clip, {})
+	if clip != name:
+		regel = regel.merged(regeln.get(name, {}), true)
+	dauer = float(regel.get("dauer", dauer))
+	var kontakt := minf(dauer, float(regel.get("kontakt", 0.0)))
+	if regel.has("tempo"):
+		tempo = float(regel.tempo)
+	elif kontakt > 0.0:
+		var ziel := Werte.zahl("kampf.kontakt_ziel", 0.5)
+		if ziel > 0.0:
+			tempo = clampf(kontakt / ziel, 0.1, 5.0)
+	if not regel.is_empty():
+		fg["anim"] = ""   # Bei Wiederholung auch geändertes Tempo anwenden.
+	fg["ueber"] = clip
+	fg["ueber_tempo"] = tempo
 	fg["ueber_bis"] = Time.get_ticks_msec() + int(dauer / maxf(tempo, 0.05) * 1000.0)
+	return kontakt / maxf(tempo, 0.05)
 
 ## Abspieltempo einer Gegnerbewegung (was = angriff | treffer | tod), nachladbar (Wunsch des Nutzers 18.12., Banditen V2):
 ## 1. einstellungen.json kampf.gegner_tempo[art][was], 2. gegner.json typen[art].<was>_tempo, 3. automatisch:
@@ -177,14 +231,15 @@ func _spezial(e: Dictionary) -> void:
 	else:
 		fg = fig.knoten.get("Spieler_%s" % str(wer), {}).get("fg", {})
 	var anim := String(e.get("anim", ""))
+	var kontakt := 0.0
 	if anim != "":
-		_bewegung(fg, anim, float(bild.get("spezial_dauer", 1.2)))
+		kontakt = _bewegung(fg, anim, float(bild.get("spezial_dauer", 1.2)), 1.0, "held" if e.get("ich", false) else "spieler")
 	# Effekt aus dem Rezept (Gruppe „spezial“: wirbelwind, arkansiegel, eisenschuss, ranken, bruch, sonst _standard)
 	var z := int(e.get("z", -1))
 	var A := _lage(wer, bool(e.get("ich", false)))
 	var Z := _lage(z, false) if z >= 0 else {}
 	if effekte != null and not A.is_empty():
-		var ctx := {"quelle": A["pos"], "quelle_fg": A["fg"], "t": 0.0, "name": bild.spezial.get(String(e.get("s", "")), "")}
+		var ctx := {"quelle": A["pos"], "quelle_fg": A["fg"], "t": kontakt, "name": bild.spezial.get(String(e.get("s", "")), "")}
 		if not Z.is_empty():
 			ctx["ziel"] = Z["pos"]
 			ctx["ziel_fg"] = Z["fg"]
@@ -298,8 +353,8 @@ func _ereignis(e: Dictionary) -> void:
 			if art != "verfehlt":
 				var tfg := _gegner_fg(ziel)
 				var tf: Dictionary = haupt.FIG.get(String(Spielzustand.gegner[ziel].get("art", "")), {})
-				var tl := _clip_s(tfg, "treffer")
-				_bewegung(tfg, "treffer", tl if tl > 0.0 else Werte.zahl("kampf.treffer_dauer", 0.45), gegner_tempo(tf, String(Spielzustand.gegner[ziel].get("art", "")), "treffer", tl))
+				var tl := _clip_s(tfg, _clip_name(tfg, "gegner", "treffer"))
+				_bewegung(tfg, "treffer", tl if tl > 0.0 else Werte.zahl("kampf.treffer_dauer", 0.45), gegner_tempo(tf, String(Spielzustand.gegner[ziel].get("art", "")), "treffer", tl), "gegner")
 
 ## Angriffsbewegung (sim.ts: {a:"hieb", id: ANGREIFER} bei jedem Angriff, wie im Web kampf.ts hieb(id)). Eigener Held: Bewegung nach Waffe,
 ## Blick zum eigenen Ziel; Gegner: seine Angriffsbewegung, Blick zum Helden, wenn der in Reichweite steht.
@@ -328,9 +383,9 @@ func _hieb(e: Dictionary) -> void:
 		if not _gesperrt(haupt.held):
 			# Server sagt die Bewegung (#673 „hieb_b“: b nach Waffenart); eigene Zuordnung nur als Rückfall
 			var clip := String(e.get("b", ""))
-			if clip == "" or not _hat_clip(haupt.held, clip):
+			if _clip_name(haupt.held, "held", clip) == "":
 				clip = eigen if eigen != "" else bild.waffen.get(waffe, "stich")
-			_bewegung(haupt.held, clip, Werte.zahl("kampf.angriff_dauer", 0.6))
+			_bewegung(haupt.held, clip, Werte.zahl("kampf.angriff_dauer", 0.6), 1.0, "held")
 		var zid := int(Spielzustand.kampf.get("ziel_id", 0))
 		if Spielzustand.gegner.has(zid) and Spielzustand.gegner[zid].has("pos"):
 			var gp: Vector2 = Spielzustand.gegner[zid]["pos"]
@@ -343,23 +398,22 @@ func _hieb(e: Dictionary) -> void:
 		var sfg: Dictionary = fig.knoten.get("Spieler_%s" % str(wer), {}).get("fg", {})
 		if not sfg.is_empty() and not _gesperrt(sfg):
 			var sw := String(Spielzustand.spieler[wer].get("waffe", "schwert"))
-			var clip := String(e.get("b", "")) if _hat_clip(sfg, String(e.get("b", ""))) else String(bild.waffen.get(sw, "stich"))
-			var ap = sfg.get("ap")
-			if ap is AnimationPlayer and not (ap as AnimationPlayer).has_animation(clip):
+			var clip := String(e.get("b", "")) if _clip_name(sfg, "spieler", String(e.get("b", ""))) != "" else String(bild.waffen.get(sw, "stich"))
+			if _clip_name(sfg, "spieler", clip) == "":
 				clip = "stich"
-			_bewegung(sfg, clip, Werte.zahl("kampf.angriff_dauer", 0.6))
+			_bewegung(sfg, clip, Werte.zahl("kampf.angriff_dauer", 0.6), 1.0, "spieler")
 		return
 	if Spielzustand.gegner.has(wer):
 		var g: Dictionary = Spielzustand.gegner[wer]
 		var gfg := _gegner_fg(wer)
 		if not _gesperrt(gfg):
 			var gclip := String(e.get("b", ""))
-			if gclip == "" or not _hat_clip(gfg, gclip):
+			if _clip_name(gfg, "gegner", gclip) == "":
 				gclip = String(haupt.FIG.get(String(g.get("art", "")), {}).get("angriff", "angriff"))
 			# Länge je Art aus den Gegnerdaten (typen[t].angriff_dauer, z. B. Knüppel/Bogen 1,5 s), sonst der allgemeine Wert; Tempo nach gegner_tempo
 			var gf: Dictionary = haupt.FIG.get(String(g.get("art", "")), {})
 			var gd := float(gf.get("angriff_dauer", Werte.zahl("kampf.gegner_angriff_dauer", 0.7)))
-			_bewegung(gfg, gclip, gd, gegner_tempo(gf, String(g.get("art", "")), "angriff", gd))
+			_bewegung(gfg, gclip, gd, gegner_tempo(gf, String(g.get("art", "")), "angriff", gd), "gegner")
 		if g.has("pos") and Spielzustand.held.has("pos") and (g["pos"] as Vector2).distance_to(Spielzustand.held["pos"]) < float(bild.get("blick_reichweite", 4.5)):
 			_zuwenden(_gegner_fg(wer), g["pos"], Spielzustand.held["pos"])
 			if not haupt.held.is_empty():

@@ -939,17 +939,15 @@ func _anim(fg: Dictionary, name: String) -> void:
 				ap.get_animation(name).loop_mode = Animation.LOOP_LINEAR
 				break
 		ap.play(name, 0.15)
-		# Gegner: Angriff/Treffer mit dem Tempo aus kampf.gegner_tempo (über _bewegung), Tod nach gegner.json/einstellungen (nachladbar)
-		if not String(fg.get("art", "")).begins_with("held"):
-			var tempo := 1.0
-			if name == String(fg.get("ueber", "")) and int(fg.get("ueber_bis", 0)) > Time.get_ticks_msec():
-				tempo = float(fg.get("ueber_tempo", 1.0))
-			elif name == "tod":
-				tempo = load("res://figuren/kampf.gd").gegner_tempo(FIG.get(String(fg.get("art", "")), {}), String(fg.get("art", "")), "tod", ap.get_animation(name).length)
-			ap.speed_scale = tempo
-		# Abspielgeschwindigkeit des Helden wie im Web (held3d.ts): Gehen ×1,12, Laufen/Rennen ×0,86 – dann gleiten die Füße nicht
-		if String(fg.get("art", "")).begins_with("held"):
+		# Nachladbare Kampfclips steuern das Tempo aller Figuren, auch Mitspieler.
+		if name == String(fg.get("ueber", "")) and int(fg.get("ueber_bis", 0)) > Time.get_ticks_msec():
+			ap.speed_scale = float(fg.get("ueber_tempo", 1.0))
+		elif String(fg.get("art", "")).begins_with("held"):
 			ap.speed_scale = 1.12 if name.begins_with("gehen") else (0.86 if name.begins_with("laufen") else 1.0)
+		elif name == "tod":
+			ap.speed_scale = load("res://figuren/kampf.gd").gegner_tempo(FIG.get(String(fg.get("art", "")), {}), String(fg.get("art", "")), "tod", ap.get_animation(name).length)
+		else:
+			ap.speed_scale = 1.0
 
 func _held_bauen() -> void:
 	var eigen := "held"

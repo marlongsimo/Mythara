@@ -5,6 +5,7 @@
  *
  * Reihenfolge bei jedem Angriff (siehe treffen): 1 prüfen (Reichweite, Sicht) · 2 Trefferwurf · 3 Schadenswurf · 4 Boni · 5 Block und Schutz · 6 Leben
  */
+import { ANGRIFFSCLIPS } from "./angriffsclips";
 import { Ausdauer } from "./sprint";
 const UMWEG = 4; /* Felder: so viel länger darf der Umweg eines Gegners sein */
 import { GEHEN_TEMPO, SPRINT_TEMPO_FELDER, feldAbstand, schrittLaenge, nahkampfFeld, kreuzFelder, mitte, inMitte, richtungsSchritt, schrittFrei } from "./feld";
@@ -534,7 +535,10 @@ export class Sim {
   /** Treffer je Grundangriff: 1, beim Boss nach seiner Phase (BossPhase.hiebe) */
   private hiebeVon(w: Wesen): number { if (!w.boss) return 1; const B = BOSSE[w.typ], P = B && B.phasen[w.boss.phase]; return Math.max(1, Math.min(5, Math.floor((P && P.hiebe) || 1))); }
   private ausloesen(w: Wesen, z: Wesen): void {
-    const A = this.waffe(w); { const b = w.kw ? w.kw.waffe.bewegung : MONSTER[w.typ] && MONSTER[w.typ].bewegung; this.ev.push(b ? { a: "hieb", id: w.id, b } : { a: "hieb", id: w.id }); } /* 17.12.: Bewegungsname des Angriffs (Helden nach Waffe, Gegner nur mit eigenem Namen) */
+    const A = this.waffe(w);
+    const b = ANGRIFFSCLIPS.waehle(w, w.kw?.waffe.clipWaffe, w.held ? undefined : w.typ, w.boss?.phase)
+      ?? (w.kw ? w.kw.waffe.bewegung : MONSTER[w.typ] && MONSTER[w.typ].bewegung);
+    this.ev.push(b ? { a: "hieb", id: w.id, b } : { a: "hieb", id: w.id });
     if (A.art === "heil") { if (z.team === w.team && abstand(w, z) <= A.reich + 1) this.heilen(z, A.schaden[0] + this.zf() * (A.schaden[1] - A.schaden[0]), w); return; }
     if (z.tot || !this.inReich(w, z, A, true)) return; // wer inzwischen weg ist, wird nicht getroffen
     const sp = w.held && w.kw && w.spezMark ? this.spezialNehmen(w, z) : undefined;

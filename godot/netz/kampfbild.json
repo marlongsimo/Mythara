@@ -2,6 +2,7 @@
   "blick_ms": 1500,
   "blick_reichweite": 4.5,
   "spezial_dauer": 1.2,
+  "clips": {"held": {}, "spieler": {}, "gegner": {}},
   "waffen": {"schwert": "stich", "bogen": "bogen", "stab": "zauber_stab"},
   "spezial": {"ranken": "Rankengriff", "bruch": "Steinbruch", "wirbelwind": "Wirbelwind", "arkansiegel": "Arkan-Siegel", "eisenschuss": "Eisenschuss"},
   "boss": ["bossphase", "trinken", "schweben", "landen", "stil", "flackern", "eingraben", "boee", "knall", "aufgabe"],

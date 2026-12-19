@@ -9,6 +9,7 @@ cd "$(dirname "$0")/.."
 TESTS=(
   kampfbalance
   bossangriffe
+  angriffsclips
   handwerk-balance
   spielschalter
   quest-waldland-daten

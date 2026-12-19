@@ -8,6 +8,7 @@ from pathlib import Path
 import shutil
 import subprocess
 import tempfile
+import sys
 from threading import Thread
 
 CI = Path(__file__).resolve().parent
@@ -39,10 +40,21 @@ Inhalte="*res://Inhalte.gd"
     (projekt / "sprache.gd").write_text('extends Node\nvar sprache := "de"\n')
     (projekt / "pack.gd").write_text('''extends SceneTree
 func _initialize():
+    # Nur eine Positionsspur, ohne Skript, Methodenaufruf oder gepackte Szene.
+    var clip := Animation.new()
+    clip.length = 1.0
+    var spur := clip.add_track(Animation.TYPE_POSITION_3D)
+    clip.track_set_path(spur, NodePath("."))
+    clip.position_track_insert_key(spur, 0.0, Vector3.ZERO)
+    clip.position_track_insert_key(spur, 1.0, Vector3(4, 0, 0))
+    if ResourceSaver.save(clip, "res://quelle.res") != OK:
+        quit(1)
+        return
     var pack := PCKPacker.new()
     pack.pck_start("probe.pck")
     pack.add_file("res://netz/test_inhalt.json", "marker.json")
     pack.add_file("res://netz/einstellungen.json", "update.json")
+    pack.add_file("res://effekte/probe_clip.res", "quelle.res")
     pack.flush()
     quit()
 ''')
@@ -58,7 +70,10 @@ func _initialize():
     (projekt / "marker.json").write_text('{"probe":42}')
     lauf("--import")
     lauf("-s", "pack.gd")
+    (projekt / "quelle.res").unlink()  # Nur der Download darf den Clip bereitstellen.
+    subprocess.run([sys.executable, str(CI / "pck_pruefen.py"), str(projekt)], check=True)
     daten = (projekt / "probe.pck").read_bytes()
+    (projekt / "probe.pck").unlink()
     sha = hashlib.sha256(daten).hexdigest()
     datei = "probe." + sha[:8] + ".pck"
     web = root / "web"
@@ -80,10 +95,17 @@ func _initialize():
                 log = lauf("res://ci/inhalte_test.tscn", "--", "inhalte")
                 for phase, stand in (("vorher", vorher), ("nachher", nachher)):
                     abstand = 13 if stand else 6
+                    clip = "abgespielt" if stand else "fehlt"
+                    assert f"CLIP {phase}: {clip}" in log, log
                     assert f"HUD {phase}: {abstand}" in log, log
                     assert f"INHALTE {phase}: Version '{stand}'" in log, log
                 assert ('INHALTE Marker-Inhalt: {"probe":42}' in log) == bool(nachher), log
 
+            for sperre in ({"format": 2}, {"godot": "4.7.0"}):
+                schreiben(ziel / "T1/manifest.json", {**man, **sperre})
+                pruefen(120, "", "")
+                assert not list((root / "user").rglob("*.pck"))
+            schreiben(ziel / "T1/manifest.json", man)
             pruefen(119, "", "")
             assert not list((root / "user").rglob("*.pck"))
             pruefen(120, "", "T1")
@@ -98,4 +120,4 @@ func _initialize():
 if __name__ == "__main__":
     with tempfile.TemporaryDirectory() as temp:
         test(Path(temp))
-    print("Inhaltsupdate, Wiederstart, Build-Grenzen und Rückfall erfolgreich")
+    print("Inhaltsupdate, Animationsclip, Wiederstart, Build-Grenzen und Rückfall erfolgreich")

@@ -23,6 +23,7 @@ python3 bauen_glb.py   # übrige glb-Objektmodelle aus daten/welt/objekte.json (
 # Gegnerbilder für die Jagdaufträge (Etappe 1, hud/fenster_jagd.gd): die Wiki-Bilder des Web-Spiels (img/wiki/gegner) – erzeugt, nicht eingecheckt
 mkdir -p hud/bilder/gegner && cp ../img/wiki/gegner/*.webp hud/bilder/gegner/
 "$GODOT" --headless --path . --import
+"$GODOT" --headless --path . -s ci/angriffsclips_pruefen.gd
 # Skript-Prüfung: ein Parse-Fehler in einem Skript lässt das Spiel nach „Ins Spiel“ abstürzen – dann abbrechen
 LOG="${RUNNER_TEMP:-/tmp}/skript.log"
 for a in "offline" "offline n=0"; do
