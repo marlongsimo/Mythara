@@ -15,6 +15,7 @@ import { kontorBei, marktAn, MARKT_PLAETZE, MARKT_PREIS_MAX, MARKT_MENGE_MAX, MA
 import { weltVonKennung } from "../../shared/etappen";
 import { spielschalter } from "./spielschalter";
 import { echt } from "./adminstand";
+import { ADMIN_PROZESS } from "./adminschutz";
 import { marktVorrat, marktEntnehmen, marktInRucksack, marktInBank, bezahlen, aufnehmen } from "./inventar";
 
 type Sb = (pfad: string, init?: RequestInit) => Promise<unknown>;
@@ -46,6 +47,7 @@ async function meldungenSchicken(sb: Sb, nutzer: string, dbNutzer: string, w: st
 
 /** Beim Anmelden: Meldungen seit dem letzten Mal (Nutzer 30.11.: gesammelt im Chat) */
 export async function marktAnmelden(sb: Sb, nutzer: string): Promise<void> {
+  if (ADMIN_PROZESS) return;
   if (!marktAn(process.env.HANDELSKONTOR, welt(nutzer))) return;
   try { await meldungenSchicken(sb, nutzer, echt(nutzer), welt(nutzer)); } catch (x) { console.error("Markt-Meldungen:", (x as Error).message); } }
 
@@ -55,6 +57,7 @@ async function standSchicken(sb: Sb, s: MarktSpieler, k: Kontor): Promise<void> 
 
 /** Eine Markt-Nachricht. Zurück: Fehlertext für den Chat oder null */
 export async function marktNachricht(sb: Sb, s: MarktSpieler, e: Record<string, unknown>): Promise<string | null> {
+  if (ADMIN_PROZESS) return "Auf dem getrennten Adminserver ist das Handelskontor geschlossen.";
   const w = welt(s.nutzer); if (!marktAn(process.env.HANDELSKONTOR, w)) return "Das Handelskontor ist noch geschlossen.";
   if (s.gast) return "Handeln am Kontor geht mit Konto (Menü → Anmelden).";
   const k = s.wx !== undefined && s.wy !== undefined ? kontorBei(s.wx, s.wy) : null; if (!k) return "Geh näher an ein Handelskontor.";

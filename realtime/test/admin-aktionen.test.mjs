@@ -64,7 +64,12 @@ try {
     check(a.alle.slice(vor2).some((m) => m.t === "chat" && /Fenster: ok/.test(m.text) && /"menge":5/.test(m.text)), "Knopf der App kommt beim Server an (mit Werten)"); }
   const a1 = await verbinden(TA, ""); await warte(2500);
   r = await aktion(a1, { t: "admin_aktion", id: "ladungen_auffuellen" }); check(r && !r.ok, "derselbe Admin in Riftmere 1: abgelehnt");
-  const b = await verbinden(TB, "admin"); await warte(2500);
+  const abgewiesen = await verbinden(TB, "admin");
+  const code = await Promise.race([new Promise(resolve => abgewiesen.ws.once("close", resolve)), warte(5000).then(() => null)]);
+  check(code === 4403 && !abgewiesen.alle.some(m => ["ich", "weltid", "inventar", "admin_aktionen"].includes(m.t)),
+    "Nicht-Admin: Adminwahl abgelehnt, keine Sitzung in Riftmere 1");
+  abgewiesen.ws.close();
+  const b = await verbinden(TB, ""); await warte(2500);
   r = await aktion(b, { t: "admin_aktionen" }); check(r && !r.ok && !r.liste, "Nicht-Admin: keine Liste");
   a.ws.close(); a1.ws.close(); b.ws.close(); await warte(500);
 } finally { srv.kill(); sb.close(); }

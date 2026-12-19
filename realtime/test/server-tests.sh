@@ -245,6 +245,7 @@ TESTS=(
   admin-stand
   admin-speicher
   admin-spielstand-welt
+  admin-isolation
   admin-aktionen
   etappen
   etappen-welt

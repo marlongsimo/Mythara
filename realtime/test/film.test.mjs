@@ -84,11 +84,15 @@ let f = 0; const check = (ok, t) => { console.log((ok ? "✓ " : "✗ ") + t); i
     za.ws.close(); zb.ws.close(); a.ws.close(); b.ws.close(); await new Promise((r) => setTimeout(r, 1500));
     /* 3. Admin-Welt „Riftmere Admin“ */
     const weltSpieler = (token, wahl) => new Promise((fertig) => { const ws = new WebSocket("ws://localhost:8992/?welt=1&ort=waldmark" + (wahl ? "&weltid=" + wahl : ""), { origin: "http://localhost:8765" }), x = { ws, alle: [] };
+      ws.on("close", code => { x.code = code; });
       ws.on("message", (r) => x.alle.push(JSON.parse(String(r)))); ws.on("open", () => { ws.send(JSON.stringify({ t: "anmeldung", token, geraet: "test-" + token.slice(4, 8) })); fertig(x); }); });
-    const A2 = await weltSpieler("tok_anna_" + "x".repeat(30), "admin"), B2 = await weltSpieler("tok_ben__" + "x".repeat(30), "admin"), C2 = await weltSpieler("tok_carl_" + "x".repeat(30), ""); await new Promise((r) => setTimeout(r, 2500));
+    const A2 = await weltSpieler("tok_anna_" + "x".repeat(30), "admin"), abgewiesen = await weltSpieler("tok_ben__" + "x".repeat(30), "admin"), C2 = await weltSpieler("tok_carl_" + "x".repeat(30), ""); await new Promise((r) => setTimeout(r, 2500));
     const wid = (x) => (x.alle.find((m) => m.t === "weltid") || {}).id, ichId = (x) => (x.alle.find((m) => m.t === "ich") || {}).id;
     check(wid(A2) === "admin" && A2.alle.some((m) => m.t === "film" && m.studio === true), "Admin wählt Riftmere Admin: drin, Filmmodus gleich an (studio)");
-    check(wid(B2) === "beta" && B2.alle.some((m) => m.t === "chat" && /nur für Admins/.test(m.text || "")), "kein Admin: bleibt in Riftmere 1 (mit Hinweis)");
+    check(abgewiesen.code === 4403 && !wid(abgewiesen) && !ichId(abgewiesen), "kein Admin: Adminwahl abgewiesen, kein Wechsel nach Riftmere 1");
+    const B2 = await weltSpieler("tok_ben__" + "x".repeat(30), "");
+    await new Promise((r) => setTimeout(r, 1200));
+    check(wid(B2) === "beta", "Ben kann Riftmere 1 weiterhin ausdrücklich betreten");
     for (const x of [A2, B2, C2]) x.ws.send(JSON.stringify({ t: "pos", x: 50, y: 50, wx: 6000, wy: 6000 })); await new Promise((r) => setTimeout(r, 2500));
     const sieht = (x, id) => x.alle.some((m) => m.t === "spieler" && (m.liste || []).some((o) => o && o.i === id));
     check(sieht(B2, ichId(C2)) && sieht(C2, ichId(B2)), "Gegenprobe: Ben und Carla (beide Riftmere 1) sehen sich");

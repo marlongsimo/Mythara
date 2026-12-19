@@ -6,8 +6,10 @@
  *  – harmlose Lesezugriffe (Profil-Name, Admin-Liste, Freunde) → mit der echten Kennung durchgereicht (nur lesen)
  *  – Wertung (Bosssiege, Sammelbuch, Statistik): Admin-Zeilen fallen weg, der Rest geht durch
  *  – alles andere mit einer Admin-Kennung: BLOCKIERT (nie ins echte Konto), mit Meldung im Protokoll
- * Das echte Konto wird in der Admin-Welt also weder gelesen noch geschrieben (bis auf Aussehen und Startwaffe beim allerersten Anlegen des Stands).
+ * Das echte Konto wird in der Admin-Welt also weder gelesen noch geschrieben (nur im Mischbetrieb stammen Aussehen und Startwaffe beim ersten Anlegen vom echten Helden).
  */
+import { ADMIN_PROZESS } from "./adminschutz";
+
 export type Sb = (pfad: string, init?: RequestInit) => Promise<unknown>;
 export const ADMIN_VOR = "admin:";
 export const virtuell = (id: string): string => (id.startsWith(ADMIN_VOR) ? id : ADMIN_VOR + id);
@@ -34,17 +36,45 @@ export function frischerStand(aussehen?: Record<string, unknown> | null): AdminS
 /* ---------- Speicher: ein Dokument je Admin (echte Kennung), verzögert gesichert ---------- */
 const staende = new Map<string, AdminStand>(), laedt = new Map<string, Promise<AdminStand>>(), offen = new Map<string, ReturnType<typeof setTimeout>>();
 let sbEcht: Sb | null = null;
-/** Stand eines Admins (echte oder virtuelle Kennung) – beim ersten Mal aus rpg_admin_stand, sonst frisch angelegt */
+const objekt = (v: unknown): v is Record<string, unknown> => !!v && typeof v === "object" && !Array.isArray(v);
+/** Nur eine erfolgreiche, leere Abfrage bedeutet Erstanmeldung. Andernfalls
+ * würde ein Ersatzstand beim nächsten Speichern das Original überschreiben. */
+async function standAbrufen(e: string): Promise<AdminStand> {
+  const sb = sbEcht;
+  if (!sb) throw new Error("Admin-Datenbank nicht eingerichtet");
+  const zeilen = await sb(`/rest/v1/rpg_admin_stand?user_id=eq.${e}&select=stand`);
+  if (!Array.isArray(zeilen) || zeilen.length > 1) throw new Error("Admin-Stand: unerwartete Datenbankantwort");
+  if (zeilen.length === 1) {
+    const st = zeilen[0]?.stand as AdminStand | undefined;
+    if (!st || st.v !== 1 || !objekt(st.held) || !objekt(st.held.quests) || !objekt(st.ep) || !Array.isArray(st.siege))
+      throw new Error("Admin-Stand: unbekanntes oder unvollständiges Format");
+    const inv = st.held.inventar;
+    if (inv !== null && (!objekt(inv) || !objekt(inv.angelegt) || !Array.isArray(inv.rucksack)))
+      throw new Error("Admin-Stand: ungültiges Inventar");
+    return st;
+  }
+  // Der getrennte Adminprozess liest niemals aus dem regulären Helden.
+  const personen = ADMIN_PROZESS ? [] : await sb(`/rest/v1/rpg_held?user_id=eq.${e}&select=geschlecht,frisur,bart,haarfarbe,hautfarbe,waffe`);
+  if (!Array.isArray(personen) || personen.length > 1 || (personen.length && !objekt(personen[0])))
+    throw new Error("Admin-Stand: Aussehen konnte nicht geladen werden");
+  const frisch = frischerStand(personen[0]);
+  merken(e);
+  return frisch;
+}
+
+/** Parallele Zugriffe teilen eine Abfrage. Nach einem Fehler bleibt der Cache leer und die nächste Anmeldung versucht es erneut. */
 export function standLaden(id: string): Promise<AdminStand> {
-  const e = echt(id), da = staende.get(e); if (da) return Promise.resolve(da); const l = laedt.get(e); if (l) return l;
-  const p = (async () => { const sb = sbEcht; let st: AdminStand | null = null;
-    if (sb) { const z = (await sb(`/rest/v1/rpg_admin_stand?user_id=eq.${e}&select=stand`).catch((x) => { console.error("Admin-Stand laden (Migration 061 eingespielt?):", (x as Error).message); return null; })) as { stand: AdminStand }[] | null;
-      if (z && z[0] && z[0].stand && z[0].stand.v === 1) st = z[0].stand; } /* ohne Tabelle: frischer Stand nur im Speicher – das echte Konto bleibt trotzdem unberührt */
-    if (!st) { let aussehen: Record<string, unknown> | null = null; /* nur beim allerersten Mal: Aussehen und Startwaffe des echten Helden (nur lesen) */
-      if (sb) { const r = (await sb(`/rest/v1/rpg_held?user_id=eq.${e}&select=geschlecht,frisur,bart,haarfarbe,hautfarbe,waffe`).catch(() => [])) as Record<string, unknown>[]; aussehen = (r && r[0]) || null; }
-      st = frischerStand(aussehen); staende.set(e, st); merken(e); }
-    staende.set(e, st); return st; })().finally(() => laedt.delete(e));
-  laedt.set(e, p); return p; }
+  const e = echt(id), da = staende.get(e);
+  if (da) return Promise.resolve(da);
+  const laufend = laedt.get(e);
+  if (laufend) return laufend;
+  const p = standAbrufen(e).then(st => {
+    staende.set(e, st);
+    return st;
+  }).finally(() => laedt.delete(e));
+  laedt.set(e, p);
+  return p;
+}
 /** Stand ersetzen (Voreinstellung, Zurücksetzen) – Aufrufer laden danach Inventar/Quests neu */
 export function standSetzen(id: string, st: AdminStand): void { staende.set(echt(id), st); merken(echt(id)); }
 /** geladener Stand (oder undefined) */

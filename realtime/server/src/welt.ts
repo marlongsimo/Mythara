@@ -12,7 +12,7 @@ import { zeitaufgaben, aufgabenMeldung } from "./inventar";
 import { botAktion, botSitzung } from "./botmerker";
 import { uebersetzen, istSprache, istVorlage, type Sprache } from "../../shared/sprache";
 import { spielerDeltaVon, sQuelle, type SQuelle, type SEintrag } from "../../shared/spielerdelta";
-import { weltZuordnungSetzen, WELT_HIER, weltVonNutzer } from "./weltzuordnung";
+import { weltZuordnungSetzen, WELT_HIER, NUR_ADMIN_WELT, weltVonNutzer } from "./weltzuordnung";
 import { teilAn, weltVonKennung, etappenIn } from "../../shared/etappen";
 import { steinFreiStand } from "../../shared/splitternetzfrei";
 import { statAktiv, statSitzung, statSitzungEnde, statLadezeit, statBildzeit } from "./statistik";
@@ -83,7 +83,7 @@ import { aussehenNachricht } from "./aussehen";
 /** Das Aussehen der Spieler je Konto (für die Kampfgebiete: dort zeigt der Server es den anderen Helden) */
 export const aussehenJe = new Map<string, Held>();
 
-export interface WeltHilfen { nutzerAus(token: string): Promise<string | null>; sb(pfad: string, init?: RequestInit): Promise<unknown>; epLesen(nutzer: string): Promise<Record<string, number>>; gruppeHat(code: string, nutzer: string): boolean; /** Zonen Stufe 3: Kampfkanal über diese Verbindung öffnen (kanal.ts) */ kanalAuf?(k: Kanal, q: string): void }
+export interface WeltHilfen { nutzerAus(token: string): Promise<string | null>; sb(pfad: string, init?: RequestInit): Promise<unknown>; epLesen(nutzer: string): Promise<Record<string, number>>; gruppeHat(code: string, nutzer: string): boolean; /** Zonen Stufe 3: Kampfkanal über diese Verbindung öffnen (kanal.ts) */ kanalAuf?(k: Kanal, q: string, adminNutzer?: string): void }
 interface Spieler { /** Position nur vom Server (16.12.): Region, in der zuletzt „zurück“ gemeldet wurde, und die letzte freie Stelle */ sperreGemeldet?: string; frei?: { x: number; y: number; region: string };
   /** #212: Admin (rpg_admins) – Filmmodus und Film-Befehle */ admin?: boolean; /** #212: in der Admin-Welt „Riftmere Admin“ (Filmstudio: eigene Zonen, nichts zählt) */ welt?: "admin"; /** arbeitet gerade (#67, shared/arbeit.ts) */ w?: Arbeit; id: number; ws: WebSocket; nutzer: string; gast: boolean; name: string; held: string; /** gewähltes Aussehen und Startwaffe (Heldeneditor) */ a?: Held; stufe: number; ort: string; x: number; y: number; b: number; l: number; lp: number; max: number; raum: string;
   chat: number[]; /** Seitenkennung des Geräts (ein Konto spielt nur auf einem Gerät) */ geraet?: string; /** wen er zuletzt in Sichtweite hatte (Ids) */ sichtKey?: string; /** Namen, die dieser Spieler blockiert hat (seine Nachrichten sieht er nicht) */ blockiert?: Set<string>; geaendert: boolean; zuletzt: number; wx?: number; wy?: number; gemerkt?: string; /** Inventar: abmelden vom Hörer; zuletzt geschickter Boden */ invAus?: () => void; boden?: string; /** Quests: abmelden vom Hörer */ questAus?: () => void }
@@ -121,12 +121,12 @@ ADMIN_WELT_ERLAUBT.add("admin_stand"); /* Migration 061: Spielstand der Admin-We
 for (const t of ["aufheben", "berg", "fisch", "holz", "kraut", "licht", "pflanze", "wurm" /* Weltzustand je Welt (Entscheidung des Nutzers 07.12.): Sammeln und Bodenbeute nur in der eigenen Welt */, "abholen", "antwort", "bank", "beten", "bosswahl", "faehre", "handel", "handwerk", "grotte", "held", "inv", "jagd", "kaufen", "verkaufen", "qding", "rede", "salon", "schiff", "schmuck", "splitterstein", "teleport", "wegstein"]) ADMIN_WELT_ERLAUBT.add(t);
 /** #212: In welcher Welt ist dieses Konto? (für die Kampfzonen: eigene Zonen der Admin-Welt) */
 weltZuordnungSetzen((nutzer) => { for (const s of spieler) if (s.nutzer === nutzer) return s.welt === WELT_ADMIN ? "admin" : WELT_HIER; return undefined; }); /* Tod und Weltzustand je Welt (weltzuordnung.ts) */
-export function weltVon(nutzer: string): "admin" | "" { for (const s of spieler) if (s.nutzer === nutzer && s.welt === WELT_ADMIN) return WELT_ADMIN; return ""; }
+export function weltVon(nutzer: string): "admin" | "" { for (const s of spieler) if (s.nutzer === nutzer && s.welt === WELT_ADMIN && s.admin && s.ws.readyState === WebSocket.OPEN) return WELT_ADMIN; return ""; }
 /** #212: Ist dieses Konto gerade als Admin in der Welt angemeldet (Freigabe beim Anmelden geprüft)? Für Film-Befehle über den Kampfkanal */
-export function adminInWelt(nutzer: string): boolean { for (const s of spieler) if (s.nutzer === nutzer && s.admin) return true; return false; }
+export function adminInWelt(nutzer: string): boolean { for (const s of spieler) if (s.nutzer === nutzer && s.admin && s.ws.readyState === WebSocket.OPEN) return true; return false; }
 /** #212: Ist dieses Konto Admin (Tabelle rpg_admins, wie rpg_ist_admin)? Einmal je Anmeldung; bei Fehlern nein */
 export async function istAdmin(sb: WeltHilfen["sb"], nutzer: string): Promise<boolean> { nutzer = echt(nutzer); /* auch für die Kennung der Admin-Welt */ if (!/^[0-9a-f-]{36}$/i.test(nutzer)) return false;
-  const r = await sb("/rest/v1/rpg_admins?select=user_id&user_id=eq." + nutzer).catch(() => null); return Array.isArray(r) && r.length > 0; }
+  const r = await sb("/rest/v1/rpg_admins?select=user_id&user_id=eq." + nutzer).catch(() => null); return Array.isArray(r) && r.some(zeile => zeile?.user_id === nutzer); }
 aufgabenMeldung(systemAn);
 export function systemAn(nutzer: string, text: string): number { let n = 0; for (const s of spieler) if (s.nutzer === nutzer) { senden(s, { t: "chat", kanal: "system", text, zeit: Date.now() }); n++; } return n; }
 /* Regel des Nutzers (16.12., Build 114: Osthof-NPCs antworteten nicht): wer „Sprechen“ zeigt, bekommt IMMER eine Antwort. Lehnt der Questmotor ab
@@ -320,21 +320,35 @@ function system(ort: string, text: string, ausser?: Spieler) { for (const s of a
 
 /** Bot-Markierung (16.12.): diese Nachrichten zählen als Aktion (Sammeln, Handwerk) */
 const BOT_TATEN = new Set(["holz", "berg", "kraut", "fisch", "wurm", "licht", "pflanze", "handwerk"]);
-export function weltVerbindung(ws: WebSocket, url: URL, H: WeltHilfen): void { weltH = H;
+export function weltVerbindung(ws: WebSocket, url: URL, H: WeltHilfen): void {
+  const welten = url.searchParams.getAll("weltid");
+  const weltWahl = welten[0] === WELT_ADMIN;
+  if (welten.length > 1 || (NUR_ADMIN_WELT && !weltWahl)) { ws.close(4403, "welt nicht erlaubt"); return; }
+  let anmeldungLaeuft = false;
+  weltH = H;
   if (url.searchParams.get("sd") === "1" && process.env.SPIELERD !== "aus") SD.set(ws, { stand: null });
   if (!holzBereit) { holzBereit = true; holzEinrichten({ sb: H.sb, senden: (x, m) => senden(x as Spieler, m), alle: () => spieler }); bergEinrichten({ sb: H.sb, senden: (x, m) => senden(x as Spieler, m), alle: () => spieler });
     pflanzenEinrichten({ sb: H.sb, senden: (x, m) => senden(x as Spieler, m), alle: () => spieler }); lichterEinrichten({ sb: H.sb, senden: (x, m) => senden(x as Spieler, m), alle: () => spieler }); fischEinrichten({ sb: H.sb, senden: (x, m) => senden(x as Spieler, m), alle: () => spieler }); krautEinrichten({ sb: H.sb, senden: (x, m) => senden(x as Spieler, m), alle: () => spieler }); wurmEinrichten({ sb: H.sb, senden: (x, m) => senden(x as Spieler, m), alle: () => spieler }); handwerkEinrichten({ sb: H.sb, senden: (x, m) => senden(x as Spieler, m) }); grotteEinrichten({ sb: H.sb, senden: (x, m) => senden(x as Spieler, m), versetzen: (x, px, py) => { const sp = x as Spieler; alleStop(sp); teleportZiel(H, sp.nutzer, px, py, weltRegionBei(px, py)); sp.wx = px; sp.wy = py; senden(sp, { t: "zurueck", x: px, y: py }); } }); grotteUhr(); } /* Holzfällerei (holz.ts): einmal einrichten */
-  const weltWahl = url.searchParams.get("weltid") === WELT_ADMIN; /* #212: der Browser möchte in die Admin-Welt – der Server prüft das Recht */
   const ort = url.searchParams.get("ort") || ""; if (!WELTORTE.has(ort)) { ws.close(4400, "ort unbekannt"); return; } if (spieler.size >= MAX_WELT) { ws.close(1013, "voll"); return; }
   let ladezeitDa = false, bildzeitZuletzt = 0, bildzeitEnde = false; let s: Spieler | null = null; const frist = setTimeout(() => { if (!s) ws.close(4401, "keine anmeldung"); }, 20000); /* 20 s: die 3D-Welt verbindet schon beim Laden (Ladezeit 01.12.), schwache Geräte stehen beim Übersetzen der Shader kurz still */ let fenster = Date.now(), n = 0;
   const kanal: { k: Kanal | null } = { k: null }; /* Zonen Stufe 3: die Kampfwelt als Kanal dieser Verbindung */
   ws.on("message", async (roh) => {
     { const t = String(roh); if (t === '{"t":"puls"}') { if (ws.readyState === WebSocket.OPEN) ws.send('{"t":"puls"}'); return; } /* Wachhund des Browsers: sofort antworten, zählt nicht als Aktivität */
-      if (kanalRahmen(ws, t, kanal, (k, q) => { if (H.kanalAuf) H.kanalAuf(k, q); else k.close(4400, "kein kanal"); })) { if (s) s.zuletzt = Date.now(); return; } } /* vor dem Überflutungsschutz: Kampfeingaben haben ihren eigenen */
+      if (kanalRahmen(ws, t, kanal, (k, q) => {
+        // Auch verzögert geöffnete Kanäle brauchen die bestätigte, noch offene Admin-Sitzung.
+        if (weltWahl && (!s || !spieler.has(s) || s.welt !== WELT_ADMIN || !s.admin || !istVirtuell(s.nutzer) || ws.readyState !== WebSocket.OPEN)) {
+          k.close(4403, "admin-anmeldung erforderlich"); return;
+        }
+        if (H.kanalAuf) H.kanalAuf(k, q, weltWahl ? s?.nutzer : undefined); else k.close(4400, "kein kanal"); })) { if (s) s.zuletzt = Date.now(); return; } } /* vor dem Überflutungsschutz: Kampfeingaben haben ihren eigenen */
     const jetzt = Date.now(); if (jetzt - fenster > 1000) { fenster = jetzt; n = 0; } if (++n > 30) return; /* Schutz vor Überflutung */
     let e: { wahl?: unknown; alle?: unknown; platzhalter?: unknown; typ?: string; ziel?: string; rezept?: string; tab?: unknown; fach?: unknown; j?: unknown; nach?: unknown; laden?: string; g?: string; anName?: string; namen?: unknown; ort?: unknown; geraet?: string; wieder?: boolean; n?: string; menge?: unknown; was?: string; angenommen?: boolean; t?: string; token?: string; held?: string; aussehen?: unknown; raum?: string; x?: number; y?: number; wx?: number; wy?: number; b?: number; l?: number; lp?: number; max?: number; kanal?: string; text?: string; an?: number; tat?: string; i?: number; platz?: string; id?: number; ids?: number[]; npc?: string; a?: string };
     try { e = JSON.parse(String(roh)); } catch { return; }
-    if (!s) { if (e.t !== "anmeldung") return; if (istSprache((e as { sprache?: unknown }).sprache)) sprachen.set(ws, (e as { sprache: Sprache }).sprache);
+    if (!s) {
+      // Das nächste message-Ereignis kann bereits während der ersten Tokenprüfung eintreffen.
+      if (e?.t !== "anmeldung" || anmeldungLaeuft || ws.readyState !== WebSocket.OPEN) return;
+      anmeldungLaeuft = true;
+      if (weltWahl && (typeof e.token !== "string" || !e.token.trim())) { ws.close(4403, "admin-anmeldung erforderlich"); return; }
+      if (istSprache((e as { sprache?: unknown }).sprache)) sprachen.set(ws, (e as { sprache: Sprache }).sprache);
       if (anmeldungZu()) { try { ws.send(JSON.stringify(updateStand())); ws.close(4503, "update"); } catch { /* zu */ } return; } /* #209: der Live-Gang läuft – erst mit dem neuen Stand wieder anmelden */
       if (!e.token) { /* Gast: sichtbar mit selbst gewähltem Helden, ohne Stufe, ohne Chat und ohne Speichern */
         if (!gaesteErlaubt(process.env.GAESTE)) { try { ws.send(JSON.stringify({ t: "gast_aus", text: GAESTE_TEXT })); ws.close(GAESTE_CODE, "gaeste aus"); } catch { /* zu */ } return; } /* Schalter Gastzugang (shared/gaeste.ts) */
@@ -342,13 +356,24 @@ export function weltVerbindung(ws: WebSocket, url: URL, H: WeltHilfen): void { w
         s = { id: naechste++, ws, nutzer: "", gast: true, a: a || undefined, name: "Gast " + (1000 + Math.floor(Math.random() * 9000)), held, stufe: 0, ort, x: 0, y: 0, b: 0, l: 0, lp: 0, max: 0, raum: "", chat: [], geaendert: true, zuletzt: jetzt };
         clearTimeout(frist); spieler.add(s); statAktiv(null); /* #217: Gäste nur gebündelt */ senden(s, { t: "ich", id: s.id, kann: SERVER_KANN, name: s.name, held: s.held, stufe: 0, ort, gast: true }); { const u = updateStand(), a = ankuendigung(); if (u) senden(s, u); if (a) senden(s, { t: "chat", kanal: "system", text: a, zeit: jetzt }); } /* #209: läuft der Countdown, gleich mitteilen */ console.log("Welt: Gast in", ort, "·", spieler.size, "unterwegs"); return; }
       let nutzer = await H.nutzerAus(String(e.token || "")).catch(() => null); if (!nutzer) { ws.close(4401, "anmeldung ungueltig"); return; }
-      /* Ein Konto, ein Gerät: den Sitz sofort nehmen, noch vor den Abfragen – wer zuerst kommt, bleibt; das spätere Gerät wird abgewiesen */
+      if (ws.readyState !== WebSocket.OPEN) return;
+      // Rechte vor Sitzreservierung und jeglichem Laden des Spielstands prüfen. Kein Wechsel ins echte Konto.
+      if (weltWahl && !await istAdmin(H.sb, nutzer)) { ws.close(4403, "admin-recht erforderlich"); return; }
+      if (ws.readyState !== WebSocket.OPEN) return;
+      /* Ein Konto, ein Gerät: Den Sitz mit der echten Konto-ID reservieren. */
       { const g = Sitz.geraetVon(e.geraet), b = Sitz.belegt(nutzer, g); if (b.belegt || !Sitz.nehmen(nutzer, g, ws)) { console.log("Welt: Anmeldung abgelehnt – Konto ist auf einem anderen Gerät"); belegtAbweisen(ws, b.belegt ? b.rest : null); return; }
         e.geraet = g; ws.once("close", (_c: number, grund: Buffer) => Sitz.los(ws, String(grund) === "abmelden")); }
       if (ws.readyState !== WebSocket.OPEN) return; /* während der Anmeldung schon wieder zu */
       /* Admin-Welt (Migration 061): ein Admin spielt dort unter „admin:<uuid>“ – alles Weitere (Held, Inventar, Quests, Stelle …) liest und schreibt die Weiche im eigenen Spielstand */
-      const adminWelt = weltWahl && (await istAdmin(H.sb, nutzer)); if (adminWelt) nutzer = virtuell(nutzer);
+      if (weltWahl) {
+        nutzer = virtuell(nutzer);
+        // Bei Lesefehlern nie mit einem vermeintlich leeren Inventar weiterarbeiten.
+        try { await standLaden(nutzer); }
+        catch { ws.close(1011, "admin-stand nicht erreichbar"); return; }
+        if (ws.readyState !== WebSocket.OPEN) return;
+      }
       if (![...spieler].some((o) => o.nutzer === nutzer)) await inventarFrisch(H.sb, nutzer); /* Tod und Weltwechsel (07.12.): Inventar frisch aus dem Konto – kein alter Stand aus einer anderen Welt */
+      if (ws.readyState !== WebSocket.OPEN) return;
       const [profil, aktiv, ep, stelle] = await Promise.all([
         H.sb(`/rest/v1/rpg_profiles?user_id=eq.${nutzer}&select=handle`).catch(() => []) as Promise<{ handle: string }[]>,
         H.sb(`/rest/v1/rpg_echtzeit_aktiver_held?user_id=eq.${nutzer}&select=held`).catch(() => null) as Promise<{ held: string }[] | null>, H.epLesen(nutzer).catch(() => ({})), H.sb(`/rest/v1/rpg_echtzeit_position?user_id=eq.${nutzer}&select=region,x,y,updated_at`).catch(() => []) as Promise<{ region: string; x: number | null; y: number | null }[]>]);
@@ -357,6 +382,7 @@ export function weltVerbindung(ws: WebSocket, url: URL, H: WeltHilfen): void { w
       const eigen = heldPruefen(await H.sb(`/rest/v1/rpg_held?user_id=eq.${nutzer}&select=*`).then((r) => { const z = (r as { geschlecht: string; frisur: string; bart: string; haarfarbe: string; hautfarbe: string; oberteil?: string; waffe: string; skill_geschick?: number; skill_staerke?: number; skill_fernkampf?: number; skill_magie?: number; skill_lp?: number; skill_defense?: number }[])[0];
         if (z) hl = heldenlevel(skillXpPruefen({ geschick: z.skill_geschick, staerke: z.skill_staerke, fernkampf: z.skill_fernkampf, magie: z.skill_magie, lp: z.skill_lp, defense: z.skill_defense }));
         return z ? { aussehen: { g: z.geschlecht, frisur: z.frisur, bart: z.bart, haar: z.haarfarbe, haut: z.hautfarbe, oberteil: z.oberteil }, waffe: z.waffe } : null; }).catch(() => null)) || heldPruefen(e.aussehen);
+      if (ws.readyState !== WebSocket.OPEN) return;
       let held = eigen ? satzVon(eigen) : aktiv && aktiv[0] && HELDEN[aktiv[0].held] ? aktiv[0].held : "";
       if (eigen && aktiv && (!aktiv[0] || aktiv[0].held !== held)) await H.sb("/rest/v1/rpc/rpg_echtzeit_held_setzen", { method: "POST", body: JSON.stringify({ p_user: nutzer, p_held: held }) }).catch((x) => console.error("Held setzen:", (x as Error).message));
       if (eigen) aussehenJe.set(nutzer, eigen);
@@ -366,13 +392,13 @@ export function weltVerbindung(ws: WebSocket, url: URL, H: WeltHilfen): void { w
       for (const o of [...spieler]) if (o.nutzer === nutzer) { spieler.delete(o); try { o.ws.close(4409, "anderswo angemeldet"); } catch { /* zu */ } } /* jede Person nur einmal in der Welt (hierher kommt nur dasselbe Gerät, etwa ein zweiter Tab – andere weist der Sitz ab) */
       const raum = typeof e.raum === "string" && /^[A-Z]{6}$/.test(e.raum) && H.gruppeHat(e.raum, nutzer) ? e.raum : "";
       s = { id: naechste++, ws, nutzer, gast: false, geraet: String(e.geraet || "").slice(0, 40) || undefined, a: eigen || undefined, name: (profil[0] && profil[0].handle) || "Wanderer", held, stufe: eigen && hl ? hl : stufeAusEp(Number((ep as Record<string, number>)[held]) || 0), ort, x: 0, y: 0, b: 0, l: 0, lp: 0, max: 0, raum, chat: [], geaendert: true, zuletzt: jetzt };
-      if (weltWahl) { if (adminWelt) { s.welt = WELT_ADMIN; s.admin = true; } else senden(s, { t: "chat", kanal: "system", text: "Riftmere Admin ist nur für Admins – du bist in Riftmere 1.", zeit: jetzt }); } /* #212 */
+      if (weltWahl) { s.welt = WELT_ADMIN; s.admin = true; }
       clearTimeout(frist); spieler.add(s); Sitz.drin(ws); if (!istVirtuell(nutzer)) botSitzung(nutzer, true); /* Bot-Markierung (16.12.) */
       if (!POSITION_APP) { const p0 = Array.isArray(stelle) && stelle[0] ? stellePos(stelle[0]) : null; if (p0 && p0.x !== null && p0.y !== null && !serverStelle.has(nutzer)) serverStelle.set(nutzer, { x: p0.x, y: p0.y });
         const P = serverStelle.get(nutzer); if (P) { s.wx = P.x; s.wy = P.y; } } /* Position nur vom Server (16.12.): bis der Held da ist, gilt die gemerkte Stelle */
       if (!istVirtuell(nutzer)) statSitzung(ws, nutzer); /* #217 – Admin-Welt nicht in der Spielerstatistik */ { const u = updateStand(), a = ankuendigung(); if (u) senden(s, u); if (a) senden(s, { t: "chat", kanal: "system", text: a, zeit: jetzt }); } /* #209: läuft der Countdown, gleich mitteilen */ senden(s, { t: "ich", id: s.id, kann: SERVER_KANN, name: s.name, held: s.held, stufe: s.stufe, ort, festerHeld: aktiv !== null, ...(Array.isArray(stelle) && stelle[0] ? { pos: stellePos(stelle[0]) } : {}), jetzt: Date.now() }); /* Position je Konto (Leitstelle 12.12.): mit Zeitpunkt (zeit) und Serveruhr (jetzt) – der Browser nimmt die neuere von Server und Gerät */
       system(ort, `${s.name} ist da.`, s); console.log("Welt:", s.name, "in", ort, "·", spieler.size, "unterwegs");
-      { const ich = s; void istAdmin(H.sb, nutzer).then((ja) => { if (!ja || !spieler.has(ich)) return; ich.admin = true; senden(ich, { t: "film", erlaubt: true, ...(ich.welt === WELT_ADMIN ? { studio: true } : {}) }); }); } /* #212 Filmmodus: nur Admins (rpg_admins); in der Admin-Welt gleich an */
+      { const ich = s; void (weltWahl ? Promise.resolve(true) : istAdmin(H.sb, nutzer)).then((ja) => { if (!ja || !spieler.has(ich)) return; ich.admin = true; senden(ich, { t: "film", erlaubt: true, ...(ich.welt === WELT_ADMIN ? { studio: true } : {}) }); }); } /* #212 Filmmodus: nur Admins (rpg_admins); in der Admin-Welt gleich an */
       senden(s, { t: "weltid", id: s.welt === WELT_ADMIN ? WELT_ADMIN : "beta" }); /* #212: in welcher Welt der Browser wirklich ist */
       senden(s, { t: "etappen", an: etappenIn(s.welt === WELT_ADMIN ? "admin" : "beta") }); /* Etappen je Welt (shared/etappen.ts): welche Etappen in dieser Welt gelten */
       senden(s, aussehenNachricht()); /* Leder-Look für alle: Server-Schalter LEDER=an|aus, Standard an (Nutzer 09.12.) */

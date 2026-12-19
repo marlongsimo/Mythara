@@ -2,7 +2,8 @@
  * Riftmere – eigener Spielstand der Admin-Welt, Ende zu Ende (Migration 061; server/src/adminstand.ts, adminvoreinstellung.ts).
  * Echter Spielserver gegen eine mitschreibende Ersatz-Datenbank: Admin wählt Voreinstellungen und setzt Werte nur in Riftmere Admin;
  * Gegenprobe: das echte Konto (rpg_held, Inventar, Quests, Skills …) wird dabei weder geschrieben noch – bis auf Aussehen/Startwaffe – gelesen;
- * in Riftmere 1 hat derselbe Admin seinen echten Stand und keinen Zugriff auf admin_stand; Nicht-Admins ebenso nicht.
+ * Im separaten Prozess für Riftmere 1 hat derselbe Admin seinen echten Stand und keinen Zugriff auf admin_stand.
+ * Eine unberechtigte Admin-Wahl wird auf beiden Servern abgelehnt.
  * Aufruf (im Ordner realtime, nach node build.mjs): node test/admin-spielstand-welt.test.mjs
  */
 import { build } from "esbuild"; import { tmpdir } from "node:os"; import { join } from "node:path";
@@ -24,11 +25,25 @@ const sb = createServer((req, res) => { let b = ""; req.on("data", (c) => (b += 
   if (req.url.startsWith("/rest/v1/rpg_held?")) return send(200, [{ geschlecht: "frau", frisur: "kurz", bart: "ohne", haarfarbe: "grau", hautfarbe: "hell", waffe: "schwert", inventar: null, quests: {}, questpunkte: 0, skill_geschick: 0, skill_staerke: 0, skill_fernkampf: 0, skill_magie: 0, skill_lp: 0, skill_defense: 0, created_at: "2026-01-01T00:00:00Z" }]);
   if (req.url.startsWith("/rest/v1/rpc/")) return send(200, true);
   send(200, []); }); }).listen(8961);
-const srv = spawn(process.execPath, ["server/dist/server.js"], { env: { ...process.env, PORT: "8962", SUPABASE_URL: "http://localhost:8961", SUPABASE_SERVICE_KEY: "sb_secret_test", ERLAUBTE_HERKUNFT: "http://localhost:8765" }, stdio: ["ignore", "pipe", "pipe"] });
-let srvLog = ""; srv.stdout.on("data", (d) => (srvLog += d)); srv.stderr.on("data", (d) => (srvLog += d));
+// Positionen nur im Testprozess vorgeben, wie beim Lauf über test/parallel.mjs.
+const starten = (welt) => spawn(process.execPath, ["server/dist/server.js"], { env: { ...process.env, POSITION_APP: "1", WELT: welt, WELT_NAME: welt, PORT: "8962", SUPABASE_URL: "http://localhost:8961", SUPABASE_SERVICE_KEY: "sb_secret_test", ERLAUBTE_HERKUNFT: "http://localhost:8765" }, stdio: ["ignore", "pipe", "pipe"] });
+let srvLog = "";
+function prozess(welt) {
+  const kind = starten(welt);
+  for (const stream of [kind.stdout, kind.stderr]) stream.on("data", d => { srvLog += d; });
+  return kind;
+}
+let srv = prozess("admin");
 const warte = (ms) => new Promise((r) => setTimeout(r, ms));
 const verbinden = (token, wahl) => new Promise((fertig) => { const ws = new WebSocket("ws://localhost:8962/?welt=1&ort=waldmark" + (wahl ? "&weltid=" + wahl : ""), { origin: "http://localhost:8765" }), x = { ws, alle: [] };
+  x.ende = new Promise(resolve => ws.once("close", resolve));
   ws.on("message", (r) => x.alle.push(JSON.parse(String(r)))); ws.on("open", () => { ws.send(JSON.stringify({ t: "anmeldung", token, geraet: "test-" + token.slice(4, 8) })); fertig(x); }); });
+async function abgelehnt(token, wahl, text) {
+  const x = await verbinden(token, wahl);
+  const code = await Promise.race([x.ende, warte(3000).then(() => null)]);
+  check(code === 4403 && !x.alle.some(m => ["ich", "weltid", "inventar", "admin_stand"].includes(m.t)), text + " (Code " + code + ")");
+  x.ws.close();
+}
 const frage = async (x, m) => { const vor = x.alle.length; x.ws.send(JSON.stringify({ t: "admin_stand", ...m })); for (let i = 0; i < 30; i++) { await warte(100); const a = x.alle.slice(vor).find((n) => n.t === "admin_stand"); if (a) return a; } return null; };
 const inv = (x) => [...x.alle].reverse().find((m) => m.t === "inventar");
 /** Zugriffe aufs echte Konto von Anna (A): alles mit ihrer echten Kennung außer Anmeldung, Admin-Liste, Profil und dem einmaligen Aussehen-Lesen */
@@ -53,20 +68,31 @@ try {
     const zahl = (txt, g) => (txt.match(new RegExp('"' + g + '"', "g")) || []).length, vorher = JSON.stringify((inv(a) || {}).inv || {});
     a.ws.send(JSON.stringify({ t: "pos", x: 1, y: 1, wx: L.x, wy: L.y })); await warte(300); a.ws.send(JSON.stringify({ t: "kaufen", laden: L.id, g: w.g })); await warte(900);
     const nachher = JSON.stringify((inv(a) || {}).inv || {}), gekauft = zahl(nachher, w.g) > zahl(vorher, w.g) && nachher !== vorher;
+    const bankSplitter = () => (inv(a)?.inv?.bank ?? []).reduce((summe, [g, n]) => summe + (g === "splitter" ? n : 0), 0);
+    const bankVorher = bankSplitter();
     a.ws.send(JSON.stringify({ t: "pos", x: 1, y: 1, wx: B.x, wy: B.y })); await warte(300); a.ws.send(JSON.stringify({ t: "bank", tat: "ein", g: "splitter", menge: 1000 })); await warte(900);
-    const iv = inv(a) || {}, bankSplitter = JSON.stringify(iv).match(/\["splitter",(\d+)/);
     check(gekauft, `Laden in Riftmere Admin: ${w.g} bei ${L.name} gekauft (bezahlt aus dem Admin-Stand)`);
-    check(bankSplitter && Number(bankSplitter[1]) >= 1000, "Bank in Riftmere Admin: 1.000 Splitter eingezahlt");
+    check(bankSplitter() === bankVorher + 1000, "Bank in Riftmere Admin: 1.000 Splitter eingezahlt");
     check(!a.alle.slice(vor).some((m) => m.t === "pet" && m.tat === "fund"), "kein Gründer-Pet aus der Admin-Welt");
     check(echtAnna(start2).length === 0 && !log.slice(start2).some((l) => l.url.includes("rpg_held_inventar_setzen") && l.body.includes(A)), "Gegenprobe: Laden und Bank schreiben nichts ins echte Konto"); }
   a.ws.close(); await warte(2600);
   check(adminStand.has(A) && adminStand.get(A).voreinstellung === "max" && !adminStand.has("admin:" + A) && !/Admin-Stand sichern/.test(srvLog), "gesichert in rpg_admin_stand unter der echten Kennung (ohne Fehler)");
+  await abgelehnt(TA, "", "Adminprozess lehnt Anmeldung ohne explizite Admin-Wahl ab");
+  await abgelehnt(TB, "admin", "Kein Adminrecht, kein Rückfall auf Riftmere 1");
+  check(!log.some(l => l.methode !== "GET" && !l.url.startsWith("/rest/v1/rpg_admin_stand?on_conflict=")), "Adminprozess schreibt nur den Admin-Spielstand");
+  if (srv.exitCode !== null || srv.signalCode !== null) throw Error("Adminserver vorzeitig beendet: " + srvLog.slice(-800));
+  const beendet = new Promise(resolve => srv.once("exit", resolve));
+  srv.kill();
+  await beendet;
+  srv = prozess("beta");
+  await warte(1300);
   console.log("\nDerselbe Admin in Riftmere 1, und ein Nicht-Admin");
   const a1 = await verbinden(TA, ""); await warte(2500);
   check((a1.alle.find((m) => m.t === "weltid") || {}).id === "beta" && !JSON.stringify(inv(a1) || {}).includes("1000000"), "Anna in Riftmere 1: ihr echter Stand (keine Admin-Splitter)");
   r = await frage(a1, { tat: "voreinstellung", name: "max" }); check(r && !r.ok && !r.stand, "Anna in Riftmere 1: admin_stand abgelehnt");
-  const b = await verbinden(TB, "admin"); await warte(2500); r = await frage(b, { tat: "lesen" });
-  { const ichB = (b.alle.find((m) => m.t === "ich") || {}).id; /* Handel: Anna (Riftmere 1) ↔ Ben (Riftmere 1) geht – Anna aus der Admin-Welt wäre „nicht hier“ (film.test) */ void ichB; } check((b.alle.find((m) => m.t === "weltid") || {}).id === "beta" && r && !r.ok, "Ben (kein Admin): bleibt in Riftmere 1, admin_stand abgelehnt");
+  await abgelehnt(TB, "admin", "Auch der reguläre Server lehnt die unberechtigte Admin-Wahl ab");
+  const b = await verbinden(TB, ""); await warte(2500); r = await frage(b, { tat: "lesen" });
+  { const ichB = (b.alle.find((m) => m.t === "ich") || {}).id; /* Handel: Anna (Riftmere 1) ↔ Ben (Riftmere 1) geht – Anna aus der Admin-Welt wäre „nicht hier“ (film.test) */ void ichB; } check((b.alle.find((m) => m.t === "weltid") || {}).id === "beta" && r && !r.ok, "Ben (kein Admin): explizite Anmeldung in Riftmere 1, admin_stand abgelehnt");
   check(!/Admin-Weiche: blockiert/.test(srvLog), "die Weiche musste nichts blockieren (alle Zugriffe bekannt)");
   a1.ws.close(); b.ws.close(); await warte(500);
 } finally { srv.kill(); sb.close(); }

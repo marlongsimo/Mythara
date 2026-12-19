@@ -74,6 +74,7 @@ const HALBE_SEK = Math.max(1, Math.round(TICK / 2));
 const KAMPAGNE_TICK = 20;
 /** Spieltakt nur in einzelnen Welten (Render, Wunsch des Nutzers 07.12.): SPIELTAKT_WELTEN=admin → die Zonen der Admin-Welt rechnen 2 Schritte/s, Riftmere 1 bleibt unverändert */
 const TAKT_WELTEN = new Set((taktSchalter("TAKT_WELTEN") || "").split(",").map((x) => x.trim()).filter(Boolean));
+import { ADMIN_PROZESS, adminRest } from "./adminschutz";
 import { weiche, virtuell, sichernAlle } from "./adminstand";
 
 /** Schalter, die Gegner kennen (MonsterDef.aggressivNach, #81) */
@@ -140,7 +141,7 @@ trankExtraMit((nutzer, ausdauer, kostet) => { for (const Z of zonen.values()) fo
 streuenMit((x, y) => { const K = KARTEN.welt, U = K && K.ursprung; if (!U) return { x, y }; const Z = zonen.get("welt");
   const sim = (Z || zoneHolen("welt", "welt")).sim; /* keine offene Welt: jetzt eröffnen (der Held kommt gleich hinein) */ const q = sim.ankunftStreuen({ x: x - U[0], y: y - U[1] }); return { x: q.x + U[0], y: q.y + U[1] }; });
 /* Sammelbuch (shared/sammelbuch.ts, Migration 058): erster Fund im Chat, Altbestand einmal je Konto (Merker) */
-sammelbuchEinrichten({ sb, ansage: (nutzer, text) => systemAn(nutzer, text), merker: (nutzer, m) => merkerDazu(sb, nutzer, m), merkerHat });
+if (!ADMIN_PROZESS) sammelbuchEinrichten({ sb, ansage: (nutzer, text) => systemAn(nutzer, text), merker: (nutzer, m) => merkerDazu(sb, nutzer, m), merkerHat });
 /* Jagdaufträge (Etappe 1, server/src/jagd.ts): Heldenlevel aus dem geladenen Helden; der Auftrag kommt an den Helden in der Simulation (×1,5 Kampf-XP je Treffer am Auftragsgegner) */
 jagdEinrichten({ sb, senden: (nutzer, m) => anNutzer(nutzer, m), frei: (nutzer, region) => !regionGesperrt(nutzer, region),
   level: (nutzer) => { for (const Z of zonen.values()) for (const p of Z.spieler) if (p.v1 && p.kampf && p.kampf.nutzer === nutzer && !p.zoneWeg) return heldenlevel(p.v1.xp); return stufeVon(nutzer) || 1; },
@@ -179,6 +180,7 @@ function zoneHolen(karte: string, ort: string, welt = ""): Zone { const key = we
 /** Einen Spieler in die gemeinsame Welt eines Gebiets setzen (die Zone entsteht beim ersten Spieler) – jede Person nur einmal */
 function zoneBetreten(p: Platz, karte: string, ort: string, typ: string, epWert: number, name: string, wo?: { x: number; y: number }): void {
   const nutzer = p.kampf && p.kampf.nutzer;
+  if (ADMIN_PROZESS && (!nutzer || weltVon(nutzer) !== "admin")) { p.ws.close(4403, "Admin-Welt getrennt"); return; }
   const Z = zoneHolen(karte, ort, nutzer ? weltVon(nutzer) : ""); /* #212: Admins in der Admin-Welt bekommen eigene Zonen */
   /* Jede Person nur einmal (das neue Gerät übernimmt). Im selben Gebiet übernimmt die neue Verbindung den stehenden Helden samt Leben, Stelle und Kampf –
      so rettet Neu-Einloggen nicht aus dem Kampf. In einem anderen Gebiet: ein stehender (abgebrochener) Held geht jetzt, eine offene Verbindung am Gebietsrand
@@ -250,7 +252,7 @@ setInterval(() => { const jetzt = Date.now(); for (const [c, R] of raeume) if (!
 /* ---------- Supabase (nur mit dem geheimen Schlüssel aus der Umgebung) ---------- */
 /** Alle Zugriffe gehen durch die Weiche der Admin-Welt (adminstand.ts): Kennungen „admin:<uuid>“ erreichen das echte Konto nie */
 function sb(pfad: string, init: RequestInit = {}): Promise<unknown> { return sbWeiche(pfad, init); }
-const sbWeiche = weiche(sbRoh);
+const sbWeiche = weiche(ADMIN_PROZESS ? adminRest(sbRoh) : sbRoh);
 async function sbRoh(pfad: string, init: RequestInit = {}): Promise<unknown> {
   const r = await fetch(SB_URL + pfad, { ...init, headers: { apikey: SB_KEY, Authorization: "Bearer " + SB_KEY, "content-type": "application/json", ...(init.headers || {}) } /* der Geheimschlüssel in beiden Köpfen: nur so arbeitet die Datenbank mit Server-Rechten (sonst als „anon“) */, signal: AbortSignal.timeout(8000) });
   if (!r.ok) throw new Error("Supabase " + r.status + " " + (await r.text()).slice(0, 200)); if (r.status === 204) return null; const t = await r.text(); return t ? JSON.parse(t) : null; /* 201 mit „return=minimal“ (rpg_admin_stand): leerer Inhalt */
@@ -258,9 +260,10 @@ async function sbRoh(pfad: string, init: RequestInit = {}): Promise<unknown> {
 /** Wer ist angemeldet? Prüft das Token des Spielers bei Supabase. Gäste (anonyme Anmeldung) zählen nicht. */
 async function nutzerAus(token: string): Promise<string | null> {
   if (!/^[A-Za-z0-9._-]{20,4000}$/.test(token)) return null;
-  const r = await fetch(SB_URL + "/auth/v1/user", { headers: { apikey: SB_KEY, Authorization: "Bearer " + token }, signal: AbortSignal.timeout(8000) });
+  const r = await fetch(SB_URL + "/auth/v1/user", { ...(ADMIN_PROZESS ? { redirect: "error" as const } : {}), headers: { apikey: SB_KEY, Authorization: "Bearer " + token }, signal: AbortSignal.timeout(8000) });
   if (!r.ok) return null; const u = (await r.json()) as { id?: string; is_anonymous?: boolean; created_at?: string };
-  return u.id && !u.is_anonymous ? u.id : null;
+  if (!u.id || u.is_anonymous) return null;
+  return u.id;
 }
 async function epLesen(nutzer: string): Promise<Record<string, number>> {
   const z = (await sb(`/rest/v1/rpg_echtzeit_werte?user_id=eq.${nutzer}&select=ep`)) as { ep: Record<string, number> }[]; return (z[0] && z[0].ep) || {};
@@ -305,6 +308,7 @@ function zwischenbuchen(q: Platz, sim: Sim, jetzt: number): void { const k = q.k
    (Admin-Schnittstelle, nur mit dem geheimen Schlüssel hier auf dem Server). Alle Tabellen hängen mit „on delete cascade“ am Konto – es verschwinden nur die Daten dieses Kontos. */
 const loeschVersuche = new Map<string, number[]>(); /* je Konto: Zeitpunkte der Fehlversuche (höchstens 5 in 15 Minuten) */
 async function kontoLoeschen(token: string, passwort: string): Promise<{ code: number; text: string }> {
+  if (ADMIN_PROZESS) return { code: 403, text: "Kontoverwaltung gesperrt." };
   if (!SB_URL || !SB_KEY) return { code: 503, text: "Der Server ist nicht eingerichtet." };
   if (!/^[A-Za-z0-9._-]{20,4000}$/.test(token) || typeof passwort !== "string" || !passwort || passwort.length > 200) return { code: 400, text: "Bitte melde dich an und gib dein Passwort ein." };
   const r = await fetch(SB_URL + "/auth/v1/user", { headers: { apikey: SB_KEY, Authorization: "Bearer " + token }, signal: AbortSignal.timeout(8000) });
@@ -323,16 +327,16 @@ function durchgaengeErstatten(): number { let n = 0;
   for (const Z of zonen.values()) for (const q of Z.spieler) { const nu = q.kampf && q.kampf.nutzer, key = q.heldId ? Z.sim.instanzVon(q.heldId) : undefined, I = key ? instanzAus(key) : null;
     if (nu && I && I.def.eintritt && I.nutzer === nu && I.fassung !== "leer") { invAufnehmen(sb, nu, I.def.eintritt, 1); systemAn(nu, `Update: ${(GEGENSTAENDE[I.def.eintritt] || { name: I.def.eintritt }).name} zurück – der Durchgang zählt nicht.`); n++; } }
   return n; }
-async function liveGehen(): Promise<void> { void statBuchen(sb); void statBildzeitBuchen(sb); /* #217: Zähler (und Bildzeiten, 056) vor dem Neustart buchen */
+async function liveGehen(): Promise<void> { if (!ADMIN_PROZESS) { void statBuchen(sb); void statBildzeitBuchen(sb); } /* #217: Zähler (und Bildzeiten, 056) vor dem Neustart buchen */
   const erstattet = durchgaengeErstatten(), handel = handelAlleAbbrechen("Der Handel ist abgebrochen – Riftmere wird aktualisiert. Ihr behaltet beide eure Sachen.");
   const gesichert = SB_URL && SB_KEY ? await inventareAlleSichern(sb) : 0; if (SB_URL && SB_KEY) await sichernAlle(); /* Admin-Welt: eigene Spielstände (Migration 061) */
   const welt = weltAlleTrennen(4503, "update"); let kampf = 0;
   for (const Z of zonen.values()) for (const q of Z.spieler) { try { q.ws.close(4503, "update"); kampf++; } catch { /* zu */ } }
   for (const p of plaetze) { try { p.ws.close(4503, "update"); kampf++; } catch { /* zu */ } }
   console.log(`Update: live – ${erstattet} Durchgänge erstattet, ${handel} Handel abgebrochen, ${gesichert} Inventare gesichert, ${welt} Welt- und ${kampf} Kampfverbindungen getrennt`); }
-setInterval(() => { updateTakt({ anAlle: (m) => { weltAnAlle(m); }, chatAlle: (t) => weltChatAnAlle(t), liveGehen: () => { void liveGehen().catch((e) => console.error("Update:", (e as Error).message)); } }); }, 1000);
-if (SB_URL && SB_KEY) statStarten(sb); /* #217 Spielerstatistik: alle 5 Minuten gebündelt buchen */
-if (SB_URL && SB_KEY) void planLaden(sb).catch((e) => console.error("Update-Plan laden (Migration 054 eingespielt?):", (e as Error).message));
+if (!ADMIN_PROZESS) setInterval(() => { updateTakt({ anAlle: (m) => { weltAnAlle(m); }, chatAlle: (t) => weltChatAnAlle(t), liveGehen: () => { void liveGehen().catch((e) => console.error("Update:", (e as Error).message)); } }); }, 1000);
+if (!ADMIN_PROZESS && SB_URL && SB_KEY) statStarten(sb); /* #217 Spielerstatistik: alle 5 Minuten gebündelt buchen */
+if (!ADMIN_PROZESS && SB_URL && SB_KEY) void planLaden(sb).catch((e) => console.error("Update-Plan laden (Migration 054 eingespielt?):", (e as Error).message));
 /** GET /update: der Plan (öffentlich – die Willkommensseite kann ihn zeigen). POST /update { um: "19:00" | ISO | ms, text } bzw. { absagen: true } mit Schlüssel */
 function updateAnfrage(req: import("node:http").IncomingMessage, res: import("node:http").ServerResponse): void {
   const kopf = { "content-type": "application/json", "access-control-allow-origin": "*", "cache-control": "no-store" };
@@ -348,8 +352,11 @@ function updateAnfrage(req: import("node:http").IncomingMessage, res: import("no
     const f = planSetzen(p); if (f) { antwort(400, { ok: false, text: f }); return; }
     console.log(p ? `Update geplant: ${new Date(p.um).toISOString()}${p.text ? " – " + p.text : ""}` : "Update abgesagt");
     const fertig = () => antwort(200, { ok: true, ...zeigen() });
-    if (SB_URL && SB_KEY) planSpeichern(sb, p).then(fertig).catch((x) => { console.error("Update-Plan speichern (Migration 054 eingespielt?):", (x as Error).message); antwort(200, { ok: true, gemerkt: false, ...zeigen() }); }); else fertig(); }); }
+    if (!ADMIN_PROZESS && SB_URL && SB_KEY) planSpeichern(sb, p).then(fertig).catch((x) => { console.error("Update-Plan speichern (Migration 054 eingespielt?):", (x as Error).message); antwort(200, { ok: true, gemerkt: false, ...zeigen() }); }); else fertig(); }); }
 const http = createServer((req, res) => { // Lebenszeichen für den Anbieter
+  if (ADMIN_PROZESS && !["/", "/health", "/app.json", "/gaeste", "/konto/belegt", "/konto/welten"].includes((req.url || "").split("?")[0])) {
+    res.writeHead(403, { "cache-control": "no-store" }); res.end(); return;
+  }
   if (req.url === "/update") { updateAnfrage(req, res); return; }
   if (req.url === "/herkunft" || req.url === "/herkunft/auswertung") { /* Herkunftszählung (herkunft.ts, Auftrag 09.12.): Besuch oder Klick über einen Werbelink bzw. Tabelle für Admins */
     const herkunft = String(req.headers.origin || ""), erlaubt = !HERKUNFT.length || HERKUNFT.includes(herkunft);
@@ -372,12 +379,12 @@ const http = createServer((req, res) => { // Lebenszeichen für den Anbieter
   if (req.url === "/app.json" || req.url?.startsWith("/app.json?")) { /* App-Steuerung beim Start (17.12., server/src/appsteuerung.ts): Wartung, Mindestversion, Hinweis – ohne Build änderbar */
     res.writeHead(200, { "content-type": "application/json", "access-control-allow-origin": "*", "cache-control": "no-store" }); res.end(JSON.stringify(appSteuerung())); return; }
   if (req.url === "/gaeste") { /* Schalter Gastzugang (shared/gaeste.ts): darf man als Gast spielen? Die Anmeldeseite blendet „Als Gast spielen“ sonst aus */
-    res.writeHead(200, { "content-type": "application/json", "access-control-allow-origin": "*", "cache-control": "no-store" }); res.end(JSON.stringify({ an: gaesteErlaubt(process.env.GAESTE), text: GAESTE_TEXT })); return; }
+    res.writeHead(200, { "content-type": "application/json", "access-control-allow-origin": "*", "cache-control": "no-store" }); res.end(JSON.stringify({ an: !ADMIN_PROZESS && gaesteErlaubt(process.env.GAESTE), text: GAESTE_TEXT })); return; }
   if (req.url === "/konto/welten") { /* Willkommensseite „Welt wählen“: Welten mit Spielerzahl; die Admin-Welt steht nur in der Antwort für Konten in rpg_admins (Server prüft Token und Tabelle) */
     const herkunft = String(req.headers.origin || ""), erlaubt = !HERKUNFT.length || HERKUNFT.includes(herkunft);
     const kopf = { "content-type": "application/json", "cache-control": "no-store", ...(erlaubt ? { "access-control-allow-origin": herkunft, "access-control-allow-headers": "content-type, authorization", "access-control-allow-methods": "POST, OPTIONS", vary: "Origin" } : {}) };
     if (req.method === "OPTIONS") { res.writeHead(erlaubt ? 204 : 403, kopf); res.end(); return; }
-    const welten = (admin: boolean) => [{ id: "beta", name: "Riftmere 1", online: weltOnline() }, ...(admin ? [{ id: "admin", name: "Riftmere Admin", online: adminOnline() }] : [])];
+    const welten = (admin: boolean) => [...(ADMIN_PROZESS ? [] : [{ id: "beta", name: "Riftmere 1", online: weltOnline() }]), ...(admin ? [{ id: "admin", name: "Riftmere Admin", online: adminOnline() }] : [])];
     if (req.method !== "POST" || !erlaubt) { res.writeHead(403, kopf); res.end(JSON.stringify({ ok: false })); return; }
     if (!SB_URL || !SB_KEY) { res.writeHead(200, kopf); res.end(JSON.stringify({ ok: true, admin: false, welten: welten(false) })); return; }
     nutzerAus(String(req.headers.authorization || "").replace(/^Bearer /, "")).then(async (nutzer) => {
@@ -392,8 +399,9 @@ const http = createServer((req, res) => { // Lebenszeichen für den Anbieter
     if (req.method !== "POST" || !erlaubt || !SB_URL || !SB_KEY) { res.writeHead(403, kopf); res.end(JSON.stringify({ ok: false })); return; }
     let b = ""; req.on("data", (c) => { b += c; if (b.length > 2000) req.destroy(); });
     req.on("end", () => { let g: unknown = ""; try { g = (JSON.parse(b || "{}") as { geraet?: unknown }).geraet; } catch { /* leer */ }
-      nutzerAus(String(req.headers.authorization || "").replace(/^Bearer /, "")).then((nutzer) => {
+      nutzerAus(String(req.headers.authorization || "").replace(/^Bearer /, "")).then(async (nutzer) => {
         if (!nutzer) { res.writeHead(401, kopf); res.end(JSON.stringify({ ok: false })); return; }
+        if (ADMIN_PROZESS && !(await istAdmin(sb, nutzer))) { res.writeHead(403, kopf); res.end(JSON.stringify({ ok: false })); return; }
         const r = Sitz.belegt(nutzer, Sitz.geraetVon(g)); res.writeHead(200, kopf); res.end(JSON.stringify({ ok: true, belegt: r.belegt, rest: r.belegt && r.rest !== null ? Math.ceil(r.rest / 1000) : null })); })
         .catch(() => { res.writeHead(503, kopf); res.end(JSON.stringify({ ok: false })); }); });
     return; }
@@ -409,7 +417,7 @@ const http = createServer((req, res) => { // Lebenszeichen für den Anbieter
         .catch((x) => { console.error("Konto löschen:", (x as Error).message); res.writeHead(500, kopf); res.end(JSON.stringify({ ok: false, text: "Fehler beim Löschen. Versuch es gleich noch einmal." })); }); });
     return; }
   res.writeHead(200, { "content-type": "application/json", "access-control-allow-origin": "*" });
-  res.end(JSON.stringify({ ok: true, dienst: "mythara-echtzeit", stand: (process.env.RENDER_GIT_COMMIT || "lokal").slice(0, 8) /* welcher Commit läuft (Render setzt die Variable selbst) */, handwerk: true, protokoll: PROTOKOLL, spieler: plaetze.size, welten: [{ id: "beta", name: "Riftmere 1", online: weltOnline() }] /* Weltenwahl auf der Willkommensseite (bisher nur eine Welt) */, kampagnen: Boolean(SB_URL && SB_KEY) }));
+  res.end(JSON.stringify({ ok: true, dienst: "mythara-echtzeit", ...(ADMIN_PROZESS ? {admin_isoliert: true, admin_online: adminOnline()} : {}), stand: (process.env.RENDER_GIT_COMMIT || "lokal").slice(0, 8) /* welcher Commit läuft (Render setzt die Variable selbst) */, handwerk: true, protokoll: PROTOKOLL, spieler: plaetze.size, welten: ADMIN_PROZESS ? [] : [{ id: "beta", name: "Riftmere 1", online: weltOnline() }] /* Weltenwahl auf der Willkommensseite (bisher nur eine Welt) */, kampagnen: Boolean(SB_URL && SB_KEY) }));
 });
 /** Komprimierung der Verbindung (permessage-deflate): packt jede Nachricht vor dem Senden, der Browser entpackt von selbst. Ändert nichts an Regeln, Takt oder Schaden.
  *  Einstellbar über Render (Notschalter: WS_KOMPRESSION=aus): Schwelle (Bytes, darunter nicht packen), Stufe 1–9 (1 = schnell, schont den halben Kern), Kontext-Übernahme (ja = bessere Packrate, mehr Speicher je Verbindung). */
@@ -434,14 +442,17 @@ process.on("uncaughtException", (e) => console.error("Unerwarteter Fehler:", e &
 process.on("unhandledRejection", (e) => console.error("Unerwarteter Fehler (Zusage):", e && (e as Error).stack || e));
 
 /** Eine Kampfverbindung (eigener WebSocket oder – Zonen Stufe 3 – ein Kanal über die Welt-Verbindung, kanal.ts) */
-function kampfVerbindung(ws: WebSocket, req: { url?: string }): void {
+function kampfVerbindung(ws: WebSocket, req: { url?: string }, kanalNutzer?: string): void {
   if (plaetze.size >= MAX) { ws.close(1013, "voll"); return; }
   const url = new URL(req.url || "/", "http://x"), held0 = url.searchParams.get("held") || "schildwaechter", held = HELDEN[held0] ? held0 : "schildwaechter", mit = (url.searchParams.get("mit") || "").split(",").filter((x) => HELDEN[x] && x !== held).slice(0, 2);
   const karte = url.searchParams.get("kampf") || "", ort = url.searchParams.get("ort") || "", raum = (url.searchParams.get("raum") || "").toUpperCase(), mitglied = url.searchParams.get("mitglied") === "1";
+  if (ADMIN_PROZESS && (url.searchParams.get("warte") === "1" || (!karte && url.searchParams.get("welt") !== "1"))) {
+    ws.close(4403, "Admin-Welt erforderlich"); return;
+  }
   if (url.searchParams.get("warte") === "1") { warten(ws, raum, url.searchParams.get("fuehrer") === "1"); return; } /* Wartebereich einer Koop-Gruppe */
   if (url.searchParams.get("welt") === "1") { if (!SB_URL || !SB_KEY) { ws.close(4400, "welt nicht eingerichtet"); return; } /* gemeinsame Welt: wer ist wo (welt.ts) */
     weltVerbindung(ws, url, { nutzerAus, sb, epLesen, gruppeHat: (c, n) => { const R = raeume.get(c); return Boolean(R && [...R.warten].some((w) => w.nutzer === n)); },
-      kanalAuf: (k, q) => { const u = new URLSearchParams(q); if (u.has("welt") || u.has("warte") || !u.get("kampf")) { k.close(4400, "kanal"); return; } kampfVerbindung(k as unknown as WebSocket, { url: "/?" + q }); } }); return; }
+      kanalAuf: (k, q, adminNutzer) => { const u = new URLSearchParams(q); if (u.has("welt") || u.has("warte") || !u.get("kampf")) { k.close(4400, "kanal"); return; } kampfVerbindung(k as unknown as WebSocket, { url: "/?" + q }, adminNutzer); } }); return; }
   const p: Platz = { ws, sim: null, zuletzt: Date.now(), fenster: Date.now(), zahl: 0, zd: (url.searchParams.get("zd") === "1" || url.searchParams.get("zd") === "2") && process.env.ZDELTA !== "aus", zd2: url.searchParams.get("zd") === "2" && process.env.ZDELTA !== "aus" && process.env.ZDELTA2 !== "aus" /* Notschalter Stufe 2: ZDELTA2=aus */ /* Notschalter: ZDELTA=aus → wieder Vollzustände */ }; plaetze.add(p);
   console.log("Verbindung:", karte ? `Kampf ${ort}/${karte}` : "Riss", "· Held", held, "· Begleiter", mit.length);
   const los = () => ws.send(JSON.stringify({ t: "hallo", protokoll: PROTOKOLL, tick: TICK, kann: SERVER_KANN })); /* Merkmale neuer Server (17.12., server/src/auftrag.ts) */
@@ -451,6 +462,7 @@ function kampfVerbindung(ws: WebSocket, req: { url?: string }): void {
   ws.on("message", async (roh) => {
     const jetzt = Date.now(); if (jetzt - p.fenster > 1000) { p.fenster = jetzt; p.zahl = 0; } if (++p.zahl > K.EINGABEN_JE_SEK) return; // zu viele Eingaben: verwerfen
     let e: Eingabe & { token?: string }; try { e = JSON.parse(String(roh)); } catch { return; } p.zuletzt = jetzt;
+    if (ADMIN_PROZESS && p.kampf?.nutzer && weltVon(p.kampf.nutzer) !== "admin") { ws.close(4403, "Admin-Welt getrennt"); return; }
     if (p.vorbereitet && (e as { t: string }).t === "betreten") { const v = p.vorbereitet, m = e as unknown as { x?: number; y?: number }; p.vorbereitet = undefined; /* an der Grenze: jetzt hinein, an der Stelle, an der der Held die Grenze überschreitet */
       const wo = Number.isFinite(m.x) && Number.isFinite(m.y) ? { x: Number(m.x), y: Number(m.y) } : undefined; if (KARTEN[karte] && KARTEN[karte].ursprung) zoneBetreten(p, karte, ort, v.typ, v.ep, v.name, wo); return; }
     if (karte && !p.sim && !p.haupt && !p.zone) { /* Kampagnenkampf: zuerst die Anmeldung */
@@ -459,11 +471,16 @@ function kampfVerbindung(ws: WebSocket, req: { url?: string }): void {
         if (t === "auto" || t === "sprint") { p.nachher = (p.nachher || []).filter((x) => (x as { t: string }).t !== t).concat([e]); return; } }
       if ((e as { t: string }).t !== "anmeldung" || p.kampf) return; p.kampf = neuerKampf(karte, ort, [held, ...mit]);
       try { let nutzer = await nutzerAus(String(e.token || "")); if (!nutzer) { console.log("Kampf abgelehnt: Anmeldung von Supabase nicht bestätigt"); ws.close(4401, "anmeldung ungueltig"); return; }
+        if ((kanalNutzer !== undefined && kanalNutzer !== virtuell(nutzer)) ||
+            ((ADMIN_PROZESS || kanalNutzer !== undefined || url.searchParams.get("weltid") === "admin") && weltVon(virtuell(nutzer)) !== "admin")) {
+          ws.close(4403, "aktive Admin-Welt erforderlich"); return;
+        }
         { const g = Sitz.geraetVon((e as { geraet?: unknown }).geraet), b = Sitz.belegt(nutzer, g); /* Ein Konto, ein Gerät (sitz.ts): wer zuerst spielt, bleibt */
           if (b.belegt || !Sitz.nehmen(nutzer, g, ws)) { console.log("Kampf abgelehnt: Konto ist auf einem anderen Gerät"); belegtAbweisen(ws, b.belegt ? b.rest : null); return; }
           ws.once("close", (_c: number, grund: Buffer) => Sitz.los(ws, String(grund) === "abmelden")); }
         if (weltVon(virtuell(nutzer)) === "admin") nutzer = virtuell(nutzer); /* Admin-Welt (Migration 061): eigener Spielstand – dieselbe Kennung wie die Weltverbindung */
         p.kampf.nutzer = nutzer; const [ep, siege] = await Promise.all([epLesen(nutzer), siegeLesen(nutzer)]);
+        if (ADMIN_PROZESS && weltVon(nutzer) !== "admin") { ws.close(4403, "Admin-Welt getrennt"); return; }
         if (STRECKEN.has(karte)) { /* gemeinsame Kampfwelt: alle Spieler auf dieser Strecke teilen sich Simulation und Gegner */
           const [aktiv, profil, v1] = await Promise.all([sb(`/rest/v1/rpg_echtzeit_aktiver_held?user_id=eq.${nutzer}&select=held`).catch(() => []) as Promise<{ held: string }[]>, sb(`/rest/v1/rpg_profiles?user_id=eq.${nutzer}&select=handle`).catch(() => []) as Promise<{ handle: string }[]>, heldV1Lesen(sb, nutzer)]);
           if (v1) { if ((e as { angelegt?: unknown }).angelegt !== undefined) v1.angelegt = angelegtPruefen((e as { angelegt?: unknown }).angelegt, v1.waffe); if (p.stilVorab !== undefined) { v1.stil = stilPruefen(p.stilVorab); p.stilVorab = undefined; } p.v1 = v1; } /* Stil, der während des Ladens kam, gilt (sonst stand Akkurat im Browser, gerechnet wurde Ausgewogen) */ /* Kampfregeln v2: eigener Held mit Skill-XP und geprüfter Ausrüstung */
@@ -520,7 +537,7 @@ function kampfVerbindung(ws: WebSocket, req: { url?: string }): void {
     try { if (p.sim) p.sim.eingabe(e); else if (p.haupt && p.haupt.sim && p.heldId) p.haupt.sim.eingabe(e, p.heldId); else if (p.zone && p.heldId) p.zone.sim.eingabe(e, p.heldId); } catch (err) { console.error("Eingabe:", (err as Error).message); }
   });
   const weg = () => { if (!plaetze.has(p)) return; plaetze.delete(p); if (frist) clearTimeout(frist);
-    if (sollHaengen(p)) { p.haengt = Date.now(); console.log("Welt:", p.name || "?", "Verbindung weg im Kampf – der Held bleibt noch stehen"); return; } /* gebucht und entfernt wird in der Zonen-Runde */
+    if (!ADMIN_PROZESS && sollHaengen(p)) { p.haengt = Date.now(); console.log("Welt:", p.name || "?", "Verbindung weg im Kampf – der Held bleibt noch stehen"); return; } /* gebucht und entfernt wird in der Zonen-Runde */
     void buchen(p, true); /* wer die Seite schließt, bekommt trotzdem, was er erkämpft hat */
     if (p.haupt) { p.haupt.mit?.delete(p); if (p.haupt.sim && p.heldId) p.haupt.sim.freigeben(p.heldId); } /* sein Held kämpft als Begleiter weiter */
     zoneVerlassen(p); /* sein Held verschwindet aus der gemeinsamen Welt, die Stelle wird gemerkt, gutgeschrieben wird trotzdem */
@@ -591,6 +608,12 @@ function dorf(R: Raum, w: Warter, e: { t?: string; ort?: string | null; merker?:
 let n = 0;
 setInterval(() => {
   n++; const jetzt = Date.now();
+  if (ADMIN_PROZESS) for (const p of plaetze) {
+    if (p.kampf?.nutzer && weltVon(p.kampf.nutzer) !== "admin") {
+      zoneVerlassen(p);
+      if (p.ws.readyState === WebSocket.OPEN) p.ws.close(4403, "Admin-Welt getrennt");
+    }
+  }
   for (const [key, Z] of zonen) { /* gemeinsame Kampfwelten: ein Schritt für alle, jeder bekommt seinen Blick und nur seine EP */
     if (!Z.spieler.size) { if (Z.leerSeit && jetzt - Z.leerSeit > 120000) { zonen.delete(key); console.log("Welt: Zone", key, "geschlossen"); } continue; }
     if (n % HALBE_SEK === 0 && WIND.regionen.length) { const b = boeeNr(jetzt); if (Z.boee !== b) { if (Z.boee !== undefined) Z.sim.boee(WIND.vorlauf, WIND.dauer, WIND.minder); Z.boee = b; } } /* Wind (#102): Böe nach der Uhr */
@@ -601,6 +624,7 @@ setInterval(() => {
     const z = Z.sim.zustand(); let stufe = false; const studio = Boolean(Z.welt); /* #212 Admin-Welt (Migration 061): Beute auf den Boden der Admin-Welt (Weltzustand je Welt, 07.12.), kein Sammelbuch, keine Statistik; Quests, Jagd, Ladungen, Bosse und Tod zählen im Admin-Stand */
     { const K0 = KARTEN[Z.karte]; if (K0 && K0.ursprung) for (const ev of z.ev) if (ev.a === "beute") { /* Beute auf den Boden der Region: 30 s nur für den Besitzer, dann 5 min für alle */
       const q = [...Z.spieler].find((o) => o.heldId === ev.besitzer), besitzer = (q && q.kampf && q.kampf.nutzer) || "";
+      if (studio && !besitzer) continue; /* Ohne Besitzer könnte Admin-Beute der regulären Welt zugeordnet werden. */
       for (const [g0, menge, nur] of ev.g) { if (nur && !(besitzer && bedingungErfuellt(besitzer, nur))) continue; const g = beuteAufloesen(g0); if (!g || !GEGENSTAENDE[g]) continue; /* „@selten“ … : eine zufällige Ausrüstung dieser Stufe */
         const n = g === "splitter" && !nur ? eventErtrag(menge, bonus.lohnMal) : menge;
         bodenDazu(K0.weltRegion || weltRegionBei(K0.ursprung[0] + ev.x, K0.ursprung[1] + ev.y), K0.ursprung[0] + ev.x, K0.ursprung[1] + ev.y, g, n, besitzer, LOOT); /* Reise-Schmuck fällt leer: ohne Merker (Nutzer 16.12.) */
