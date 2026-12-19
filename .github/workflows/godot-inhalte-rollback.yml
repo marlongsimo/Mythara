@@ -1,5 +1,9 @@
 name: Godot Inhalte prüfen, erweitern oder zurücksetzen
 on:
+  # Der Testzweig prüft bei Änderungen am Prüfworkflow ausschließlich lesend.
+  push:
+    branches: [codex/riftmere-stufen-1-6]
+    paths: [".github/workflows/godot-inhalte-rollback.yml"]
   workflow_dispatch:
     inputs:
       plattform:
@@ -34,6 +38,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
+          sparse-checkout: godot/ci
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
@@ -53,6 +58,11 @@ jobs:
           FREIGABE: ${{ inputs.freigabe }}
         run: |
           set -euo pipefail
+          if [[ "$GITHUB_EVENT_NAME" == push ]]; then
+            [[ "$RIFTMERE_KANAL" == admin-test ]]
+            python3 godot/ci/inhalte_rollback.py --plattform=ios --ziel=aktuell
+            exit 0
+          fi
           args=(--plattform="$PL" --ziel="$ZIEL")
           if [[ -n "$ERHOEHEN" ]]; then args+=(--erhoehen="$ERHOEHEN"); fi
           if [[ -n "$FREIGABE" ]]; then args+=(--freigabe="$FREIGABE"); fi
