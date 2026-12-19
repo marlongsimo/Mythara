@@ -119,16 +119,31 @@
    "angriff": "sturz"
   },
   "rabenpriester_novize": {
-   "datei": "rabenpriester_novize3d",
-   "angriff": "zauber_stab"
+   "datei": "rabenorden_v2_stab",
+   "angriff": "angriff",
+   "modellHoehe": 1.855,
+   "kampf": {
+    "dauer": 1.417,
+    "kontakt": 0.83
+   }
   },
   "rabenpriester_akoluth": {
-   "datei": "rabenpriester_akoluth3d",
-   "angriff": "bogen"
+   "datei": "rabenorden_v2_bogen",
+   "angriff": "angriff",
+   "modellHoehe": 1.942,
+   "kampf": {
+    "dauer": 1.5,
+    "kontakt": 0.78
+   }
   },
   "rabenpriester_akoluth_speer": {
-   "datei": "rabenpriester_akoluth_speer3d",
-   "angriff": "stich2h"
+   "datei": "rabenorden_v2_speer",
+   "angriff": "angriff",
+   "modellHoehe": 1.958,
+   "kampf": {
+    "dauer": 1.042,
+    "kontakt": 0.62
+   }
   },
   "kerkermeister": {
    "datei": "kerkermeister3d",
