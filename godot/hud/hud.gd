@@ -162,7 +162,7 @@ func _bauen() -> void:
 	_bau_chat()
 	_bau_karte()
 	_bau_leiste()
-	_meldung = SStil.text(self, "", Vector2(size.x * 0.5 - 300, size.y - sicher.size.y - 63.0), Stil.schrift_fett(), 18, Color("fff0c8"), 600, HORIZONTAL_ALIGNMENT_CENTER)
+	_meldung = SStil.text(self, "", Vector2(size.x * 0.5 - 300, size.y - sicher.size.y - clampf(Werte.zahl("fenster.meldung.unten", 63.0), 32.0, 175.0)), Stil.schrift_fett(), clampi(Werte.ganz("fenster.meldung.schrift", 18), 12, 26), Color("fff0c8"), 600, HORIZONTAL_ALIGNMENT_CENTER)
 	_meldung.add_theme_constant_override("outline_size", 5)
 	_meldung.add_theme_color_override("font_outline_color", Color.BLACK)
 	_fenster = null
@@ -398,7 +398,6 @@ func _karte_neu(_a = null) -> void:
 const LEISTE_MASS := 1.5    # Rundknopf-Spalten + SOLO
 const CHAT_MASS := 1.5      # Chat oben links
 const KARTE_MASS := 1.5     # Minikarte mit Röhren
-const FENSTER_MAX := 1.4    # größter Faktor der Standardfenster (Rucksack, Skills …), sonst Anpassung an die Bildhöhe
 const MENUE_MASS := 2.2     # Aktionsmenü (Zeilen ≈ 66 statt 30)
 var _leiste_c: Control
 
@@ -515,7 +514,7 @@ func _meldung_zeigen(m: Dictionary) -> void:
 		return
 	_meldung.text = Tx.t(String(m.get("text", "")))
 	_meldung.modulate.a = 1.0
-	_meldung_zeit = 3.5
+	_meldung_zeit = clampf(Werte.zahl("fenster.meldung.dauer", 3.5), 1.0, 12.0)
 
 ## Fenster an einer Figur oder Station schließen sich, wenn der Held weggeht (Nutzer 17.12.): mehr als fenster.zu_weit Felder (nachladbar, 3)
 ## von der Stelle, an der das Fenster aufging. Eigene Fenster (Rucksack, Ausrüstung, Werte, Karte, Quests, Einstellungen …) bleiben offen.
@@ -632,19 +631,19 @@ func fenster_oeffnen(datei: String, schluessel := "", daten = null) -> void:
 	var fw := _fenster.size.x
 	var fh := _fenster.size.y
 	var standard := datei in ["inventar", "skills", "ausruestung", "stil", "quests", "einstellungen"]
-	if standard:   # Standardfenster so groß wie möglich (höchstens FENSTER_MAX), passend zur nutzbaren Höhe
-		var w := clampf((nb.size.y - 16.0) / fh, 1.0, FENSTER_MAX)
+	if standard:   # Standardfenster so groß wie möglich (höchstens fenster.max_faktor), passend zur nutzbaren Höhe
+		var w := clampf((nb.size.y - clampf(Werte.zahl("fenster.hoehenreserve", 16.0), 8.0, 64.0)) / fh, 1.0, clampf(Werte.zahl("fenster.max_faktor", 1.4), 1.0, 1.8))
 		_fenster.scale = Vector2(w, w)
 		fw *= w
 		fh *= w
 	if skript.has_method("position"):
 		var pp: Vector2 = skript.call("position", size)
 		if pp.x > 500.0:   # rechts angedocktes Fenster: links der Rundknopf-Leiste, im nutzbaren Bereich
-			_fenster.position = Vector2(minf(pp.x - sicher.size.x, leiste_links - fw), nb.end.y - fh - 6.0 if standard else minf(pp.y, nb.end.y - fh - 4.0))
+			_fenster.position = Vector2(minf(pp.x - sicher.size.x, leiste_links - fw), nb.end.y - fh - clampf(Werte.zahl("fenster.unten", 6.0), 0.0, 20.0) if standard else minf(pp.y, nb.end.y - fh - 4.0))
 		else:
 			_fenster.position = pp
 	elif sz.y > 600.0:
-		_fenster.position = Vector2(leiste_links - fw, nb.end.y - fh - 6.0)
+		_fenster.position = Vector2(leiste_links - fw, nb.end.y - fh - clampf(Werte.zahl("fenster.unten", 6.0), 0.0, 20.0))
 	else:   # kleine Fenster: genau in der Mitte des nutzbaren Bereichs
 		_fenster.position = Vector2(nb.position.x + (nb.size.x - fw) * 0.5, nb.position.y + (nb.size.y - fh) * 0.5)
 	_fenster.geschlossen.connect(fenster_schliessen)
@@ -664,7 +663,7 @@ func fenster_oeffnen(datei: String, schluessel := "", daten = null) -> void:
 func _direkt_oeffnen(inh: Control) -> void:
 	var css := 923.0 / 393.0
 	inh.scale = Vector2(css, css)
-	inh.position = nutzbar().position + Vector2(7.1, 7.1) * css
+	inh.position = nutzbar().position + Vector2.ONE * clampf(Werte.zahl("dialog.ursprung", 7.1), 2.0, 25.0) * css
 	if _chatbox and is_instance_valid(_chatbox):
 		_chatbox.visible = false
 	inh.tree_exited.connect(func(): if _chatbox and is_instance_valid(_chatbox): _chatbox.visible = true)
@@ -678,10 +677,10 @@ func _rfenster_oeffnen(w: RFenster) -> void:
 	var nb := nutzbar()
 	var css := 923.0 / 393.0                                 # HUD-Einheiten je CSS-Punkt
 	var leiste_links := nb.end.x - (852.0 - 763.4) * css      # linke Kante der linken Säule
-	var koerper_rechts := leiste_links - 6.0 * css
+	var koerper_rechts := leiste_links - Werte.leistenabstand() * css
 	var gs := w.hud_groesse()
 	var vers := w.hud_koerper_versatz()
-	w.position = Vector2(koerper_rechts - w.elem.x * css - vers.x, nb.end.y - gs.y)
+	w.position = Vector2(koerper_rechts - w.elem.x * css - vers.x, nb.end.y - gs.y - clampf(Werte.zahl("fenster.seite_unten", 0.0), 0.0, 22.0))
 	w.schliessen.connect(fenster_schliessen)
 	_fenster_rf = w
 	add_child(w)
@@ -695,7 +694,7 @@ func rucksack_beigabe_oeffnen(w: RFenster) -> void:
 	var leiste_links := nb.end.x - (852.0 - 763.4) * css
 	var gs := w.hud_groesse()
 	var vers := w.hud_koerper_versatz()
-	w.position = Vector2(leiste_links - 6.0 * css - w.elem.x * css - vers.x, nb.end.y - gs.y)
+	w.position = Vector2(leiste_links - Werte.leistenabstand() * css - w.elem.x * css - vers.x, nb.end.y - gs.y - clampf(Werte.zahl("fenster.seite_unten", 0.0), 0.0, 22.0))
 	add_child(w)
 
 const UEBERLAGERUNG := ["aktionsmenue", "tipp"]

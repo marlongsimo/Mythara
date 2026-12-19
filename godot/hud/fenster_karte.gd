@@ -10,8 +10,16 @@ static func titel() -> String: return "Karte"
 static func groesse() -> Vector2: return Vector2(4, 4)
 static func position(_hud: Vector2) -> Vector2: return Vector2(-50, -50)
 
-const STUFEN := [0.4, 1.2, 4.0]          ## Bildpunkte je Feld
-const MASS := [0.55, 0.75, 1.0]          ## Symbol-/Namensmaß je Stufe (--wkm)
+var STUFEN := [
+	clampf(Werte.zahl("fenster.karte.zoom_welt", 0.4), 0.3, 0.7),
+	clampf(Werte.zahl("fenster.karte.zoom_gegend", 1.2), 0.8, 2.0),
+	clampf(Werte.zahl("fenster.karte.zoom_nah", 4.0), 2.5, 6.0)
+]          ## Bildpunkte je Feld
+var MASS := [
+	clampf(Werte.zahl("fenster.karte.symbol_welt", 0.55), 0.4, 0.8),
+	clampf(Werte.zahl("fenster.karte.symbol_gegend", 0.75), 0.5, 1.1),
+	clampf(Werte.zahl("fenster.karte.symbol_nah", 1.0), 0.7, 1.4)
+]          ## Symbol-/Namensmaß je Stufe (--wkm)
 const STUFEN_NAME := ["Welt", "Gegend", "Nah"]
 const ARTEN := [
 	{"id": "orte", "text": "Orte", "ab": 0, "sym": []},
@@ -192,7 +200,7 @@ func _zeichnen() -> void:
 	# Symbole
 	var gruppen: Array = []
 	var rohe: Array = []
-	var R: float = (26.0 if _stufe == 2 else 34.0) * m
+	var R: float = (clampf(Werte.zahl("fenster.karte.gruppe_nah", 26.0), 16.0, 45.0) if _stufe == 2 else clampf(Werte.zahl("fenster.karte.gruppe_fern", 34.0), 20.0, 60.0)) * m
 	for q in alle_symbole(_daten):
 		var a := _art_von(q.s)
 		if a.ab > _stufe or _aus.has(a.id):
@@ -203,7 +211,7 @@ func _zeichnen() -> void:
 		if _stufe == 1 and a.id == "rohstoff":
 			var gefunden := false
 			for g in rohe:
-				if g.s[0] == q.s and g.p.distance_to(p3) < R * 1.4:
+				if g.s[0] == q.s and g.p.distance_to(p3) < R * clampf(Werte.zahl("fenster.karte.rohstoff_faktor", 1.4), 1.0, 2.5):
 					g.n += 1
 					gefunden = true
 					break
@@ -389,7 +397,7 @@ func _eingabe(e: InputEvent) -> void:
 				_druck_ab = Time.get_ticks_msec()
 			else:
 				_drag = false
-				if _drag_weg < 6.0:
+				if _drag_weg < clampf(Werte.zahl("fenster.karte.ziehweg", 6.0), 2.0, 20.0):
 					if Time.get_ticks_msec() - _druck_ab >= int(Werte.zahl("fenster.karte.halten_s", 0.45) * 1000.0):
 						_lang(e.position)
 					else:
@@ -427,7 +435,7 @@ static func karte_ziel(feld: Vector2, punkt: Dictionary) -> Dictionary:
 
 ## nächster sichtbarer Kartenpunkt unter dem Finger ({s, n, x, y}) oder {}
 func _punkt_bei(pos: Vector2) -> Dictionary:
-	var best := 14.0
+	var best := clampf(Werte.zahl("fenster.karte.tipp_radius", 14.0), 6.0, 36.0)
 	var aus := {}
 	for q in alle_symbole(_daten):
 		var a := _art_von(q.s)
@@ -441,7 +449,7 @@ func _punkt_bei(pos: Vector2) -> Dictionary:
 
 func _tippen(pos: Vector2) -> void:
 	_schild = ""
-	var best := 14.0
+	var best := clampf(Werte.zahl("fenster.karte.tipp_radius", 14.0), 6.0, 36.0)
 	for q in alle_symbole(_daten):
 		var a := _art_von(q.s)
 		if a.ab > _stufe or _aus.has(a.id):

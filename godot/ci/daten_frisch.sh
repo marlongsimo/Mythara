@@ -9,6 +9,9 @@ cd "$(dirname "$0")/.."
 WELT=0; [ "${1:-}" = "--welt" ] && WELT=1
 for f in netz/werkzeug/*.mjs; do node "$f" > /dev/null; done
 for f in hud/werkzeug/*.mjs; do node "$f" > /dev/null; done
+# Sammelstellen aus denselben IDs und Positionen wie auf dem Server, ohne Modellexport.
+node export/skilling_dump.mjs welt/skilling_quelle.json
+python3 bauen_skilling.py --nur-daten
 bash ci/stationen_neu.sh > /dev/null
 if [ "$WELT" = 1 ]; then
   (cd ../realtime && node werkzeug/welt/drei.mjs > /dev/null)

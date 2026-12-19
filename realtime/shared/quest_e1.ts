@@ -10,6 +10,7 @@
  * Im Spiel (shared/quests.ts) seit 27.11. (Inhalte Phase 7/8, 806f3060 und a34079ee).
  * Stellen aus der Welt (#50, shared/quest_e_orte.ts). Liste: doku/quests/e-bausteine.md.
  */
+import { questInhalt } from "./quest_inhalt";
 import type { QuestDef, Bed } from "./questbau";
 import { D2 } from "./quest_d2";
 import { DORNEN, MERIT, HEIDRAST, RUDEL, ABTEI } from "./quest_e_orte";
@@ -22,12 +23,9 @@ const RANKEN = ["dornen_1", "dornen_2", "dornen_3"];
 const HILFE = ["Der alte Weg nach Norden, am Uferweg im Nordsaum. Seit Jahren zugewachsen. Durch den Wald kommst du auch hin, aber das dauert. Schlag den Weg frei – drei Ranken, so dick wie ein Arm.",
   "Im Norden liegen die Fahlen Weiten. In Heidrast wohnen noch Hirten. Frag dort nach dem Weg.", "Und dann Grauwacht. Wenn da noch jemand ist, sag ihnen: Graufurt steht noch."];
 
+const { buch, schritte } = questInhalt(E1);
 export const QUEST_E1: QuestDef = {
-  id: E1, titel: "Der Weg nach Grauwacht", ort: "Graufurt · Nordsaum · Fahle Weiten", start: "Sprich mit Hauptfrau Merit Stahl vor dem Bergfried in Graufurt.",
-  logNeu: "Seit Ysolde gesprochen hat, steht Hauptfrau Merit Stahl jeden Abend auf dem Bergfried von Graufurt und schaut nach Norden.",
-  logAngeboten: "Merit Stahl in Graufurt will wissen, warum Grauwacht schweigt.",
-  logAbgabe: "Du hast die Abtei von Grauwacht erreicht. Sprich mit Äbtissin Gunhild.",
-  logFertig: "Der alte Weg durch den Nordsaum ist wieder offen. In der Abtei halten Äbtissin Gunhild und drei Nonnen aus – die Wacht ist nicht ganz tot.",
+  id: E1, ...buch,
   geber: "merit", abgabe: "gunhild",
   figuren: [
     { id: "merit", name: "Merit Stahl", modell: "npc.merit", x: MERIT[0], y: MERIT[1], blick: [0, 1] },
@@ -40,14 +38,10 @@ export const QUEST_E1: QuestDef = {
     { text: "Holzfällerei 40", wenn: { skill: { k: "holzfaellerei", min: 40 } } },
   ],
   schritte: [
-    ...RANKEN.map((id, i) => ({ id, text: "Den Dornenwall im Nordsaum roden", ereignis: { art: "objekt" as const, id: "e1_" + id }, gruppe: "dornen", wo: DORNEN[i],
-      log: "Schlag den alten Weg am Uferweg im Nordsaum frei – drei Dornenranken, mit einem Holzbeil ({n:dornen}). Er ist der kürzeste Weg nach Norden." })),
-    { id: "othmar", text: "Othmars Brief für Gunhild abholen", ereignis: { art: "antwort" }, bei: "othmar",
-      log: "Merit sagt, Othmar Rehn in Weidenhain kannte die Äbtissin von Grauwacht. Hol dir bei ihm einen Brief für sie." },
-    { id: "mette", text: "In Heidrast nach dem Weg fragen", ereignis: { art: "antwort" }, bei: "mette",
-      log: "Im Norden liegen die Fahlen Weiten. Frag in Heidrast, der Hirtensiedlung, nach dem Weg nach Grauwacht." },
-    { id: "rudel", text: "Den Rudelführer der Heidewölfe besiegen", ereignis: { art: "erlegen", typ: "rudelfuehrer" }, nach: ["mette"], wo: RUDEL,
-      log: "Ein Wolfsrudel liegt zwischen Heidrast und Grauwacht. Besieg den Rudelführer – er kommt nicht allein." },
+    ...RANKEN.map((id, i) => ({ id, ...schritte[id], ereignis: { art: "objekt" as const, id: "e1_" + id }, gruppe: "dornen", wo: DORNEN[i] })),
+    { id: "othmar", ...schritte["othmar"], ereignis: { art: "antwort" }, bei: "othmar" },
+    { id: "mette", ...schritte["mette"], ereignis: { art: "antwort" }, bei: "mette" },
+    { id: "rudel", ...schritte["rudel"], ereignis: { art: "erlegen", typ: "rudelfuehrer" }, nach: ["mette"], wo: RUDEL },
   ],
   objekte: RANKEN.map((id, i) => ({ id: "e1_" + id, name: "Dornenranke", x: DORNEN[i][0], y: DORNEN[i][1], modell: "stelle", tat: "benutzen" as const, tatText: "Die Ranke roden", weit: 2.5,
     braucht: { wenn: { skill: { k: "holzfaellerei", min: 40 } }, text: "Dornen, so dick wie ein Arm. Dafür braucht es ein scharfes Beil und eine geübte Hand (Holzfällerei 40)." },
@@ -118,8 +112,5 @@ export const QUEST_E1: QuestDef = {
     },
   },
   schalter: { dornenwall_offen: [FERTIG, { erledigt: RANKEN }], grauwacht_abtei: FERTIG },
-  glueckwunsch: "Othmar … und du. Grauwacht hat wieder Besuch. Die Abtei lebt.",
-  belohnungText: "Belohnung: Holzfällerei 800, Stärke 800, Defense 800 XP, 300 Splitter · danach: der alte Weg durch den Nordsaum ist offen (Abkürzung), Wegstein-Ziel Heidrast, die Abtei ist bewohnt",
-  belohnung: { xp: { staerke: 800, defense: 800 }, berufe: { holzfaellerei: 800 }, splitter: 300 },
   punkte: 2,
 };

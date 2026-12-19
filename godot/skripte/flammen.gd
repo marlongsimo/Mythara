@@ -3,12 +3,14 @@ extends Node3D
 ## an Esse, Herd, Lagerfeuer, Kessel, Räucherhütte (Positionen aus Netz.handwerk()["werkstaetten"]). Gebaut nur im Umkreis des Helden,
 ## höchstens 3 Lichter gleichzeitig (die nächsten). Nur Optik, keine Logik.
 
-const RADIUS := 32.0
-const HALTEN := 42.0
-const MAX_LICHTER := 3
+var _radius := clampf(Werte.zahl("weltbild.flammen_radius", 32.0), 10, 60)
+var _halten := maxf(_radius + 1.0, clampf(Werte.zahl("weltbild.flammen_halten", 42.0), 15, 75))
+var _max_lichter := clampi(Werte.ganz("weltbild.flammen_max_lichter", 3), 0, 6)
 const HOEHE := {"esse": 0.95, "feuer": 0.22, "herd": 1.0, "kessel": 0.45, "raeucherhuette": 0.9}   # Höhe der Glut über dem Boden
 const STAERKE := {"esse": 0.8, "feuer": 1.0, "herd": 0.7, "kessel": 0.5, "raeucherhuette": 0.7}
 
+var _energie := clampf(Werte.zahl("weltbild.flammen_energie", 1.7), 0, 4)
+var _lichtweite := clampf(Werte.zahl("weltbild.flammen_lichtweite", 5.5), 1, 12)
 var haupt: Node
 var gel
 var liste: Array = []          # {x, z, art}
@@ -150,24 +152,24 @@ func aktualisieren(pos: Vector3, dt: float) -> void:
 		_zeit = 0.0
 		for i in liste.size():
 			var d := Vector2(liste[i]["x"] - pos.x, liste[i]["z"] - pos.z).length()
-			if d < RADIUS and not da.has(i):
+			if d < _radius and not da.has(i):
 				da[i] = _bauen(i)
-			elif d > HALTEN and da.has(i):
+			elif d > _halten and da.has(i):
 				(da[i]["w"] as Node).queue_free()
 				da.erase(i)
-		# Lichter: nur die nächsten MAX_LICHTER Flammen leuchten (Mobile-Renderer)
+		# Lichter: nur die nächsten _max_lichter Flammen leuchten (Mobile-Renderer)
 		var nah: Array = da.keys()
 		nah.sort_custom(func(a, b): return Vector2(liste[a]["x"] - pos.x, liste[a]["z"] - pos.z).length() < Vector2(liste[b]["x"] - pos.x, liste[b]["z"] - pos.z).length())
 		for n in nah.size():
 			var e: Dictionary = da[nah[n]]
-			if n < MAX_LICHTER and e["licht"] == null:
+			if n < _max_lichter and e["licht"] == null:
 				var l := OmniLight3D.new()
 				l.light_color = Color(1.0, 0.62, 0.28)
-				l.omni_range = 5.5
+				l.omni_range = _lichtweite
 				l.shadow_enabled = false
 				(e["w"] as Node3D).add_child(l)
 				e["licht"] = l
-			elif n >= MAX_LICHTER and e["licht"] != null:
+			elif n >= _max_lichter and e["licht"] != null:
 				(e["licht"] as Node).queue_free()
 				e["licht"] = null
 	# Flackern: Energie aus zwei überlagerten Sinuswellen mit Phase je Feuer
@@ -175,4 +177,4 @@ func aktualisieren(pos: Vector3, dt: float) -> void:
 		var e2: Dictionary = da[i]
 		if e2["licht"] != null:
 			var f := 0.82 + 0.18 * sin(_t * 9.0 + float(e2["phase"])) + 0.12 * sin(_t * 17.3 + float(e2["phase"]) * 1.7)
-			(e2["licht"] as OmniLight3D).light_energy = 1.7 * f
+			(e2["licht"] as OmniLight3D).light_energy = _energie * f

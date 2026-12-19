@@ -4,8 +4,12 @@ extends Node
 ## Wenig Leistung: 30-FPS-Deckel, Ferne leicht unscharf. Ein-/Ausschalten: an(bool). Der Darsteller schaltet ihn bis zur ersten „start“-Nachricht ein.
 
 const MITTE := Vector2(48.0, 33.0)     # Brunnenplatz (Godot-Koordinaten)
-const UMLAUF := 80.0                    # Sekunden je Runde
-const RAUCH_RADIUS := 26.0
+var _umlauf := clampf(Werte.zahl("weltbild.vorspann_umlauf", 80.0), 30, 240)
+var _rauch_radius := clampf(Werte.zahl("weltbild.vorspann_rauch_radius", 26.0), 5, 60)
+var _blickwinkel := clampf(Werte.zahl("weltbild.vorspann_blickwinkel", 33.0), 25, 65)
+var _kreis := clampf(Werte.zahl("weltbild.vorspann_kreis", 15.5), 10, 25)
+var _rollen := clampf(Werte.zahl("weltbild.vorspann_rollen", 1.4), 0, 4)
+var _rauchzahl := clampi(Werte.ganz("weltbild.vorspann_rauchzahl", 8), 0, 16)
 var haupt: Node
 var aktiv := false
 var warte_an := false
@@ -76,7 +80,7 @@ func _abend(ein: bool) -> void:
 		env.adjustment_enabled = true
 		env.adjustment_contrast = 1.16
 		env.adjustment_saturation = 1.12
-		haupt.kamera.fov = 33.0
+		haupt.kamera.fov = _blickwinkel
 		# Farbgebung „goldene Stunde“: Schatten violett-kühl, Mitteltöne warm orange, Lichter golden (Farbverlauf nach Helligkeit)
 		_gespeichert["lut"] = env.adjustment_color_correction
 		var gr := Gradient.new()
@@ -157,7 +161,7 @@ func _bauen() -> void:
 	for h in haupt.neue_haeuser:
 		var hn := h as Node3D
 		var p: Vector3 = hn.position
-		if Vector2(p.x, p.z).distance_to(MITTE) > RAUCH_RADIUS or n >= 8:
+		if Vector2(p.x, p.z).distance_to(MITTE) > _rauch_radius or n >= _rauchzahl:
 			continue
 		var kasten := _kasten(hn)
 		if kasten.size.y < 2.0:
@@ -295,15 +299,15 @@ func schritt(dt: float) -> void:
 		return
 	_t += dt * _tempo
 	# Kamera: filmische Schleife – tiefe Fahrt knapp über dem Platz, die langsam über die Dächer aufsteigt und wieder absinkt; Blick wandert
-	var a := _t / UMLAUF * TAU
-	var r := 15.5 + 4.0 * sin(a * 2.0 + 0.6)
+	var a := _t / _umlauf * TAU
+	var r := _kreis + 4.0 * sin(a * 2.0 + 0.6)
 	var hoehe := 5.2 + 4.8 * (0.5 - 0.5 * cos(a * 2.0)) + 0.4 * sin(a * 7.0)   # Kranfahrt: tief → hoch → tief
 	var gb: float = haupt._h(MITTE.x, MITTE.y)
 	var ziel := Vector3(MITTE.x + 1.6 * sin(a * 3.0), gb + 2.6 + 1.4 * (0.5 - 0.5 * cos(a * 2.0)), MITTE.y + 1.6 * cos(a * 3.0))
 	var pos := Vector3(MITTE.x + cos(a) * r, gb + hoehe, MITTE.y + sin(a) * r)
 	haupt.rig.transform = Transform3D.IDENTITY
 	var t := Transform3D(Basis.IDENTITY, pos).looking_at(ziel, Vector3.UP)
-	t.basis = t.basis * Basis(Vector3(0, 0, 1), deg_to_rad(1.4 * sin(a * 2.0)))   # sanftes Rollen wie bei einer Handkamera am Kran
+	t.basis = t.basis * Basis(Vector3(0, 0, 1), deg_to_rad(_rollen * sin(a * 2.0)))   # sanftes Rollen wie bei einer Handkamera am Kran
 	haupt.kamera.global_transform = t
 	# Leute gehen
 	for l in _leute:

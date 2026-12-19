@@ -11,6 +11,7 @@
  * Lohn (Summe beider Teile): Klinge des Grauen Hauptmanns, Stärke 2.000, Geschick 600, Defense 1.000, LP 500 XP, 1.000 Splitter, 5 Questpunkte.
  * Schalter hauptmann_gruft (Instanz, solange Teil 2 läuft), hauptmann_danach. Haken: die Brücke zur Furt (W5). Umrechnung alter Stände: shared/quest_umbau.ts.
  */
+import { questInhalt } from "./quest_inhalt";
 import type { QuestDef, Bed } from "./questbau";
 import { E2 } from "./quest_e2";
 import { BURG, GRAEBER, GRAB, GRENZPOSTEN } from "./quest_e_orte";
@@ -23,12 +24,9 @@ const HILFE = ["Das größte Hügelgrab, mitten im Menhirkreis. Die Wiedergänge
   "Unten wachen Steinfiguren der Wacht. Sie schlagen rundum – geh aus dem Kreis, wenn er leuchtet.",
   "Hinter ihnen liegt sein Siegel. Brich es, und er steht auf. Dann gib ihm, was er will: Ruhe."];
 
+const { buch, schritte } = questInhalt(E4);
 export const QUEST_E4: QuestDef = {
-  id: E4, titel: "Das Grab des Grauen Hauptmanns", ort: "Grauwacht · Grenzposten · Hügelgräber", start: "Sprich mit Burgvogt Wigand Fels in der Burg von Grauwacht.",
-  logNeu: "In der Burg von Grauwacht hält ein einzelner Wachtmann die Stellung: Burgvogt Wigand Fels. Er sieht nach Westen, zum alten Grenzposten.",
-  logAngeboten: "Burgvogt Wigand Fels in Grauwacht wartet, ob du zum Grenzposten gehst.",
-  logAbgabe: "Der Graue Hauptmann ruht. Bring seine Klinge zu Burgvogt Wigand Fels.",
-  logFertig: "Der Graue Hauptmann ruht, und seine Klinge wacht weiter – in deiner Hand. Grauwacht ist wieder eine Stadt. Im Osten führt eine gesperrte Brücke zur Furt – und weiter in die Hochlande.",
+  id: E4, ...buch,
   geber: "wigand",
   figuren: [
     { id: "wigand", name: "Wigand Fels", modell: "stadtwache3d", x: BURG.wigand[0], y: BURG.wigand[1], blick: [0, 1], ausbau: "abtei" },
@@ -40,23 +38,15 @@ export const QUEST_E4: QuestDef = {
   ],
   schritte: [
     /* Teil 2: Das Grab (die alten Schritte von E4, Reihenfolge und Kennungen unverändert – die Umrechnung alter Stände geht nach Position) */
-    { id: "abstieg", text: "In das größte Hügelgrab hinabsteigen", ereignis: { art: "betreten", region: "hauptmann_grab" }, nach: ["bericht"], wo: GRAEBER.hauptmann_eingang,
-      log: "Steig in das größte Hügelgrab im Menhirkreis hinab. (Heldenlevel 48 empfohlen.)" },
-    { id: "waechter", text: "Zwei Grabwächter besiegen", ereignis: { art: "erlegen", typ: "grabwaechter" }, anzahl: 2, nach: ["abstieg"], wo: GRAB.waechter,
-      log: "In der Grabkammer stehen zwei Grabwächter. Besieg sie ({n:waechter}). Geh aus dem Kreis, wenn er leuchtet." },
-    { id: "siegel", text: "Das Siegel des Hauptmanns brechen", ereignis: { art: "objekt", id: "e4_siegel" }, nach: ["waechter"], wo: GRAB.siegel,
-      log: "Brich das Siegel auf dem Sarkophag des Hauptmanns." },
-    { id: "hauptmann", text: "Den Grauen Hauptmann besiegen", ereignis: { art: "erlegen", typ: "grauer_hauptmann" }, nach: ["siegel"], wo: GRAB.kampf,
-      log: "Hinter dem Gruft-Tor steht der Graue Hauptmann auf. Er ruft Wiedergänger, und hinter den sechs Grabsteinen bist du vor seinem Sturm sicher." },
-    { id: "klinge", text: "Die Klinge des Hauptmanns an dich nehmen", ereignis: { art: "objekt", id: "e4_klinge" }, nach: ["hauptmann"], wo: GRAB.kampf,
-      log: "Nimm die Klinge des Grauen Hauptmanns an dich." },
+    { id: "abstieg", ...schritte["abstieg"], ereignis: { art: "betreten", region: "hauptmann_grab" }, nach: ["bericht"], wo: GRAEBER.hauptmann_eingang },
+    { id: "waechter", ...schritte["waechter"], ereignis: { art: "erlegen", typ: "grabwaechter" }, anzahl: 2, nach: ["abstieg"], wo: GRAB.waechter },
+    { id: "siegel", ...schritte["siegel"], ereignis: { art: "objekt", id: "e4_siegel" }, nach: ["waechter"], wo: GRAB.siegel },
+    { id: "hauptmann", ...schritte["hauptmann"], ereignis: { art: "erlegen", typ: "grauer_hauptmann" }, nach: ["siegel"], wo: GRAB.kampf },
+    { id: "klinge", ...schritte["klinge"], ereignis: { art: "objekt", id: "e4_klinge" }, nach: ["hauptmann"], wo: GRAB.kampf },
     /* Teil 1: Fahnenflucht (früher grauwacht_fahnenflucht) – angehängt, kommt in der Geschichte aber zuerst (nach) */
-    { id: "lager", text: "Das Lager am Grenzposten auskundschaften", ereignis: { art: "objekt", id: "e3_lager" }, wo: GRENZPOSTEN.lager,
-      log: "Kundschafte das Lager der Deserteure am alten Grenzposten aus, westlich der Heide." },
-    { id: "tjark", text: "Tjark Sölde stellen", ereignis: { art: "erlegen", typ: "tjark" }, nach: ["lager"], bei: "tjark", wo: GRENZPOSTEN.tjark,
-      log: "Stell Tjark Sölde, den Anführer der Deserteure. Überrede ihn, zurückzukehren – oder besieg ihn." },
-    { id: "bericht", text: "Burgvogt Wigand Bericht erstatten", ereignis: { art: "antwort" }, nach: ["tjark"], bei: "wigand", wo: "wigand",
-      log: "Tjark Sölde hat seine Antwort gegeben. Bring sie Burgvogt Wigand Fels in die Burg." },
+    { id: "lager", ...schritte["lager"], ereignis: { art: "objekt", id: "e3_lager" }, wo: GRENZPOSTEN.lager },
+    { id: "tjark", ...schritte["tjark"], ereignis: { art: "erlegen", typ: "tjark" }, nach: ["lager"], bei: "tjark", wo: GRENZPOSTEN.tjark },
+    { id: "bericht", ...schritte["bericht"], ereignis: { art: "antwort" }, nach: ["tjark"], bei: "wigand", wo: "wigand" },
   ],
   objekte: [
     { id: "e3_lager", name: "Lager am Grenzposten", x: GRENZPOSTEN.lager[0], y: GRENZPOSTEN.lager[1], modell: "stelle", tat: "untersuchen", tatText: "Das Lager beobachten", weit: 4,
@@ -130,9 +120,6 @@ export const QUEST_E4: QuestDef = {
   /* Die Klinge liegt nach dem Kampf in der Gruft (Questobjekt e4_klinge) – keine Beute-Tabelle nötig */
   /* Boss-Regel (#116): in der Quest allein und schwächer, danach die stärkere Fassung öffentlich oder als eigene Instanz */
   schalter: { grauwacht_burg: { erledigt: ["bericht"] }, hauptmann_gruft: { ...LAEUFT, erledigt: ["bericht"] }, hauptmann_danach: FERTIG },
-  glueckwunsch: "Er ruht. Trag seine Klinge gut. Er hätte nichts anderes gewollt.",
-  belohnungText: "Belohnung: die Klinge des Grauen Hauptmanns (seltenes Langschwert), Stärke 2.000, Geschick 600, Defense 1.000, LP 500 XP, 1.000 Splitter · unterwegs: die Burg von Grauwacht ist besetzt, Bank und Waffenladen",
-  belohnung: { xp: { staerke: 2000, geschick: 600, defense: 1000, lp: 500 }, splitter: 1000, gegenstaende: [{ g: "klinge_hauptmann" }] },
   punkte: 5,
   /* Questprüfung 09.12. (#307): „grauwacht_fahnenflucht“ ist hier aufgegangen – alte Stände rechnet der Motor beim Login um; „(abgabe)“ = die alte Abgabe von A, gesetzt, wenn A fertig war */
   nimmtAuf: [{ id: "grauwacht_fahnenflucht", punkte: 2, schritte: [{ alt: "lager", neu: "lager" }, { alt: "tjark", neu: "tjark" }, { alt: "(abgabe)", neu: "bericht" }] }],

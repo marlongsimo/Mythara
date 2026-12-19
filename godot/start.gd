@@ -15,7 +15,7 @@ func _ready() -> void:
 	_status(Inhalte._text("Inhalte werden geprüft …", "Checking content …"))
 	await _inhalte_laden()   # nachladbare Inhalte (Ressourcenpakete) vor dem ersten Bildschirm: kein neuer Build nötig, bei Fehler bleibt der letzte gute Stand
 	if "offline" in OS.get_cmdline_user_args():
-		_spiel()
+		_spiel.call_deferred()  # Beim Start ohne Download ist der Szenenbaum noch im Aufbau.
 		return
 	_status(Inhalte._text("Verbindung wird geprüft …", "Checking connection …"))
 	await _app_steuerung()   # Wartung / Pflicht-Update / Hinweis vom Server (hud/app_steuerung.gd); ohne Antwort geht es normal weiter
@@ -195,6 +195,7 @@ func _inhalte_versuch() -> String:
 	_lebenszeichen()
 	var lauf := func():
 		await Inhalte.aktualisieren(_lade_frage)
+		Werte.neu_laden()  # Zeitgrenze kann die Einstellungen vor dem Einhängen gelesen haben.
 		z["fertig"] = true
 	lauf.call()
 	while not z["fertig"]:

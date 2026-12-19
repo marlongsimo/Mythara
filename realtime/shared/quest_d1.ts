@@ -8,6 +8,7 @@
  * Im Spiel (shared/quests.ts) seit 27.11. (Inhalte Phase 7 #114, meilerpech ffb6891f).
  * Liste: doku/quests/d-bausteine.md.
  */
+import { questInhalt } from "./quest_inhalt";
 import type { QuestDef, Bed } from "./questbau";
 import { A2 } from "./quest_a2";
 
@@ -20,12 +21,9 @@ const HILFE = ["Erst zu Hauptfrau Stahl im Bergfried. Ohne ihr Wort fass ich die
   "Dann Splittereisen aus der Furtklamm, sechs Brocken. An der Esse Barren draus, am Amboss acht Glieder. Schmieden 45, darunter wird's Draht.",
   "Das Schloss macht die Schmiedin, aber sie will Pech von Köhler Ulf aus dem Nordwald. Hol's ab. Und dann hängen wir die Kette an die Winde, hier am Anleger."];
 
+const { buch, schritte } = questInhalt(D1);
 export const QUEST_D1: QuestDef = {
-  id: D1, titel: "Die Fährkette", ort: "Graufurt · Furtklamm", start: "Sprich mit Fährmann Kord Weller am Fährhaus in Graufurt.",
-  logNeu: "Am Fährhaus von Graufurt liegt die Fähre schief am Anleger. Ihre Kette ist gerissen. Der Fährmann sitzt daneben und flickt ein Netz, das nicht kaputt ist.",
-  logAngeboten: "Fährmann Kord Weller in Graufurt wartet, ob du die Fährkette neu schmiedest.",
-  logAbgabe: "Die Kette hängt an der Winde. Sag Kord Weller Bescheid – die erste Überfahrt gehört dir.",
-  logFertig: "Die Fähre von Graufurt fährt wieder. Kord Weller setzt dich ans Ostufer über, wann immer du willst – kürzer als der lange Weg durch die Glutsande.",
+  id: D1, ...buch,
   geber: "kord",
   figuren: [
     { id: "kord", name: "Kord Weller", modell: "npc.kord", x: KORD[0], y: KORD[1], blick: [-1, 0] },
@@ -39,18 +37,12 @@ export const QUEST_D1: QuestDef = {
     { text: "Bergbau 45", wenn: { skill: { k: "bergbau", min: 45 } } },
   ],
   schritte: [
-    { id: "merit", text: "Hauptfrau Merit Stahl um Erlaubnis bitten", ereignis: { art: "antwort" }, bei: "merit",
-      log: "Hol dir im Bergfried die Erlaubnis von Hauptfrau Merit Stahl. Sie will das Wappen mit dem Turm sehen." },
-    { id: "erz", text: "Sechs Splittereisenerz abbauen", ereignis: { art: "sammeln", ziel: "splittereisen" }, anzahl: 6, nach: ["merit"], wo: KLAMM,
-      log: "Bau in der Furtklamm sechs Splittereisenerz ab ({n:erz})." },
-    { id: "glieder", text: "Acht Kettenglieder schmieden", ereignis: { art: "herstellen", rezept: "kettenglied" }, anzahl: 8, nach: ["erz"], wo: "amboss",
-      log: "Schmilz an der Esse Splittereisenbarren und schmiede am Amboss acht Kettenglieder ({n:glieder}). Ein Hammer muss im Rucksack sein." },
-    { id: "pech", text: "Meilerpech von Köhler Ulf holen", ereignis: { art: "antwort" }, nach: ["merit"], bei: "ulf",
-      log: "Die Schmiedin braucht Meilerpech für das Kettenschloss. Köhler Ulf auf der Köhlerlichtung im Nordwald brennt es dir – gegen drei Tannenstämme." },
-    { id: "schloss", text: "Das Kettenschloss bei der Schmiedin abholen", ereignis: { art: "antwort" }, nach: ["pech"], bei: "schmiedin",
-      log: "Bring der Schmiedin von Graufurt das Meilerpech und hol das Kettenschloss ab." },
-    { id: "winde", text: "Die Kette an der Winde einhängen", ereignis: { art: "objekt", id: "d1_winde" }, nach: ["glieder", "schloss"], wo: WINDE,
-      log: "Häng die neue Kette an der Winde des Westanlegers ein: acht Glieder und das Schloss." },
+    { id: "merit", ...schritte["merit"], ereignis: { art: "antwort" }, bei: "merit" },
+    { id: "erz", ...schritte["erz"], ereignis: { art: "sammeln", ziel: "splittereisen" }, anzahl: 6, nach: ["merit"], wo: KLAMM },
+    { id: "glieder", ...schritte["glieder"], ereignis: { art: "herstellen", rezept: "kettenglied" }, anzahl: 8, nach: ["erz"], wo: "amboss" },
+    { id: "pech", ...schritte["pech"], ereignis: { art: "antwort" }, nach: ["merit"], bei: "ulf" },
+    { id: "schloss", ...schritte["schloss"], ereignis: { art: "antwort" }, nach: ["pech"], bei: "schmiedin" },
+    { id: "winde", ...schritte["winde"], ereignis: { art: "objekt", id: "d1_winde" }, nach: ["glieder", "schloss"], wo: WINDE },
   ],
   objekte: [
     { id: "d1_winde", name: "Winde am Westanleger", x: WINDE[0], y: WINDE[1], modell: "stelle", tat: "benutzen", tatText: "Die Kette einhängen", weit: 3,
@@ -133,8 +125,5 @@ export const QUEST_D1: QuestDef = {
   },
   sperren: { herstellen: { kettenglied: [{ wenn: { phase: ["neu", "fertig"] }, text: "Kettenglieder schmiedest du nur für Kords Fähre." }, { wenn: { erledigt: ["glieder"] }, text: "Acht Glieder hast du schon." }] } },
   schalter: { faehre_frei: FERTIG },
-  glueckwunsch: "Sie fährt! Zum ersten Mal seit dem Frühjahr. Die Fähre gehört dir, wann du willst.",
-  belohnungText: "Belohnung: 1.000 Schmieden-XP, 1.000 Bergbau-XP, 400 Splitter · danach: die Fähre fährt – der kurze Weg zum Ostufer",
-  belohnung: { berufe: { schmieden: 1000, bergbau: 1000 }, splitter: 400 },
   punkte: 2,
 };

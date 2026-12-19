@@ -2,7 +2,54 @@ extends Node
 ## Kampfbewegungen (Spielzustand.kampf_ereignis): Angriff des Helden bzw. der Gegner, Treffer beim Gegner.
 ## Schadenszahlen und Lebensbalken zeichnet das HUD (hud/ueberkopf.gd). Besitzer: Lead.
 
-const ANGRIFF_WAFFE := {"schwert": "stich", "bogen": "bogen", "stab": "zauber_stab"}
+## client_daten: Clips, Namen, Bossereignisse und frei kombinierbare Partikelschichten.
+const BILD_DATEI := "res://netz/kampfbild.json"
+var bild: Dictionary = _bild_laden()
+
+static func _zahl(v, klein: float, gross: float) -> bool:
+	return (v is float or v is int) and v >= klein and v <= gross
+
+static func bild_gueltig(d) -> bool:
+	if not d is Dictionary or not _zahl(d.get("blick_ms"), 0, 10000) or not _zahl(d.get("blick_reichweite"), 0, 100) or not _zahl(d.get("spezial_dauer"), 0.01, 10):
+		return false
+	for gruppe in ["waffen", "spezial"]:
+		if not d.get(gruppe) is Dictionary:
+			return false
+		for v in d[gruppe].values():
+			if not v is String or v.is_empty():
+				return false
+	if not d.get("boss") is Array or not d.get("partikel") is Dictionary:
+		return false
+	for art in d.boss:
+		if not art is String or art.is_empty() or art in ["schaden", "kritisch", "verfehlt"]:
+			return false
+	for lagen in d.partikel.values():
+		if not lagen is Array or lagen.size() > 8:
+			return false
+		for t in lagen:
+			if not t is Dictionary or not t.get("form") in ["ring", "kugel", "punkt"]:
+				return false
+			if not t.get("farbe") is String or not Color.html_is_valid(t.farbe):
+				return false
+			if not _zahl(t.get("anzahl"), 1, 256) or t.anzahl != int(t.anzahl) or not _zahl(t.get("dauer"), 0.01, 10) or not _zahl(t.get("groesse"), 0.001, 2):
+				return false
+			for key in t:
+				if key in ["form", "farbe", "anzahl", "dauer", "groesse"]:
+					continue
+				var grenzen := {"radius":[0,10], "innen":[0,10], "hoehe":[-10,10], "streuung":[0,180], "tempo_min":[0,50], "tempo_max":[0,50], "umlauf_min":[0,10], "umlauf_max":[0,10], "schwerkraft":[-50,50], "stoss":[0,1], "bei":[0,10]}
+				if not grenzen.has(key) or not _zahl(t[key], grenzen[key][0], grenzen[key][1]):
+					return false
+			if t.get("innen", 0) > t.get("radius", 0) or t.get("tempo_min", 0) > t.get("tempo_max", 0) or t.get("umlauf_min", 0) > t.get("umlauf_max", 0):
+				return false
+	return true
+
+static func _bild_laden() -> Dictionary:
+	if FileAccess.file_exists(BILD_DATEI):
+		var d = JSON.parse_string(FileAccess.get_file_as_string(BILD_DATEI))
+		if bild_gueltig(d):
+			return d
+	push_warning("kampfbild.json fehlt oder ist ungültig, nutze Basisanimationen")
+	return {"waffen":{"schwert":"stich", "bogen":"bogen", "stab":"zauber_stab"}, "spezial":{}, "boss":BOSS_EREIGNISSE, "partikel":{}}
 
 var haupt: Node
 var fig: Node       # Figuren-Verwalter (knoten)
@@ -118,12 +165,10 @@ func _zuwenden(fg: Dictionary, von: Vector2, nach: Vector2) -> void:
 		return
 	var d := nach - von
 	fg["blick_ziel"] = atan2(d.x, d.y)   # Modell blickt bei rotation.y = 0 nach +z
-	fg["blick_bis"] = Time.get_ticks_msec() + 1500
+	fg["blick_bis"] = Time.get_ticks_msec() + int(bild.get("blick_ms", 1500))
 
 ## Spezialangriff (Etappe 1, sim.ts spezialNehmen: {a:"spezial", id: Angreifer, s: SpezialId, anim, z: Ziel}): Bewegung am Angreifer (spezial_*, Held v5),
 ## dazu ein farbiger Lichtring am Ziel (Farbe je Spezialangriff)
-const SPEZ_NAME := {"ranken": "Rankengriff", "bruch": "Steinbruch", "wirbelwind": "Wirbelwind", "arkansiegel": "Arkan-Siegel", "eisenschuss": "Eisenschuss"}
-const SPEZ_FARBE := {"ranken": Color("6fcf5a"), "bruch": Color("c9a15a"), "wirbelwind": Color("ffd36a"), "arkansiegel": Color("a98bff"), "eisenschuss": Color("9fd0ff")}
 func _spezial(e: Dictionary) -> void:
 	var wer := int(e.get("ziel_id", -1))   # bei „spezial“ ist id der Angreifer
 	var fg: Dictionary = {}
@@ -133,57 +178,47 @@ func _spezial(e: Dictionary) -> void:
 		fg = fig.knoten.get("Spieler_%s" % str(wer), {}).get("fg", {})
 	var anim := String(e.get("anim", ""))
 	if anim != "":
-		_bewegung(fg, anim, 1.2)
+		_bewegung(fg, anim, float(bild.get("spezial_dauer", 1.2)))
 	# Effekt aus dem Rezept (Gruppe „spezial“: wirbelwind, arkansiegel, eisenschuss, ranken, bruch, sonst _standard)
 	var z := int(e.get("z", -1))
 	var A := _lage(wer, bool(e.get("ich", false)))
 	var Z := _lage(z, false) if z >= 0 else {}
 	if effekte != null and not A.is_empty():
-		var ctx := {"quelle": A["pos"], "quelle_fg": A["fg"], "t": 0.0, "name": SPEZ_NAME.get(String(e.get("s", "")), "")}
+		var ctx := {"quelle": A["pos"], "quelle_fg": A["fg"], "t": 0.0, "name": bild.spezial.get(String(e.get("s", "")), "")}
 		if not Z.is_empty():
 			ctx["ziel"] = Z["pos"]
 			ctx["ziel_fg"] = Z["fg"]
 		effekte.ausloesen("spezial", String(e.get("fx", "")) if String(e.get("fx", "")) != "" else String(e.get("s", "")), ctx)
 
-## Etappe 2, Waldgottstab (Rankengriff, wie Web spezialfx.ts ranken): grüne Ranken wachsen in Spiralen am Ziel hoch und welken nach 2,4 s
-func _ranken(p: Vector3) -> void:
-	var tl := _teilchen(p, 90, Color("2fae3c"), 0.13, 2.4)
-	tl.emission_shape = CPUParticles3D.EMISSION_SHAPE_RING
-	tl.emission_ring_axis = Vector3.UP
-	tl.emission_ring_radius = 0.6
-	tl.emission_ring_inner_radius = 0.4
-	tl.emission_ring_height = 0.0
-	tl.direction = Vector3.UP
-	tl.spread = 8.0
-	tl.initial_velocity_min = 0.5
-	tl.initial_velocity_max = 0.9
-	tl.orbit_velocity_min = 0.25   # Spirale um das Ziel
-	tl.orbit_velocity_max = 0.4
-	tl.gravity = Vector3.ZERO
-	tl.explosiveness = 0.6
-	var bl := _teilchen(p + Vector3(0, 0.6, 0), 24, Color("7ddc5a"), 0.09, 2.4)
-	bl.emission_shape = CPUParticles3D.EMISSION_SHAPE_SPHERE
-	bl.emission_sphere_radius = 0.8
-	bl.gravity = Vector3(0, -0.15, 0)
-	bl.initial_velocity_max = 0.2
+## Ein Rezept kann über „profil“ weitere Schichten aus kampfbild.json auswählen.
+func partikel(p: Vector3, profil: String) -> void:
+	for t in bild.partikel.get(profil, []):
+		var bei := float(t.get("bei", 0))
+		if bei > 0:
+			_nachher(bei, _schicht.bind(p, t))
+		else:
+			_schicht(p, t)
 
-## Etappe 2, Steingolembogen (Steinbruch, wie Web spezialfx.ts bruch): Steine fallen auf das Ziel, dann sprühen Funken
-func _bruch(p: Vector3) -> void:
-	var st := _teilchen(p + Vector3(0, 2.4, 0), 50, Color("7a6a55"), 0.16, 1.2)
-	st.emission_shape = CPUParticles3D.EMISSION_SHAPE_SPHERE
-	st.emission_sphere_radius = 0.8
-	st.gravity = Vector3(0, -6.0, 0)
-	st.initial_velocity_max = 0.3
-	st.explosiveness = 0.8
-	var fu := _teilchen(p + Vector3(0, 0.15, 0), 36, Color("ff7a1a"), 0.08, 0.9)
-	fu.direction = Vector3.UP
-	fu.spread = 70.0
-	fu.initial_velocity_min = 1.5
-	fu.initial_velocity_max = 3.0
-	fu.gravity = Vector3(0, -5.0, 0)
-	fu.explosiveness = 0.9
-	_nachher(0.45, func(): if is_instance_valid(fu): fu.emitting = true)
-	fu.emitting = false
+func _schicht(p: Vector3, d: Dictionary) -> void:
+	var tl := _teilchen(p + Vector3.UP * float(d.get("hoehe", 0)), int(d.anzahl), Color(d.farbe), d.groesse, d.dauer)
+	if d.form == "ring":
+		tl.emission_shape = CPUParticles3D.EMISSION_SHAPE_RING
+		tl.emission_ring_axis = Vector3.UP
+		tl.emission_ring_radius = d.get("radius", 0)
+		tl.emission_ring_inner_radius = d.get("innen", 0)
+		tl.emission_ring_height = 0.0
+	elif d.form == "kugel":
+		tl.emission_shape = CPUParticles3D.EMISSION_SHAPE_SPHERE
+		tl.emission_sphere_radius = d.get("radius", 0)
+	if d.has("streuung"):
+		tl.direction = Vector3.UP
+		tl.spread = d.streuung
+	tl.initial_velocity_max = d.get("tempo_max", 0)
+	tl.initial_velocity_min = d.get("tempo_min", 0)
+	tl.orbit_velocity_max = d.get("umlauf_max", 0)
+	tl.orbit_velocity_min = d.get("umlauf_min", 0)
+	tl.gravity = Vector3.UP * float(d.get("schwerkraft", 0))
+	tl.explosiveness = d.get("stoss", 0.5)
 
 func _nachher(s: float, f: Callable) -> void:
 	haupt.get_tree().create_timer(s).timeout.connect(f)
@@ -250,7 +285,7 @@ func _ereignis(e: Dictionary) -> void:
 	if art == "hieb":
 		_hieb(e)
 		return
-	if art == "ansage" or art in BOSS_EREIGNISSE:
+	if art == "ansage" or art in bild.boss:
 		_boss_effekt(art, e)
 		return
 	var ziel := int(e.get("ziel_id", -1))   # JSON-Zahlen sind Floats; Dictionary.has(12.0) trifft den Schlüssel 12 nicht
@@ -294,7 +329,7 @@ func _hieb(e: Dictionary) -> void:
 			# Server sagt die Bewegung (#673 „hieb_b“: b nach Waffenart); eigene Zuordnung nur als Rückfall
 			var clip := String(e.get("b", ""))
 			if clip == "" or not _hat_clip(haupt.held, clip):
-				clip = eigen if eigen != "" else ANGRIFF_WAFFE.get(waffe, "stich")
+				clip = eigen if eigen != "" else bild.waffen.get(waffe, "stich")
 			_bewegung(haupt.held, clip, Werte.zahl("kampf.angriff_dauer", 0.6))
 		var zid := int(Spielzustand.kampf.get("ziel_id", 0))
 		if Spielzustand.gegner.has(zid) and Spielzustand.gegner[zid].has("pos"):
@@ -308,7 +343,7 @@ func _hieb(e: Dictionary) -> void:
 		var sfg: Dictionary = fig.knoten.get("Spieler_%s" % str(wer), {}).get("fg", {})
 		if not sfg.is_empty() and not _gesperrt(sfg):
 			var sw := String(Spielzustand.spieler[wer].get("waffe", "schwert"))
-			var clip := String(e.get("b", "")) if _hat_clip(sfg, String(e.get("b", ""))) else String(ANGRIFF_WAFFE.get(sw, "stich"))
+			var clip := String(e.get("b", "")) if _hat_clip(sfg, String(e.get("b", ""))) else String(bild.waffen.get(sw, "stich"))
 			var ap = sfg.get("ap")
 			if ap is AnimationPlayer and not (ap as AnimationPlayer).has_animation(clip):
 				clip = "stich"
@@ -325,7 +360,7 @@ func _hieb(e: Dictionary) -> void:
 			var gf: Dictionary = haupt.FIG.get(String(g.get("art", "")), {})
 			var gd := float(gf.get("angriff_dauer", Werte.zahl("kampf.gegner_angriff_dauer", 0.7)))
 			_bewegung(gfg, gclip, gd, gegner_tempo(gf, String(g.get("art", "")), "angriff", gd))
-		if g.has("pos") and Spielzustand.held.has("pos") and (g["pos"] as Vector2).distance_to(Spielzustand.held["pos"]) < 4.5:
+		if g.has("pos") and Spielzustand.held.has("pos") and (g["pos"] as Vector2).distance_to(Spielzustand.held["pos"]) < float(bild.get("blick_reichweite", 4.5)):
 			_zuwenden(_gegner_fg(wer), g["pos"], Spielzustand.held["pos"])
 			if not haupt.held.is_empty():
 				_zuwenden(haupt.held, Spielzustand.held["pos"], g["pos"])

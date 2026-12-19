@@ -11,6 +11,7 @@
  * eisenband, hanftau; Schalter und Drehteil. Tebbe und Hanne sind heute Dorffiguren der Welt – wie Agnes werden sie Questfiguren.
  * Kennungen und Stellen: doku/quests/b2-bausteine.md.
  */
+import { questInhalt } from "./quest_inhalt";
 import type { QuestDef, QuestObjekt, Bed, Sperre } from "./questbau";
 
 export const B2 = "weidenhain_wasser_auf_die_muehle";
@@ -33,12 +34,9 @@ const setzen = (wo: "oben" | "mitte" | "unten", text: string, extra: { g: string
   braucht: { wenn: { hat: "schuetztafel", anzahl: { g: "eisenband", min: 2 } }, text: "Ohne Schütztafel und zwei Eisenbänder kannst du hier nichts ausrichten." },
   nehmen: [{ g: "schuetztafel" }, { g: "eisenband", n: 2 }, ...extra], text, schon: "Die Tafel sitzt fest. Das Wasser staut sich dahinter.", sonst });
 
+const { buch, schritte } = questInhalt(B2);
 export const QUEST_B2: QuestDef = {
-  id: B2, titel: "Das Wehr", ort: "Weidenhain · Kreuzwald · Nordsaum · Osthof", start: "Sprich mit Tebbe an der Wassermühle in Weidenhain.",
-  logNeu: "Das Mühlrad in Weidenhain steht still. Tebbe, der Müller, steht am Mühlgraben und schaut auf das Wehr.",
-  logAngeboten: "Tebbe an der Wassermühle in Weidenhain braucht noch Hilfe am Wehr.",
-  logAbgabe: "Das Wehr hält, das Mühlrad dreht sich. Sag Tebbe an der Wassermühle Bescheid.",
-  logFertig: "Das Wehr von Weidenhain hält wieder, und die Mühle mahlt. Tebbes Schuppen ist jetzt deine Werkstatt: Esse, Amboss und Werkbank, gleich neben der Bank. Hanne Kalk verkauft Mehl.",
+  id: B2, ...buch,
   geber: "tebbe",
   figuren: [
     { id: "tebbe", name: "Tebbe", modell: "npc.tebbe", x: 6458.6, y: 6692.6, blick: [0, 1] },
@@ -51,22 +49,15 @@ export const QUEST_B2: QuestDef = {
     { text: "Holzkunst 15", wenn: { skill: { k: "holzkunst", min: 15 } } },
   ],
   schritte: [
-    ...(["oben", "mitte", "unten"] as const).map((w) => ({ id: "ueberlauf_" + w, text: "Die drei Überläufe am Wehr untersuchen", ereignis: { art: "objekt" as const, id: "ueberlauf_" + w },
-      gruppe: "ueberlaeufe", wo: [UEB[w][0], UEB[w][1]] as [number, number], log: "Untersuch die drei Überläufe am Wehr von Weidenhain ({n:ueberlaeufe})." })),
-    { id: "tafeln", text: "Drei Schütztafeln bauen", ereignis: { art: "herstellen", rezept: "schuetztafel" }, anzahl: 3, wo: WERKBANK,
-      log: "Fäll sechs Tannen (Nordsaum oder Lichtung im Kreuzwald) und bau an der Werkbank im Osthof drei Schütztafeln, je zwei Tannenstämme ({n:tafeln})." },
-    { id: "baender", text: "Drei Eisenbarren zu Eisenbändern schmieden", ereignis: { art: "herstellen", rezept: "eisenbaender" }, anzahl: 3, wo: "amboss",
-      log: "Bau in den Senken des Kreuzwalds sechs Eisenerz ab, schmilz an der Esse drei Eisenbarren und schmiede am Amboss aus jedem zwei Eisenbänder ({n:baender} Barren)." },
-    { id: "tau", text: "Ein Hanftau drehen", ereignis: { art: "herstellen", rezept: "hanftau" }, wo: WERKBANK,
-      log: "Pflück im Osthof vier Hanf, spinn daraus Garn und dreh an der Werkbank ein Hanftau." },
-    { id: "setzen_mitte", text: "Die mittlere Schütztafel einsetzen", ereignis: { art: "objekt", id: "tafel_mitte" }, nach: [...UE, "tafeln", "baender"], wo: [UEB.mitte[0], UEB.mitte[1] + 1],
-      log: "Setz die Schütztafeln am Wehr ein – in der Reihenfolge, die dir die Überläufe verraten haben. Je Tafel zwei Eisenbänder." },
-    { id: "setzen_unten", text: "Die untere Schütztafel einsetzen", ereignis: { art: "objekt", id: "tafel_unten" }, nach: ["setzen_mitte"], wo: [UEB.unten[0], UEB.unten[1] + 1],
-      log: "Die Mitte hält. Setz die nächste Tafel ein." },
-    { id: "setzen_oben", text: "Die obere Schütztafel einsetzen", ereignis: { art: "objekt", id: "tafel_oben" }, nach: ["setzen_unten", "tau"], wo: [UEB.oben[0], UEB.oben[1] + 1],
-      log: "Noch eine Tafel – die letzte braucht das Hanftau, damit sie gegen die Strömung hält." },
-    { id: "hanne", text: "Hanne Kalk Bescheid sagen", ereignis: { art: "antwort" }, nach: ["setzen_oben"], bei: "hanne",
-      log: "Das Mühlrad dreht sich! Sag Hanne Kalk am Kornspeicher Bescheid." },
+    ...(["oben", "mitte", "unten"] as const).map((w) => ({ id: "ueberlauf_" + w, ...schritte["ueberlauf_" + w], ereignis: { art: "objekt" as const, id: "ueberlauf_" + w },
+      gruppe: "ueberlaeufe", wo: [UEB[w][0], UEB[w][1]] as [number, number] })),
+    { id: "tafeln", ...schritte["tafeln"], ereignis: { art: "herstellen", rezept: "schuetztafel" }, anzahl: 3, wo: WERKBANK },
+    { id: "baender", ...schritte["baender"], ereignis: { art: "herstellen", rezept: "eisenbaender" }, anzahl: 3, wo: "amboss" },
+    { id: "tau", ...schritte["tau"], ereignis: { art: "herstellen", rezept: "hanftau" }, wo: WERKBANK },
+    { id: "setzen_mitte", ...schritte["setzen_mitte"], ereignis: { art: "objekt", id: "tafel_mitte" }, nach: [...UE, "tafeln", "baender"], wo: [UEB.mitte[0], UEB.mitte[1] + 1] },
+    { id: "setzen_unten", ...schritte["setzen_unten"], ereignis: { art: "objekt", id: "tafel_unten" }, nach: ["setzen_mitte"], wo: [UEB.unten[0], UEB.unten[1] + 1] },
+    { id: "setzen_oben", ...schritte["setzen_oben"], ereignis: { art: "objekt", id: "tafel_oben" }, nach: ["setzen_unten", "tau"], wo: [UEB.oben[0], UEB.oben[1] + 1] },
+    { id: "hanne", ...schritte["hanne"], ereignis: { art: "antwort" }, nach: ["setzen_oben"], bei: "hanne" },
   ],
   objekte: [
     { id: "ueberlauf_mitte", name: "Wehr – mittlerer Überlauf", x: UEB.mitte[0], y: UEB.mitte[1], modell: "stelle", tat: "untersuchen", weit: 3,
@@ -146,8 +137,5 @@ export const QUEST_B2: QuestDef = {
   schalter: { wehr_heil: [FERTIG, { erledigt: ["setzen_oben"] }], werkstatt_weidenhain: FERTIG, hanne_mehl: FERTIG },
   /* Mühlrad an der Wassermühle (Tür Weidenhain 60,4 | 33,2) – Stelle: Vorschlag, die Welt prüft */
   drehen: [{ schalter: "wehr_heil", x: 6463, y: 6689, r: 5 }],
-  glueckwunsch: "Das Rad dreht sich. Hörst du's? So klingt Weidenhain, wenn es lebt.",
-  belohnungText: "Belohnung: 300 Splitter, 300 Schmieden-XP · danach: das Mühlrad dreht sich, Tebbes Schuppen wird deine Werkstatt (Esse, Amboss, Werkbank), Hanne Kalk verkauft Mehl",
-  belohnung: { splitter: 300, berufe: { schmieden: 300 } },
   punkte: 1,
 };

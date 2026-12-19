@@ -8,8 +8,34 @@ func pruefe(ok: bool, text: String) -> void:
 	if not ok:
 		fehler += 1
 
+
+func _regeln_testen() -> void:
+	pruefe(Ton._regeln.size() == Ton.KLANG.size() + Ton.UMGEBUNG.size() + 1, "Alle Musik-, Umgebungs- und Effektregeln geladen")
+	var musik := {"datei": "neu.ogg", "laut": 0.3}
+	var hieb := {"dateien": ["fx/a.mp3", "cc0/b.ogg"], "ab_ms": 150, "laut": 0.5}
+	var probe := {"format": 1, "musik": musik, "effekte": {"hieb": hieb, "fremd": hieb}}
+	pruefe(Ton._pruefen(probe) == {"musik": musik, "hieb": hieb}, "Varianten und Musik geladen, unbekannte Ereignisse verworfen")
+	for falsch in ["../ton/a.mp3", "res://fremd.ogg", "a.gd", "a.mp3/../b.ogg", 5, null]:
+		musik.datei = falsch
+		pruefe(Ton._pruefen(probe) == {"hieb": hieb}, "Ungültige Musik isoliert verworfen: " + str(falsch))
+	musik.datei = "neu.ogg"
+	for falsch in [{"laut": -1}, {"laut": 1.1}, {"laut": "0.5"}, {"dateien": []}, {"dateien": ["a.mp3", 5]}, {"ab_ms": -1}, {"ab_ms": 0.5}]:
+		probe.effekte.hieb = hieb.merged(falsch, true)
+		pruefe(Ton._pruefen(probe) == {"musik": musik}, "Ungültiger Effekt isoliert verworfen: " + str(falsch))
+	probe.format = 2
+	pruefe(Ton._pruefen(probe).is_empty(), "Unbekanntes Format verworfen")
+	Ton._regeln = {"musik": musik}
+	var ersatz := AudioStreamMP3.new()
+	Ton._strom[Ton.MUSIK_DATEI + "#loop"] = ersatz
+	var schleife := Ton._schleife("musik", Ton.MUSIK_DATEI) as AudioStreamMP3
+	pruefe(schleife == ersatz, "Fehlende Datei nutzt Ersatz")
+	Ton._stand = "veraltet"
+	Ton._takt()
+	pruefe(Ton._stand == Inhalte.version and Ton._regeln.has("hieb"), "Neue Paketversion lädt Regeln nach")
+
 func _ready() -> void:
 	await get_tree().process_frame
+	_regeln_testen()
 	for b in ["Musik", "Effekte", "Umgebung"]:
 		pruefe(AudioServer.get_bus_index(b) >= 0, "Bus " + b)
 	var da := FileAccess.file_exists("res://ton/heiligtum.mp3") or ResourceLoader.exists("res://ton/heiligtum.mp3")
@@ -85,5 +111,10 @@ func _ready() -> void:
 		Ton._umgebung_ziele(Vector2(16.5, 5.5))
 		pruefe(float(Ton._umg_ziel["wasser"]) > 0.5, "Umgebung am Wasser: Wasser hörbar")
 		Ton.haupt = null
+		fake.gelaende_obj = null
+	for stimme in Ton._stimmen:
+		stimme.stop()
+	await get_tree().process_frame
+	await get_tree().process_frame
 	print("TON Ergebnis: Fehler ", fehler)
 	get_tree().quit(1 if fehler > 0 else 0)

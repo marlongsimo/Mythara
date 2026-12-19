@@ -52,6 +52,13 @@ jobs:
           python3 ci/inhalte_http_test.py
           timeout 60 "$GODOT" --headless --path . res://ci/inhalte_aufraeumen_test.tscn -- inhalte
           timeout 60 "$GODOT" --headless --path . -s ci/inhalte_kompat_test.gd
+      - name: Nachladbare Werte, Fenster, Effekte und Ton prüfen
+        working-directory: godot
+        run: |
+          timeout 60 "$GODOT" --headless --path . -s ci/hud_einstellungen_test.gd
+          for test in werte effekte ton; do
+            timeout 60 "$GODOT" --headless --path . "res://ci/${test}_test.tscn"
+          done
       - name: Alle Skripte laden (Parse-Prüfung)
         working-directory: godot
         run: |

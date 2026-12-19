@@ -64,8 +64,11 @@ export async function marktNachricht(sb: Sb, s: MarktSpieler, e: Record<string, 
     if (tat === "stand") { await standSchicken(sb, s, k); return null; }
     if (tat === "buch") { const g = String(e.g || ""); if (!GEGENSTAENDE[g]) return "Diesen Gegenstand gibt es nicht.";
       const b = (await rpc(sb, "rpg_markt_buch", { p_welt: w, p_g: g })) as Record<string, unknown> | null; H.senden(s, { t: "markt", tat: "buch", g, ...(b || {}) }); return null; }
-    if (tat === "einstellen" && !spielschalter().marktauftraege) return "Neue Marktaufträge sind vorübergehend pausiert.";
     if (tat === "einstellen") { const art = e.art === "kauf" || e.art === "verkauf" ? e.art : null, g = String(e.g || ""), menge = ganz(e.menge, MARKT_MENGE_MAX), preis = ganz(e.preis, MARKT_PREIS_MAX);
+      const regeln = spielschalter();
+      if (!regeln.marktauftraege) return "Neue Marktaufträge sind vorübergehend pausiert.";
+      if (regeln.marktwertMax && menge * preis > regeln.marktwertMax)
+        return `Der Auftragswert darf höchstens ${regeln.marktwertMax} Splitter betragen.`;
       if (!art || !menge || !preis) return "Menge und Preis müssen ganze Zahlen ab 1 sein."; if (!marktTauglich(g)) return `${name(g)} kann man nicht am Markt handeln.`;
       /* zurückhalten: Ware oder Splitter (zuerst nehmen, bei einem Fehler der Datenbank zurückgeben) */
       if (art === "verkauf") { if (marktVorrat(s.nutzer, g) < menge) return `So viel ${name(g)} hast du nicht im Rucksack.`; if (!marktEntnehmen(sb, s.nutzer, g, menge)) return "Das ging nicht."; }

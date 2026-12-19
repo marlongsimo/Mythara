@@ -6,6 +6,7 @@
  *  – „Die verlorenen Harzeimer“: Gerlach Ruß wartet auf seine Harzeimer. Die Spur führt von der Harzlichtung zur Verfallenen Pechhütte.
  * Beide nach E1 („Der Weg nach Grauwacht“, die Fahlen Weiten sind offen), je 1 QP. Keine neuen Gegenstände.
  */
+import { questInhalt } from "./quest_inhalt";
 import type { QuestDef, Bed, QuestFigur, Voraussetzung } from "./questbau";
 import { E1 } from "./quest_e1";
 
@@ -26,20 +27,15 @@ const GERLACH: QuestFigur = { id: "gerlach", name: "Pechsieder Gerlach Ruß", mo
 /* ══════════════ „Drei Wildschweine für die Jägerin“ ══════════════ */
 export const PECHTANN_WILDSCHWEINE = "pechtann_drei_wildschweine";
 /* Sigrun: trocken, ungeduldig mit sich selbst, spricht in kurzen Sätzen. */
+const quest_pechtann_wildschweineDaten = questInhalt(PECHTANN_WILDSCHWEINE);
 export const QUEST_PECHTANN_WILDSCHWEINE: QuestDef = {
-  id: PECHTANN_WILDSCHWEINE, titel: "Drei Wildschweine für die Jägerin", ort: "Pechtann · Jägerlager · Westwald", start: "Sprich mit der Jägerin Sigrun Fähr an der Jägerhütte in Pechtann.",
-  logNeu: "An der Jägerhütte in Pechtann sitzt eine Jägerin mit verbundenem Arm und flucht leise.",
-  logAngeboten: "Sigrun Fähr in Pechtann braucht drei Wildschweine.",
-  logAbgabe: "Drei Wildschweine liegen. Sag es Sigrun Fähr in Pechtann.",
-  logFertig: "Die Rotte im Westwald ist kleiner geworden, und in Pechtann hängt wieder Fleisch im Rauch.",
+  id: PECHTANN_WILDSCHWEINE, ...quest_pechtann_wildschweineDaten.buch,
   geber: "sigrun",
   figuren: [SIGRUN],
   voraussetzungen: [NACH_E1],
   schritte: [
-    { id: "lager", text: "Die Spuren am Jägerlager lesen", ereignis: { art: "objekt", id: "pt_spuren" }, wo: LAGER,
-      log: "Sigrun hat die Rotte zuletzt am Jägerlager südlich des Dorfs gespürt. Lies dort die Spuren." },
-    { id: "schweine", text: "Drei Wildschweine im Westwald erlegen", ereignis: { art: "erlegen", typ: "wildschwein" }, anzahl: 3, nach: ["lager"], wo: SCHWEINE,
-      log: "Die Spuren führen nach Westen, wo die Rotte wühlt. Erlege drei Wildschweine ({n:schweine})." },
+    { id: "lager", ...quest_pechtann_wildschweineDaten.schritte["lager"], ereignis: { art: "objekt", id: "pt_spuren" }, wo: LAGER },
+    { id: "schweine", ...quest_pechtann_wildschweineDaten.schritte["schweine"], ereignis: { art: "erlegen", typ: "wildschwein" }, anzahl: 3, nach: ["lager"], wo: SCHWEINE },
   ],
   objekte: [
     { id: "pt_spuren", name: "Wühlspuren", x: LAGER[0], y: LAGER[1], modell: "stelle", tat: "untersuchen", tatText: "Spuren lesen", weit: 2.5,
@@ -67,29 +63,21 @@ export const QUEST_PECHTANN_WILDSCHWEINE: QuestDef = {
       ],
     },
   },
-  glueckwunsch: "Drei Schweine und kein Arm gebrochen. Besser als ich.",
-  belohnungText: "Belohnung: Stärke 800 XP, Fernkampf 400 XP, 150 Splitter",
-  belohnung: { xp: { staerke: 800, fernkampf: 400 }, splitter: 150 },
   punkte: 1,
 };
 
 /* ══════════════ „Die verlorenen Harzeimer“ ══════════════ */
 export const PECHTANN_HARZEIMER = "pechtann_die_verlorenen_harzeimer";
 /* Gerlach: alt, rußig, redet viel und gern über Pech, vergesslich. */
+const quest_pechtann_harzeimerDaten = questInhalt(PECHTANN_HARZEIMER);
 export const QUEST_PECHTANN_HARZEIMER: QuestDef = {
-  id: PECHTANN_HARZEIMER, titel: "Die verlorenen Harzeimer", ort: "Pechtann · Harzlichtung · Verfallene Pechhütte", start: "Sprich mit dem Pechsieder Gerlach Ruß am Pechkessel in Pechtann.",
-  logNeu: "Am Pechkessel in Pechtann steht ein alter Pechsieder vor einem leeren Kessel.",
-  logAngeboten: "Gerlach Ruß in Pechtann vermisst seine Harzeimer.",
-  logAbgabe: "Die Harzeimer sind gefunden. Bring Gerlach Ruß in Pechtann die Nachricht.",
-  logFertig: "Der Kessel in Pechtann brodelt wieder. Gerlach hat seine Eimer – und weiß jetzt, wer sie umgestoßen hat.",
+  id: PECHTANN_HARZEIMER, ...quest_pechtann_harzeimerDaten.buch,
   geber: "gerlach",
   figuren: [GERLACH],
   voraussetzungen: [NACH_E1],
   schritte: [
-    { id: "lichtung", text: "An der Harzlichtung nach den Eimern sehen", ereignis: { art: "objekt", id: "pt_lichtung" }, wo: LICHTUNG,
-      log: "Gerlachs Harzsammler haben die Eimer an der Harzlichtung im Westen stehen lassen. Sieh dort nach." },
-    { id: "huette", text: "Die Harzeimer in der Verfallenen Pechhütte finden", ereignis: { art: "objekt", id: "pt_harzeimer" }, nach: ["lichtung"], wo: HUETTE,
-      log: "An der Lichtung liegen nur umgestoßene Eimer. Eine Schleifspur führt nach Süden, zur Verfallenen Pechhütte am Harzpfad." },
+    { id: "lichtung", ...quest_pechtann_harzeimerDaten.schritte["lichtung"], ereignis: { art: "objekt", id: "pt_lichtung" }, wo: LICHTUNG },
+    { id: "huette", ...quest_pechtann_harzeimerDaten.schritte["huette"], ereignis: { art: "objekt", id: "pt_harzeimer" }, nach: ["lichtung"], wo: HUETTE },
   ],
   objekte: [
     { id: "pt_lichtung", name: "Umgestoßene Eimer", x: LICHTUNG[0], y: LICHTUNG[1], modell: "stelle", tat: "untersuchen", tatText: "Genauer ansehen", weit: 2.5,
@@ -122,8 +110,5 @@ export const QUEST_PECHTANN_HARZEIMER: QuestDef = {
       ],
     },
   },
-  glueckwunsch: "Acht Eimer Harz! Das gibt Pech bis zum Frühjahr.",
-  belohnungText: "Belohnung: Holzfällerei 800 XP, Holzkunst 400 XP, 150 Splitter",
-  belohnung: { berufe: { holzfaellerei: 800, holzkunst: 400 }, splitter: 150 },
   punkte: 1,
 };

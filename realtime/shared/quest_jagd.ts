@@ -14,6 +14,7 @@
  * weiter jagen, oder nach einer Stunde ohne genug Marken: Auftrag kostenlos abgeben. Kein XP-Bonus beim Abschluss, sondern 1,5-fache XP während der Jagd.
  */
 
+import { questInhalt } from "./quest_inhalt";
 import { etappeIrgendwo } from "./etappen";
 import type { QuestDef, Bed, QuestFigur } from "./questbau";
 import { Q1 } from "./quest01";
@@ -128,20 +129,15 @@ export const FUER_DIE_WACHT = "weidenhain_fuer_die_wacht";
 /** Ist die Jagd an? Wie shared/jagd.ts jagdAn(): Schalter der Etappe 1, auf dem Server übersteuerbar mit JAGD=an/aus. Ohne Jagd gibt es keine Tafel –
  *  dann steht „Für die Wacht“ nur als Entwurf da und Runa bietet nichts an (Leitstelle 02.12.). */
 export const JAGD_JETZT: boolean = (() => { const e = typeof process !== "undefined" && process.env ? process.env.JAGD : undefined; return e === "an" ? true : e === "aus" ? false : etappeIrgendwo(1); })(); /* Etappen je Welt: in irgendeiner Welt an → die Quest ist da (Server); gestartet wird sie nur an der Tafel, und die gibt es nur, wo die Jagd an ist. Browser: questsFuerEtappen() */
+const { buch, schritte } = questInhalt(FUER_DIE_WACHT);
 export const QUEST_FUER_DIE_WACHT: QuestDef = {
-  id: FUER_DIE_WACHT, titel: "Für die Wacht", ort: "Weidenhain · Jagdtafel", start: "Sprich mit Jagdmeisterin Runa Eschwald an der Jagdtafel in Weidenhain.",
-  logNeu: "An der Jagdtafel in Weidenhain hängen Zettel der Wacht. Eine junge Jägerin wartet daneben.",
-  logAngeboten: "Runa Eschwald in Weidenhain sucht Wanderer, die für die Wacht jagen.",
-  logAbgabe: "Dein erster Jagdauftrag ist erfüllt. Sag es Runa Eschwald in Weidenhain.",
-  logFertig: "Du jagst jetzt für die Wacht. An den Tafeln in Weidenhain, Grauwacht und Glutbrunn hängen immer neue Aufträge.",
+  id: FUER_DIE_WACHT, ...buch,
   geber: "jagdmeisterin_runa",
   figuren: [RUNA],
   voraussetzungen: [{ text: "„Die gesperrte Straße“ abgeschlossen", wenn: { quest: { id: Q1, phase: ["fertig"] } } }],
   schritte: [
-    { id: "annehmen", text: "An der Jagdtafel einen Auftrag annehmen", ereignis: { art: "jagd_angenommen" }, wo: RUNA_PLATZ,
-      log: "Geh an die Jagdtafel neben Runa und wähl einen der drei Aufträge." },
-    { id: "jagen", text: "Den Jagdauftrag erfüllen", ereignis: { art: "jagd_fertig" }, nach: ["annehmen"],
-      log: "Erlege, was auf deinem Zettel steht. Solange du für die Wacht jagst, lernst du anderthalbmal so schnell." },
+    { id: "annehmen", ...schritte["annehmen"], ereignis: { art: "jagd_angenommen" }, wo: RUNA_PLATZ },
+    { id: "jagen", ...schritte["jagen"], ereignis: { art: "jagd_fertig" }, nach: ["annehmen"] },
   ],
   dialoge: {
     jagdmeisterin_runa: {
@@ -167,8 +163,5 @@ export const QUEST_FUER_DIE_WACHT: QuestDef = {
       ],
     },
   },
-  glueckwunsch: "Willkommen bei der Wacht! Die Wege sind ein bisschen sicherer – wegen dir.",
-  belohnungText: "Belohnung: 10 Jagdmarken, 100 Splitter",
-  belohnung: { jagdmarken: 10, splitter: 100 },
   punkte: 1,
 };

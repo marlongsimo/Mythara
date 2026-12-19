@@ -6,6 +6,7 @@
  *
  * Stellen aus der Welt (#50, shared/quest_e_orte.ts). Im Spiel (shared/quests.ts) seit 27.11. (a34079ee). Liste: doku/quests/e-bausteine.md.
  */
+import { questInhalt } from "./quest_inhalt";
 import type { QuestDef, Bed } from "./questbau";
 import { E1 } from "./quest_e1";
 import { HEIDRAST, HEIDE, ABTEI, GRAEBER } from "./quest_e_orte";
@@ -14,22 +15,16 @@ const NEU: Bed = { phase: ["neu"] }, FERTIG: Bed = { phase: ["fertig"] }, LAEUFT
 const NACH_E1 = { text: "„Der Weg nach Grauwacht“ abgeschlossen", wenn: { quest: { id: E1, phase: ["fertig"] as ("fertig")[] } } };
 
 export const SCHAFE = "heidrast_mettes_schafe";
+const quest_schafeDaten = questInhalt(SCHAFE);
 export const QUEST_SCHAFE: QuestDef = {
-  id: SCHAFE, titel: "Mettes Schafe", ort: "Heidrast · Fahle Weiten", start: "Sprich mit Mette Heider am Schafpferch in Heidrast.",
-  logNeu: "Am Schafpferch in Heidrast zählt eine Hirtin ihre Schafe. Zweimal. Es fehlt immer eins.",
-  logAngeboten: "Mette Heider in Heidrast würde dir von ihren Schafen erzählen.",
-  logAbgabe: "Bring Mette Heider den Hammeleintopf.",
-  logFertig: "Die Heidewölfe meiden Heidrast, und Mette Heider kocht dir einen Hammeleintopf, wenn du vorbeikommst.",
+  id: SCHAFE, ...quest_schafeDaten.buch,
   geber: "mette",
   figuren: [{ id: "mette", name: "Mette Heider", modell: "npcfrau3d", x: HEIDRAST.mette[0], y: HEIDRAST.mette[1], blick: [0, 1] }],
   voraussetzungen: [NACH_E1, { text: "Kochen 30", wenn: { skill: { k: "kochen", min: 30 } } }],
   schritte: [
-    { id: "woelfe", text: "Fünf Heidewölfe besiegen", ereignis: { art: "erlegen", typ: "heidewolf" }, anzahl: 5, wo: HEIDE,
-      log: "Besieg auf der Heide um Heidrast fünf Heidewölfe ({n:woelfe}). Sie jagen zu dritt." },
-    { id: "fleisch", text: "Mette von den erlegten Wölfen berichten", ereignis: { art: "antwort" }, nach: ["woelfe"], bei: "mette",
-      log: "Die Wölfe sind fort. Geh zurück zu Mette." },
-    { id: "eintopf", text: "Einen Hammeleintopf kochen", ereignis: { art: "herstellen", rezept: "hammeleintopf" }, nach: ["fleisch"], wo: ABTEI.kueche,
-      log: "Koch am Herd der Abteiküche in Grauwacht einen Hammeleintopf – mit einer Ringelblume aus den Obstwiesen als Würze, wie Mette es will." },
+    { id: "woelfe", ...quest_schafeDaten.schritte["woelfe"], ereignis: { art: "erlegen", typ: "heidewolf" }, anzahl: 5, wo: HEIDE },
+    { id: "fleisch", ...quest_schafeDaten.schritte["fleisch"], ereignis: { art: "antwort" }, nach: ["woelfe"], bei: "mette" },
+    { id: "eintopf", ...quest_schafeDaten.schritte["eintopf"], ereignis: { art: "herstellen", rezept: "hammeleintopf" }, nach: ["fleisch"], wo: ABTEI.kueche },
   ],
   dialoge: {
     mette: {
@@ -55,29 +50,20 @@ export const QUEST_SCHAFE: QuestDef = {
       ],
     },
   },
-  glueckwunsch: "Der Eintopf ist gut, und die Wölfe sind fort. Mehr braucht Heidrast nicht.",
-  belohnungText: "Belohnung: Kochen 300, Stärke 150 XP, 60 Splitter",
-  /* Questprüfung 09.12.: eine Aufgabe, keine Quest – keine Questpunkte, kleine Belohnung (ab Etappe 1 ein Jagdauftrag) */
-  belohnung: { xp: { staerke: 150 }, berufe: { kochen: 300 }, splitter: 60 },
   aufgabe: true, aufgabeSeit: "2026-12-09T18:00:00Z", punkte: 1, /* wer sie vorher fertig hatte, behält den Questpunkt */
 };
 
 export const GRAEBER_ID = "grauwacht_ruhelose_graeber";
 const KAMMERN = ["kammer_1", "kammer_2", "kammer_3"];
+const quest_graeberDaten = questInhalt(GRAEBER_ID);
 export const QUEST_GRAEBER: QuestDef = {
-  id: GRAEBER_ID, titel: "Ruhelose Gräber", ort: "Grauwacht · Hügelgräber", start: "Sprich mit Äbtissin Gunhild in der Abtei von Grauwacht.",
-  logNeu: "In den kleinen Grabkammern der Hügelgräber flackern Lichter. Die Schwestern der Abtei sagen, das sind die, die keine Ruhe finden.",
-  logAngeboten: "Äbtissin Gunhild sucht jemanden, der mit Lichtern umgehen kann.",
-  logAbgabe: "Die drei Grabkammern sind still. Sag es Äbtissin Gunhild.",
-  logFertig: "In den drei kleinen Grabkammern brennt kein Licht mehr. Die Schwestern beten dort jetzt für die Wacht.",
+  id: GRAEBER_ID, ...quest_graeberDaten.buch,
   geber: "gunhild",
   figuren: [{ id: "gunhild", name: "Äbtissin Gunhild", modell: "npcfrau3d", x: ABTEI.gunhild[0], y: ABTEI.gunhild[1], blick: [0, 1] }],
   voraussetzungen: [NACH_E1, { text: "Splitterbinden 35", wenn: { skill: { k: "splitterbinden", min: 35 } } }],
   schritte: [
-    { id: "lichter", text: "Drei Grablichter einfangen", ereignis: { art: "sammeln", ziel: "grablicht" }, anzahl: 3, wo: GRAEBER.feld,
-      log: "Fang an den Hügelgräbern drei Grablichter ein ({n:lichter})." },
-    ...KAMMERN.map((id, i) => ({ id, text: "Die drei Grabkammern zur Ruhe legen", ereignis: { art: "objekt" as const, id: "eg_" + id }, nach: ["lichter"], gruppe: "kammern", wo: GRAEBER.kammern[i],
-      log: "Leg in jeder der drei kleinen Grabkammern ein Grablicht auf den Stein ({n:kammern})." })),
+    { id: "lichter", ...quest_graeberDaten.schritte["lichter"], ereignis: { art: "sammeln", ziel: "grablicht" }, anzahl: 3, wo: GRAEBER.feld },
+    ...KAMMERN.map((id, i) => ({ id, ...quest_graeberDaten.schritte[id], ereignis: { art: "objekt" as const, id: "eg_" + id }, nach: ["lichter"], gruppe: "kammern", wo: GRAEBER.kammern[i] })),
   ],
   objekte: KAMMERN.map((id, i) => ({ id: "eg_" + id, name: "Grabstein", x: GRAEBER.kammern[i][0], y: GRAEBER.kammern[i][1], modell: "stelle", tat: "benutzen" as const, tatText: "Das Licht ablegen", weit: 2.5,
     braucht: { wenn: { hat: "grablicht" }, text: "Ein kalter Grabstein. Gunhild sagt, ein Licht darauf bringt Ruhe." }, nehmen: [{ g: "grablicht" }],
@@ -105,8 +91,5 @@ export const QUEST_GRAEBER: QuestDef = {
   },
   /* Grablichter geben den Questgegenstand grablicht, solange die Quest läuft (server/src/lichter.ts, höchstens 3 im Rucksack) */
   beute: { graeber_grablicht: { phase: ["laeuft"] } },
-  glueckwunsch: "Die Toten schlafen. Und wir auch, endlich.",
-  belohnungText: "Belohnung: Splitterbinden 800 XP, 200 Splitter",
-  belohnung: { berufe: { splitterbinden: 800 }, splitter: 200 },
   punkte: 1,
 };

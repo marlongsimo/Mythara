@@ -12,6 +12,7 @@
  * Im Spiel (shared/quests.ts) seit 27.11. (Kerkermeister, Moorwasser 364c6523). Stellen: rabengrund (Ursprung 10560 | 9600), rabengrund_thronsaal (10752 | 9600).
  * Liste: doku/quests/c-bausteine.md.
  */
+import { questInhalt } from "./quest_inhalt";
 import type { QuestDef, Bed } from "./questbau";
 import { C2 } from "./quest_c2";
 
@@ -24,12 +25,9 @@ const HILFE = ["Durch die Gruft hinunter. Raben in den Gängen, viele, klein. La
   "Der Kerkermeister hat den Schlüssel. Lass sie raus, alle vier. Sie finden den Weg zur Treppe, wenn du ihnen vorangehst.",
   "Das Moorwasser trägst du erst zur Linde nach Weidenhain, an den Bindestein – geweiht trübt es das Becken. Dann gießt du es hinein, bevor du zu ihm gehst.", "Und dann … komm wieder. Mit Liske."];
 
+const { buch, schritte } = questInhalt(C3);
 export const QUEST_C3: QuestDef = {
-  id: C3, titel: "Der Oberste Rabenpriester", ort: "Aschenwerth · Rabengrund · Rabenmoor", start: "Sprich mit Mutter Hedda vor ihrer Hütte in Rabenmoor.",
-  logNeu: "Unter der Gruft auf Aschenwerth liegt der Rabengrund. Mutter Hedda weiß, wer dort unten ist.",
-  logAngeboten: "Mutter Hedda wartet, bis du bereit bist, in den Rabengrund hinabzusteigen.",
-  logAbgabe: "Der Oberste Rabenpriester ist gefallen, Liske ist frei. Rabenmoor feiert im Langhaus – Bertold Krähe wartet auf dich.",
-  logFertig: "Der Oberste Rabenpriester ist besiegt, das Rabenset ist vollständig. Am gereinigten Becken liegt ein Bindestein. Und der Oberste … kehrt zurück, für jeden, der ein Federsiegel bringt.",
+  id: C3, ...buch,
   geber: "hedda", abgabe: "bertold",
   figuren: [
     { id: "hedda", name: "Mutter Hedda", modell: "npc.hedda", x: HEDDA[0], y: HEDDA[1], blick: [1, 0] },
@@ -41,20 +39,13 @@ export const QUEST_C3: QuestDef = {
     { text: "Defense 30", wenn: { skill: { k: "defense", min: 30 } } },
   ],
   schritte: [
-    { id: "abstieg", text: "Durch die Gruft in den Rabengrund hinabsteigen", ereignis: { art: "betreten", region: "rabengrund" }, wo: GRUFT,
-      log: "Steig durch die Gruft auf Aschenwerth hinab in den Rabengrund. (Heldenlevel 40 empfohlen.)" },
-    { id: "schluessel", text: "Den Kerkerschlüssel erbeuten", ereignis: { art: "aufheben", g: "kerkerschluessel" }, nach: ["abstieg"], wo: KERKER,
-      log: "Der Kerkermeister trägt den Schlüssel zu den Käfigen. Nimm ihn ihm ab." },
-    { id: "kaefige", text: "Die Gefangenen befreien", ereignis: { art: "objekt", id: "c3_kaefige" }, nach: ["schluessel"], wo: KERKER,
-      log: "Schließ die vier Käfige im Kerker auf." },
-    { id: "weihen", text: "Das Moorwasser an der Linde weihen", ereignis: { art: "objekt", id: "c3_linde" }, wo: LINDE,
-      log: "Heddas Moorwasser wirkt erst, wenn es geweiht ist. Halt die Phiole an den Bindestein unter der Linde in Weidenhain – der Wegstein bringt dich hin." },
-    { id: "becken", text: "Das Moorwasser ins Splitterbecken gießen", ereignis: { art: "objekt", id: "c3_becken" }, nach: ["abstieg", "weihen"], wo: BECKEN,
-      log: "Gieß Heddas Moorwasser ins Splitterbecken, damit der Oberste sich nicht daraus heilen kann." },
-    { id: "oberster", text: "Den Obersten Rabenpriester besiegen", ereignis: { art: "erlegen", typ: "oberster_rabenpriester" }, nach: ["kaefige", "becken"], wo: THRON,
-      log: "Im Thronsaal wartet der Oberste Rabenpriester – du gehst allein. Das Tor öffnet sich mit einem Federsiegel. Weich den dunklen Feldern aus, wenn er schwebt; geh hinter eine Säule, wenn er die Flügel hebt." },
-    { id: "liske", text: "Liske bei Hedda wiedersehen", ereignis: { art: "antwort" }, nach: ["oberster"], bei: "liske",
-      log: "Liske wartet oben bei Mutter Hedda in Rabenmoor." },
+    { id: "abstieg", ...schritte["abstieg"], ereignis: { art: "betreten", region: "rabengrund" }, wo: GRUFT },
+    { id: "schluessel", ...schritte["schluessel"], ereignis: { art: "aufheben", g: "kerkerschluessel" }, nach: ["abstieg"], wo: KERKER },
+    { id: "kaefige", ...schritte["kaefige"], ereignis: { art: "objekt", id: "c3_kaefige" }, nach: ["schluessel"], wo: KERKER },
+    { id: "weihen", ...schritte["weihen"], ereignis: { art: "objekt", id: "c3_linde" }, wo: LINDE },
+    { id: "becken", ...schritte["becken"], ereignis: { art: "objekt", id: "c3_becken" }, nach: ["abstieg", "weihen"], wo: BECKEN },
+    { id: "oberster", ...schritte["oberster"], ereignis: { art: "erlegen", typ: "oberster_rabenpriester" }, nach: ["kaefige", "becken"], wo: THRON },
+    { id: "liske", ...schritte["liske"], ereignis: { art: "antwort" }, nach: ["oberster"], bei: "liske" },
   ],
   objekte: [
     { id: "c3_linde", name: "Bindestein an der Linde", x: LINDE[0], y: LINDE[1], modell: "stelle", tat: "benutzen", tatText: "Das Moorwasser weihen", weit: 3,
@@ -130,8 +121,5 @@ export const QUEST_C3: QuestDef = {
   /* Thronsaal (shared/bosse.ts): in der Quest allein und schwächer, sobald Käfige und Becken erledigt sind; danach öffentlich oder eigene Instanz */
   schalter: { rabenpriester_thronsaal: { phase: ["laeuft"], erledigt: ["kaefige", "becken"], offen: ["oberster"] }, becken_getruebt: [{ erledigt: ["becken"] }, FERTIG],
     bindestein_becken: FERTIG, rabenpriester_danach: FERTIG },
-  glueckwunsch: "Der Oberste ist gefallen, und unsere Leute sind zu Hause. Rabenmoor feiert. Mit dir.",
-  belohnungText: "Belohnung: der Rabenpanzer (Set komplett), je 1.000 XP Geschick, Stärke und Defense, 1.000 Splitter · danach: Wegstein-Ziel Aschenwerth, Bindestein am Becken, der Oberste als Boss",
-  belohnung: { xp: { geschick: 1000, staerke: 1000, defense: 1000 }, splitter: 1000, gegenstaende: [{ g: "rabenpanzer" }] },
   punkte: 2,
 };

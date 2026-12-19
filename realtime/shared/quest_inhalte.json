@@ -1,0 +1,2826 @@
+{
+  "die_gesperrte_strasse": {
+    "buch": {
+      "titel": "Die gesperrte Straße",
+      "ort": "Einführung · Waldmark",
+      "start": "Jori spricht dich auf dem Marktplatz der Waldmark an.",
+      "logNeu": "Sprich mit Jori in der Waldmark.",
+      "logAngeboten": "Ein Kind in der Waldmark bittet dich um Hilfe. Sprich Jori noch einmal an, wenn du es dir überlegt hast.",
+      "logAbgabe": "Der Weg ist offen. Sprich mit dem Bürgermeister von Weidenhain auf dem Dorfplatz.",
+      "logFertig": "Die Sperre ist für dich aufgehoben. Weidenhain und Rabenmoor sind erreichbar. Das Schriftstück deutet auf einen Unterschlupf unter einem Haus hin – die Spur führt weiter nach Rabenmoor.",
+      "glueckwunsch": "Die Straße ist frei, und Weidenhain hat wieder Gäste. Das vergesse ich dir nicht.",
+      "belohnungText": "Belohnung: 150 Geschick-XP, 150 Stärke-XP, 150 Fernkampf-XP, 150 Magie-XP, 100 Lebenspunkte-XP, 200 Defense-XP",
+      "belohnung": {
+        "xp": {
+          "geschick": 150,
+          "staerke": 150,
+          "fernkampf": 150,
+          "magie": 150,
+          "lp": 100,
+          "defense": 200
+        }
+      }
+    },
+    "schritte": {
+      "hagan": {
+        "text": "Mit dem Bürgermeister der Waldmark sprechen",
+        "log": "Der Bürgermeister der Waldmark braucht Hilfe. Finde heraus, warum der Handel nach Weidenhain zum Erliegen gekommen ist. Er ist im Rathaus am Marktplatz."
+      },
+      "fenna": {
+        "text": "Fenna auf dem Osthof befragen",
+        "log": "Sprich mit Fenna auf dem Osthof (östlich von Waldmark, an der Steinstraße). Vielleicht hat dort jemand etwas über die Überfälle erfahren."
+      },
+      "wachen": {
+        "text": "Die Wachen an der Straßensperre befragen",
+        "log": "Die Berichte vom Osthof deuten auf Überfälle im Kreuzwald. Befrage die Wachen an der Straßensperre im Süden des Kreuzwalds."
+      },
+      "beweis": {
+        "text": "Das Schriftstück der Banditen sichern",
+        "log": "Die Wachen bestätigen die Überfälle. Suche das Banditenlager auf der Lichtung im Kreuzwald, besiege die Banditen und sichere das Schriftstück, das einer von ihnen bei sich trägt."
+      },
+      "vorzeigen": {
+        "text": "Das Schriftstück dem Bürgermeister zeigen",
+        "log": "Bringe das Schriftstück zum Bürgermeister der Waldmark."
+      },
+      "durch": {
+        "text": "Zur Straßensperre zurückkehren",
+        "log": "Der Bürgermeister hat den Hinweis bestätigt. Kehre zur Straßensperre zurück."
+      }
+    }
+  },
+  "osthof_der_stille_rain": {
+    "buch": {
+      "titel": "Der stille Rain",
+      "ort": "Osthof",
+      "start": "Sprich mit Brida Wegner am Wegposten im Süden der Waldmark.",
+      "logNeu": "Brida Wegner wartet am Wegposten im Süden der Waldmark. Sie hat einen Auftrag für jemanden, der zum Osthof geht.",
+      "logFertig": "Der Zaun ist vorläufig gesichert und Odo ist zufrieden. Die Mooshocker bleiben am Moosrain – dort kannst du dich weiter mit ihnen messen.",
+      "logAbgabe": "Drei Mooshocker sind besiegt. Kehre zu Odo Kern am Hofrain zurück.",
+      "glueckwunsch": "Der Rain ist ruhig, der Zaun hält. Mehr wollte ich nicht. Danke.",
+      "belohnungText": "Belohnung: 20 Splitter",
+      "belohnung": {
+        "splitter": 20
+      }
+    },
+    "schritte": {
+      "odo": {
+        "text": "Odo Kern am Hofrain im Osthof finden",
+        "log": "Brida Wegner hat dich gebeten, Odo Kern am Hofrain im Osthof aufzusuchen. Dort ist die Einfriedung beschädigt."
+      },
+      "zaun1": {
+        "text": "Die Bruchstellen untersuchen",
+        "log": "Untersuche die drei beschädigten Stellen am Hofrain ({n:zaun}) und sammle vier Bündel Weidenruten am Feldweg ({n:ruten})."
+      },
+      "zaun2": {
+        "text": "Die Bruchstellen untersuchen",
+        "log": "Untersuche die drei beschädigten Stellen am Hofrain ({n:zaun}) und sammle vier Bündel Weidenruten am Feldweg ({n:ruten})."
+      },
+      "zaun3": {
+        "text": "Die Bruchstellen untersuchen",
+        "log": "Untersuche die drei beschädigten Stellen am Hofrain ({n:zaun}) und sammle vier Bündel Weidenruten am Feldweg ({n:ruten})."
+      },
+      "rute1": {
+        "text": "Vier Bündel Weidenruten sammeln",
+        "log": "Untersuche die drei beschädigten Stellen am Hofrain ({n:zaun}) und sammle vier Bündel Weidenruten am Feldweg ({n:ruten})."
+      },
+      "rute2": {
+        "text": "Vier Bündel Weidenruten sammeln",
+        "log": "Untersuche die drei beschädigten Stellen am Hofrain ({n:zaun}) und sammle vier Bündel Weidenruten am Feldweg ({n:ruten})."
+      },
+      "rute3": {
+        "text": "Vier Bündel Weidenruten sammeln",
+        "log": "Untersuche die drei beschädigten Stellen am Hofrain ({n:zaun}) und sammle vier Bündel Weidenruten am Feldweg ({n:ruten})."
+      },
+      "rute4": {
+        "text": "Vier Bündel Weidenruten sammeln",
+        "log": "Untersuche die drei beschädigten Stellen am Hofrain ({n:zaun}) und sammle vier Bündel Weidenruten am Feldweg ({n:ruten})."
+      },
+      "abgabe": {
+        "text": "Die Ruten bei Odo abgeben",
+        "log": "Du hast alle Bruchstellen untersucht und genug Weidenruten gesammelt. Bring sie zu Odo Kern am Hofrain."
+      },
+      "beobachten": {
+        "text": "Einen Mooshocker untersuchen",
+        "log": "Die Schleifspuren führen zum Moosrain nordöstlich der Windmühle. Untersuche einen Mooshocker, um herauszufinden, wie er sich verhält."
+      },
+      "kampf": {
+        "text": "Drei Mooshocker besiegen",
+        "log": "Die Mooshocker blockieren den Bereich am Zaun. Besiege drei von ihnen am Moosrain ({n:kampf}), damit Odo den Rain wieder nutzen kann."
+      }
+    }
+  },
+  "nordwald_waldsaebel": {
+    "buch": {
+      "titel": "Der Säbel des Waldgottes",
+      "ort": "Nordwald",
+      "start": "Sprich mit Förster Hartwig am Waldweg, gleich westlich der Waldmark, wo der Nordwald beginnt.",
+      "logNeu": "Förster Hartwig steht am Waldweg, gleich westlich der Waldmark, wo der Nordwald beginnt. Er sucht jemanden, der ihm hilft.",
+      "logFertig": "Du hast den Waldsäbel geschmiedet. Er trifft, was die Splitter verändert haben, härter – Waldgolems und Mooshocker.",
+      "logAbgabe": "Der Waldsäbel ist fertig. Zeig ihn Förster Hartwig am Waldweg westlich der Waldmark.",
+      "glueckwunsch": "Der Säbel steht dir. Geh mit dem Wald – und lass die Eichen im Norden in Ruhe.",
+      "belohnungText": "Belohnung: der Gesegnete Waldsäbel (untauschbar, ab Geschick 5, +15 % Schaden gegen Waldwesen) und XP in Holzfällerei, Bergbau und Schmieden"
+    },
+    "schritte": {
+      "holz": {
+        "text": "Den Baum des Waldgottes fällen",
+        "log": "Fälle den Baum des Waldgottes nordwestlich des Försters."
+      },
+      "erz": {
+        "text": "Den Waldstein abbauen",
+        "log": "Schlag ein Stück vom Waldstein nordöstlich des Försters ab."
+      },
+      "barren": {
+        "text": "Den Waldstein an der Esse schmelzen",
+        "log": "Schmilz den Waldstein an der Esse in der Schmiede der Waldmark zu einem Barren."
+      },
+      "saebel": {
+        "text": "Am Amboss den Waldsäbel schmieden",
+        "log": "Schmiede am Amboss aus dem Waldsteinbarren und dem Holz des Waldgottes den Waldsäbel. Ein Hammer muss im Rucksack sein."
+      }
+    }
+  },
+  "ankerholm_gestrandet": {
+    "buch": {
+      "titel": "Gestrandet auf Ankerholm",
+      "ort": "Ankerholm · Waldmark",
+      "start": "Sprich mit Kapitänin Telse Brack am Feuer der Mannschaft.",
+      "logNeu": "Du kommst am Feuer der Mannschaft zu dir. Hinter dir liegt die Seeschwalbe schief auf dem Riff, der Mast gebrochen.",
+      "logAngeboten": "Kapitänin Telse Brack sitzt am Feuer der Mannschaft.",
+      "logAbgabe": "Die Seeschwalbe ist geflickt. Bring Telse die Beschläge und leg mit ihr ab: Sie bringt dich in die Waldmark.",
+      "logFertig": "Ankerholm liegt hinter dir. Die Seeschwalbe hat dich in die Waldmark gebracht, um Riftmere zu erkunden.",
+      "glueckwunsch": "Gute Fahrt! Die Waldmark wartet – und mit ihr ganz Riftmere.",
+      "belohnungText": "Belohnung: deine Ausrüstung zur Wahl (Schwert, Bogen oder Stab), kleine XP in allen gelernten Berufen und Kampfarten, 50 Splitter",
+      "belohnung": {
+        "xp": {
+          "staerke": 100,
+          "defense": 100,
+          "fernkampf": 100,
+          "magie": 100
+        },
+        "berufe": {
+          "holzfaellerei": 100,
+          "bergbau": 100,
+          "schmieden": 100,
+          "fischen": 100,
+          "kochen": 100
+        },
+        "splitter": 50,
+        "wahl": [
+          {
+            "id": "nah",
+            "name": "Weg des Schwertes",
+            "g": "ritterschwert",
+            "mit": [
+              {
+                "g": "rundschild"
+              },
+              {
+                "g": "lederpanzer"
+              }
+            ]
+          },
+          {
+            "id": "fern",
+            "name": "Weg des Bogens",
+            "g": "jagdbogen",
+            "mit": [
+              {
+                "g": "lederpanzer"
+              }
+            ]
+          },
+          {
+            "id": "magie",
+            "name": "Weg des Stabes",
+            "g": "hirtenstab",
+            "mit": [
+              {
+                "g": "trainingshose"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "schritte": {
+      "telse_brack": {
+        "text": "Telse am Feuer der Mannschaft finden",
+        "log": "Die Seeschwalbe ist auf Grund gelaufen. Lauf zum Feuer der Mannschaft am Strand und sprich mit Kapitänin Telse Brack."
+      },
+      "kiefern": {
+        "text": "Drei Kiefernstämme fällen",
+        "log": "Telse braucht einen neuen Mast. Fäll im Kiefernhain drei Kiefern ({n:kiefern})."
+      },
+      "mast": {
+        "text": "Die Stämme zu Telse bringen",
+        "log": "Bring Telse die drei Kiefernstämme."
+      },
+      "erz": {
+        "text": "Ein Kupfererz abbauen",
+        "log": "Für den Mast braucht es Beschläge. Hol dir bei Arvid Thorn in der Schmiede im Osten eine Spitzhacke und bau an den Kupferadern ein Kupfererz ab."
+      },
+      "barren": {
+        "text": "Einen Kupferbarren schmelzen",
+        "log": "Schmilz an der Esse einen Kupferbarren. Als Brennholz nimmst du Arvids Treibholz."
+      },
+      "beschlaege": {
+        "text": "Schiffsbeschläge schmieden",
+        "log": "Schmiede am Amboss die Schiffsbeschläge."
+      },
+      "fische": {
+        "text": "Zwei Bachlinge fangen",
+        "log": "Die Mannschaft hat Hunger. Hol dir bei Merle Haff am Kochplatz eine Angel und fang am Steg zwei Bachlinge ({n:fische})."
+      },
+      "braten": {
+        "text": "Zwei Bachlinge braten",
+        "log": "Brat die Bachlinge am Feuer der Mannschaft ({n:braten})."
+      },
+      "kosten": {
+        "text": "Merle kosten lassen",
+        "log": "Lass Merle einen gebratenen Bachling kosten. Den anderen behältst du – Essen heilt."
+      },
+      "puppe_nah": {
+        "text": "Die rote Puppe mit dem Schwert treffen",
+        "log": "Am alten Leuchtfeuer im Norden lebt Hauke Morn. Hol dir bei ihm Übungswaffen, leg das Trainingsschwert an und triff die rote Puppe."
+      },
+      "puppe_fern": {
+        "text": "Die grüne Puppe mit dem Bogen treffen",
+        "log": "Leg den Trainingsbogen an und triff die grüne Puppe."
+      },
+      "puppe_magie": {
+        "text": "Die blaue Puppe mit dem Stab treffen",
+        "log": "Leg den Trainingsstab an und triff die blaue Puppe."
+      },
+      "pluenderer": {
+        "text": "Drei Plünderer vertreiben",
+        "log": "Die Splitter des Sturms locken Plünderer an. Vertreib in der Bucht im Nordwesten drei von ihnen ({n:pluenderer})."
+      },
+      "ole": {
+        "text": "Den Schwarzen Ole besiegen",
+        "log": "Ihr Anführer, der Schwarze Ole, stellt sich dir. Wenn der Boden um ihn rot leuchtet, geh aus dem Kreis!"
+      },
+      "zurueck": {
+        "text": "Hauke die Übungswaffen zurückgeben",
+        "log": "Die Plünderer sind fort. Gib Hauke seine Übungswaffen zurück – und überleg dir, welcher Weg deiner ist: Schwert, Bogen oder Stab."
+      }
+    }
+  },
+  "weidenhain_der_wegstein": {
+    "buch": {
+      "titel": "Der Wegstein",
+      "ort": "Weidenhain · Obstwiesen · Osthof",
+      "start": "Sprich mit Agnes an der Linde im Steinring in Weidenhain.",
+      "logNeu": "Unter der alten Linde im Steinring von Weidenhain sitzt jeden Abend Agnes. Man sagt, sie weiß noch, wie man die alten Wegsteine macht.",
+      "logAngeboten": "Agnes an der Linde in Weidenhain hat dir von den Wegsteinen erzählt. Sie wartet, ob du einen machen willst.",
+      "logAbgabe": "Der Wegstein ist geweiht. Bring ihn Agnes an der Linde.",
+      "logFertig": "Du hast einen Wegstein. Reib ihn im Rucksack, und er bringt dich zur Linde – eine Ladung je Reise. Laden kannst du ihn am Bindestein zwischen den Wurzeln der Linde.",
+      "glueckwunsch": "Die Linde vergisst keinen, der ihr etwas gegeben hat. Sie ruft dich, wenn du sie rufst.",
+      "belohnungText": "Belohnung: der Wegstein mit 10 Ladungen, 400 Magie-XP, Splitterbinden-XP · danach: der Bindestein an der Linde und das Wegstein-Ziel Weidenhain",
+      "belohnung": {
+        "xp": {
+          "magie": 400
+        },
+        "berufe": {
+          "splitterbinden": 20
+        },
+        "ladungen": {
+          "wegstein": 10
+        }
+      }
+    },
+    "schritte": {
+      "quelle": {
+        "text": "Quellstein und Quellwasser holen",
+        "log": "Hol an der Quelle der Obstwiesen einen glatten Quellstein und eine Flasche Quellwasser."
+      },
+      "span": {
+        "text": "Einen Span vom Totholz der Linde schneiden",
+        "log": "Schneid einen Span vom Totholz der Linde – ein Holzbeil und Holzfällerei 15."
+      },
+      "opfer": {
+        "text": "250 Splitter für die Wurzeln der Linde",
+        "log": "Gib Agnes 250 Splitter für die Wurzeln der Linde. Dafür bekommst du einen geweihten Splitter."
+      },
+      "fuegen": {
+        "text": "Den Wegstein an der Werkbank fügen",
+        "log": "Füg an der Werkbank im Osthof Quellstein, Lindenspan und geweihten Splitter zum Wegstein (Holzkunst 10)."
+      },
+      "weihen": {
+        "text": "Den Wegstein am Erntefeuer weihen",
+        "log": "Gieß das Quellwasser auf den Stein und halt ihn über das Erntefeuer auf dem Dorfplatz von Weidenhain."
+      }
+    }
+  },
+  "weidenhain_wasser_auf_die_muehle": {
+    "buch": {
+      "titel": "Das Wehr",
+      "ort": "Weidenhain · Kreuzwald · Nordsaum · Osthof",
+      "start": "Sprich mit Tebbe an der Wassermühle in Weidenhain.",
+      "logNeu": "Das Mühlrad in Weidenhain steht still. Tebbe, der Müller, steht am Mühlgraben und schaut auf das Wehr.",
+      "logAngeboten": "Tebbe an der Wassermühle in Weidenhain braucht noch Hilfe am Wehr.",
+      "logAbgabe": "Das Wehr hält, das Mühlrad dreht sich. Sag Tebbe an der Wassermühle Bescheid.",
+      "logFertig": "Das Wehr von Weidenhain hält wieder, und die Mühle mahlt. Tebbes Schuppen ist jetzt deine Werkstatt: Esse, Amboss und Werkbank, gleich neben der Bank. Hanne Kalk verkauft Mehl.",
+      "glueckwunsch": "Das Rad dreht sich. Hörst du's? So klingt Weidenhain, wenn es lebt.",
+      "belohnungText": "Belohnung: 300 Splitter, 300 Schmieden-XP · danach: das Mühlrad dreht sich, Tebbes Schuppen wird deine Werkstatt (Esse, Amboss, Werkbank), Hanne Kalk verkauft Mehl",
+      "belohnung": {
+        "splitter": 300,
+        "berufe": {
+          "schmieden": 300
+        }
+      }
+    },
+    "schritte": {
+      "ueberlauf_oben": {
+        "text": "Die drei Überläufe am Wehr untersuchen",
+        "log": "Untersuch die drei Überläufe am Wehr von Weidenhain ({n:ueberlaeufe})."
+      },
+      "ueberlauf_mitte": {
+        "text": "Die drei Überläufe am Wehr untersuchen",
+        "log": "Untersuch die drei Überläufe am Wehr von Weidenhain ({n:ueberlaeufe})."
+      },
+      "ueberlauf_unten": {
+        "text": "Die drei Überläufe am Wehr untersuchen",
+        "log": "Untersuch die drei Überläufe am Wehr von Weidenhain ({n:ueberlaeufe})."
+      },
+      "tafeln": {
+        "text": "Drei Schütztafeln bauen",
+        "log": "Fäll sechs Tannen (Nordsaum oder Lichtung im Kreuzwald) und bau an der Werkbank im Osthof drei Schütztafeln, je zwei Tannenstämme ({n:tafeln})."
+      },
+      "baender": {
+        "text": "Drei Eisenbarren zu Eisenbändern schmieden",
+        "log": "Bau in den Senken des Kreuzwalds sechs Eisenerz ab, schmilz an der Esse drei Eisenbarren und schmiede am Amboss aus jedem zwei Eisenbänder ({n:baender} Barren)."
+      },
+      "tau": {
+        "text": "Ein Hanftau drehen",
+        "log": "Pflück im Osthof vier Hanf, spinn daraus Garn und dreh an der Werkbank ein Hanftau."
+      },
+      "setzen_mitte": {
+        "text": "Die mittlere Schütztafel einsetzen",
+        "log": "Setz die Schütztafeln am Wehr ein – in der Reihenfolge, die dir die Überläufe verraten haben. Je Tafel zwei Eisenbänder."
+      },
+      "setzen_unten": {
+        "text": "Die untere Schütztafel einsetzen",
+        "log": "Die Mitte hält. Setz die nächste Tafel ein."
+      },
+      "setzen_oben": {
+        "text": "Die obere Schütztafel einsetzen",
+        "log": "Noch eine Tafel – die letzte braucht das Hanftau, damit sie gegen die Strömung hält."
+      },
+      "hanne": {
+        "text": "Hanne Kalk Bescheid sagen",
+        "log": "Das Mühlrad dreht sich! Sag Hanne Kalk am Kornspeicher Bescheid."
+      }
+    }
+  },
+  "obstwiesen_fallobst": {
+    "buch": {
+      "titel": "Fallobst",
+      "ort": "Obstwiesen · Westmark · Weidenhain",
+      "start": "Sprich mit Gisbert Ast bei seinen leeren Apfelkisten in den Obstwiesen.",
+      "logNeu": "In den Obstwiesen steht ein Bauer vor drei leeren Kisten und kratzt sich am Kopf.",
+      "logAngeboten": "Dem Bauern Gisbert Ast in den Obstwiesen fehlen drei Kisten Äpfel. Er hofft noch auf dich.",
+      "logAbgabe": "Gisbert hat seine Kisten. Bring den Karrenbrief zu Othmar Rehn in Weidenhain – „an R.“ muss jemand lesen, der die Gegend kennt.",
+      "logFertig": "Othmar Rehn hat den Karrenbrief gelesen: „R.“ ist Hauptmann Rotmantel, und er lebt. Gisbert Ast verkauft wieder Äpfel.",
+      "glueckwunsch": "Die Kisten sind zurück und die Späher fort. Gisbert lacht wieder. Ich noch nicht.",
+      "belohnungText": "Belohnung: Fernkampf 500, Geschick 300, LP 200 XP, 10 Äpfel, 120 Splitter · danach: Gisbert Ast verkauft Äpfel",
+      "belohnung": {
+        "xp": {
+          "fernkampf": 500,
+          "geschick": 300,
+          "lp": 200
+        },
+        "splitter": 120,
+        "gegenstaende": [
+          {
+            "g": "apfel",
+            "n": 10
+          }
+        ]
+      }
+    },
+    "schritte": {
+      "spur_stiefel": {
+        "text": "Drei Spuren bei den Kisten untersuchen",
+        "log": "Untersuch die drei Spuren bei Gisberts leeren Kisten ({n:spuren})."
+      },
+      "spur_karren": {
+        "text": "Drei Spuren bei den Kisten untersuchen",
+        "log": "Untersuch die drei Spuren bei Gisberts leeren Kisten ({n:spuren})."
+      },
+      "spur_apfel": {
+        "text": "Drei Spuren bei den Kisten untersuchen",
+        "log": "Untersuch die drei Spuren bei Gisberts leeren Kisten ({n:spuren})."
+      },
+      "spaeher": {
+        "text": "Fünf Banditen-Späher besiegen",
+        "log": "Folg der Spur in die Westmark und besieg fünf Banditen-Späher ({n:spaeher}). Vorsicht: Sie fliehen zu ihren Kumpanen."
+      },
+      "brief": {
+        "text": "Den Karrenbrief an dich nehmen",
+        "log": "Einer der Späher trägt etwas Geschriebenes bei sich. Nimm es an dich."
+      },
+      "kisten": {
+        "text": "Die gestohlenen Kisten an der Hütte finden",
+        "log": "„An R., Westmark, bei den Fässern.“ Such hinter den Fässern an der verlassenen Hütte in der Westmark nach Gisberts Kisten."
+      },
+      "zurueck": {
+        "text": "Gisbert die Kisten bringen",
+        "log": "Bring Gisbert Ast seine Apfelkisten zurück in die Obstwiesen."
+      }
+    }
+  },
+  "westmark_das_rote_banner": {
+    "buch": {
+      "titel": "Das rote Banner",
+      "ort": "Westmark · Unterschlupf · Weidenhain",
+      "start": "Sprich mit Othmar Rehn in Weidenhain.",
+      "logNeu": "Othmar Rehn in Weidenhain hat den Namen Rotmantel nicht vergessen. Er sucht jemanden, der in die Westmark hinabsteigt.",
+      "logAngeboten": "Othmar Rehn in Weidenhain wartet, ob du gegen Rotmantel ziehst.",
+      "logAbgabe": "Rotmantel ist besiegt. Bring den Brief mit dem Rabensiegel und die Silberleuchter zu Othmar Rehn nach Weidenhain.",
+      "logFertig": "Hauptmann Rotmantel ist geschlagen, Weidenhain ist sicher. Doch der Brief mit dem Rabensiegel spricht von einer Insel und vom „Obersten“ – die Spur führt ins Rabenmoor. Bertold Krähe, der Schulze von Rabenmoor, sollte den Brief sehen.",
+      "glueckwunsch": "Rotmantel ist geschlagen. Weidenhain schläft ruhig – und du hast dir das verdient.",
+      "belohnungText": "Belohnung: je 1.000 XP Stärke, Geschick und Defense, 500 LP-XP, 500 Splitter, eine seltene Waffe nach Wahl, das rote Banner · danach: Rotmantel kehrt als Mini-Boss zurück",
+      "belohnung": {
+        "xp": {
+          "staerke": 1000,
+          "geschick": 1000,
+          "defense": 1000,
+          "lp": 500
+        },
+        "splitter": 500
+      }
+    },
+    "schritte": {
+      "gesa": {
+        "text": "Gesa Brandt an der Hütte treffen",
+        "log": "Gesa Brandt wartet an der verlassenen Hütte in der Westmark. Sprich mit ihr, bevor du hinabsteigst. (Heldenlevel 25 empfohlen.)"
+      },
+      "schluessel": {
+        "text": "Den Schlüsselbund der Wachstube erbeuten",
+        "log": "Kämpf dich durch die Wachstube des Unterschlupfs. Einer der Banditen trägt den Schlüsselbund zum Beutelager."
+      },
+      "karte": {
+        "text": "Den Kartentisch untersuchen",
+        "log": "Sieh dir den Kartentisch im Unterschlupf an. Was hat Rotmantel vor?"
+      },
+      "truhe": {
+        "text": "Die Truhe im Beutelager öffnen",
+        "log": "Schließ mit dem Schlüsselbund das Beutelager auf und öffne die Truhe."
+      },
+      "halle": {
+        "text": "Die Versammlungshalle säubern",
+        "log": "In der Versammlungshalle kommen die Banditen in zwei Wellen zu dritt. Halte stand ({n:halle} Wellen)."
+      },
+      "rotmantel": {
+        "text": "Hauptmann Rotmantel besiegen",
+        "log": "Hinter dem roten Banner liegt die Kammer des Anführers. Besieg Hauptmann Rotmantel – du stehst ihm allein gegenüber. Weich dem Rundumschlag aus, wenn die Felder rot leuchten, und lock ihn vom Thron weg."
+      },
+      "brief": {
+        "text": "Den Brief mit dem Rabensiegel an dich nehmen",
+        "log": "Rotmantel trug einen Brief bei sich. Nimm ihn an dich."
+      },
+      "banner": {
+        "text": "Das rote Banner abnehmen",
+        "log": "Nimm das rote Banner hinter dem Thron als Beweis mit."
+      }
+    }
+  },
+  "rabenmoor_schwarze_federn": {
+    "buch": {
+      "titel": "Schwarze Federn",
+      "ort": "Rabenmoor · Köhlerlichtung · Aschenwerth",
+      "start": "Sprich mit Bertold Krähe, dem Schulzen, vor dem Langhaus in Rabenmoor.",
+      "logNeu": "In Rabenmoor kreisen mehr Raben, als es Aas gibt, und nachts brennen Lichter auf Aschenwerth. Bertold Krähe, der Schulze, sieht müde aus.",
+      "logAngeboten": "Bertold Krähe in Rabenmoor wartet, ob du nach Aschenwerth gehst.",
+      "logAbgabe": "Bring die Novizenkapuze zu Bertold Krähe nach Rabenmoor.",
+      "logFertig": "Die Brücke nach Aschenwerth trägt wieder. Ebbo ist zurück, aber wirr. Auf der Insel singt ein Orden von Rabenpriestern – und Bertold hat dir ihre Kapuze gelassen.",
+      "glueckwunsch": "Die Brücke steht, und wir wissen, wer die Federn sammelt. Rabenmoor schuldet dir etwas.",
+      "belohnungText": "Belohnung: die Rabenkapuze, Magie 600, Defense 600, LP 300 XP · danach: die Brücke nach Aschenwerth trägt, Wegstein-Ziel Rabenmoor",
+      "belohnung": {
+        "xp": {
+          "magie": 600,
+          "defense": 600,
+          "lp": 300
+        },
+        "gegenstaende": [
+          {
+            "g": "rabenkapuze"
+          }
+        ]
+      }
+    },
+    "schritte": {
+      "joost": {
+        "text": "Mit Joost am Steg reden",
+        "log": "Frag Joost, den Fischer, an seinem Steg, wie man nach Aschenwerth kommt."
+      },
+      "gisbert": {
+        "text": "Gisbert Ast nach dem Holz fragen",
+        "log": "Joost sagt, Gisbert Ast in den Obstwiesen hat damals das Holz für die Brücke geliefert. Frag ihn, welche Moorweiden taugen."
+      },
+      "weiden": {
+        "text": "Vier Moorweiden fällen",
+        "log": "Fäll in Rabenmoor vier Moorweiden für neue Brückenplanken ({n:weiden})."
+      },
+      "planken": {
+        "text": "Harm vier Brückenplanken bringen",
+        "log": "Schneid an Harms Werkbank vier Brückenplanken aus Moorweide (Holzkunst 25) – oder kauf sie ihm ab, 40 Splitter das Stück. Harm trägt sie zur Brücke."
+      },
+      "pech": {
+        "text": "Meilerpech von Köhler Ulf holen",
+        "log": "Bring Köhler Ulf auf der Köhlerlichtung im Nordwald fünf Tannenstämme. Er brennt dir Meilerpech für die Fugen."
+      },
+      "bruecke": {
+        "text": "Die Brücke nach Aschenwerth flicken",
+        "log": "Flick die alte Brücke nach Aschenwerth: Harms Planken liegen bereit, das Pech hast du."
+      },
+      "novizen": {
+        "text": "Drei Novizen am Steinkreis besiegen",
+        "log": "Am Steinkreis auf Aschenwerth halten Rabenpriester Wache. Besieg drei Novizen ({n:novizen}). Sie zaubern – Fernkampf trifft sie gut."
+      },
+      "ebbo": {
+        "text": "Ebbo losbinden",
+        "log": "Am äußersten Menhir liegt jemand gefesselt. Bind ihn los."
+      },
+      "kapuze": {
+        "text": "Die Kapuze am Ufer aufheben",
+        "log": "Am Ufer, wo Ebbo hingelaufen ist, liegt etwas Dunkles. Heb es auf."
+      }
+    }
+  },
+  "aschenwerth_gesang_der_spiralsteine": {
+    "buch": {
+      "titel": "Der Gesang der Spiralsteine",
+      "ort": "Rabenmoor · Aschenwerth",
+      "start": "Sprich mit Mutter Hedda vor ihrer Hütte in Rabenmoor.",
+      "logNeu": "Mutter Hedda hat Ebbo bei sich aufgenommen und hört ihm seit zwei Nächten zu. Sie hat etwas herausgehört.",
+      "logAngeboten": "Mutter Hedda in Rabenmoor wartet mit dem Wachs und einem Lied, das man nicht mitsingen soll.",
+      "logAbgabe": "Federmutter Ravena ist gefallen, die Gruft auf Aschenwerth steht offen. Geh zurück zu Mutter Hedda.",
+      "logFertig": "Unter der Gruft auf Aschenwerth liegt der Rabengrund. Dort sind die Verschwundenen – alle. Auch Liske, Ivos Schwester.",
+      "glueckwunsch": "Der Gesang ist still. Gut gemacht, Kind. Das sag ich nicht oft.",
+      "belohnungText": "Belohnung: die Rabenbeinschützer, Fernkampf 800, Magie 600, Defense 800 XP · danach: der Abstieg durch die Gruft in den Rabengrund",
+      "belohnung": {
+        "xp": {
+          "fernkampf": 800,
+          "magie": 600,
+          "defense": 800
+        },
+        "gegenstaende": [
+          {
+            "g": "rabenbeinschuetzer"
+          }
+        ]
+      }
+    },
+    "schritte": {
+      "lauschen_moor": {
+        "text": "Am Steinkreis im Moor lauschen",
+        "log": "Lausch an beiden Steinkreisen, wenn der Orden singt – im Moor und auf Aschenwerth ({n:lauschen}). Mit Wachs in den Ohren und der Kapuze auf dem Kopf."
+      },
+      "lauschen_insel": {
+        "text": "Am Steinkreis auf Aschenwerth lauschen",
+        "log": "Lausch an beiden Steinkreisen, wenn der Orden singt – im Moor und auf Aschenwerth ({n:lauschen}). Mit Wachs in den Ohren und der Kapuze auf dem Kopf."
+      },
+      "siegel": {
+        "text": "Drei Federsiegel von Akoluthen",
+        "log": "Die Akoluthen auf Aschenwerth tragen Federsiegel. Nimm drei an dich ({n:siegel}). Sie durchschauen deine Kapuze."
+      },
+      "silben": {
+        "text": "Mit Hedda die Silben zusammensetzen",
+        "log": "Geh mit dem, was du gehört hast, zu Mutter Hedda. Sie setzt die Silben mit dir zusammen."
+      },
+      "mond": {
+        "text": "Die Spiralsteine in der richtigen Reihenfolge berühren",
+        "log": "Berühr die Spiralsteine am Kreis auf Aschenwerth in der Reihenfolge, die ihr gefunden habt ({n:steine})."
+      },
+      "welle": {
+        "text": "Die Spiralsteine in der richtigen Reihenfolge berühren",
+        "log": "Berühr die Spiralsteine am Kreis auf Aschenwerth in der Reihenfolge, die ihr gefunden habt ({n:steine})."
+      },
+      "feder": {
+        "text": "Die Spiralsteine in der richtigen Reihenfolge berühren",
+        "log": "Berühr die Spiralsteine am Kreis auf Aschenwerth in der Reihenfolge, die ihr gefunden habt ({n:steine})."
+      },
+      "auge": {
+        "text": "Die Spiralsteine in der richtigen Reihenfolge berühren",
+        "log": "Berühr die Spiralsteine am Kreis auf Aschenwerth in der Reihenfolge, die ihr gefunden habt ({n:steine})."
+      },
+      "abstieg": {
+        "text": "Unter den Steinkreis hinabsteigen",
+        "log": "Mitten im Steinkreis von Aschenwerth hat sich der Boden geöffnet. Steig hinab ins Nest – du gehst allein."
+      },
+      "ravena": {
+        "text": "Federmutter Ravena besiegen",
+        "log": "Im Nest unter dem Steinkreis hebt Federmutter Ravena den Kopf. Sie wechselt zwischen Stab, Bogen und Speer – schau auf ihre Waffe."
+      }
+    }
+  },
+  "rabengrund_der_oberste": {
+    "buch": {
+      "titel": "Der Oberste Rabenpriester",
+      "ort": "Aschenwerth · Rabengrund · Rabenmoor",
+      "start": "Sprich mit Mutter Hedda vor ihrer Hütte in Rabenmoor.",
+      "logNeu": "Unter der Gruft auf Aschenwerth liegt der Rabengrund. Mutter Hedda weiß, wer dort unten ist.",
+      "logAngeboten": "Mutter Hedda wartet, bis du bereit bist, in den Rabengrund hinabzusteigen.",
+      "logAbgabe": "Der Oberste Rabenpriester ist gefallen, Liske ist frei. Rabenmoor feiert im Langhaus – Bertold Krähe wartet auf dich.",
+      "logFertig": "Der Oberste Rabenpriester ist besiegt, das Rabenset ist vollständig. Am gereinigten Becken liegt ein Bindestein. Und der Oberste … kehrt zurück, für jeden, der ein Federsiegel bringt.",
+      "glueckwunsch": "Der Oberste ist gefallen, und unsere Leute sind zu Hause. Rabenmoor feiert. Mit dir.",
+      "belohnungText": "Belohnung: der Rabenpanzer (Set komplett), je 1.000 XP Geschick, Stärke und Defense, 1.000 Splitter · danach: Wegstein-Ziel Aschenwerth, Bindestein am Becken, der Oberste als Boss",
+      "belohnung": {
+        "xp": {
+          "geschick": 1000,
+          "staerke": 1000,
+          "defense": 1000
+        },
+        "splitter": 1000,
+        "gegenstaende": [
+          {
+            "g": "rabenpanzer"
+          }
+        ]
+      }
+    },
+    "schritte": {
+      "abstieg": {
+        "text": "Durch die Gruft in den Rabengrund hinabsteigen",
+        "log": "Steig durch die Gruft auf Aschenwerth hinab in den Rabengrund. (Heldenlevel 40 empfohlen.)"
+      },
+      "schluessel": {
+        "text": "Den Kerkerschlüssel erbeuten",
+        "log": "Der Kerkermeister trägt den Schlüssel zu den Käfigen. Nimm ihn ihm ab."
+      },
+      "kaefige": {
+        "text": "Die Gefangenen befreien",
+        "log": "Schließ die vier Käfige im Kerker auf."
+      },
+      "weihen": {
+        "text": "Das Moorwasser an der Linde weihen",
+        "log": "Heddas Moorwasser wirkt erst, wenn es geweiht ist. Halt die Phiole an den Bindestein unter der Linde in Weidenhain – der Wegstein bringt dich hin."
+      },
+      "becken": {
+        "text": "Das Moorwasser ins Splitterbecken gießen",
+        "log": "Gieß Heddas Moorwasser ins Splitterbecken, damit der Oberste sich nicht daraus heilen kann."
+      },
+      "oberster": {
+        "text": "Den Obersten Rabenpriester besiegen",
+        "log": "Im Thronsaal wartet der Oberste Rabenpriester – du gehst allein. Das Tor öffnet sich mit einem Federsiegel. Weich den dunklen Feldern aus, wenn er schwebt; geh hinter eine Säule, wenn er die Flügel hebt."
+      },
+      "liske": {
+        "text": "Liske bei Hedda wiedersehen",
+        "log": "Liske wartet oben bei Mutter Hedda in Rabenmoor."
+      }
+    }
+  },
+  "graufurt_die_faehrkette": {
+    "buch": {
+      "titel": "Die Fährkette",
+      "ort": "Graufurt · Furtklamm",
+      "start": "Sprich mit Fährmann Kord Weller am Fährhaus in Graufurt.",
+      "logNeu": "Am Fährhaus von Graufurt liegt die Fähre schief am Anleger. Ihre Kette ist gerissen. Der Fährmann sitzt daneben und flickt ein Netz, das nicht kaputt ist.",
+      "logAngeboten": "Fährmann Kord Weller in Graufurt wartet, ob du die Fährkette neu schmiedest.",
+      "logAbgabe": "Die Kette hängt an der Winde. Sag Kord Weller Bescheid – die erste Überfahrt gehört dir.",
+      "logFertig": "Die Fähre von Graufurt fährt wieder. Kord Weller setzt dich ans Ostufer über, wann immer du willst – kürzer als der lange Weg durch die Glutsande.",
+      "glueckwunsch": "Sie fährt! Zum ersten Mal seit dem Frühjahr. Die Fähre gehört dir, wann du willst.",
+      "belohnungText": "Belohnung: 1.000 Schmieden-XP, 1.000 Bergbau-XP, 400 Splitter · danach: die Fähre fährt – der kurze Weg zum Ostufer",
+      "belohnung": {
+        "berufe": {
+          "schmieden": 1000,
+          "bergbau": 1000
+        },
+        "splitter": 400
+      }
+    },
+    "schritte": {
+      "merit": {
+        "text": "Hauptfrau Merit Stahl um Erlaubnis bitten",
+        "log": "Hol dir im Bergfried die Erlaubnis von Hauptfrau Merit Stahl. Sie will das Wappen mit dem Turm sehen."
+      },
+      "erz": {
+        "text": "Sechs Splittereisenerz abbauen",
+        "log": "Bau in der Furtklamm sechs Splittereisenerz ab ({n:erz})."
+      },
+      "glieder": {
+        "text": "Acht Kettenglieder schmieden",
+        "log": "Schmilz an der Esse Splittereisenbarren und schmiede am Amboss acht Kettenglieder ({n:glieder}). Ein Hammer muss im Rucksack sein."
+      },
+      "pech": {
+        "text": "Meilerpech von Köhler Ulf holen",
+        "log": "Die Schmiedin braucht Meilerpech für das Kettenschloss. Köhler Ulf auf der Köhlerlichtung im Nordwald brennt es dir – gegen drei Tannenstämme."
+      },
+      "schloss": {
+        "text": "Das Kettenschloss bei der Schmiedin abholen",
+        "log": "Bring der Schmiedin von Graufurt das Meilerpech und hol das Kettenschloss ab."
+      },
+      "winde": {
+        "text": "Die Kette an der Winde einhängen",
+        "log": "Häng die neue Kette an der Winde des Westanlegers ein: acht Glieder und das Schloss."
+      }
+    }
+  },
+  "ostufer_das_gruene_licht": {
+    "buch": {
+      "titel": "Das grüne Licht",
+      "ort": "Ostufer · Turm · Graufurt",
+      "start": "Sprich mit Kord Weller am Ostanleger, gegenüber von Graufurt.",
+      "logNeu": "Am Ostufer steht auf einer Anhöhe ein Turm. In seinem obersten Fenster brennt ein grünes Licht – jede Nacht, seit die Fährkette riss.",
+      "logAngeboten": "Kord Weller am Ostanleger hat dir vom grünen Licht im Turm erzählt.",
+      "logAbgabe": "Bring den Splitterkern aus dem Signalfeuer zu Hauptfrau Merit Stahl in den Bergfried von Graufurt.",
+      "logFertig": "Das grüne Licht ist erloschen. Ysolde hat gewartet, dass Grauwacht antwortet – niemand antwortete. Der Weg nach Grauwacht im Nordsaum ist zugewachsen. Noch.",
+      "glueckwunsch": "Ysolde hat gewartet. Jetzt nicht mehr. Die Wacht dankt dir – und ich auch.",
+      "belohnungText": "Belohnung: je 1.000 XP Stärke, Geschick und Defense, 500 LP-XP, 600 Splitter · danach: Wegstein-Ziel Ostufer (Turm)",
+      "belohnung": {
+        "xp": {
+          "staerke": 1000,
+          "geschick": 1000,
+          "defense": 1000,
+          "lp": 500
+        },
+        "splitter": 600
+      }
+    },
+    "schritte": {
+      "tuer": {
+        "text": "Die Wappentür des Turms öffnen",
+        "log": "Geh zum Turm auf der Anhöhe am Ostufer und öffne die Tür mit dem Wappen. (Heldenlevel 45 empfohlen.)"
+      },
+      "waechter": {
+        "text": "Die Turmwächter auf Ebene 1 und 2 besiegen",
+        "log": "Auf den ersten beiden Ebenen des Turms wachen steinerne Turmwächter. Besieg sie ({n:waechter}). Weich aus, wenn die Felder um sie leuchten."
+      },
+      "buch": {
+        "text": "Das Wächterbuch lesen",
+        "log": "Auf der dritten Ebene liegt ein Buch. Lies es."
+      },
+      "gruenlicht": {
+        "text": "Das Grünlicht auf dem Dach besiegen",
+        "log": "Auf dem Dach bewacht ein Grünlicht das Signalfeuer. Besieg es."
+      },
+      "kern": {
+        "text": "Den Splitterkern aus dem Signalfeuer nehmen",
+        "log": "Nimm den Splitterkern aus dem grünen Signalfeuer."
+      },
+      "ysolde": {
+        "text": "Mit der Wächterin Ysolde sprechen",
+        "log": "Als das Feuer erlischt, steht eine Gestalt auf dem Dach. Sprich mit ihr."
+      }
+    }
+  },
+  "graufurt_wels_im_trueben": {
+    "buch": {
+      "titel": "Wels im Trüben",
+      "ort": "Graufurt · Fährhafen",
+      "start": "Sprich mit Alma Furtner vor der Taverne „Zur Furt“ in Graufurt.",
+      "logNeu": "Vor der Taverne „Zur Furt“ in Graufurt steht die Wirtin und schimpft über leere Töpfe.",
+      "logAngeboten": "Alma Furtner vor der Taverne „Zur Furt“ sucht noch jemanden, der Welse fängt und kocht.",
+      "logAbgabe": "Bring Alma Furtner die zwei Welspasteten.",
+      "logFertig": "Almas Welspastete steht auf der Karte der Taverne „Zur Furt“. Du kannst sie bei ihr kaufen.",
+      "glueckwunsch": "Zu viel Salz. Aber gut. Die kommt auf die Karte.",
+      "belohnungText": "Belohnung: Fischen 400, Kochen 400 XP, 60 Splitter · danach: Alma verkauft Welspastete",
+      "belohnung": {
+        "berufe": {
+          "fischen": 400,
+          "kochen": 400
+        },
+        "splitter": 60
+      }
+    },
+    "schritte": {
+      "welse": {
+        "text": "Drei Graufurter Welse fangen",
+        "log": "Fang am Fährhafen von Graufurt drei Graufurter Welse ({n:welse})."
+      },
+      "pasteten": {
+        "text": "Zwei Welspasteten backen",
+        "log": "Back am Herd der Taverne „Zur Furt“ zwei Welspasteten ({n:pasteten}) – mit Mehl von Hanne Kalk aus Weidenhain."
+      }
+    }
+  },
+  "grauwacht_der_weg": {
+    "buch": {
+      "titel": "Der Weg nach Grauwacht",
+      "ort": "Graufurt · Nordsaum · Fahle Weiten",
+      "start": "Sprich mit Hauptfrau Merit Stahl vor dem Bergfried in Graufurt.",
+      "logNeu": "Seit Ysolde gesprochen hat, steht Hauptfrau Merit Stahl jeden Abend auf dem Bergfried von Graufurt und schaut nach Norden.",
+      "logAngeboten": "Merit Stahl in Graufurt will wissen, warum Grauwacht schweigt.",
+      "logAbgabe": "Du hast die Abtei von Grauwacht erreicht. Sprich mit Äbtissin Gunhild.",
+      "logFertig": "Der alte Weg durch den Nordsaum ist wieder offen. In der Abtei halten Äbtissin Gunhild und drei Nonnen aus – die Wacht ist nicht ganz tot.",
+      "glueckwunsch": "Othmar … und du. Grauwacht hat wieder Besuch. Die Abtei lebt.",
+      "belohnungText": "Belohnung: Holzfällerei 800, Stärke 800, Defense 800 XP, 300 Splitter · danach: der alte Weg durch den Nordsaum ist offen (Abkürzung), Wegstein-Ziel Heidrast, die Abtei ist bewohnt",
+      "belohnung": {
+        "xp": {
+          "staerke": 800,
+          "defense": 800
+        },
+        "berufe": {
+          "holzfaellerei": 800
+        },
+        "splitter": 300
+      }
+    },
+    "schritte": {
+      "dornen_1": {
+        "text": "Den Dornenwall im Nordsaum roden",
+        "log": "Schlag den alten Weg am Uferweg im Nordsaum frei – drei Dornenranken, mit einem Holzbeil ({n:dornen}). Er ist der kürzeste Weg nach Norden."
+      },
+      "dornen_2": {
+        "text": "Den Dornenwall im Nordsaum roden",
+        "log": "Schlag den alten Weg am Uferweg im Nordsaum frei – drei Dornenranken, mit einem Holzbeil ({n:dornen}). Er ist der kürzeste Weg nach Norden."
+      },
+      "dornen_3": {
+        "text": "Den Dornenwall im Nordsaum roden",
+        "log": "Schlag den alten Weg am Uferweg im Nordsaum frei – drei Dornenranken, mit einem Holzbeil ({n:dornen}). Er ist der kürzeste Weg nach Norden."
+      },
+      "othmar": {
+        "text": "Othmars Brief für Gunhild abholen",
+        "log": "Merit sagt, Othmar Rehn in Weidenhain kannte die Äbtissin von Grauwacht. Hol dir bei ihm einen Brief für sie."
+      },
+      "mette": {
+        "text": "In Heidrast nach dem Weg fragen",
+        "log": "Im Norden liegen die Fahlen Weiten. Frag in Heidrast, der Hirtensiedlung, nach dem Weg nach Grauwacht."
+      },
+      "rudel": {
+        "text": "Den Rudelführer der Heidewölfe besiegen",
+        "log": "Ein Wolfsrudel liegt zwischen Heidrast und Grauwacht. Besieg den Rudelführer – er kommt nicht allein."
+      }
+    }
+  },
+  "grauwacht_die_glocke": {
+    "buch": {
+      "titel": "Die Glocke",
+      "ort": "Grauwacht · Furtklamm",
+      "start": "Sprich mit Äbtissin Gunhild in der Abtei von Grauwacht.",
+      "logNeu": "Im Glockenturm der Abtei von Grauwacht hängt eine Glocke mit einem Sprung von oben bis unten.",
+      "logAngeboten": "Äbtissin Gunhild in Grauwacht hofft, dass jemand die Glocke neu gießt.",
+      "logAbgabe": "Die Glocke läutet. Sag es Äbtissin Gunhild.",
+      "logFertig": "Die Glocke von Grauwacht läutet wieder – zu jeder vollen Stunde, weit über die Fahlen Weiten. Für eine Minute ruhen dann die Wiedergänger.",
+      "glueckwunsch": "Die Glocke läutet. Nach all den Jahren. Hörst du, wie weit sie trägt?",
+      "belohnungText": "Belohnung: Schmieden 1.000 XP, 400 Splitter · danach: die Glocke läutet stündlich für alle, Bindestein in der Abtei",
+      "belohnung": {
+        "berufe": {
+          "schmieden": 1000
+        },
+        "splitter": 400
+      }
+    },
+    "schritte": {
+      "rezept": {
+        "text": "Merit Stahl nach der Glockenbronze fragen",
+        "log": "Frag Hauptfrau Merit Stahl in Graufurt nach dem Rezept der Glockenbronze. Die Wacht hat es im Bergfried aufbewahrt."
+      },
+      "bronze": {
+        "text": "Vier Barren Glockenbronze schmelzen",
+        "log": "Schmilz an der Esse vier Barren Glockenbronze – Kupfer und Splittereisen aus der Furtklamm ({n:bronze})."
+      },
+      "form": {
+        "text": "Die Glocke in der Abteiküche gießen",
+        "log": "Gieß die Glockenbronze in der Küche der Abtei in die Glockenform."
+      },
+      "kloeppel": {
+        "text": "Einen Klöppel aus Kernbaum schnitzen",
+        "log": "Fäll im windstillen Tal westlich der Abtei einen Kernbaum und schnitz an der Werkbank einen Klöppel."
+      },
+      "aufhaengen": {
+        "text": "Die Glocke aufhängen",
+        "log": "Häng mit den Schwestern die neue Glocke im Turm auf – Glocke und Klöppel."
+      },
+      "schlag": {
+        "text": "Den ersten Schlag läuten",
+        "log": "Zieh am Glockenseil."
+      }
+    }
+  },
+  "grauwacht_grab_des_hauptmanns": {
+    "buch": {
+      "titel": "Das Grab des Grauen Hauptmanns",
+      "ort": "Grauwacht · Grenzposten · Hügelgräber",
+      "start": "Sprich mit Burgvogt Wigand Fels in der Burg von Grauwacht.",
+      "logNeu": "In der Burg von Grauwacht hält ein einzelner Wachtmann die Stellung: Burgvogt Wigand Fels. Er sieht nach Westen, zum alten Grenzposten.",
+      "logAngeboten": "Burgvogt Wigand Fels in Grauwacht wartet, ob du zum Grenzposten gehst.",
+      "logAbgabe": "Der Graue Hauptmann ruht. Bring seine Klinge zu Burgvogt Wigand Fels.",
+      "logFertig": "Der Graue Hauptmann ruht, und seine Klinge wacht weiter – in deiner Hand. Grauwacht ist wieder eine Stadt. Im Osten führt eine gesperrte Brücke zur Furt – und weiter in die Hochlande.",
+      "glueckwunsch": "Er ruht. Trag seine Klinge gut. Er hätte nichts anderes gewollt.",
+      "belohnungText": "Belohnung: die Klinge des Grauen Hauptmanns (seltenes Langschwert), Stärke 2.000, Geschick 600, Defense 1.000, LP 500 XP, 1.000 Splitter · unterwegs: die Burg von Grauwacht ist besetzt, Bank und Waffenladen",
+      "belohnung": {
+        "xp": {
+          "staerke": 2000,
+          "geschick": 600,
+          "defense": 1000,
+          "lp": 500
+        },
+        "splitter": 1000,
+        "gegenstaende": [
+          {
+            "g": "klinge_hauptmann"
+          }
+        ]
+      }
+    },
+    "schritte": {
+      "abstieg": {
+        "text": "In das größte Hügelgrab hinabsteigen",
+        "log": "Steig in das größte Hügelgrab im Menhirkreis hinab. (Heldenlevel 48 empfohlen.)"
+      },
+      "waechter": {
+        "text": "Zwei Grabwächter besiegen",
+        "log": "In der Grabkammer stehen zwei Grabwächter. Besieg sie ({n:waechter}). Geh aus dem Kreis, wenn er leuchtet."
+      },
+      "siegel": {
+        "text": "Das Siegel des Hauptmanns brechen",
+        "log": "Brich das Siegel auf dem Sarkophag des Hauptmanns."
+      },
+      "hauptmann": {
+        "text": "Den Grauen Hauptmann besiegen",
+        "log": "Hinter dem Gruft-Tor steht der Graue Hauptmann auf. Er ruft Wiedergänger, und hinter den sechs Grabsteinen bist du vor seinem Sturm sicher."
+      },
+      "klinge": {
+        "text": "Die Klinge des Hauptmanns an dich nehmen",
+        "log": "Nimm die Klinge des Grauen Hauptmanns an dich."
+      },
+      "lager": {
+        "text": "Das Lager am Grenzposten auskundschaften",
+        "log": "Kundschafte das Lager der Deserteure am alten Grenzposten aus, westlich der Heide."
+      },
+      "tjark": {
+        "text": "Tjark Sölde stellen",
+        "log": "Stell Tjark Sölde, den Anführer der Deserteure. Überrede ihn, zurückzukehren – oder besieg ihn."
+      },
+      "bericht": {
+        "text": "Burgvogt Wigand Bericht erstatten",
+        "log": "Tjark Sölde hat seine Antwort gegeben. Bring sie Burgvogt Wigand Fels in die Burg."
+      }
+    }
+  },
+  "nordwald_hartwigs_eibenbogen": {
+    "buch": {
+      "titel": "Hartwigs Eibenbogen",
+      "ort": "Nordwald · Waldweg · Rabenmoor · Waldmark",
+      "start": "Sprich mit Förster Hartwig am Waldrand der Waldmark.",
+      "logNeu": "Förster Hartwig wiegt einen alten Bogen in der Hand. Die Sehne ist gerissen, das Holz hat einen Riss.",
+      "logAngeboten": "Förster Hartwig will einen neuen Bogen bauen – einen, der zu einem Jäger passt.",
+      "logAbgabe": "Der Eibenbogen schießt, wohin du zielst. Sag Hartwig Bescheid.",
+      "logFertig": "Hartwigs Eibenbogen gehört jetzt dir. Er hat schon drei Jäger überlebt – und jedes Tier im Wald kennt ihn.",
+      "glueckwunsch": "Er singt, wenn du ihn spannst. Das hat er bei mir nie getan. Gut gemacht.",
+      "belohnungText": "Belohnung: Hartwigs Eibenbogen (Fernkampf 30, +15 % gegen Wildtiere), Fernkampf 2.000, Holzfällerei 800 XP, 300 Splitter",
+      "belohnung": {
+        "xp": {
+          "fernkampf": 2000
+        },
+        "berufe": {
+          "holzfaellerei": 800
+        },
+        "splitter": 300
+      }
+    },
+    "schritte": {
+      "eibe": {
+        "text": "Einen Eibenstamm am Waldweg fällen",
+        "log": "Hartwig braucht Eibenholz, gerade gewachsen. Am Waldweg steht eine alte Eibe. Fäll einen Stamm."
+      },
+      "sehne": {
+        "text": "Eine Bogensehne an der Werkbank drehen",
+        "log": "Dreh an einer Werkbank aus Flachs eine Bogensehne."
+      },
+      "federn": {
+        "text": "Rabenfedern bei Mutter Hedda holen",
+        "log": "Für die Befiederung der Pfeile will Hartwig Rabenfedern – die besten hat Mutter Hedda im Rabenmoor. Sie tauscht gegen zwei Moorglöckchen."
+      },
+      "bauen": {
+        "text": "Hartwig den Bogen bauen lassen",
+        "log": "Eibenholz, Sehne, Federn: Bring alles zu Hartwig. Er baut den Bogen."
+      },
+      "schiessen": {
+        "text": "Drei Treffer mit dem Eibenbogen an der Zielscheibe",
+        "log": "Leg den Eibenbogen an und triff dreimal die Zielscheibe der Waldmark ({n:schiessen})."
+      }
+    }
+  },
+  "glutsande_ende_des_grases": {
+    "buch": {
+      "titel": "Ende des Grases",
+      "ort": "Graufurt · Ostufer · Glutsande · Glutbrunn",
+      "start": "Sprich mit Fährmann Kord Weller am Fährhaus in Graufurt.",
+      "logNeu": "Kord Weller am Fährhaus in Graufurt dreht einen alten Brief in den Händen, als wüsste er nicht, wohin damit.",
+      "logAngeboten": "Kord Weller in Graufurt hat einen Brief nach Glutbrunn, den niemand mitnimmt.",
+      "logAbgabe": "Du bist in Glutbrunn. Gib Kords Brief der Händlerin Selma Dornfeld an der Karawanenrast.",
+      "logFertig": "Kords Brief ist angekommen – zwanzig Jahre zu spät. Glutbrunn am Strom ist offen für dich, und am Wegstein der Stadt kannst du heimreisen.",
+      "glueckwunsch": "Zwanzig Jahre alt, der Brief! Aber du bist echt. Willkommen in Glutbrunn.",
+      "belohnungText": "Belohnung: Fernkampf 3.000, Stärke 3.000, Defense 2.000 XP, 600 Splitter · danach: Wegstein-Ziel Glutbrunn",
+      "belohnung": {
+        "xp": {
+          "fernkampf": 3000,
+          "staerke": 3000,
+          "defense": 2000
+        },
+        "splitter": 600
+      }
+    },
+    "schritte": {
+      "gras": {
+        "text": "Das Ende des Grases erreichen",
+        "log": "Setz mit der Fähre ans Ostufer über und geh durch den Pass im Südosten, bis das Gras aufhört – zur Wegmarke „Ende des Grases“."
+      },
+      "raeuber_saebel": {
+        "text": "Zwei Karawanenräuber mit Säbel besiegen",
+        "log": "Am ausgetrockneten Kanal lauern Karawanenräuber. Besieg drei ({n:raeuber}) – zwei mit Säbel, einen mit Bogen. Sie fliehen, wenn es eng wird."
+      },
+      "raeuber_bogen": {
+        "text": "Einen Karawanenräuber mit Bogen besiegen",
+        "log": "Am ausgetrockneten Kanal lauern Karawanenräuber. Besieg drei ({n:raeuber}) – zwei mit Säbel, einen mit Bogen. Sie fliehen, wenn es eng wird."
+      }
+    }
+  },
+  "glutsande_salz_und_feuer": {
+    "buch": {
+      "titel": "Salz und Feuer",
+      "ort": "Glutsande · Salzpfanne · Grauwacht",
+      "start": "Sprich mit Salzsieder Ruwen Kehl in der Salzpfanne.",
+      "logNeu": "In der Salzpfanne der Glutsande steht die Siederei still. Der Salzsieder sitzt im Schatten und wirft Steine nach etwas, das zurückzischt.",
+      "logAngeboten": "Ruwen Kehl in der Salzpfanne braucht jemanden, der Skorpione nicht fürchtet.",
+      "logAbgabe": "Das erste Salz ist gesiedet. Sag es Ruwen Kehl.",
+      "logFertig": "Die Siederei in der Salzpfanne läuft wieder. Ruwen Kehl verkauft Salz – und ohne Salz keine Glutwels-Kruste.",
+      "glueckwunsch": "Salz und Feuer, und alles heil. Ruwen verkauft wieder, und die Pfanne glüht.",
+      "belohnungText": "Belohnung: Schmieden 3.000, Kochen 2.000 XP, 500 Splitter, das erste Salz · danach: Ruwen Kehl verkauft Salz",
+      "belohnung": {
+        "berufe": {
+          "schmieden": 3000,
+          "kochen": 2000
+        },
+        "splitter": 500
+      }
+    },
+    "schritte": {
+      "skorpione": {
+        "text": "Fünf Glutskorpione vertreiben",
+        "log": "Besieg in den Salzpfannen fünf Glutskorpione ({n:skorpione}). Ihr Gift brennt nach."
+      },
+      "blech": {
+        "text": "Ein neues Pfannenblech schmieden",
+        "log": "Schmiede am Amboss ein Pfannenblech aus zwei Schwarzeisenbarren (Schmieden 50). Schwarzeisen gibt es im Burgfels von Grauwacht."
+      },
+      "pfanne": {
+        "text": "Die Siedepfanne reparieren",
+        "log": "Setz das neue Blech in die große Siedepfanne ein."
+      },
+      "sieden": {
+        "text": "Das erste Salz sieden",
+        "log": "Feuer unter die Pfanne, Sole hinein – sied das erste Salz."
+      }
+    }
+  },
+  "glutsande_versandeter_tempel": {
+    "buch": {
+      "titel": "Der versandete Tempel",
+      "ort": "Glutsande · Tafelberge",
+      "start": "Sprich mit dem Gelehrten Hasim Tal vor dem versandeten Tempel in den Tafelbergen.",
+      "logNeu": "Vor einem halb verschütteten Tor in den Tafelbergen sitzt ein Gelehrter aus Glutbrunn über Abschriften, die niemand lesen kann.",
+      "logAngeboten": "Hasim Tal vor dem versandeten Tempel wartet, ob du hinabsteigst.",
+      "logAbgabe": "Du hast die Inschrift, und die Sandmutter ist besiegt. Geh zurück zu Hasim Tal vor dem Tempel.",
+      "logFertig": "Hasim Tal liest die Inschrift aus dem versandeten Tempel: Sie erzählt von Mythara vor dem Magierkrieg. In den Tafelbergen kannst du jetzt Ureisen abbauen.",
+      "glueckwunsch": "Die Sandmutter schläft für immer. Der Tempel spricht wieder. Danke, Fremder.",
+      "belohnungText": "Belohnung: Magie 5.000, Defense 5.000 XP, 1.500 Splitter · danach: Ureisen in den Tafelbergen; in der Kammer liegt ein Stück der Karte des Boten",
+      "belohnung": {
+        "xp": {
+          "magie": 5000,
+          "defense": 5000
+        },
+        "splitter": 1500
+      }
+    },
+    "schritte": {
+      "abstieg": {
+        "text": "In den versandeten Tempel hinabsteigen",
+        "log": "Steig durch das Tor im Tafelberg in den versandeten Tempel hinab. (Heldenlevel 55 empfohlen.)"
+      },
+      "geister": {
+        "text": "Drei Glutgeister besiegen",
+        "log": "In der Vorhalle flackern Glutgeister. Besieg drei ({n:geister}) – wenn sie flackern, triffst du sie nicht."
+      },
+      "spiegel_1": {
+        "text": "Das Licht mit den Spiegelplatten lenken",
+        "log": "Dreh im Spiegelsaal die vier Platten so, dass das Licht aus dem Schacht weiterwandert – in der Reihenfolge aus Hasims Abschriften ({n:spiegel})."
+      },
+      "spiegel_2": {
+        "text": "Das Licht mit den Spiegelplatten lenken",
+        "log": "Dreh im Spiegelsaal die vier Platten so, dass das Licht aus dem Schacht weiterwandert – in der Reihenfolge aus Hasims Abschriften ({n:spiegel})."
+      },
+      "spiegel_3": {
+        "text": "Das Licht mit den Spiegelplatten lenken",
+        "log": "Dreh im Spiegelsaal die vier Platten so, dass das Licht aus dem Schacht weiterwandert – in der Reihenfolge aus Hasims Abschriften ({n:spiegel})."
+      },
+      "spiegel_4": {
+        "text": "Das Licht mit den Spiegelplatten lenken",
+        "log": "Dreh im Spiegelsaal die vier Platten so, dass das Licht aus dem Schacht weiterwandert – in der Reihenfolge aus Hasims Abschriften ({n:spiegel})."
+      },
+      "inschrift": {
+        "text": "Die Inschrift abschreiben",
+        "log": "Das Licht erreicht den Inschriftensaal. Schreib die Inschrift an der Wand ab."
+      },
+      "sandmutter": {
+        "text": "Die Sandmutter besiegen",
+        "log": "Hinter dem Kammertor regt sich der Sand. Die Sandmutter taucht auf – und ab. Schau, wo der Sand sich hebt, und bleib bei den Säulen."
+      }
+    }
+  },
+  "glutsande_der_strom_traegt": {
+    "buch": {
+      "titel": "Der Strom trägt",
+      "ort": "Glutbrunn · am Strom",
+      "start": "Sprich mit der Fischerin Nalia am Strom bei Glutbrunn.",
+      "logNeu": "Am Strom bei Glutbrunn sitzt eine Fischerin mit den Füßen im Wasser und summt.",
+      "logAngeboten": "Nalia am Strom würde dir zeigen, wie man den Glutwels fängt.",
+      "logAbgabe": "Bring Nalia den Glutwels mit Salzkruste.",
+      "logFertig": "Du kannst Glutwels mit Salzkruste kochen – am Herd in Glutbrunn, mit Salz aus der Salzpfanne.",
+      "glueckwunsch": "Der Strom hat dich getragen. Und du hast ihn zum Kochen gebracht.",
+      "belohnungText": "Belohnung: Fischen 2.000, Kochen 2.000 XP, 120 Splitter · danach: das Rezept Glutwels mit Salzkruste",
+      "belohnung": {
+        "berufe": {
+          "fischen": 2000,
+          "kochen": 2000
+        },
+        "splitter": 120
+      }
+    },
+    "schritte": {
+      "welse": {
+        "text": "Zwei Glutwelse fangen",
+        "log": "Fang am Strom bei Glutbrunn zwei Glutwelse ({n:welse})."
+      },
+      "kruste": {
+        "text": "Einen Glutwels mit Salzkruste kochen",
+        "log": "Koch am Herd in Glutbrunn einen Glutwels mit Salzkruste – Salz von Ruwen aus der Salzpfanne."
+      }
+    }
+  },
+  "weidenhain_fuer_die_wacht": {
+    "buch": {
+      "titel": "Für die Wacht",
+      "ort": "Weidenhain · Jagdtafel",
+      "start": "Sprich mit Jagdmeisterin Runa Eschwald an der Jagdtafel in Weidenhain.",
+      "logNeu": "An der Jagdtafel in Weidenhain hängen Zettel der Wacht. Eine junge Jägerin wartet daneben.",
+      "logAngeboten": "Runa Eschwald in Weidenhain sucht Wanderer, die für die Wacht jagen.",
+      "logAbgabe": "Dein erster Jagdauftrag ist erfüllt. Sag es Runa Eschwald in Weidenhain.",
+      "logFertig": "Du jagst jetzt für die Wacht. An den Tafeln in Weidenhain, Grauwacht und Glutbrunn hängen immer neue Aufträge.",
+      "glueckwunsch": "Willkommen bei der Wacht! Die Wege sind ein bisschen sicherer – wegen dir.",
+      "belohnungText": "Belohnung: 10 Jagdmarken, 100 Splitter",
+      "belohnung": {
+        "jagdmarken": 10,
+        "splitter": 100
+      }
+    },
+    "schritte": {
+      "annehmen": {
+        "text": "An der Jagdtafel einen Auftrag annehmen",
+        "log": "Geh an die Jagdtafel neben Runa und wähl einen der drei Aufträge."
+      },
+      "jagen": {
+        "text": "Den Jagdauftrag erfüllen",
+        "log": "Erlege, was auf deinem Zettel steht. Solange du für die Wacht jagst, lernst du anderthalbmal so schnell."
+      }
+    }
+  },
+  "kueste_die_suedstrasse": {
+    "buch": {
+      "titel": "Die Südstraße",
+      "ort": "Weidenhain · Südstraße · Kielmund",
+      "start": "Sprich mit Bürgermeister Othmar Rehn in Weidenhain.",
+      "logNeu": "Othmar Rehn in Weidenhain wartet auf Nachricht aus dem Süden. Ein Getreidewagen nach Kielmund ist nie angekommen, und auf seinem Fass liegt ein Stapel Briefe.",
+      "logAngeboten": "Othmar Rehn in Weidenhain sucht jemanden, der der Südstraße folgt.",
+      "logAbgabe": "Bring den Frachtbrief zu Kaufherr Jasper Kranich im Haus der Küstenhäuser in Kielmund.",
+      "logFertig": "Die Südstraße ist wieder sicher, die Post ist angekommen, und der Wegstein kennt Kielmund – ein Reiben, und du stehst an der Mole.",
+      "glueckwunsch": "Der Frachtbrief! Und die Post ist angekommen. Das Küstenhaus vergisst keine Schulden. Und keine Gefallen.",
+      "belohnungText": "Belohnung: Stärke 2.000, Fernkampf 2.000, Defense 1.500, Geschick 300 XP, 500 Splitter · unterwegs: ein Brot, ein kleiner Heiltrank, ein gebratener Barsch, ein Eichenstamm, ein Seelenlicht, ein Kupferbarren · danach: Wegstein-Ziel Kielmund",
+      "belohnung": {
+        "xp": {
+          "staerke": 2000,
+          "fernkampf": 2000,
+          "defense": 1500,
+          "geschick": 300
+        },
+        "splitter": 500
+      }
+    },
+    "schritte": {
+      "spur_1": {
+        "text": "Den Spuren auf der Südstraße folgen",
+        "log": "Folg der Südstraße von Weidenhain nach Süden und such nach Spuren des Getreidewagens ({n:spuren})."
+      },
+      "spur_2": {
+        "text": "Den Spuren auf der Südstraße folgen",
+        "log": "Folg der Südstraße von Weidenhain nach Süden und such nach Spuren des Getreidewagens ({n:spuren})."
+      },
+      "raeuber_knueppel": {
+        "text": "Zwei Wegelagerer mit Knüppel besiegen",
+        "log": "Neben der Südstraße, ein Stück vor dem Wagen, liegt ein Lager der Wegelagerer – mit Knüppeln und Schleudern. Besieg vier ({n:raeuber})."
+      },
+      "raeuber_schleuder": {
+        "text": "Zwei Wegelagerer mit Schleuder besiegen",
+        "log": "Neben der Südstraße, ein Stück vor dem Wagen, liegt ein Lager der Wegelagerer – mit Knüppeln und Schleudern. Besieg vier ({n:raeuber})."
+      },
+      "wagen": {
+        "text": "Den Wagen durchsuchen",
+        "log": "Durchsuch den umgestürzten Getreidewagen. Der Kutscher hatte einen Frachtbrief."
+      },
+      "brief_rike": {
+        "text": "Othmars Briefe entlang der Südstraße abgeben",
+        "log": "Trag Othmars Briefe die Südstraße entlang: Heckenhof, Summweide, Schilfsee, Erlengrund, Kreuzstein, Lehmfurt ({n:briefe})."
+      },
+      "brief_imme": {
+        "text": "Othmars Briefe entlang der Südstraße abgeben",
+        "log": "Trag Othmars Briefe die Südstraße entlang: Heckenhof, Summweide, Schilfsee, Erlengrund, Kreuzstein, Lehmfurt ({n:briefe})."
+      },
+      "brief_ebba": {
+        "text": "Othmars Briefe entlang der Südstraße abgeben",
+        "log": "Trag Othmars Briefe die Südstraße entlang: Heckenhof, Summweide, Schilfsee, Erlengrund, Kreuzstein, Lehmfurt ({n:briefe})."
+      },
+      "brief_bodo": {
+        "text": "Othmars Briefe entlang der Südstraße abgeben",
+        "log": "Trag Othmars Briefe die Südstraße entlang: Heckenhof, Summweide, Schilfsee, Erlengrund, Kreuzstein, Lehmfurt ({n:briefe})."
+      },
+      "brief_odila": {
+        "text": "Othmars Briefe entlang der Südstraße abgeben",
+        "log": "Trag Othmars Briefe die Südstraße entlang: Heckenhof, Summweide, Schilfsee, Erlengrund, Kreuzstein, Lehmfurt ({n:briefe})."
+      },
+      "brief_kuno": {
+        "text": "Othmars Briefe entlang der Südstraße abgeben",
+        "log": "Trag Othmars Briefe die Südstraße entlang: Heckenhof, Summweide, Schilfsee, Erlengrund, Kreuzstein, Lehmfurt ({n:briefe})."
+      },
+      "brief_kranich": {
+        "text": "Den letzten Brief Jasper Kranich in Kielmund geben",
+        "log": "Der letzte Brief, der mit dem Siegel, geht an Jasper Kranich im Küstenhaus in Kielmund."
+      }
+    }
+  },
+  "kueste_das_leuchtfeuer": {
+    "buch": {
+      "titel": "Das Leuchtfeuer",
+      "ort": "Kielmund · Leuchtturm · Weidenhain",
+      "start": "Sprich mit der Leuchtturmwärterin Wiebke Strand am Leuchtturm bei Kielmund.",
+      "logNeu": "Der Leuchtturm auf der Klippe bei Kielmund ist dunkel. Die Wärterin steht oben und starrt aufs Meer.",
+      "logAngeboten": "Wiebke Strand am Leuchtturm bei Kielmund hofft, dass jemand ihr Feuer wieder entzündet.",
+      "logAbgabe": "Das Leuchtfeuer brennt. Geh zu Wiebke Strand.",
+      "logFertig": "Das Leuchtfeuer über Kielmund brennt wieder, mit einer grünen Splitterglut im Kern. Kein Schiff läuft mehr auf die Klippen.",
+      "glueckwunsch": "Das Feuer brennt. Die Schiffe sehen Kielmund wieder.",
+      "belohnungText": "Belohnung: Splitterbinden 1.500, Holzkunst oder Schneiderei 1.500, Fischen 800 XP, 500 Splitter · danach: das Leuchtfeuer über Kielmund brennt",
+      "belohnung": {
+        "berufe": {
+          "splitterbinden": 1500,
+          "holzkunst": 750,
+          "schneiderei": 750,
+          "fischen": 800
+        },
+        "splitter": 500
+      }
+    },
+    "schritte": {
+      "heringe": {
+        "text": "Fünf Heringe fangen",
+        "log": "Fang am Kai von Kielmund fünf Heringe ({n:heringe})."
+      },
+      "oel": {
+        "text": "Lampenöl auskochen",
+        "log": "Koch im Kessel im Wärterhaus aus den Heringen Lampenöl."
+      },
+      "glut": {
+        "text": "Eine Splitterglut binden",
+        "log": "Bind am Bindestein an der Linde in Weidenhain eine Splitterglut – ein Seelenlicht und fünf Splitter (Splitterbinden 20)."
+      },
+      "linse": {
+        "text": "Die Linse polieren",
+        "log": "Polier oben im Leuchtturm die blinde Linse (Holzkunst oder Schneiderei 25)."
+      },
+      "feuer": {
+        "text": "Das Leuchtfeuer entzünden",
+        "log": "Füll Öl in die Schale, leg die Splitterglut hinein und entzünde das Leuchtfeuer."
+      }
+    }
+  },
+  "kueste_was_das_wrack_verschweigt": {
+    "buch": {
+      "titel": "Was das Wrack verschweigt",
+      "ort": "Kielmund · Kai · Leuchtturm · Strand · Rabenmoor · Graufurt · Klippenhöhlen",
+      "start": "Sprich mit Hafenmeisterin Ilka Bergh am Kai von Kielmund.",
+      "logNeu": "Am Kai von Kielmund zählt eine Hafenmeisterin Kisten – und zählt sie noch einmal.",
+      "logAngeboten": "Hafenmeisterin Ilka Bergh hat Kisten ohne Siegel am Kai gefunden.",
+      "logAbgabe": "Der Wrackkapitän ruht. Erzähl Jasper Kranich in Kielmund, was das Wrack verschwiegen hat.",
+      "logFertig": "Die Schmuggler am Wrack sind vertrieben, und das Wrack vor Kielmund trug Splitter für den Rabenorden. Bertold Krähe und Merit Stahl wissen es – und das Küstenhaus Kranich kauft nie wieder von Fremden ohne Siegel.",
+      "glueckwunsch": "Ein Kontor weniger, und jetzt weiß ich, was meine Schiffe fuhren. Das Küstenhaus schuldet dir die Wahrheit – und mehr.",
+      "belohnungText": "Belohnung: Stärke 4.200, Geschick 3.000, Defense 4.200 XP, 1.100 Splitter",
+      "belohnung": {
+        "xp": {
+          "staerke": 4200,
+          "geschick": 3000,
+          "defense": 4200
+        },
+        "splitter": 1100
+      }
+    },
+    "schritte": {
+      "raeuber_saebel": {
+        "text": "Zwei Strandräuber mit Säbel im Wrack besiegen",
+        "log": "Vertreib die Strandräuber aus dem Wrack am Strand ({n:wrackraeuber})."
+      },
+      "raeuber_armbrust": {
+        "text": "Zwei Strandräuber mit Armbrust im Wrack besiegen",
+        "log": "Vertreib die Strandräuber aus dem Wrack am Strand ({n:wrackraeuber})."
+      },
+      "kiste": {
+        "text": "Die Kiste im Wrack öffnen",
+        "log": "Öffne die Kiste im Bauch des Wracks."
+      },
+      "bertold": {
+        "text": "Bertold Krähe den Fund zeigen",
+        "log": "Zeig die Kiste mit dem Rabensiegel Bertold Krähe im Rabenmoor und Merit Stahl in Graufurt ({n:zeugen})."
+      },
+      "merit": {
+        "text": "Merit Stahl den Fund zeigen",
+        "log": "Zeig die Kiste mit dem Rabensiegel Bertold Krähe im Rabenmoor und Merit Stahl in Graufurt ({n:zeugen})."
+      },
+      "kapitaen": {
+        "text": "Den Wrackkapitän in den Klippenhöhlen stellen",
+        "log": "Merit und Bertold sagen dasselbe: Der Kapitän wusste, was er fuhr. Steig durch die Felstür an der Klippe in die Höhlen und stell den Wrackkapitän in seiner Kajüte."
+      },
+      "logbuch": {
+        "text": "Die Logbuchseite in der Kajüte lesen",
+        "log": "In der Kajüte liegt eine Seite aus dem Logbuch der „Morgenstern“. Lies sie."
+      },
+      "kisten": {
+        "text": "Die Kisten ohne Siegel untersuchen",
+        "log": "Am Kai stehen Kisten ohne das Siegel des Küstenhauses. Sieh sie dir an."
+      },
+      "wiebke": {
+        "text": "Wiebke Strand am Leuchtfeuer fragen",
+        "log": "Wer nachts auf das Meer schaut, ist Wiebke Strand am Leuchtfeuer bei den Klippen. Frag sie, ob ihr etwas aufgefallen ist."
+      },
+      "licht_1": {
+        "text": "Die falschen Lichtzeichen an der Küste finden",
+        "log": "Wiebke hat nachts falsche Lichtzeichen gesehen: an der Mole, zwischen den Klippen und am Strand vor dem Wrack ({n:lichter})."
+      },
+      "licht_2": {
+        "text": "Die falschen Lichtzeichen an der Küste finden",
+        "log": "Wiebke hat nachts falsche Lichtzeichen gesehen: an der Mole, zwischen den Klippen und am Strand vor dem Wrack ({n:lichter})."
+      },
+      "licht_3": {
+        "text": "Die falschen Lichtzeichen an der Küste finden",
+        "log": "Wiebke hat nachts falsche Lichtzeichen gesehen: an der Mole, zwischen den Klippen und am Strand vor dem Wrack ({n:lichter})."
+      },
+      "raeuber": {
+        "text": "Zwei Strandräuber am Wrack vertreiben",
+        "log": "Die Schleifspuren enden am Wrack. Dort lagern Strandräuber. Vertreib zwei von ihnen ({n:raeuber})."
+      },
+      "liste": {
+        "text": "Die Liste der Hehler finden",
+        "log": "Irgendwo im Lager der Strandräuber muss stehen, wer die Ware in Kielmund abnimmt."
+      },
+      "liste_geben": {
+        "text": "Jasper Kranich die Liste der Hehler bringen",
+        "log": "Bring die Liste der Hehler Jasper Kranich im Haus der Küstenhäuser. Wenn ein Kaufmann dahintersteckt, muss der Rat das entscheiden."
+      }
+    }
+  },
+  "kueste_netze_fuer_die_moewenbucht": {
+    "buch": {
+      "titel": "Netze für die Möwenbucht",
+      "ort": "Möwenbucht · Kielmund · Fischmarkt · Tempel",
+      "start": "Sprich mit der Fischerin Bente Möller am Steg der Möwenbucht.",
+      "logNeu": "Am Steg der Möwenbucht sitzt eine Fischerin zwischen zerrissenen Netzen und flucht leise.",
+      "logAngeboten": "Bente Möller in der Möwenbucht braucht ein neues Netz.",
+      "logAbgabe": "Die Speisung ist bereitet. Sag Schwester Maren am Tempel der Altstadt Bescheid.",
+      "logFertig": "Die Möwenbucht fischt wieder, und in der Räucherhütte kannst du selbst Fisch räuchern. Am Festtag war jede Bank vor dem Tempel besetzt – Schwester Maren hat für dich eine Kerze angezündet.",
+      "glueckwunsch": "Neue Netze, es riecht nach Rauch, und heute hat in der Altstadt niemand gehungert. Mögen die Wellen dich immer heimtragen.",
+      "belohnungText": "Belohnung: Fischen 2.300, Kochen 2.300, Schneiderei 800 XP, 450 Splitter · danach: die Räucherhütte der Möwenbucht",
+      "belohnung": {
+        "berufe": {
+          "fischen": 2300,
+          "kochen": 2300,
+          "schneiderei": 800
+        },
+        "splitter": 450
+      }
+    },
+    "schritte": {
+      "netz": {
+        "text": "Ein Fischernetz knüpfen",
+        "log": "Knüpf an einer Werkbank aus vier Garn ein Fischernetz (Schneiderei 20)."
+      },
+      "netz_geben": {
+        "text": "Bente das Netz bringen",
+        "log": "Bring Bente Möller das neue Netz."
+      },
+      "heringe": {
+        "text": "Fünf Heringe fangen",
+        "log": "Fang am Steg der Möwenbucht fünf Heringe ({n:heringe})."
+      },
+      "raeuchern": {
+        "text": "Drei Heringe räuchern",
+        "log": "Räucher in der Räucherhütte drei Heringe ({n:raeuchern}). Räuchern braucht Zeit."
+      },
+      "heringe_geben": {
+        "text": "Bente die Räucherheringe bringen",
+        "log": "Bring Bente Möller drei Räucherheringe."
+      },
+      "fischmarkt": {
+        "text": "Auf dem Fischmarkt um übrige Fische bitten",
+        "log": "Schwester Maren am Tempel von Kielmund will am Festtag die Armen speisen. Frag Anke Hering am Fischmarkt, ob sie übrige Fische hat."
+      },
+      "kai_heringe": {
+        "text": "Drei Heringe am Kai fangen",
+        "log": "Fang drei Heringe am Kai von Kielmund für die Speisung ({n:kai_heringe})."
+      },
+      "bente": {
+        "text": "Bente Möller Garn für einen Korb Heringe bringen",
+        "log": "Bente hat für Maren immer einen Korb Heringe – wenn man ihr vier Garn für die Netze bringt."
+      },
+      "suppe": {
+        "text": "Zwei Fischsuppen am Kessel kochen",
+        "log": "Koch aus den Mühlbarschen vom Fischmarkt am Kessel im Fischerquartier zwei Fischsuppen ({n:suppe})."
+      },
+      "suppe_raeuchern": {
+        "text": "Fünf Räucherheringe in der Räucherhütte am Hafen räuchern",
+        "log": "Räucher die Heringe in der Räucherhütte am Hafen von Kielmund – fünf Stück ({n:suppe_raeuchern})."
+      },
+      "speisung": {
+        "text": "Die Speisung vor dem Tempel bereiten",
+        "log": "Stell die Suppe und die Räucherheringe auf die Tische vor dem Tempel."
+      }
+    }
+  },
+  "grauwacht_ruhelose_graeber": {
+    "buch": {
+      "titel": "Ruhelose Gräber",
+      "ort": "Grauwacht · Hügelgräber",
+      "start": "Sprich mit Äbtissin Gunhild in der Abtei von Grauwacht.",
+      "logNeu": "In den kleinen Grabkammern der Hügelgräber flackern Lichter. Die Schwestern der Abtei sagen, das sind die, die keine Ruhe finden.",
+      "logAngeboten": "Äbtissin Gunhild sucht jemanden, der mit Lichtern umgehen kann.",
+      "logAbgabe": "Die drei Grabkammern sind still. Sag es Äbtissin Gunhild.",
+      "logFertig": "In den drei kleinen Grabkammern brennt kein Licht mehr. Die Schwestern beten dort jetzt für die Wacht.",
+      "glueckwunsch": "Die Toten schlafen. Und wir auch, endlich.",
+      "belohnungText": "Belohnung: Splitterbinden 800 XP, 200 Splitter",
+      "belohnung": {
+        "berufe": {
+          "splitterbinden": 800
+        },
+        "splitter": 200
+      }
+    },
+    "schritte": {
+      "lichter": {
+        "text": "Drei Grablichter einfangen",
+        "log": "Fang an den Hügelgräbern drei Grablichter ein ({n:lichter})."
+      },
+      "kammer_1": {
+        "text": "Die drei Grabkammern zur Ruhe legen",
+        "log": "Leg in jeder der drei kleinen Grabkammern ein Grablicht auf den Stein ({n:kammern})."
+      },
+      "kammer_2": {
+        "text": "Die drei Grabkammern zur Ruhe legen",
+        "log": "Leg in jeder der drei kleinen Grabkammern ein Grablicht auf den Stein ({n:kammern})."
+      },
+      "kammer_3": {
+        "text": "Die drei Grabkammern zur Ruhe legen",
+        "log": "Leg in jeder der drei kleinen Grabkammern ein Grablicht auf den Stein ({n:kammern})."
+      }
+    }
+  },
+  "hochlande_ueber_den_pass": {
+    "buch": {
+      "titel": "Über den Pass",
+      "ort": "Grauwacht · Graufurt · Steinhag · Hochpass · Hohe Alm",
+      "start": "Sprich mit Wigand Fels auf der Burg Grauwacht.",
+      "logNeu": "Wigand Fels steht auf der Mauer der Burg und schaut nach Osten, wo die Straße zur Furt hinunterführt.",
+      "logAngeboten": "Wigand Fels will wissen, warum aus Steinhag keine Erzwagen mehr kommen.",
+      "logAbgabe": "Die Passwacht und die Alm wissen Bescheid. Geh zurück zu Hilde Erzgrund in Steinhag.",
+      "logFertig": "Die Straße über die Furt ist wieder sicher genug für die Erzwagen. Steinhag hat Grauwacht nicht vergessen – und Grauwacht nicht Steinhag.",
+      "glueckwunsch": "Die Wagen fahren. Glück auf, Wanderer – Steinhag vergisst das nicht.",
+      "belohnungText": "Belohnung: Stärke 1.500, Defense 1.500 XP, 500 Splitter · danach: Wegstein-Ziel Steinhag, die Läden in Steinhag sind offen, die Erzwagen fahren wieder",
+      "belohnung": {
+        "xp": {
+          "staerke": 1500,
+          "defense": 1500
+        },
+        "splitter": 500
+      }
+    },
+    "schritte": {
+      "merit": {
+        "text": "Merit Stahl in Graufurt nach dem Erz fragen",
+        "log": "Wigand sagt, Merit Stahl in Graufurt warte auf das Erz aus Steinhag mehr als er. Frag sie, was sie braucht."
+      },
+      "furtwache": {
+        "text": "Mit Ewald an der Brücke zur Furt reden",
+        "log": "Östlich der Burg führt die Brücke zur Furt in die Hochlande. Wache Ewald steht dort und kennt den Weg."
+      },
+      "bergvoegtin": {
+        "text": "Die Bergvögtin in Steinhag sprechen",
+        "log": "Hinter der Furt liegt Steinhag, die Bergstadt am See. Frag die Bergvögtin Hilde Erzgrund, warum die Erzwagen nicht mehr fahren."
+      },
+      "trolle": {
+        "text": "Zwei Bergtrolle am Hochpass vertreiben",
+        "log": "Die Trolle stehen bis an die Passwacht heran. Besieg zwei Bergtrolle am Hochpass ({n:trolle}) – sie sind langsam, aber sie schlagen hart."
+      },
+      "ansgar": {
+        "text": "Der Passwacht Bescheid geben",
+        "log": "Sag Wächter Ansgar an der Passwacht, dass Steinhag die Wagen wieder schicken will und der Pass frei ist."
+      },
+      "afra": {
+        "text": "Sennerin Afra auf der Hohen Alm Bescheid geben",
+        "log": "Die Alm liegt südöstlich von Steinhag. Sag Sennerin Afra, dass die Wagen wieder fahren – sie schickt ihren Käse mit."
+      }
+    }
+  },
+  "hochlande_kaese_fuer_die_passwacht": {
+    "buch": {
+      "titel": "Käse für die Passwacht",
+      "ort": "Hohe Alm · Heidrast · Passwacht",
+      "start": "Sprich mit Sennerin Afra auf der Hohen Alm.",
+      "logNeu": "Auf der Hohen Alm ruft eine Sennerin nach ihren Ziegen. Keine antwortet.",
+      "logAngeboten": "Sennerin Afra auf der Hohen Alm vermisst vier Ziegen – und die Passwacht wartet auf ihren Käse.",
+      "logAbgabe": "Brun an der Passwacht hat ihren Käse. Sag Afra Bescheid.",
+      "logFertig": "Afras Ziegen stehen im Pferch, und an der Passwacht gibt es wieder Käse. Afra zeigt jedem, der fragt, wie man einen Käselaib macht.",
+      "glueckwunsch": "Brun hat gelächelt? Dann hast du ein Wunder vollbracht. Leb wohl, und komm wieder!",
+      "belohnungText": "Belohnung: Kochen 2.000 XP, 300 Splitter · danach: Käselaibe am Herd selbst machen, Afras Laden auf der Hohen Alm",
+      "belohnung": {
+        "berufe": {
+          "kochen": 2000
+        },
+        "splitter": 300
+      }
+    },
+    "schritte": {
+      "ziege_1": {
+        "text": "Die entlaufenen Ziegen locken",
+        "log": "Such Afras vier Ziegen auf den Wiesen rund um die Hohe Alm und lock sie zum Pferch ({n:ziegen})."
+      },
+      "ziege_2": {
+        "text": "Die entlaufenen Ziegen locken",
+        "log": "Such Afras vier Ziegen auf den Wiesen rund um die Hohe Alm und lock sie zum Pferch ({n:ziegen})."
+      },
+      "ziege_3": {
+        "text": "Die entlaufenen Ziegen locken",
+        "log": "Such Afras vier Ziegen auf den Wiesen rund um die Hohe Alm und lock sie zum Pferch ({n:ziegen})."
+      },
+      "ziege_4": {
+        "text": "Die entlaufenen Ziegen locken",
+        "log": "Such Afras vier Ziegen auf den Wiesen rund um die Hohe Alm und lock sie zum Pferch ({n:ziegen})."
+      },
+      "gatter": {
+        "text": "Das Gatter am Pferch schließen",
+        "log": "Alle vier laufen hinter dir. Schließ das Gatter am Pferch hinter ihnen."
+      },
+      "melken": {
+        "text": "Die Ziegen melken",
+        "log": "Die Ziegen sind im Pferch. Melk sie – drei Krüge Milch braucht Afra für einen Laib."
+      },
+      "lab": {
+        "text": "Lab von Mette Heider holen",
+        "log": "Afras Lab ist alle. Mette Heider in Heidrast, die Hirtin in den Fahlen Weiten, hat welches von ihren Schafen."
+      },
+      "kaese": {
+        "text": "Am Herd der Alm einen Käselaib machen",
+        "log": "Drei Krüge Ziegenmilch und das Lab: Mach am Herd der Alm einen Käselaib (Kochen 45)."
+      },
+      "reifen": {
+        "text": "Den Käse im Keller reifen lassen",
+        "log": "Unter der Käserei liegt der Käsekeller. Leg deinen Laib ins Regal und nimm dafür einen reifen mit – so macht es Afra immer."
+      },
+      "brun": {
+        "text": "Den Käse zur Passwacht bringen",
+        "log": "Bring den Käselaib zu Wächterin Brun an die Passwacht am Hochpass."
+      }
+    }
+  },
+  "hochlande_tiefer_als_erlaubt": {
+    "buch": {
+      "titel": "Tiefer als erlaubt",
+      "ort": "Erzberg-Bergwerk · Rabenmoor",
+      "start": "Sprich mit Steiger Wendel am Eingang des Bergwerks am Erzberg.",
+      "logNeu": "Am Eingang des Bergwerks läuft ein Steiger auf und ab und schaut immer wieder in den Stollen.",
+      "logAngeboten": "Steiger Wendel am Erzberg sucht jemanden, der in den tiefen Stollen steigt.",
+      "logAbgabe": "Die Verschütteten sind versorgt, und Hedda weiß, was in der Probe leuchtet. Geh zurück zu Steiger Wendel.",
+      "logFertig": "Der tiefe Stollen ist wieder sicher, die drei Bergleute sind oben. Im Berg schläft etwas, das Splitterlicht trinkt.",
+      "glueckwunsch": "Alle drei oben. Glück auf, Kumpel – so nennen wir hier nur die, mit denen wir in den Berg gehen.",
+      "belohnungText": "Belohnung: Bergbau 3.000, Holzkunst 2.000 XP, 600 Splitter · danach: die Urkammer mit dem Ureisen steht dir offen",
+      "belohnung": {
+        "berufe": {
+          "bergbau": 3000,
+          "holzkunst": 2000
+        },
+        "splitter": 600
+      }
+    },
+    "schritte": {
+      "stempel_1": {
+        "text": "Morsche Stempel im Stollen ersetzen",
+        "log": "Ersetz im Bergwerk drei morsche Stempel durch neue Grubenstempel ({n:stempel}). Grubenstempel machst du an der Werkbank aus Kernbaum (Holzkunst 45)."
+      },
+      "stempel_2": {
+        "text": "Morsche Stempel im Stollen ersetzen",
+        "log": "Ersetz im Bergwerk drei morsche Stempel durch neue Grubenstempel ({n:stempel}). Grubenstempel machst du an der Werkbank aus Kernbaum (Holzkunst 45)."
+      },
+      "stempel_3": {
+        "text": "Morsche Stempel im Stollen ersetzen",
+        "log": "Ersetz im Bergwerk drei morsche Stempel durch neue Grubenstempel ({n:stempel}). Grubenstempel machst du an der Werkbank aus Kernbaum (Holzkunst 45)."
+      },
+      "geroell": {
+        "text": "Das Geröll vor dem tiefen Stollen wegräumen",
+        "log": "Die Decke hält. Räum jetzt das Geröll vor dem tiefen Stollen weg (Bergbau 50) – dahinter sind die Verschütteten."
+      },
+      "jost": {
+        "text": "Die Verschütteten mit Heiltränken versorgen",
+        "log": "Hinter dem Geröll liegen drei Bergleute. Gib jedem einen Heiltrank ({n:leute})."
+      },
+      "marthe": {
+        "text": "Die Verschütteten mit Heiltränken versorgen",
+        "log": "Hinter dem Geröll liegen drei Bergleute. Gib jedem einen Heiltrank ({n:leute})."
+      },
+      "pit": {
+        "text": "Die Verschütteten mit Heiltränken versorgen",
+        "log": "Hinter dem Geröll liegen drei Bergleute. Gib jedem einen Heiltrank ({n:leute})."
+      },
+      "probe": {
+        "text": "Eine Erzprobe an der Bruchstelle nehmen",
+        "log": "An der Bruchstelle leuchtet das Gestein grün. Nimm eine Probe mit – Wendel will wissen, was das ist."
+      },
+      "hedda": {
+        "text": "Mutter Hedda die Probe zeigen",
+        "log": "Wendel kennt grünes Licht im Gestein nicht. Mutter Hedda im Rabenmoor kennt sich mit Splittern aus. Zeig ihr die Probe."
+      }
+    }
+  },
+  "hochlande_hueter_der_hochlande": {
+    "buch": {
+      "titel": "Die Hüter der Hochlande",
+      "ort": "Steinhag · Trollhalle · Grauhorn · Hochpass · Spiegelsee · Rabenmoor",
+      "start": "Sprich mit der Bergvögtin Hilde Erzgrund in Steinhag.",
+      "logNeu": "In Steinhag erzählen sie von drei Hütern, die älter sind als die Stadt. Seit der Berg unruhig ist, glaubt niemand mehr, dass es nur Geschichten sind.",
+      "logAngeboten": "Die Bergvögtin Hilde Erzgrund sucht jemanden, der sich den drei Hütern der Hochlande stellt.",
+      "logAbgabe": "Grumhold, die Sturmschwinge und die Frostwitwe sind besiegt. Geh zurück zu Hilde Erzgrund in Steinhag.",
+      "logFertig": "Die drei Hüter sind besiegt – fürs Erste. Sie kommen wieder, stärker als zuvor, und wer sich ihnen stellt, kann ihre alte Rüstung gewinnen.",
+      "glueckwunsch": "Drei Hüter. Ein Wanderer. Die Hochlande werden deinen Namen in Stein schreiben – neben die Steinmänner.",
+      "belohnungText": "Belohnung: Stärke, Fernkampf, Magie, Defense je 4.000 XP, 2.000 Splitter · danach: die drei Hüter in ihrer starken Fassung – jeder kann seinen Rüstungssatz der Stufe 70 fallen lassen",
+      "belohnung": {
+        "xp": {
+          "staerke": 4000,
+          "fernkampf": 4000,
+          "magie": 4000,
+          "defense": 4000
+        },
+        "splitter": 2000
+      }
+    },
+    "schritte": {
+      "weg": {
+        "text": "Steiger Wendel nach dem Weg in die Trollhalle fragen",
+        "log": "Grumhold schläft in der Trollhalle unter dem Erzberg. Steiger Wendel kennt den Weg durch den tiefen Stollen."
+      },
+      "grumhold": {
+        "text": "Grumhold in der Trollhalle besiegen",
+        "log": "In der großen Halle gleich hinter dem Eingang des Bergwerks schläft Grumhold, der uralte Bergtroll. Seine Steinhaut hält Klingen ab – Magie trifft ihn besser. Weich seinen Stampf-Ringen aus und zerschlag die Felsbrocken, bevor sie ihn heilen."
+      },
+      "kern": {
+        "text": "Den Splitterkern in der Trollhalle finden",
+        "log": "Wo Grumhold geschlafen hat, leuchtet etwas im Boden. Sieh es dir an."
+      },
+      "hedda": {
+        "text": "Mutter Hedda den Splitterkern zeigen",
+        "log": "Mutter Hedda im Rabenmoor hat schon die Erzprobe erkannt. Erzähl ihr, was Grumhold bewacht hat."
+      },
+      "feder_1": {
+        "text": "Sturmfedern am Aufstieg zum Grauhorn finden",
+        "log": "Die Sturmschwinge horstet auf dem Grauhorn. Folg ihren Federn den Aufstieg hinauf ({n:federn})."
+      },
+      "feder_2": {
+        "text": "Sturmfedern am Aufstieg zum Grauhorn finden",
+        "log": "Die Sturmschwinge horstet auf dem Grauhorn. Folg ihren Federn den Aufstieg hinauf ({n:federn})."
+      },
+      "feder_3": {
+        "text": "Sturmfedern am Aufstieg zum Grauhorn finden",
+        "log": "Die Sturmschwinge horstet auf dem Grauhorn. Folg ihren Federn den Aufstieg hinauf ({n:federn})."
+      },
+      "sturmschwinge": {
+        "text": "Die Sturmschwinge im Horst besiegen",
+        "log": "Die Federn führen zum Gipfel, in den Horst. Die Sturmschwinge kreist außer Reichweite und stößt herab – achte auf ihren Schatten. Der Wind lenkt Zauber ab; Pfeile treffen sie, und nach dem Sturzflug ist sie kurz am Boden."
+      },
+      "runen": {
+        "text": "Die Eisrunen am Hochpass abschreiben",
+        "log": "Südlich der Passwacht, am Höhlenmund im Eis, sind Runen geritzt. Schreib sie ab."
+      },
+      "einsiedler": {
+        "text": "Den Einsiedler am Spiegelsee die Runen deuten lassen",
+        "log": "Der Einsiedler am Spiegelsee schreibt die Geschichte der Hochlande auf. Er kann die Eisrunen lesen."
+      },
+      "frostwitwe": {
+        "text": "Die Frostwitwe in der Eishöhle besiegen",
+        "log": "Die Runen nennen den Eingang der Eishöhle: am Höhlenmund südlich der Passwacht, wo der Schnee nie schmilzt. Die Frostwitwe friert den Boden ein – bleib nicht zu lange auf dem Eis stehen. Ihre Eiswand fängt Pfeile ab; geh nah heran."
+      }
+    }
+  },
+  "hochlande_einsiedler_vom_spiegelsee": {
+    "buch": {
+      "titel": "Der Einsiedler vom Spiegelsee",
+      "ort": "Spiegelsee · Grauhorn · Waldmark",
+      "start": "Sprich mit dem Einsiedler an seiner Hütte am Spiegelsee.",
+      "logNeu": "Am Spiegelsee wohnt ein alter Mann allein in einer Hütte voller Bücher und getrockneter Kräuter.",
+      "logAngeboten": "Der Einsiedler vom Spiegelsee braucht Bergkräuter und Geschichten.",
+      "logAbgabe": "Kräuter, Inschriften und ein Gruß aus dem Tal: Geh zurück zum Einsiedler am Spiegelsee.",
+      "logFertig": "Der Einsiedler hat drei neue Seiten in seiner Geschichte der Hochlande. Und einen Brief aus dem Tal, den er noch nicht beantwortet hat.",
+      "glueckwunsch": "Drei Geschichten und ein Gruß. Das ist mehr, als mir in dreißig Jahren jemand gebracht hat. Danke.",
+      "belohnungText": "Belohnung: Kräuterkunde 2.500 XP, 300 Splitter · danach: der Kessel des Einsiedlers am Spiegelsee steht dir offen",
+      "belohnung": {
+        "berufe": {
+          "kraeuterkunde": 2500
+        },
+        "splitter": 300
+      }
+    },
+    "schritte": {
+      "kraeuter": {
+        "text": "Drei Eisenhut und drei Nebelkraut bringen",
+        "log": "Sammle an den Schattenhängen der Hochlande drei Eisenhut und drei Nebelkraut und bring sie dem Einsiedler."
+      },
+      "stein_1": {
+        "text": "Die Steinmänner am Grauhorn lesen",
+        "log": "Am Grauhorn stehen drei Steinmänner mit Inschriften. Lies sie für den Einsiedler ({n:steine})."
+      },
+      "stein_2": {
+        "text": "Die Steinmänner am Grauhorn lesen",
+        "log": "Am Grauhorn stehen drei Steinmänner mit Inschriften. Lies sie für den Einsiedler ({n:steine})."
+      },
+      "stein_3": {
+        "text": "Die Steinmänner am Grauhorn lesen",
+        "log": "Am Grauhorn stehen drei Steinmänner mit Inschriften. Lies sie für den Einsiedler ({n:steine})."
+      },
+      "mira": {
+        "text": "Mira Kräuterlieb in der Waldmark grüßen",
+        "log": "Der Einsiedler hat von einer Kräuterfrau in der Waldmark gesprochen, Mira. Er wollte sie nicht grüßen lassen. Oder doch."
+      }
+    }
+  },
+  "ockerlande_die_karawanenstrasse": {
+    "buch": {
+      "titel": "Die Karawanenstraße",
+      "ort": "Sandquell · Glutbrunn · Brunnenkreis · Ockerlande · Rotlehm",
+      "start": "Sprich mit Amir Weit im Karawanenlager von Sandquell.",
+      "logNeu": "Im Karawanenlager von Sandquell wartet ein Karawanenmeister auf eine Karawane, die längst zurück sein müsste.",
+      "logAngeboten": "Amir Weit vermisst seine Karawane nach Rotlehm.",
+      "logAbgabe": "Du hast den zerbrochenen Wagen gefunden. Bring die Nachricht nach Rotlehm, zu Karawanenmeisterin Nadira Sandweg.",
+      "logFertig": "Die Karawanenstraße in die Ockerlande ist wieder sicher – fürs Erste. In Rotlehm kennt man jetzt deinen Namen.",
+      "glueckwunsch": "Zwölf Kamele, sechs Treiber – alle da. Rotlehm grüßt dich, Wanderer.",
+      "belohnungText": "Belohnung: Stärke 1.500, Geschick 1.500 XP, 400 Splitter",
+      "belohnung": {
+        "xp": {
+          "staerke": 1500,
+          "geschick": 1500
+        },
+        "splitter": 400
+      }
+    },
+    "schritte": {
+      "selma": {
+        "text": "Selma Dornfeld in Glutbrunn nach der Route fragen",
+        "log": "Amir sagt, Selma Dornfeld in Glutbrunn habe die Karawane als Letzte gesehen. Frag sie nach der Route."
+      },
+      "tarik": {
+        "text": "Den Brunnenwächter am Brunnenkreis fragen",
+        "log": "Die Karawane wollte am Brunnenkreis Wasser fassen. Frag den Brunnenwächter, ob sie dort war."
+      },
+      "rast_1": {
+        "text": "Die Rastfeuer an der Karawanenstraße untersuchen",
+        "log": "Folg der Karawanenstraße nach Süden und untersuch die Rastfeuer der Karawane ({n:rast})."
+      },
+      "rast_2": {
+        "text": "Die Rastfeuer an der Karawanenstraße untersuchen",
+        "log": "Folg der Karawanenstraße nach Süden und untersuch die Rastfeuer der Karawane ({n:rast})."
+      },
+      "hyaenen": {
+        "text": "Drei Ockerhyänen am Wagen vertreiben",
+        "log": "Hinter dem letzten Rastfeuer liegt ein zerbrochener Wagen – und Ockerhyänen streifen darum herum. Vertreib drei ({n:hyaenen})."
+      },
+      "wagen": {
+        "text": "Den zerbrochenen Wagen untersuchen",
+        "log": "Sieh dir den Wagen an. Was ist mit der Karawane geschehen?"
+      }
+    }
+  },
+  "ockerlande_wasser_fuer_dornhag": {
+    "buch": {
+      "titel": "Wasser für Dornhag",
+      "ort": "Dornhag · Sandquell · Akazienhain",
+      "start": "Sprich mit Hirtin Malika Dorn in Dornhag.",
+      "logNeu": "In Dornhag steht ein Brunnen voller Lehm, und die Hirtin zählt Ziegen, die nicht da sind.",
+      "logAngeboten": "Hirtin Malika Dorn braucht Wasser – und ihre Ziegen zurück.",
+      "logAbgabe": "Der Brunnen gibt Wasser, die Tränke ist voll, die Ziegen sind zurück. Sag Malika Bescheid.",
+      "logFertig": "Dornhag hat wieder Wasser. Hinter der Dornenhecke trinken die Herden – und die Hyänen müssen draußen bleiben.",
+      "glueckwunsch": "Süßes Wasser in Dornhag. Die Herden trinken, und die Hyänen bleiben draußen.",
+      "belohnungText": "Belohnung: Bergbau 1.200, Holzkunst oder Schneiderei 600 XP, 300 Splitter",
+      "belohnung": {
+        "berufe": {
+          "bergbau": 1200,
+          "holzkunst": 300,
+          "schneiderei": 300
+        },
+        "splitter": 300
+      }
+    },
+    "schritte": {
+      "ayla": {
+        "text": "Ayla Dünenruh in Sandquell um Rat fragen",
+        "log": "Malika sagt, niemand verstehe sich so auf Quellen wie Ayla Dünenruh, die Quellwächterin von Sandquell. Frag sie, wie man einen versandeten Brunnen öffnet."
+      },
+      "lehm_1": {
+        "text": "Den Lehm aus dem Brunnen hacken",
+        "log": "Ayla sagt: von unten nach oben, nie von der Seite. Hack drei Lehmklumpen aus dem Brunnen von Dornhag ({n:lehm})."
+      },
+      "lehm_2": {
+        "text": "Den Lehm aus dem Brunnen hacken",
+        "log": "Ayla sagt: von unten nach oben, nie von der Seite. Hack drei Lehmklumpen aus dem Brunnen von Dornhag ({n:lehm})."
+      },
+      "lehm_3": {
+        "text": "Den Lehm aus dem Brunnen hacken",
+        "log": "Ayla sagt: von unten nach oben, nie von der Seite. Hack drei Lehmklumpen aus dem Brunnen von Dornhag ({n:lehm})."
+      },
+      "traenke": {
+        "text": "Die Tränke mit Wasser füllen",
+        "log": "Der Brunnen gibt wieder Wasser. Füll einen Krug und gieß ihn in die Tränke am Gehege."
+      },
+      "ziege_1": {
+        "text": "Die Ziegen vom Akazienhain zurücklocken",
+        "log": "Die Ziegen sind zum Akazienhain südöstlich von Dornhag gezogen, auf der Suche nach Wasser. Lock sie zurück ({n:ziegen})."
+      },
+      "ziege_2": {
+        "text": "Die Ziegen vom Akazienhain zurücklocken",
+        "log": "Die Ziegen sind zum Akazienhain südöstlich von Dornhag gezogen, auf der Suche nach Wasser. Lock sie zurück ({n:ziegen})."
+      },
+      "ziege_3": {
+        "text": "Die Ziegen vom Akazienhain zurücklocken",
+        "log": "Die Ziegen sind zum Akazienhain südöstlich von Dornhag gezogen, auf der Suche nach Wasser. Lock sie zurück ({n:ziegen})."
+      },
+      "ziege_4": {
+        "text": "Die Ziegen vom Akazienhain zurücklocken",
+        "log": "Die Ziegen sind zum Akazienhain südöstlich von Dornhag gezogen, auf der Suche nach Wasser. Lock sie zurück ({n:ziegen})."
+      },
+      "gatter": {
+        "text": "Das Gatter an der Dornenhecke schließen",
+        "log": "Alle vier laufen hinter dir. Bring sie durch das Gatter in der Dornenhecke und schließ es."
+      }
+    }
+  },
+  "ockerlande_der_tafelberg": {
+    "buch": {
+      "titel": "Der Tafelberg",
+      "ort": "Tafelrast · Roter Tisch · Glutsande",
+      "start": "Sprich mit Steinbrecherin Rahel Keil in Tafelrast.",
+      "logNeu": "In Tafelrast stehen die Steinbrecher um eine umgekippte Lore und schauen zum Roten Tisch hinauf.",
+      "logAngeboten": "Steinbrecherin Rahel Keil hat am Roten Tisch etwas gefunden.",
+      "logAbgabe": "Hasim hat die Inschrift gelesen. Bring Rahel Keil in Tafelrast, was sie sagt.",
+      "logFertig": "Der Steinbruch am Roten Tisch arbeitet wieder, und die Höhle ist kein Geheimnis mehr. Nur die Warnung an der Wand bleibt: die Mutter unter der Kanzel.",
+      "glueckwunsch": "Ureisen im Roten Tisch und eine Warnung aus alter Zeit. Tafelrast dankt dir – und hört auf Hasim.",
+      "belohnungText": "Belohnung: Bergbau 1.500, Holzkunst oder Schneiderei 600 XP, 400 Splitter",
+      "belohnung": {
+        "berufe": {
+          "bergbau": 1500,
+          "holzkunst": 300,
+          "schneiderei": 300
+        },
+        "splitter": 400
+      }
+    },
+    "schritte": {
+      "lore": {
+        "text": "Die Lore wieder aufs Gleis setzen",
+        "log": "Am Fuß des Roten Tisches liegt eine Lore neben dem Gleis. Setz sie wieder auf (Holzkunst oder Schneiderei 25)."
+      },
+      "erz": {
+        "text": "Zwei Sterneisen im Steinbruch abbauen",
+        "log": "Rahel will wissen, ob der Steinbruch noch gutes Erz gibt. Bau im Steinbruch am Roten Tisch zwei Sterneisen ab ({n:erz})."
+      },
+      "inschrift": {
+        "text": "Die Inschrift in der Höhle im Roten Tisch abschreiben",
+        "log": "Beim Sprengen hat sich in der Südflanke des Roten Tisches eine Höhle geöffnet. Drinnen glänzt Ureisen – und an der Wand steht eine Inschrift. Schreib sie ab."
+      },
+      "hasim": {
+        "text": "Hasim Tal die Inschrift lesen lassen",
+        "log": "Die Zeichen sind dieselben wie im versandeten Tempel der Glutsande. Hasim Tal kann sie lesen."
+      }
+    }
+  },
+  "ockerlande_die_ockermutter": {
+    "buch": {
+      "titel": "Die Ockermutter",
+      "ort": "Dornhag · Ockerkanzel · Rotlehm",
+      "start": "Sprich mit Hauptfrau Imara Lehm an der Lehmfeste von Rotlehm.",
+      "logNeu": "An der Lehmfeste von Rotlehm hängt eine Liste: gerissene Ziegen, verschwundene Kamele. Daneben ein Name, mit Ocker geschrieben.",
+      "logAngeboten": "Hauptfrau Imara Lehm sucht jemanden, der sich der Ockermutter stellt.",
+      "logAbgabe": "Die Ockermutter ist besiegt. Geh zurück zu Hauptfrau Imara Lehm in Rotlehm.",
+      "logFertig": "Die Ockermutter ist besiegt – fürs Erste. Ihre Kinder streifen noch durch die Steppe, und eines Tages kehrt sie zurück, größer als zuvor.",
+      "glueckwunsch": "Die Ockermutter ist besiegt. Die Ockerlande atmen auf – und Rotlehm wird deinen Namen nicht vergessen.",
+      "belohnungText": "Belohnung: Stärke, Fernkampf, Magie, Defense je 3.000 XP, 1.500 Splitter · danach: die Ockermutter in ihrer starken Fassung",
+      "belohnung": {
+        "xp": {
+          "staerke": 3000,
+          "fernkampf": 3000,
+          "magie": 3000,
+          "defense": 3000
+        },
+        "splitter": 1500
+      }
+    },
+    "schritte": {
+      "malika": {
+        "text": "Malika in Dornhag nach den gerissenen Ziegen fragen",
+        "log": "Imara sagt, in Dornhag verschwinden die Ziegen. Frag Hirtin Malika, wo sie zuletzt gesehen wurden."
+      },
+      "spur_1": {
+        "text": "Den Spuren zur Ockerkanzel folgen",
+        "log": "Von Dornhag führen Spuren nach Südwesten, zur Ockerkanzel. Folg ihnen ({n:spuren})."
+      },
+      "spur_2": {
+        "text": "Den Spuren zur Ockerkanzel folgen",
+        "log": "Von Dornhag führen Spuren nach Südwesten, zur Ockerkanzel. Folg ihnen ({n:spuren})."
+      },
+      "spur_3": {
+        "text": "Den Spuren zur Ockerkanzel folgen",
+        "log": "Von Dornhag führen Spuren nach Südwesten, zur Ockerkanzel. Folg ihnen ({n:spuren})."
+      },
+      "mutter": {
+        "text": "Die Ockermutter in ihrem Bau besiegen",
+        "log": "Unter der Ockerkanzel liegt der Bau der Ockermutter. Du gehst allein hinein. Weich ihrem Rundumschlag aus; wenn sie heult, ruft sie ihr Rudel. Nach ihrem Sprung ist sie kurz benommen – dann schlag zu."
+      }
+    }
+  },
+  "festland_karte_des_boten": {
+    "buch": {
+      "titel": "Die Karte des Boten",
+      "ort": "Quer über das Festland · Waldmark · Rabenmoor · Graufurt · Grauwacht · Glutsande",
+      "start": "Sprich mit Ysolde auf dem Dach des Turms mit dem grünen Licht am Ostufer.",
+      "logNeu": "Auf dem Dach des Turms am Ostufer flackert Ysolde noch manchmal auf, wenn jemand kommt. Sie wartet auf einen Boten, der nie ankam.",
+      "logAngeboten": "Ysolde auf dem Turm am Ostufer hat dir vom Boten der Wacht erzählt.",
+      "logAbgabe": "Alle fünf Stücke der Karte sind beisammen. Bring sie Ysolde auf den Turm am Ostufer.",
+      "logFertig": "Die Karte des Boten ist wieder ganz. Sie zeigt alle Wegsteine des Grenzlands – und Wege, die weiterführen: nach Süden zur Smaragdküste und nach Kielmund, nach Norden über die Furt bei Grauwacht in die Hochlande.",
+      "glueckwunsch": "Die Karte ist ganz. Der Bote ist angekommen – durch dich.",
+      "belohnungText": "Belohnung: die Reisekarte (alle Wegstein-Ziele, einmal am Tag ein Sprung ohne Ladung), je 6.000 XP Stärke, Geschick, Defense, Fernkampf und Magie, 4.000 LP-XP, 3.000 Splitter",
+      "belohnung": {
+        "xp": {
+          "staerke": 6000,
+          "geschick": 6000,
+          "defense": 6000,
+          "fernkampf": 6000,
+          "magie": 6000,
+          "lp": 4000
+        },
+        "splitter": 3000,
+        "gegenstaende": [
+          {
+            "g": "reisekarte"
+          }
+        ]
+      }
+    },
+    "schritte": {
+      "archiv": {
+        "text": "Hagan Voss um das Archiv bitten",
+        "log": "Bürgermeister Hagan Voss in der Waldmark hütet das Archiv hinter dem Ratssaal. Frag ihn, ob du hinein darfst."
+      },
+      "stueck_1": {
+        "text": "Das Stück der Karte in der Waldmark",
+        "log": "Sammle die fünf Stücke der Karte des Boten ({n:karte}): in der Waldmark, im Rabenmoor, in Graufurt, in Grauwacht und in den Glutsanden."
+      },
+      "stueck_2": {
+        "text": "Das Stück der Karte im Rabenmoor",
+        "log": "Sammle die fünf Stücke der Karte des Boten ({n:karte}): in der Waldmark, im Rabenmoor, in Graufurt, in Grauwacht und in den Glutsanden."
+      },
+      "stueck_3": {
+        "text": "Das Stück der Karte in Graufurt",
+        "log": "Sammle die fünf Stücke der Karte des Boten ({n:karte}): in der Waldmark, im Rabenmoor, in Graufurt, in Grauwacht und in den Glutsanden."
+      },
+      "stueck_4": {
+        "text": "Das Stück der Karte in Grauwacht",
+        "log": "Sammle die fünf Stücke der Karte des Boten ({n:karte}): in der Waldmark, im Rabenmoor, in Graufurt, in Grauwacht und in den Glutsanden."
+      },
+      "stueck_5": {
+        "text": "Das Stück der Karte in den Glutsanden",
+        "log": "Sammle die fünf Stücke der Karte des Boten ({n:karte}): in der Waldmark, im Rabenmoor, in Graufurt, in Grauwacht und in den Glutsanden."
+      }
+    }
+  },
+  "kielmund_brief_des_ratsherrn": {
+    "buch": {
+      "titel": "Der Brief des Ratsherrn",
+      "ort": "Kielmund · alle vier Viertel",
+      "start": "Sprich mit Ratsherr Edzard Wellmann am Haus der Küstenhäuser.",
+      "logNeu": "Vor dem Haus der Küstenhäuser steht ein Ratsherr mit einem Stapel versiegelter Briefe und sieht sich nach einem Boten um.",
+      "logAngeboten": "Ratsherr Edzard Wellmann braucht einen Boten für die vier Viertel von Kielmund.",
+      "logAbgabe": "Alle vier Briefe sind angekommen. Bring die Antworten zu Ratsherr Wellmann.",
+      "logFertig": "Du kennst jetzt jedes Viertel von Kielmund – und jedes Viertel kennt dich.",
+      "glueckwunsch": "Vier Viertel, ein Bote, kein verlorener Brief. Der Rat von Kielmund ist beeindruckt – und das kommt selten vor.",
+      "belohnungText": "Belohnung: Geschick 800 XP, 150 Splitter",
+      "belohnung": {
+        "xp": {
+          "geschick": 800
+        },
+        "splitter": 150
+      }
+    },
+    "schritte": {
+      "brief_ilka": {
+        "text": "Die Briefe in die vier Viertel bringen",
+        "log": "Bring die Briefe des Ratsherrn in alle vier Viertel: Hafenmeisterin Ilka am Kai (Hafen), Samira Pfeffer am Markt (Kaufmannsviertel), Schwester Maren am Tempel (Altstadt), Gesche in der Kombüse (Fischerquartier) ({n:briefe}). Diesmal: Hafen."
+      },
+      "brief_samira": {
+        "text": "Die Briefe in die vier Viertel bringen",
+        "log": "Bring die Briefe des Ratsherrn in alle vier Viertel: Hafenmeisterin Ilka am Kai (Hafen), Samira Pfeffer am Markt (Kaufmannsviertel), Schwester Maren am Tempel (Altstadt), Gesche in der Kombüse (Fischerquartier) ({n:briefe}). Diesmal: Kaufmannsviertel."
+      },
+      "brief_maren": {
+        "text": "Die Briefe in die vier Viertel bringen",
+        "log": "Bring die Briefe des Ratsherrn in alle vier Viertel: Hafenmeisterin Ilka am Kai (Hafen), Samira Pfeffer am Markt (Kaufmannsviertel), Schwester Maren am Tempel (Altstadt), Gesche in der Kombüse (Fischerquartier) ({n:briefe}). Diesmal: Altstadt."
+      },
+      "brief_hanne_kombuese": {
+        "text": "Die Briefe in die vier Viertel bringen",
+        "log": "Bring die Briefe des Ratsherrn in alle vier Viertel: Hafenmeisterin Ilka am Kai (Hafen), Samira Pfeffer am Markt (Kaufmannsviertel), Schwester Maren am Tempel (Altstadt), Gesche in der Kombüse (Fischerquartier) ({n:briefe}). Diesmal: Fischerquartier."
+      }
+    }
+  },
+  "kielmund_kiel_auf_stapel": {
+    "buch": {
+      "titel": "Kiel auf Stapel",
+      "ort": "Kielmund · Werft · Erlengrund",
+      "start": "Sprich mit Werftmeister Okko Spant an der Werft von Kielmund.",
+      "logNeu": "An der Werft von Kielmund liegt ein halbes Boot – und der Werftmeister schaut es an, als würde es gleich wegschwimmen.",
+      "logAngeboten": "Werftmeister Okko Spant soll ein Fischerboot bauen, aber ihm fehlt fast alles.",
+      "logAbgabe": "Das Boot liegt im Wasser. Sag Okko Spant Bescheid.",
+      "logFertig": "Das neue Fischerboot liegt im Hafen von Kielmund. Im Fischerquartier streiten sie schon, wer zuerst damit hinausfährt.",
+      "glueckwunsch": "Sie schwimmt. Und sie ist dicht. Mehr kann ein Werftmeister nicht sagen.",
+      "belohnungText": "Belohnung: Schneiderei 900, Schmieden 900 XP, 250 Splitter · danach: ein neues Fischerboot im Hafen",
+      "belohnung": {
+        "berufe": {
+          "schneiderei": 900,
+          "schmieden": 900
+        },
+        "splitter": 250
+      }
+    },
+    "schritte": {
+      "segel": {
+        "text": "Zwei Bahnen Segeltuch weben",
+        "log": "Okko braucht Segeltuch: Web an einer Werkbank zwei Bahnen Hanftuch aus Garn ({n:segel})."
+      },
+      "eisen": {
+        "text": "Zwei Eisenbarren für die Beschläge schmelzen",
+        "log": "Für Nägel und Beschläge braucht Okko Eisen: Schmilz an einer Esse zwei Eisenbarren ({n:eisen})."
+      },
+      "holz": {
+        "text": "Eichenholz vom Holzfällerhof in Erlengrund holen",
+        "log": "Gutes Eichenholz gibt es nur am Holzfällerhof in Erlengrund. Bring Okkos Brief zu Hofwächter Raimund – er schickt eine Ladung."
+      },
+      "stapellauf": {
+        "text": "Das Boot vom Stapel lassen",
+        "log": "Segeltuch, Eisen und Eichenholz sind da. Bring alles zur Werft – dann geht das Boot vom Stapel."
+      }
+    }
+  },
+  "kueste_der_kraeuterhof": {
+    "buch": {
+      "titel": "Der Kräuterhof",
+      "ort": "Smaragdküste · Summweide · Waldmark · Rabenmoor",
+      "start": "Sprich mit der Kräuterbäuerin Frieda Saat auf dem Kräuterhof im Küstenwald.",
+      "logNeu": "Auf dem Kräuterhof im Küstenwald liegen zwei Beete brach. Die Bäuerin kniet davor und schüttelt den Kopf.",
+      "logAngeboten": "Frieda Saat auf dem Kräuterhof sucht Samen und Ableger für ihre Beete.",
+      "logAbgabe": "Bring Frieda Saat die zwei Heiltränke aus der ersten Ernte.",
+      "logFertig": "Auf dem Kräuterhof im Küstenwald blühen Ringelblumen und Moorglöckchen – mitten an der Küste, wo sie eigentlich nicht wachsen. In Summweide summt Immes zwölfter Stock, und sie verkauft dir Heiltränke.",
+      "glueckwunsch": "Die Beete blühen, der Kessel dampft, die Damen in Summweide summen. Der Kräuterhof lebt wieder.",
+      "belohnungText": "Belohnung: Kräuterkunde 2.900 XP, 350 Splitter, 1 kleiner Heiltrank · danach: auf dem Kräuterhof wachsen Ringelblume und Moorglöckchen, Imme verkauft Heiltränke",
+      "belohnung": {
+        "berufe": {
+          "kraeuterkunde": 2900
+        },
+        "splitter": 350,
+        "gegenstaende": [
+          {
+            "g": "kleiner_heiltrank"
+          }
+        ]
+      }
+    },
+    "schritte": {
+      "samen": {
+        "text": "Ringelblumensamen von Imme holen",
+        "log": "Imme gibt dir Ringelblumensamen für Frieda. Moorglöckchen-Ableger hat Hedda im Rabenmoor ({n:saat})."
+      },
+      "ableger": {
+        "text": "Moorglöckchen-Ableger von Hedda holen",
+        "log": "Hol Moorglöckchen-Ableger bei Hedda im Rabenmoor. Die Ringelblumensamen hat Imme in Summweide ({n:saat})."
+      },
+      "beet_1": {
+        "text": "Die zwei Beete anlegen",
+        "log": "Leg westlich vom Kräuterhof die zwei Beete an – Ringelblume und Moorglöckchen ({n:beete})."
+      },
+      "beet_2": {
+        "text": "Die zwei Beete anlegen",
+        "log": "Leg westlich vom Kräuterhof die zwei Beete an – Ringelblume und Moorglöckchen ({n:beete})."
+      },
+      "traenke": {
+        "text": "Zwei Heiltränke aus der ersten Ernte brauen",
+        "log": "Brau am Kessel des Kräuterhofs zwei Heiltränke ({n:traenke}) – Ringelblume aus dem neuen Beet und Wegerich."
+      },
+      "summen_1": {
+        "text": "Dem Summen folgen",
+        "log": "Die Ringelblumensamen hat Imme Sommer in Summweide – aber ihr fehlt ein Bienenstock. Folg dem Summen über die Wiese ({n:summen})."
+      },
+      "summen_2": {
+        "text": "Dem Summen folgen",
+        "log": "Die Ringelblumensamen hat Imme Sommer in Summweide – aber ihr fehlt ein Bienenstock. Folg dem Summen über die Wiese ({n:summen})."
+      },
+      "summen_3": {
+        "text": "Dem Summen folgen",
+        "log": "Die Ringelblumensamen hat Imme Sommer in Summweide – aber ihr fehlt ein Bienenstock. Folg dem Summen über die Wiese ({n:summen})."
+      },
+      "stock": {
+        "text": "Den Bienenstock aufrichten",
+        "log": "Am Ende des Summens liegt der Bienenstock im Gras. Richte ihn auf."
+      },
+      "blumen": {
+        "text": "Sechs Ringelblumen pflücken",
+        "log": "Pflück auf der Wiese von Summweide sechs Ringelblumen ({n:blumen})."
+      },
+      "mira": {
+        "text": "Mira drei Ringelblumen bringen",
+        "log": "Bring drei Ringelblumen zu Mira Kräuterlieb in der Waldmark."
+      },
+      "imme": {
+        "text": "Imme drei Ringelblumen bringen",
+        "log": "Bring Imme Sommer in Summweide die drei übrigen Ringelblumen."
+      }
+    }
+  },
+  "rabenmoor_was_die_lichter_wissen": {
+    "buch": {
+      "titel": "Was die Lichter wissen",
+      "ort": "Weidenhain · Lichtergrotte",
+      "start": "Sprich mit Agnes an der Linde in Weidenhain.",
+      "logNeu": "Agnes an der Linde erzählt von einer Grotte im Rabenmoor, in der sich die Seelenlichter sammeln.",
+      "logAngeboten": "Agnes will dich zu Liam dem Weisen an der Lichtergrotte schicken.",
+      "logAbgabe": "Die Laternen der Grotte brennen noch. Erzähl es Liam.",
+      "logFertig": "Du kennst jetzt die Lichtergrotte. Liam tauscht dort Lichtmarken gegen Handschuhe, Schuhe und Seelenlichter.",
+      "glueckwunsch": "Die Lichter sind ein Stück näher an der Ruhe – wegen dir.",
+      "belohnungText": "Belohnung: 20 Lichtmarken, Splitterbinden 600 XP",
+      "belohnung": {
+        "berufe": {
+          "splitterbinden": 600
+        },
+        "gegenstaende": [
+          {
+            "g": "lichtmarke",
+            "n": 20
+          }
+        ]
+      }
+    },
+    "schritte": {
+      "liam": {
+        "text": "Liam den Weisen an der Lichtergrotte finden",
+        "log": "Agnes schickt dich zur Lichtergrotte am Rand des Rabenmoors. Dort hütet Liam der Weise die Lichter."
+      },
+      "betreten": {
+        "text": "Die Lichtergrotte betreten",
+        "log": "Zahl Liam den Eintritt und geh in die Grotte."
+      },
+      "durchgang": {
+        "text": "Einen Durchgang bestehen",
+        "log": "Sammel die Lichter, binde sie am leuchtenden Stein und bring die Kristalle zu den Laternen. Am Ende muss noch eine Laterne brennen."
+      }
+    }
+  },
+  "weidenhain_der_stab_der_linde": {
+    "buch": {
+      "titel": "Der Stab der Linde",
+      "ort": "Weidenhain · Rabenmoor · Waldmark",
+      "start": "Sprich mit Agnes an der alten Linde in Weidenhain.",
+      "logNeu": "An der alten Linde in Weidenhain hängt ein Zweig, der im Dunkeln leise leuchtet. Agnes lässt niemanden in seine Nähe.",
+      "logAngeboten": "Agnes will aus dem leuchtenden Zweig der Linde einen Stab machen – für jemanden, der Splitter binden kann.",
+      "logAbgabe": "Der Lindenstab trifft, wohin du willst. Sag Agnes Bescheid.",
+      "logFertig": "Der Stab der Linde gehört jetzt dir. In ihm schläft ein wenig vom Licht des Bindesteins – und was nicht leben sollte, fürchtet es.",
+      "glueckwunsch": "Die Linde hat dir ihren Zweig gegeben. Das tut sie nicht für jeden.",
+      "belohnungText": "Belohnung: Der Stab der Linde (Magie 30, +15 % gegen Untote und Rabenorden), Magie 2.000, Splitterbinden 800 XP, 300 Splitter",
+      "belohnung": {
+        "xp": {
+          "magie": 2000
+        },
+        "berufe": {
+          "splitterbinden": 800
+        },
+        "splitter": 300
+      }
+    },
+    "schritte": {
+      "zweig": {
+        "text": "Den leuchtenden Zweig der Linde nehmen",
+        "log": "Agnes erlaubt dir, den leuchtenden Zweig von der alten Linde zu nehmen. Vorsichtig."
+      },
+      "lichter": {
+        "text": "Drei Irrlichter im Rabenmoor einfangen",
+        "log": "Der Zweig braucht Licht, sonst erlischt er. Fang im Rabenmoor drei Irrlichter ein (Splitterbinden 20, {n:lichter})."
+      },
+      "mira": {
+        "text": "Mira Kräuterlieb den Zweig binden lassen",
+        "log": "Damit der Zweig nicht bricht, muss er gebunden werden. Mira Kräuterlieb in der Waldmark weiß, wie – mit einem Heiltrank als Sud."
+      },
+      "weihen": {
+        "text": "Den Stab am Bindestein weihen",
+        "log": "Leg den gebundenen Zweig und die Irrlichter auf den Bindestein an der Linde."
+      },
+      "zaubern": {
+        "text": "Drei Treffer mit Magie an der Zielscheibe",
+        "log": "Nimm den Lindenstab und triff dreimal mit Magie die Zielscheibe der Waldmark ({n:zaubern})."
+      }
+    }
+  },
+  "waldmark_miras_rezeptbuch": {
+    "buch": {
+      "titel": "Miras Rezeptbuch",
+      "ort": "Einführung in Kräuterkunde · Waldmark · Rabenmoor",
+      "start": "Sprich mit Mira Kräuterlieb am Trankladen „Schluck auf!“ in der Waldmark.",
+      "logNeu": "Mira Kräuterlieb am Trankladen der Waldmark blättert in losen Zetteln und seufzt. Etwas fehlt ihr.",
+      "logAngeboten": "Mira Kräuterlieb am Trankladen der Waldmark vermisst ihr altes Rezeptheft.",
+      "logAbgabe": "Du hast Miras Rezeptheft. Bring es ihr zurück an den Trankladen in der Waldmark.",
+      "logFertig": "Mira hat ihr Rezeptheft zurück. Am Kessel im Kräuterhaus braust du Tränke, und Mira kauft dir welche ab – zum halben Ladenpreis.",
+      "glueckwunsch": "Mein Heft! Mit allen Flecken! Du bist ein Schatz, weißt du das?",
+      "belohnungText": "Belohnung: Kräuterkunde-XP, 3 Heiltränke, 80 Splitter · danach: Mira kauft deine Tränke an (halber Ladenpreis)",
+      "belohnung": {
+        "berufe": {
+          "kraeuterkunde": 400
+        },
+        "splitter": 80,
+        "gegenstaende": [
+          {
+            "g": "heiltrank",
+            "n": 3
+          }
+        ]
+      }
+    },
+    "schritte": {
+      "wegerich": {
+        "text": "Fünf Wegerich sammeln",
+        "log": "Pflück vor der Waldmark fünf Wegerich ({n:wegerich})."
+      },
+      "trank": {
+        "text": "Einen Kleinen Heiltrank brauen",
+        "log": "Brau am Kessel im Kräuterhaus der Waldmark einen Kleinen Heiltrank – Wegerich und ein leeres Fläschchen."
+      },
+      "hedda": {
+        "text": "Mutter Hedda in Rabenmoor um das Heft bitten",
+        "log": "Geh nach Rabenmoor zu Mutter Hedda auf ihre Insel und bitte sie um Miras Rezeptheft."
+      }
+    }
+  },
+  "pechtann_die_verlorenen_harzeimer": {
+    "buch": {
+      "titel": "Die verlorenen Harzeimer",
+      "ort": "Pechtann · Harzlichtung · Verfallene Pechhütte",
+      "start": "Sprich mit dem Pechsieder Gerlach Ruß am Pechkessel in Pechtann.",
+      "logNeu": "Am Pechkessel in Pechtann steht ein alter Pechsieder vor einem leeren Kessel.",
+      "logAngeboten": "Gerlach Ruß in Pechtann vermisst seine Harzeimer.",
+      "logAbgabe": "Die Harzeimer sind gefunden. Bring Gerlach Ruß in Pechtann die Nachricht.",
+      "logFertig": "Der Kessel in Pechtann brodelt wieder. Gerlach hat seine Eimer – und weiß jetzt, wer sie umgestoßen hat.",
+      "glueckwunsch": "Acht Eimer Harz! Das gibt Pech bis zum Frühjahr.",
+      "belohnungText": "Belohnung: Holzfällerei 800 XP, Holzkunst 400 XP, 150 Splitter",
+      "belohnung": {
+        "berufe": {
+          "holzfaellerei": 800,
+          "holzkunst": 400
+        },
+        "splitter": 150
+      }
+    },
+    "schritte": {
+      "lichtung": {
+        "text": "An der Harzlichtung nach den Eimern sehen",
+        "log": "Gerlachs Harzsammler haben die Eimer an der Harzlichtung im Westen stehen lassen. Sieh dort nach."
+      },
+      "huette": {
+        "text": "Die Harzeimer in der Verfallenen Pechhütte finden",
+        "log": "An der Lichtung liegen nur umgestoßene Eimer. Eine Schleifspur führt nach Süden, zur Verfallenen Pechhütte am Harzpfad."
+      }
+    }
+  },
+  "pechtann_drei_wildschweine": {
+    "buch": {
+      "titel": "Drei Wildschweine für die Jägerin",
+      "ort": "Pechtann · Jägerlager · Westwald",
+      "start": "Sprich mit der Jägerin Sigrun Fähr an der Jägerhütte in Pechtann.",
+      "logNeu": "An der Jägerhütte in Pechtann sitzt eine Jägerin mit verbundenem Arm und flucht leise.",
+      "logAngeboten": "Sigrun Fähr in Pechtann braucht drei Wildschweine.",
+      "logAbgabe": "Drei Wildschweine liegen. Sag es Sigrun Fähr in Pechtann.",
+      "logFertig": "Die Rotte im Westwald ist kleiner geworden, und in Pechtann hängt wieder Fleisch im Rauch.",
+      "glueckwunsch": "Drei Schweine und kein Arm gebrochen. Besser als ich.",
+      "belohnungText": "Belohnung: Stärke 800 XP, Fernkampf 400 XP, 150 Splitter",
+      "belohnung": {
+        "xp": {
+          "staerke": 800,
+          "fernkampf": 400
+        },
+        "splitter": 150
+      }
+    },
+    "schritte": {
+      "lager": {
+        "text": "Die Spuren am Jägerlager lesen",
+        "log": "Sigrun hat die Rotte zuletzt am Jägerlager südlich des Dorfs gespürt. Lies dort die Spuren."
+      },
+      "schweine": {
+        "text": "Drei Wildschweine im Westwald erlegen",
+        "log": "Die Spuren führen nach Westen, wo die Rotte wühlt. Erlege drei Wildschweine ({n:schweine})."
+      }
+    }
+  },
+  "heckenhof_saat_und_kraehen": {
+    "buch": {
+      "titel": "Der Heckenhof",
+      "ort": "Heckenhof · südlich von Weidenhain",
+      "start": "Sprich mit Rike Heck auf dem Heckenhof an der Südstraße.",
+      "logNeu": "Auf dem Heckenhof, gleich südlich von Weidenhain, schimpft eine Bäuerin über die Krähen auf ihrem Feld. Am Pferch zählt ein Schäfer – und zählt noch einmal.",
+      "logAngeboten": "Rike Heck auf dem Heckenhof braucht jemanden gegen die Krähen.",
+      "logAbgabe": "Die Vogelscheuche steht, Tammes Schafe sind im Pferch. Bring Rike Heck den Hasenbraten für die Knechte.",
+      "logFertig": "Auf dem Feld des Heckenhofs steht eine Vogelscheuche, und die Krähen trauen sich nicht weiter als bis zum Zaun. Tammes Schafe sind wieder im Pferch. Er zählt sie noch immer – jetzt mit einem Lächeln.",
+      "glueckwunsch": "Der Kerl winkt, die Knechte sind satt, die Schafe sind drin. Danke.",
+      "belohnungText": "Belohnung: Holzkunst oder Schneiderei 300, Kochen 200, Geschick 300 XP, 2 Brot, 2 Kuhfleisch, 110 Splitter",
+      "belohnung": {
+        "xp": {
+          "geschick": 300
+        },
+        "berufe": {
+          "holzkunst": 150,
+          "schneiderei": 150,
+          "kochen": 200
+        },
+        "splitter": 110,
+        "gegenstaende": [
+          {
+            "g": "brot",
+            "n": 2
+          },
+          {
+            "g": "kuhfleisch",
+            "n": 2
+          }
+        ]
+      }
+    },
+    "schritte": {
+      "kraehen": {
+        "text": "Drei Krähenschwärme vertreiben",
+        "log": "Vertreib die Krähenschwärme vom Feld des Heckenhofs ({n:kraehen})."
+      },
+      "tuch": {
+        "text": "Ein Hanftuch weben",
+        "log": "Web an einer Werkbank ein Hanftuch. Garn spinnst du aus Hanf – er wächst am Feldrand."
+      },
+      "scheuche": {
+        "text": "Die Vogelscheuche aufstellen",
+        "log": "Häng das Hanftuch und zwei Hand voll Hanf an das Holzkreuz am Feld."
+      },
+      "braten": {
+        "text": "Einen Hasenbraten braten",
+        "log": "Erleg auf dem Feld einen Feldhasen und brat das Fleisch an einem Feuer – für Rikes Knechte."
+      },
+      "schaf_1": {
+        "text": "Tammes entlaufene Schafe locken",
+        "log": "Schäfer Tamme am Pferch vermisst fünf Schafe. Such sie auf den Weiden um den Heckenhof und lock sie zum Pferch ({n:schafe})."
+      },
+      "schaf_2": {
+        "text": "Tammes entlaufene Schafe locken",
+        "log": "Schäfer Tamme am Pferch vermisst fünf Schafe. Such sie auf den Weiden um den Heckenhof und lock sie zum Pferch ({n:schafe})."
+      },
+      "schaf_3": {
+        "text": "Tammes entlaufene Schafe locken",
+        "log": "Schäfer Tamme am Pferch vermisst fünf Schafe. Such sie auf den Weiden um den Heckenhof und lock sie zum Pferch ({n:schafe})."
+      },
+      "schaf_4": {
+        "text": "Tammes entlaufene Schafe locken",
+        "log": "Schäfer Tamme am Pferch vermisst fünf Schafe. Such sie auf den Weiden um den Heckenhof und lock sie zum Pferch ({n:schafe})."
+      },
+      "schaf_5": {
+        "text": "Tammes entlaufene Schafe locken",
+        "log": "Schäfer Tamme am Pferch vermisst fünf Schafe. Such sie auf den Weiden um den Heckenhof und lock sie zum Pferch ({n:schafe})."
+      },
+      "gatter": {
+        "text": "Das Gatter schließen",
+        "log": "Alle fünf laufen hinter dir. Schließ das Gatter des Pferchs hinter ihnen."
+      },
+      "gezaehlt": {
+        "text": "Tamme Bescheid sagen",
+        "log": "Alle fünf sind im Pferch. Sag Tamme Bescheid."
+      }
+    }
+  },
+  "erlengrund_klemmende_saege": {
+    "buch": {
+      "titel": "Klemmende Säge",
+      "ort": "Erlengrund · Weidenhain",
+      "start": "Sprich mit Bodo Span an der Sägemühle in Erlengrund.",
+      "logNeu": "In Erlengrund am Waldrand steht die Sägemühle still. Der Sägemüller ruft trotzdem, als würde sie laufen.",
+      "logAngeboten": "Bodo Span in Erlengrund braucht Hilfe mit dem Wasserrad seiner Sägemühle.",
+      "logAbgabe": "Das Rad dreht sich. Sag Bodo Span Bescheid.",
+      "logFertig": "Die Sägemühle von Erlengrund klappert wieder. Die Werkbank darin steht dir offen.",
+      "glueckwunsch": "HÖRST DU SIE? SIE SINGT! Die Werkbank gehört dir, wann du willst!",
+      "belohnungText": "Belohnung: Holzfällerei 400, Schmieden 300 XP, 2 Eichenstämme, 70 Splitter · danach: die Werkbank in der Sägemühle",
+      "belohnung": {
+        "berufe": {
+          "holzfaellerei": 400,
+          "schmieden": 300
+        },
+        "splitter": 70,
+        "gegenstaende": [
+          {
+            "g": "stamm_eiche",
+            "n": 2
+          }
+        ]
+      }
+    },
+    "schritte": {
+      "staemme": {
+        "text": "Vier Eichenstämme schlagen",
+        "log": "Schlag im Wald hinter der Sägemühle vier Eichenstämme ({n:staemme})."
+      },
+      "tebbe": {
+        "text": "Tebbe nach den Eisenbändern fragen",
+        "log": "Frag Tebbe in Weidenhain, wie er die Eisenbänder um sein Mühlrad gelegt hat."
+      },
+      "baender": {
+        "text": "Zwei Eisenbänder schmieden",
+        "log": "Schmied am Amboss Eisenbänder aus einem Eisenbarren."
+      },
+      "rad": {
+        "text": "Das Wasserrad reparieren",
+        "log": "Setz die vier Eichenstämme ins Wasserrad der Sägemühle und leg die Eisenbänder darum."
+      }
+    }
+  },
+  "lehmfurt_die_furt": {
+    "buch": {
+      "titel": "Die Furt",
+      "ort": "Lehmfurt am Kiel",
+      "start": "Sprich mit Kuno Lehm vor der Schmiede in Lehmfurt.",
+      "logNeu": "In Lehmfurt am Kiel steht ein Schmied am Ufer und sieht ins Wasser, wo früher Trittsteine lagen.",
+      "logAngeboten": "Kuno Lehm in Lehmfurt will die Trittsteine in der Furt zurück.",
+      "logAbgabe": "Die Trittsteine liegen. Sag Kuno Lehm Bescheid.",
+      "logFertig": "Über die Furt in Lehmfurt kommst du trockenen Fußes über den Kiel – der kürzeste Weg nach Süden.",
+      "glueckwunsch": "Trocken. …Gut.",
+      "belohnungText": "Belohnung: Bergbau 500 XP, 3 Eisenbarren, 80 Splitter · danach: Abkürzung durch die Furt über den Kiel",
+      "belohnung": {
+        "berufe": {
+          "bergbau": 500
+        },
+        "splitter": 80,
+        "gegenstaende": [
+          {
+            "g": "barren_eisen",
+            "n": 3
+          }
+        ]
+      }
+    },
+    "schritte": {
+      "bruch": {
+        "text": "Im Steinbruch Blöcke brechen",
+        "log": "Brich im Steinbruch von Lehmfurt fünf Blöcke für die Trittsteine."
+      },
+      "stein_1": {
+        "text": "Trittsteine in die Furt setzen",
+        "log": "Setz die Trittsteine in die Furt, einen nach dem anderen vom Ufer aus ({n:steine})."
+      },
+      "stein_2": {
+        "text": "Trittsteine in die Furt setzen",
+        "log": "Setz die Trittsteine in die Furt, einen nach dem anderen vom Ufer aus ({n:steine})."
+      },
+      "stein_3": {
+        "text": "Trittsteine in die Furt setzen",
+        "log": "Setz die Trittsteine in die Furt, einen nach dem anderen vom Ufer aus ({n:steine})."
+      },
+      "stein_4": {
+        "text": "Trittsteine in die Furt setzen",
+        "log": "Setz die Trittsteine in die Furt, einen nach dem anderen vom Ufer aus ({n:steine})."
+      },
+      "stein_5": {
+        "text": "Trittsteine in die Furt setzen",
+        "log": "Setz die Trittsteine in die Furt, einen nach dem anderen vom Ufer aus ({n:steine})."
+      }
+    }
+  },
+  "kreuzstein_licht_am_kreuzstein": {
+    "buch": {
+      "titel": "Licht am Kreuzstein",
+      "ort": "Wegkapelle am Kreuzstein · Weidenhain",
+      "start": "Sprich mit der Pilgerin Odila an der Wegkapelle am Kreuzstein.",
+      "logNeu": "An der Kreuzung der Südstraße steht eine kleine Kapelle. Eine Pilgerin kniet davor, obwohl drinnen kein Licht brennt.",
+      "logAngeboten": "Die Pilgerin Odila am Kreuzstein will die Kapelle wieder erleuchten.",
+      "logAbgabe": "Die Kapelle leuchtet. Sag Odila Bescheid.",
+      "logFertig": "In der Wegkapelle am Kreuzstein brennt wieder Licht. Wer dort rastet, kommt heil weiter.",
+      "glueckwunsch": "Es brennt wieder. Friede auf deinem Weg – und Licht.",
+      "belohnungText": "Belohnung: Splitterbinden 400 XP, 3 Seelenlichter, 60 Splitter · danach: Heilstelle in der Kapelle am Kreuzstein",
+      "belohnung": {
+        "berufe": {
+          "splitterbinden": 400
+        },
+        "splitter": 60,
+        "gegenstaende": [
+          {
+            "g": "seelenlicht",
+            "n": 3
+          }
+        ]
+      }
+    },
+    "schritte": {
+      "lichter": {
+        "text": "Drei Wiesenlichter einfangen",
+        "log": "Fang auf der Wiese hinter dem Kreuzstein drei Wiesenlichter ({n:lichter})."
+      },
+      "segen": {
+        "text": "Agnes um den Segen bitten",
+        "log": "Bitte Agnes an der Linde in Weidenhain um ihren Segen für die Kapelle am Kreuzstein."
+      },
+      "weihen": {
+        "text": "Die Kapelle weihen",
+        "log": "Leg drei Seelenlichter in die Schale am Kreuzstein."
+      }
+    }
+  },
+  "erlengrund_der_graupelz": {
+    "buch": {
+      "titel": "Der Graupelz",
+      "ort": "Erlengrund · Nordwald",
+      "start": "Sprich mit Bodo Span an der Sägemühle in Erlengrund.",
+      "logNeu": "In Erlengrund erzählen sie von einem grauen Wolf, so groß wie ein Kalb.",
+      "logAngeboten": "Bodo Span in Erlengrund will den Graupelz los sein.",
+      "logAbgabe": "Der Graupelz ist erlegt. Sag Bodo Span Bescheid.",
+      "logFertig": "Das Fell des Graupelzes hängt an der Wand der Sägemühle in Erlengrund. Die Zugpferde schlafen wieder.",
+      "glueckwunsch": "SEIN FELL KOMMT AN DIE WAND! Und meine Pferde schlafen wieder!",
+      "belohnungText": "Belohnung: Stärke 800, Geschick 400 XP, 2 Heiltränke, 150 Splitter · danach: das Fell des Graupelzes an der Wand der Sägemühle",
+      "belohnung": {
+        "xp": {
+          "staerke": 800,
+          "geschick": 400
+        },
+        "splitter": 150,
+        "gegenstaende": [
+          {
+            "g": "heiltrank",
+            "n": 2
+          }
+        ]
+      }
+    },
+    "schritte": {
+      "hartwig": {
+        "text": "Förster Hartwig nach dem Graupelz fragen",
+        "log": "Frag Förster Hartwig am Waldweg westlich der Waldmark nach dem Graupelz."
+      },
+      "spur_1": {
+        "text": "Die Spuren des Graupelzes lesen",
+        "log": "Lies im Wald hinter der Sägemühle die Spuren des Graupelzes ({n:spuren})."
+      },
+      "spur_2": {
+        "text": "Die Spuren des Graupelzes lesen",
+        "log": "Lies im Wald hinter der Sägemühle die Spuren des Graupelzes ({n:spuren})."
+      },
+      "spur_3": {
+        "text": "Die Spuren des Graupelzes lesen",
+        "log": "Lies im Wald hinter der Sägemühle die Spuren des Graupelzes ({n:spuren})."
+      },
+      "graupelz": {
+        "text": "Den Graupelz stellen",
+        "log": "Stell den Graupelz in der Waldsenke bei Erlengrund. Er kommt nicht jeden Tag – und nie allein."
+      }
+    }
+  },
+  "heidrast_mettes_schafe": {
+    "buch": {
+      "titel": "Mettes Schafe",
+      "ort": "Heidrast · Fahle Weiten",
+      "start": "Sprich mit Mette Heider am Schafpferch in Heidrast.",
+      "logNeu": "Am Schafpferch in Heidrast zählt eine Hirtin ihre Schafe. Zweimal. Es fehlt immer eins.",
+      "logAngeboten": "Mette Heider in Heidrast würde dir von ihren Schafen erzählen.",
+      "logAbgabe": "Bring Mette Heider den Hammeleintopf.",
+      "logFertig": "Die Heidewölfe meiden Heidrast, und Mette Heider kocht dir einen Hammeleintopf, wenn du vorbeikommst.",
+      "glueckwunsch": "Der Eintopf ist gut, und die Wölfe sind fort. Mehr braucht Heidrast nicht.",
+      "belohnungText": "Belohnung: Kochen 300, Stärke 150 XP, 60 Splitter",
+      "belohnung": {
+        "xp": {
+          "staerke": 150
+        },
+        "berufe": {
+          "kochen": 300
+        },
+        "splitter": 60
+      }
+    },
+    "schritte": {
+      "woelfe": {
+        "text": "Fünf Heidewölfe besiegen",
+        "log": "Besieg auf der Heide um Heidrast fünf Heidewölfe ({n:woelfe}). Sie jagen zu dritt."
+      },
+      "fleisch": {
+        "text": "Mette von den erlegten Wölfen berichten",
+        "log": "Die Wölfe sind fort. Geh zurück zu Mette."
+      },
+      "eintopf": {
+        "text": "Einen Hammeleintopf kochen",
+        "log": "Koch am Herd der Abteiküche in Grauwacht einen Hammeleintopf – mit einer Ringelblume aus den Obstwiesen als Würze, wie Mette es will."
+      }
+    }
+  },
+  "schilfsee_der_alte_hecht": {
+    "buch": {
+      "titel": "Schilf und Schnur",
+      "ort": "Einführung in Fischen und Kochen · Weidenhain · Schilfsee",
+      "start": "Sprich mit Lambert Schilf am Mühlgraben in Weidenhain.",
+      "logNeu": "Am Mühlgraben in Weidenhain sitzt ein Mann im Schilf und rührt sich nicht. Nur die Angelschnur zittert.",
+      "logAngeboten": "Lambert Schilf am Mühlgraben in Weidenhain würde dir das Angeln zeigen. Er sitzt noch da. Er sitzt immer da.",
+      "logAbgabe": "Lambert hat ihn gesehen. Bring den alten Hecht zu Ebba Ried an den Schilfsee.",
+      "logFertig": "Lambert Schilf hat dir das Angeln gezeigt, und der alte Hecht hängt an der Wand der Reusenkate am Schilfsee. Bachlinge beißen im Mühlgraben, am Bach der Obstwiesen und im Ried am Moorrand. Braten kannst du sie an jedem Feuer.",
+      "glueckwunsch": "Da hängt er, der Alte. Anderthalb Ellen. Na gut, zwei. Und Lambert sagt: Du angelst jetzt. Allein.",
+      "belohnungText": "Belohnung: Fischen 850 und Kochen 120 XP, 80 Splitter, 20 Würmer · Lambert gibt dir seine alte Angelrute, wenn du keine hast · danach: der alte Hecht an der Wand der Reusenkate",
+      "belohnung": {
+        "berufe": {
+          "fischen": 850,
+          "kochen": 120
+        },
+        "splitter": 80,
+        "gegenstaende": [
+          {
+            "g": "wurm",
+            "n": 20
+          }
+        ]
+      }
+    },
+    "schritte": {
+      "koeder": {
+        "text": "Drei Mühlbarsche fangen",
+        "log": "Lambert schickt dich zu Ebba Ried an den Schilfsee. Fang dort drei Mühlbarsche als Köder – sie beißen ab Fischen 10 ({n:koeder})."
+      },
+      "hecht": {
+        "text": "Den alten Hecht fangen",
+        "log": "Angle am Steg des Schilfsees nach dem alten Hecht. Er beißt selten. Sehr selten."
+      },
+      "lambert": {
+        "text": "Lambert den Hecht zeigen",
+        "log": "Zeig den alten Hecht Lambert Schilf am Mühlgraben in Weidenhain. Er glaubt es sonst nicht."
+      },
+      "wuermer": {
+        "text": "Würmer graben",
+        "log": "Grab auf den Äckern des Osthofs nach Würmern ({n:wuermer})."
+      },
+      "fang": {
+        "text": "Drei Bachlinge fangen",
+        "log": "Fang im Mühlgraben von Weidenhain drei Bachlinge – Angelrute und Würmer im Rucksack ({n:fang})."
+      },
+      "braten": {
+        "text": "Einen Bachling am Erntefeuer braten",
+        "log": "Brat einen Bachling am Erntefeuer auf dem Dorfplatz von Weidenhain. Verbrennt er, versuch es mit dem nächsten."
+      },
+      "kosten": {
+        "text": "Lambert den Bachling kosten lassen",
+        "log": "Bring den gebratenen Bachling Lambert Schilf am Mühlgraben in Weidenhain."
+      }
+    }
+  },
+  "steinhag_die_burgwache": {
+    "buch": {
+      "titel": "Die Burgwache",
+      "ort": "Steinhag · Ringmauer · Bergmarkt · Seeufer · Grauwacht",
+      "start": "Sprich mit Hauptfrau Ragnhild auf dem Burgplatz in Steinhag.",
+      "logNeu": "Auf dem Burgplatz von Steinhag sucht eine Hauptfrau Leute für die Nachtwache.",
+      "logAngeboten": "Hauptfrau Ragnhild braucht jemanden, der die Ringmauer abgeht.",
+      "logAbgabe": "Wigand Fels hat den Bericht. Geh zurück zu Hauptfrau Ragnhild auf dem Burgplatz.",
+      "logFertig": "Die Mauer von Steinhag ist bewacht, Jakob hat sein Sterneisen zurück, und Fenn geht im Frühjahr nach Graufurt – als Lehrling, nicht als Dieb.",
+      "glueckwunsch": "Eine gute Nacht auf der Mauer – und ein Dieb weniger, ein Lehrling mehr. Die Wache von Steinhag vergisst so etwas nicht.",
+      "belohnungText": "Belohnung: Geschick 1.500, Defense 1.500 XP, 500 Splitter",
+      "belohnung": {
+        "xp": {
+          "geschick": 1500,
+          "defense": 1500
+        },
+        "splitter": 500
+      }
+    },
+    "schritte": {
+      "posten_1": {
+        "text": "Die vier Posten der Ringmauer abgehen",
+        "log": "Geh die Ringmauer ab und sieh an den vier Ecktürmen nach dem Rechten – Nordwest am See, Ost, Südost, Südwest ({n:posten})."
+      },
+      "posten_2": {
+        "text": "Die vier Posten der Ringmauer abgehen",
+        "log": "Geh die Ringmauer ab und sieh an den vier Ecktürmen nach dem Rechten – Nordwest am See, Ost, Südost, Südwest ({n:posten})."
+      },
+      "posten_3": {
+        "text": "Die vier Posten der Ringmauer abgehen",
+        "log": "Geh die Ringmauer ab und sieh an den vier Ecktürmen nach dem Rechten – Nordwest am See, Ost, Südost, Südwest ({n:posten})."
+      },
+      "posten_4": {
+        "text": "Die vier Posten der Ringmauer abgehen",
+        "log": "Geh die Ringmauer ab und sieh an den vier Ecktürmen nach dem Rechten – Nordwest am See, Ost, Südost, Südwest ({n:posten})."
+      },
+      "kuno": {
+        "text": "Den schlafenden Wachmann wecken",
+        "log": "An der Südostecke fehlt der Wachmann. Er kann nicht weit sein."
+      },
+      "wigand": {
+        "text": "Wigand Fels in Grauwacht den Wachbericht bringen",
+        "log": "Ragnhild schickt den Wachbericht nach Grauwacht – zu Wigand Fels, über die Furt. Und vielleicht hat Wigand ein Wort für Fenn übrig."
+      },
+      "spur_1": {
+        "text": "Den Spuren des Diebs folgen",
+        "log": "Berno hat einen kleinen Dieb vom Bergmarkt zum See laufen hören. Jakob Kiesel fehlt ein Beutel Sterneisen. Folg den Spuren hinter seinem Stand ({n:spuren})."
+      },
+      "spur_2": {
+        "text": "Den Spuren des Diebs folgen",
+        "log": "Berno hat einen kleinen Dieb vom Bergmarkt zum See laufen hören. Jakob Kiesel fehlt ein Beutel Sterneisen. Folg den Spuren hinter seinem Stand ({n:spuren})."
+      },
+      "spur_3": {
+        "text": "Den Spuren des Diebs folgen",
+        "log": "Berno hat einen kleinen Dieb vom Bergmarkt zum See laufen hören. Jakob Kiesel fehlt ein Beutel Sterneisen. Folg den Spuren hinter seinem Stand ({n:spuren})."
+      },
+      "fenn": {
+        "text": "Den Dieb stellen",
+        "log": "Die Spuren führen zu den Fischerhäusern am Seeufer. Dort hockt ein Junge am Steg."
+      },
+      "jakob": {
+        "text": "Jakob Kiesel das Sterneisen zurückbringen",
+        "log": "Fenn hat dir den Beutel gegeben. Bring Jakob Kiesel am Bergmarkt sein Sterneisen zurück."
+      }
+    }
+  },
+  "steinhag_eintopf_fuer_die_kumpel": {
+    "buch": {
+      "titel": "Eintopf für die Kumpel",
+      "ort": "Steinhag · Zunftviertel · Erzberg",
+      "start": "Sprich mit Wirt Ruprecht Talg in der Taverne „Zum Grubenlicht“.",
+      "logNeu": "In der Taverne „Zum Grubenlicht“ dampft ein großer Topf, und der Wirt hat keine Zeit.",
+      "logAngeboten": "Wirt Ruprecht Talg braucht einen Boten für heißen Eintopf.",
+      "logAbgabe": "Beide Töpfe sind angekommen. Sag Ruprecht Talg in der Taverne Bescheid.",
+      "logFertig": "Die Kumpel am Stollen und am Erzberg haben warm gegessen. Ruprecht kocht jetzt jeden Tag einen Topf mehr.",
+      "glueckwunsch": "Nicht gemeckert! Das ist das höchste Lob in Steinhag. Glück auf, Kumpel.",
+      "belohnungText": "Belohnung: Kochen 600 XP, 60 Splitter, ein Bauerneintopf",
+      "belohnung": {
+        "berufe": {
+          "kochen": 600
+        },
+        "splitter": 60,
+        "gegenstaende": [
+          {
+            "g": "bauerneintopf"
+          }
+        ]
+      }
+    },
+    "schritte": {
+      "kochen": {
+        "text": "Zwei Bauerneintöpfe am Herd der Taverne kochen",
+        "log": "Koch am Herd der Taverne zwei Bauerneintöpfe ({n:kochen}). Ruprecht hat keine Hand frei."
+      },
+      "zunft": {
+        "text": "Der Zunftwache am Stollen einen Eintopf bringen",
+        "log": "Bring einen Eintopf zur Zunftwache am Abstieg zum Stollen der Bergmannszunft im Zunftviertel."
+      },
+      "wendel": {
+        "text": "Steiger Wendel am Erzberg einen Eintopf bringen",
+        "log": "Bring einen Eintopf zu Steiger Wendel am Eingang des Bergwerks am Erzberg, östlich der Stadt."
+      }
+    }
+  },
+  "waldmark_die_taverne_oeffnet": {
+    "buch": {
+      "titel": "Die Taverne öffnet",
+      "ort": "Waldmark · Kochen",
+      "start": "Sprich mit Hilde Krug vor der Taverne der Waldmark.",
+      "logNeu": "Vor der Taverne der Waldmark steht eine Frau mit hochgekrempelten Ärmeln und starrt auf die verrammelte Tür.",
+      "logAngeboten": "Hilde Krug vor der Taverne der Waldmark sucht noch jemanden, der kochen kann.",
+      "logAbgabe": "Hilde Krug hat alle drei Proben. Sag ihr, dass sie aufmachen kann.",
+      "logFertig": "Die Taverne der Waldmark hat wieder offen. Hilde Krug verkauft einfache Gerichte, und an Herd und Kessel darfst du selbst kochen.",
+      "glueckwunsch": "Die Taverne ist offen! Rein mit dir, ist warm drinnen.",
+      "belohnungText": "Belohnung: Kochen-XP, 80 Splitter · danach: die Taverne der Waldmark ist offen (Herd, Kessel, Verkauf einfacher Gerichte)",
+      "belohnung": {
+        "berufe": {
+          "kochen": 400
+        },
+        "splitter": 80
+      }
+    },
+    "schritte": {
+      "brot": {
+        "text": "Ein Brot bringen",
+        "log": "Bring Hilde Krug drei Proben: ein Brot, einen gebratenen Bachling und eine Fischsuppe ({n:proben})."
+      },
+      "fisch": {
+        "text": "Einen gebratenen Bachling bringen",
+        "log": "Bring Hilde Krug drei Proben: ein Brot, einen gebratenen Bachling und eine Fischsuppe ({n:proben})."
+      },
+      "suppe": {
+        "text": "Eine Fischsuppe bringen",
+        "log": "Bring Hilde Krug drei Proben: ein Brot, einen gebratenen Bachling und eine Fischsuppe ({n:proben}). Die Suppe kochst du im Kessel der Taverne (Kochen 15)."
+      }
+    }
+  }
+}

@@ -7,6 +7,7 @@
  * Lohn: Bergbau 3.000, Holzkunst 2.000 XP, 600 Splitter, 2 Questpunkte; Schalter urkammer_offen (die Tür zur Urkammer mit dem Ureisen, shared/bosse.ts TUEREN).
  * Bausteine (Systeme 8f50070c, shared/hochlande.ts): Grubenstempel (Rezept an der Werkbank, Holzkunst 45, 1 Kernbaumstamm), leuchtende Erzprobe.
  */
+import { questInhalt } from "./quest_inhalt";
 import type { QuestDef, Bed, QuestFigur, Option, Rede } from "./questbau";
 import { WENDEL, HEDDA, BERGWERK } from "./quest_h_orte";
 import { H_QUESTS, H_SCHALTER } from "./hochlande";
@@ -29,12 +30,9 @@ const VERSORGT: Record<string, string[]> = {
 const HILFE = ["Drei Stempel im Stollen sind morsch. Mach neue Stempel an der Werkbank – aus Kernbaum, sonst bricht's wieder. Holzkunst 45 brauchst du dafür.",
   "Dann das Geröll vor dem tiefen Stollen. Mit der Hacke, und mit Verstand. Bergbau 50.", "Und nimm Heiltränke mit. Drei. Sie sind seit zwei Tagen da unten."];
 
+const { buch, schritte } = questInhalt(H3);
 export const QUEST_H3: QuestDef = {
-  id: H3, titel: "Tiefer als erlaubt", ort: "Erzberg-Bergwerk · Rabenmoor", start: "Sprich mit Steiger Wendel am Eingang des Bergwerks am Erzberg.",
-  logNeu: "Am Eingang des Bergwerks läuft ein Steiger auf und ab und schaut immer wieder in den Stollen.",
-  logAngeboten: "Steiger Wendel am Erzberg sucht jemanden, der in den tiefen Stollen steigt.",
-  logAbgabe: "Die Verschütteten sind versorgt, und Hedda weiß, was in der Probe leuchtet. Geh zurück zu Steiger Wendel.",
-  logFertig: "Der tiefe Stollen ist wieder sicher, die drei Bergleute sind oben. Im Berg schläft etwas, das Splitterlicht trinkt.",
+  id: H3, ...buch,
   geber: "wendel",
   figuren: [WENDEL, HEDDA, ...LEUTE_FIG],
   voraussetzungen: [
@@ -43,16 +41,11 @@ export const QUEST_H3: QuestDef = {
     { text: "Holzkunst 45", wenn: { skill: { k: "holzkunst", min: 45 } } },
   ],
   schritte: [
-    ...STEMPEL.map((id, i) => ({ id, text: "Morsche Stempel im Stollen ersetzen", ereignis: { art: "objekt" as const, id: "h3_" + id }, gruppe: "stempel", wo: BERGWERK.stempel[i],
-      log: "Ersetz im Bergwerk drei morsche Stempel durch neue Grubenstempel ({n:stempel}). Grubenstempel machst du an der Werkbank aus Kernbaum (Holzkunst 45)." })),
-    { id: "geroell", text: "Das Geröll vor dem tiefen Stollen wegräumen", ereignis: { art: "objekt", id: "h3_geroell" }, nach: STEMPEL, wo: BERGWERK.geroell,
-      log: "Die Decke hält. Räum jetzt das Geröll vor dem tiefen Stollen weg (Bergbau 50) – dahinter sind die Verschütteten." },
-    ...LEUTE.map((id, i) => ({ id, text: "Die Verschütteten mit Heiltränken versorgen", ereignis: { art: "antwort" as const }, nach: ["geroell"], bei: id, gruppe: "leute", wo: BERGWERK.verschuettet[i],
-      log: "Hinter dem Geröll liegen drei Bergleute. Gib jedem einen Heiltrank ({n:leute})." })),
-    { id: "probe", text: "Eine Erzprobe an der Bruchstelle nehmen", ereignis: { art: "objekt", id: "h3_ader" }, nach: ["geroell"], wo: BERGWERK.ader,
-      log: "An der Bruchstelle leuchtet das Gestein grün. Nimm eine Probe mit – Wendel will wissen, was das ist." },
-    { id: "hedda", text: "Mutter Hedda die Probe zeigen", ereignis: { art: "antwort" }, nach: ["probe"], bei: "hedda",
-      log: "Wendel kennt grünes Licht im Gestein nicht. Mutter Hedda im Rabenmoor kennt sich mit Splittern aus. Zeig ihr die Probe." },
+    ...STEMPEL.map((id, i) => ({ id, ...schritte[id], ereignis: { art: "objekt" as const, id: "h3_" + id }, gruppe: "stempel", wo: BERGWERK.stempel[i] })),
+    { id: "geroell", ...schritte["geroell"], ereignis: { art: "objekt", id: "h3_geroell" }, nach: STEMPEL, wo: BERGWERK.geroell },
+    ...LEUTE.map((id, i) => ({ id, ...schritte[id], ereignis: { art: "antwort" as const }, nach: ["geroell"], bei: id, gruppe: "leute", wo: BERGWERK.verschuettet[i] })),
+    { id: "probe", ...schritte["probe"], ereignis: { art: "objekt", id: "h3_ader" }, nach: ["geroell"], wo: BERGWERK.ader },
+    { id: "hedda", ...schritte["hedda"], ereignis: { art: "antwort" }, nach: ["probe"], bei: "hedda" },
   ],
   objekte: [
     ...STEMPEL.map((id, i) => ({ id: "h3_" + id, name: "Morscher Stempel", x: BERGWERK.stempel[i][0], y: BERGWERK.stempel[i][1], modell: "stelle", tat: "benutzen" as const, tatText: "Den Stempel ersetzen", weit: 2.5,
@@ -131,8 +124,5 @@ export const QUEST_H3: QuestDef = {
   } },
   /* der eingestürzte Stollen vor der Urkammer: Tür bergwerk_stollen (shared/bosse.ts) und Sperre der Welt – beide Schalter, bis #162 sich auf einen geeinigt hat */
   schalter: { [H_SCHALTER.stollen]: FERTIG, bergwerk_stollen_frei: FERTIG },
-  glueckwunsch: "Alle drei oben. Glück auf, Kumpel – so nennen wir hier nur die, mit denen wir in den Berg gehen.",
-  belohnungText: "Belohnung: Bergbau 3.000, Holzkunst 2.000 XP, 600 Splitter · danach: die Urkammer mit dem Ureisen steht dir offen",
-  belohnung: { berufe: { bergbau: 3000, holzkunst: 2000 }, splitter: 600 },
   punkte: 2,
 };

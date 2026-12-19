@@ -7,6 +7,7 @@
  * Seit 26.11.2026 eine Datei des Quest-Baukastens (shared/questbau.ts): nur Daten, kein eigener Code. Stand wie bisher „auftrag_N“
  * (Bit 1 Holz, 2 Erz, 4 Barren, 8 Säbel) – gespeicherte Stände gelten unverändert.
  */
+import { questInhalt } from "./quest_inhalt";
 import type { QuestDef, Bed, Folge } from "./questbau";
 
 export const Q3 = "nordwald_waldsaebel";
@@ -19,25 +20,16 @@ const SPLITTER = ["Niemand weiß genau, woher sie kommen. Sie fielen in der Nach
   "Wo sie in der Erde liegen, verändert sich, was dort lebt. Es wird stärker. Größer, zäher, hungriger.", "Aber nicht besser. Nie besser.",
   "Die kleinen, mit denen ihr beim Bäcker zahlt, sind taub – erloschen, da ist nichts mehr drin. Aber die glühenden, die frisch in der Erde liegen … von denen halt dich fern, wenn du nicht weißt, was du tust."];
 
+const { buch, schritte } = questInhalt(Q3);
 export const QUEST3: QuestDef = {
-  id: Q3, titel: "Der Säbel des Waldgottes", ort: "Nordwald", geber: "foerster",
-  start: "Sprich mit Förster Hartwig am Waldweg, gleich westlich der Waldmark, wo der Nordwald beginnt.",
-  logNeu: "Förster Hartwig steht am Waldweg, gleich westlich der Waldmark, wo der Nordwald beginnt. Er sucht jemanden, der ihm hilft.",
-  logFertig: "Du hast den Waldsäbel geschmiedet. Er trifft, was die Splitter verändert haben, härter – Waldgolems und Mooshocker.",
-  logAbgabe: "Der Waldsäbel ist fertig. Zeig ihn Förster Hartwig am Waldweg westlich der Waldmark.",
+  id: Q3, ...buch, geber: "foerster",
   punkte: 1,
-  glueckwunsch: "Der Säbel steht dir. Geh mit dem Wald – und lass die Eichen im Norden in Ruhe.",
-  belohnungText: "Belohnung: der Gesegnete Waldsäbel (untauschbar, ab Geschick 5, +15 % Schaden gegen Waldwesen) und XP in Holzfällerei, Bergbau und Schmieden",
   figuren: [{ id: "foerster", name: F, modell: "npc.foerster", x: 6362.5, y: 6452.5, blick: [0, 1] }],
   schritte: [
-    { id: "holz", text: "Den Baum des Waldgottes fällen", ereignis: { art: "sammeln", ziel: "waldgott" }, wo: [6350.5, 6442.5],
-      log: "Fälle den Baum des Waldgottes nordwestlich des Försters." },
-    { id: "erz", text: "Den Waldstein abbauen", ereignis: { art: "sammeln", ziel: "waldstein" }, wo: [6370.5, 6440.5],
-      log: "Schlag ein Stück vom Waldstein nordöstlich des Försters ab." },
-    { id: "barren", text: "Den Waldstein an der Esse schmelzen", ereignis: { art: "herstellen", rezept: "barren_waldstein" }, nach: ["erz"], wo: "esse",
-      log: "Schmilz den Waldstein an der Esse in der Schmiede der Waldmark zu einem Barren." },
-    { id: "saebel", text: "Am Amboss den Waldsäbel schmieden", ereignis: { art: "herstellen", rezept: "waldsaebel" }, nach: ["holz", "barren"], wo: "amboss",
-      log: "Schmiede am Amboss aus dem Waldsteinbarren und dem Holz des Waldgottes den Waldsäbel. Ein Hammer muss im Rucksack sein." },
+    { id: "holz", ...schritte["holz"], ereignis: { art: "sammeln", ziel: "waldgott" }, wo: [6350.5, 6442.5] },
+    { id: "erz", ...schritte["erz"], ereignis: { art: "sammeln", ziel: "waldstein" }, wo: [6370.5, 6440.5] },
+    { id: "barren", ...schritte["barren"], ereignis: { art: "herstellen", rezept: "barren_waldstein" }, nach: ["erz"], wo: "esse" },
+    { id: "saebel", ...schritte["saebel"], ereignis: { art: "herstellen", rezept: "waldsaebel" }, nach: ["holz", "barren"], wo: "amboss" },
   ],
   /* Hartwig: ruhig, knapp, ein Mann, der mit Bäumen mehr redet als mit Menschen. Er erzählt nebenbei, was die Splitter sind – Scherben, die verändern,
      was in ihrer Nähe lebt: stärker, größer, hungriger. Nicht besser. Jeder Schritt hat seine eigene Begrüßung; „Wie war das noch?“ erklärt den Weg. */

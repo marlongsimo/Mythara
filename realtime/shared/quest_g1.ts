@@ -12,6 +12,7 @@
  * früher die Abgabe von S9). Die Schritte von S9 stehen hinten (der Questmotor rechnet alte Stände nach Position um, shared/quest_umbau.ts, #307).
  * Lohn und Questpunkte sind die Summe beider.
  */
+import { questInhalt } from "./quest_inhalt";
 import type { QuestDef, Bed, Option, Rede } from "./questbau";
 import { OTHMAR, SUEDSTRASSE, KIELMUND } from "./quest_g_orte";
 import { RIKE, IMME, EBBA, BODO, ODILA, KUNO } from "./quest_s_orte";
@@ -33,12 +34,9 @@ const HILFE = ["Die Südstraße, gleich hinter dem Dorf nach Süden. Der Wagen i
   "Wenn du ihn findest – der Kutscher hatte einen Frachtbrief. Den will das Küstenhaus sehen, sonst zahlen die nicht.", "Kielmund liegt an der Flussmündung. Frag nach Jasper Kranich, dem Kaufherrn.",
   "Und die Briefe: Rike auf dem Heckenhof, Imme in Summweide, Ebba am Schilfsee, Bodo in Erlengrund, Odila am Kreuzstein, Kuno in Lehmfurt. Der mit dem Siegel ist für Kranich."];
 
+const { buch, schritte } = questInhalt(G1);
 export const QUEST_G1: QuestDef = {
-  id: G1, titel: "Die Südstraße", ort: "Weidenhain · Südstraße · Kielmund", start: "Sprich mit Bürgermeister Othmar Rehn in Weidenhain.",
-  logNeu: "Othmar Rehn in Weidenhain wartet auf Nachricht aus dem Süden. Ein Getreidewagen nach Kielmund ist nie angekommen, und auf seinem Fass liegt ein Stapel Briefe.",
-  logAngeboten: "Othmar Rehn in Weidenhain sucht jemanden, der der Südstraße folgt.",
-  logAbgabe: "Bring den Frachtbrief zu Kaufherr Jasper Kranich im Haus der Küstenhäuser in Kielmund.",
-  logFertig: "Die Südstraße ist wieder sicher, die Post ist angekommen, und der Wegstein kennt Kielmund – ein Reiben, und du stehst an der Mole.",
+  id: G1, ...buch,
   geber: "othmar", abgabe: "kranich",
   figuren: [
     { id: "othmar", name: "Othmar Rehn", modell: "npc.alter_bauer", x: OTHMAR[0], y: OTHMAR[1], blick: [0, -1] },
@@ -50,19 +48,13 @@ export const QUEST_G1: QuestDef = {
     { text: "Heldenlevel 20", wenn: { heldenlevel: 20 } },
   ],
   schritte: [
-    ...SPUREN.map((id, i) => ({ id, text: "Den Spuren auf der Südstraße folgen", ereignis: { art: "objekt" as const, id: "g1_" + id }, gruppe: "spuren", wo: i === 0 ? SUEDSTRASSE.spur_1 : SUEDSTRASSE.spur_2,
-      log: "Folg der Südstraße von Weidenhain nach Süden und such nach Spuren des Getreidewagens ({n:spuren})." })),
-    { id: "raeuber_knueppel", text: "Zwei Wegelagerer mit Knüppel besiegen", ereignis: { art: "erlegen", typ: "wegelagerer_knueppel" }, anzahl: 2, nach: SPUREN, wo: SUEDSTRASSE.raeuber, gruppe: "raeuber",
-      log: "Neben der Südstraße, ein Stück vor dem Wagen, liegt ein Lager der Wegelagerer – mit Knüppeln und Schleudern. Besieg vier ({n:raeuber})." },
-    { id: "raeuber_schleuder", text: "Zwei Wegelagerer mit Schleuder besiegen", ereignis: { art: "erlegen", typ: "wegelagerer_schleuder" }, anzahl: 2, nach: SPUREN, wo: SUEDSTRASSE.raeuber, gruppe: "raeuber",
-      log: "Neben der Südstraße, ein Stück vor dem Wagen, liegt ein Lager der Wegelagerer – mit Knüppeln und Schleudern. Besieg vier ({n:raeuber})." },
-    { id: "wagen", text: "Den Wagen durchsuchen", ereignis: { art: "objekt", id: "g1_wagen" }, nach: ["raeuber_knueppel", "raeuber_schleuder"], wo: SUEDSTRASSE.wagen,
-      log: "Durchsuch den umgestürzten Getreidewagen. Der Kutscher hatte einen Frachtbrief." },
+    ...SPUREN.map((id, i) => ({ id, ...schritte[id], ereignis: { art: "objekt" as const, id: "g1_" + id }, gruppe: "spuren", wo: i === 0 ? SUEDSTRASSE.spur_1 : SUEDSTRASSE.spur_2 })),
+    { id: "raeuber_knueppel", ...schritte["raeuber_knueppel"], ereignis: { art: "erlegen", typ: "wegelagerer_knueppel" }, anzahl: 2, nach: SPUREN, wo: SUEDSTRASSE.raeuber, gruppe: "raeuber" },
+    { id: "raeuber_schleuder", ...schritte["raeuber_schleuder"], ereignis: { art: "erlegen", typ: "wegelagerer_schleuder" }, anzahl: 2, nach: SPUREN, wo: SUEDSTRASSE.raeuber, gruppe: "raeuber" },
+    { id: "wagen", ...schritte["wagen"], ereignis: { art: "objekt", id: "g1_wagen" }, nach: ["raeuber_knueppel", "raeuber_schleuder"], wo: SUEDSTRASSE.wagen },
     /* früher „Briefe nach Süden“ (S9) – hinten angehängt, IDs wie in S9 */
-    ...POST.map((p, i) => ({ id: BRIEFE[i], text: "Othmars Briefe entlang der Südstraße abgeben", ereignis: { art: "antwort" as const }, bei: p.f.id, gruppe: "briefe", wo: p.f.id,
-      log: "Trag Othmars Briefe die Südstraße entlang: Heckenhof, Summweide, Schilfsee, Erlengrund, Kreuzstein, Lehmfurt ({n:briefe})." })),
-    { id: "brief_kranich", text: "Den letzten Brief Jasper Kranich in Kielmund geben", ereignis: { art: "antwort" }, nach: BRIEFE, bei: "kranich", wo: "kranich",
-      log: "Der letzte Brief, der mit dem Siegel, geht an Jasper Kranich im Küstenhaus in Kielmund." },
+    ...POST.map((p, i) => ({ id: BRIEFE[i], ...schritte[BRIEFE[i]], ereignis: { art: "antwort" as const }, bei: p.f.id, gruppe: "briefe", wo: p.f.id })),
+    { id: "brief_kranich", ...schritte["brief_kranich"], ereignis: { art: "antwort" }, nach: BRIEFE, bei: "kranich", wo: "kranich" },
   ],
   objekte: [
     { id: "g1_spur_1", name: "Radspur", x: SUEDSTRASSE.spur_1[0], y: SUEDSTRASSE.spur_1[1], modell: "stelle", tat: "untersuchen", weit: 2.5,
@@ -127,9 +119,6 @@ export const QUEST_G1: QuestDef = {
       ],
     }])),
   },
-  glueckwunsch: "Der Frachtbrief! Und die Post ist angekommen. Das Küstenhaus vergisst keine Schulden. Und keine Gefallen.",
-  belohnungText: "Belohnung: Stärke 2.000, Fernkampf 2.000, Defense 1.500, Geschick 300 XP, 500 Splitter · unterwegs: ein Brot, ein kleiner Heiltrank, ein gebratener Barsch, ein Eichenstamm, ein Seelenlicht, ein Kupferbarren · danach: Wegstein-Ziel Kielmund",
-  belohnung: { xp: { staerke: 2000, fernkampf: 2000, defense: 1500, geschick: 300 }, splitter: 500 },
   punkte: 3,
   /* Questprüfung 09.12. (#307): „weidenhain_briefe_nach_sueden“ ist hier aufgegangen – alte Stände rechnet der Motor beim Login um; „(abgabe)“ = die alte Abgabe von A, gesetzt, wenn A fertig war */
   nimmtAuf: [{ id: "weidenhain_briefe_nach_sueden", punkte: 1, schritte: [{ alt: "brief_rike", neu: "brief_rike" }, { alt: "brief_imme", neu: "brief_imme" }, { alt: "brief_ebba", neu: "brief_ebba" }, { alt: "brief_bodo", neu: "brief_bodo" }, { alt: "brief_odila", neu: "brief_odila" }, { alt: "brief_kuno", neu: "brief_kuno" }, { alt: "(abgabe)", neu: "brief_kranich" }] }],

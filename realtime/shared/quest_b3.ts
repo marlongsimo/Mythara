@@ -9,6 +9,7 @@
  * Othmar spricht in Quest 1, B3 und B4 (Figur in mehreren Quests, questbau.figurQuest, #48). Liste: doku/quests/b3-b4-bausteine.md.
  * Orte: Issue #21 (Welt, 81778e67).
  */
+import { questInhalt } from "./quest_inhalt";
 import type { QuestDef, Bed } from "./questbau";
 
 export const B3 = "obstwiesen_fallobst";
@@ -20,12 +21,9 @@ const HILFE = ["Drei Spuren hier bei den Kisten, Richtung Westen. Schau sie dir 
   "Dann in die Westmark. Da laufen Kerle mit Schleudern rum, die gehören da nicht hin. Einer von denen weiß, wo meine Äpfel sind.",
   "Und wenn du sie findest – bring sie mir. Alle drei Kisten. Die sind vom Großvater."];
 
+const { buch, schritte } = questInhalt(B3);
 export const QUEST_B3: QuestDef = {
-  id: B3, titel: "Fallobst", ort: "Obstwiesen · Westmark · Weidenhain", start: "Sprich mit Gisbert Ast bei seinen leeren Apfelkisten in den Obstwiesen.",
-  logNeu: "In den Obstwiesen steht ein Bauer vor drei leeren Kisten und kratzt sich am Kopf.",
-  logAngeboten: "Dem Bauern Gisbert Ast in den Obstwiesen fehlen drei Kisten Äpfel. Er hofft noch auf dich.",
-  logAbgabe: "Gisbert hat seine Kisten. Bring den Karrenbrief zu Othmar Rehn in Weidenhain – „an R.“ muss jemand lesen, der die Gegend kennt.",
-  logFertig: "Othmar Rehn hat den Karrenbrief gelesen: „R.“ ist Hauptmann Rotmantel, und er lebt. Gisbert Ast verkauft wieder Äpfel.",
+  id: B3, ...buch,
   geber: "gisbert", abgabe: "othmar",
   figuren: [
     { id: "gisbert", name: "Gisbert Ast", modell: "npc.gisbert", x: 6562.5, y: 6691.5, blick: [1, 0] },
@@ -36,20 +34,13 @@ export const QUEST_B3: QuestDef = {
     { text: "Heldenlevel 15", wenn: { heldenlevel: 15 } },
   ],
   schritte: [
-    { id: "spur_stiefel", text: "Drei Spuren bei den Kisten untersuchen", ereignis: { art: "objekt", id: "b3_stiefel" }, gruppe: "spuren", wo: [SPUREN[0][0], SPUREN[0][1]],
-      log: "Untersuch die drei Spuren bei Gisberts leeren Kisten ({n:spuren})." },
-    { id: "spur_karren", text: "Drei Spuren bei den Kisten untersuchen", ereignis: { art: "objekt", id: "b3_karren" }, gruppe: "spuren", wo: [SPUREN[1][0], SPUREN[1][1]],
-      log: "Untersuch die drei Spuren bei Gisberts leeren Kisten ({n:spuren})." },
-    { id: "spur_apfel", text: "Drei Spuren bei den Kisten untersuchen", ereignis: { art: "objekt", id: "b3_apfel" }, gruppe: "spuren", wo: [SPUREN[2][0], SPUREN[2][1]],
-      log: "Untersuch die drei Spuren bei Gisberts leeren Kisten ({n:spuren})." },
-    { id: "spaeher", text: "Fünf Banditen-Späher besiegen", ereignis: { art: "erlegen", typ: "bandit_spaeher" }, anzahl: 5, nach: SP, wo: LAGER,
-      log: "Folg der Spur in die Westmark und besieg fünf Banditen-Späher ({n:spaeher}). Vorsicht: Sie fliehen zu ihren Kumpanen." },
-    { id: "brief", text: "Den Karrenbrief an dich nehmen", ereignis: { art: "aufheben", g: "karrenbrief" }, nach: SP, wo: LAGER,
-      log: "Einer der Späher trägt etwas Geschriebenes bei sich. Nimm es an dich." },
-    { id: "kisten", text: "Die gestohlenen Kisten an der Hütte finden", ereignis: { art: "objekt", id: "b3_kisten" }, nach: ["brief"], wo: KISTEN,
-      log: "„An R., Westmark, bei den Fässern.“ Such hinter den Fässern an der verlassenen Hütte in der Westmark nach Gisberts Kisten." },
-    { id: "zurueck", text: "Gisbert die Kisten bringen", ereignis: { art: "antwort" }, nach: ["kisten"], bei: "gisbert",
-      log: "Bring Gisbert Ast seine Apfelkisten zurück in die Obstwiesen." },
+    { id: "spur_stiefel", ...schritte["spur_stiefel"], ereignis: { art: "objekt", id: "b3_stiefel" }, gruppe: "spuren", wo: [SPUREN[0][0], SPUREN[0][1]] },
+    { id: "spur_karren", ...schritte["spur_karren"], ereignis: { art: "objekt", id: "b3_karren" }, gruppe: "spuren", wo: [SPUREN[1][0], SPUREN[1][1]] },
+    { id: "spur_apfel", ...schritte["spur_apfel"], ereignis: { art: "objekt", id: "b3_apfel" }, gruppe: "spuren", wo: [SPUREN[2][0], SPUREN[2][1]] },
+    { id: "spaeher", ...schritte["spaeher"], ereignis: { art: "erlegen", typ: "bandit_spaeher" }, anzahl: 5, nach: SP, wo: LAGER },
+    { id: "brief", ...schritte["brief"], ereignis: { art: "aufheben", g: "karrenbrief" }, nach: SP, wo: LAGER },
+    { id: "kisten", ...schritte["kisten"], ereignis: { art: "objekt", id: "b3_kisten" }, nach: ["brief"], wo: KISTEN },
+    { id: "zurueck", ...schritte["zurueck"], ereignis: { art: "antwort" }, nach: ["kisten"], bei: "gisbert" },
   ],
   objekte: [
     { id: "b3_stiefel", name: "Stiefelabdruck", x: SPUREN[0][0], y: SPUREN[0][1], modell: "stelle", tat: "untersuchen", weit: 2.5,
@@ -113,8 +104,5 @@ export const QUEST_B3: QuestDef = {
   /* Karrenbrief: fällt garantiert beim fünften Späher (ab Zähler 4), nur solange er noch fehlt */
   beute: { b3_karrenbrief: { erledigt: SP, offen: ["brief"], zaehler: { schritt: "spaeher", min: 4 } } },
   schalter: { leiter_unterschlupf: [FERTIG, { erledigt: ["kisten"] }], gisbert_aepfel: FERTIG },
-  glueckwunsch: "Die Kisten sind zurück und die Späher fort. Gisbert lacht wieder. Ich noch nicht.",
-  belohnungText: "Belohnung: Fernkampf 500, Geschick 300, LP 200 XP, 10 Äpfel, 120 Splitter · danach: Gisbert Ast verkauft Äpfel",
-  belohnung: { xp: { fernkampf: 500, geschick: 300, lp: 200 }, splitter: 120, gegenstaende: [{ g: "apfel", n: 10 }] },
   punkte: 1,
 };

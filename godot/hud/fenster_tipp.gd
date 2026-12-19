@@ -6,7 +6,7 @@ extends Control
 ## Keine Aktionen über Netz. „Schon gesehen“ merkt der Aufrufer (live: localStorage „ez_tipp_<id>“).
 signal schliessen
 static func titel() -> String: return "Tipp"
-static func groesse() -> Vector2: return Vector2(360, 100)
+static func groesse() -> Vector2: return Vector2(clampf(Werte.zahl("fenster.tipp.breite", 360.0), 260.0, 470.0), 100)
 const TIPPS := {
 	"rucksack": {"titel": "Rucksack", "pc": "Klick einen Gegenstand an: Benutzen oder Anlegen. Rechtsklick zeigt alle Möglichkeiten.", "handy": "Tippe einen Gegenstand an: Benutzen oder Anlegen. Langes Drücken zeigt alle Möglichkeiten."},
 	"aktionsmenue": {"titel": "Aktionsmenü", "pc": "Das Aktionsmenü (Rechtsklick) zeigt alles, was du mit einer Figur oder einem Ding tun kannst. Ein einfacher Klick führt die erste Möglichkeit aus.", "handy": "Das Aktionsmenü (langes Drücken) zeigt alles, was du mit einer Figur oder einem Ding tun kannst. Ein kurzer Tipp führt die erste Möglichkeit aus."},
@@ -15,9 +15,9 @@ const TIPPS := {
 	"wegstein": {"titel": "Wegstein", "pc": "Reib den Stein, wähle ein Ziel, und du reist dorthin. Jede Reise braucht eine Ladung; laden kannst du ihn am Bindestein an der Linde in Weidenhain.", "handy": "Reib den Stein, wähle ein Ziel, und du reist dorthin. Jede Reise braucht eine Ladung; laden kannst du ihn am Bindestein an der Linde in Weidenhain."},
 	"stil": {"titel": "Angriffsstil", "pc": "Hier wählst du, wie deine Waffe zuschlägt. Jeder Stil ändert die Werte; unten siehst du, was sich daraus ergibt.", "handy": "Hier wählst du, wie deine Waffe zuschlägt. Jeder Stil ändert die Werte; unten siehst du, was sich daraus ergibt."},
 }
-const BREITE := 360.0
+var BREITE := groesse().x
 var daten: Dictionary = {}
-var _zeit := 12.0
+var _zeit := clampf(Werte.zahl("fenster.tipp.dauer", 12.0), 3.0, 45.0)
 static var _merk: Dictionary = {}
 
 func _ready() -> void:
@@ -35,14 +35,14 @@ func _ready() -> void:
 	var f_t := FZier.cinzel()
 	var f_x := FZier.inter()
 	var breit := BREITE - 2.0 * 1.5 - 12.0 - 30.0
-	var lh := 13.0 * 1.4
+	var lh := 13.0 * clampf(Werte.zahl("fenster.tipp.zeilenhoehe", 1.4), 1.2, 1.8)
 	var h := 1.5 + 9.0 + f_t.get_height(13) - 1.0 + FZier.zeilen(text_s, f_x, 13, breit) * lh + 9.0 + 1.5
 	var hud_w := 2000.0
 	var inh := get_parent() as Control
 	if inh and inh.get_parent() and inh.get_parent().get_parent():
 		hud_w = (inh.get_parent().get_parent() as Control).size.x
-	FZier.lf_leeren(self, Vector2((hud_w - BREITE) * 0.5, 58.0), Vector2(BREITE, ceilf(h)))
-	var tex := FZier.rund_tex(int(BREITE), int(ceilf(h)), 10.0, Color("c9a45a"), func(_u: float, _v: float) -> Color: return Color(23.0 / 255, 17.0 / 255, 11.0 / 255, 0.94), 1.5, "tipp_%d" % int(h))
+	FZier.lf_leeren(self, Vector2((hud_w - BREITE) * 0.5, clampf(Werte.zahl("fenster.tipp.oben", 58.0), 10.0, 165.0)), Vector2(BREITE, ceilf(h)))
+	var tex := FZier.rund_tex(int(BREITE), int(ceilf(h)), 10.0, Color("c9a45a"), func(_u: float, _v: float) -> Color: return Color(23.0 / 255, 17.0 / 255, 11.0 / 255, 0.94), 1.5, "tipp_%d_%d" % [int(BREITE), int(h)])
 	FZier.bild(self, tex, Vector2.ZERO)
 	FZier.text(self, titel_s, Vector2(1.5 + 12.0, 1.5 + 9.0), f_t, 13, Color("f0c86a"))
 	FZier.text(self, text_s, Vector2(1.5 + 12.0, 1.5 + 9.0 + f_t.get_height(13) - 1.0), f_x, 13, Color("eadfc2"), breit, HORIZONTAL_ALIGNMENT_LEFT, lh)

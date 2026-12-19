@@ -24,10 +24,10 @@ try {
   const { spielschalter: lesen, spielschalterPruefen: pruefen } = api;
   for (const roh of [null, [], 1, { marktauftraege: "false" }, { unbekannt: false }, { handelsanfragen: 0 }])
     assert.throws(() => pruefen(roh));
-  const offen = { handelsanfragen: true, marktauftraege: true };
+  const offen = { handelsanfragen: true, marktauftraege: true, ladenkaeufe: true, ladenverkaeufe: true, bankeinzahlungen: true, bankkisten: true };
   assert.deepEqual(lesen(datei, 0), offen);
   assert.deepEqual(pruefen({ handelsanfragen: false }), { ...offen, handelsanfragen: false });
-  const pause = { handelsanfragen: false, marktauftraege: false };
+  const pause = { ...offen, handelsanfragen: false, marktauftraege: false };
   writeFileSync(datei, JSON.stringify(pause));
   assert.deepEqual(lesen(datei, 4999), offen);
   assert.deepEqual(lesen(datei, 5000), pause);
@@ -54,6 +54,23 @@ try {
   api.handelNachricht(sb, a, { tat: "anfrage", an: "B" });
   assert.ok(aus.some(m => m.tat === "anfrage"));
   assert.doesNotMatch(await markt("einstellen"), /pausiert/);
+  const von = "2030-01-01T00:00:00Z", bis = "2030-01-01T00:00:03Z";
+  const event = { von, bis, text: "Marktpause", pause: ["bankkisten", "ladenkaeufe", "bankeinzahlungen"] };
+  for (const falsch of [{ marktwertMax: 0 }, { marktwertMax: 1.5 }, { events: [event, event] },
+    { events: [{ ...event, von: "2029-02-31T00:00:00Z" }] }, { events: [{ ...event, bis: von }] },
+    { events: [{ ...event, pause: ["constructor"] }] }, { events: [{ ...event, text: "" }] }])
+    assert.throws(() => pruefen(falsch));
+  writeFileSync(datei, JSON.stringify({ marktwertMax: 50, ladenverkaeufe: false, events: [event] }));
+  const start = Date.parse(von);
+  const normal = { ...offen, marktwertMax: 50, ladenverkaeufe: false };
+  assert.deepEqual(lesen(datei, start - 1), normal);
+  assert.deepEqual(lesen(datei, start), { ...normal, bankkisten: false, bankeinzahlungen: false, ladenkaeufe: false, eventText: event.text });
+  assert.deepEqual(lesen(datei, Date.parse(bis)), normal);
+  for (const art of ["kauf", "verkauf"]) {
+    const auftrag = menge => api.marktNachricht(sb, a, { tat: "einstellen", art, g: "erz_eisen", menge, preis: 5 });
+    assert.match(await auftrag(11), /höchstens 50/);
+    assert.doesNotMatch(await auftrag(10), /höchstens 50/);
+  }
   console.log("Spielschalter, Dateiwechsellogik und Handelswege geprüft.");
 } finally {
   rmSync(ordner, { recursive: true, force: true });

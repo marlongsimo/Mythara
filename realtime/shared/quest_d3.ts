@@ -7,6 +7,7 @@
  * Im Spiel (shared/quests.ts) seit 27.11. (Inhalte Phase 7/8, 806f3060 und a34079ee).
  * Stellen aus der Welt (#36, Region graufurt). Fischen meldet { art: "sammeln", ziel: "<fischart>" } wie in „Schilf und Schnur“. Liste: doku/quests/d-bausteine.md.
  */
+import { questInhalt } from "./quest_inhalt";
 import type { QuestDef, Bed } from "./questbau";
 
 export const D3 = "graufurt_wels_im_trueben";
@@ -16,12 +17,9 @@ const ALMA: [number, number] = [6700.5, 6542.5], HAFEN: [number, number] = [6717
 const HILFE = ["Drei Welse. Graufurter, aus dem Fährhafen – keine Bachlinge, keine Barsche. Die brauchen Geduld und Fischen 45.",
   "Dann an meinen Herd. Zwei Pasteten. Mehl brauchst du – das gute, aus Weidenhain. Hanne Kalk am Kornspeicher verkauft es, seit die Mühle wieder läuft.", "Und wenn sie mir schmecken, kommen sie auf die Karte."];
 
+const { buch, schritte } = questInhalt(D3);
 export const QUEST_D3: QuestDef = {
-  id: D3, titel: "Wels im Trüben", ort: "Graufurt · Fährhafen", start: "Sprich mit Alma Furtner vor der Taverne „Zur Furt“ in Graufurt.",
-  logNeu: "Vor der Taverne „Zur Furt“ in Graufurt steht die Wirtin und schimpft über leere Töpfe.",
-  logAngeboten: "Alma Furtner vor der Taverne „Zur Furt“ sucht noch jemanden, der Welse fängt und kocht.",
-  logAbgabe: "Bring Alma Furtner die zwei Welspasteten.",
-  logFertig: "Almas Welspastete steht auf der Karte der Taverne „Zur Furt“. Du kannst sie bei ihr kaufen.",
+  id: D3, ...buch,
   geber: "alma",
   figuren: [{ id: "alma", name: "Alma Furtner", modell: "npc.alma", x: ALMA[0], y: ALMA[1], blick: [0, 1] }],
   voraussetzungen: [
@@ -29,10 +27,8 @@ export const QUEST_D3: QuestDef = {
     { text: "Kochen 45", wenn: { skill: { k: "kochen", min: 45 } } },
   ],
   schritte: [
-    { id: "welse", text: "Drei Graufurter Welse fangen", ereignis: { art: "sammeln", ziel: "wels" }, anzahl: 3, wo: HAFEN,
-      log: "Fang am Fährhafen von Graufurt drei Graufurter Welse ({n:welse})." },
-    { id: "pasteten", text: "Zwei Welspasteten backen", ereignis: { art: "herstellen", rezept: "welspastete" }, anzahl: 2, nach: ["welse"], wo: ALMA,
-      log: "Back am Herd der Taverne „Zur Furt“ zwei Welspasteten ({n:pasteten}) – mit Mehl von Hanne Kalk aus Weidenhain." },
+    { id: "welse", ...schritte["welse"], ereignis: { art: "sammeln", ziel: "wels" }, anzahl: 3, wo: HAFEN },
+    { id: "pasteten", ...schritte["pasteten"], ereignis: { art: "herstellen", rezept: "welspastete" }, anzahl: 2, nach: ["welse"], wo: ALMA },
   ],
   /* Alma: Wirtin, schnell, spöttisch, kocht besser als sie redet – und redet viel. */
   dialoge: {
@@ -59,9 +55,5 @@ export const QUEST_D3: QuestDef = {
     },
   },
   schalter: { alma_pastete: FERTIG },
-  glueckwunsch: "Zu viel Salz. Aber gut. Die kommt auf die Karte.",
-  belohnungText: "Belohnung: Fischen 400, Kochen 400 XP, 60 Splitter · danach: Alma verkauft Welspastete",
-  /* Questprüfung 09.12.: eine Aufgabe, keine Quest – keine Questpunkte, kleine Belohnung */
-  belohnung: { berufe: { fischen: 400, kochen: 400 }, splitter: 60 },
   aufgabe: true, aufgabeSeit: "2026-12-09T18:00:00Z", punkte: 1, /* wer sie vorher fertig hatte, behält den Questpunkt */
 };

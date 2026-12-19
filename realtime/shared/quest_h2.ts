@@ -8,6 +8,7 @@
  * Lohn: Kochen 2.000 XP, 300 Splitter, 1 Questpunkt; danach das Käse-Rezept frei (Herd der Alm) und Afras Laden (Schalter afra_laden, Integration #118).
  * Bausteine (Systeme 8f50070c, shared/hochlande.ts): Ziegenmilch, Lab, Käselaib (kaeselaib), Rezept kaeselaib (Herd der Alm, Kochen 45, 3 Ziegenmilch + 1 Lab); Käsekeller mit Regal (Welt, Region kaesekeller).
  */
+import { questInhalt } from "./quest_inhalt";
 import type { QuestDef, Bed, QuestFigur, Option, Rede } from "./questbau";
 import { AFRA, METTE, BRUN, ALM } from "./quest_h_orte";
 import { H_QUESTS } from "./hochlande";
@@ -26,12 +27,9 @@ const HILFE = ["Vier sind's. Resi, Hansi, die Schecke und die Gretl. Irgendwo au
   "Lock sie, dann laufen sie dir nach. Rein in den Pferch, Gatter zu, dann melken.", "Und Lab brauch ich. Meins ist alle. Mette Heider unten in Heidrast hat welches, von ihren Schafen.",
   "Dann den Käse am Herd, und ab damit in den Keller zum Reifen. Und das Rad zur Passwacht, zu Brun. Die frieren da oben, und hungrig sind sie auch."];
 
+const { buch, schritte } = questInhalt(H2);
 export const QUEST_H2: QuestDef = {
-  id: H2, titel: "Käse für die Passwacht", ort: "Hohe Alm · Heidrast · Passwacht", start: "Sprich mit Sennerin Afra auf der Hohen Alm.",
-  logNeu: "Auf der Hohen Alm ruft eine Sennerin nach ihren Ziegen. Keine antwortet.",
-  logAngeboten: "Sennerin Afra auf der Hohen Alm vermisst vier Ziegen – und die Passwacht wartet auf ihren Käse.",
-  logAbgabe: "Brun an der Passwacht hat ihren Käse. Sag Afra Bescheid.",
-  logFertig: "Afras Ziegen stehen im Pferch, und an der Passwacht gibt es wieder Käse. Afra zeigt jedem, der fragt, wie man einen Käselaib macht.",
+  id: H2, ...buch,
   geber: "afra",
   figuren: [AFRA, METTE, BRUN, ...ZIEGE_FIG],
   voraussetzungen: [
@@ -39,20 +37,13 @@ export const QUEST_H2: QuestDef = {
     { text: "Kochen 45", wenn: { skill: { k: "kochen", min: 45 } } },
   ],
   schritte: [
-    ...ZIEGEN.map((id, i) => ({ id, text: "Die entlaufenen Ziegen locken", ereignis: { art: "antwort" as const }, bei: id, gruppe: "ziegen", wo: ALM.ziegen[i],
-      log: "Such Afras vier Ziegen auf den Wiesen rund um die Hohe Alm und lock sie zum Pferch ({n:ziegen})." })),
-    { id: "gatter", text: "Das Gatter am Pferch schließen", ereignis: { art: "objekt", id: "h2_gatter" }, nach: ZIEGEN, wo: ALM.gatter,
-      log: "Alle vier laufen hinter dir. Schließ das Gatter am Pferch hinter ihnen." },
-    { id: "melken", text: "Die Ziegen melken", ereignis: { art: "objekt", id: "h2_melken" }, nach: ["gatter"], wo: ALM.gatter,
-      log: "Die Ziegen sind im Pferch. Melk sie – drei Krüge Milch braucht Afra für einen Laib." },
-    { id: "lab", text: "Lab von Mette Heider holen", ereignis: { art: "antwort" }, bei: "mette",
-      log: "Afras Lab ist alle. Mette Heider in Heidrast, die Hirtin in den Fahlen Weiten, hat welches von ihren Schafen." },
-    { id: "kaese", text: "Am Herd der Alm einen Käselaib machen", ereignis: { art: "herstellen", rezept: "kaeselaib" }, nach: ["melken", "lab"], wo: ALM.herd,
-      log: "Drei Krüge Ziegenmilch und das Lab: Mach am Herd der Alm einen Käselaib (Kochen 45)." },
-    { id: "reifen", text: "Den Käse im Keller reifen lassen", ereignis: { art: "objekt", id: "kaeseregal" }, nach: ["kaese"], wo: ALM.regal,
-      log: "Unter der Käserei liegt der Käsekeller. Leg deinen Laib ins Regal und nimm dafür einen reifen mit – so macht es Afra immer." },
-    { id: "brun", text: "Den Käse zur Passwacht bringen", ereignis: { art: "antwort" }, nach: ["reifen"], bei: "brun",
-      log: "Bring den Käselaib zu Wächterin Brun an die Passwacht am Hochpass." },
+    ...ZIEGEN.map((id, i) => ({ id, ...schritte[id], ereignis: { art: "antwort" as const }, bei: id, gruppe: "ziegen", wo: ALM.ziegen[i] })),
+    { id: "gatter", ...schritte["gatter"], ereignis: { art: "objekt", id: "h2_gatter" }, nach: ZIEGEN, wo: ALM.gatter },
+    { id: "melken", ...schritte["melken"], ereignis: { art: "objekt", id: "h2_melken" }, nach: ["gatter"], wo: ALM.gatter },
+    { id: "lab", ...schritte["lab"], ereignis: { art: "antwort" }, bei: "mette" },
+    { id: "kaese", ...schritte["kaese"], ereignis: { art: "herstellen", rezept: "kaeselaib" }, nach: ["melken", "lab"], wo: ALM.herd },
+    { id: "reifen", ...schritte["reifen"], ereignis: { art: "objekt", id: "kaeseregal" }, nach: ["kaese"], wo: ALM.regal },
+    { id: "brun", ...schritte["brun"], ereignis: { art: "antwort" }, nach: ["reifen"], bei: "brun" },
   ],
   objekte: [
     { id: "h2_gatter", name: "Gatter am Pferch", x: ALM.gatter[0], y: ALM.gatter[1], modell: "stelle", tat: "benutzen", tatText: "Das Gatter schließen", weit: 3,
@@ -144,8 +135,5 @@ export const QUEST_H2: QuestDef = {
       { wenn: { ...LAEUFT, offen: ["melken"] }, text: "Erst brauchst du Milch. Die Ziegen sind noch nicht gemolken." }],
   } },
   schalter: { afra_laden: FERTIG },
-  glueckwunsch: "Brun hat gelächelt? Dann hast du ein Wunder vollbracht. Leb wohl, und komm wieder!",
-  belohnungText: "Belohnung: Kochen 2.000 XP, 300 Splitter · danach: Käselaibe am Herd selbst machen, Afras Laden auf der Hohen Alm",
-  belohnung: { berufe: { kochen: 2000 }, splitter: 300 },
   punkte: 1,
 };

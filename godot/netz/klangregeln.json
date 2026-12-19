@@ -1,0 +1,215 @@
+{
+  "format": 1,
+  "musik": {
+    "datei": "heiligtum.mp3",
+    "laut": 0.35
+  },
+  "umgebung": {
+    "wald": {
+      "datei": "cc0/umgebung_wald.ogg",
+      "laut": 0.6
+    },
+    "wind": {
+      "datei": "cc0/umgebung_wind.ogg",
+      "laut": 0.6
+    },
+    "wasser": {
+      "datei": "cc0/umgebung_wasser.ogg",
+      "laut": 0.6
+    },
+    "dorf": {
+      "datei": "cc0/umgebung_dorf.ogg",
+      "laut": 0.6
+    }
+  },
+  "effekte": {
+    "wuerfel": {
+      "dateien": [
+        "fx/wuerfel1.mp3",
+        "fx/wuerfel2.mp3",
+        "fx/wuerfel3.mp3",
+        "fx/wuerfel4.mp3"
+      ],
+      "laut": 0.75,
+      "ab_ms": 350
+    },
+    "hieb": {
+      "dateien": [
+        "fx/hieb.mp3"
+      ],
+      "laut": 0.7,
+      "ab_ms": 90
+    },
+    "zauber": {
+      "dateien": [
+        "fx/zauber.mp3"
+      ],
+      "laut": 0.6,
+      "ab_ms": 220
+    },
+    "heil": {
+      "dateien": [
+        "fx/heil.mp3"
+      ],
+      "laut": 0.8,
+      "ab_ms": 400
+    },
+    "schild": {
+      "dateien": [
+        "fx/schild.mp3"
+      ],
+      "laut": 0.7,
+      "ab_ms": 400
+    },
+    "schritt_gras": {
+      "dateien": [
+        "cc0/schritt_gras_1.ogg",
+        "cc0/schritt_gras_2.ogg",
+        "cc0/schritt_gras_3.ogg",
+        "cc0/schritt_gras_4.ogg"
+      ],
+      "laut": 0.55,
+      "ab_ms": 120
+    },
+    "schritt_stein": {
+      "dateien": [
+        "cc0/schritt_stein_1.ogg",
+        "cc0/schritt_stein_2.ogg",
+        "cc0/schritt_stein_3.ogg",
+        "cc0/schritt_stein_4.ogg"
+      ],
+      "laut": 0.55,
+      "ab_ms": 120
+    },
+    "schritt_holz": {
+      "dateien": [
+        "cc0/schritt_holz_1.ogg",
+        "cc0/schritt_holz_2.ogg",
+        "cc0/schritt_holz_3.ogg",
+        "cc0/schritt_holz_4.ogg"
+      ],
+      "laut": 0.55,
+      "ab_ms": 120
+    },
+    "klick": {
+      "dateien": [
+        "cc0/klick_1.ogg",
+        "cc0/klick_2.ogg"
+      ],
+      "laut": 0.5,
+      "ab_ms": 60
+    },
+    "fenster_auf": {
+      "dateien": [
+        "cc0/fenster_auf.ogg"
+      ],
+      "laut": 0.6,
+      "ab_ms": 150
+    },
+    "fenster_zu": {
+      "dateien": [
+        "cc0/fenster_zu.ogg"
+      ],
+      "laut": 0.6,
+      "ab_ms": 150
+    },
+    "beil_hieb": {
+      "dateien": [
+        "cc0/beil_hieb.ogg"
+      ],
+      "laut": 0.75,
+      "ab_ms": 300
+    },
+    "baum_faellt": {
+      "dateien": [
+        "cc0/baum_faellt.ogg"
+      ],
+      "laut": 0.8,
+      "ab_ms": 1500
+    },
+    "spitzhacke": {
+      "dateien": [
+        "cc0/spitzhacke.ogg"
+      ],
+      "laut": 0.75,
+      "ab_ms": 300
+    },
+    "erz": {
+      "dateien": [
+        "cc0/erz.ogg"
+      ],
+      "laut": 0.7,
+      "ab_ms": 500
+    },
+    "angel_aus": {
+      "dateien": [
+        "cc0/angel_aus.ogg"
+      ],
+      "laut": 0.7,
+      "ab_ms": 800
+    },
+    "fang": {
+      "dateien": [
+        "cc0/fang.ogg"
+      ],
+      "laut": 0.7,
+      "ab_ms": 800
+    },
+    "kraeuter": {
+      "dateien": [
+        "cc0/kraeuter.ogg"
+      ],
+      "laut": 0.7,
+      "ab_ms": 300
+    },
+    "stufenaufstieg": {
+      "dateien": [
+        "cc0/stufenaufstieg.ogg"
+      ],
+      "laut": 0.8,
+      "ab_ms": 1000
+    },
+    "quest_fertig": {
+      "dateien": [
+        "cc0/quest_fertig.ogg"
+      ],
+      "laut": 0.8,
+      "ab_ms": 1500
+    },
+    "beute": {
+      "dateien": [
+        "cc0/beute.ogg"
+      ],
+      "laut": 0.7,
+      "ab_ms": 200
+    },
+    "muenzen": {
+      "dateien": [
+        "cc0/muenzen.ogg"
+      ],
+      "laut": 0.7,
+      "ab_ms": 300
+    },
+    "teleport": {
+      "dateien": [
+        "cc0/teleport.ogg"
+      ],
+      "laut": 0.8,
+      "ab_ms": 1000
+    },
+    "boss_ansage": {
+      "dateien": [
+        "cc0/boss_ansage.ogg"
+      ],
+      "laut": 0.9,
+      "ab_ms": 1500
+    },
+    "spezial_warnung": {
+      "dateien": [
+        "cc0/spezial_warnung.ogg"
+      ],
+      "laut": 0.8,
+      "ab_ms": 800
+    }
+  }
+}

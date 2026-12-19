@@ -10,6 +10,7 @@
  * Im Spiel (shared/quests.ts) seit 27.11. (Phase 6, Federmutter #116, Gegenstände ffb6891f).
  * und auf Figuren in mehreren Quests (Hedda auch in „Miras Rezeptbuch“ und C3). Liste: doku/quests/c-bausteine.md.
  */
+import { questInhalt } from "./quest_inhalt";
 import type { QuestDef, QuestObjekt, Bed, Sperre } from "./questbau";
 import { C1 } from "./quest_c1";
 
@@ -34,12 +35,9 @@ const stein = (k: keyof typeof STEINE, text: string, sonst: Sperre[]): QuestObje
   tatText: "Den Stein berühren", weit: 2.5, text, schon: "Die Spirale auf dem Stein leuchtet still.", sonst: [{ wenn: NEU, text: "Ein Stein voller Spiralen, kalt und feucht." }, { wenn: FERTIG, text: "Die Spirale leuchtet still." }, ...sonst] });
 const SILBEN_FERTIG: Bed = { erledigt: ["silben"] };
 
+const { buch, schritte } = questInhalt(C2);
 export const QUEST_C2: QuestDef = {
-  id: C2, titel: "Der Gesang der Spiralsteine", ort: "Rabenmoor · Aschenwerth", start: "Sprich mit Mutter Hedda vor ihrer Hütte in Rabenmoor.",
-  logNeu: "Mutter Hedda hat Ebbo bei sich aufgenommen und hört ihm seit zwei Nächten zu. Sie hat etwas herausgehört.",
-  logAngeboten: "Mutter Hedda in Rabenmoor wartet mit dem Wachs und einem Lied, das man nicht mitsingen soll.",
-  logAbgabe: "Federmutter Ravena ist gefallen, die Gruft auf Aschenwerth steht offen. Geh zurück zu Mutter Hedda.",
-  logFertig: "Unter der Gruft auf Aschenwerth liegt der Rabengrund. Dort sind die Verschwundenen – alle. Auch Liske, Ivos Schwester.",
+  id: C2, ...buch,
   geber: "hedda",
   figuren: [{ id: "hedda", name: "Mutter Hedda", modell: "npc.hedda", x: HEDDA[0], y: HEDDA[1], blick: [1, 0] }],
   voraussetzungen: [
@@ -47,26 +45,16 @@ export const QUEST_C2: QuestDef = {
     { text: "Defense 25", wenn: { skill: { k: "defense", min: 25 } } },
   ],
   schritte: [
-    { id: "lauschen_moor", text: "Am Steinkreis im Moor lauschen", ereignis: { art: "objekt", id: "c2_kreis_moor" }, gruppe: "lauschen", wo: KREIS_MOOR,
-      log: "Lausch an beiden Steinkreisen, wenn der Orden singt – im Moor und auf Aschenwerth ({n:lauschen}). Mit Wachs in den Ohren und der Kapuze auf dem Kopf." },
-    { id: "lauschen_insel", text: "Am Steinkreis auf Aschenwerth lauschen", ereignis: { art: "objekt", id: "c2_kreis_insel" }, gruppe: "lauschen", wo: KREIS_INSEL,
-      log: "Lausch an beiden Steinkreisen, wenn der Orden singt – im Moor und auf Aschenwerth ({n:lauschen}). Mit Wachs in den Ohren und der Kapuze auf dem Kopf." },
-    { id: "siegel", text: "Drei Federsiegel von Akoluthen", ereignis: { art: "aufheben", g: "federsiegel" }, anzahl: 3, wo: AKOLUTHEN,
-      log: "Die Akoluthen auf Aschenwerth tragen Federsiegel. Nimm drei an dich ({n:siegel}). Sie durchschauen deine Kapuze." },
-    { id: "silben", text: "Mit Hedda die Silben zusammensetzen", ereignis: { art: "antwort" }, nach: [...LAUSCHEN, "siegel"], bei: "hedda",
-      log: "Geh mit dem, was du gehört hast, zu Mutter Hedda. Sie setzt die Silben mit dir zusammen." },
-    { id: "mond", text: "Die Spiralsteine in der richtigen Reihenfolge berühren", ereignis: { art: "objekt", id: "c2_mond" }, nach: ["silben"], gruppe: "steine", wo: [STEINE.mond[0], STEINE.mond[1]],
-      log: "Berühr die Spiralsteine am Kreis auf Aschenwerth in der Reihenfolge, die ihr gefunden habt ({n:steine})." },
-    { id: "welle", text: "Die Spiralsteine in der richtigen Reihenfolge berühren", ereignis: { art: "objekt", id: "c2_welle" }, nach: ["mond"], gruppe: "steine", wo: [STEINE.welle[0], STEINE.welle[1]],
-      log: "Berühr die Spiralsteine am Kreis auf Aschenwerth in der Reihenfolge, die ihr gefunden habt ({n:steine})." },
-    { id: "feder", text: "Die Spiralsteine in der richtigen Reihenfolge berühren", ereignis: { art: "objekt", id: "c2_feder" }, nach: ["welle"], gruppe: "steine", wo: [STEINE.feder[0], STEINE.feder[1]],
-      log: "Berühr die Spiralsteine am Kreis auf Aschenwerth in der Reihenfolge, die ihr gefunden habt ({n:steine})." },
-    { id: "auge", text: "Die Spiralsteine in der richtigen Reihenfolge berühren", ereignis: { art: "objekt", id: "c2_auge" }, nach: ["feder"], gruppe: "steine", wo: [STEINE.auge[0], STEINE.auge[1]],
-      log: "Berühr die Spiralsteine am Kreis auf Aschenwerth in der Reihenfolge, die ihr gefunden habt ({n:steine})." },
-    { id: "abstieg", text: "Unter den Steinkreis hinabsteigen", ereignis: { art: "betreten", region: "federmutter_kammer" }, nach: ["auge"], wo: ABSTIEG,
-      log: "Mitten im Steinkreis von Aschenwerth hat sich der Boden geöffnet. Steig hinab ins Nest – du gehst allein." },
-    { id: "ravena", text: "Federmutter Ravena besiegen", ereignis: { art: "erlegen", typ: "federmutter" }, nach: ["abstieg"], wo: NEST,
-      log: "Im Nest unter dem Steinkreis hebt Federmutter Ravena den Kopf. Sie wechselt zwischen Stab, Bogen und Speer – schau auf ihre Waffe." },
+    { id: "lauschen_moor", ...schritte["lauschen_moor"], ereignis: { art: "objekt", id: "c2_kreis_moor" }, gruppe: "lauschen", wo: KREIS_MOOR },
+    { id: "lauschen_insel", ...schritte["lauschen_insel"], ereignis: { art: "objekt", id: "c2_kreis_insel" }, gruppe: "lauschen", wo: KREIS_INSEL },
+    { id: "siegel", ...schritte["siegel"], ereignis: { art: "aufheben", g: "federsiegel" }, anzahl: 3, wo: AKOLUTHEN },
+    { id: "silben", ...schritte["silben"], ereignis: { art: "antwort" }, nach: [...LAUSCHEN, "siegel"], bei: "hedda" },
+    { id: "mond", ...schritte["mond"], ereignis: { art: "objekt", id: "c2_mond" }, nach: ["silben"], gruppe: "steine", wo: [STEINE.mond[0], STEINE.mond[1]] },
+    { id: "welle", ...schritte["welle"], ereignis: { art: "objekt", id: "c2_welle" }, nach: ["mond"], gruppe: "steine", wo: [STEINE.welle[0], STEINE.welle[1]] },
+    { id: "feder", ...schritte["feder"], ereignis: { art: "objekt", id: "c2_feder" }, nach: ["welle"], gruppe: "steine", wo: [STEINE.feder[0], STEINE.feder[1]] },
+    { id: "auge", ...schritte["auge"], ereignis: { art: "objekt", id: "c2_auge" }, nach: ["feder"], gruppe: "steine", wo: [STEINE.auge[0], STEINE.auge[1]] },
+    { id: "abstieg", ...schritte["abstieg"], ereignis: { art: "betreten", region: "federmutter_kammer" }, nach: ["auge"], wo: ABSTIEG },
+    { id: "ravena", ...schritte["ravena"], ereignis: { art: "erlegen", typ: "federmutter" }, nach: ["abstieg"], wo: NEST },
   ],
   objekte: [
     { id: "c2_kreis_moor", name: "Steinkreis im Moor", x: KREIS_MOOR[0], y: KREIS_MOOR[1], modell: "stelle", tat: "untersuchen", tatText: "Lauschen", weit: 4,
@@ -126,8 +114,5 @@ export const QUEST_C2: QuestDef = {
   beute: { c2_federsiegel: { phase: ["laeuft"], offen: ["silben"] } },
   /* Nest der Federmutter (shared/bosse.ts): in der Quest allein und schwächer, danach öffentlich oder eigene Instanz. Die Gruft öffnet sich nach dem Kreis (Abstieg in den Rabengrund, C3). */
   schalter: { gruft_offen: [FERTIG, { erledigt: ["auge"] }], federmutter_kammer: { phase: ["laeuft"], erledigt: ["auge"], offen: ["ravena"] }, federmutter_danach: FERTIG },
-  glueckwunsch: "Der Gesang ist still. Gut gemacht, Kind. Das sag ich nicht oft.",
-  belohnungText: "Belohnung: die Rabenbeinschützer, Fernkampf 800, Magie 600, Defense 800 XP · danach: der Abstieg durch die Gruft in den Rabengrund",
-  belohnung: { xp: { fernkampf: 800, magie: 600, defense: 800 }, gegenstaende: [{ g: "rabenbeinschuetzer" }] },
   punkte: 1,
 };

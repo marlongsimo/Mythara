@@ -9,6 +9,7 @@
  * Die Waffe bekommt man vor den Probeschüssen (Folge.geben) – geschossen wird mit ihr; der Abschluss bucht XP, Splitter und Questpunkte.
  * Neu (Integration): Gegenstände eibenbogen_hartwig, lindenstab (Werte oben, Modelle Mondlangbogen bzw. Hirtenstab, Bild von Figuren); Gegnerfamilien „wild“ und „untot“ in config.ts (familie, wie „wald“).
  */
+import { questInhalt } from "./quest_inhalt";
 import type { QuestDef, Bed, QuestFigur, Voraussetzung, Option } from "./questbau";
 import { A1 } from "./quest_a1";
 /* Questprüfung 09.12.: Bogen und Stab enden mit Treffern an der Zielscheibe – die steht erst nach „Sehnen für den Wachturm“ */
@@ -34,26 +35,18 @@ const IRRLICHTER: Feld = [6372, 6669.5];             /* Irrlichter im Rabenmoor 
 
 /* ══════════════ „Hartwigs Eibenbogen“ ══════════════ */
 export const WAFFE_BOGEN = "nordwald_hartwigs_eibenbogen";
+const quest_eibenbogenDaten = questInhalt(WAFFE_BOGEN);
 export const QUEST_EIBENBOGEN: QuestDef = {
-  id: WAFFE_BOGEN, titel: "Hartwigs Eibenbogen", ort: "Nordwald · Waldweg · Rabenmoor · Waldmark", start: "Sprich mit Förster Hartwig am Waldrand der Waldmark.",
-  logNeu: "Förster Hartwig wiegt einen alten Bogen in der Hand. Die Sehne ist gerissen, das Holz hat einen Riss.",
-  logAngeboten: "Förster Hartwig will einen neuen Bogen bauen – einen, der zu einem Jäger passt.",
-  logAbgabe: "Der Eibenbogen schießt, wohin du zielst. Sag Hartwig Bescheid.",
-  logFertig: "Hartwigs Eibenbogen gehört jetzt dir. Er hat schon drei Jäger überlebt – und jedes Tier im Wald kennt ihn.",
+  id: WAFFE_BOGEN, ...quest_eibenbogenDaten.buch,
   geber: "foerster",
   figuren: [HARTWIG, HEDDA],
   voraussetzungen: [HELD25, ZIELSCHEIBE, { text: "Fernkampf 30", wenn: { skill: { k: "fernkampf", min: 30 } } }],
   schritte: [
-    { id: "eibe", text: "Einen Eibenstamm am Waldweg fällen", ereignis: { art: "sammeln", ziel: "eibe" }, wo: EIBE,
-      log: "Hartwig braucht Eibenholz, gerade gewachsen. Am Waldweg steht eine alte Eibe. Fäll einen Stamm." },
-    { id: "sehne", text: "Eine Bogensehne an der Werkbank drehen", ereignis: { art: "herstellen", rezept: "bogensehne" }, wo: "werkbank",
-      log: "Dreh an einer Werkbank aus Flachs eine Bogensehne." },
-    { id: "federn", text: "Rabenfedern bei Mutter Hedda holen", ereignis: { art: "antwort" }, bei: "hedda",
-      log: "Für die Befiederung der Pfeile will Hartwig Rabenfedern – die besten hat Mutter Hedda im Rabenmoor. Sie tauscht gegen zwei Moorglöckchen." },
-    { id: "bauen", text: "Hartwig den Bogen bauen lassen", ereignis: { art: "antwort" }, nach: ["eibe", "sehne", "federn"], bei: "foerster",
-      log: "Eibenholz, Sehne, Federn: Bring alles zu Hartwig. Er baut den Bogen." },
-    { id: "schiessen", text: "Drei Treffer mit dem Eibenbogen an der Zielscheibe", ereignis: { art: "treffen", ziel: "zielscheibe", waffe: "fern" }, anzahl: 3, nach: ["bauen"], wo: SCHEIBEN,
-      log: "Leg den Eibenbogen an und triff dreimal die Zielscheibe der Waldmark ({n:schiessen})." },
+    { id: "eibe", ...quest_eibenbogenDaten.schritte["eibe"], ereignis: { art: "sammeln", ziel: "eibe" }, wo: EIBE },
+    { id: "sehne", ...quest_eibenbogenDaten.schritte["sehne"], ereignis: { art: "herstellen", rezept: "bogensehne" }, wo: "werkbank" },
+    { id: "federn", ...quest_eibenbogenDaten.schritte["federn"], ereignis: { art: "antwort" }, bei: "hedda" },
+    { id: "bauen", ...quest_eibenbogenDaten.schritte["bauen"], ereignis: { art: "antwort" }, nach: ["eibe", "sehne", "federn"], bei: "foerster" },
+    { id: "schiessen", ...quest_eibenbogenDaten.schritte["schiessen"], ereignis: { art: "treffen", ziel: "zielscheibe", waffe: "fern" }, anzahl: 3, nach: ["bauen"], wo: SCHEIBEN },
   ],
   /* Hartwig: Förster, ruhig, spricht über den Wald wie über einen alten Freund. Hedda: tauscht nie umsonst. */
   dialoge: {
@@ -96,34 +89,23 @@ export const QUEST_EIBENBOGEN: QuestDef = {
       ],
     },
   },
-  glueckwunsch: "Er singt, wenn du ihn spannst. Das hat er bei mir nie getan. Gut gemacht.",
-  belohnungText: "Belohnung: Hartwigs Eibenbogen (Fernkampf 30, +15 % gegen Wildtiere), Fernkampf 2.000, Holzfällerei 800 XP, 300 Splitter",
-  belohnung: { xp: { fernkampf: 2000 }, berufe: { holzfaellerei: 800 }, splitter: 300 },
   punkte: 2,
 };
 
 /* ══════════════ „Der Stab der Linde“ ══════════════ */
 export const WAFFE_STAB = "weidenhain_der_stab_der_linde";
+const quest_lindenstabDaten = questInhalt(WAFFE_STAB);
 export const QUEST_LINDENSTAB: QuestDef = {
-  id: WAFFE_STAB, titel: "Der Stab der Linde", ort: "Weidenhain · Rabenmoor · Waldmark", start: "Sprich mit Agnes an der alten Linde in Weidenhain.",
-  logNeu: "An der alten Linde in Weidenhain hängt ein Zweig, der im Dunkeln leise leuchtet. Agnes lässt niemanden in seine Nähe.",
-  logAngeboten: "Agnes will aus dem leuchtenden Zweig der Linde einen Stab machen – für jemanden, der Splitter binden kann.",
-  logAbgabe: "Der Lindenstab trifft, wohin du willst. Sag Agnes Bescheid.",
-  logFertig: "Der Stab der Linde gehört jetzt dir. In ihm schläft ein wenig vom Licht des Bindesteins – und was nicht leben sollte, fürchtet es.",
+  id: WAFFE_STAB, ...quest_lindenstabDaten.buch,
   geber: "agnes",
   figuren: [AGNES, MIRA],
   voraussetzungen: [HELD25, ZIELSCHEIBE, { text: "Magie 30", wenn: { skill: { k: "magie", min: 30 } } }, { text: "Splitterbinden 20", wenn: { skill: { k: "splitterbinden", min: 20 } } }],
   schritte: [
-    { id: "zweig", text: "Den leuchtenden Zweig der Linde nehmen", ereignis: { art: "objekt", id: "ws_zweig" }, wo: LINDE_ZWEIG,
-      log: "Agnes erlaubt dir, den leuchtenden Zweig von der alten Linde zu nehmen. Vorsichtig." },
-    { id: "lichter", text: "Drei Irrlichter im Rabenmoor einfangen", ereignis: { art: "sammeln", ziel: "irrlicht" }, anzahl: 3, wo: IRRLICHTER,
-      log: "Der Zweig braucht Licht, sonst erlischt er. Fang im Rabenmoor drei Irrlichter ein (Splitterbinden 20, {n:lichter})." },
-    { id: "mira", text: "Mira Kräuterlieb den Zweig binden lassen", ereignis: { art: "antwort" }, nach: ["zweig"], bei: "mira",
-      log: "Damit der Zweig nicht bricht, muss er gebunden werden. Mira Kräuterlieb in der Waldmark weiß, wie – mit einem Heiltrank als Sud." },
-    { id: "weihen", text: "Den Stab am Bindestein weihen", ereignis: { art: "objekt", id: "ws_bindestein" }, nach: ["lichter", "mira"], wo: BINDESTEIN,
-      log: "Leg den gebundenen Zweig und die Irrlichter auf den Bindestein an der Linde." },
-    { id: "zaubern", text: "Drei Treffer mit Magie an der Zielscheibe", ereignis: { art: "treffen", ziel: "zielscheibe", waffe: "magie" }, anzahl: 3, nach: ["weihen"], wo: SCHEIBEN,
-      log: "Nimm den Lindenstab und triff dreimal mit Magie die Zielscheibe der Waldmark ({n:zaubern})." },
+    { id: "zweig", ...quest_lindenstabDaten.schritte["zweig"], ereignis: { art: "objekt", id: "ws_zweig" }, wo: LINDE_ZWEIG },
+    { id: "lichter", ...quest_lindenstabDaten.schritte["lichter"], ereignis: { art: "sammeln", ziel: "irrlicht" }, anzahl: 3, wo: IRRLICHTER },
+    { id: "mira", ...quest_lindenstabDaten.schritte["mira"], ereignis: { art: "antwort" }, nach: ["zweig"], bei: "mira" },
+    { id: "weihen", ...quest_lindenstabDaten.schritte["weihen"], ereignis: { art: "objekt", id: "ws_bindestein" }, nach: ["lichter", "mira"], wo: BINDESTEIN },
+    { id: "zaubern", ...quest_lindenstabDaten.schritte["zaubern"], ereignis: { art: "treffen", ziel: "zielscheibe", waffe: "magie" }, anzahl: 3, nach: ["weihen"], wo: SCHEIBEN },
   ],
   objekte: [
     { id: "ws_zweig", name: "Leuchtender Zweig", x: LINDE_ZWEIG[0], y: LINDE_ZWEIG[1], modell: "stelle", tat: "benutzen", tatText: "Den Zweig nehmen", weit: 2.5,
@@ -170,8 +152,5 @@ export const QUEST_LINDENSTAB: QuestDef = {
       ],
     },
   },
-  glueckwunsch: "Die Linde hat dir ihren Zweig gegeben. Das tut sie nicht für jeden.",
-  belohnungText: "Belohnung: Der Stab der Linde (Magie 30, +15 % gegen Untote und Rabenorden), Magie 2.000, Splitterbinden 800 XP, 300 Splitter",
-  belohnung: { xp: { magie: 2000 }, berufe: { splitterbinden: 800 }, splitter: 300 },
   punkte: 2,
 };

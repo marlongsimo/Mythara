@@ -11,6 +11,7 @@
  * Sammelziel „wurmacker“ (Ertrag wurm), Fischen meldet „sammeln“ mit der Fischart als Ziel („bachling“), Rezept „fisch_bachling_gebraten“ (Station Feuer),
  * Gegenstände angelrute, wurm, fisch_bachling_roh, fisch_bachling_gebraten.
  */
+import { questInhalt } from "./quest_inhalt";
 import type { QuestDef, Bed, Geben } from "./questbau";
 import { SCHILFSEE, EBBA } from "./quest_s_orte";
 
@@ -27,33 +28,23 @@ const WUERMER: Geben[] = Array.from({ length: 20 }, () => ({ g: "wurm", name: "e
 const HILFE_HECHT = ["Drei Mühlbarsche. Lebend, als Köder. Der Alte frisst keine Würmer, der ist nicht dumm.",
   "Dann an den Steg. Und warten. Lange. Er beißt, wenn er will, nicht wenn du willst.", "Hast du ihn – zeig ihn Lambert in Weidenhain. Sonst glaubt der mir wieder nicht. Dann kommt er an meine Wand."];
 
+const { buch, schritte } = questInhalt(SCHILF);
 export const QUEST_SCHILF: QuestDef = {
-  id: SCHILF, titel: "Schilf und Schnur", ort: "Einführung in Fischen und Kochen · Weidenhain · Schilfsee", start: "Sprich mit Lambert Schilf am Mühlgraben in Weidenhain.",
-  logNeu: "Am Mühlgraben in Weidenhain sitzt ein Mann im Schilf und rührt sich nicht. Nur die Angelschnur zittert.",
-  logAngeboten: "Lambert Schilf am Mühlgraben in Weidenhain würde dir das Angeln zeigen. Er sitzt noch da. Er sitzt immer da.",
-  logAbgabe: "Lambert hat ihn gesehen. Bring den alten Hecht zu Ebba Ried an den Schilfsee.",
-  logFertig: "Lambert Schilf hat dir das Angeln gezeigt, und der alte Hecht hängt an der Wand der Reusenkate am Schilfsee. Bachlinge beißen im Mühlgraben, am Bach der Obstwiesen und im Ried am Moorrand. Braten kannst du sie an jedem Feuer.",
+  id: SCHILF, ...buch,
   geber: "lambert", abgabe: "ebba",
   figuren: [{ id: "lambert", name: "Lambert Schilf", modell: "npc.lambert", x: LAMBERT[0], y: LAMBERT[1], blick: [1, 0] }, EBBA],
   voraussetzungen: [{ text: "„Die gesperrte Straße“ abgeschlossen", wenn: { quest: { id: "die_gesperrte_strasse", phase: ["fertig"] } } }],
   schritte: [
     /* „Der alte Hecht“ – die alten Schritte dieser Kennung, vorn in alter Reihenfolge */
-    { id: "koeder", text: "Drei Mühlbarsche fangen", ereignis: { art: "sammeln", ziel: "muehlbarsch" }, anzahl: 3, nach: ["kosten"], wo: SCHILFSEE.steg,
-      log: "Lambert schickt dich zu Ebba Ried an den Schilfsee. Fang dort drei Mühlbarsche als Köder – sie beißen ab Fischen 10 ({n:koeder})." },
-    { id: "hecht", text: "Den alten Hecht fangen", ereignis: { art: "sammeln", ziel: "alter_hecht" }, nach: ["koeder"], wo: SCHILFSEE.steg,
-      log: "Angle am Steg des Schilfsees nach dem alten Hecht. Er beißt selten. Sehr selten." },
-    { id: "lambert", text: "Lambert den Hecht zeigen", ereignis: { art: "antwort" }, nach: ["hecht"], bei: "lambert", wo: "lambert",
-      log: "Zeig den alten Hecht Lambert Schilf am Mühlgraben in Weidenhain. Er glaubt es sonst nicht." },
+    { id: "koeder", ...schritte["koeder"], ereignis: { art: "sammeln", ziel: "muehlbarsch" }, anzahl: 3, nach: ["kosten"], wo: SCHILFSEE.steg },
+    { id: "hecht", ...schritte["hecht"], ereignis: { art: "sammeln", ziel: "alter_hecht" }, nach: ["koeder"], wo: SCHILFSEE.steg },
+    { id: "lambert", ...schritte["lambert"], ereignis: { art: "antwort" }, nach: ["hecht"], bei: "lambert", wo: "lambert" },
     /* früher „Schilf und Schnur“ (weidenhain_schilf_und_schnur) – in der Geschichte zuerst, hier hinten angehängt (Umrechnung #307) */
-    { id: "wuermer", text: "Würmer graben", ereignis: { art: "sammeln", ziel: "wurmacker" }, anzahl: 3, wo: ACKER,
-      log: "Grab auf den Äckern des Osthofs nach Würmern ({n:wuermer})." },
-    { id: "fang", text: "Drei Bachlinge fangen", ereignis: { art: "sammeln", ziel: "bachling" }, anzahl: 3, nach: ["wuermer"], wo: GRABEN,
-      log: "Fang im Mühlgraben von Weidenhain drei Bachlinge – Angelrute und Würmer im Rucksack ({n:fang})." },
-    { id: "braten", text: "Einen Bachling am Erntefeuer braten", ereignis: { art: "herstellen", rezept: "fisch_bachling_gebraten" }, nach: ["fang"], wo: FEUER,
-      log: "Brat einen Bachling am Erntefeuer auf dem Dorfplatz von Weidenhain. Verbrennt er, versuch es mit dem nächsten." },
+    { id: "wuermer", ...schritte["wuermer"], ereignis: { art: "sammeln", ziel: "wurmacker" }, anzahl: 3, wo: ACKER },
+    { id: "fang", ...schritte["fang"], ereignis: { art: "sammeln", ziel: "bachling" }, anzahl: 3, nach: ["wuermer"], wo: GRABEN },
+    { id: "braten", ...schritte["braten"], ereignis: { art: "herstellen", rezept: "fisch_bachling_gebraten" }, nach: ["fang"], wo: FEUER },
     /* neu beim Umbau: früher die Abgabe von „Schilf und Schnur“ („(abgabe)“ in nimmtAuf) */
-    { id: "kosten", text: "Lambert den Bachling kosten lassen", ereignis: { art: "antwort" }, nach: ["braten"], bei: "lambert", wo: "lambert",
-      log: "Bring den gebratenen Bachling Lambert Schilf am Mühlgraben in Weidenhain." },
+    { id: "kosten", ...schritte["kosten"], ereignis: { art: "antwort" }, nach: ["braten"], bei: "lambert", wo: "lambert" },
   ],
   /* Lambert: leise, langsam, redet über Fische wie über Nachbarn. Kein Satz zu viel – der Graben hört mit. Je Schritt eine eigene Begrüßung. */
   dialoge: {
@@ -125,9 +116,6 @@ export const QUEST_SCHILF: QuestDef = {
   schalter: { s3_trophaee: FERTIG },
   /* Der alte Hecht an der Wand der Reusenkate (6435 | 7184), sichtbar nach der Quest (#134, QuestDef.deko) */
   deko: [{ id: "trophaee_hecht", glb: "img/objekte3d/sueden/trophaee_hecht.glb", x: 6435, y: 7184, h: 1.6, dreh: 90, sichtbar: FERTIG }],
-  glueckwunsch: "Da hängt er, der Alte. Anderthalb Ellen. Na gut, zwei. Und Lambert sagt: Du angelst jetzt. Allein.",
-  belohnungText: "Belohnung: Fischen 850 und Kochen 120 XP, 80 Splitter, 20 Würmer · Lambert gibt dir seine alte Angelrute, wenn du keine hast · danach: der alte Hecht an der Wand der Reusenkate",
-  belohnung: { berufe: { fischen: 850, kochen: 120 }, splitter: 80, gegenstaende: [{ g: "wurm", n: 20 }] },
   punkte: 2,
   /* Questprüfung 09.12. (#307): „weidenhain_schilf_und_schnur“ ist hier aufgegangen – alte Stände rechnet der Motor beim Login um; „(abgabe)“ = die alte Abgabe von A, gesetzt, wenn A fertig war */
   nimmtAuf: [{ id: "weidenhain_schilf_und_schnur", punkte: 1, schritte: [{ alt: "wuermer", neu: "wuermer", anzahl: 3 }, { alt: "fang", neu: "fang", anzahl: 3 }, { alt: "braten", neu: "braten" }, { alt: "(abgabe)", neu: "kosten" }] }],

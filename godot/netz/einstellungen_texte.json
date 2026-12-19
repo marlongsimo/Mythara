@@ -22,7 +22,8 @@
   "chat": "Sprechblase bei Chat",
   "effekte": "Effekte",
   "aktionen": "Langdruck-Menü",
-  "server": "Server-Merkmale (Notschalter)"
+  "server": "Server-Merkmale (Notschalter)",
+  "weltbild": "Weltansicht und Vorspann"
  },
  "werte": {
   "tipp.figur": {
@@ -569,6 +570,431 @@
   },
   "server.aus": {
    "text": "Merkmale, die die App nicht nutzt (Notschalter)"
+  },
+  "fenster.leistenabstand": {
+   "text": "Abstand des Seitenfensters zur Knopfleiste",
+   "min": 2,
+   "max": 16,
+   "schritt": 1,
+   "einheit": "CSS-Punkte"
+  },
+  "fenster.bank.rucksack_abstand": {
+   "text": "Abstand zum Rucksack",
+   "min": 2,
+   "max": 18,
+   "schritt": 1,
+   "einheit": "CSS-Punkte"
+  },
+  "fenster.laden.rucksack_abstand": {
+   "text": "Abstand zum Rucksack",
+   "min": 2,
+   "max": 18,
+   "schritt": 1,
+   "einheit": "CSS-Punkte"
+  },
+  "fenster.handel.rucksack_abstand": {
+   "text": "Abstand zum Rucksack",
+   "min": 2,
+   "max": 18,
+   "schritt": 1,
+   "einheit": "CSS-Punkte"
+  },
+  "fenster.max_faktor": {
+   "text": "Maximale Vergrößerung der Lederfenster",
+   "min": 1,
+   "max": 1.8,
+   "schritt": 0.05,
+   "einheit": "Faktor"
+  },
+  "fenster.hoehenreserve": {
+   "text": "Freiraum für die Höhenanpassung der Lederfenster",
+   "min": 8,
+   "max": 64,
+   "schritt": 1,
+   "einheit": "HUD-Punkte"
+  },
+  "fenster.unten": {
+   "text": "Unterer Rand der Standardfenster",
+   "min": 0,
+   "max": 20,
+   "schritt": 1,
+   "einheit": "HUD-Punkte"
+  },
+  "fenster.seite_unten": {
+   "text": "Unterer Rand der Seitenfenster",
+   "min": 0,
+   "max": 22,
+   "schritt": 1,
+   "einheit": "HUD-Punkte"
+  },
+  "fenster.meldung.dauer": {
+   "text": "Anzeigedauer einer Kurzmeldung",
+   "min": 1,
+   "max": 12,
+   "schritt": 0.1,
+   "einheit": "s"
+  },
+  "fenster.meldung.unten": {
+   "text": "Abstand der Kurzmeldung zum unteren Rand",
+   "min": 32,
+   "max": 175,
+   "schritt": 1,
+   "einheit": "HUD-Punkte"
+  },
+  "fenster.meldung.schrift": {
+   "text": "Schriftgröße der Kurzmeldung",
+   "min": 12,
+   "max": 26,
+   "schritt": 1,
+   "einheit": "px"
+  },
+  "dialog.ursprung": {
+   "text": "Einzug des Gesprächs von links und oben",
+   "min": 2,
+   "max": 25,
+   "schritt": 0.1,
+   "einheit": "CSS-Punkte"
+  },
+  "dialog.pad_o": {
+   "text": "Innenrand oben und unten",
+   "min": 4,
+   "max": 16,
+   "schritt": 1,
+   "einheit": "CSS-Punkte"
+  },
+  "dialog.pad_l": {
+   "text": "Innenrand links",
+   "min": 6,
+   "max": 24,
+   "schritt": 1,
+   "einheit": "CSS-Punkte"
+  },
+  "dialog.pad_r": {
+   "text": "Innenrand rechts",
+   "min": 30,
+   "max": 54,
+   "schritt": 1,
+   "einheit": "CSS-Punkte"
+  },
+  "dialog.bild": {
+   "text": "Größe des Porträts",
+   "min": 50,
+   "max": 96,
+   "schritt": 1,
+   "einheit": "CSS-Punkte"
+  },
+  "dialog.gap": {
+   "text": "Abstand zwischen Porträt und Text",
+   "min": 4,
+   "max": 20,
+   "schritt": 1,
+   "einheit": "CSS-Punkte"
+  },
+  "dialog.antwort_seite": {
+   "text": "Seitlicher Innenrand kompakter Antworten",
+   "min": 3,
+   "max": 14,
+   "schritt": 1,
+   "einheit": "CSS-Punkte"
+  },
+  "dialog.antwort_abstand": {
+   "text": "Abstand kompakter Antworten",
+   "min": 2,
+   "max": 10,
+   "schritt": 1,
+   "einheit": "CSS-Punkte"
+  },
+  "fenster.aktionsmenue.zeilenhoehe": {
+   "text": "Höhe der Aktionsknöpfe",
+   "min": 30,
+   "max": 40,
+   "schritt": 1,
+   "einheit": "CSS-Punkte"
+  },
+  "fenster.aktionsmenue.abstand": {
+   "text": "Abstand der Aktionsknöpfe",
+   "min": 2,
+   "max": 8,
+   "schritt": 1,
+   "einheit": "CSS-Punkte"
+  },
+  "fenster.aktionsmenue.gruppenabstand": {
+   "text": "Abstand vor einem weiteren Gruppentitel",
+   "min": 2,
+   "max": 12,
+   "schritt": 1,
+   "einheit": "CSS-Punkte"
+  },
+  "fenster.aktionsmenue.rand": {
+   "text": "Abstand zum Bildschirmrand",
+   "min": 2,
+   "max": 16,
+   "schritt": 1,
+   "einheit": "CSS-Punkte"
+  },
+  "fenster.aktionsmenue.versatz": {
+   "text": "Abstand zum Finger",
+   "min": 0,
+   "max": 30,
+   "schritt": 1,
+   "einheit": "CSS-Punkte"
+  },
+  "fenster.aktionsmenue.radius": {
+   "text": "Suchradius für Figuren beim langen Drücken",
+   "min": 24,
+   "max": 110,
+   "schritt": 1,
+   "einheit": "px"
+  },
+  "fenster.aktionsmenue.figuren": {
+   "text": "Maximal angezeigte Figuren",
+   "min": 1,
+   "max": 5,
+   "schritt": 1,
+   "einheit": "Figuren"
+  },
+  "fenster.karte.zoom_welt": {
+   "text": "Kartenzoom – Welt",
+   "min": 0.3,
+   "max": 0.7,
+   "schritt": 0.05,
+   "einheit": "px/Feld"
+  },
+  "fenster.karte.zoom_gegend": {
+   "text": "Kartenzoom – Gegend",
+   "min": 0.8,
+   "max": 2,
+   "schritt": 0.05,
+   "einheit": "px/Feld"
+  },
+  "fenster.karte.zoom_nah": {
+   "text": "Kartenzoom – Nah",
+   "min": 2.5,
+   "max": 6,
+   "schritt": 0.05,
+   "einheit": "px/Feld"
+  },
+  "fenster.karte.symbol_welt": {
+   "text": "Symbol- und Namensgröße – Welt",
+   "min": 0.4,
+   "max": 0.8,
+   "schritt": 0.05,
+   "einheit": "Faktor"
+  },
+  "fenster.karte.symbol_gegend": {
+   "text": "Symbol- und Namensgröße – Gegend",
+   "min": 0.5,
+   "max": 1.1,
+   "schritt": 0.05,
+   "einheit": "Faktor"
+  },
+  "fenster.karte.symbol_nah": {
+   "text": "Symbol- und Namensgröße – Nah",
+   "min": 0.7,
+   "max": 1.4,
+   "schritt": 0.05,
+   "einheit": "Faktor"
+  },
+  "fenster.karte.ziehweg": {
+   "text": "Toleranz für Bewegung beim Antippen",
+   "min": 2,
+   "max": 20,
+   "schritt": 1,
+   "einheit": "px"
+  },
+  "fenster.karte.tipp_radius": {
+   "text": "Trefferradius für Kartenziele",
+   "min": 6,
+   "max": 36,
+   "schritt": 1,
+   "einheit": "px"
+  },
+  "fenster.karte.gruppe_nah": {
+   "text": "Gruppenradius nah",
+   "min": 16,
+   "max": 45,
+   "schritt": 1,
+   "einheit": "px"
+  },
+  "fenster.karte.gruppe_fern": {
+   "text": "Gruppenradius Welt und Gegend",
+   "min": 20,
+   "max": 60,
+   "schritt": 1,
+   "einheit": "px"
+  },
+  "fenster.karte.rohstoff_faktor": {
+   "text": "Gruppierung gleicher Rohstoffe",
+   "min": 1,
+   "max": 2.5,
+   "schritt": 0.1,
+   "einheit": "Faktor"
+  },
+  "fenster.tipp.breite": {
+   "text": "Breite der Tippkarte",
+   "min": 260,
+   "max": 470,
+   "schritt": 1,
+   "einheit": "HUD-Punkte"
+  },
+  "fenster.tipp.dauer": {
+   "text": "Sichtbarkeit der Tippkarte",
+   "min": 3,
+   "max": 45,
+   "schritt": 0.5,
+   "einheit": "s"
+  },
+  "fenster.tipp.oben": {
+   "text": "Abstand vom oberen Rand",
+   "min": 10,
+   "max": 165,
+   "schritt": 1,
+   "einheit": "HUD-Punkte"
+  },
+  "fenster.tipp.zeilenhoehe": {
+   "text": "Zeilenhöhe der Tippkarte",
+   "min": 1.2,
+   "max": 1.8,
+   "schritt": 0.05,
+   "einheit": "Faktor"
+  },
+  "weltbild.orte_radius": {
+   "text": "Sichtweite für Bankpersonal und Kapitäne",
+   "min": 35,
+   "max": 120,
+   "schritt": 1
+  },
+  "weltbild.orte_halten": {
+   "text": "Entfernung zum Ausblenden der Personen",
+   "min": 40,
+   "max": 150,
+   "schritt": 1
+  },
+  "weltbild.orte_bank_radius": {
+   "text": "Sichtweite für Bankschalter",
+   "min": 30,
+   "max": 110,
+   "schritt": 1
+  },
+  "weltbild.skilling_radius": {
+   "text": "Sichtweite für Sammelstellen und Werkstätten",
+   "min": 35,
+   "max": 120,
+   "schritt": 1
+  },
+  "weltbild.skilling_halten": {
+   "text": "Entfernung zum Ausblenden der Sammelstellen",
+   "min": 40,
+   "max": 150,
+   "schritt": 1
+  },
+  "weltbild.tiere_radius": {
+   "text": "Sichtweite für Weidetiere",
+   "min": 20,
+   "max": 120,
+   "schritt": 1
+  },
+  "weltbild.tiere_halten": {
+   "text": "Entfernung zum Ausblenden der Tiere",
+   "min": 25,
+   "max": 150,
+   "schritt": 1
+  },
+  "weltbild.welt_fern_ab": {
+   "text": "Abstand zum Wechsel auf vereinfachte Gebäude",
+   "min": 20,
+   "max": 80,
+   "schritt": 1
+  },
+  "weltbild.tueren_nah": {
+   "text": "Abstand zum Öffnen einer Tür",
+   "min": 1,
+   "max": 6,
+   "schritt": 0.1
+  },
+  "weltbild.tueren_dauer": {
+   "text": "Türbewegung in Sekunden",
+   "min": 0.1,
+   "max": 2,
+   "schritt": 0.1
+  },
+  "weltbild.tueren_pruef": {
+   "text": "Zeit zwischen Türprüfungen in Sekunden",
+   "min": 0.05,
+   "max": 0.5,
+   "schritt": 0.05
+  },
+  "weltbild.tueren_sicht": {
+   "text": "Sichtweite für Türbewegungen",
+   "min": 15,
+   "max": 75,
+   "schritt": 1
+  },
+  "weltbild.flammen_radius": {
+   "text": "Sichtweite der Feuer",
+   "min": 10,
+   "max": 60,
+   "schritt": 1
+  },
+  "weltbild.flammen_halten": {
+   "text": "Entfernung zum Ausblenden der Feuer",
+   "min": 15,
+   "max": 75,
+   "schritt": 1
+  },
+  "weltbild.flammen_max_lichter": {
+   "text": "Gleichzeitige Feuerlichter",
+   "min": 0,
+   "max": 6,
+   "schritt": 1
+  },
+  "weltbild.flammen_energie": {
+   "text": "Helligkeit der Feuerlichter",
+   "min": 0,
+   "max": 4,
+   "schritt": 0.1
+  },
+  "weltbild.flammen_lichtweite": {
+   "text": "Lichtweite der Feuer",
+   "min": 1,
+   "max": 12,
+   "schritt": 0.1
+  },
+  "weltbild.vorspann_umlauf": {
+   "text": "Kamerarunde in Sekunden",
+   "min": 30,
+   "max": 240,
+   "schritt": 1
+  },
+  "weltbild.vorspann_rauch_radius": {
+   "text": "Umkreis der rauchenden Schornsteine",
+   "min": 5,
+   "max": 60,
+   "schritt": 1
+  },
+  "weltbild.vorspann_blickwinkel": {
+   "text": "Blickwinkel der Kamera in Grad",
+   "min": 25,
+   "max": 65,
+   "schritt": 1
+  },
+  "weltbild.vorspann_kreis": {
+   "text": "Radius der Kamerafahrt",
+   "min": 10,
+   "max": 25,
+   "schritt": 1
+  },
+  "weltbild.vorspann_rollen": {
+   "text": "Seitliche Kameraneigung in Grad",
+   "min": 0,
+   "max": 4,
+   "schritt": 0.1
+  },
+  "weltbild.vorspann_rauchzahl": {
+   "text": "Maximal rauchende Schornsteine",
+   "min": 0,
+   "max": 16,
+   "schritt": 1
   }
  }
 }

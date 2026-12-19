@@ -7,6 +7,7 @@
  *
  * Im Spiel (shared/quests.ts) seit 27.11. Stellen aus der Welt (#120), Figuren vorläufig bis #121. Liste: doku/quests/s-bausteine.md.
  */
+import { questInhalt } from "./quest_inhalt";
 import type { QuestDef, Bed } from "./questbau";
 import { LEHMFURT, KUNO } from "./quest_s_orte";
 
@@ -15,20 +16,16 @@ const NEU: Bed = { phase: ["neu"] }, FERTIG: Bed = { phase: ["fertig"] }, LAEUFT
 const STEINE = ["stein_1", "stein_2", "stein_3", "stein_4", "stein_5"];
 const HILFE = ["Steinbruch. Fünf Blöcke.", "Furt. Fünf Steine. Einer nach dem anderen, vom Ufer aus.", "Dann rüber. Trocken."];
 
+const { buch, schritte } = questInhalt(S5);
 export const QUEST_S5: QuestDef = {
-  id: S5, titel: "Die Furt", ort: "Lehmfurt am Kiel", start: "Sprich mit Kuno Lehm vor der Schmiede in Lehmfurt.",
-  logNeu: "In Lehmfurt am Kiel steht ein Schmied am Ufer und sieht ins Wasser, wo früher Trittsteine lagen.",
-  logAngeboten: "Kuno Lehm in Lehmfurt will die Trittsteine in der Furt zurück.",
-  logAbgabe: "Die Trittsteine liegen. Sag Kuno Lehm Bescheid.",
-  logFertig: "Über die Furt in Lehmfurt kommst du trockenen Fußes über den Kiel – der kürzeste Weg nach Süden.",
+  id: S5, ...buch,
   geber: "kuno",
   figuren: [KUNO],
   voraussetzungen: [{ text: "Bergbau 15", wenn: { skill: { k: "bergbau", min: 15 } } }],
   schritte: [
-    { id: "bruch", text: "Im Steinbruch Blöcke brechen", ereignis: { art: "objekt", id: "s5_bruch" }, wo: LEHMFURT.bruch,
-      log: "Brich im Steinbruch von Lehmfurt fünf Blöcke für die Trittsteine." },
-    ...STEINE.map((id, i) => ({ id, text: "Trittsteine in die Furt setzen", ereignis: { art: "objekt" as const, id: "s5_" + id }, gruppe: "steine", nach: i === 0 ? ["bruch"] : ["bruch", STEINE[i - 1]],
-      wo: LEHMFURT.steine[i], log: "Setz die Trittsteine in die Furt, einen nach dem anderen vom Ufer aus ({n:steine})." })),
+    { id: "bruch", ...schritte["bruch"], ereignis: { art: "objekt", id: "s5_bruch" }, wo: LEHMFURT.bruch },
+    ...STEINE.map((id, i) => ({ id, ...schritte[id], ereignis: { art: "objekt" as const, id: "s5_" + id }, gruppe: "steine", nach: i === 0 ? ["bruch"] : ["bruch", STEINE[i - 1]],
+      wo: LEHMFURT.steine[i] })),
   ],
   objekte: [
     { id: "s5_bruch", name: "Steinbruch", x: LEHMFURT.bruch[0], y: LEHMFURT.bruch[1], modell: "stelle", tat: "benutzen", tatText: "Blöcke brechen", weit: 3,
@@ -63,8 +60,5 @@ export const QUEST_S5: QuestDef = {
     },
   },
   schalter: { lehmfurt_trittsteine: FERTIG },
-  glueckwunsch: "Trocken. …Gut.",
-  belohnungText: "Belohnung: Bergbau 500 XP, 3 Eisenbarren, 80 Splitter · danach: Abkürzung durch die Furt über den Kiel",
-  belohnung: { berufe: { bergbau: 500 }, splitter: 80, gegenstaende: [{ g: "barren_eisen", n: 3 }] },
   punkte: 1,
 };

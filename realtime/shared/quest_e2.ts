@@ -9,6 +9,7 @@
  * Im Spiel (shared/quests.ts) seit 27.11. (Inhalte Phase 7/8, 806f3060 und a34079ee).
  * Stellen aus der Welt (#50, shared/quest_e_orte.ts; Lesestelle glocke mit questobjekt „glocke“). Liste: doku/quests/e-bausteine.md.
  */
+import { questInhalt } from "./quest_inhalt";
 import type { QuestDef, Bed } from "./questbau";
 import { E1 } from "./quest_e1";
 import { ABTEI, KERNBAUM, MERIT } from "./quest_e_orte";
@@ -18,12 +19,9 @@ const NEU: Bed = { phase: ["neu"] }, FERTIG: Bed = { phase: ["fertig"] }, LAEUFT
 const HILFE = ["Das Rezept der Glockenbronze hat die Wacht in Graufurt – frag Merit Stahl. Dann vier Barren, aus Kupfer und Splittereisen, an der Esse. Splittereisen gibt es in der Furtklamm bei Graufurt.",
   "Die Form gießt du in der Küche der Abtei, am großen Herd. Schwester Ida hält das Feuer, du gießt.", "Der Klöppel aus Kernbaum – der wächst im windstillen Tal westlich der Abtei. Dann hängen wir sie auf. Zu fünft schaffen wir das."];
 
+const { buch, schritte } = questInhalt(E2);
 export const QUEST_E2: QuestDef = {
-  id: E2, titel: "Die Glocke", ort: "Grauwacht · Furtklamm", start: "Sprich mit Äbtissin Gunhild in der Abtei von Grauwacht.",
-  logNeu: "Im Glockenturm der Abtei von Grauwacht hängt eine Glocke mit einem Sprung von oben bis unten.",
-  logAngeboten: "Äbtissin Gunhild in Grauwacht hofft, dass jemand die Glocke neu gießt.",
-  logAbgabe: "Die Glocke läutet. Sag es Äbtissin Gunhild.",
-  logFertig: "Die Glocke von Grauwacht läutet wieder – zu jeder vollen Stunde, weit über die Fahlen Weiten. Für eine Minute ruhen dann die Wiedergänger.",
+  id: E2, ...buch,
   geber: "gunhild",
   figuren: [
     { id: "gunhild", name: "Äbtissin Gunhild", modell: "npcfrau3d", x: ABTEI.gunhild[0], y: ABTEI.gunhild[1], blick: [0, 1] },
@@ -34,18 +32,12 @@ export const QUEST_E2: QuestDef = {
     { text: "Schmieden 45", wenn: { skill: { k: "schmieden", min: 45 } } },
   ],
   schritte: [
-    { id: "rezept", text: "Merit Stahl nach der Glockenbronze fragen", ereignis: { art: "antwort" }, bei: "merit",
-      log: "Frag Hauptfrau Merit Stahl in Graufurt nach dem Rezept der Glockenbronze. Die Wacht hat es im Bergfried aufbewahrt." },
-    { id: "bronze", text: "Vier Barren Glockenbronze schmelzen", ereignis: { art: "herstellen", rezept: "glockenbronze" }, anzahl: 4, nach: ["rezept"], wo: "esse",
-      log: "Schmilz an der Esse vier Barren Glockenbronze – Kupfer und Splittereisen aus der Furtklamm ({n:bronze})." },
-    { id: "form", text: "Die Glocke in der Abteiküche gießen", ereignis: { art: "herstellen", rezept: "glocke" }, nach: ["bronze"], wo: ABTEI.kueche,
-      log: "Gieß die Glockenbronze in der Küche der Abtei in die Glockenform." },
-    { id: "kloeppel", text: "Einen Klöppel aus Kernbaum schnitzen", ereignis: { art: "herstellen", rezept: "kloeppel" }, wo: KERNBAUM,
-      log: "Fäll im windstillen Tal westlich der Abtei einen Kernbaum und schnitz an der Werkbank einen Klöppel." },
-    { id: "aufhaengen", text: "Die Glocke aufhängen", ereignis: { art: "objekt", id: "e2_turm" }, nach: ["form", "kloeppel"], wo: ABTEI.glocke,
-      log: "Häng mit den Schwestern die neue Glocke im Turm auf – Glocke und Klöppel." },
-    { id: "schlag", text: "Den ersten Schlag läuten", ereignis: { art: "objekt", id: "e2_seil" }, nach: ["aufhaengen"], wo: ABTEI.seil,
-      log: "Zieh am Glockenseil." },
+    { id: "rezept", ...schritte["rezept"], ereignis: { art: "antwort" }, bei: "merit" },
+    { id: "bronze", ...schritte["bronze"], ereignis: { art: "herstellen", rezept: "glockenbronze" }, anzahl: 4, nach: ["rezept"], wo: "esse" },
+    { id: "form", ...schritte["form"], ereignis: { art: "herstellen", rezept: "glocke" }, nach: ["bronze"], wo: ABTEI.kueche },
+    { id: "kloeppel", ...schritte["kloeppel"], ereignis: { art: "herstellen", rezept: "kloeppel" }, wo: KERNBAUM },
+    { id: "aufhaengen", ...schritte["aufhaengen"], ereignis: { art: "objekt", id: "e2_turm" }, nach: ["form", "kloeppel"], wo: ABTEI.glocke },
+    { id: "schlag", ...schritte["schlag"], ereignis: { art: "objekt", id: "e2_seil" }, nach: ["aufhaengen"], wo: ABTEI.seil },
   ],
   objekte: [
     { id: "e2_turm", name: "Glockenstuhl", x: ABTEI.glocke[0], y: ABTEI.glocke[1], modell: "stelle", tat: "benutzen", tatText: "Die Glocke aufhängen", weit: 3,
@@ -100,8 +92,5 @@ export const QUEST_E2: QuestDef = {
     kloeppel: [{ wenn: { phase: ["neu", "fertig"] }, text: "Einen Klöppel schnitzt du nur für die Glocke von Grauwacht." }, { wenn: { erledigt: ["kloeppel"] }, text: "Den Klöppel hast du schon." }],
   } },
   schalter: { glocke_heil: [FERTIG, { erledigt: ["schlag"] }], bindestein_abtei: FERTIG },
-  glueckwunsch: "Die Glocke läutet. Nach all den Jahren. Hörst du, wie weit sie trägt?",
-  belohnungText: "Belohnung: Schmieden 1.000 XP, 400 Splitter · danach: die Glocke läutet stündlich für alle, Bindestein in der Abtei",
-  belohnung: { berufe: { schmieden: 1000 }, splitter: 400 },
   punkte: 2,
 };

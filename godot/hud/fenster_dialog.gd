@@ -26,12 +26,12 @@ static func direkt() -> bool: return true                      # kein Leder-Fens
 static func fenster_position(_hud: Vector2) -> Vector2: return Vector2(7, 7)
 
 const RAND := 3.0                 # Abstand Abschnitt → Kasten (CSS-Punkte)
-const PAD_O := 10.0               # .kasten padding: oben/unten 10, links 12, rechts 40
-const PAD_L := 12.0
-const PAD_R := 34.0
+var PAD_O := clampf(Werte.zahl("dialog.pad_o", 10.0), 4.0, 16.0)               # .kasten padding: oben/unten 10, links 12, rechts 40
+var PAD_L := clampf(Werte.zahl("dialog.pad_l", 12.0), 6.0, 24.0)
+var PAD_R := clampf(Werte.zahl("dialog.pad_r", 34.0), 30.0, 54.0)
 const F := 7.0                    # --f der Bildnisrahmen
-const BILD := 84.0
-const GAP := 12.0
+var BILD := clampf(Werte.zahl("dialog.bild", 84.0), 50.0, 96.0)
+var GAP := clampf(Werte.zahl("dialog.gap", 12.0), 4.0, 20.0)
 ## Schrift (Nutzer 16.12.: kleiner, auf dem iPhone noch gut lesbar – 12 CSS-Punkte, Zeilenhöhe 1,35)
 ## Schrift und Bildnis nachladbar (netz/einstellungen.json „dialog.*“); Standard: Schrift 12, Zeilenhöhe 1,35, ohne Bildnis (Nutzer 16.12.)
 var FS := Werte.ganz("dialog.schrift", 12)
@@ -546,7 +546,7 @@ func _antwort_masse(stufe: int) -> Dictionary:
 	match stufe:
 		1: return {"py": 3.0, "px": 8.0, "fs": 12, "lh": 12.0 * 1.2, "gap": 8.0}
 		2: return {"py": 2.0, "px": 6.0, "fs": 11, "lh": 11.0 * 1.15, "gap": 5.0}
-		_: return {"py": Werte.zahl("dialog.antwort_rand", 3.5), "px": 8.0, "fs": FS, "lh": float(FS) * 1.25, "gap": 6.0}   # kompakte Liste (Nutzer 16.12.)
+		_: return {"py": Werte.zahl("dialog.antwort_rand", 3.5), "px": clampf(Werte.zahl("dialog.antwort_seite", 8.0), 3.0, 14.0), "fs": FS, "lh": float(FS) * 1.25, "gap": clampf(Werte.zahl("dialog.antwort_abstand", 6.0), 2.0, 10.0)}   # kompakte Liste (Nutzer 16.12.)
 
 func _antwort_hoehe(t: String, i: int, breite: float, stufe: int) -> float:
 	var m := _antwort_masse(stufe)

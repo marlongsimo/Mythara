@@ -15,13 +15,15 @@ def plan(dateien):
             continue
         if pfad.startswith(("godot/ci/", ".github/")):
             schritte.add("Build- oder Prüfwerkzeuge prüfen")
+        elif pfad.startswith(("godot/export/", "godot/welt/", "godot/netz/werkzeug/", "godot/hud/werkzeug/")) or pfad.startswith("godot/bauen_"):
+            schritte.add("Godot-Daten erzeugen und bei Änderungen als Pakete liefern")
         elif pfad.startswith("godot/"):
             rel = pfad[6:]
             if rel.endswith((".gd", ".gd.uid", ".tscn", ".tres", ".gdshader", ".godot", ".gdextension")):
                 schritte.add("App-Build für geänderten Clientcode oder Szenen einplanen")
                 continue
             paket = next((name for name, rx in REGELN if any(r.match(rel) for r in rx)), None)
-            if paket and rel.endswith((".json", ".bild", ".bin", ".png", ".glb", ".ogg", ".webp", ".txt")):
+            if paket and rel.endswith((".json", ".bild", ".bin", ".png", ".glb", ".ogg", ".webp", ".txt", ".mp3", ".woff2")):
                 schritte.add("Godot-Inhaltspaket prüfen – " + paket)
             else:
                 schritte.add("App-Bedarf für nicht zugeordnete Godot-Dateien manuell prüfen")

@@ -6,6 +6,7 @@
  *
  * Im Spiel (shared/quests.ts) seit 27.11. (Einbau Süden #126, Anschlüsse #134). Stellen aus der Welt (#120). Liste: doku/quests/s-bausteine.md.
  */
+import { questInhalt } from "./quest_inhalt";
 import type { QuestDef, Bed } from "./questbau";
 import { KREUZSTEIN, ODILA, AGNES } from "./quest_s_orte";
 
@@ -14,22 +15,16 @@ const NEU: Bed = { phase: ["neu"] }, FERTIG: Bed = { phase: ["fertig"] }, LAEUFT
 const HILFE = ["Drei Lichter. Sie schweben über der Wiese hinter dem Stein, wenn es still ist.",
   "Agnes an der Linde in Weidenhain hat die Kapelle damals geweiht. Ohne ihren Segen bleibt das Licht nicht.", "Dann die Lichter in die Schale am Kreuzstein."];
 
+const { buch, schritte } = questInhalt(S7);
 export const QUEST_S7: QuestDef = {
-  id: S7, titel: "Licht am Kreuzstein", ort: "Wegkapelle am Kreuzstein · Weidenhain", start: "Sprich mit der Pilgerin Odila an der Wegkapelle am Kreuzstein.",
-  logNeu: "An der Kreuzung der Südstraße steht eine kleine Kapelle. Eine Pilgerin kniet davor, obwohl drinnen kein Licht brennt.",
-  logAngeboten: "Die Pilgerin Odila am Kreuzstein will die Kapelle wieder erleuchten.",
-  logAbgabe: "Die Kapelle leuchtet. Sag Odila Bescheid.",
-  logFertig: "In der Wegkapelle am Kreuzstein brennt wieder Licht. Wer dort rastet, kommt heil weiter.",
+  id: S7, ...buch,
   geber: "odila",
   figuren: [ODILA, AGNES],
   voraussetzungen: [{ text: "Splitterbinden 10", wenn: { skill: { k: "splitterbinden", min: 10 } } }],
   schritte: [
-    { id: "lichter", text: "Drei Wiesenlichter einfangen", ereignis: { art: "sammeln", ziel: "wiese" }, anzahl: 3, wo: KREUZSTEIN.lichter,
-      log: "Fang auf der Wiese hinter dem Kreuzstein drei Wiesenlichter ({n:lichter})." },
-    { id: "segen", text: "Agnes um den Segen bitten", ereignis: { art: "antwort" }, bei: "agnes", wo: "agnes",
-      log: "Bitte Agnes an der Linde in Weidenhain um ihren Segen für die Kapelle am Kreuzstein." },
-    { id: "weihen", text: "Die Kapelle weihen", ereignis: { art: "objekt", id: "s7_schale" }, nach: ["lichter", "segen"], wo: KREUZSTEIN.stein,
-      log: "Leg drei Seelenlichter in die Schale am Kreuzstein." },
+    { id: "lichter", ...schritte["lichter"], ereignis: { art: "sammeln", ziel: "wiese" }, anzahl: 3, wo: KREUZSTEIN.lichter },
+    { id: "segen", ...schritte["segen"], ereignis: { art: "antwort" }, bei: "agnes", wo: "agnes" },
+    { id: "weihen", ...schritte["weihen"], ereignis: { art: "objekt", id: "s7_schale" }, nach: ["lichter", "segen"], wo: KREUZSTEIN.stein },
   ],
   objekte: [
     { id: "s7_schale", name: "Schale am Kreuzstein", x: KREUZSTEIN.stein[0], y: KREUZSTEIN.stein[1], modell: "stelle", tat: "benutzen", tatText: "Die Lichter hineinlegen", weit: 3,
@@ -73,8 +68,5 @@ export const QUEST_S7: QuestDef = {
     },
   },
   schalter: { kreuzstein_heil: FERTIG },
-  glueckwunsch: "Es brennt wieder. Friede auf deinem Weg – und Licht.",
-  belohnungText: "Belohnung: Splitterbinden 400 XP, 3 Seelenlichter, 60 Splitter · danach: Heilstelle in der Kapelle am Kreuzstein",
-  belohnung: { berufe: { splitterbinden: 400 }, splitter: 60, gegenstaende: [{ g: "seelenlicht", n: 3 }] },
   punkte: 1,
 };

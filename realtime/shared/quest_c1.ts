@@ -11,6 +11,7 @@
  * Figuren in mehreren Quests: Ulf (D1), Bertold (C3), Gisbert (B3). Stellen aus der Welt (#23): rabenmoor (Ursprung 6272 | 6656), aschenwerth (6144 | 6592).
  * Liste: doku/quests/c-bausteine.md.
  */
+import { questInhalt } from "./quest_inhalt";
 import type { QuestDef, Bed } from "./questbau";
 import { B4 } from "./quest_b4";
 
@@ -23,12 +24,9 @@ const HILFE = ["Die Brücke nach Aschenwerth ist morsch. Welche Moorweiden tauge
   "Für die Fugen Pech. Köhler Ulf im Nordwald brennt es dir, wenn du ihm fünf Tannenstämme bringst.",
   "Und drüben: Pass auf. Wer immer da singt, singt nicht für uns. Bring mir Ebbo, wenn du kannst. Und alles, was mir sagt, wer sie sind."];
 
+const { buch, schritte } = questInhalt(C1);
 export const QUEST_C1: QuestDef = {
-  id: C1, titel: "Schwarze Federn", ort: "Rabenmoor · Köhlerlichtung · Aschenwerth", start: "Sprich mit Bertold Krähe, dem Schulzen, vor dem Langhaus in Rabenmoor.",
-  logNeu: "In Rabenmoor kreisen mehr Raben, als es Aas gibt, und nachts brennen Lichter auf Aschenwerth. Bertold Krähe, der Schulze, sieht müde aus.",
-  logAngeboten: "Bertold Krähe in Rabenmoor wartet, ob du nach Aschenwerth gehst.",
-  logAbgabe: "Bring die Novizenkapuze zu Bertold Krähe nach Rabenmoor.",
-  logFertig: "Die Brücke nach Aschenwerth trägt wieder. Ebbo ist zurück, aber wirr. Auf der Insel singt ein Orden von Rabenpriestern – und Bertold hat dir ihre Kapuze gelassen.",
+  id: C1, ...buch,
   geber: "bertold",
   figuren: [
     { id: "bertold", name: "Bertold Krähe", modell: "npc.bertold", x: BERTOLD[0], y: BERTOLD[1], blick: [0, 1] },
@@ -45,24 +43,15 @@ export const QUEST_C1: QuestDef = {
     { text: "Heldenlevel 30", wenn: { heldenlevel: 30 } },
   ],
   schritte: [
-    { id: "joost", text: "Mit Joost am Steg reden", ereignis: { art: "antwort" }, bei: "joost",
-      log: "Frag Joost, den Fischer, an seinem Steg, wie man nach Aschenwerth kommt." },
-    { id: "gisbert", text: "Gisbert Ast nach dem Holz fragen", ereignis: { art: "antwort" }, nach: ["joost"], bei: "gisbert",
-      log: "Joost sagt, Gisbert Ast in den Obstwiesen hat damals das Holz für die Brücke geliefert. Frag ihn, welche Moorweiden taugen." },
-    { id: "weiden", text: "Vier Moorweiden fällen", ereignis: { art: "sammeln", ziel: "moorweide" }, anzahl: 4, nach: ["gisbert"], wo: WEIDEN,
-      log: "Fäll in Rabenmoor vier Moorweiden für neue Brückenplanken ({n:weiden})." },
-    { id: "planken", text: "Harm vier Brückenplanken bringen", ereignis: { art: "antwort" }, nach: ["joost"], bei: "harm",
-      log: "Schneid an Harms Werkbank vier Brückenplanken aus Moorweide (Holzkunst 25) – oder kauf sie ihm ab, 40 Splitter das Stück. Harm trägt sie zur Brücke." },
-    { id: "pech", text: "Meilerpech von Köhler Ulf holen", ereignis: { art: "antwort" }, nach: ["joost"], bei: "ulf",
-      log: "Bring Köhler Ulf auf der Köhlerlichtung im Nordwald fünf Tannenstämme. Er brennt dir Meilerpech für die Fugen." },
-    { id: "bruecke", text: "Die Brücke nach Aschenwerth flicken", ereignis: { art: "objekt", id: "c1_bruecke" }, nach: ["planken", "pech"], wo: BRUECKE,
-      log: "Flick die alte Brücke nach Aschenwerth: Harms Planken liegen bereit, das Pech hast du." },
-    { id: "novizen", text: "Drei Novizen am Steinkreis besiegen", ereignis: { art: "erlegen", typ: "rabenpriester_novize" }, anzahl: 3, nach: ["bruecke"], wo: KREIS,
-      log: "Am Steinkreis auf Aschenwerth halten Rabenpriester Wache. Besieg drei Novizen ({n:novizen}). Sie zaubern – Fernkampf trifft sie gut." },
-    { id: "ebbo", text: "Ebbo losbinden", ereignis: { art: "antwort" }, nach: ["novizen"], bei: "ebbo",
-      log: "Am äußersten Menhir liegt jemand gefesselt. Bind ihn los." },
-    { id: "kapuze", text: "Die Kapuze am Ufer aufheben", ereignis: { art: "objekt", id: "c1_kapuze" }, nach: ["ebbo"], wo: UFER,
-      log: "Am Ufer, wo Ebbo hingelaufen ist, liegt etwas Dunkles. Heb es auf." },
+    { id: "joost", ...schritte["joost"], ereignis: { art: "antwort" }, bei: "joost" },
+    { id: "gisbert", ...schritte["gisbert"], ereignis: { art: "antwort" }, nach: ["joost"], bei: "gisbert" },
+    { id: "weiden", ...schritte["weiden"], ereignis: { art: "sammeln", ziel: "moorweide" }, anzahl: 4, nach: ["gisbert"], wo: WEIDEN },
+    { id: "planken", ...schritte["planken"], ereignis: { art: "antwort" }, nach: ["joost"], bei: "harm" },
+    { id: "pech", ...schritte["pech"], ereignis: { art: "antwort" }, nach: ["joost"], bei: "ulf" },
+    { id: "bruecke", ...schritte["bruecke"], ereignis: { art: "objekt", id: "c1_bruecke" }, nach: ["planken", "pech"], wo: BRUECKE },
+    { id: "novizen", ...schritte["novizen"], ereignis: { art: "erlegen", typ: "rabenpriester_novize" }, anzahl: 3, nach: ["bruecke"], wo: KREIS },
+    { id: "ebbo", ...schritte["ebbo"], ereignis: { art: "antwort" }, nach: ["novizen"], bei: "ebbo" },
+    { id: "kapuze", ...schritte["kapuze"], ereignis: { art: "objekt", id: "c1_kapuze" }, nach: ["ebbo"], wo: UFER },
   ],
   objekte: [
     { id: "c1_bruecke", name: "Morsche Brücke", x: BRUECKE[0], y: BRUECKE[1], modell: "stelle", tat: "benutzen", tatText: "Die Brücke flicken", weit: 3,
@@ -175,8 +164,5 @@ export const QUEST_C1: QuestDef = {
     herstellen: { brueckenplanke: [{ wenn: { phase: ["neu", "fertig"] }, text: "Brückenplanken schneidest du nur für die alte Brücke." }, { wenn: { erledigt: ["planken"] }, text: "Harm hat die Planken schon." }] },
   },
   schalter: { bruecke_aschenwerth: [FERTIG, { erledigt: ["bruecke"] }] },
-  glueckwunsch: "Die Brücke steht, und wir wissen, wer die Federn sammelt. Rabenmoor schuldet dir etwas.",
-  belohnungText: "Belohnung: die Rabenkapuze, Magie 600, Defense 600, LP 300 XP · danach: die Brücke nach Aschenwerth trägt, Wegstein-Ziel Rabenmoor",
-  belohnung: { xp: { magie: 600, defense: 600, lp: 300 }, gegenstaende: [{ g: "rabenkapuze" }] },
   punkte: 1,
 };

@@ -8,8 +8,8 @@ const ARTEN := {
 	"murmeltier": {"datei": "murmeltier3d", "tempo": 1.3, "pause": "maennchen", "hoehe": 1.8},
 	"schaf": {"datei": "schaf3d", "tempo": 0.55, "pause": "fressen", "hoehe": 1.8},
 }
-const RADIUS := 90.0
-const HALTEN := 110.0
+var _radius := clampf(Werte.zahl("weltbild.tiere_radius", 90.0), 20, 120)
+var _halten := maxf(_radius + 1.0, clampf(Werte.zahl("weltbild.tiere_halten", 110.0), 25, 150))
 
 var haupt: Node
 var gel
@@ -99,14 +99,14 @@ func aktualisieren(pos: Vector3, dt: float) -> void:
 	for i in plaetze.size():
 		var p: Dictionary = plaetze[i]
 		var d := Vector2(p["x"] - pos.x, p["y"] - pos.z).length() - float(p["radius"])
-		if d < RADIUS and not da.has(i):
+		if d < _radius and not da.has(i):
 			var liste: Array = []
 			for n in int(p["anzahl"]):
 				var fg: Dictionary = haupt._figur_bauen(ARTEN[p["art"]]["datei"])
 				add_child(fg["wurzel"])
 				liste.append({"fg": fg, "neu": true})
 			da[i] = liste
-		elif d > HALTEN and da.has(i):
+		elif d > _halten and da.has(i):
 			for e in da[i]:
 				(e["fg"]["wurzel"] as Node).queue_free()
 			da.erase(i)

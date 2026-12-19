@@ -8,6 +8,7 @@
  * Im Spiel (shared/quests.ts) seit 27.11. (Inhalte Phase 9/10, 9c0d16bd und e7f482af). Stellen aus der Welt (#74, quest_f_orte.ts).
  * Liste: doku/quests/f-bausteine.md.
  */
+import { questInhalt } from "./quest_inhalt";
 import type { QuestDef, QuestObjekt, Bed, Sperre } from "./questbau";
 import { F1 } from "./quest_f1";
 import { TEMPEL } from "./quest_f_orte";
@@ -22,12 +23,9 @@ const HILFE = ["Der Tempel liegt hier im Tafelberg, hinter dem Tor. Drinnen ist 
 const spiegel = (i: number, text: string, sonst: Sperre[]): QuestObjekt => ({ id: "f3_spiegel_" + (i + 1), name: "Spiegelplatte", x: TEMPEL.spiegel[i][0], y: TEMPEL.spiegel[i][1], modell: "stelle", tat: "benutzen",
   tatText: "Die Platte drehen", weit: 2.5, text, schon: "Die Platte wirft ihr Licht weiter.", sonst: [{ wenn: NEU, text: "Eine blinde Spiegelplatte aus Bronze." }, { wenn: FERTIG, text: "Die Platte wirft ihr Licht weiter." }, ...sonst] });
 
+const { buch, schritte } = questInhalt(F3);
 export const QUEST_F3: QuestDef = {
-  id: F3, titel: "Der versandete Tempel", ort: "Glutsande · Tafelberge", start: "Sprich mit dem Gelehrten Hasim Tal vor dem versandeten Tempel in den Tafelbergen.",
-  logNeu: "Vor einem halb verschütteten Tor in den Tafelbergen sitzt ein Gelehrter aus Glutbrunn über Abschriften, die niemand lesen kann.",
-  logAngeboten: "Hasim Tal vor dem versandeten Tempel wartet, ob du hinabsteigst.",
-  logAbgabe: "Du hast die Inschrift, und die Sandmutter ist besiegt. Geh zurück zu Hasim Tal vor dem Tempel.",
-  logFertig: "Hasim Tal liest die Inschrift aus dem versandeten Tempel: Sie erzählt von Mythara vor dem Magierkrieg. In den Tafelbergen kannst du jetzt Ureisen abbauen.",
+  id: F3, ...buch,
   geber: "hasim",
   figuren: [{ id: "hasim", name: "Hasim Tal", modell: "npcmann3d", x: TEMPEL.hasim[0], y: TEMPEL.hasim[1], blick: [0, -1] }],
   voraussetzungen: [
@@ -35,17 +33,12 @@ export const QUEST_F3: QuestDef = {
     { text: "Defense 50", wenn: { skill: { k: "defense", min: 50 } } },
   ],
   schritte: [
-    { id: "abstieg", text: "In den versandeten Tempel hinabsteigen", ereignis: { art: "betreten", region: "tempel" }, wo: TEMPEL.tor,
-      log: "Steig durch das Tor im Tafelberg in den versandeten Tempel hinab. (Heldenlevel 55 empfohlen.)" },
-    { id: "geister", text: "Drei Glutgeister besiegen", ereignis: { art: "erlegen", typ: "glutgeist" }, anzahl: 3, nach: ["abstieg"], wo: TEMPEL.raum,
-      log: "In der Vorhalle flackern Glutgeister. Besieg drei ({n:geister}) – wenn sie flackern, triffst du sie nicht." },
-    ...SPIEGEL.map((i) => ({ id: "spiegel_" + (i + 1), text: "Das Licht mit den Spiegelplatten lenken", ereignis: { art: "objekt" as const, id: "f3_spiegel_" + (i + 1) },
-      nach: i === 0 ? ["geister"] : ["spiegel_" + i], gruppe: "spiegel", wo: TEMPEL.spiegel[i],
-      log: "Dreh im Spiegelsaal die vier Platten so, dass das Licht aus dem Schacht weiterwandert – in der Reihenfolge aus Hasims Abschriften ({n:spiegel})." })),
-    { id: "inschrift", text: "Die Inschrift abschreiben", ereignis: { art: "objekt", id: "f3_inschrift" }, nach: ["spiegel_4"], wo: TEMPEL.inschrift,
-      log: "Das Licht erreicht den Inschriftensaal. Schreib die Inschrift an der Wand ab." },
-    { id: "sandmutter", text: "Die Sandmutter besiegen", ereignis: { art: "erlegen", typ: "sandmutter" }, nach: ["inschrift"], wo: TEMPEL.kammer,
-      log: "Hinter dem Kammertor regt sich der Sand. Die Sandmutter taucht auf – und ab. Schau, wo der Sand sich hebt, und bleib bei den Säulen." },
+    { id: "abstieg", ...schritte["abstieg"], ereignis: { art: "betreten", region: "tempel" }, wo: TEMPEL.tor },
+    { id: "geister", ...schritte["geister"], ereignis: { art: "erlegen", typ: "glutgeist" }, anzahl: 3, nach: ["abstieg"], wo: TEMPEL.raum },
+    ...SPIEGEL.map((i) => ({ id: "spiegel_" + (i + 1), ...schritte["spiegel_" + (i + 1)], ereignis: { art: "objekt" as const, id: "f3_spiegel_" + (i + 1) },
+      nach: i === 0 ? ["geister"] : ["spiegel_" + i], gruppe: "spiegel", wo: TEMPEL.spiegel[i] })),
+    { id: "inschrift", ...schritte["inschrift"], ereignis: { art: "objekt", id: "f3_inschrift" }, nach: ["spiegel_4"], wo: TEMPEL.inschrift },
+    { id: "sandmutter", ...schritte["sandmutter"], ereignis: { art: "erlegen", typ: "sandmutter" }, nach: ["inschrift"], wo: TEMPEL.kammer },
   ],
   objekte: [
     spiegel(0, "Die erste Platte fängt das Licht aus dem Schacht. Ein Strahl schneidet durch den Staub nach rechts ({n:spiegel}).", []),
@@ -85,8 +78,5 @@ export const QUEST_F3: QuestDef = {
   },
   /* Boss-Regel (#116): in der Quest allein und schwächer, danach öffentlich oder eigene Instanz (die Karte des Boten holt Stück 5 aus der Kammer) */
   schalter: { sandmutter_kammer: LAEUFT, sandmutter_danach: FERTIG, ureisen_tafelberge: FERTIG },
-  glueckwunsch: "Die Sandmutter schläft für immer. Der Tempel spricht wieder. Danke, Fremder.",
-  belohnungText: "Belohnung: Magie 5.000, Defense 5.000 XP, 1.500 Splitter · danach: Ureisen in den Tafelbergen; in der Kammer liegt ein Stück der Karte des Boten",
-  belohnung: { xp: { magie: 5000, defense: 5000 }, splitter: 1500 },
   punkte: 3,
 };

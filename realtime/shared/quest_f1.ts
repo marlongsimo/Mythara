@@ -8,6 +8,7 @@
  * Im Spiel (shared/quests.ts) seit 27.11. (Inhalte Phase 9/10, 9c0d16bd und e7f482af).
  * Stellen: shared/quest_f_orte.ts. Liste: doku/quests/f-bausteine.md.
  */
+import { questInhalt } from "./quest_inhalt";
 import type { QuestDef, Bed } from "./questbau";
 import { D2 } from "./quest_d2";
 import { KORD, GRASENDE, KANAL, GLUTBRUNN } from "./quest_f_orte";
@@ -18,12 +19,9 @@ const HILFE = ["Übers Ostufer, durch den Pass im Südosten, bis das Gras aufhö
   "Am alten Kanal lagern Räuber. Die lassen keinen durch, der allein kommt. Du bist allein. Also pass auf.",
   "Glutbrunn liegt am Strom. Gib den Brief der Händlerin an der Karawanenrast. Sie heißt Selma. Hieß sie jedenfalls."];
 
+const { buch, schritte } = questInhalt(F1);
 export const QUEST_F1: QuestDef = {
-  id: F1, titel: "Ende des Grases", ort: "Graufurt · Ostufer · Glutsande · Glutbrunn", start: "Sprich mit Fährmann Kord Weller am Fährhaus in Graufurt.",
-  logNeu: "Kord Weller am Fährhaus in Graufurt dreht einen alten Brief in den Händen, als wüsste er nicht, wohin damit.",
-  logAngeboten: "Kord Weller in Graufurt hat einen Brief nach Glutbrunn, den niemand mitnimmt.",
-  logAbgabe: "Du bist in Glutbrunn. Gib Kords Brief der Händlerin Selma Dornfeld an der Karawanenrast.",
-  logFertig: "Kords Brief ist angekommen – zwanzig Jahre zu spät. Glutbrunn am Strom ist offen für dich, und am Wegstein der Stadt kannst du heimreisen.",
+  id: F1, ...buch,
   geber: "kord", abgabe: "selma",
   figuren: [
     { id: "kord", name: "Kord Weller", modell: "npc.kord", x: KORD[0], y: KORD[1], blick: [-1, 0] },
@@ -34,12 +32,9 @@ export const QUEST_F1: QuestDef = {
     { text: "Heldenlevel 40", wenn: { heldenlevel: 40 } },
   ],
   schritte: [
-    { id: "gras", text: "Das Ende des Grases erreichen", ereignis: { art: "objekt", id: "f1_grasende" }, wo: GRASENDE,
-      log: "Setz mit der Fähre ans Ostufer über und geh durch den Pass im Südosten, bis das Gras aufhört – zur Wegmarke „Ende des Grases“." },
-    { id: "raeuber_saebel", text: "Zwei Karawanenräuber mit Säbel besiegen", ereignis: { art: "erlegen", typ: "karawanenraeuber_saebel" }, anzahl: 2, nach: ["gras"], wo: KANAL, gruppe: "raeuber",
-      log: "Am ausgetrockneten Kanal lauern Karawanenräuber. Besieg drei ({n:raeuber}) – zwei mit Säbel, einen mit Bogen. Sie fliehen, wenn es eng wird." },
-    { id: "raeuber_bogen", text: "Einen Karawanenräuber mit Bogen besiegen", ereignis: { art: "erlegen", typ: "karawanenraeuber_bogen" }, nach: ["gras"], wo: KANAL, gruppe: "raeuber",
-      log: "Am ausgetrockneten Kanal lauern Karawanenräuber. Besieg drei ({n:raeuber}) – zwei mit Säbel, einen mit Bogen. Sie fliehen, wenn es eng wird." },
+    { id: "gras", ...schritte["gras"], ereignis: { art: "objekt", id: "f1_grasende" }, wo: GRASENDE },
+    { id: "raeuber_saebel", ...schritte["raeuber_saebel"], ereignis: { art: "erlegen", typ: "karawanenraeuber_saebel" }, anzahl: 2, nach: ["gras"], wo: KANAL, gruppe: "raeuber" },
+    { id: "raeuber_bogen", ...schritte["raeuber_bogen"], ereignis: { art: "erlegen", typ: "karawanenraeuber_bogen" }, nach: ["gras"], wo: KANAL, gruppe: "raeuber" },
   ],
   objekte: [
     { id: "f1_grasende", name: "Wegmarke „Ende des Grases“", x: GRASENDE[0], y: GRASENDE[1], modell: "stelle", tat: "untersuchen", tatText: "Die Wegmarke lesen", weit: 3,
@@ -83,8 +78,5 @@ export const QUEST_F1: QuestDef = {
       ],
     },
   },
-  glueckwunsch: "Zwanzig Jahre alt, der Brief! Aber du bist echt. Willkommen in Glutbrunn.",
-  belohnungText: "Belohnung: Fernkampf 3.000, Stärke 3.000, Defense 2.000 XP, 600 Splitter · danach: Wegstein-Ziel Glutbrunn",
-  belohnung: { xp: { fernkampf: 3000, staerke: 3000, defense: 2000 }, splitter: 600 },
   punkte: 2,
 };

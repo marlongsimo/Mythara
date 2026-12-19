@@ -25,6 +25,10 @@ def test(root):
     for name in ("inhalte_test.tscn", "inhalte_test.gd"):
         shutil.copy(CI / name, projekt / "ci")
     shutil.copy(CI.parent / "autoload/Inhalte.gd", projekt)
+    shutil.copy(CI.parent / "hud/werte.gd", projekt)
+    (projekt / "netz").mkdir()
+    schreiben(projekt / "netz/einstellungen.json", {"fenster": {"leistenabstand": 6}})
+    schreiben(projekt / "update.json", {"fenster": {"leistenabstand": 13}})
     (projekt / "project.godot").write_text('''config_version=5
 [application]
 config/name="Paketprobe"
@@ -38,6 +42,7 @@ func _initialize():
     var pack := PCKPacker.new()
     pack.pck_start("probe.pck")
     pack.add_file("res://netz/test_inhalt.json", "marker.json")
+    pack.add_file("res://netz/einstellungen.json", "update.json")
     pack.flush()
     quit()
 ''')
@@ -51,6 +56,7 @@ func _initialize():
         return p.stdout
 
     (projekt / "marker.json").write_text('{"probe":42}')
+    lauf("--import")
     lauf("-s", "pack.gd")
     daten = (projekt / "probe.pck").read_bytes()
     sha = hashlib.sha256(daten).hexdigest()
@@ -73,6 +79,8 @@ func _initialize():
                 schreiben(projekt / "daten/inhalte_manifest_basis.json", {"build": build})
                 log = lauf("res://ci/inhalte_test.tscn", "--", "inhalte")
                 for phase, stand in (("vorher", vorher), ("nachher", nachher)):
+                    abstand = 13 if stand else 6
+                    assert f"HUD {phase}: {abstand}" in log, log
                     assert f"INHALTE {phase}: Version '{stand}'" in log, log
                 assert ('INHALTE Marker-Inhalt: {"probe":42}' in log) == bool(nachher), log
 

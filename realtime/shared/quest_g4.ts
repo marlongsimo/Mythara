@@ -13,6 +13,7 @@
  *
  * Im Spiel (shared/quests.ts) seit 27.11. (Inhalte Phase 9/10, 9c0d16bd und e7f482af). Liste: doku/quests/g-bausteine.md.
  */
+import { questInhalt } from "./quest_inhalt";
 import type { QuestDef, Bed } from "./questbau";
 import { G1 } from "./quest_g1";
 import { MOEWENBUCHT } from "./quest_g_orte";
@@ -26,12 +27,9 @@ const NACH_BENTE = ["heringe_geben"];
 const SUPPE_HILFE = ["Mühlbarsche von Anke Hering am Fischmarkt, drei Heringe vom Kai, ein Korb von Bente in der Möwenbucht.",
   "Zwei Fischsuppen am Kessel, fünf Räucherheringe in der Räucherhütte am Hafen. Dann auf die Tische vor dem Tempel."];
 
+const { buch, schritte } = questInhalt(G4);
 export const QUEST_G4: QuestDef = {
-  id: G4, titel: "Netze für die Möwenbucht", ort: "Möwenbucht · Kielmund · Fischmarkt · Tempel", start: "Sprich mit der Fischerin Bente Möller am Steg der Möwenbucht.",
-  logNeu: "Am Steg der Möwenbucht sitzt eine Fischerin zwischen zerrissenen Netzen und flucht leise.",
-  logAngeboten: "Bente Möller in der Möwenbucht braucht ein neues Netz.",
-  logAbgabe: "Die Speisung ist bereitet. Sag Schwester Maren am Tempel der Altstadt Bescheid.",
-  logFertig: "Die Möwenbucht fischt wieder, und in der Räucherhütte kannst du selbst Fisch räuchern. Am Festtag war jede Bank vor dem Tempel besetzt – Schwester Maren hat für dich eine Kerze angezündet.",
+  id: G4, ...buch,
   geber: "bente", abgabe: "maren",
   figuren: [{ id: "bente", name: "Bente Möller", modell: "npcfrau3d", x: MOEWENBUCHT.fischerin[0], y: MOEWENBUCHT.fischerin[1], blick: [0, 1] }, MAREN, WIEBKE_HERING],
   voraussetzungen: [
@@ -42,30 +40,19 @@ export const QUEST_G4: QuestDef = {
   ],
   schritte: [
     /* die alten G4-Schritte (vorn) */
-    { id: "netz", text: "Ein Fischernetz knüpfen", ereignis: { art: "herstellen", rezept: "fischernetz" }, wo: "werkbank",
-      log: "Knüpf an einer Werkbank aus vier Garn ein Fischernetz (Schneiderei 20)." },
-    { id: "netz_geben", text: "Bente das Netz bringen", ereignis: { art: "antwort" }, nach: ["netz"], bei: "bente",
-      log: "Bring Bente Möller das neue Netz." },
-    { id: "heringe", text: "Fünf Heringe fangen", ereignis: { art: "sammeln", ziel: "hering" }, anzahl: 5, nach: ["netz_geben"], wo: MOEWENBUCHT.steg,
-      log: "Fang am Steg der Möwenbucht fünf Heringe ({n:heringe})." },
-    { id: "raeuchern", text: "Drei Heringe räuchern", ereignis: { art: "herstellen", rezept: "raeucherhering" }, anzahl: 3, nach: ["heringe"], wo: MOEWENBUCHT.raeucherhuette,
-      log: "Räucher in der Räucherhütte drei Heringe ({n:raeuchern}). Räuchern braucht Zeit." },
+    { id: "netz", ...schritte["netz"], ereignis: { art: "herstellen", rezept: "fischernetz" }, wo: "werkbank" },
+    { id: "netz_geben", ...schritte["netz_geben"], ereignis: { art: "antwort" }, nach: ["netz"], bei: "bente" },
+    { id: "heringe", ...schritte["heringe"], ereignis: { art: "sammeln", ziel: "hering" }, anzahl: 5, nach: ["netz_geben"], wo: MOEWENBUCHT.steg },
+    { id: "raeuchern", ...schritte["raeuchern"], ereignis: { art: "herstellen", rezept: "raeucherhering" }, anzahl: 3, nach: ["heringe"], wo: MOEWENBUCHT.raeucherhuette },
     /* früher die Abgabe von G4 */
-    { id: "heringe_geben", text: "Bente die Räucherheringe bringen", ereignis: { art: "antwort" }, nach: ["raeuchern"], bei: "bente", wo: "bente",
-      log: "Bring Bente Möller drei Räucherheringe." },
+    { id: "heringe_geben", ...schritte["heringe_geben"], ereignis: { art: "antwort" }, nach: ["raeuchern"], bei: "bente", wo: "bente" },
     /* früher „Suppe für die Altstadt“ – hinten angehängt, IDs wie dort (zwei umbenannt) */
-    { id: "fischmarkt", text: "Auf dem Fischmarkt um übrige Fische bitten", ereignis: { art: "antwort" }, nach: NACH_BENTE, bei: "wiebke_hering",
-      log: "Schwester Maren am Tempel von Kielmund will am Festtag die Armen speisen. Frag Anke Hering am Fischmarkt, ob sie übrige Fische hat." },
-    { id: "kai_heringe", text: "Drei Heringe am Kai fangen", ereignis: { art: "sammeln", ziel: "hering" }, anzahl: 3, nach: NACH_BENTE, wo: KAI_FANG,
-      log: "Fang drei Heringe am Kai von Kielmund für die Speisung ({n:kai_heringe})." },
-    { id: "bente", text: "Bente Möller Garn für einen Korb Heringe bringen", ereignis: { art: "antwort" }, nach: NACH_BENTE, bei: "bente",
-      log: "Bente hat für Maren immer einen Korb Heringe – wenn man ihr vier Garn für die Netze bringt." },
-    { id: "suppe", text: "Zwei Fischsuppen am Kessel kochen", ereignis: { art: "herstellen", rezept: "fischsuppe" }, anzahl: 2, nach: ["fischmarkt"], wo: KESSEL,
-      log: "Koch aus den Mühlbarschen vom Fischmarkt am Kessel im Fischerquartier zwei Fischsuppen ({n:suppe})." },
-    { id: "suppe_raeuchern", text: "Fünf Räucherheringe in der Räucherhütte am Hafen räuchern", ereignis: { art: "herstellen", rezept: "raeucherhering" }, anzahl: 5, nach: ["kai_heringe", "bente"], wo: RAEUCHER,
-      log: "Räucher die Heringe in der Räucherhütte am Hafen von Kielmund – fünf Stück ({n:suppe_raeuchern})." },
-    { id: "speisung", text: "Die Speisung vor dem Tempel bereiten", ereignis: { art: "objekt", id: "ks_speisung" }, nach: ["suppe", "suppe_raeuchern"], wo: TEMPEL_PLATZ,
-      log: "Stell die Suppe und die Räucherheringe auf die Tische vor dem Tempel." },
+    { id: "fischmarkt", ...schritte["fischmarkt"], ereignis: { art: "antwort" }, nach: NACH_BENTE, bei: "wiebke_hering" },
+    { id: "kai_heringe", ...schritte["kai_heringe"], ereignis: { art: "sammeln", ziel: "hering" }, anzahl: 3, nach: NACH_BENTE, wo: KAI_FANG },
+    { id: "bente", ...schritte["bente"], ereignis: { art: "antwort" }, nach: NACH_BENTE, bei: "bente" },
+    { id: "suppe", ...schritte["suppe"], ereignis: { art: "herstellen", rezept: "fischsuppe" }, anzahl: 2, nach: ["fischmarkt"], wo: KESSEL },
+    { id: "suppe_raeuchern", ...schritte["suppe_raeuchern"], ereignis: { art: "herstellen", rezept: "raeucherhering" }, anzahl: 5, nach: ["kai_heringe", "bente"], wo: RAEUCHER },
+    { id: "speisung", ...schritte["speisung"], ereignis: { art: "objekt", id: "ks_speisung" }, nach: ["suppe", "suppe_raeuchern"], wo: TEMPEL_PLATZ },
   ],
   objekte: [
     { id: "ks_speisung", name: "Tische vor dem Tempel", x: TEMPEL_PLATZ[0], y: TEMPEL_PLATZ[1], modell: "stelle", tat: "benutzen", tatText: "Die Speisung bereiten", weit: 3,
@@ -141,9 +128,6 @@ export const QUEST_G4: QuestDef = {
   },
   sperren: { herstellen: { fischernetz: [{ wenn: { phase: ["neu", "fertig"] }, text: "Ein Fischernetz knüpfst du für Bente in der Möwenbucht." }, { wenn: { erledigt: ["netz_geben"] }, text: "Bente hat ihr Netz schon." }] } },
   schalter: { raeucherhuette_frei: [LAEUFT, FERTIG] },
-  glueckwunsch: "Neue Netze, es riecht nach Rauch, und heute hat in der Altstadt niemand gehungert. Mögen die Wellen dich immer heimtragen.",
-  belohnungText: "Belohnung: Fischen 2.300, Kochen 2.300, Schneiderei 800 XP, 450 Splitter · danach: die Räucherhütte der Möwenbucht",
-  belohnung: { berufe: { fischen: 2300, kochen: 2300, schneiderei: 800 }, splitter: 450 },
   punkte: 2,
   /* Questprüfung 09.12. (#307): „kielmund_suppe_fuer_die_altstadt“ ist hier aufgegangen – alte Stände rechnet der Motor beim Login um; „(abgabe)“ = die alte Abgabe von A, gesetzt, wenn A fertig war */
   nimmtAuf: [{ id: "kielmund_suppe_fuer_die_altstadt", punkte: 1, schritte: [{ alt: "fischmarkt", neu: "fischmarkt" }, { alt: "heringe", neu: "kai_heringe", anzahl: 3 }, { alt: "bente", neu: "bente" }, { alt: "suppe", neu: "suppe", anzahl: 2 }, { alt: "raeuchern", neu: "suppe_raeuchern", anzahl: 5 }, { alt: "speisung", neu: "speisung" }] }],

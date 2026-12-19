@@ -13,6 +13,7 @@
  *
  * Im Spiel (shared/quests.ts) seit 27.11. (Inhalte Phase 9/10, 9c0d16bd und e7f482af). Liste: doku/quests/g-bausteine.md.
  */
+import { questInhalt } from "./quest_inhalt";
 import type { QuestDef, Bed } from "./questbau";
 import { G1 } from "./quest_g1";
 import { B4 } from "./quest_b4";
@@ -34,12 +35,9 @@ const HILFE = ["Das Wrack am Strand, südlich vom Hafen. Strandräuber hausen dr
 /** der Wrack-Teil beginnt, sobald Kranich die Liste hat */
 const WRACK_TEIL: Bed = { ...LAEUFT, erledigt: ["liste_geben"] };
 
+const { buch, schritte } = questInhalt(G3);
 export const QUEST_G3: QuestDef = {
-  id: G3, titel: "Was das Wrack verschweigt", ort: "Kielmund · Kai · Leuchtturm · Strand · Rabenmoor · Graufurt · Klippenhöhlen", start: "Sprich mit Hafenmeisterin Ilka Bergh am Kai von Kielmund.",
-  logNeu: "Am Kai von Kielmund zählt eine Hafenmeisterin Kisten – und zählt sie noch einmal.",
-  logAngeboten: "Hafenmeisterin Ilka Bergh hat Kisten ohne Siegel am Kai gefunden.",
-  logAbgabe: "Der Wrackkapitän ruht. Erzähl Jasper Kranich in Kielmund, was das Wrack verschwiegen hat.",
-  logFertig: "Die Schmuggler am Wrack sind vertrieben, und das Wrack vor Kielmund trug Splitter für den Rabenorden. Bertold Krähe und Merit Stahl wissen es – und das Küstenhaus Kranich kauft nie wieder von Fremden ohne Siegel.",
+  id: G3, ...buch,
   geber: "ilka", abgabe: "kranich",
   figuren: [
     ILKA, WIEBKE,
@@ -54,33 +52,20 @@ export const QUEST_G3: QuestDef = {
   ],
   schritte: [
     /* der Wrack-Teil (alte G3-Schritte, vorn) – erst, wenn Kranich die Liste hat */
-    { id: "raeuber_saebel", text: "Zwei Strandräuber mit Säbel im Wrack besiegen", ereignis: { art: "erlegen", typ: "strandraeuber_saebel" }, anzahl: 2, nach: ["liste_geben"], wo: WRACK.raeuber, gruppe: "wrackraeuber",
-      log: "Vertreib die Strandräuber aus dem Wrack am Strand ({n:wrackraeuber})." },
-    { id: "raeuber_armbrust", text: "Zwei Strandräuber mit Armbrust im Wrack besiegen", ereignis: { art: "erlegen", typ: "strandraeuber_armbrust" }, anzahl: 2, nach: ["liste_geben"], wo: WRACK.raeuber, gruppe: "wrackraeuber",
-      log: "Vertreib die Strandräuber aus dem Wrack am Strand ({n:wrackraeuber})." },
-    { id: "kiste", text: "Die Kiste im Wrack öffnen", ereignis: { art: "objekt", id: "g3_kiste" }, nach: ["raeuber_saebel", "raeuber_armbrust"], wo: WRACK.kiste,
-      log: "Öffne die Kiste im Bauch des Wracks." },
-    { id: "bertold", text: "Bertold Krähe den Fund zeigen", ereignis: { art: "antwort" }, nach: ["kiste"], bei: "bertold", gruppe: "zeugen",
-      log: "Zeig die Kiste mit dem Rabensiegel Bertold Krähe im Rabenmoor und Merit Stahl in Graufurt ({n:zeugen})." },
-    { id: "merit", text: "Merit Stahl den Fund zeigen", ereignis: { art: "antwort" }, nach: ["kiste"], bei: "merit", gruppe: "zeugen",
-      log: "Zeig die Kiste mit dem Rabensiegel Bertold Krähe im Rabenmoor und Merit Stahl in Graufurt ({n:zeugen})." },
-    { id: "kapitaen", text: "Den Wrackkapitän in den Klippenhöhlen stellen", ereignis: { art: "erlegen", typ: "wrackkapitaen" }, nach: ZEUGEN, wo: HOEHLE.kapitaen,
-      log: "Merit und Bertold sagen dasselbe: Der Kapitän wusste, was er fuhr. Steig durch die Felstür an der Klippe in die Höhlen und stell den Wrackkapitän in seiner Kajüte." },
-    { id: "logbuch", text: "Die Logbuchseite in der Kajüte lesen", ereignis: { art: "objekt", id: "g3_logbuch" }, nach: ["kapitaen"], wo: HOEHLE.logbuch,
-      log: "In der Kajüte liegt eine Seite aus dem Logbuch der „Morgenstern“. Lies sie." },
+    { id: "raeuber_saebel", ...schritte["raeuber_saebel"], ereignis: { art: "erlegen", typ: "strandraeuber_saebel" }, anzahl: 2, nach: ["liste_geben"], wo: WRACK.raeuber, gruppe: "wrackraeuber" },
+    { id: "raeuber_armbrust", ...schritte["raeuber_armbrust"], ereignis: { art: "erlegen", typ: "strandraeuber_armbrust" }, anzahl: 2, nach: ["liste_geben"], wo: WRACK.raeuber, gruppe: "wrackraeuber" },
+    { id: "kiste", ...schritte["kiste"], ereignis: { art: "objekt", id: "g3_kiste" }, nach: ["raeuber_saebel", "raeuber_armbrust"], wo: WRACK.kiste },
+    { id: "bertold", ...schritte["bertold"], ereignis: { art: "antwort" }, nach: ["kiste"], bei: "bertold", gruppe: "zeugen" },
+    { id: "merit", ...schritte["merit"], ereignis: { art: "antwort" }, nach: ["kiste"], bei: "merit", gruppe: "zeugen" },
+    { id: "kapitaen", ...schritte["kapitaen"], ereignis: { art: "erlegen", typ: "wrackkapitaen" }, nach: ZEUGEN, wo: HOEHLE.kapitaen },
+    { id: "logbuch", ...schritte["logbuch"], ereignis: { art: "objekt", id: "g3_logbuch" }, nach: ["kapitaen"], wo: HOEHLE.logbuch },
     /* früher „Lichter im Nebel“ – hinten angehängt, in der Geschichte zuerst; IDs wie dort */
-    { id: "kisten", text: "Die Kisten ohne Siegel untersuchen", ereignis: { art: "objekt", id: "kl_kisten" }, wo: KAI_KISTEN,
-      log: "Am Kai stehen Kisten ohne das Siegel des Küstenhauses. Sieh sie dir an." },
-    { id: "wiebke", text: "Wiebke Strand am Leuchtfeuer fragen", ereignis: { art: "antwort" }, bei: "wiebke",
-      log: "Wer nachts auf das Meer schaut, ist Wiebke Strand am Leuchtfeuer bei den Klippen. Frag sie, ob ihr etwas aufgefallen ist." },
-    ...LI.map((id, i) => ({ id, text: "Die falschen Lichtzeichen an der Küste finden", ereignis: { art: "objekt" as const, id: "kl_" + id }, nach: ["wiebke"], gruppe: "lichter", wo: LICHTER[i],
-      log: "Wiebke hat nachts falsche Lichtzeichen gesehen: an der Mole, zwischen den Klippen und am Strand vor dem Wrack ({n:lichter})." })),
-    { id: "raeuber", text: "Zwei Strandräuber am Wrack vertreiben", ereignis: { art: "erlegen", typ: "strandraeuber_saebel" }, anzahl: 2, nach: LI, wo: WRACK.raeuber,
-      log: "Die Schleifspuren enden am Wrack. Dort lagern Strandräuber. Vertreib zwei von ihnen ({n:raeuber})." },
-    { id: "liste", text: "Die Liste der Hehler finden", ereignis: { art: "objekt", id: "kl_liste" }, nach: ["raeuber"], wo: HEHLERLISTE,
-      log: "Irgendwo im Lager der Strandräuber muss stehen, wer die Ware in Kielmund abnimmt." },
-    { id: "liste_geben", text: "Jasper Kranich die Liste der Hehler bringen", ereignis: { art: "antwort" }, nach: ["liste", "kisten"], bei: "kranich", wo: "kranich",
-      log: "Bring die Liste der Hehler Jasper Kranich im Haus der Küstenhäuser. Wenn ein Kaufmann dahintersteckt, muss der Rat das entscheiden." },
+    { id: "kisten", ...schritte["kisten"], ereignis: { art: "objekt", id: "kl_kisten" }, wo: KAI_KISTEN },
+    { id: "wiebke", ...schritte["wiebke"], ereignis: { art: "antwort" }, bei: "wiebke" },
+    ...LI.map((id, i) => ({ id, ...schritte[id], ereignis: { art: "objekt" as const, id: "kl_" + id }, nach: ["wiebke"], gruppe: "lichter", wo: LICHTER[i] })),
+    { id: "raeuber", ...schritte["raeuber"], ereignis: { art: "erlegen", typ: "strandraeuber_saebel" }, anzahl: 2, nach: LI, wo: WRACK.raeuber },
+    { id: "liste", ...schritte["liste"], ereignis: { art: "objekt", id: "kl_liste" }, nach: ["raeuber"], wo: HEHLERLISTE },
+    { id: "liste_geben", ...schritte["liste_geben"], ereignis: { art: "antwort" }, nach: ["liste", "kisten"], bei: "kranich", wo: "kranich" },
   ],
   objekte: [
     { id: "g3_logbuch", name: "Logbuchseite", x: HOEHLE.logbuch[0], y: HOEHLE.logbuch[1], modell: "stelle", tat: "untersuchen", tatText: "Die Seite lesen", weit: 2.5,
@@ -180,9 +165,6 @@ export const QUEST_G3: QuestDef = {
   },
   /* Boss-Regel (#116): im Wrack-Teil der Quest allein und schwächer, danach öffentlich oder eigene Instanz */
   schalter: { wrackkapitaen_kajuete: WRACK_TEIL, wrackkapitaen_danach: FERTIG },
-  glueckwunsch: "Ein Kontor weniger, und jetzt weiß ich, was meine Schiffe fuhren. Das Küstenhaus schuldet dir die Wahrheit – und mehr.",
-  belohnungText: "Belohnung: Stärke 4.200, Geschick 3.000, Defense 4.200 XP, 1.100 Splitter",
-  belohnung: { xp: { staerke: 4200, geschick: 3000, defense: 4200 }, splitter: 1100 },
   punkte: 3,
   /* Questprüfung 09.12. (#307): „kielmund_lichter_im_nebel“ ist hier aufgegangen – alte Stände rechnet der Motor beim Login um; „(abgabe)“ = die alte Abgabe von A, gesetzt, wenn A fertig war */
   nimmtAuf: [{ id: "kielmund_lichter_im_nebel", punkte: 1, schritte: [{ alt: "kisten", neu: "kisten" }, { alt: "wiebke", neu: "wiebke" }, { alt: "licht_1", neu: "licht_1" }, { alt: "licht_2", neu: "licht_2" }, { alt: "licht_3", neu: "licht_3" }, { alt: "raeuber", neu: "raeuber", anzahl: 2 }, { alt: "liste", neu: "liste" }, { alt: "(abgabe)", neu: "liste_geben" }] }],

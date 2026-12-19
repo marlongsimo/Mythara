@@ -8,9 +8,11 @@ cd "$(dirname "$0")/.."
 
 TESTS=(
   kampfbalance
+  bossangriffe
   handwerk-balance
   spielschalter
   quest-waldland-daten
+  quest-inhalte
   abmelden
   ausdauer-welt
   bank-welt

@@ -12,6 +12,7 @@
  * Rotmantel (Kanon 27.11.): In der Quest kämpfst du immer allein, gegen eine schwächere, gut machbare Fassung (Instanz). Nach der Quest gibt es die stärkere Fassung öffentlich oder als eigene Instanz.
  * Orte: Issue #21 (Welt, 81778e67): Unterschlupf (Ursprung 10240 | 9600), Kammer rotmantel_kammer (Ursprung 10432 | 9600).
  */
+import { questInhalt } from "./quest_inhalt";
 import type { QuestDef, Bed, Folge } from "./questbau";
 import { B3 } from "./quest_b3";
 
@@ -39,12 +40,9 @@ const abschluss = (w: (typeof WAHL)[number]): Folge => ({ abschluss: true, nehme
   zeilen: [w.satz, "Weidenhain schuldet dir mehr, als ich zahlen kann. Nimm, was ich habe.",
     "Und der Brief … „Die Insel wartet.“ Federn, Splitter, eine Insel. Das führt ins Rabenmoor.", "Behalt ihn. Zeig ihn Bertold Krähe, dem Schulzen von Rabenmoor. Wenn einer weiß, welche Insel gemeint ist, dann er."] });
 
+const { buch, schritte } = questInhalt(B4);
 export const QUEST_B4: QuestDef = {
-  id: B4, titel: "Das rote Banner", ort: "Westmark · Unterschlupf · Weidenhain", start: "Sprich mit Othmar Rehn in Weidenhain.",
-  logNeu: "Othmar Rehn in Weidenhain hat den Namen Rotmantel nicht vergessen. Er sucht jemanden, der in die Westmark hinabsteigt.",
-  logAngeboten: "Othmar Rehn in Weidenhain wartet, ob du gegen Rotmantel ziehst.",
-  logAbgabe: "Rotmantel ist besiegt. Bring den Brief mit dem Rabensiegel und die Silberleuchter zu Othmar Rehn nach Weidenhain.",
-  logFertig: "Hauptmann Rotmantel ist geschlagen, Weidenhain ist sicher. Doch der Brief mit dem Rabensiegel spricht von einer Insel und vom „Obersten“ – die Spur führt ins Rabenmoor. Bertold Krähe, der Schulze von Rabenmoor, sollte den Brief sehen.",
+  id: B4, ...buch,
   geber: "othmar",
   figuren: [
     { id: "othmar", name: "Othmar Rehn", modell: "npc.alter_bauer", x: 6451.5, y: 6688.5, blick: [0, -1] },
@@ -55,22 +53,14 @@ export const QUEST_B4: QuestDef = {
     { text: "Defense 20", wenn: { skill: { k: "defense", min: 20 } } },
   ],
   schritte: [
-    { id: "gesa", text: "Gesa Brandt an der Hütte treffen", ereignis: { art: "antwort" }, bei: "gesa_huette",
-      log: "Gesa Brandt wartet an der verlassenen Hütte in der Westmark. Sprich mit ihr, bevor du hinabsteigst. (Heldenlevel 25 empfohlen.)" },
-    { id: "schluessel", text: "Den Schlüsselbund der Wachstube erbeuten", ereignis: { art: "aufheben", g: "schluesselbund" }, nach: ["gesa"], wo: [10273, 9628],
-      log: "Kämpf dich durch die Wachstube des Unterschlupfs. Einer der Banditen trägt den Schlüsselbund zum Beutelager." },
-    { id: "karte", text: "Den Kartentisch untersuchen", ereignis: { art: "objekt", id: "b4_karte" }, nach: ["gesa"], wo: KARTE,
-      log: "Sieh dir den Kartentisch im Unterschlupf an. Was hat Rotmantel vor?" },
-    { id: "truhe", text: "Die Truhe im Beutelager öffnen", ereignis: { art: "objekt", id: "b4_truhe" }, nach: ["schluessel"], wo: TRUHE,
-      log: "Schließ mit dem Schlüsselbund das Beutelager auf und öffne die Truhe." },
-    { id: "halle", text: "Die Versammlungshalle säubern", ereignis: { art: "erlegen", typ: "unterschlupf_welle" }, anzahl: 2, nach: ["schluessel"], wo: HALLE,
-      log: "In der Versammlungshalle kommen die Banditen in zwei Wellen zu dritt. Halte stand ({n:halle} Wellen)." },
-    { id: "rotmantel", text: "Hauptmann Rotmantel besiegen", ereignis: { art: "erlegen", typ: "rotmantel" }, nach: ["halle"], wo: KAMMER,
-      log: "Hinter dem roten Banner liegt die Kammer des Anführers. Besieg Hauptmann Rotmantel – du stehst ihm allein gegenüber. Weich dem Rundumschlag aus, wenn die Felder rot leuchten, und lock ihn vom Thron weg." },
-    { id: "brief", text: "Den Brief mit dem Rabensiegel an dich nehmen", ereignis: { art: "aufheben", g: "rabenbrief" }, nach: ["halle"], wo: KAMMER,
-      log: "Rotmantel trug einen Brief bei sich. Nimm ihn an dich." },
-    { id: "banner", text: "Das rote Banner abnehmen", ereignis: { art: "objekt", id: "b4_banner" }, nach: ["rotmantel"], wo: BANNER,
-      log: "Nimm das rote Banner hinter dem Thron als Beweis mit." },
+    { id: "gesa", ...schritte["gesa"], ereignis: { art: "antwort" }, bei: "gesa_huette" },
+    { id: "schluessel", ...schritte["schluessel"], ereignis: { art: "aufheben", g: "schluesselbund" }, nach: ["gesa"], wo: [10273, 9628] },
+    { id: "karte", ...schritte["karte"], ereignis: { art: "objekt", id: "b4_karte" }, nach: ["gesa"], wo: KARTE },
+    { id: "truhe", ...schritte["truhe"], ereignis: { art: "objekt", id: "b4_truhe" }, nach: ["schluessel"], wo: TRUHE },
+    { id: "halle", ...schritte["halle"], ereignis: { art: "erlegen", typ: "unterschlupf_welle" }, anzahl: 2, nach: ["schluessel"], wo: HALLE },
+    { id: "rotmantel", ...schritte["rotmantel"], ereignis: { art: "erlegen", typ: "rotmantel" }, nach: ["halle"], wo: KAMMER },
+    { id: "brief", ...schritte["brief"], ereignis: { art: "aufheben", g: "rabenbrief" }, nach: ["halle"], wo: KAMMER },
+    { id: "banner", ...schritte["banner"], ereignis: { art: "objekt", id: "b4_banner" }, nach: ["rotmantel"], wo: BANNER },
   ],
   objekte: [
     { id: "b4_karte", name: "Kartentisch", x: KARTE[0], y: KARTE[1], modell: "stelle", tat: "untersuchen", weit: 2.5,
@@ -137,8 +127,5 @@ export const QUEST_B4: QuestDef = {
   /* Die Tür zum Beutelager ist je Spieler offen mit dem Schlüssel (oder danach); die Kammer ist für die Quest eine Instanz, danach Rotmantel öffentlich */
   schalter: { beutelager_offen: [FERTIG, { erledigt: ["schluessel"] }], rotmantel_instanz: LAEUFT, rotmantel_oeffentlich: FERTIG, rotmantel_kammer_offen: [FERTIG, { erledigt: ["halle"] }],
     /* die Halle ist für die Quest eine eigene Kopie mit zwei Wellen (shared/bosse.ts), solange der Schritt offen ist */ unterschlupf_halle: { phase: ["laeuft"], erledigt: ["schluessel"], offen: ["halle"] } },
-  glueckwunsch: "Rotmantel ist geschlagen. Weidenhain schläft ruhig – und du hast dir das verdient.",
-  belohnungText: "Belohnung: je 1.000 XP Stärke, Geschick und Defense, 500 LP-XP, 500 Splitter, eine seltene Waffe nach Wahl, das rote Banner · danach: Rotmantel kehrt als Mini-Boss zurück",
-  belohnung: { xp: { staerke: 1000, geschick: 1000, defense: 1000, lp: 500 }, splitter: 500 },
   punkte: 1,
 };

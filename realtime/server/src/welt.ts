@@ -47,6 +47,7 @@ import { schiffAnfrage } from "./schiffe";
 import { KENNUNG_MAX, TYP_MAX } from "../../shared/questbau";
 import { merkerHat, merkerDazu, bezahlen, abgeben, reiseNehmen, ladungenAuffuellen } from "./inventar";
 import { SALON, salonPruefen, amSalon } from "../../shared/salon";
+import { spielschalter } from "./spielschalter";
 import { anmeldungZu, updateStand, ankuendigung } from "./update";
 /** #207: wer gerade im Salon bezahlt (nicht zweimal gleichzeitig) */
 const salonLaeuft = new Set<string>();
@@ -278,6 +279,18 @@ const sprachen = new WeakMap<WebSocket, Sprache>();
 /** Chat-Texte werden hier in die Sprache des Empfängers gesetzt; ein Text kann auch eine Vorlage mit Werten sein */
 function inSprache(m: object, sp: Sprache): object { const c = m as { t?: string; text?: unknown }; if (c.t !== "chat" || (typeof c.text !== "string" && !istVorlage(c.text))) return m; return { ...c, text: istVorlage(c.text) ? uebersetzen(c.text.__t, sp, c.text.w) : uebersetzen(c.text as string, sp) }; }
 const senden = (s: Spieler, m: object): boolean => { if (s.ws.readyState === WebSocket.OPEN && s.ws.bufferedAmount < 262144) { s.ws.send(JSON.stringify(inSprache(m, sprachen.get(s.ws) || "de"))); return true; } return false; };
+// Aktive Events einmal je Verbindung im vorhandenen Systemchat ankündigen.
+const eventGesehen = new WeakMap<Spieler, string>();
+setInterval(() => {
+  if (!spieler.size) return;
+  const text = spielschalter().eventText;
+  for (const s of spieler) {
+    if (!text) eventGesehen.delete(s);
+    else if (eventGesehen.get(s) !== text && senden(s, { t: "chat", kanal: "system", text, zeit: Date.now() }))
+      eventGesehen.set(s, text);
+  }
+}, 5000).unref();
+
 /** Verbindungen, die die Spielerliste als Änderung wollen (?sd=1); stand = was ihnen zuletzt gesendet wurde (null = nächstes Mal Grundstand). Notschalter: SPIELERD=aus */
 const SD = new WeakMap<WebSocket, { stand: Map<number, Map<string, string>> | null; online?: number }>();
 /** Ein Konto spielt nur auf einem Gerät: siehe sitz.ts (Kontosperre) */
@@ -443,6 +456,7 @@ export function weltVerbindung(ws: WebSocket, url: URL, H: WeltHilfen): void { w
       if (!L || !w) fehler = "Das gibt es hier nicht.";
       else if (!ladenOffen(L, (id) => questStand(nutzerK, id), (x) => schalter(nutzerK, x))) fehler = L.zu || "Hier ist zu.";
       else if (s.wx === undefined || s.wy === undefined || Math.hypot(s.wx - L.x, s.wy - L.y) > KAUF_WEIT) fehler /* Nähe über die Weltstelle; früher zusätzlich „nur in der Waldmark“ (23.11., als es nur dort Händler gab) – in den Hauptstädten ging kein Kauf */ = `Geh näher an den Stand von ${L.haendler}.`;
+      else if (!spielschalter().ladenkaeufe) fehler = "Einkäufe bei Händlern sind vorübergehend pausiert.";
       else fehler = kaufen(H.sb, s.nutzer, w.g, w.preis, WAEHRUNG);
       if (fehler) senden(s, { t: "chat", kanal: "system", text: fehler, zeit: jetzt });
       else senden(s, { t: "gekauft", laden: L.id, g: w!.g, preis: w!.preis }); }
@@ -489,6 +503,8 @@ export function weltVerbindung(ws: WebSocket, url: URL, H: WeltHilfen): void { w
       const kiste = s.wx !== undefined && s.wy !== undefined && !nahAnBank(s.ort, s.wx, s.wy) && nahAnBankkiste(s.ort, s.wx, s.wy); /* #167: Bankkiste der Zunft */
       if (s.wx === undefined || s.wy === undefined || (!nahAnBank(s.ort, s.wx, s.wy) && !kiste)) fehler = "Geh näher an einen Bankschalter.";
       else if (kampfPruefer(s.nutzer)) fehler = "Mitten im Kampf geht das nicht."; /* Sicherheit 16.12.: sonst alles einzahlen kurz vor dem Tod */
+      else if (kiste && !spielschalter().bankkisten) fehler = "Die Bankkisten sind vorübergehend geschlossen. Geh zu einem Bankschalter.";
+      else if ((e.tat === "ein" || e.tat === "alles") && !spielschalter().bankeinzahlungen) fehler = "Bankeinzahlungen sind vorübergehend pausiert.";
       else if (kiste && !KISTE_TATEN.has(String(e.tat))) fehler = "An der Bankkiste kannst du nur ablegen und abheben.";
       else if (e.tat === "ein" && g && n >= 0) fehler = bankEinzahlen(H.sb, s.nutzer, g, n, Number(e.tab) || 0);
       else if (e.tat === "tab" && g) fehler = bankReiter(H.sb, s.nutzer, g, Number(e.tab));

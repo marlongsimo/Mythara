@@ -54,7 +54,7 @@ Die Pfade allein sagen nichts über die Kompatibilität der Daten mit älteren A
 
 | Änderung | Auslieferung |
 |---|---|
-| Neue Handelsanfragen oder Marktaufträge pausieren | Schalterdatei auf dem Server |
+| Handel, Händler und Bankfunktionen steuern oder zeitweise pausieren | Schalterdatei auf dem Server |
 | Kampfparameter in `realtime/shared/kampfbalance.json` | Server neu bauen und ausspielen |
 | `handwerk_balance.json` oder `quest_waldland.json` in `realtime/shared/` | Server bauen und passende Godot-Daten abgleichen |
 | HUD-Werte, Texte, Modelle und bestehende Ressourcen | Betroffene Inhaltspakete über Godot Inhalte |
@@ -63,9 +63,27 @@ Die Pfade allein sagen nichts über die Kompatibilität der Daten mit älteren A
 
 Bei Queständerungen IDs und Reihenfolge der Schritte wegen gespeicherter Fortschritte erhalten.
 Belohnungsbeschreibung und Zahlen zusammen ändern. Die Tests prüfen unter anderem IDs, Platzhalter und Mengen.
-Neue Spielmechaniken brauchen weiterhin eine Implementierung. Die drei JSON-Dateien werden beim
+Neue Spielmechaniken brauchen weiterhin eine Implementierung. Die Regeldateien unter `realtime/shared/` werden beim
 Serverbau eingebunden. Für App-Daten nach dem Bau `bash godot/ci/daten_frisch.sh` ausführen,
 erzeugte Änderungen prüfen, einchecken und mit dem Serverstand koordinieren.
+
+### Änderbare Spielinhalte
+
+| Quelle | Änderbar | Grenze |
+|---|---|---|
+| `realtime/shared/quest_inhalte.json` und `quest_waldland.json` | Questbuch, Schritttexte und Belohnungen | Bedingungen, Aktionen und Reihenfolge bleiben im Code |
+| `realtime/shared/bossangriffe.json` | Ansagen, Angriffsflächen, Zeit und Schaden je Phase | Vorhandene Angriffstypen, IDs und Phasen benutzen |
+| `realtime/shared/sammel_balance.json` | Stufen, XP, Erträge, Fundchancen und Regeneration | Werkzeuge und Spezialregeln bleiben im Code |
+| `realtime/shared/produktion_balance.json` und `handwerk_balance.json` | Feste Rezeptwerte, Takt, Materialmengen und Berechnung der XP | Neue Rezeptmechaniken brauchen Serverlogik |
+| `godot/netz/einstellungen.json` | Fenster, Dialoge, Karte, Sichtweiten, Feuer, Türen und Kamerafahrt im Vorspann | Grenzen und Beschreibungen in `einstellungen_texte.json` |
+| `godot/netz/kampfbild.json` und `effekte.json` | Vorhandene Bewegungen, Partikel und Effekte kombinieren | Kampfregeln entscheidet der Server |
+| `godot/netz/klangregeln.json` | Musik, Umgebung, Effekte, Lautstärke und Mindestabstand | Neue Audiodateien zusätzlich im Paket `ton` bereitstellen |
+
+Bei Änderungen an Sammelstellen liest `ci/daten_frisch.sh` die Standorte aus den Serverquellen
+neu ein. Es erzeugt `welt/skilling_quelle.json` und `daten/welt/skilling.json` ohne 3D-Export.
+Geänderte Standorte über `welt_objekte` liefern. Neue Modelle brauchen zusätzlich die
+entsprechenden Modellpakete. Für Kampfbild, Klangregeln und Einstellwerte genügt bei bereits
+vorhandenen Ressourcen `client_daten`. Diese Zuordnungen gelten für die App mit den neuen Lesern.
 
 ### Handel ohne Neustart steuern
 
@@ -80,7 +98,28 @@ schreiben. Vollständig schreiben und atomar ersetzen.
 
 Der Server liest bei der nächsten Nutzung nach fünf Sekunden neu. Laufende Geschäfte bleiben
 zugänglich. Ungültige oder entfernte Dateien lassen den letzten gültigen Stand im Prozess aktiv.
-Mit `{}` beide Schalter zurücksetzen. Ohne gültige Datei beim Start gelten die regulären Spielregeln.
+Mit `{}` alle Schalter zurücksetzen. Ohne gültige Datei beim Start gelten die regulären Spielregeln.
+
+Die sechs optionalen Schalter stehen in der Beispieldatei. `bankkisten` betrifft die Kisten,
+`bankeinzahlungen` sperrt Einzahlungen. Auszahlungen am Bankschalter bleiben möglich.
+`marktwertMax` begrenzt Menge mal Stückpreis neuer Kauf- und Verkaufsaufträge auf den
+angegebenen Betrag in Splittern (1 bis 100 Milliarden). Ohne Angabe gilt kein zusätzliches Limit.
+
+Bis zu zwölf Zeitfenster ohne Überschneidung sind möglich. Beginn inklusive, Ende exklusiv,
+jeweils UTC. Der Server meldet den Text im Systemchat. Die optionale Liste `pause` sperrt
+Funktionen nur im betreffenden Zeitfenster. Eine allgemeine Sperre bleibt auch nach dem Ende
+aktiv. Beispiel für eine angekündigte Marktpause
+
+```json
+{
+  "events": [{
+    "von": "2030-01-01T10:00:00Z",
+    "bis": "2030-01-01T10:15:00Z",
+    "text": "Neue Marktaufträge sind bis 10:15 UTC pausiert.",
+    "pause": ["marktauftraege"]
+  }]
+}
+```
 
 ### Inhaltsupdates gezielt freigeben
 

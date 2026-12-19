@@ -9,7 +9,8 @@
  * Die Wahl der Ausrüstung: als ganzer Satz im Abschlussfenster bei Telse (belohnung.wahl, KANON „Belohnung zur Auswahl“). Nach dem Abholen: QuestDef.ankunft (Bildwechsel in die Waldmark).
  * Die Stellen sind Welts gebaute Insel (welt/ankerholm_orte.json). Integration: Kiefer und Kiefernstamm, Schiffsbeschläge, Plünderer und Schwarzer Ole.
  */
-import type { QuestDef, Bed, QuestFigur, Geben, WahlOption } from "./questbau";
+import { questInhalt } from "./quest_inhalt";
+import type { QuestDef, Bed, QuestFigur, Geben } from "./questbau";
 import { ANKERHOLM as INSEL } from "./ankerholm";  /* Merker; die Insel-Lage selbst trägt Integration ein */
 import { HEIM } from "./wegstein";
 
@@ -38,12 +39,6 @@ const G = (g: string, name: string): Geben => ({ g, name, fehlt: true });
 /** n Würmer als Köder (der Motor gibt je Eintrag einen) */
 const WUERMER = (n: number): Geben[] => Array.from({ length: n }, () => ({ g: "wurm", name: "ein Wurm" }));
 const UEBUNG = [{ g: "ritterschwert" }, { g: "rundschild" }, { g: "jagdbogen" }, { g: "hirtenstab" }];   /* Haukes Leihwaffen, er nimmt sie zurück (auch aus der Hand) */
-/** Die eigene Ausrüstung: ein ganzer Satz zur Wahl im Abschlussfenster bei Telse (#190) */
-const SAETZE: WahlOption[] = [
-  { id: "nah", name: "Weg des Schwertes", g: "ritterschwert", mit: [{ g: "rundschild" }, { g: "lederpanzer" }] },
-  { id: "fern", name: "Weg des Bogens", g: "jagdbogen", mit: [{ g: "lederpanzer" }] },
-  { id: "magie", name: "Weg des Stabes", g: "hirtenstab", mit: [{ g: "trainingshose" }] },
-];
 
 export const ANKERHOLM_QUEST = "ankerholm_gestrandet";
 
@@ -67,12 +62,9 @@ export const ANKERHOLM_HILFE: Record<string, { pc: string; handy: string }> = {
 
 /* Telse: rau, knapp, Seemannsflüche ohne Fluchworte, im Grunde fürsorglich. Arvid: ruhig, spricht über Werkstücke wie über Menschen.
  * Merle: fröhlich, redet beim Arbeiten, Küstenkind. Hauke: alt, langsam, einsam, freut sich über Gesellschaft, mehr als er zeigt. */
+const { buch, schritte } = questInhalt(ANKERHOLM_QUEST);
 export const QUEST_ANKERHOLM: QuestDef = {
-  id: ANKERHOLM_QUEST, titel: "Gestrandet auf Ankerholm", ort: "Ankerholm · Waldmark", start: "Sprich mit Kapitänin Telse Brack am Feuer der Mannschaft.",
-  logNeu: "Du kommst am Feuer der Mannschaft zu dir. Hinter dir liegt die Seeschwalbe schief auf dem Riff, der Mast gebrochen.",
-  logAngeboten: "Kapitänin Telse Brack sitzt am Feuer der Mannschaft.",
-  logAbgabe: "Die Seeschwalbe ist geflickt. Bring Telse die Beschläge und leg mit ihr ab: Sie bringt dich in die Waldmark.",
-  logFertig: "Ankerholm liegt hinter dir. Die Seeschwalbe hat dich in die Waldmark gebracht, um Riftmere zu erkunden.",
+  id: ANKERHOLM_QUEST, ...buch,
   geber: "telse_brack",
   einsteiger: true, /* zählt nirgends als Quest (Nutzer, KANON): keine Questpunkte, keine Meldungen „Neue Quest“/„Quest abgeschlossen“, Abschlussfenster „Bereit zum Ablegen“ */
   voraussetzungen: [{ text: "Neu in Riftmere (Ankunft mit der Seeschwalbe)", wenn: { merker: INSEL.merker } }],
@@ -80,42 +72,27 @@ export const QUEST_ANKERHOLM: QuestDef = {
   figuren: [TELSE, ARVID, MERLE, HAUKE],
   schritte: [
     /* 1. Gestrandet */
-    { id: "telse_brack", text: "Telse am Feuer der Mannschaft finden", ereignis: { art: "antwort" }, gruppe: "gestrandet", bei: "telse_brack", wo: "telse_brack",
-      log: "Die Seeschwalbe ist auf Grund gelaufen. Lauf zum Feuer der Mannschaft am Strand und sprich mit Kapitänin Telse Brack." },
+    { id: "telse_brack", ...schritte["telse_brack"], ereignis: { art: "antwort" }, gruppe: "gestrandet", bei: "telse_brack", wo: "telse_brack" },
     /* 2. Ein neuer Mast */
-    { id: "kiefern", text: "Drei Kiefernstämme fällen", ereignis: { art: "sammeln", ziel: "kiefer" }, anzahl: 3, nach: ["telse_brack"], gruppe: "mast", wo: O.hain,
-      log: "Telse braucht einen neuen Mast. Fäll im Kiefernhain drei Kiefern ({n:kiefern})." },
-    { id: "mast", text: "Die Stämme zu Telse bringen", ereignis: { art: "antwort" }, nach: ["kiefern"], gruppe: "mast", bei: "telse_brack", wo: "telse_brack",
-      log: "Bring Telse die drei Kiefernstämme." },
+    { id: "kiefern", ...schritte["kiefern"], ereignis: { art: "sammeln", ziel: "kiefer" }, anzahl: 3, nach: ["telse_brack"], gruppe: "mast", wo: O.hain },
+    { id: "mast", ...schritte["mast"], ereignis: { art: "antwort" }, nach: ["kiefern"], gruppe: "mast", bei: "telse_brack", wo: "telse_brack" },
     /* 3. Beschläge */
-    { id: "erz", text: "Ein Kupfererz abbauen", ereignis: { art: "sammeln", ziel: "kupfer" }, anzahl: 1, nach: ["mast"], gruppe: "beschlaege", bei: "arvid_thorn", wo: O.adern,
-      log: "Für den Mast braucht es Beschläge. Hol dir bei Arvid Thorn in der Schmiede im Osten eine Spitzhacke und bau an den Kupferadern ein Kupfererz ab." },
-    { id: "barren", text: "Einen Kupferbarren schmelzen", ereignis: { art: "herstellen", rezept: "barren_kupfer" }, nach: ["erz"], gruppe: "beschlaege", wo: O.schmiede,
-      log: "Schmilz an der Esse einen Kupferbarren. Als Brennholz nimmst du Arvids Treibholz." },
-    { id: "beschlaege", text: "Schiffsbeschläge schmieden", ereignis: { art: "herstellen", rezept: "schiffsbeschlaege" }, nach: ["barren"], gruppe: "beschlaege", wo: O.schmiede,
-      log: "Schmiede am Amboss die Schiffsbeschläge." },
+    { id: "erz", ...schritte["erz"], ereignis: { art: "sammeln", ziel: "kupfer" }, anzahl: 1, nach: ["mast"], gruppe: "beschlaege", bei: "arvid_thorn", wo: O.adern },
+    { id: "barren", ...schritte["barren"], ereignis: { art: "herstellen", rezept: "barren_kupfer" }, nach: ["erz"], gruppe: "beschlaege", wo: O.schmiede },
+    { id: "beschlaege", ...schritte["beschlaege"], ereignis: { art: "herstellen", rezept: "schiffsbeschlaege" }, nach: ["barren"], gruppe: "beschlaege", wo: O.schmiede },
     /* 4. Proviant */
-    { id: "fische", text: "Zwei Bachlinge fangen", ereignis: { art: "sammeln", ziel: "bachling" }, anzahl: 2, nach: ["beschlaege"], gruppe: "proviant", bei: "merle_haff", wo: O.steg,
-      log: "Die Mannschaft hat Hunger. Hol dir bei Merle Haff am Kochplatz eine Angel und fang am Steg zwei Bachlinge ({n:fische})." },
-    { id: "braten", text: "Zwei Bachlinge braten", ereignis: { art: "herstellen", rezept: "fisch_bachling_gebraten" }, anzahl: 2, nach: ["fische"], gruppe: "proviant", wo: O.feuer,
-      log: "Brat die Bachlinge am Feuer der Mannschaft ({n:braten})." },
-    { id: "kosten", text: "Merle kosten lassen", ereignis: { art: "antwort" }, nach: ["braten"], gruppe: "proviant", bei: "merle_haff", wo: "merle_haff",
-      log: "Lass Merle einen gebratenen Bachling kosten. Den anderen behältst du – Essen heilt." },
+    { id: "fische", ...schritte["fische"], ereignis: { art: "sammeln", ziel: "bachling" }, anzahl: 2, nach: ["beschlaege"], gruppe: "proviant", bei: "merle_haff", wo: O.steg },
+    { id: "braten", ...schritte["braten"], ereignis: { art: "herstellen", rezept: "fisch_bachling_gebraten" }, anzahl: 2, nach: ["fische"], gruppe: "proviant", wo: O.feuer },
+    { id: "kosten", ...schritte["kosten"], ereignis: { art: "antwort" }, nach: ["braten"], gruppe: "proviant", bei: "merle_haff", wo: "merle_haff" },
     /* 5. Haukes Lehre */
-    { id: "puppe_nah", text: "Die rote Puppe mit dem Schwert treffen", ereignis: { art: "treffen", ziel: "puppe_nah", waffe: "nah" }, nach: ["kosten"], gruppe: "lehre", bei: "hauke_morn", wo: O.puppen,
-      log: "Am alten Leuchtfeuer im Norden lebt Hauke Morn. Hol dir bei ihm Übungswaffen, leg das Trainingsschwert an und triff die rote Puppe." },
-    { id: "puppe_fern", text: "Die grüne Puppe mit dem Bogen treffen", ereignis: { art: "treffen", ziel: "puppe_fern", waffe: "fern" }, nach: ["puppe_nah"], gruppe: "lehre", wo: O.puppen,
-      log: "Leg den Trainingsbogen an und triff die grüne Puppe." },
-    { id: "puppe_magie", text: "Die blaue Puppe mit dem Stab treffen", ereignis: { art: "treffen", ziel: "puppe_magie", waffe: "magie" }, nach: ["puppe_fern"], gruppe: "lehre", wo: O.puppen,
-      log: "Leg den Trainingsstab an und triff die blaue Puppe." },
+    { id: "puppe_nah", ...schritte["puppe_nah"], ereignis: { art: "treffen", ziel: "puppe_nah", waffe: "nah" }, nach: ["kosten"], gruppe: "lehre", bei: "hauke_morn", wo: O.puppen },
+    { id: "puppe_fern", ...schritte["puppe_fern"], ereignis: { art: "treffen", ziel: "puppe_fern", waffe: "fern" }, nach: ["puppe_nah"], gruppe: "lehre", wo: O.puppen },
+    { id: "puppe_magie", ...schritte["puppe_magie"], ereignis: { art: "treffen", ziel: "puppe_magie", waffe: "magie" }, nach: ["puppe_fern"], gruppe: "lehre", wo: O.puppen },
     /* 6. Die Plünderer */
-    { id: "pluenderer", text: "Drei Plünderer vertreiben", ereignis: { art: "erlegen", typ: "pluenderer" }, anzahl: 3, nach: ["puppe_magie"], gruppe: "pluenderer", wo: O.bucht,
-      log: "Die Splitter des Sturms locken Plünderer an. Vertreib in der Bucht im Nordwesten drei von ihnen ({n:pluenderer})." },
-    { id: "ole", text: "Den Schwarzen Ole besiegen", ereignis: { art: "erlegen", typ: "schwarzer_ole" }, nach: ["pluenderer"], gruppe: "pluenderer", wo: O.bucht,
-      log: "Ihr Anführer, der Schwarze Ole, stellt sich dir. Wenn der Boden um ihn rot leuchtet, geh aus dem Kreis!" },
+    { id: "pluenderer", ...schritte["pluenderer"], ereignis: { art: "erlegen", typ: "pluenderer" }, anzahl: 3, nach: ["puppe_magie"], gruppe: "pluenderer", wo: O.bucht },
+    { id: "ole", ...schritte["ole"], ereignis: { art: "erlegen", typ: "schwarzer_ole" }, nach: ["pluenderer"], gruppe: "pluenderer", wo: O.bucht },
     /* 7. Die Wahl (Haukes Rat; gewählt wird im Abschlussfenster bei Telse) */
-    { id: "zurueck", text: "Hauke die Übungswaffen zurückgeben", ereignis: { art: "antwort" }, nach: ["ole"], gruppe: "zurueck", bei: "hauke_morn", wo: "hauke_morn",
-      log: "Die Plünderer sind fort. Gib Hauke seine Übungswaffen zurück – und überleg dir, welcher Weg deiner ist: Schwert, Bogen oder Stab." },
+    { id: "zurueck", ...schritte["zurueck"], ereignis: { art: "antwort" }, nach: ["ole"], gruppe: "zurueck", bei: "hauke_morn", wo: "hauke_morn" },
   ],
   /* Kiefer und Schiffsbeschläge gehören zur Insel (Integration: quest „ankerholm_gestrandet“) – erlaubt, solange die Aufgabe sie braucht */
   sperren: {
@@ -219,8 +196,5 @@ export const QUEST_ANKERHOLM: QuestDef = {
       ],
     },
   },
-  glueckwunsch: "Gute Fahrt! Die Waldmark wartet – und mit ihr ganz Riftmere.",
-  belohnungText: "Belohnung: deine Ausrüstung zur Wahl (Schwert, Bogen oder Stab), kleine XP in allen gelernten Berufen und Kampfarten, 50 Splitter",
-  belohnung: { xp: { staerke: 100, defense: 100, fernkampf: 100, magie: 100 }, berufe: { holzfaellerei: 100, bergbau: 100, schmieden: 100, fischen: 100, kochen: 100 }, splitter: 50, wahl: SAETZE },
   /* keine Questpunkte: Ankerholm ist nur wie eine Quest gebaut und zählt nirgends als Quest (Nutzer, 28.11.) */
 };

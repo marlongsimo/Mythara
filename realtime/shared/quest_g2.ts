@@ -9,6 +9,7 @@
  *
  * Im Spiel (shared/quests.ts) seit 27.11. (Inhalte Phase 9/10, 9c0d16bd und e7f482af). Liste: doku/quests/g-bausteine.md.
  */
+import { questInhalt } from "./quest_inhalt";
 import type { QuestDef, Bed } from "./questbau";
 import { G1 } from "./quest_g1";
 import { LEUCHTTURM, KIELMUND, LINDE } from "./quest_g_orte";
@@ -19,12 +20,9 @@ const HILFE = ["Öl: fünf Heringe vom Kai, ausgekocht im Kessel hier. Tran stin
   "Und Glut: Mit Öl allein sieht dich keiner auf See. Der alte Wärter hat einen Splitter hineingebunden, an einem Bindestein. Der nächste steht an der Linde in Weidenhain. Ein Seelenlicht und fünf Splitter.",
   "Dann die Linse. Die ist blind vom Salz. Polier sie, mit ruhiger Hand. Und dann – Feuer."];
 
+const { buch, schritte } = questInhalt(G2);
 export const QUEST_G2: QuestDef = {
-  id: G2, titel: "Das Leuchtfeuer", ort: "Kielmund · Leuchtturm · Weidenhain", start: "Sprich mit der Leuchtturmwärterin Wiebke Strand am Leuchtturm bei Kielmund.",
-  logNeu: "Der Leuchtturm auf der Klippe bei Kielmund ist dunkel. Die Wärterin steht oben und starrt aufs Meer.",
-  logAngeboten: "Wiebke Strand am Leuchtturm bei Kielmund hofft, dass jemand ihr Feuer wieder entzündet.",
-  logAbgabe: "Das Leuchtfeuer brennt. Geh zu Wiebke Strand.",
-  logFertig: "Das Leuchtfeuer über Kielmund brennt wieder, mit einer grünen Splitterglut im Kern. Kein Schiff läuft mehr auf die Klippen.",
+  id: G2, ...buch,
   geber: "wiebke",
   figuren: [{ id: "wiebke", name: "Wiebke Strand", modell: "npcfrau3d", x: LEUCHTTURM.waerterin[0], y: LEUCHTTURM.waerterin[1], blick: [0, 1] }],
   voraussetzungen: [
@@ -33,16 +31,11 @@ export const QUEST_G2: QuestDef = {
     { text: "Holzkunst oder Schneiderei 25", wenn: { skill: { k: ["holzkunst", "schneiderei"], min: 25 } } },
   ],
   schritte: [
-    { id: "heringe", text: "Fünf Heringe fangen", ereignis: { art: "sammeln", ziel: "hering" }, anzahl: 5, wo: KIELMUND.kai,
-      log: "Fang am Kai von Kielmund fünf Heringe ({n:heringe})." },
-    { id: "oel", text: "Lampenöl auskochen", ereignis: { art: "herstellen", rezept: "lampenoel" }, nach: ["heringe"], wo: LEUCHTTURM.kessel,
-      log: "Koch im Kessel im Wärterhaus aus den Heringen Lampenöl." },
-    { id: "glut", text: "Eine Splitterglut binden", ereignis: { art: "herstellen", rezept: "splitterglut" }, wo: LINDE,
-      log: "Bind am Bindestein an der Linde in Weidenhain eine Splitterglut – ein Seelenlicht und fünf Splitter (Splitterbinden 20)." },
-    { id: "linse", text: "Die Linse polieren", ereignis: { art: "objekt", id: "g2_linse" }, wo: LEUCHTTURM.linse,
-      log: "Polier oben im Leuchtturm die blinde Linse (Holzkunst oder Schneiderei 25)." },
-    { id: "feuer", text: "Das Leuchtfeuer entzünden", ereignis: { art: "objekt", id: "g2_feuer" }, nach: ["oel", "glut", "linse"], wo: LEUCHTTURM.feuer,
-      log: "Füll Öl in die Schale, leg die Splitterglut hinein und entzünde das Leuchtfeuer." },
+    { id: "heringe", ...schritte["heringe"], ereignis: { art: "sammeln", ziel: "hering" }, anzahl: 5, wo: KIELMUND.kai },
+    { id: "oel", ...schritte["oel"], ereignis: { art: "herstellen", rezept: "lampenoel" }, nach: ["heringe"], wo: LEUCHTTURM.kessel },
+    { id: "glut", ...schritte["glut"], ereignis: { art: "herstellen", rezept: "splitterglut" }, wo: LINDE },
+    { id: "linse", ...schritte["linse"], ereignis: { art: "objekt", id: "g2_linse" }, wo: LEUCHTTURM.linse },
+    { id: "feuer", ...schritte["feuer"], ereignis: { art: "objekt", id: "g2_feuer" }, nach: ["oel", "glut", "linse"], wo: LEUCHTTURM.feuer },
   ],
   objekte: [
     { id: "g2_linse", name: "Linse des Leuchtfeuers", x: LEUCHTTURM.linse[0], y: LEUCHTTURM.linse[1], modell: "stelle", tat: "benutzen", tatText: "Die Linse polieren", weit: 2.5,
@@ -81,8 +74,5 @@ export const QUEST_G2: QuestDef = {
     splitterglut: [{ wenn: { phase: ["neu", "fertig"] }, text: "Eine Splitterglut bindest du nur für das Leuchtfeuer." }, { wenn: { erledigt: ["glut"] }, text: "Die Glut hast du schon." }],
   } },
   schalter: { leuchtfeuer_an: [FERTIG, { erledigt: ["feuer"] }] },
-  glueckwunsch: "Das Feuer brennt. Die Schiffe sehen Kielmund wieder.",
-  belohnungText: "Belohnung: Splitterbinden 1.500, Holzkunst oder Schneiderei 1.500, Fischen 800 XP, 500 Splitter · danach: das Leuchtfeuer über Kielmund brennt",
-  belohnung: { berufe: { splitterbinden: 1500, holzkunst: 750, schneiderei: 750, fischen: 800 }, splitter: 500 },
   punkte: 2,
 };

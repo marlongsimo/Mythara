@@ -12,6 +12,7 @@
  *
  * Im Spiel (shared/quests.ts) seit 27.11. (Kräuterkunde #133, Gegenstände 45601e5b).
  */
+import { questInhalt } from "./quest_inhalt";
 import type { QuestDef, Bed } from "./questbau";
 import { MIRA as MIRA_Q } from "./quest_mira";
 import { MIRA, HEDDA, KRAEUTERHOF } from "./quest_g_orte";
@@ -29,12 +30,9 @@ const HILFE_IMME = ["Hör hin. Die Damen summen, wo ihr Stock liegt. Erst leise,
   "Und für die drei kriegst du Samen. Für Frieda."];
 const SAMEN = { g: "ringelblumensamen", name: "ein Tütchen Ringelblumensamen" };
 
+const { buch, schritte } = questInhalt(KRAEUTERHOF_ID);
 export const QUEST_KRAEUTERHOF: QuestDef = {
-  id: KRAEUTERHOF_ID, titel: "Der Kräuterhof", ort: "Smaragdküste · Summweide · Waldmark · Rabenmoor", start: "Sprich mit der Kräuterbäuerin Frieda Saat auf dem Kräuterhof im Küstenwald.",
-  logNeu: "Auf dem Kräuterhof im Küstenwald liegen zwei Beete brach. Die Bäuerin kniet davor und schüttelt den Kopf.",
-  logAngeboten: "Frieda Saat auf dem Kräuterhof sucht Samen und Ableger für ihre Beete.",
-  logAbgabe: "Bring Frieda Saat die zwei Heiltränke aus der ersten Ernte.",
-  logFertig: "Auf dem Kräuterhof im Küstenwald blühen Ringelblumen und Moorglöckchen – mitten an der Küste, wo sie eigentlich nicht wachsen. In Summweide summt Immes zwölfter Stock, und sie verkauft dir Heiltränke.",
+  id: KRAEUTERHOF_ID, ...buch,
   geber: "frieda",
   figuren: [
     { id: "frieda", name: "Frieda Saat", modell: "npcfrau3d", x: KRAEUTERHOF.baeuerin[0], y: KRAEUTERHOF.baeuerin[1], blick: [0, 1] },
@@ -47,27 +45,17 @@ export const QUEST_KRAEUTERHOF: QuestDef = {
     { text: "Kräuterkunde 20", wenn: { skill: { k: "kraeuterkunde", min: 20 } } },
   ],
   schritte: [
-    { id: "samen", text: "Ringelblumensamen von Imme holen", ereignis: { art: "antwort" }, bei: "imme", gruppe: "saat" /* gibt Imme erst nach ihren Ringelblumen (Schritt imme, Gespräch) */,
-      log: "Imme gibt dir Ringelblumensamen für Frieda. Moorglöckchen-Ableger hat Hedda im Rabenmoor ({n:saat})." },
-    { id: "ableger", text: "Moorglöckchen-Ableger von Hedda holen", ereignis: { art: "antwort" }, bei: "hedda", gruppe: "saat",
-      log: "Hol Moorglöckchen-Ableger bei Hedda im Rabenmoor. Die Ringelblumensamen hat Imme in Summweide ({n:saat})." },
-    { id: "beet_1", text: "Die zwei Beete anlegen", ereignis: { art: "objekt", id: "kh_beet_1" }, nach: ["samen"], gruppe: "beete", wo: KRAEUTERHOF.beet_1,
-      log: "Leg westlich vom Kräuterhof die zwei Beete an – Ringelblume und Moorglöckchen ({n:beete})." },
-    { id: "beet_2", text: "Die zwei Beete anlegen", ereignis: { art: "objekt", id: "kh_beet_2" }, nach: ["ableger"], gruppe: "beete", wo: KRAEUTERHOF.beet_2,
-      log: "Leg westlich vom Kräuterhof die zwei Beete an – Ringelblume und Moorglöckchen ({n:beete})." },
-    { id: "traenke", text: "Zwei Heiltränke aus der ersten Ernte brauen", ereignis: { art: "herstellen", rezept: "brauen_heiltrank" }, anzahl: 2, nach: ["beet_1", "beet_2"], wo: KRAEUTERHOF.kessel,
-      log: "Brau am Kessel des Kräuterhofs zwei Heiltränke ({n:traenke}) – Ringelblume aus dem neuen Beet und Wegerich." },
+    { id: "samen", ...schritte["samen"], ereignis: { art: "antwort" }, bei: "imme", gruppe: "saat" /* gibt Imme erst nach ihren Ringelblumen (Schritt imme, Gespräch) */ },
+    { id: "ableger", ...schritte["ableger"], ereignis: { art: "antwort" }, bei: "hedda", gruppe: "saat" },
+    { id: "beet_1", ...schritte["beet_1"], ereignis: { art: "objekt", id: "kh_beet_1" }, nach: ["samen"], gruppe: "beete", wo: KRAEUTERHOF.beet_1 },
+    { id: "beet_2", ...schritte["beet_2"], ereignis: { art: "objekt", id: "kh_beet_2" }, nach: ["ableger"], gruppe: "beete", wo: KRAEUTERHOF.beet_2 },
+    { id: "traenke", ...schritte["traenke"], ereignis: { art: "herstellen", rezept: "brauen_heiltrank" }, anzahl: 2, nach: ["beet_1", "beet_2"], wo: KRAEUTERHOF.kessel },
     /* früher „Der verschwundene Stock“ (summweide_der_verschwundene_stock), hinten angehängt (Umrechnung #307) */
-    ...SUMMEN.map((id, i) => ({ id, text: "Dem Summen folgen", ereignis: { art: "objekt" as const, id: "s2_" + id }, gruppe: "summen", wo: SUMMWEIDE.summen[i],
-      log: "Die Ringelblumensamen hat Imme Sommer in Summweide – aber ihr fehlt ein Bienenstock. Folg dem Summen über die Wiese ({n:summen})." })),
-    { id: "stock", text: "Den Bienenstock aufrichten", ereignis: { art: "objekt", id: "s2_stock" }, nach: SUMMEN, wo: SUMMWEIDE.stock,
-      log: "Am Ende des Summens liegt der Bienenstock im Gras. Richte ihn auf." },
-    { id: "blumen", text: "Sechs Ringelblumen pflücken", ereignis: { art: "sammeln", ziel: "ringelblume" }, anzahl: 6, nach: ["stock"], wo: SUMMWEIDE.wiese,
-      log: "Pflück auf der Wiese von Summweide sechs Ringelblumen ({n:blumen})." },
-    { id: "mira", text: "Mira drei Ringelblumen bringen", ereignis: { art: "antwort" }, nach: ["blumen"], bei: "mira", wo: "mira",
-      log: "Bring drei Ringelblumen zu Mira Kräuterlieb in der Waldmark." },
-    { id: "imme", text: "Imme drei Ringelblumen bringen", ereignis: { art: "antwort" }, nach: ["mira"], bei: "imme", wo: "imme",
-      log: "Bring Imme Sommer in Summweide die drei übrigen Ringelblumen." },
+    ...SUMMEN.map((id, i) => ({ id, ...schritte[id], ereignis: { art: "objekt" as const, id: "s2_" + id }, gruppe: "summen", wo: SUMMWEIDE.summen[i] })),
+    { id: "stock", ...schritte["stock"], ereignis: { art: "objekt", id: "s2_stock" }, nach: SUMMEN, wo: SUMMWEIDE.stock },
+    { id: "blumen", ...schritte["blumen"], ereignis: { art: "sammeln", ziel: "ringelblume" }, anzahl: 6, nach: ["stock"], wo: SUMMWEIDE.wiese },
+    { id: "mira", ...schritte["mira"], ereignis: { art: "antwort" }, nach: ["blumen"], bei: "mira", wo: "mira" },
+    { id: "imme", ...schritte["imme"], ereignis: { art: "antwort" }, nach: ["mira"], bei: "imme", wo: "imme" },
   ],
   objekte: [
     { id: "kh_beet_1", name: "Brachbeet", x: KRAEUTERHOF.beet_1[0], y: KRAEUTERHOF.beet_1[1], modell: "stelle", tat: "benutzen", tatText: "Die Samen säen", weit: 2.5,
@@ -155,9 +143,6 @@ export const QUEST_KRAEUTERHOF: QuestDef = {
     },
   },
   schalter: { kraeuterhof_beete: FERTIG },
-  glueckwunsch: "Die Beete blühen, der Kessel dampft, die Damen in Summweide summen. Der Kräuterhof lebt wieder.",
-  belohnungText: "Belohnung: Kräuterkunde 2.900 XP, 350 Splitter, 1 kleiner Heiltrank · danach: auf dem Kräuterhof wachsen Ringelblume und Moorglöckchen, Imme verkauft Heiltränke",
-  belohnung: { berufe: { kraeuterkunde: 2900 }, splitter: 350, gegenstaende: [{ g: "kleiner_heiltrank" }] },
   punkte: 2,
   /* Questprüfung 09.12. (#307): „summweide_der_verschwundene_stock“ ist hier aufgegangen – alte Stände rechnet der Motor beim Login um; „(abgabe)“ = die alte Abgabe von A, gesetzt, wenn A fertig war */
   nimmtAuf: [{ id: "summweide_der_verschwundene_stock", punkte: 1, schritte: [{ alt: "summen_1", neu: "summen_1" }, { alt: "summen_2", neu: "summen_2" }, { alt: "summen_3", neu: "summen_3" }, { alt: "stock", neu: "stock" }, { alt: "blumen", neu: "blumen", anzahl: 6 }, { alt: "mira", neu: "mira" }, { alt: "(abgabe)", neu: "imme" }] }],

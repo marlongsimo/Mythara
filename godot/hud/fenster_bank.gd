@@ -377,9 +377,9 @@ func _breite_ermitteln() -> float:
 		return BREITE
 	var nb: Rect2 = h.nutzbar()
 	var css := 923.0 / 393.0
-	var rs_links := nb.end.x - (852.0 - 763.4) * css - 6.0 * css - 177.0 * css      # linke Kante des Rucksack-Körpers
+	var rs_links := nb.end.x - (852.0 - 763.4) * css - Werte.leistenabstand() * css - 177.0 * css      # linke Kante des Rucksack-Körpers
 	var links := nb.position.x + 14.0 * css
-	return clampf((rs_links - 8.0 * css - links) / css, 300.0, BREITE)
+	return clampf((rs_links - clampf(Werte.zahl("fenster.bank.rucksack_abstand", 8.0), 2.0, 18.0) * css - links) / css, 300.0, BREITE)
 
 func _reiter_bauen(bank: Array, tabs: Dictionary, anzahl: int, o: Vector2) -> void:
 	_reiter_ziele = []

@@ -5,6 +5,7 @@ und kopiert die Modelle nach modelle/skilling/ (entpackt später bauen_daten.py)
 import json, os, shutil, subprocess
 HIER = os.path.dirname(os.path.abspath(__file__)); import sys as _sys; _sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); from pfade import WURZEL
 os.chdir(HIER)
+nur_daten = "--nur-daten" in _sys.argv
 quelle = json.load(open("welt/skilling_quelle.json"))
 os.makedirs("modelle/skilling", exist_ok=True); os.makedirs("daten/welt", exist_ok=True)
 modelle, index, objekte = [], {}, []
@@ -16,17 +17,20 @@ def modell_nr(m):
         q = os.path.join(WURZEL, m)
         if not os.path.exists(q):
             return -1
-        shutil.copy(q, "modelle/skilling/" + os.path.basename(m))
+        if not nur_daten:
+            shutil.copy(q, "modelle/skilling/" + os.path.basename(m))
         index[m] = len(modelle); modelle.append(os.path.basename(m))
     return index[m]
 
 for o in quelle:
     mi = modell_nr(o.get("modell"))
     if o.get("modell") and mi < 0:
-        continue
+        raise FileNotFoundError(o["modell"])
     # [Art, Modell, x, z, Maß, Schwebehöhe, Farbe, Kennung, Modell leer/gefällt, Name] – Koordinaten lokal (Welt − 6400)
     objekte.append([o["k"], mi, round(o["x"] - 6400, 2), round(o["y"] - 6400, 2), o.get("mass", 1.0), o.get("schweben", 0.0), o.get("farbe", 0), o["id"], modell_nr(o.get("leer")), o.get("name", "")])
 json.dump({"modelle": modelle, "objekte": objekte}, open("daten/welt/skilling.json", "w"), separators=(",", ":"))
+if nur_daten:
+    _sys.exit(0)
 # Die Spiel-Modelle sind mit meshopt + Quantisierung gepackt (three.js liest das); Godot nicht -> entpacken
 GT = os.environ.get("GLTF_TRANSFORM", "npx --yes @gltf-transform/cli@4").split()
 for n in modelle:

@@ -1,0 +1,18 @@
+{
+  "blick_ms": 1500,
+  "blick_reichweite": 4.5,
+  "spezial_dauer": 1.2,
+  "waffen": {"schwert": "stich", "bogen": "bogen", "stab": "zauber_stab"},
+  "spezial": {"ranken": "Rankengriff", "bruch": "Steinbruch", "wirbelwind": "Wirbelwind", "arkansiegel": "Arkan-Siegel", "eisenschuss": "Eisenschuss"},
+  "boss": ["bossphase", "trinken", "schweben", "landen", "stil", "flackern", "eingraben", "boee", "knall", "aufgabe"],
+  "partikel": {
+    "ranken": [
+      {"form":"ring", "anzahl":90, "farbe":"#2fae3c", "groesse":0.13, "dauer":2.4, "radius":0.6, "innen":0.4, "streuung":8, "tempo_min":0.5, "tempo_max":0.9, "umlauf_min":0.25, "umlauf_max":0.4, "schwerkraft":0, "stoss":0.6},
+      {"form":"kugel", "anzahl":24, "farbe":"#7ddc5a", "groesse":0.09, "dauer":2.4, "hoehe":0.6, "radius":0.8, "schwerkraft":-0.15, "tempo_max":0.2}
+    ],
+    "bruch": [
+      {"form":"kugel", "anzahl":50, "farbe":"#7a6a55", "groesse":0.16, "dauer":1.2, "hoehe":2.4, "radius":0.8, "schwerkraft":-6, "tempo_max":0.3, "stoss":0.8},
+      {"form":"punkt", "anzahl":36, "farbe":"#ff7a1a", "groesse":0.08, "dauer":0.9, "hoehe":0.15, "streuung":70, "tempo_min":1.5, "tempo_max":3, "schwerkraft":-5, "stoss":0.9, "bei":0.45}
+    ]
+  }
+}

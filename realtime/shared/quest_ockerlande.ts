@@ -10,6 +10,7 @@
  * Namen (Vorschlag Quests): Karawanenmeisterin Nadira Sandweg, Brunnenwächter Tarik, Hirtin Malika Dorn, Steinbrecherin Rahel Keil, Hauptfrau Imara Lehm.
  * Keine neuen Gegenstände (Krug, Wasserkrug, Sterneisenerz gibt es). Das Wegstein-Ziel Rotlehm (Systeme) nennen die Texte erst, wenn es das gibt.
  */
+import { questInhalt } from "./quest_inhalt";
 import type { QuestDef, Bed, QuestFigur, Voraussetzung, Option, Rede } from "./questbau";
 
 type Feld = [number, number];
@@ -43,26 +44,18 @@ const IMARA: QuestFigur = { id: "imara", name: "Hauptfrau Imara Lehm", modell: "
 
 /* ══════════════ I1 „Die Karawanenstraße“ ══════════════ */
 const RAST = ["rast_1", "rast_2"];
+const quest_i1Daten = questInhalt(I1);
 export const QUEST_I1: QuestDef = {
-  id: I1, titel: "Die Karawanenstraße", ort: "Sandquell · Glutbrunn · Brunnenkreis · Ockerlande · Rotlehm", start: "Sprich mit Amir Weit im Karawanenlager von Sandquell.",
-  logNeu: "Im Karawanenlager von Sandquell wartet ein Karawanenmeister auf eine Karawane, die längst zurück sein müsste.",
-  logAngeboten: "Amir Weit vermisst seine Karawane nach Rotlehm.",
-  logAbgabe: "Du hast den zerbrochenen Wagen gefunden. Bring die Nachricht nach Rotlehm, zu Karawanenmeisterin Nadira Sandweg.",
-  logFertig: "Die Karawanenstraße in die Ockerlande ist wieder sicher – fürs Erste. In Rotlehm kennt man jetzt deinen Namen.",
+  id: I1, ...quest_i1Daten.buch,
   geber: "ruben", abgabe: "nadira",
   figuren: [RUBEN, SELMA, TARIK, NADIRA],
   voraussetzungen: [nach(F1, "Ende des Grases"), { text: "Heldenlevel 45", wenn: { heldenlevel: 45 } }],
   schritte: [
-    { id: "selma", text: "Selma Dornfeld in Glutbrunn nach der Route fragen", ereignis: { art: "antwort" }, bei: "selma",
-      log: "Amir sagt, Selma Dornfeld in Glutbrunn habe die Karawane als Letzte gesehen. Frag sie nach der Route." },
-    { id: "tarik", text: "Den Brunnenwächter am Brunnenkreis fragen", ereignis: { art: "antwort" }, nach: ["selma"], bei: "tarik",
-      log: "Die Karawane wollte am Brunnenkreis Wasser fassen. Frag den Brunnenwächter, ob sie dort war." },
-    ...RAST.map((id, i) => ({ id, text: "Die Rastfeuer an der Karawanenstraße untersuchen", ereignis: { art: "objekt" as const, id: "i1_" + id }, nach: ["tarik"], gruppe: "rast", wo: OCKER.rastfeuer[i],
-      log: "Folg der Karawanenstraße nach Süden und untersuch die Rastfeuer der Karawane ({n:rast})." })),
-    { id: "hyaenen", text: "Drei Ockerhyänen am Wagen vertreiben", ereignis: { art: "erlegen", typ: "ockerhyaene" }, anzahl: 3, nach: RAST, wo: OCKER.hyaenen,
-      log: "Hinter dem letzten Rastfeuer liegt ein zerbrochener Wagen – und Ockerhyänen streifen darum herum. Vertreib drei ({n:hyaenen})." },
-    { id: "wagen", text: "Den zerbrochenen Wagen untersuchen", ereignis: { art: "objekt", id: "i1_wagen" }, nach: ["hyaenen"], wo: OCKER.wagen,
-      log: "Sieh dir den Wagen an. Was ist mit der Karawane geschehen?" },
+    { id: "selma", ...quest_i1Daten.schritte["selma"], ereignis: { art: "antwort" }, bei: "selma" },
+    { id: "tarik", ...quest_i1Daten.schritte["tarik"], ereignis: { art: "antwort" }, nach: ["selma"], bei: "tarik" },
+    ...RAST.map((id, i) => ({ id, ...quest_i1Daten.schritte[id], ereignis: { art: "objekt" as const, id: "i1_" + id }, nach: ["tarik"], gruppe: "rast", wo: OCKER.rastfeuer[i] })),
+    { id: "hyaenen", ...quest_i1Daten.schritte["hyaenen"], ereignis: { art: "erlegen", typ: "ockerhyaene" }, anzahl: 3, nach: RAST, wo: OCKER.hyaenen },
+    { id: "wagen", ...quest_i1Daten.schritte["wagen"], ereignis: { art: "objekt", id: "i1_wagen" }, nach: ["hyaenen"], wo: OCKER.wagen },
   ],
   objekte: [
     ...RAST.map((id, i) => ({ id: "i1_" + id, name: "Rastfeuer", x: OCKER.rastfeuer[i][0], y: OCKER.rastfeuer[i][1], modell: "stelle", tat: "untersuchen" as const, tatText: "Das Rastfeuer untersuchen", weit: 2.5,
@@ -129,9 +122,6 @@ export const QUEST_I1: QuestDef = {
       ],
     },
   },
-  glueckwunsch: "Zwölf Kamele, sechs Treiber – alle da. Rotlehm grüßt dich, Wanderer.",
-  belohnungText: "Belohnung: Stärke 1.500, Geschick 1.500 XP, 400 Splitter",
-  belohnung: { xp: { staerke: 1500, geschick: 1500 }, splitter: 400 },
   punkte: 1,
 };
 
@@ -142,26 +132,18 @@ const ZNAMEN = ["Rotohr", "die Fleckige", "Bock", "die Kleine"];
 const ZIEGE_FIG: QuestFigur[] = ZIEGEN.map((id, i) => { const [x, y] = OCKER.ziegen[i];
   return { id: "dornhag_" + id, name: `Ziege (${ZNAMEN[i]})`, modell: "ziege3d", x, y, blick: [0, 1], folgt: { wenn: { erledigt: [id], offen: ["gatter"] }, abstand: 1.5 + i * 0.6 },
     beiseite: { wenn: { erledigt: ["gatter"] }, dx: OCKER.im_gehege[i][0] - x, dy: OCKER.im_gehege[i][1] - y, blick: [0, 1] } }; });
+const quest_i2Daten = questInhalt(I2);
 export const QUEST_I2: QuestDef = {
-  id: I2, titel: "Wasser für Dornhag", ort: "Dornhag · Sandquell · Akazienhain", start: "Sprich mit Hirtin Malika Dorn in Dornhag.",
-  logNeu: "In Dornhag steht ein Brunnen voller Lehm, und die Hirtin zählt Ziegen, die nicht da sind.",
-  logAngeboten: "Hirtin Malika Dorn braucht Wasser – und ihre Ziegen zurück.",
-  logAbgabe: "Der Brunnen gibt Wasser, die Tränke ist voll, die Ziegen sind zurück. Sag Malika Bescheid.",
-  logFertig: "Dornhag hat wieder Wasser. Hinter der Dornenhecke trinken die Herden – und die Hyänen müssen draußen bleiben.",
+  id: I2, ...quest_i2Daten.buch,
   geber: "malika",
   figuren: [MALIKA, AYLA, ...ZIEGE_FIG],
   voraussetzungen: [nach(I1, "Die Karawanenstraße"), { text: "Bergbau 30", wenn: { skill: { k: "bergbau", min: 30 } } }],
   schritte: [
-    { id: "ayla", text: "Ayla Dünenruh in Sandquell um Rat fragen", ereignis: { art: "antwort" }, bei: "ayla",
-      log: "Malika sagt, niemand verstehe sich so auf Quellen wie Ayla Dünenruh, die Quellwächterin von Sandquell. Frag sie, wie man einen versandeten Brunnen öffnet." },
-    ...LEHM.map((id, i) => ({ id, text: "Den Lehm aus dem Brunnen hacken", ereignis: { art: "objekt" as const, id: "i2_" + id }, nach: ["ayla"], gruppe: "lehm", wo: OCKER.lehm[i],
-      log: "Ayla sagt: von unten nach oben, nie von der Seite. Hack drei Lehmklumpen aus dem Brunnen von Dornhag ({n:lehm})." })),
-    { id: "traenke", text: "Die Tränke mit Wasser füllen", ereignis: { art: "objekt", id: "i2_traenke" }, nach: LEHM, wo: OCKER.traenke,
-      log: "Der Brunnen gibt wieder Wasser. Füll einen Krug und gieß ihn in die Tränke am Gehege." },
-    ...ZIEGEN.map((id, i) => ({ id, text: "Die Ziegen vom Akazienhain zurücklocken", ereignis: { art: "antwort" as const }, nach: ["traenke"], bei: "dornhag_" + id, gruppe: "ziegen", wo: OCKER.ziegen[i],
-      log: "Die Ziegen sind zum Akazienhain südöstlich von Dornhag gezogen, auf der Suche nach Wasser. Lock sie zurück ({n:ziegen})." })),
-    { id: "gatter", text: "Das Gatter an der Dornenhecke schließen", ereignis: { art: "objekt", id: "i2_gatter" }, nach: ZIEGEN, wo: OCKER.gatter,
-      log: "Alle vier laufen hinter dir. Bring sie durch das Gatter in der Dornenhecke und schließ es." },
+    { id: "ayla", ...quest_i2Daten.schritte["ayla"], ereignis: { art: "antwort" }, bei: "ayla" },
+    ...LEHM.map((id, i) => ({ id, ...quest_i2Daten.schritte[id], ereignis: { art: "objekt" as const, id: "i2_" + id }, nach: ["ayla"], gruppe: "lehm", wo: OCKER.lehm[i] })),
+    { id: "traenke", ...quest_i2Daten.schritte["traenke"], ereignis: { art: "objekt", id: "i2_traenke" }, nach: LEHM, wo: OCKER.traenke },
+    ...ZIEGEN.map((id, i) => ({ id, ...quest_i2Daten.schritte[id], ereignis: { art: "antwort" as const }, nach: ["traenke"], bei: "dornhag_" + id, gruppe: "ziegen", wo: OCKER.ziegen[i] })),
+    { id: "gatter", ...quest_i2Daten.schritte["gatter"], ereignis: { art: "objekt", id: "i2_gatter" }, nach: ZIEGEN, wo: OCKER.gatter },
   ],
   objekte: [
     ...LEHM.map((id, i) => ({ id: "i2_" + id, name: "Lehm im Brunnen", x: OCKER.lehm[i][0], y: OCKER.lehm[i][1], modell: "stelle", tat: "benutzen" as const, tatText: "Den Lehm heraushacken", weit: 2.5,
@@ -223,32 +205,22 @@ export const QUEST_I2: QuestDef = {
       ],
     },
   },
-  glueckwunsch: "Süßes Wasser in Dornhag. Die Herden trinken, und die Hyänen bleiben draußen.",
-  belohnungText: "Belohnung: Bergbau 1.200, Holzkunst oder Schneiderei 600 XP, 300 Splitter",
-  belohnung: { berufe: { bergbau: 1200, holzkunst: 300, schneiderei: 300 }, splitter: 300 },
   punkte: 1,
 };
 
 /* ══════════════ I3 „Der Tafelberg“ ══════════════ */
+const quest_i3Daten = questInhalt(I3);
 export const QUEST_I3: QuestDef = {
-  id: I3, titel: "Der Tafelberg", ort: "Tafelrast · Roter Tisch · Glutsande", start: "Sprich mit Steinbrecherin Rahel Keil in Tafelrast.",
-  logNeu: "In Tafelrast stehen die Steinbrecher um eine umgekippte Lore und schauen zum Roten Tisch hinauf.",
-  logAngeboten: "Steinbrecherin Rahel Keil hat am Roten Tisch etwas gefunden.",
-  logAbgabe: "Hasim hat die Inschrift gelesen. Bring Rahel Keil in Tafelrast, was sie sagt.",
-  logFertig: "Der Steinbruch am Roten Tisch arbeitet wieder, und die Höhle ist kein Geheimnis mehr. Nur die Warnung an der Wand bleibt: die Mutter unter der Kanzel.",
+  id: I3, ...quest_i3Daten.buch,
   geber: "rahel",
   figuren: [RAHEL, HASIM],
   voraussetzungen: [nach(I1, "Die Karawanenstraße"), { text: "Bergbau 40", wenn: { skill: { k: "bergbau", min: 40 } } }, { text: "Holzkunst oder Schneiderei 25", wenn: { skill: { k: ["holzkunst", "schneiderei"], min: 25 } } },
     nach(F3, "Der versandete Tempel")],
   schritte: [
-    { id: "lore", text: "Die Lore wieder aufs Gleis setzen", ereignis: { art: "objekt", id: "i3_lore" }, wo: OCKER.lore,
-      log: "Am Fuß des Roten Tisches liegt eine Lore neben dem Gleis. Setz sie wieder auf (Holzkunst oder Schneiderei 25)." },
-    { id: "erz", text: "Zwei Sterneisen im Steinbruch abbauen", ereignis: { art: "sammeln", ziel: "sterneisen" }, anzahl: 2, nach: ["lore"], wo: OCKER.steinbruch,
-      log: "Rahel will wissen, ob der Steinbruch noch gutes Erz gibt. Bau im Steinbruch am Roten Tisch zwei Sterneisen ab ({n:erz})." },
-    { id: "inschrift", text: "Die Inschrift in der Höhle im Roten Tisch abschreiben", ereignis: { art: "objekt", id: "i3_inschrift" }, nach: ["erz"], wo: OCKER.inschrift,
-      log: "Beim Sprengen hat sich in der Südflanke des Roten Tisches eine Höhle geöffnet. Drinnen glänzt Ureisen – und an der Wand steht eine Inschrift. Schreib sie ab." },
-    { id: "hasim", text: "Hasim Tal die Inschrift lesen lassen", ereignis: { art: "antwort" }, nach: ["inschrift"], bei: "hasim",
-      log: "Die Zeichen sind dieselben wie im versandeten Tempel der Glutsande. Hasim Tal kann sie lesen." },
+    { id: "lore", ...quest_i3Daten.schritte["lore"], ereignis: { art: "objekt", id: "i3_lore" }, wo: OCKER.lore },
+    { id: "erz", ...quest_i3Daten.schritte["erz"], ereignis: { art: "sammeln", ziel: "sterneisen" }, anzahl: 2, nach: ["lore"], wo: OCKER.steinbruch },
+    { id: "inschrift", ...quest_i3Daten.schritte["inschrift"], ereignis: { art: "objekt", id: "i3_inschrift" }, nach: ["erz"], wo: OCKER.inschrift },
+    { id: "hasim", ...quest_i3Daten.schritte["hasim"], ereignis: { art: "antwort" }, nach: ["inschrift"], bei: "hasim" },
   ],
   objekte: [
     { id: "i3_lore", name: "Umgekippte Lore", x: OCKER.lore[0], y: OCKER.lore[1], modell: "stelle", tat: "benutzen", tatText: "Die Lore aufrichten", weit: 3,
@@ -294,9 +266,6 @@ export const QUEST_I3: QuestDef = {
       ],
     },
   },
-  glueckwunsch: "Ureisen im Roten Tisch und eine Warnung aus alter Zeit. Tafelrast dankt dir – und hört auf Hasim.",
-  belohnungText: "Belohnung: Bergbau 1.500, Holzkunst oder Schneiderei 600 XP, 400 Splitter",
-  belohnung: { berufe: { bergbau: 1500, holzkunst: 300, schneiderei: 300 }, splitter: 400 },
   punkte: 1,
 };
 
@@ -304,22 +273,16 @@ export const QUEST_I3: QuestDef = {
 const SPUREN: Feld[] = [[7300.5, 7440.5], [7210.5, 7490.5], [7135.5, 7532.5]];     /* von Dornhag zur Ockerkanzel */
 const BAU: Feld = [7120.5, 7546.5];                                                 /* am Aufgang der Ockerkanzel (Welt: Eingang des Baus) */
 const SP = ["spur_1", "spur_2", "spur_3"];
+const quest_i4Daten = questInhalt(I4);
 export const QUEST_I4: QuestDef = {
-  id: I4, titel: "Die Ockermutter", ort: "Dornhag · Ockerkanzel · Rotlehm", start: "Sprich mit Hauptfrau Imara Lehm an der Lehmfeste von Rotlehm.",
-  logNeu: "An der Lehmfeste von Rotlehm hängt eine Liste: gerissene Ziegen, verschwundene Kamele. Daneben ein Name, mit Ocker geschrieben.",
-  logAngeboten: "Hauptfrau Imara Lehm sucht jemanden, der sich der Ockermutter stellt.",
-  logAbgabe: "Die Ockermutter ist besiegt. Geh zurück zu Hauptfrau Imara Lehm in Rotlehm.",
-  logFertig: "Die Ockermutter ist besiegt – fürs Erste. Ihre Kinder streifen noch durch die Steppe, und eines Tages kehrt sie zurück, größer als zuvor.",
+  id: I4, ...quest_i4Daten.buch,
   geber: "imara",
   figuren: [IMARA, MALIKA],
   voraussetzungen: [nach(I2, "Wasser für Dornhag"), nach(I3, "Der Tafelberg"), { text: "Heldenlevel 55", wenn: { heldenlevel: 55 } }],
   schritte: [
-    { id: "malika", text: "Malika in Dornhag nach den gerissenen Ziegen fragen", ereignis: { art: "antwort" }, bei: "malika",
-      log: "Imara sagt, in Dornhag verschwinden die Ziegen. Frag Hirtin Malika, wo sie zuletzt gesehen wurden." },
-    ...SP.map((id, i) => ({ id, text: "Den Spuren zur Ockerkanzel folgen", ereignis: { art: "objekt" as const, id: "i4_" + id }, nach: ["malika"], gruppe: "spuren", wo: SPUREN[i],
-      log: "Von Dornhag führen Spuren nach Südwesten, zur Ockerkanzel. Folg ihnen ({n:spuren})." })),
-    { id: "mutter", text: "Die Ockermutter in ihrem Bau besiegen", ereignis: { art: "erlegen", typ: "ockermutter" }, nach: SP, wo: BAU,
-      log: "Unter der Ockerkanzel liegt der Bau der Ockermutter. Du gehst allein hinein. Weich ihrem Rundumschlag aus; wenn sie heult, ruft sie ihr Rudel. Nach ihrem Sprung ist sie kurz benommen – dann schlag zu." },
+    { id: "malika", ...quest_i4Daten.schritte["malika"], ereignis: { art: "antwort" }, bei: "malika" },
+    ...SP.map((id, i) => ({ id, ...quest_i4Daten.schritte[id], ereignis: { art: "objekt" as const, id: "i4_" + id }, nach: ["malika"], gruppe: "spuren", wo: SPUREN[i] })),
+    { id: "mutter", ...quest_i4Daten.schritte["mutter"], ereignis: { art: "erlegen", typ: "ockermutter" }, nach: SP, wo: BAU },
   ],
   objekte: SP.map((id, i) => ({ id: "i4_" + id, name: "Spuren", x: SPUREN[i][0], y: SPUREN[i][1], modell: "stelle", tat: "untersuchen" as const, tatText: "Die Spuren untersuchen", weit: 2.5,
     text: ["Ziegenhaare im Dornbusch. Und daneben ein Abdruck, groß wie ein Teller.", "Eine Schleifspur im Lehm. Etwas wurde hier gezogen, nach Südwesten.", "Knochen am Fuß der Kanzel. Viele. Und ein Loch im Fels, aus dem es warm herausatmet."][i] + " ({n:spuren})",
@@ -357,8 +320,5 @@ export const QUEST_I4: QuestDef = {
   },
   /* Boss-Regel #116: vor der Quest leer, in der Quest allein und schwächer (Instanz), danach die starke Fassung */
   schalter: { ockermutter_bau: { phase: ["laeuft"], erledigt: SP, offen: ["mutter"] }, ockermutter_danach: FERTIG },
-  glueckwunsch: "Die Ockermutter ist besiegt. Die Ockerlande atmen auf – und Rotlehm wird deinen Namen nicht vergessen.",
-  belohnungText: "Belohnung: Stärke, Fernkampf, Magie, Defense je 3.000 XP, 1.500 Splitter · danach: die Ockermutter in ihrer starken Fassung",
-  belohnung: { xp: { staerke: 3000, fernkampf: 3000, magie: 3000, defense: 3000 }, splitter: 1500 },
   punkte: 2,
 };

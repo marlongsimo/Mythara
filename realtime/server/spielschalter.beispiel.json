@@ -1,4 +1,9 @@
 {
   "handelsanfragen": true,
-  "marktauftraege": true
+  "marktauftraege": true,
+  "ladenkaeufe": true,
+  "ladenverkaeufe": true,
+  "bankeinzahlungen": true,
+  "bankkisten": true,
+  "events": []
 }

@@ -7,6 +7,7 @@
  *
  * Im Spiel (shared/quests.ts) seit 27.11. (Inhalte Phase 9/10, 9c0d16bd und e7f482af). Liste: doku/quests/f-bausteine.md.
  */
+import { questInhalt } from "./quest_inhalt";
 import type { QuestDef, Bed } from "./questbau";
 import { F1 } from "./quest_f1";
 import { SALZPFANNE } from "./quest_f_orte";
@@ -16,12 +17,9 @@ const NEU: Bed = { phase: ["neu"] }, FERTIG: Bed = { phase: ["fertig"] }, LAEUFT
 const HILFE = ["Die Skorpione zuerst. Fünf. Die anderen laufen dann von allein.", "Das Pfannenblech ist durchgebrannt. Ich brauch ein neues – Schwarzeisen, das hält die Glut. Aus dem Norden, sagt man, gibt's welches im Burgfels von Grauwacht.",
   "Am Amboss in Glutbrunn schmiedest du's, dann setzen wir's ein. Und dann sieden wir."];
 
+const { buch, schritte } = questInhalt(F2);
 export const QUEST_F2: QuestDef = {
-  id: F2, titel: "Salz und Feuer", ort: "Glutsande · Salzpfanne · Grauwacht", start: "Sprich mit Salzsieder Ruwen Kehl in der Salzpfanne.",
-  logNeu: "In der Salzpfanne der Glutsande steht die Siederei still. Der Salzsieder sitzt im Schatten und wirft Steine nach etwas, das zurückzischt.",
-  logAngeboten: "Ruwen Kehl in der Salzpfanne braucht jemanden, der Skorpione nicht fürchtet.",
-  logAbgabe: "Das erste Salz ist gesiedet. Sag es Ruwen Kehl.",
-  logFertig: "Die Siederei in der Salzpfanne läuft wieder. Ruwen Kehl verkauft Salz – und ohne Salz keine Glutwels-Kruste.",
+  id: F2, ...buch,
   geber: "ruwen",
   figuren: [{ id: "ruwen", name: "Ruwen Kehl", modell: "npcmann3d", x: SALZPFANNE.ruwen[0], y: SALZPFANNE.ruwen[1], blick: [1, 0] }],
   voraussetzungen: [
@@ -29,14 +27,10 @@ export const QUEST_F2: QuestDef = {
     { text: "Schmieden 50", wenn: { skill: { k: "schmieden", min: 50 } } },
   ],
   schritte: [
-    { id: "skorpione", text: "Fünf Glutskorpione vertreiben", ereignis: { art: "erlegen", typ: "glutskorpion" }, anzahl: 5, wo: SALZPFANNE.skorpione,
-      log: "Besieg in den Salzpfannen fünf Glutskorpione ({n:skorpione}). Ihr Gift brennt nach." },
-    { id: "blech", text: "Ein neues Pfannenblech schmieden", ereignis: { art: "herstellen", rezept: "pfannenblech" }, wo: "amboss",
-      log: "Schmiede am Amboss ein Pfannenblech aus zwei Schwarzeisenbarren (Schmieden 50). Schwarzeisen gibt es im Burgfels von Grauwacht." },
-    { id: "pfanne", text: "Die Siedepfanne reparieren", ereignis: { art: "objekt", id: "f2_pfanne" }, nach: ["skorpione", "blech"], wo: SALZPFANNE.pfanne,
-      log: "Setz das neue Blech in die große Siedepfanne ein." },
-    { id: "sieden", text: "Das erste Salz sieden", ereignis: { art: "objekt", id: "f2_sieden" }, nach: ["pfanne"], wo: SALZPFANNE.pfanne,
-      log: "Feuer unter die Pfanne, Sole hinein – sied das erste Salz." },
+    { id: "skorpione", ...schritte["skorpione"], ereignis: { art: "erlegen", typ: "glutskorpion" }, anzahl: 5, wo: SALZPFANNE.skorpione },
+    { id: "blech", ...schritte["blech"], ereignis: { art: "herstellen", rezept: "pfannenblech" }, wo: "amboss" },
+    { id: "pfanne", ...schritte["pfanne"], ereignis: { art: "objekt", id: "f2_pfanne" }, nach: ["skorpione", "blech"], wo: SALZPFANNE.pfanne },
+    { id: "sieden", ...schritte["sieden"], ereignis: { art: "objekt", id: "f2_sieden" }, nach: ["pfanne"], wo: SALZPFANNE.pfanne },
   ],
   objekte: [
     { id: "f2_pfanne", name: "Siedepfanne", x: SALZPFANNE.pfanne[0], y: SALZPFANNE.pfanne[1], modell: "stelle", tat: "benutzen", tatText: "Das Blech einsetzen", weit: 3,
@@ -72,8 +66,5 @@ export const QUEST_F2: QuestDef = {
   },
   sperren: { herstellen: { pfannenblech: [{ wenn: { phase: ["neu", "fertig"] }, text: "Ein Pfannenblech schmiedest du nur für Ruwens Siederei." }, { wenn: { erledigt: ["blech"] }, text: "Das Blech hast du schon." }] } },
   schalter: { ruwen_salz: FERTIG },
-  glueckwunsch: "Salz und Feuer, und alles heil. Ruwen verkauft wieder, und die Pfanne glüht.",
-  belohnungText: "Belohnung: Schmieden 3.000, Kochen 2.000 XP, 500 Splitter, das erste Salz · danach: Ruwen Kehl verkauft Salz",
-  belohnung: { berufe: { schmieden: 3000, kochen: 2000 }, splitter: 500 },
   punkte: 2,
 };

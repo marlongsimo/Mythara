@@ -5,6 +5,7 @@
  * QUER: Mira Kräuterlieb in der Waldmark – der Einsiedler war einmal ihr Lehrer und hat das Tal verlassen, ohne Abschied. Mira schickt einen Gruß zurück.
  * Lohn: Kräuterkunde 2.500 XP, 300 Splitter, 1 Questpunkt; Schalter kessel_spiegelsee (der Kessel an der Einsiedelei, Welt d344565a).
  */
+import { questInhalt } from "./quest_inhalt";
 import type { QuestDef, Bed } from "./questbau";
 import { EINSIEDLER, MIRA, GRAUHORN } from "./quest_h_orte";
 import { H_QUESTS } from "./hochlande";
@@ -22,12 +23,9 @@ const HILFE = ["Eisenhut und Nebelkraut wachsen an den Schattenhängen, wo die S
   "Und am Grauhorn stehen Steinmänner. Drei sind es, die ich noch nicht kenne. Lies, was auf ihnen steht, und erzähl es mir.",
   "Wenn du ins Tal gehst: In der Waldmark lebt eine Kräuterfrau, Mira. …Grüß sie nicht von mir. Oder doch. Ich weiß es nicht."];
 
+const { buch, schritte } = questInhalt(H_EINSIEDLER);
 export const QUEST_H_EINSIEDLER: QuestDef = {
-  id: H_EINSIEDLER, titel: "Der Einsiedler vom Spiegelsee", ort: "Spiegelsee · Grauhorn · Waldmark", start: "Sprich mit dem Einsiedler an seiner Hütte am Spiegelsee.",
-  logNeu: "Am Spiegelsee wohnt ein alter Mann allein in einer Hütte voller Bücher und getrockneter Kräuter.",
-  logAngeboten: "Der Einsiedler vom Spiegelsee braucht Bergkräuter und Geschichten.",
-  logAbgabe: "Kräuter, Inschriften und ein Gruß aus dem Tal: Geh zurück zum Einsiedler am Spiegelsee.",
-  logFertig: "Der Einsiedler hat drei neue Seiten in seiner Geschichte der Hochlande. Und einen Brief aus dem Tal, den er noch nicht beantwortet hat.",
+  id: H_EINSIEDLER, ...buch,
   geber: "einsiedler",
   figuren: [EINSIEDLER, MIRA],
   voraussetzungen: [
@@ -35,12 +33,9 @@ export const QUEST_H_EINSIEDLER: QuestDef = {
     { text: "Kräuterkunde 35", wenn: { skill: { k: "kraeuterkunde", min: 35 } } },
   ],
   schritte: [
-    { id: "kraeuter", text: "Drei Eisenhut und drei Nebelkraut bringen", ereignis: { art: "antwort" }, bei: "einsiedler",
-      log: "Sammle an den Schattenhängen der Hochlande drei Eisenhut und drei Nebelkraut und bring sie dem Einsiedler." },
-    ...STEINE.map((id, i) => ({ id, text: "Die Steinmänner am Grauhorn lesen", ereignis: { art: "objekt" as const, id: "he_" + id }, gruppe: "steine", wo: GRAUHORN.steinmaenner[i],
-      log: "Am Grauhorn stehen drei Steinmänner mit Inschriften. Lies sie für den Einsiedler ({n:steine})." })),
-    { id: "mira", text: "Mira Kräuterlieb in der Waldmark grüßen", ereignis: { art: "antwort" }, bei: "mira",
-      log: "Der Einsiedler hat von einer Kräuterfrau in der Waldmark gesprochen, Mira. Er wollte sie nicht grüßen lassen. Oder doch." },
+    { id: "kraeuter", ...schritte["kraeuter"], ereignis: { art: "antwort" }, bei: "einsiedler" },
+    ...STEINE.map((id, i) => ({ id, ...schritte[id], ereignis: { art: "objekt" as const, id: "he_" + id }, gruppe: "steine", wo: GRAUHORN.steinmaenner[i] })),
+    { id: "mira", ...schritte["mira"], ereignis: { art: "antwort" }, bei: "mira" },
   ],
   objekte: STEINE.map((id, i) => ({ id: "he_" + id, name: "Steinmann", x: GRAUHORN.steinmaenner[i][0], y: GRAUHORN.steinmaenner[i][1], modell: "stelle", tat: "untersuchen" as const, tatText: "Die Inschrift lesen", weit: 2.5,
     text: INSCHRIFT[i] + " ({n:steine})", schon: "Diese Inschrift kennst du.",
@@ -88,8 +83,5 @@ export const QUEST_H_EINSIEDLER: QuestDef = {
     },
   },
   schalter: { kessel_spiegelsee: FERTIG },
-  glueckwunsch: "Drei Geschichten und ein Gruß. Das ist mehr, als mir in dreißig Jahren jemand gebracht hat. Danke.",
-  belohnungText: "Belohnung: Kräuterkunde 2.500 XP, 300 Splitter · danach: der Kessel des Einsiedlers am Spiegelsee steht dir offen",
-  belohnung: { berufe: { kraeuterkunde: 2500 }, splitter: 300 },
   punkte: 1,
 };

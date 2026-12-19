@@ -2,8 +2,8 @@ extends Node3D
 ## Orte der Welt mit Funktion: Banken (Bankmitarbeiter und Schalter, shared/bank.ts), Schilder, Wegweiser, Steine und Eingänge zum Lesen
 ## (Interaktionen der Weltdaten, daten/welt/interaktionen.json). Tipp = hingehen und Bank öffnen bzw. Text im Chat lesen.
 
-const RADIUS := 80.0
-const HALTEN := 100.0
+var _radius := clampf(Werte.zahl("weltbild.orte_radius", 80.0), 35, 120)
+var _halten := maxf(_radius + 1.0, clampf(Werte.zahl("weltbild.orte_halten", 100.0), 40, 150))
 
 var haupt: Node
 var gel
@@ -47,7 +47,7 @@ func aktualisieren(pos: Vector3, dt: float) -> void:
 	for i in liste.size():
 		var b: Dictionary = liste[i]
 		var d := Vector2(float(b["x"]) - pos.x, float(b["z"]) - pos.z).length()
-		if d < RADIUS and not bankier_da.has(i) and haupt.FIG.has(String(b["modell"])):
+		if d < _radius and not bankier_da.has(i) and haupt.FIG.has(String(b["modell"])):
 			var fg: Dictionary = haupt._figur_bauen(String(b["modell"]))
 			var w: Node3D = fg["wurzel"]
 			add_child(w)
@@ -56,7 +56,7 @@ func aktualisieren(pos: Vector3, dt: float) -> void:
 			w.rotation.y = atan2(float(bl[0]), float(bl[1]))
 			haupt._anim(fg, "ruhe")
 			bankier_da[i] = fg
-		elif d > HALTEN and bankier_da.has(i):
+		elif d > _halten and bankier_da.has(i):
 			(bankier_da[i]["wurzel"] as Node).queue_free()
 			bankier_da.erase(i)
 
@@ -66,7 +66,7 @@ func _haefen_sync(pos: Vector3) -> void:
 		var h: Dictionary = liste[i]
 		var k: Dictionary = h["kapitaen"]
 		var d := Vector2(float(k["x"]) - pos.x, float(k["z"]) - pos.z).length()
-		if d < RADIUS and not kapitaen_da.has(i) and haupt.FIG.has("npc_kapitaen"):
+		if d < _radius and not kapitaen_da.has(i) and haupt.FIG.has("npc_kapitaen"):
 			var fg: Dictionary = haupt._figur_bauen("npc_kapitaen")
 			var w: Node3D = fg["wurzel"]
 			add_child(w)
@@ -75,12 +75,12 @@ func _haefen_sync(pos: Vector3) -> void:
 			w.rotation.y = atan2(float(bl[0]), float(bl[1]))
 			haupt._anim(fg, "ruhe")
 			kapitaen_da[i] = fg
-		elif d > HALTEN and kapitaen_da.has(i):
+		elif d > _halten and kapitaen_da.has(i):
 			(kapitaen_da[i]["wurzel"] as Node).queue_free()
 			kapitaen_da.erase(i)
 		var sc: Dictionary = h["schiff"]
 		var ds := Vector2(float(sc["x"]) - pos.x, float(sc["z"]) - pos.z).length()
-		if ds < RADIUS + 20.0 and not schiff_da.has(i) and ResourceLoader.exists("res://modelle/skilling/segelschiff.glb"):
+		if ds < _radius + 20.0 and not schiff_da.has(i) and ResourceLoader.exists("res://modelle/skilling/segelschiff.glb"):
 			var ps = load("res://modelle/skilling/segelschiff.glb")
 			if ps is PackedScene:
 				var sn: Node3D = (ps as PackedScene).instantiate()
@@ -90,7 +90,7 @@ func _haefen_sync(pos: Vector3) -> void:
 				var r := float(sc["dreh"]) * PI / 180.0
 				sn.rotation.y = atan2(sin(r), -cos(r))   # Bug-Richtung wie schiffe3d.ts kurs()
 				schiff_da[i] = sn
-		elif ds > HALTEN + 40.0 and schiff_da.has(i):
+		elif ds > _halten + 40.0 and schiff_da.has(i):
 			(schiff_da[i] as Node).queue_free()
 			schiff_da.erase(i)
 
@@ -570,7 +570,7 @@ func ziele(bild: Vector2, p: Vector3, kamera: Camera3D, held_pos: Vector3) -> Ar
 
 ## Bankschalter und Bankkisten als Modelle (Stationen wie alle anderen, Wunsch des Nutzers 15.12.): bankschalter.glb / bankkiste.glb (bauen_skilling.py -> modelle/bank),
 ## Felder darunter gesperrt, Klick läuft über die Bankliste (tipp/ziele). Nur in der Nähe des Helden gebaut.
-const BANK_RADIUS := 60.0
+var _bank_radius := clampf(Werte.zahl("weltbild.orte_bank_radius", 60.0), 30, 110)
 ## bank.ts: x/y eines Schalters ist der Stehplatz des Kunden; das Modell steht 1 Feld dahinter (Punkt kunde = 0,0,+1 in stationen_modelle.json),
 ## zwischen Kunde und Bankier (Server & Systeme, #527). Vorher stand der Schalter auf dem Stehplatz.
 const SCHALTER_VOR := 1.0
@@ -589,9 +589,9 @@ func _bankmodelle(pos: Vector3) -> void:
 		for i in liste.size():
 			var key := "%s%d" % [q[0], i]
 			var d := Vector2(float(liste[i]["x"]) - pos.x, float(liste[i]["z"]) - pos.z).length()
-			if d < BANK_RADIUS and not bankmodell_da.has(key):
+			if d < _bank_radius and not bankmodell_da.has(key):
 				var m: Node3D = haupt.skilling_obj.modell_an(String(q[2]), float(q[3]), float(liste[i]["x"]), float(liste[i]["z"]) - (SCHALTER_VOR if q[0] == "s" else 0.0))
 				bankmodell_da[key] = m if m != null else Node3D.new()
-			elif d > BANK_RADIUS + 20.0 and bankmodell_da.has(key):
+			elif d > _bank_radius + 20.0 and bankmodell_da.has(key):
 				(bankmodell_da[key] as Node).queue_free()
 				bankmodell_da.erase(key)

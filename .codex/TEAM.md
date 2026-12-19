@@ -1,16 +1,16 @@
 # Riftmere · Übergabe
 
-Basis ist `feature/realtime-engine` bei `0820a251`. Die sechs Rollen haben die erste Umstellung
+Basis ist `feature/realtime-engine` bei `0820a251`. Die sechs Rollen haben zwei Ausbaustufen für die Umstellung
 auf konfigurierbare Inhalte und kontrollierte Updates lokal umgesetzt.
 
 | Bereich | Verantwortlich | Stand |
 |---|---|---|
-| Kampfwerte | kampf | Fünf Parameter in kampfbalance.json |
-| Berufe | fortschritt | Handwerk-Basiswerte in handwerk_balance.json |
-| Waldland | welt | Questbuch, Schritttexte und Belohnungen A1–A3 in quest_waldland.json |
-| Handel | server | Schalter für neue Anfragen und Marktaufträge |
-| Inhaltsupdates | client und qa | App-Grenzen, Cache und Paketbau lokal geprüft |
-| Integration | Leitung | Updateplan für PRs und gemeinsamer CI-Build |
+| Kampfwerte | kampf | Kampfformeln, 52 Bossangriffe und Darstellung |
+| Berufe | fortschritt | 45 Sammelarten, 91 feste Rezeptwerte und Grundwerte für weitere Rezepte |
+| Quests | welt | 59 Questdefinitionen mit 377 Schritten |
+| Handel | server | Sechs Schalter, Auftragswert und zeitgesteuerte Systemmeldungen |
+| Inhaltsupdates | client und qa | HUD, Klangregeln, App-Grenzen, Cache und Paketbau lokal geprüft |
+| Integration | Leitung | Weltansicht, Sammelstellenabgleich, Updateplan und gemeinsamer CI-Build |
 
 ## Vor einer Freigabe
 

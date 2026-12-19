@@ -7,6 +7,7 @@
  * (Integration: laeden.ts „wenn“), Schalter erzwagen_steinhag (die Erzwagen fahren wieder, Reisende auf der Straße, #118).
  * Stellen und Figuren: shared/quest_h_orte.ts. Liste: doku/quests/h-bausteine.md.
  */
+import { questInhalt } from "./quest_inhalt";
 import type { QuestDef, Bed } from "./questbau";
 import { H_QUESTS } from "./hochlande";
 import { WIGAND, MERIT, ODO, HILDE, ANSGAR, AFRA, PASS_TROLLE, STEINHAG } from "./quest_h_orte";
@@ -19,12 +20,9 @@ const HILFE = ["Die Brücke zur Furt, östlich der Burg. Ewald hält dort Wache,
   "Drüben liegt Steinhag, die Bergstadt am See. Die Bergvögtin heißt Hilde Erzgrund. Frag sie, warum die Wagen nicht mehr kommen.",
   "Und geh vorher bei Merit in Graufurt vorbei. Sie wartet auf das Erz mehr als ich."];
 
+const { buch, schritte } = questInhalt(H1);
 export const QUEST_H1: QuestDef = {
-  id: H1, titel: "Über den Pass", ort: "Grauwacht · Graufurt · Steinhag · Hochpass · Hohe Alm", start: "Sprich mit Wigand Fels auf der Burg Grauwacht.",
-  logNeu: "Wigand Fels steht auf der Mauer der Burg und schaut nach Osten, wo die Straße zur Furt hinunterführt.",
-  logAngeboten: "Wigand Fels will wissen, warum aus Steinhag keine Erzwagen mehr kommen.",
-  logAbgabe: "Die Passwacht und die Alm wissen Bescheid. Geh zurück zu Hilde Erzgrund in Steinhag.",
-  logFertig: "Die Straße über die Furt ist wieder sicher genug für die Erzwagen. Steinhag hat Grauwacht nicht vergessen – und Grauwacht nicht Steinhag.",
+  id: H1, ...buch,
   geber: "wigand", abgabe: "bergvoegtin",
   figuren: [WIGAND, MERIT, ODO, HILDE, ANSGAR, AFRA],
   voraussetzungen: [
@@ -32,18 +30,12 @@ export const QUEST_H1: QuestDef = {
     { text: "Heldenlevel 45", wenn: { heldenlevel: 45 } },
   ],
   schritte: [
-    { id: "merit", text: "Merit Stahl in Graufurt nach dem Erz fragen", ereignis: { art: "antwort" }, bei: "merit",
-      log: "Wigand sagt, Merit Stahl in Graufurt warte auf das Erz aus Steinhag mehr als er. Frag sie, was sie braucht." },
-    { id: "furtwache", text: "Mit Ewald an der Brücke zur Furt reden", ereignis: { art: "antwort" }, bei: "furtwache",
-      log: "Östlich der Burg führt die Brücke zur Furt in die Hochlande. Wache Ewald steht dort und kennt den Weg." },
-    { id: "bergvoegtin", text: "Die Bergvögtin in Steinhag sprechen", ereignis: { art: "antwort" }, nach: ["furtwache"], bei: "bergvoegtin", wo: STEINHAG,
-      log: "Hinter der Furt liegt Steinhag, die Bergstadt am See. Frag die Bergvögtin Hilde Erzgrund, warum die Erzwagen nicht mehr fahren." },
-    { id: "trolle", text: "Zwei Bergtrolle am Hochpass vertreiben", ereignis: { art: "erlegen", typ: "bergtroll" }, anzahl: 2, nach: ["bergvoegtin"], wo: PASS_TROLLE,
-      log: "Die Trolle stehen bis an die Passwacht heran. Besieg zwei Bergtrolle am Hochpass ({n:trolle}) – sie sind langsam, aber sie schlagen hart." },
-    { id: "ansgar", text: "Der Passwacht Bescheid geben", ereignis: { art: "antwort" }, nach: ["trolle"], bei: "ansgar", gruppe: "boten",
-      log: "Sag Wächter Ansgar an der Passwacht, dass Steinhag die Wagen wieder schicken will und der Pass frei ist." },
-    { id: "afra", text: "Sennerin Afra auf der Hohen Alm Bescheid geben", ereignis: { art: "antwort" }, nach: ["bergvoegtin"], bei: "afra", gruppe: "boten",
-      log: "Die Alm liegt südöstlich von Steinhag. Sag Sennerin Afra, dass die Wagen wieder fahren – sie schickt ihren Käse mit." },
+    { id: "merit", ...schritte["merit"], ereignis: { art: "antwort" }, bei: "merit" },
+    { id: "furtwache", ...schritte["furtwache"], ereignis: { art: "antwort" }, bei: "furtwache" },
+    { id: "bergvoegtin", ...schritte["bergvoegtin"], ereignis: { art: "antwort" }, nach: ["furtwache"], bei: "bergvoegtin", wo: STEINHAG },
+    { id: "trolle", ...schritte["trolle"], ereignis: { art: "erlegen", typ: "bergtroll" }, anzahl: 2, nach: ["bergvoegtin"], wo: PASS_TROLLE },
+    { id: "ansgar", ...schritte["ansgar"], ereignis: { art: "antwort" }, nach: ["trolle"], bei: "ansgar", gruppe: "boten" },
+    { id: "afra", ...schritte["afra"], ereignis: { art: "antwort" }, nach: ["bergvoegtin"], bei: "afra", gruppe: "boten" },
   ],
   /* Wigand: Hauptmann, knapp, militärisch, seit E3 wieder mit Leuten. Merit: Hauptfrau, sachlich, rechnet in Wagen und Klingen.
      Ewald: Wache, gutmütig, gelangweilt. Hilde: Bergvögtin, stolz, müde, spricht wie jemand, der Leute im Berg verloren hat.
@@ -140,8 +132,5 @@ export const QUEST_H1: QuestDef = {
     },
   },
   schalter: { erzwagen_steinhag: FERTIG },
-  glueckwunsch: "Die Wagen fahren. Glück auf, Wanderer – Steinhag vergisst das nicht.",
-  belohnungText: "Belohnung: Stärke 1.500, Defense 1.500 XP, 500 Splitter · danach: Wegstein-Ziel Steinhag, die Läden in Steinhag sind offen, die Erzwagen fahren wieder",
-  belohnung: { xp: { staerke: 1500, defense: 1500 }, splitter: 500 },
   punkte: 1,
 };

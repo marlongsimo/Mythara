@@ -269,9 +269,9 @@ func _breite_ermitteln(zwei: bool) -> float:
 	var css := 923.0 / 393.0
 	if zwei:
 		return BREITE
-	var rs_links := nb.end.x - (852.0 - 763.4) * css - 6.0 * css - 177.0 * css
+	var rs_links := nb.end.x - (852.0 - 763.4) * css - Werte.leistenabstand() * css - 177.0 * css
 	var links := nb.position.x + 10.0 * css
-	return clampf((rs_links - 10.0 * css - links) / css, 320.0, BREITE)
+	return clampf((rs_links - clampf(Werte.zahl("fenster.handel.rucksack_abstand", 10.0), 2.0, 18.0) * css - links) / css, 320.0, BREITE)
 
 func _andocken() -> void:
 	var h := Bhl.hud_von(self)
@@ -288,8 +288,8 @@ func _andocken() -> void:
 	rs.bank_modus = _rucksack_tipp
 	h.rucksack_beigabe_oeffnen(rs)
 	_ruck = rs
-	var rs_links := nb.end.x - (852.0 - 763.4) * css - 6.0 * css - 177.0 * css
-	position = Vector2(rs_links - 10.0 * css - _breite * css - RAND * css, nb.end.y - _hoehe * css - RAND * css - 7.1 * css + 0.0)
+	var rs_links := nb.end.x - (852.0 - 763.4) * css - Werte.leistenabstand() * css - 177.0 * css
+	position = Vector2(rs_links - clampf(Werte.zahl("fenster.handel.rucksack_abstand", 10.0), 2.0, 18.0) * css - _breite * css - RAND * css, nb.end.y - _hoehe * css - RAND * css - 7.1 * css + 0.0)
 
 func _rucksack_tipp(i: int, id: String, lang: bool) -> void:
 	if id == "":

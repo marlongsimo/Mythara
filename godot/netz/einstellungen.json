@@ -92,7 +92,15 @@
   "schrift_name": 13,
   "zeilenhoehe": 1.35,
   "antwort_rand": 3.5,
-  "npc_bild": false
+  "npc_bild": false,
+  "ursprung": 7.1,
+  "pad_o": 10,
+  "pad_l": 12,
+  "pad_r": 34,
+  "bild": 84,
+  "gap": 12,
+  "antwort_seite": 8,
+  "antwort_abstand": 6
  },
  "werte": {
   "links": 14.0,
@@ -114,14 +122,16 @@
    "kopf_unten": 42.3,
    "ware_h": 67.3,
    "luecke": 4.2,
-   "raster_max": 273.0
+   "raster_max": 273.0,
+   "rucksack_abstand": 8
   },
   "bank": {
    "breite": 539.6,
    "kopf_unten": 50.4,
    "fuss": 37.2,
    "zieh_ms": 160,
-   "zieh_weg": 18.0
+   "zieh_weg": 18.0,
+   "rucksack_abstand": 8
   },
   "inventar": {
    "feld_x": 104.0,
@@ -179,15 +189,61 @@
    "schrift_schild": 13,
    "schrift_stufe": 10,
    "schrift_liste": 12,
-   "schrift_zahl": 11
+   "schrift_zahl": 11,
+   "zoom_welt": 0.4,
+   "zoom_gegend": 1.2,
+   "zoom_nah": 4,
+   "symbol_welt": 0.55,
+   "symbol_gegend": 0.75,
+   "symbol_nah": 1,
+   "ziehweg": 6,
+   "tipp_radius": 14,
+   "gruppe_nah": 26,
+   "gruppe_fern": 34,
+   "rohstoff_faktor": 1.4
   },
   "aktionsmenue": {
    "breite_min": 176.0,
    "breite_max": 266.0,
-   "kopf_hoehe": 27.3
+   "kopf_hoehe": 27.3,
+   "zeilenhoehe": 30,
+   "abstand": 3,
+   "gruppenabstand": 6,
+   "rand": 6,
+   "versatz": 10,
+   "radius": 70,
+   "figuren": 3
   },
   "zu_weit": 3.0,
-  "zu_weit_fenster": ["dialog", "laden", "bank", "kontor", "jagd", "grotte", "herstellen", "salon"]
+  "zu_weit_fenster": [
+   "dialog",
+   "laden",
+   "bank",
+   "kontor",
+   "jagd",
+   "grotte",
+   "herstellen",
+   "salon"
+  ],
+  "leistenabstand": 6,
+  "handel": {
+   "rucksack_abstand": 10
+  },
+  "max_faktor": 1.4,
+  "hoehenreserve": 16,
+  "unten": 6,
+  "seite_unten": 0,
+  "meldung": {
+   "dauer": 3.5,
+   "unten": 63,
+   "schrift": 18
+  },
+  "tipp": {
+   "breite": 360,
+   "dauer": 12,
+   "oben": 58,
+   "zeilenhoehe": 1.4
+  }
  },
  "amulett": {
   "hoch": 0.1,
@@ -205,6 +261,8 @@
   "waerme": 0.0
  },
  "neuigkeiten": {
+  "_hinweis": "Neuigkeiten im Willkommen: url = Liste der Neuigkeiten; bild_basis = Adresse für eigene Bilder (Name ohne eingebautes Bild → <bild_basis>/<name>.webp, nur riftmere.de)",
+  "bild_basis": "https://riftmere.de/img/echtzeit/start",
   "url": "https://riftmere.de/echtzeit/neuigkeiten.json"
  },
  "start": {
@@ -224,12 +282,29 @@
   "gegner_takt": 1.2,
   "treffer_dauer": 0.45,
   "tempo_max": 3.0,
-  "texte_erlaubt": ["Wirbelwind", "Arkan-Siegel", "Eisenschuss", "Rankengriff", "Steinbruch", "Kämpft schon mit jemand anderem", "unerreichbar", "Nachhall", "Seelenzug", "Seelenbrand"]
+  "texte_erlaubt": [
+   "Wirbelwind",
+   "Arkan-Siegel",
+   "Eisenschuss",
+   "Rankengriff",
+   "Steinbruch",
+   "Kämpft schon mit jemand anderem",
+   "unerreichbar",
+   "Nachhall",
+   "Seelenzug",
+   "Seelenbrand"
+  ]
  },
  "ueberkopf": {
   "_hinweis": "Trefferzahlen: held_versatz/gegner_versatz = fester Versatz [x, y] in Punkten (× Maßstab), stapel = Abstand nach oben je weiterer Zahl an derselben Figur, abstand = Mindestabstand zwischen Zahlen verschiedener Figuren (werden seitlich auseinandergeschoben)",
-  "held_versatz": [-26.0, 0.0],
-  "gegner_versatz": [26.0, 0.0],
+  "held_versatz": [
+   -26.0,
+   0.0
+  ],
+  "gegner_versatz": [
+   26.0,
+   0.0
+  ],
   "stapel": 26.0,
   "abstand": 34.0,
   "farbe_heil": "#7dff9a",
@@ -254,7 +329,9 @@
  },
  "chat": {
   "_hinweis": "Sprechblase bei Chat-Nachrichten über dem Sprecher (figuren.gd): blase_kanaele = Kanäle mit Blase (oeffentlich, gruppe, fluestern), Größe (pixel, schrift, hoehe in Feldern), Länge (zeichen) und Dauer (grund + je_zeichen, höchstens max, Sekunden)",
-  "blase_kanaele": ["oeffentlich"],
+  "blase_kanaele": [
+   "oeffentlich"
+  ],
   "blase_zeichen": 60,
   "blase_pixel": 0.0055,
   "blase_schrift": 44,
@@ -265,21 +342,74 @@
  },
  "interaktion": {
   "_hinweis": "Klickflächen der Welt-Interaktionen (skripte/orte.gd, Grundsatz 18.12.: ohne Build). regeln: erste passende gilt; wenn {praefix, art, tuer}; radius voll (Radius + tipp.schild_zusatz) | eng (höchstens tipp.schild_max) | Zahl; vorrang = Felder Vorsprung vor anderen; tipp handlung | text (kurzer Tipp); name = fester Anzeigename; modell jagd = Treffer auch am Brett (netz/jagd.json). Je Objekt: versatz {id: [dx, dz]}, radius {id: r}, namen {id: \"Name | Name\"}.",
-  "regeln": [{"wenn": {"praefix": "jagdtafel_"}, "radius": "voll", "vorrang": 0.5, "tipp": "handlung", "modell": "jagd"}, {"wenn": {"praefix": "splitterstein_"}, "radius": "voll", "vorrang": 0.5, "tipp": "handlung"}, {"wenn": {"praefix": "brunnen_"}, "radius": 2.2, "vorrang": 0.0, "tipp": "text"}, {"wenn": {"praefix": "lichtergrotte_"}, "radius": "voll", "vorrang": 0.5, "tipp": "handlung"}, {"wenn": {"tuer": true}, "radius": "voll", "vorrang": 0.0, "tipp": "handlung"}, {"wenn": {"art": "eingang"}, "radius": "voll", "vorrang": 0.0, "tipp": "handlung"}, {"wenn": {}, "radius": "eng", "vorrang": 0.0, "tipp": "text"}],
+  "regeln": [
+   {
+    "wenn": {
+     "praefix": "jagdtafel_"
+    },
+    "radius": "voll",
+    "vorrang": 0.5,
+    "tipp": "handlung",
+    "modell": "jagd"
+   },
+   {
+    "wenn": {
+     "praefix": "splitterstein_"
+    },
+    "radius": "voll",
+    "vorrang": 0.5,
+    "tipp": "handlung"
+   },
+   {
+    "wenn": {
+     "praefix": "brunnen_"
+    },
+    "radius": 2.2,
+    "vorrang": 0.0,
+    "tipp": "text"
+   },
+   {
+    "wenn": {
+     "praefix": "lichtergrotte_"
+    },
+    "radius": "voll",
+    "vorrang": 0.5,
+    "tipp": "handlung"
+   },
+   {
+    "wenn": {
+     "tuer": true
+    },
+    "radius": "voll",
+    "vorrang": 0.0,
+    "tipp": "handlung"
+   },
+   {
+    "wenn": {
+     "art": "eingang"
+    },
+    "radius": "voll",
+    "vorrang": 0.0,
+    "tipp": "handlung"
+   },
+   {
+    "wenn": {},
+    "radius": "eng",
+    "vorrang": 0.0,
+    "tipp": "text"
+   }
+  ],
   "versatz": {},
   "radius": {},
   "namen": {}
- },
- "neuigkeiten": {
-  "_hinweis": "Neuigkeiten im Willkommen: url = Liste der Neuigkeiten; bild_basis = Adresse für eigene Bilder (Name ohne eingebautes Bild → <bild_basis>/<name>.webp, nur riftmere.de)",
-  "bild_basis": "https://riftmere.de/img/echtzeit/start",
-  "url": "https://riftmere.de/echtzeit/neuigkeiten.json"
  },
  "effekte": {
   "_hinweis": "Effekt-Baukasten (figuren/effekte.gd, Rezepte netz/effekte.json): an = alle Kampf-Effekte, wackeln = Kamerawackeln (dazu die Schalter des Spielers in den Einstellungen)",
   "an": true,
   "wackeln": true,
-  "szene_ordner": ["res://effekte/"]
+  "szene_ordner": [
+   "res://effekte/"
+  ]
  },
  "aktionen": {
   "_hinweis": "Langdruck-Menü vom Server: so lange (Sekunden) wartet die App auf die Antwort, danach zeigt sie ihr eigenes Menü",
@@ -290,5 +420,30 @@
   "kann": [],
   "_hinweis_aus": "aus = Merkmale, die die App nicht nutzt, auch wenn der Server sie meldet (Notschalter ohne Build, z. B. [\"auftrag_ohne_dann\"])",
   "aus": []
+ },
+ "weltbild": {
+  "orte_radius": 80.0,
+  "orte_halten": 100.0,
+  "orte_bank_radius": 60.0,
+  "skilling_radius": 70.0,
+  "skilling_halten": 85.0,
+  "tiere_radius": 90.0,
+  "tiere_halten": 110.0,
+  "welt_fern_ab": 48.0,
+  "tueren_nah": 2.5,
+  "tueren_dauer": 0.4,
+  "tueren_pruef": 0.15,
+  "tueren_sicht": 40.0,
+  "flammen_radius": 32.0,
+  "flammen_halten": 42.0,
+  "flammen_max_lichter": 3,
+  "flammen_energie": 1.7,
+  "flammen_lichtweite": 5.5,
+  "vorspann_umlauf": 80.0,
+  "vorspann_rauch_radius": 26.0,
+  "vorspann_blickwinkel": 33.0,
+  "vorspann_kreis": 15.5,
+  "vorspann_rollen": 1.4,
+  "vorspann_rauchzahl": 8
  }
 }

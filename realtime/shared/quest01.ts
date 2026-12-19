@@ -7,11 +7,11 @@
  * Schritte (Bit i = schritte[i]): hagan · fenna · wachen · beweis (Pergament aufheben) · vorzeigen · durch. Abschluss bei Othmar in Weidenhain.
  * Ältere Stände (bis 26.11.2026: angeboten, angenommen, auftrag, osthof, wachen, beweis, bestaetigt, frei) übersetzt alt() beim Laden.
  */
+import { questInhalt } from "./quest_inhalt";
 import type { QuestDef, Bed, Text, Rede, Option } from "./questbau";
 
 export const Q1 = "die_gesperrte_strasse";
 export const SCHRIFTSTUECK = "hinweispergament";
-const BELOHNUNG = { geschick: 150, staerke: 150, fernkampf: 150, magie: 150, lp: 100, defense: 200 };
 
 /** Stände vor dem Baukasten → Bitmaske (hagan 1, fenna 2, wachen 4, beweis 8, vorzeigen 16, durch 32) */
 const ALT: Record<string, string> = { angenommen: "auftrag_0", auftrag: "auftrag_1", osthof: "auftrag_3", wachen: "auftrag_7", beweis: "auftrag_15", bestaetigt: "auftrag_31", frei: "auftrag_63" };
@@ -53,13 +53,9 @@ const ZEIGEN_TEXT = z("Hagan Voss", "Das ist keine bloße Wegelagerei mehr. Hier
 /** Die Sperren öffnen sich, sobald die Wachen den Spieler durchlassen (die Kreuzung schon, wenn er zu ihnen geschickt wird) */
 const DURCH: Bed[] = [{ erledigt: ["durch"] }];
 
+const { buch, schritte } = questInhalt(Q1);
 export const QUEST1: QuestDef = {
-  id: Q1, titel: "Die gesperrte Straße", ort: "Einführung · Waldmark", einfuehrung: true,
-  start: "Jori spricht dich auf dem Marktplatz der Waldmark an.",
-  logNeu: "Sprich mit Jori in der Waldmark.",
-  logAngeboten: "Ein Kind in der Waldmark bittet dich um Hilfe. Sprich Jori noch einmal an, wenn du es dir überlegt hast.",
-  logAbgabe: "Der Weg ist offen. Sprich mit dem Bürgermeister von Weidenhain auf dem Dorfplatz.",
-  logFertig: "Die Sperre ist für dich aufgehoben. Weidenhain und Rabenmoor sind erreichbar. Das Schriftstück deutet auf einen Unterschlupf unter einem Haus hin – die Spur führt weiter nach Rabenmoor.",
+  id: Q1, ...buch, einfuehrung: true,
   geber: "jori", abgabe: "othmar",
   figuren: [
     { id: "jori", name: "Jori", modell: "npc.maedchen", x: 6452.5, y: 6444.5, blick: [0, -1], weit: 40, kommt: { region: "waldmark", wenn: { phase: ["neu"], angeboten: false, quest: { id: "ankerholm_gestrandet", phase: ["neu", "fertig"] } } } }, /* #190: nicht, solange die Insel-Quest läuft */
@@ -71,18 +67,12 @@ export const QUEST1: QuestDef = {
     { id: "othmar", name: "Othmar Rehn", modell: "npc.alter_bauer", x: 6451.5, y: 6688.5, blick: [0, -1] },
   ],
   schritte: [
-    { id: "hagan", text: "Mit dem Bürgermeister der Waldmark sprechen", ereignis: { art: "antwort" }, bei: "hagan",
-      log: "Der Bürgermeister der Waldmark braucht Hilfe. Finde heraus, warum der Handel nach Weidenhain zum Erliegen gekommen ist. Er ist im Rathaus am Marktplatz." },
-    { id: "fenna", text: "Fenna auf dem Osthof befragen", ereignis: { art: "antwort" }, nach: ["hagan"], bei: "fenna",
-      log: "Sprich mit Fenna auf dem Osthof (östlich von Waldmark, an der Steinstraße). Vielleicht hat dort jemand etwas über die Überfälle erfahren." },
-    { id: "wachen", text: "Die Wachen an der Straßensperre befragen", ereignis: { art: "antwort" }, nach: ["fenna"], bei: ["raban", "tilda"],
-      log: "Die Berichte vom Osthof deuten auf Überfälle im Kreuzwald. Befrage die Wachen an der Straßensperre im Süden des Kreuzwalds." },
-    { id: "beweis", text: "Das Schriftstück der Banditen sichern", ereignis: { art: "aufheben", g: SCHRIFTSTUECK }, nach: ["wachen"], wo: [6546, 6586] /* Lichtung im Kreuzwald */,
-      log: "Die Wachen bestätigen die Überfälle. Suche das Banditenlager auf der Lichtung im Kreuzwald, besiege die Banditen und sichere das Schriftstück, das einer von ihnen bei sich trägt." },
-    { id: "vorzeigen", text: "Das Schriftstück dem Bürgermeister zeigen", ereignis: { art: "antwort" }, nach: ["beweis"], bei: "hagan",
-      log: "Bringe das Schriftstück zum Bürgermeister der Waldmark." },
-    { id: "durch", text: "Zur Straßensperre zurückkehren", ereignis: { art: "antwort" }, nach: ["vorzeigen"], bei: ["raban", "tilda"],
-      log: "Der Bürgermeister hat den Hinweis bestätigt. Kehre zur Straßensperre zurück." },
+    { id: "hagan", ...schritte["hagan"], ereignis: { art: "antwort" }, bei: "hagan" },
+    { id: "fenna", ...schritte["fenna"], ereignis: { art: "antwort" }, nach: ["hagan"], bei: "fenna" },
+    { id: "wachen", ...schritte["wachen"], ereignis: { art: "antwort" }, nach: ["fenna"], bei: ["raban", "tilda"] },
+    { id: "beweis", ...schritte["beweis"], ereignis: { art: "aufheben", g: SCHRIFTSTUECK }, nach: ["wachen"], wo: [6546, 6586] /* Lichtung im Kreuzwald */ },
+    { id: "vorzeigen", ...schritte["vorzeigen"], ereignis: { art: "antwort" }, nach: ["beweis"], bei: "hagan" },
+    { id: "durch", ...schritte["durch"], ereignis: { art: "antwort" }, nach: ["vorzeigen"], bei: ["raban", "tilda"] },
   ],
   dialoge: {
     jori: {
@@ -180,9 +170,6 @@ export const QUEST1: QuestDef = {
   ],
   freigaben: { strasse: DURCH, westmark: DURCH, osthang: DURCH, kreuzung: [{ erledigt: ["fenna"] }], weidenhain: DURCH, rabenmoor: DURCH, obstwiesen: DURCH },
   zurueck: { x: 6446.5, y: 6641.5, text: "Die Wachen lassen dich nicht durch – der Weg nach Weidenhain ist gesperrt." },
-  glueckwunsch: "Die Straße ist frei, und Weidenhain hat wieder Gäste. Das vergesse ich dir nicht.",
-  belohnungText: "Belohnung: 150 Geschick-XP, 150 Stärke-XP, 150 Fernkampf-XP, 150 Magie-XP, 100 Lebenspunkte-XP, 200 Defense-XP",
-  belohnung: { xp: BELOHNUNG },
   punkte: 1,
   alt: (s) => ALT[s] ?? null,
 };

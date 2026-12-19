@@ -5,6 +5,7 @@
  *
  * Im Spiel (shared/quests.ts) seit 27.11. (Inhalte Phase 9/10, 9c0d16bd und e7f482af). Liste: doku/quests/f-bausteine.md.
  */
+import { questInhalt } from "./quest_inhalt";
 import type { QuestDef, Bed } from "./questbau";
 import { F2 } from "./quest_f2";
 import { STROM, GLUTBRUNN } from "./quest_f_orte";
@@ -12,12 +13,9 @@ import { STROM, GLUTBRUNN } from "./quest_f_orte";
 export const F4 = "glutsande_der_strom_traegt";
 const NEU: Bed = { phase: ["neu"] }, FERTIG: Bed = { phase: ["fertig"] }, LAEUFT: Bed = { phase: ["laeuft"] };
 
+const { buch, schritte } = questInhalt(F4);
 export const QUEST_F4: QuestDef = {
-  id: F4, titel: "Der Strom trägt", ort: "Glutbrunn · am Strom", start: "Sprich mit der Fischerin Nalia am Strom bei Glutbrunn.",
-  logNeu: "Am Strom bei Glutbrunn sitzt eine Fischerin mit den Füßen im Wasser und summt.",
-  logAngeboten: "Nalia am Strom würde dir zeigen, wie man den Glutwels fängt.",
-  logAbgabe: "Bring Nalia den Glutwels mit Salzkruste.",
-  logFertig: "Du kannst Glutwels mit Salzkruste kochen – am Herd in Glutbrunn, mit Salz aus der Salzpfanne.",
+  id: F4, ...buch,
   geber: "nalia",
   figuren: [{ id: "nalia", name: "Nalia", modell: "npcfrau3d", x: STROM.nalia[0], y: STROM.nalia[1], blick: [1, 0] }],
   voraussetzungen: [
@@ -26,10 +24,8 @@ export const QUEST_F4: QuestDef = {
     { text: "Kochen 65", wenn: { skill: { k: "kochen", min: 65 } } },
   ],
   schritte: [
-    { id: "welse", text: "Zwei Glutwelse fangen", ereignis: { art: "sammeln", ziel: "glutwels" }, anzahl: 2, wo: STROM.fischplatz,
-      log: "Fang am Strom bei Glutbrunn zwei Glutwelse ({n:welse})." },
-    { id: "kruste", text: "Einen Glutwels mit Salzkruste kochen", ereignis: { art: "herstellen", rezept: "glutwels_salzkruste" }, nach: ["welse"], wo: GLUTBRUNN.herd,
-      log: "Koch am Herd in Glutbrunn einen Glutwels mit Salzkruste – Salz von Ruwen aus der Salzpfanne." },
+    { id: "welse", ...schritte["welse"], ereignis: { art: "sammeln", ziel: "glutwels" }, anzahl: 2, wo: STROM.fischplatz },
+    { id: "kruste", ...schritte["kruste"], ereignis: { art: "herstellen", rezept: "glutwels_salzkruste" }, nach: ["welse"], wo: GLUTBRUNN.herd },
   ],
   /* Nalia: Fischerin, ruhig, singt beim Arbeiten, redet über den Strom wie über eine alte Freundin. */
   dialoge: {
@@ -54,9 +50,5 @@ export const QUEST_F4: QuestDef = {
   },
   /* Das Rezept ist erst mit Nalia frei (danach für immer) */
   sperren: { herstellen: { glutwels_salzkruste: [{ wenn: NEU, text: "Wie man den Glutwels mit Salzkruste kocht, zeigt dir Nalia am Strom." }] } },
-  glueckwunsch: "Der Strom hat dich getragen. Und du hast ihn zum Kochen gebracht.",
-  belohnungText: "Belohnung: Fischen 2.000, Kochen 2.000 XP, 120 Splitter · danach: das Rezept Glutwels mit Salzkruste",
-  /* Questprüfung 09.12.: eine Aufgabe, keine Quest – keine Questpunkte, kleine Belohnung */
-  belohnung: { berufe: { fischen: 2000, kochen: 2000 }, splitter: 120 },
   aufgabe: true, aufgabeSeit: "2026-12-09T18:00:00Z", punkte: 1, /* wer sie vorher fertig hatte, behält den Questpunkt */
 };

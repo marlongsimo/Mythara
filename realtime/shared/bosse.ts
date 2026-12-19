@@ -12,6 +12,7 @@
  *     gegner: [{ art: "rotmantel", x: 10448.5, y: 9612.5 }] }
  *   TUEREN: { id: "beutelager", feld: [10270, 9644, 10275, 9644], schalter: "beutelager_offen", zu: "Die Tür ist verschlossen. Jemand in der Wachstube hat den Schlüssel." }
  */
+import { angriffe } from "./bossangriffe";
 import type { BossDef, InstanzDef, Tuer } from "./boss";
 import { etappeIrgendwo } from "./etappen";
 
@@ -19,9 +20,9 @@ import { etappeIrgendwo } from "./etappen";
    #178 (midgame-bosse.md): Schläger, schwach gegen Magie; eine Kernmechanik (Diener) – der Heiltrank am Thron fällt weg. */
 export const BOSSE: Record<string, BossDef> = {
   rotmantel: { typ: "rotmantel", art: "schlaeger", phasen: [
-    { ab: 1, ansagen: [{ name: "Rundumschlag", alle: 5, felder: "rundum", schaden: [8, 14] }] },
+    { ab: 1, ansagen: angriffe.rotmantel_1 },
     { ab: 0.5, text: "Rotmantel ruft nach seinen Leuten!", ruf: { art: "bandit_schlaeger", n: 2, text: "Zwei Schläger stürmen aus dem Gang!" },
-      ansagen: [{ name: "Rundumschlag", alle: 3, felder: "rundum", schaden: [8, 14] }] } ] },
+      ansagen: angriffe.rotmantel_2 } ] },
 };
 /* Die Versammlungshalle des Unterschlupfs (Raum halle in werkzeug/welt/unterschlupf.mjs) und die Kammer des Anführers (eigenes Gebiet rotmantel_kammer) */
 const H: [number, number] = [10302.5, 9632.5];
@@ -59,9 +60,9 @@ TUEREN.push({ id: "turm_wappentuer", feld: [6840, 6519, 6840, 6519], schalter: "
    Einstieg federmutter_abstieg im Steinkreis (6242|6728.4). Vor der Quest leer, in der Quest allein und schwächer (Schalter federmutter_kammer), danach öffentlich oder eigene Instanz (federmutter_danach) */
 /* #178 (midgame-bosse.md): Taktikerin, schwach gegen Fernkampf – Federsturm (angezeigte Fläche am Ziel, ausweichen), ab halbem Leben drei Moorraben aus dem Nest, die sie heilen */
 BOSSE.federmutter = { typ: "federmutter", art: "taktiker", phasen: [
-  { ab: 1, ansagen: [{ name: "Federsturm", bewegung: "zauber", sek: 7, felder: "ziel", weite: 1, vorlauf: 3, schaden: [8, 14], art: "fern" }] },
+  { ab: 1, ansagen: angriffe.federmutter_1 },
   { ab: 0.5, text: "Ravena kreischt – das Nest antwortet: „Jede Feder eine Seele. Und deine fehlt mir noch!“", ruf: { art: "moorrabe", n: 3, weite: 3, text: "Drei Moorraben stürzen aus dem Nest!" },
-    ansagen: [{ name: "Federsturm", bewegung: "zauber", sek: 6, felder: "ziel", weite: 1, vorlauf: 3, schaden: [8, 14], art: "fern" }] } ] };
+    ansagen: angriffe.federmutter_2 } ] };
 INSTANZEN.push({ id: "federmutter_kammer", name: "Das Nest der Federmutter", feld: [11520, 9600, 11551, 9631], schalter: "federmutter_kammer", danach: "federmutter_danach",
   gegner: [{ art: "federmutter", x: 11536.5, y: 9611.5 }], text: "Federn liegen knöcheltief, kalt wie Asche. Über dem Nest hebt Ravena den Kopf." });
 
@@ -69,27 +70,26 @@ INSTANZEN.push({ id: "federmutter_kammer", name: "Das Nest der Federmutter", fel
    Geist eines Kapitäns: Säbelwirbel rundum, ruft unter 60 % zwei Strandräuber, unter 30 % schwappt Geisterwasser durch die Kajüte (Deckung hinter Kisten). Instanz je Spieler (Schalter aus G3). */
 /* #178: Schläger, schwach gegen Magie – Kernmechaniken Deckung (Geisterflut) und Diener (zwei Strandräuber), Säbelwirbel als Rundumschlag */
 BOSSE.wrackkapitaen = { typ: "wrackkapitaen", art: "schlaeger", phasen: [
-  { ab: 1, ansagen: [{ name: "Säbelwirbel", alle: 4, felder: "rundum", schaden: [6, 11] }] },
-  { ab: 0.6, text: "Der Wrackkapitän ruft seine Mannschaft!", ruf: { art: "strandraeuber_saebel", n: 2, text: "Alle Mann an Deck!" }, ansagen: [{ name: "Säbelwirbel", alle: 3, felder: "rundum", schaden: [6, 11] }] },
-  { ab: 0.3, text: "Geisterwasser flutet die Kajüte!", ansagen: [{ name: "Geisterflut", sek: 4, felder: "raum", deckung: true, vorlauf: 2, schaden: [9, 15] }] } ] };
+  { ab: 1, ansagen: angriffe.wrackkapitaen_1 },
+  { ab: 0.6, text: "Der Wrackkapitän ruft seine Mannschaft!", ruf: { art: "strandraeuber_saebel", n: 2, text: "Alle Mann an Deck!" }, ansagen: angriffe.wrackkapitaen_2 },
+  { ab: 0.3, text: "Geisterwasser flutet die Kajüte!", ansagen: angriffe.wrackkapitaen_3 } ] };
 INSTANZEN.push({ id: "wrack_kajuete", name: "Die Kajüte des Kapitäns", feld: [11488, 9600, 11519, 9631], schalter: "wrackkapitaen_kajuete", danach: "wrackkapitaen_danach",
   gegner: [{ art: "wrackkapitaen", x: 11504.5, y: 9614.5 }], text: "Die Tür der Kajüte fällt ins Schloss. Am Kartentisch sitzt jemand, durch den man hindurchsieht." });
 
 /* ───────── #178 (midgame-bosse.md): Tjark Sölde am Grenzposten (E3) – Schläger, schwach gegen Nahkampf. Ansturm in angezeigter Linie (ausweichen: zur Seite; er bleibt dabei stehen – am Grenzposten trüge ihn der Sprung sonst mitten ins Lager),
    ab 60 % der Sammelruf: angezeigt geladen (4 s) – wer ihn mit genug Schaden unterbricht, bekommt das Schwächefenster; sonst eilt ein Deserteur herbei (E3 ist offene Welt ohne Quest-Fassung – daher milder als die Instanz-Bosse). ───────── */
 BOSSE.tjark = { typ: "tjark", art: "schlaeger", phasen: [
-  { ab: 1, ansagen: [{ name: "Ansturm", bewegung: "ansturm", sek: 12, felder: "linie", weite: 6, vorlauf: 3, schaden: [4, 8] }] },
-  { ab: 0.6, text: "Tjark reißt das Horn an die Lippen!", ansagen: [{ name: "Ansturm", bewegung: "ansturm", sek: 12, felder: "linie", weite: 6, vorlauf: 3, schaden: [4, 8] },
-    { name: "Sammelruf", bewegung: "ruf", sek: 18, felder: "keine", vorlauf: 8, schaden: [0, 0], unterbrechen: 8, ruf: { art: "deserteur_schwert", n: 1, weite: 3, text: "Ein Deserteur eilt herbei!" } }] } ] };
+  { ab: 1, ansagen: angriffe.tjark_1 },
+  { ab: 0.6, text: "Tjark reißt das Horn an die Lippen!", ansagen: angriffe.tjark_2 } ] };
 
 /* ───────── Phase 9 (#86, F3): die Sandmutter in ihrer Kammer unter dem Tempel (Region tempel_kammer, Weltfelder 11360…11391 × 9600…9631) ─────────
    Gräbt sich ein (unangreifbar), ruft Sandkriecher, Treibsand auf angesagten Feldern. Instanz je Spieler, solange „sandmutter_kammer“ an ist (F3). */
 /* #178: Schläger, schwach gegen Fernkampf – Kernmechaniken Gelände (Treibsand auf angezeigten Feldern) und Diener (Sandkriecher beim Eingraben); Sandschlag als Rundumschlag */
 BOSSE.sandmutter = { typ: "sandmutter", art: "schlaeger", phasen: [
-  { ab: 1, ansagen: [{ name: "Sandschlag", alle: 4, felder: "rundum", schaden: [9, 15] }] },
+  { ab: 1, ansagen: angriffe.sandmutter_1 },
   { ab: 0.6, text: "Die Sandmutter gräbt sich ein!", eingraben: 5, ruf: { art: "sandkriecher", n: 2, text: "Der Sand bebt überall!" },
-    ansagen: [{ name: "Treibsand", sek: 3, felder: "ziel", weite: 1, vorlauf: 2, schaden: [10, 16] }] },
-  { ab: 0.3, text: "Die Sandmutter brüllt!", eingraben: 4, ansagen: [{ name: "Treibsand", sek: 2.5, felder: "ziel", weite: 2, vorlauf: 2, schaden: [12, 18] }, { name: "Sandschlag", alle: 3, felder: "rundum", schaden: [9, 15] }] } ] };
+    ansagen: angriffe.sandmutter_2 },
+  { ab: 0.3, text: "Die Sandmutter brüllt!", eingraben: 4, ansagen: angriffe.sandmutter_3 } ] };
 INSTANZEN.push({ id: "tempel_kammer", name: "Die Kammer der Sandmutter", feld: [11360, 9600, 11391, 9631], schalter: "sandmutter_kammer", danach: "sandmutter_danach",
   gegner: [{ art: "sandmutter", x: 11376.5, y: 9612.5 }], text: "Das Tor mit dem Auge schließt sich. Der Boden der Kammer atmet." });
 
@@ -97,9 +97,9 @@ INSTANZEN.push({ id: "tempel_kammer", name: "Die Kammer der Sandmutter", feld: [
    Ruft Wiedergänger, später Ansage über die Gruft mit Deckung hinter den Grabsteinen. Instanz je Spieler, solange „hauptmann_gruft“ an ist (E4). */
 /* #178: Schläger, schwach gegen Magie – Kernmechaniken Deckung (Grabessturm hinter Grabsteinen) und Diener (zwei Wiedergänger) */
 BOSSE.grauer_hauptmann = { typ: "grauer_hauptmann", art: "schlaeger", phasen: [
-  { ab: 1, ansagen: [{ name: "Rundumschlag", alle: 4, felder: "rundum", schaden: [8, 14] }] },
-  { ab: 0.6, text: "Der Graue Hauptmann ruft seine Wacht!", ruf: { art: "wiedergaenger", n: 2, text: "Steht auf, Wacht!" }, ansagen: [{ name: "Rundumschlag", alle: 3, felder: "rundum", schaden: [8, 14] }] },
-  { ab: 0.3, text: "Ein eisiger Sturm fegt durch die Gruft!", ansagen: [{ name: "Grabessturm", bewegung: "grabessturm", sek: 4, felder: "raum", deckung: true, vorlauf: 2, schaden: [12, 20], ansturm: true }] } ] };
+  { ab: 1, ansagen: angriffe.grauer_hauptmann_1 },
+  { ab: 0.6, text: "Der Graue Hauptmann ruft seine Wacht!", ruf: { art: "wiedergaenger", n: 2, text: "Steht auf, Wacht!" }, ansagen: angriffe.grauer_hauptmann_2 },
+  { ab: 0.3, text: "Ein eisiger Sturm fegt durch die Gruft!", ansagen: angriffe.grauer_hauptmann_3 } ] };
 INSTANZEN.push({ id: "hauptmann_gruft", name: "Die Gruft des Grauen Hauptmanns", feld: [11200, 9600, 11231, 9631], schalter: "hauptmann_gruft", danach: "hauptmann_danach",
   gegner: [{ art: "grauer_hauptmann", x: 11216.5, y: 9619.5 }], text: "Hinter dir schließt sich die Gruft. Am Sarkophag regt sich etwas Graues." });
 
@@ -110,9 +110,9 @@ const BECKEN = { x: 10768, y: 9615, r: 4.2, menge: 0.12, unter: 0.55, mal: 2, hi
 /* #178 (midgame-bosse.md): Taktiker, schwach gegen Nahkampf (Robe). Kernmechaniken Stilwechsel (Schweben: in der Luft nur mit Fernkampf oder Magie zu treffen)
    und Gelände (das Splitterbecken heilt ihn, bis man es trübt – C3 „becken_getruebt“). Doppelhieb, Akoluthen, Sturzraben und Flügelschlag fallen weg. */
 BOSSE.oberster_rabenpriester = { typ: "oberster_rabenpriester", art: "taktiker", phasen: [
-  { ab: 1, ansagen: [{ name: "Rundumschlag", alle: 4, felder: "rundum", schaden: [8, 14] }], heilorte: [BECKEN] },
-  { ab: 0.6, text: "Der Oberste erhebt sich über das Becken: „Jede Seele hier trägt einen Stern. Und du – du wirst ein Licht darin.“", schweben: 15, landen: "landet zwischen den Säulen", ansagen: [{ name: "Rundumschlag", alle: 4, felder: "rundum", schaden: [8, 14] }], heilorte: [BECKEN] },
-  { ab: 0.3, text: "Schwarze Flügel tragen ihn empor: „Der alte Stern ist zerbrochen. Draußen auf der Insel baue ich einen neuen!“", schweben: 12, landen: "landet vor dem Altar", ansagen: [{ name: "Rundumschlag", alle: 3, felder: "rundum", schaden: [8, 14] }], heilorte: [BECKEN] } ] };
+  { ab: 1, ansagen: angriffe.oberster_rabenpriester_1, heilorte: [BECKEN] },
+  { ab: 0.6, text: "Der Oberste erhebt sich über das Becken: „Jede Seele hier trägt einen Stern. Und du – du wirst ein Licht darin.“", schweben: 15, landen: "landet zwischen den Säulen", ansagen: angriffe.oberster_rabenpriester_2, heilorte: [BECKEN] },
+  { ab: 0.3, text: "Schwarze Flügel tragen ihn empor: „Der alte Stern ist zerbrochen. Draußen auf der Insel baue ich einen neuen!“", schweben: 12, landen: "landet vor dem Altar", ansagen: angriffe.oberster_rabenpriester_3, heilorte: [BECKEN] } ] };
 INSTANZEN.push({ id: "thronsaal", name: "Der Thronsaal", feld: [10752, 9600, 10783, 9631], schalter: "rabenpriester_thronsaal", danach: "rabenpriester_danach",
   gegner: [{ art: "oberster_rabenpriester", x: 10768.5, y: 9607.5 }], eintritt: "federsiegel",
   ohne: "Der Altar am Tor bleibt kalt – ohne Federsiegel öffnet sich der Thronsaal nicht.", text: "Das Federsiegel zerfällt zu Asche. Der Thronsaal gehört dir – für diesen Versuch. Im Becken treiben Lichter, matt wie ertrunkene Sterne." });
@@ -122,23 +122,21 @@ INSTANZEN.push({ id: "thronsaal", name: "Der Thronsaal", feld: [10752, 9600, 107
    Grumhold (Trollhalle im Bergwerk, Region hochlande_bergwerk): Stampf-Ring aus Geröll (Ring um ihn, ausweichen nach innen oder außen), Felsbrocken (Schattenkreis am Ziel);
    bei halbem Leben zwei Felsbrocken-Wächter, die ihn heilen, bis man sie zerschlägt. */
 BOSSE.grumhold = { typ: "grumhold", art: "schlaeger", phasen: [
-  { ab: 1, ansagen: [{ name: "Stampf-Ring", bewegung: "stampfen", alle: 3, felder: "ring", weite: 2, vorlauf: 3, schaden: [30, 40] }, { name: "Felsbrocken", bewegung: "werfen", sek: 8, felder: "ziel", weite: 1, vorlauf: 3, schaden: [32, 44] }] },
+  { ab: 1, ansagen: angriffe.grumhold_1 },
   { ab: 0.5, text: "Grumhold brüllt – der Fels der Halle antwortet!", ruf: { art: "felsbrocken_waechter", n: 2, weite: 5, text: "Zwei Felsbrocken lösen sich aus der Wand!" },
-    ansagen: [{ name: "Stampf-Ring", bewegung: "stampfen", alle: 3, felder: "ring", weite: 3, vorlauf: 3, schaden: [30, 40] }, { name: "Felsbrocken", bewegung: "werfen", sek: 6, felder: "ziel", weite: 1, vorlauf: 3, schaden: [32, 44] }] } ] };
+    ansagen: angriffe.grumhold_2 } ] };
 /* Die Sturmschwinge (Horst auf dem Grauhorn): kreist für Nahkampf unerreichbar (flug), stößt herab (Schattenkreis am Ziel) und bleibt danach 4 s am Boden –
    dann trifft sie auch der Nahkampf. Am Boden schlagen ihre Flügel Sturmböen, die alle um sie herum wegschieben. Ab 40 % stößt sie öfter herab. */
 BOSSE.sturmschwinge = { typ: "sturmschwinge", art: "schlaeger", phasen: [
-  { ab: 1, flug: true, ansagen: [{ name: "Sturzflug", bewegung: "sturzflug", sek: 7, felder: "ziel", weite: 1, vorlauf: 3, schaden: [30, 44], landen: 4 }, { name: "Sturmböe", bewegung: "sturmboe", alle: 4, felder: "rundum", weite: 2, vorlauf: 2, schaden: [30, 36], wirkung: { schieben: 3 } }] },
+  { ab: 1, flug: true, ansagen: angriffe.sturmschwinge_1 },
   { ab: 0.4, text: "Die Sturmschwinge schreit – der Wind dreht!", flug: true,
-    ansagen: [{ name: "Sturzflug", bewegung: "sturzflug", sek: 5, felder: "ziel", weite: 1, vorlauf: 3, schaden: [30, 44], landen: 4 }, { name: "Sturmböe", bewegung: "sturmboe", alle: 4, felder: "rundum", weite: 3, vorlauf: 2, schaden: [30, 36], wirkung: { schieben: 3 } }] } ] };
+    ansagen: angriffe.sturmschwinge_2 } ] };
 /* Die Frostwitwe (Eishöhle am Hochpass): Eisfelder am Ziel verlangsamen – wer noch langsam ist, wenn das nächste trifft, erstarrt kurz; Frostnova rund um sie (angezeigt);
    ab 60 % zwei Eissplitter-Wächter. */
 BOSSE.frostwitwe = { typ: "frostwitwe", art: "taktiker", phasen: [
-  { ab: 1, ansagen: [{ name: "Eisfeld", bewegung: "zauber", sek: 8, felder: "ziel", weite: 1, vorlauf: 2, schaden: [30, 36], art: "magie", wirkung: { langsam: [0.5, 4], erstarren: 2 } },
-    { name: "Frostnova", bewegung: "nova", alle: 5, felder: "rundum", weite: 3, vorlauf: 3, schaden: [30, 44], art: "magie" }] },
+  { ab: 1, ansagen: angriffe.frostwitwe_1 },
   { ab: 0.6, text: "Die Frostwitwe haucht – das Eis erwacht!", ruf: { art: "eissplitter_waechter", n: 2, weite: 3, text: "Eissplitter wachsen aus dem Boden!" },
-    ansagen: [{ name: "Eisfeld", bewegung: "zauber", sek: 6, felder: "ziel", weite: 1, vorlauf: 2, schaden: [30, 36], art: "magie", wirkung: { langsam: [0.5, 4], erstarren: 2 } },
-      { name: "Frostnova", bewegung: "nova", alle: 4, felder: "rundum", weite: 3, vorlauf: 3, schaden: [30, 44], art: "magie" }] } ] };
+    ansagen: angriffe.frostwitwe_2 } ] };
 /* #175 Boss-Regeln (doku/konzepte/boss-regeln.md): Stufe 150–200 aus den Werten (config.ts), Großangriffe = die angezeigten Ansagen: nicht ausgewichen 30–60 % des Höchstlebens; Grundangriffe höchstens etwa 8–15 % (#176-Ergänzung).
    Grumhold und die Sturmschwinge sind Schläger (harte Grundangriffe, ausgewichen = kein Schaden), die Frostwitwe ist Taktikerin (schwächere Grundangriffe, Streifschaden auch beim Ausweichen).
    Nach jedem gemeisterten Großangriff ein Schwächefenster (SCHWAECHE in boss.ts, +25 %). Keine Gebete. */
@@ -172,13 +170,13 @@ for (const D of INSTANZEN) if (QUEST_MILDE[D.id] && !D.questStaerke) D.questStae
    Sandfürst (Glutsande): Schläger, schwach gegen Magie – Sandsturm auf angezeigter Fläche (ausweichen), unter der Hälfte rufen er Karawanenräuber.
    Turmmeister (Grüner Turm, oberste Ebene): Taktiker, schwach gegen Nahkampf – wechselnder Schutz (MONSTER.stile, Stil wechseln) und ein geladener Zauber, den man unterbrechen kann. */
 BOSSE.sandfuerst = { typ: "sandfuerst", art: "schlaeger", phasen: [
-  { ab: 1, ansagen: [{ name: "Sandsturm", bewegung: "sandsturm", sek: 6, felder: "ziel", weite: 2, vorlauf: 2.5, schaden: [11, 17] }] },
+  { ab: 1, ansagen: angriffe.sandfuerst_1 },
   { ab: 0.5, text: "Der Sandfürst stößt ins Horn: „Karawane – zu mir!“", ruf: { art: "karawanenraeuber_saebel", n: 2, weite: 3, text: "Zwei Karawanenräuber stürmen herbei!" },
-    ansagen: [{ name: "Sandsturm", bewegung: "sandsturm", sek: 5, felder: "ziel", weite: 2, vorlauf: 2.5, schaden: [11, 17] }, { name: "Rundumschlag", alle: 4, felder: "rundum", schaden: [9, 15] }] } ] };
+    ansagen: angriffe.sandfuerst_2 } ] };
 BOSSE.turmmeister = { typ: "turmmeister", art: "taktiker", phasen: [
-  { ab: 1, ansagen: [{ name: "Geladener Zauber", bewegung: "zauber", sek: 9, felder: "ziel", weite: 1, vorlauf: 3, schaden: [10, 16], art: "magie", unterbrechen: 10 }] },
+  { ab: 1, ansagen: angriffe.turmmeister_1 },
   { ab: 0.5, text: "Der Turmmeister hebt den Stab: „Genug der Lektion. Jetzt die Prüfung.“",
-    ansagen: [{ name: "Geladener Zauber", bewegung: "zauber", sek: 6, felder: "ziel", weite: 1, vorlauf: 3, schaden: [10, 16], art: "magie", unterbrechen: 10 }] } ] };
+    ansagen: angriffe.turmmeister_2 } ] };
 
 /* ───────── A3 Tod (doku/konzepte/tod.md): sicher oder gefährlich je Boss, Todeshaufen vor dem Eingang – Inhalt der Integration ─────────
    Vom Nutzer bestätigt (28.11., KANON a149c0aea): sicher Rotmantel, Federmutter, Wrackkapitän, Tjark Sölde; gefährlich Grauer Hauptmann, Oberster Rabenpriester, Sandmutter, Grumhold, Sturmschwinge, Frostwitwe.
@@ -199,7 +197,7 @@ for (const D of INSTANZEN) { const T = TOD_INSTANZ[D.id]; if (!T) continue; D.vo
 
 /* #190 Ankerholm: der Schwarze Ole – Mini-Boss für Einsteiger. Rundumschlag alle 4 Angriffe, vorher angesagt (zurücktreten), höchstens 2 Schaden bei 10 LP. */
 BOSSE.schwarzer_ole = { typ: "schwarzer_ole", art: "schlaeger", tod: "sicher", phasen: [
-  { ab: 1, ansagen: [{ name: "Rundumschlag", alle: 4, felder: "rundum", schaden: [1, 2] }] } ] };
+  { ab: 1, ansagen: angriffe.schwarzer_ole_1 } ] };
 
 /* ───────── Etappe 2: die Skilling-Bosse (doku/konzepte/skilling-bosse.md; Arenen: Region kernbaum_hain 12384…12415 × 9600…9631, bohrwurm_kaverne 12416…12447 × 9600…9631) ─────────
    Kampfphasen wie jeder Boss, dazu Berufsphasen (BossPhase.aufgaben): unverwundbar, bis die Aufgaben mit dem Werkzeug erledigt sind. Die Lebensgrenzen der Berufsphasen
@@ -207,19 +205,19 @@ BOSSE.schwarzer_ole = { typ: "schwarzer_ole", art: "schlaeger", tod: "sicher", p
    Instanz je Spieler (Schalter „etappe2_arena“ = Etappe 2 in seiner Welt, server/src/quests.ts), in normaler Stärke. Platzhalter bis zu den Modellen des Nutzers. */
 if (etappeIrgendwo(2)) {
   BOSSE.kernbaum = { typ: "kernbaum", art: "schlaeger", tod: "sicher", phasen: [
-    { ab: 1, ansagen: [{ name: "Wurzelpeitsche", bewegung: "wurzelpeitsche", alle: 4, felder: "linie", weite: 6, vorlauf: 3, schaden: [9, 15] }] },
-    { ab: 0.7, text: "Die Rinde verhärtet! Schlag die drei Rindenplatten ab.", aufgaben: { beruf: "holzfaellerei", n: 3, schlaege: 10, xp: 30, text: "Die Rinde splittert – der Kernbaum ist verwundbar." }, ansagen: [{ name: "Wurzelpeitsche", bewegung: "wurzelpeitsche", alle: 4, felder: "linie", weite: 6, vorlauf: 3, schaden: [9, 15] }] },
-    { ab: 0.69, text: "Faule Äste wachsen!", ansagen: [{ name: "Wurzelpeitsche", bewegung: "wurzelpeitsche", alle: 3, felder: "linie", weite: 6, vorlauf: 3, schaden: [9, 15] }, { name: "Astregen", bewegung: "ruf", sek: 6, felder: "ziel", weite: 1, vorlauf: 2, schaden: [8, 13] }] },
-    { ab: 0.35, text: "Er gräbt sich ein! Hack die Splitterwurzel durch.", aufgaben: { beruf: "holzfaellerei", n: 1, schlaege: 28, xp: 60, text: "Die Splitterwurzel ist durch – der Kernbaum taumelt." }, ansagen: [{ name: "Wurzelschlag", bewegung: "wurzelpeitsche", sek: 2.5, felder: "ziel", weite: 1, vorlauf: 2, schaden: [10, 16] }] },
-    { ab: 0.34, text: "Letzter Zorn!", hiebe: 1, ansagen: [{ name: "Blätterwirbel", bewegung: "blaetterwirbel", sek: 5, felder: "ring", weite: 3, vorlauf: 3, schaden: [12, 18], deckung: true }, { name: "Wurzelpeitsche", bewegung: "wurzelpeitsche", alle: 3, felder: "linie", weite: 6, vorlauf: 2, schaden: [9, 15] }] } ] };
+    { ab: 1, ansagen: angriffe.kernbaum_1 },
+    { ab: 0.7, text: "Die Rinde verhärtet! Schlag die drei Rindenplatten ab.", aufgaben: { beruf: "holzfaellerei", n: 3, schlaege: 10, xp: 30, text: "Die Rinde splittert – der Kernbaum ist verwundbar." }, ansagen: angriffe.kernbaum_2 },
+    { ab: 0.69, text: "Faule Äste wachsen!", ansagen: angriffe.kernbaum_3 },
+    { ab: 0.35, text: "Er gräbt sich ein! Hack die Splitterwurzel durch.", aufgaben: { beruf: "holzfaellerei", n: 1, schlaege: 28, xp: 60, text: "Die Splitterwurzel ist durch – der Kernbaum taumelt." }, ansagen: angriffe.kernbaum_4 },
+    { ab: 0.34, text: "Letzter Zorn!", hiebe: 1, ansagen: angriffe.kernbaum_5 } ] };
   INSTANZEN.push({ id: "kernbaum_hain", vor: [6416, 7018] /* A3 Tod: Todeshaufen vor dem Zugang (welt/skillingbosse.json draussen) */, name: "Der Hain des Kranken Kernbaums", feld: [12384, 9600, 12415, 9631], schalter: "etappe2_arena", questStaerke: { leben: 1, schaden: 1, abwehr: 1 },
     gegner: [{ art: "kernbaum", x: 12400.5, y: 9614.5 }], text: "Der Hain schließt sich hinter dir. Die Bäume knarren, ohne dass Wind geht." });
   BOSSE.bohrwurm = { typ: "bohrwurm", art: "schlaeger", tod: "sicher", phasen: [
-    { ab: 1, ansagen: [{ name: "Steinspucke", bewegung: "steinhagel", sek: 5, felder: "ziel", weite: 1, vorlauf: 3, schaden: [9, 15] }] },
-    { ab: 0.7, text: "Er rollt sich zusammen! Baue die vier Erzplatten ab.", aufgaben: { beruf: "bergbau", n: 4, schlaege: 9, xp: 30, text: "Der Erzpanzer ist offen – der Steinbohrer ist verwundbar." }, ansagen: [{ name: "Steinspucke", bewegung: "steinhagel", sek: 5, felder: "ziel", weite: 1, vorlauf: 3, schaden: [9, 15] }] },
-    { ab: 0.69, text: "Die Decke bröckelt! Such Deckung unter den Felsbögen.", ansagen: [{ name: "Einsturz", bewegung: "erdstoss", sek: 6, felder: "raum", vorlauf: 4, schaden: [10, 16], deckung: true }, { name: "Steinspucke", bewegung: "steinhagel", sek: 4, felder: "ziel", weite: 1, vorlauf: 2, schaden: [9, 15] }] },
-    { ab: 0.35, text: "Er gräbt sich ein! Folge den Erschütterungen und grabe ihn aus.", eingraben: 4, aufgaben: { beruf: "bergbau", n: 2, schlaege: 14, xp: 50, text: "Der Steinbohrer taucht wieder auf." }, ansagen: [{ name: "Erschütterung", bewegung: "erdstoss", sek: 3, felder: "ziel", weite: 1, vorlauf: 2, schaden: [10, 16] }] },
-    { ab: 0.34, text: "In die Enge getrieben!", ansagen: [{ name: "Rundumschlag", alle: 3, felder: "rundum", weite: 2, vorlauf: 2, schaden: [12, 18] }, { name: "Steinspucke", bewegung: "steinhagel", sek: 4, felder: "ziel", weite: 1, vorlauf: 2, schaden: [9, 15] }] } ] };
+    { ab: 1, ansagen: angriffe.bohrwurm_1 },
+    { ab: 0.7, text: "Er rollt sich zusammen! Baue die vier Erzplatten ab.", aufgaben: { beruf: "bergbau", n: 4, schlaege: 9, xp: 30, text: "Der Erzpanzer ist offen – der Steinbohrer ist verwundbar." }, ansagen: angriffe.bohrwurm_2 },
+    { ab: 0.69, text: "Die Decke bröckelt! Such Deckung unter den Felsbögen.", ansagen: angriffe.bohrwurm_3 },
+    { ab: 0.35, text: "Er gräbt sich ein! Folge den Erschütterungen und grabe ihn aus.", eingraben: 4, aufgaben: { beruf: "bergbau", n: 2, schlaege: 14, xp: 50, text: "Der Steinbohrer taucht wieder auf." }, ansagen: angriffe.bohrwurm_4 },
+    { ab: 0.34, text: "In die Enge getrieben!", ansagen: angriffe.bohrwurm_5 } ] };
   INSTANZEN.push({ id: "bohrwurm_kaverne", vor: [7066, 5946] /* A3 Tod: Todeshaufen vor dem Stolleneingang in Steinhag (der Zugang liegt im Zunftstollen, unter Tage) */, name: "Die Kaverne des Steinbohrers", feld: [12416, 9600, 12447, 9631], schalter: "etappe2_arena", questStaerke: { leben: 1, schaden: 1, abwehr: 1 },
     gegner: [{ art: "bohrwurm", x: 12432.5, y: 9614.5 }], text: "Der Durchbruch bricht hinter dir zu. Etwas Großes mahlt durch den Fels." });
 }

@@ -6,6 +6,7 @@
  * Lohn: der Wegstein mit 10 Ladungen, 400 Magie-XP, Splitterbinden-XP, 1 Questpunkt; danach der Bindestein an der Linde (Schalter bindestein_linde)
  * und das Wegstein-Ziel „Weidenhain – die Linde“ (shared/wegstein.ts).
  */
+import { questInhalt } from "./quest_inhalt";
 import type { QuestDef, Bed, Geben } from "./questbau";
 import { B1_ID } from "./wegstein";
 
@@ -16,12 +17,9 @@ const NEUER: Geben[] = [{ g: "wegstein", name: "einen neuen Wegstein", verloren:
 const HILFE = ["Hör gut zu, ich sag's nur zweimal.", "Aus der Quelle der Obstwiesen einen glatten Stein und eine Flasche Wasser. Vom Totholz der Linde einen Span – Holzfällerei 15, sonst bricht er dir.",
   "Dann 250 Splitter für die Wurzeln. An der Werkbank im Osthof fügst du Stein, Span und Splitter zusammen. Und zum Schluss: Wasser auf den Stein, über das Erntefeuer."];
 
+const { buch, schritte } = questInhalt(B1);
 export const QUEST_B1: QuestDef = {
-  id: B1, titel: "Der Wegstein", ort: "Weidenhain · Obstwiesen · Osthof", start: "Sprich mit Agnes an der Linde im Steinring in Weidenhain.",
-  logNeu: "Unter der alten Linde im Steinring von Weidenhain sitzt jeden Abend Agnes. Man sagt, sie weiß noch, wie man die alten Wegsteine macht.",
-  logAngeboten: "Agnes an der Linde in Weidenhain hat dir von den Wegsteinen erzählt. Sie wartet, ob du einen machen willst.",
-  logAbgabe: "Der Wegstein ist geweiht. Bring ihn Agnes an der Linde.",
-  logFertig: "Du hast einen Wegstein. Reib ihn im Rucksack, und er bringt dich zur Linde – eine Ladung je Reise. Laden kannst du ihn am Bindestein zwischen den Wurzeln der Linde.",
+  id: B1, ...buch,
   geber: "agnes",
   figuren: [{ id: "agnes", name: "Agnes", modell: "npc.agnes", x: 6450.5, y: 6681.6, blick: [1, -1] }],
   voraussetzungen: [
@@ -30,16 +28,11 @@ export const QUEST_B1: QuestDef = {
     { text: "Holzkunst 10", wenn: { skill: { k: "holzkunst", min: 10 } } },
   ],
   schritte: [
-    { id: "quelle", text: "Quellstein und Quellwasser holen", ereignis: { art: "objekt", id: "b1_quelle" }, wo: QUELLE,
-      log: "Hol an der Quelle der Obstwiesen einen glatten Quellstein und eine Flasche Quellwasser." },
-    { id: "span", text: "Einen Span vom Totholz der Linde schneiden", ereignis: { art: "sammeln", ziel: "linde_totholz" }, wo: TOTHOLZ,
-      log: "Schneid einen Span vom Totholz der Linde – ein Holzbeil und Holzfällerei 15." },
-    { id: "opfer", text: "250 Splitter für die Wurzeln der Linde", ereignis: { art: "antwort" }, bei: "agnes",
-      log: "Gib Agnes 250 Splitter für die Wurzeln der Linde. Dafür bekommst du einen geweihten Splitter." },
-    { id: "fuegen", text: "Den Wegstein an der Werkbank fügen", ereignis: { art: "herstellen", rezept: "wegstein_ungeweiht" }, nach: ["quelle", "span", "opfer"], wo: WERKBANK,
-      log: "Füg an der Werkbank im Osthof Quellstein, Lindenspan und geweihten Splitter zum Wegstein (Holzkunst 10)." },
-    { id: "weihen", text: "Den Wegstein am Erntefeuer weihen", ereignis: { art: "objekt", id: "b1_feuer" }, nach: ["fuegen"], wo: FEUER,
-      log: "Gieß das Quellwasser auf den Stein und halt ihn über das Erntefeuer auf dem Dorfplatz von Weidenhain." },
+    { id: "quelle", ...schritte["quelle"], ereignis: { art: "objekt", id: "b1_quelle" }, wo: QUELLE },
+    { id: "span", ...schritte["span"], ereignis: { art: "sammeln", ziel: "linde_totholz" }, wo: TOTHOLZ },
+    { id: "opfer", ...schritte["opfer"], ereignis: { art: "antwort" }, bei: "agnes" },
+    { id: "fuegen", ...schritte["fuegen"], ereignis: { art: "herstellen", rezept: "wegstein_ungeweiht" }, nach: ["quelle", "span", "opfer"], wo: WERKBANK },
+    { id: "weihen", ...schritte["weihen"], ereignis: { art: "objekt", id: "b1_feuer" }, nach: ["fuegen"], wo: FEUER },
   ],
   objekte: [
     { id: "b1_quelle", name: "Quelle", x: QUELLE[0], y: QUELLE[1], modell: "stelle", tat: "benutzen", tatText: "Stein und Wasser holen", weit: 3,
@@ -112,8 +105,5 @@ export const QUEST_B1: QuestDef = {
     ] },
   },
   schalter: { bindestein_linde: FERTIG },
-  glueckwunsch: "Die Linde vergisst keinen, der ihr etwas gegeben hat. Sie ruft dich, wenn du sie rufst.",
-  belohnungText: "Belohnung: der Wegstein mit 10 Ladungen, 400 Magie-XP, Splitterbinden-XP · danach: der Bindestein an der Linde und das Wegstein-Ziel Weidenhain",
-  belohnung: { xp: { magie: 400 }, berufe: { splitterbinden: 20 }, ladungen: { wegstein: 10 } },
   punkte: 1,
 };

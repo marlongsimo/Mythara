@@ -1350,10 +1350,9 @@ func _unhandled_input(ev: InputEvent) -> void:
 func _thema() -> Theme:
 	# Riftmere-Look: dunkles Holz, Goldrand, Cinzel
 	var t := Theme.new()
-	var cinzel := FontFile.new()
-	cinzel.load_dynamic_font("res://schrift/cinzel-latin-600-normal.woff2")
-	var inter := FontFile.new()
-	inter.load_dynamic_font("res://schrift/inter-latin-600-normal.woff2")
+	# Dieselben nachladbaren Schriftressourcen wie im HUD (Paket schriften).
+	var cinzel := load("res://hud/schrift/cinzel-latin-600-normal.woff2") as Font
+	var inter := load("res://hud/schrift/inter-latin-600-normal.woff2") as Font
 	var knopf := func(bg: Color, rand: Color) -> StyleBoxFlat:
 		var sb := StyleBoxFlat.new()
 		sb.bg_color = bg

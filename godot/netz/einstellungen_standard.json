@@ -196,6 +196,38 @@
    "art": "an",
    "standard": false
   },
+  "dialog.ursprung": {
+   "art": "zahl",
+   "standard": 7.1
+  },
+  "dialog.pad_o": {
+   "art": "zahl",
+   "standard": 10
+  },
+  "dialog.pad_l": {
+   "art": "zahl",
+   "standard": 12
+  },
+  "dialog.pad_r": {
+   "art": "zahl",
+   "standard": 34
+  },
+  "dialog.bild": {
+   "art": "zahl",
+   "standard": 84
+  },
+  "dialog.gap": {
+   "art": "zahl",
+   "standard": 12
+  },
+  "dialog.antwort_seite": {
+   "art": "zahl",
+   "standard": 8
+  },
+  "dialog.antwort_abstand": {
+   "art": "zahl",
+   "standard": 6
+  },
   "werte.links": {
    "art": "zahl",
    "standard": 14.0
@@ -252,6 +284,10 @@
    "art": "zahl",
    "standard": 273.0
   },
+  "fenster.laden.rucksack_abstand": {
+   "art": "zahl",
+   "standard": 8
+  },
   "fenster.bank.breite": {
    "art": "zahl",
    "standard": 539.6
@@ -271,6 +307,10 @@
   "fenster.bank.zieh_weg": {
    "art": "zahl",
    "standard": 18.0
+  },
+  "fenster.bank.rucksack_abstand": {
+   "art": "zahl",
+   "standard": 8
   },
   "fenster.inventar.feld_x": {
    "art": "zahl",
@@ -448,6 +488,50 @@
    "art": "ganz",
    "standard": 11
   },
+  "fenster.karte.zoom_welt": {
+   "art": "zahl",
+   "standard": 0.4
+  },
+  "fenster.karte.zoom_gegend": {
+   "art": "zahl",
+   "standard": 1.2
+  },
+  "fenster.karte.zoom_nah": {
+   "art": "zahl",
+   "standard": 4
+  },
+  "fenster.karte.symbol_welt": {
+   "art": "zahl",
+   "standard": 0.55
+  },
+  "fenster.karte.symbol_gegend": {
+   "art": "zahl",
+   "standard": 0.75
+  },
+  "fenster.karte.symbol_nah": {
+   "art": "zahl",
+   "standard": 1
+  },
+  "fenster.karte.ziehweg": {
+   "art": "zahl",
+   "standard": 6
+  },
+  "fenster.karte.tipp_radius": {
+   "art": "zahl",
+   "standard": 14
+  },
+  "fenster.karte.gruppe_nah": {
+   "art": "zahl",
+   "standard": 26
+  },
+  "fenster.karte.gruppe_fern": {
+   "art": "zahl",
+   "standard": 34
+  },
+  "fenster.karte.rohstoff_faktor": {
+   "art": "zahl",
+   "standard": 1.4
+  },
   "fenster.aktionsmenue.breite_min": {
    "art": "zahl",
    "standard": 176.0
@@ -459,6 +543,34 @@
   "fenster.aktionsmenue.kopf_hoehe": {
    "art": "zahl",
    "standard": 27.3
+  },
+  "fenster.aktionsmenue.zeilenhoehe": {
+   "art": "zahl",
+   "standard": 30
+  },
+  "fenster.aktionsmenue.abstand": {
+   "art": "zahl",
+   "standard": 3
+  },
+  "fenster.aktionsmenue.gruppenabstand": {
+   "art": "zahl",
+   "standard": 6
+  },
+  "fenster.aktionsmenue.rand": {
+   "art": "zahl",
+   "standard": 6
+  },
+  "fenster.aktionsmenue.versatz": {
+   "art": "zahl",
+   "standard": 10
+  },
+  "fenster.aktionsmenue.radius": {
+   "art": "zahl",
+   "standard": 70
+  },
+  "fenster.aktionsmenue.figuren": {
+   "art": "ganz",
+   "standard": 3
   },
   "fenster.zu_weit": {
    "art": "zahl",
@@ -476,6 +588,58 @@
     "herstellen",
     "salon"
    ]
+  },
+  "fenster.leistenabstand": {
+   "art": "zahl",
+   "standard": 6
+  },
+  "fenster.handel.rucksack_abstand": {
+   "art": "zahl",
+   "standard": 10
+  },
+  "fenster.max_faktor": {
+   "art": "zahl",
+   "standard": 1.4
+  },
+  "fenster.hoehenreserve": {
+   "art": "zahl",
+   "standard": 16
+  },
+  "fenster.unten": {
+   "art": "zahl",
+   "standard": 6
+  },
+  "fenster.seite_unten": {
+   "art": "zahl",
+   "standard": 0
+  },
+  "fenster.meldung.dauer": {
+   "art": "zahl",
+   "standard": 3.5
+  },
+  "fenster.meldung.unten": {
+   "art": "zahl",
+   "standard": 63
+  },
+  "fenster.meldung.schrift": {
+   "art": "ganz",
+   "standard": 18
+  },
+  "fenster.tipp.breite": {
+   "art": "zahl",
+   "standard": 360
+  },
+  "fenster.tipp.dauer": {
+   "art": "zahl",
+   "standard": 12
+  },
+  "fenster.tipp.oben": {
+   "art": "zahl",
+   "standard": 58
+  },
+  "fenster.tipp.zeilenhoehe": {
+   "art": "zahl",
+   "standard": 1.4
   },
   "amulett.hoch": {
    "art": "zahl",
@@ -789,6 +953,98 @@
   "server.aus": {
    "art": "liste",
    "standard": []
+  },
+  "weltbild.orte_radius": {
+   "art": "zahl",
+   "standard": 80.0
+  },
+  "weltbild.orte_halten": {
+   "art": "zahl",
+   "standard": 100.0
+  },
+  "weltbild.orte_bank_radius": {
+   "art": "zahl",
+   "standard": 60.0
+  },
+  "weltbild.skilling_radius": {
+   "art": "zahl",
+   "standard": 70.0
+  },
+  "weltbild.skilling_halten": {
+   "art": "zahl",
+   "standard": 85.0
+  },
+  "weltbild.tiere_radius": {
+   "art": "zahl",
+   "standard": 90.0
+  },
+  "weltbild.tiere_halten": {
+   "art": "zahl",
+   "standard": 110.0
+  },
+  "weltbild.welt_fern_ab": {
+   "art": "zahl",
+   "standard": 48.0
+  },
+  "weltbild.tueren_nah": {
+   "art": "zahl",
+   "standard": 2.5
+  },
+  "weltbild.tueren_dauer": {
+   "art": "zahl",
+   "standard": 0.4
+  },
+  "weltbild.tueren_pruef": {
+   "art": "zahl",
+   "standard": 0.15
+  },
+  "weltbild.tueren_sicht": {
+   "art": "zahl",
+   "standard": 40.0
+  },
+  "weltbild.flammen_radius": {
+   "art": "zahl",
+   "standard": 32.0
+  },
+  "weltbild.flammen_halten": {
+   "art": "zahl",
+   "standard": 42.0
+  },
+  "weltbild.flammen_max_lichter": {
+   "art": "ganz",
+   "standard": 3
+  },
+  "weltbild.flammen_energie": {
+   "art": "zahl",
+   "standard": 1.7
+  },
+  "weltbild.flammen_lichtweite": {
+   "art": "zahl",
+   "standard": 5.5
+  },
+  "weltbild.vorspann_umlauf": {
+   "art": "zahl",
+   "standard": 80.0
+  },
+  "weltbild.vorspann_rauch_radius": {
+   "art": "zahl",
+   "standard": 26.0
+  },
+  "weltbild.vorspann_blickwinkel": {
+   "art": "zahl",
+   "standard": 33.0
+  },
+  "weltbild.vorspann_kreis": {
+   "art": "zahl",
+   "standard": 15.5
+  },
+  "weltbild.vorspann_rollen": {
+   "art": "zahl",
+   "standard": 1.4
+  },
+  "weltbild.vorspann_rauchzahl": {
+   "art": "ganz",
+   "standard": 8
   }
  }
 }

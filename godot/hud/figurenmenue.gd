@@ -5,13 +5,13 @@ class_name FigurenMenue
 ## Aufruf: FigurenMenue.oeffnen(haupt, hud, pos) – pos in Bildschirmpunkten; Rückgabe true, wenn das Menü geöffnet wurde (online immer).
 ## Schnittstelle zu main.gd (Lead, optional): `ziele_bei(pos) -> Array` von Blöcken {kopf, farbe (Color|String), aktionen: [{text, sym, tat: Callable, haupt}]} und `hierhin(pos)` (Laufen zum Bodenpunkt unter pos).
 
-const RADIUS := 70.0
 const FARBEN := {"figur": Color("ffd86a"), "spieler": Color("ffffff"), "objekt": Color("7fd4ff"), "gegner": Color("ff8a6a"), "ding": Color("ff9a2e")}
 
-## Alle Figuren unter dem Finger (höchstens 3, nächste zuerst): [{art, id, d}]
+## Alle Figuren unter dem Finger (Anzahl einstellbar, nächste zuerst): [{art, id, d}]
 static func finden_alle(haupt: Node, pos: Vector2) -> Array:
 	var vw = haupt.get("figuren_verwalter")
 	var kam: Camera3D = haupt.get("kamera")
+	var radius := clampf(Werte.zahl("fenster.aktionsmenue.radius", 70.0), 24.0, 110.0)
 	var treffer: Array = []
 	if kam == null:
 		return treffer
@@ -28,7 +28,7 @@ static func finden_alle(haupt: Node, pos: Vector2) -> Array:
 			if not w3.visible:
 				continue
 			var d := kam.unproject_position(w3.position + Vector3(0, 1.0, 0)).distance_to(pos)
-			if d < RADIUS:
+			if d < radius:
 				treffer.append({"art": art, "id": s.substr(s.find("_") + 1), "d": d})
 	# Bankmitarbeiter (kommen aus orte.gd, nicht aus den Figurenknoten)
 	var orte = haupt.get("orte_obj")
@@ -36,10 +36,10 @@ static func finden_alle(haupt: Node, pos: Vector2) -> Array:
 		for i in orte.bankier_da:
 			var bw: Node3D = orte.bankier_da[i]["wurzel"]
 			var bdist := kam.unproject_position(bw.position + Vector3(0, 1.0, 0)).distance_to(pos)
-			if bdist < RADIUS:
+			if bdist < radius:
 				treffer.append({"art": "bank", "id": str(i), "d": bdist})
 	treffer.sort_custom(func(a, b): return a["d"] < b["d"])
-	return treffer.slice(0, 3)
+	return treffer.slice(0, clampi(Werte.ganz("fenster.aktionsmenue.figuren", 3), 1, 5))
 
 ## Bodenpunkt unter dem Finger (Godot-Felder) – wie main._ziel_setzen
 static func _boden(haupt: Node, pos: Vector2) -> Variant:

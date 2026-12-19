@@ -8,6 +8,7 @@
  * Im Spiel (shared/quests.ts). Als Entwurf wartete die Quest auf Phase 3b (Issue #4). Erwartete Bausteine – Kennungen siehe doku/quests/3b-bausteine.md:
  * Gegenstände brot (vorhanden), fisch_bachling_gebraten, fischsuppe; Stationen Herd und Kessel in der Taverne mit den Schaltern oben.
  */
+import { questInhalt } from "./quest_inhalt";
 import type { QuestDef, Bed } from "./questbau";
 import { A3 } from "./quest_a3";
 
@@ -19,23 +20,17 @@ const HILFE = ["Drei Proben. Ein Brot – das backt Grete, oder du backst es sel
   "Einen gebratenen Bachling. Die beißen in Weidenhain, frag Lambert Schilf am Mühlgraben.",
   "Und eine Fischsuppe: ein Mühlbarsch und Wasser, im Kessel hier drinnen. Dafür brauchst du Kochen 15. Mein Kessel steht dir offen, solange du für mich kochst."];
 
+const { buch, schritte } = questInhalt(TAVERNE);
 export const QUEST_TAVERNE: QuestDef = {
-  id: TAVERNE, titel: "Die Taverne öffnet", ort: "Waldmark · Kochen", start: "Sprich mit Hilde Krug vor der Taverne der Waldmark.",
-  logNeu: "Vor der Taverne der Waldmark steht eine Frau mit hochgekrempelten Ärmeln und starrt auf die verrammelte Tür.",
-  logAngeboten: "Hilde Krug vor der Taverne der Waldmark sucht noch jemanden, der kochen kann.",
-  logAbgabe: "Hilde Krug hat alle drei Proben. Sag ihr, dass sie aufmachen kann.",
-  logFertig: "Die Taverne der Waldmark hat wieder offen. Hilde Krug verkauft einfache Gerichte, und an Herd und Kessel darfst du selbst kochen.",
+  id: TAVERNE, ...buch,
   geber: "hilde",
   figuren: [{ id: "hilde", name: "Hilde Krug", modell: "npc.hilde", x: HILDE[0], y: HILDE[1], blick: [0, 1] }],
   voraussetzungen: [{ text: "Kochen 10", wenn: { skill: { k: "kochen", min: 10 } } },
     /* Questprüfung 09.12.: das Brot gibt es erst, wenn die Mühle mahlt und Grete backt */ { text: "„Die Mühle steht still“ abgeschlossen", wenn: { quest: { id: A3, phase: ["fertig"] } } }],
   schritte: [
-    { id: "brot", text: "Ein Brot bringen", ereignis: { art: "antwort" }, bei: "hilde", gruppe: "proben",
-      log: "Bring Hilde Krug drei Proben: ein Brot, einen gebratenen Bachling und eine Fischsuppe ({n:proben})." },
-    { id: "fisch", text: "Einen gebratenen Bachling bringen", ereignis: { art: "antwort" }, bei: "hilde", gruppe: "proben",
-      log: "Bring Hilde Krug drei Proben: ein Brot, einen gebratenen Bachling und eine Fischsuppe ({n:proben})." },
-    { id: "suppe", text: "Eine Fischsuppe bringen", ereignis: { art: "antwort" }, bei: "hilde", gruppe: "proben",
-      log: "Bring Hilde Krug drei Proben: ein Brot, einen gebratenen Bachling und eine Fischsuppe ({n:proben}). Die Suppe kochst du im Kessel der Taverne (Kochen 15)." },
+    { id: "brot", ...schritte["brot"], ereignis: { art: "antwort" }, bei: "hilde", gruppe: "proben" },
+    { id: "fisch", ...schritte["fisch"], ereignis: { art: "antwort" }, bei: "hilde", gruppe: "proben" },
+    { id: "suppe", ...schritte["suppe"], ereignis: { art: "antwort" }, bei: "hilde", gruppe: "proben" },
   ],
   /* Hilde: laut, gerade heraus, Hände in den Hüften. Redet in Anweisungen und Küchenweisheiten; lobt selten, dann aber richtig. Je Probe eine eigene Begrüßung. */
   dialoge: {
@@ -80,8 +75,5 @@ export const QUEST_TAVERNE: QuestDef = {
   },
   /* Küche (Herd, Kessel) ab dem Annehmen, damit die Suppe gekocht werden kann; Verkauf erst nach dem Abschluss */
   schalter: { taverne_kueche: [LAEUFT, FERTIG], taverne_offen: FERTIG },
-  glueckwunsch: "Die Taverne ist offen! Rein mit dir, ist warm drinnen.",
-  belohnungText: "Belohnung: Kochen-XP, 80 Splitter · danach: die Taverne der Waldmark ist offen (Herd, Kessel, Verkauf einfacher Gerichte)",
-  belohnung: { berufe: { kochen: 400 }, splitter: 80 },
   punkte: 1,
 };

@@ -69,6 +69,69 @@ var _inv_n := -1
 var _fenster_frame := -1
 var _baum_zuletzt := ""
 
+
+# Regeln bleiben bei fehlenden Paketen optional. Nur vorhandene Ereignisse können neu belegt werden.
+const REGELDATEI := "res://netz/klangregeln.json"
+var _stand := ""
+var _regeln := {}
+
+func _tondatei(d: Variant) -> bool:
+	if not d is String or d.length() > 128 or not d.get_extension() in ["mp3", "ogg"]:
+		return false
+	for teil in d.get_basename().split("/"):
+		if teil.is_empty() or not teil.replace("-", "_").is_valid_ascii_identifier():
+			return false
+	return true
+
+func _zahl(v: Variant, oben: float) -> bool:
+	return (v is float or v is int) and v >= 0 and v <= oben
+
+func _pruefen(daten: Variant) -> Dictionary:
+	var regeln := {}
+	if not daten is Dictionary or not _zahl(daten.get("format"), 1) or daten.format != 1:
+		return regeln
+	for gruppe in ["musik", "umgebung", "effekte"]:
+		var tabelle: Variant = daten.get(gruppe)
+		if not tabelle is Dictionary:
+			continue
+		if gruppe == "musik":
+			tabelle = {"musik": tabelle}
+		for k in tabelle:
+			var r: Variant = tabelle[k]
+			if not r is Dictionary or not _zahl(r.get("laut"), 1):
+				continue
+			if gruppe == "effekte":
+				if not KLANG.has(k) or not _zahl(r.get("ab_ms"), 60000) or r.ab_ms != floorf(r.ab_ms):
+					continue
+				var liste: Variant = r.get("dateien")
+				if not liste is Array or liste.is_empty() or liste.size() > 16 or not liste.all(_tondatei):
+					continue
+			elif not _tondatei(r.get("datei")) or (gruppe == "umgebung" and not UMGEBUNG.has(k)):
+				continue
+			regeln[k] = r
+	return regeln
+
+func _regeln_laden() -> void:
+	_stand = Inhalte.version
+	var f := FileAccess.open(REGELDATEI, FileAccess.READ)
+	var json := JSON.new()
+	_regeln = {}
+	if f != null and f.get_length() <= 65536 and json.parse(f.get_as_text()) == OK:
+		_regeln = _pruefen(json.data)
+	_strom.clear()
+	_letzte.clear()
+	_musik.stop()
+	for u in _umg.values():
+		u.stop()
+	_lautstaerken()
+
+func _schleife(name: String, ersatz: String) -> AudioStream:
+	if _regeln.has(name):
+		var s := _laden("res://ton/" + _regeln[name].datei, true)
+		if s != null:
+			return s
+	return _laden(ersatz, true)
+
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	for b in [MUSIK_BUS, EFFEKT_BUS, UMGEBUNG_BUS]:
@@ -100,7 +163,7 @@ func _ready() -> void:
 	t.autostart = true
 	t.timeout.connect(_takt)
 	add_child(t)
-	_lautstaerken()
+	_regeln_laden()
 
 func _bus_sicherstellen(name: String) -> void:
 	if AudioServer.get_bus_index(name) < 0:
@@ -117,7 +180,7 @@ func _bus_laut(name: String, linear: float) -> void:
 
 ## Musik: bisheriger Schalter/Wert Einstellungen.lautstaerke (Standard 0,8 ≙ Web 0,35); Effekte und Umgebung: ein/aus
 func _lautstaerken() -> void:
-	_bus_laut(MUSIK_BUS, clampf(Einstellungen.lautstaerke, 0.0, 1.0) * (MUSIK_LAUT / 0.8))
+	_bus_laut(MUSIK_BUS, clampf(Einstellungen.lautstaerke, 0.0, 1.0) * (float(_regeln.get("musik", {}).get("laut", MUSIK_LAUT)) / 0.8))
 	_bus_laut(EFFEKT_BUS, 1.0 if Einstellungen.effekte_an else 0.0)
 	_bus_laut(UMGEBUNG_BUS, 1.0 if Einstellungen.umgebung_an else 0.0)
 
@@ -125,25 +188,29 @@ func _lautstaerken() -> void:
 func _pfad(d: String) -> String:
 	return "res://ton/" + d + ".ogg" if d.begins_with("cc0/") else ORDNER + d + ".mp3"
 
-func _laden(datei: String) -> AudioStream:
-	if _strom.has(datei):
-		return _strom[datei]
+func _laden(datei: String, schleife := false) -> AudioStream:
+	# Effekte und Schleifen dürfen dieselbe Datei unabhängig voneinander nutzen.
+	var key := datei + "#loop" if schleife else datei
+	if _strom.has(key):
+		return _strom[key]
 	var s: AudioStream = null
 	if ResourceLoader.exists(datei):
-		s = load(datei) as AudioStream
-	_strom[datei] = s
+		s = ResourceLoader.load(datei, "AudioStream", ResourceLoader.CACHE_MODE_IGNORE) as AudioStream
+		if s is AudioStreamMP3 or s is AudioStreamOggVorbis:
+			s.set("loop", schleife)
+	_strom[key] = s
 	return s
 
 ## Alle 0,5 s: Musik starten/anhalten (nur im Spiel, nicht im Hintergrund, nicht auf „aus“); Datei nachholen, sobald das Paket da ist
 func _takt() -> void:
+	if _stand != Inhalte.version:
+		_regeln_laden()
 	var soll := Spielzustand.verbindung == "im_spiel" and not _app_pause and Einstellungen.lautstaerke > 0.001
 	if soll and not _musik.playing:
-		var s := _laden(MUSIK_DATEI)
+		var s := _schleife("musik", MUSIK_DATEI)
 		if s == null:
-			_strom.erase(MUSIK_DATEI)   # Paket kann später kommen: beim nächsten Takt erneut versuchen
+			_strom.erase(MUSIK_DATEI + "#loop")   # Paket kann später kommen: beim nächsten Takt erneut versuchen
 			return
-		if s is AudioStreamMP3:
-			(s as AudioStreamMP3).loop = true
 		_musik.stream = s
 		_musik.play()
 	elif not soll and _musik.playing:
@@ -163,14 +230,22 @@ func effekt(name: String, laut := 1.0, verzug := 0.0) -> bool:
 	if not KLANG.has(name) or not Einstellungen.effekte_an or _app_pause:
 		return false
 	var k: Dictionary = KLANG[name]
-	var jetzt := Time.get_ticks_msec()
-	if _zuletzt.has(name) and absf(float(jetzt - int(_zuletzt[name]))) < float(k["ab"]):
+	var regel: Dictionary = _regeln.get(name, {})
+	var basis := float(regel.get("laut", k.l))
+	if basis <= 0.0:
 		return false
-	var wahl: Array = (k["d"] as Array).filter(func(x): return x != _letzte.get(name, ""))   # nie zweimal dieselbe Fassung hintereinander
+	var dateien: Array = regel.get("dateien", k.d)
+	var jetzt := Time.get_ticks_msec()
+	if _zuletzt.has(name) and absf(float(jetzt - int(_zuletzt[name]))) < float(regel.get("ab_ms", k.ab)):
+		return false
+	var wahl: Array = dateien.filter(func(x): return x != _letzte.get(name, ""))   # nie zweimal dieselbe Fassung hintereinander
 	if wahl.is_empty():
-		wahl = k["d"]
+		wahl = dateien
 	var d: String = wahl[randi() % wahl.size()]
-	var s := _laden(_pfad(d))
+	var s := _laden(_pfad(d) if regel.is_empty() else "res://ton/" + d)
+	if s == null and not regel.is_empty():
+		d = k.d.pick_random()
+		s = _laden(_pfad(d))
 	if s == null:
 		return false   # Paket fehlt: still
 	var p: AudioStreamPlayer = null
@@ -183,8 +258,8 @@ func effekt(name: String, laut := 1.0, verzug := 0.0) -> bool:
 	_zuletzt[name] = jetzt
 	_letzte[name] = d
 	p.stream = s
-	p.volume_db = linear_to_db(maxf(float(k["l"]) * laut, 0.0001))
-	p.pitch_scale = 0.94 + randf() * 0.12 if (k["d"] as Array).size() > 1 else 1.0   # Würfel klingen nie ganz gleich (und Schritte)
+	p.volume_db = linear_to_db(maxf(basis * laut, 0.0001))
+	p.pitch_scale = 0.94 + randf() * 0.12 if dateien.size() > 1 else 1.0   # Würfel klingen nie ganz gleich (und Schritte)
 	if verzug > 0.0:
 		get_tree().create_timer(verzug).timeout.connect(p.play)
 	else:
@@ -367,16 +442,14 @@ func _umgebung_ziele(pos: Vector2) -> void:
 func _umg_nachziehen(dt: float) -> void:
 	for k in _umg:
 		var u: AudioStreamPlayer = _umg[k]
-		var soll: float = float(_umg_ziel.get(k, 0.0)) * UMGEBUNG_LAUT
+		var soll: float = float(_umg_ziel.get(k, 0.0)) * float(_regeln.get(k, {}).get("laut", UMGEBUNG_LAUT))
 		var jetzt := db_to_linear(u.volume_db) if u.playing else 0.0
 		var neu := move_toward(jetzt, soll, dt * 0.25)   # etwa 4 s Ein-/Ausblenden
 		if neu > 0.002:
 			if not u.playing:
-				var st := _laden(_pfad(String(UMGEBUNG[k])))
+				var st := _schleife(k, _pfad(String(UMGEBUNG[k])))
 				if st == null:
 					continue
-				if st is AudioStreamOggVorbis:
-					(st as AudioStreamOggVorbis).loop = true
 				u.stream = st
 				u.play()
 			u.volume_db = linear_to_db(neu)

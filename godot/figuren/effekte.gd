@@ -162,8 +162,9 @@ func _teil(t: Dictionary, ctx: Dictionary, element: String) -> void:
 		"wackeln": _wackeln(t)
 		"bewegung": _bewegung(t, ctx)
 		"text": _text(t, ctx, f)
-		"ranken": for p in _orte(t, ctx): kampf._ranken(p)
-		"bruch": for p in _orte(t, ctx): kampf._bruch(p)
+		"ranken", "bruch", "partikel":
+			for p in _orte(t, ctx):
+				kampf.partikel(p, String(t.get("profil", art)))
 		"szene": for p in _orte(t, ctx): szene_spielen(p, t, f if t.has("farbe") else Color(0, 0, 0, 0))
 
 # ───────────── Orte ─────────────

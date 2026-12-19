@@ -5,6 +5,7 @@
  */
 import { LAEDEN, ladenOffen, ankaufPreis, KAUF_WEIT, type LadenId } from "../../shared/laeden";
 import { GEGENSTAENDE } from "../../shared/gegenstaende";
+import { spielschalter } from "./spielschalter";
 import { verkaufen } from "./inventar";
 type Sb = (pfad: string, init?: RequestInit) => Promise<unknown>;
 export type Verkauft = { laden: string; g: string; name: string; n: number; splitter: number };
@@ -13,6 +14,7 @@ export function ladenVerkauf(sb: Sb, nutzer: string, laden: unknown, i: unknown,
   const L = LAEDEN[String(laden) as LadenId]; if (!L) return { fehler: "Diesen Händler gibt es nicht." };
   if (!ladenOffen(L, stand, schalter)) return { fehler: L.zu || "Hier ist zu." };
   if (wx === undefined || wy === undefined || Math.hypot(wx - L.x, wy - L.y) > KAUF_WEIT) return { fehler: `Geh näher an ${L.haendler}.` };
+  if (!spielschalter().ladenverkaeufe) return { fehler: "Verkäufe an Händler sind vorübergehend pausiert." };
   const r = verkaufen(sb, nutzer, Number(i), Number(n), (g, d) => ankaufPreis(L, g, d));
   if (typeof r === "string") return { fehler: r === "Das kauft dieser Händler nicht." ? `${L.haendler} kauft das nicht.` : r };
   return { laden: L.id, g: r.g, name: GEGENSTAENDE[r.g] ? GEGENSTAENDE[r.g].name : r.g, n: r.n, splitter: r.splitter }; }

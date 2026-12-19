@@ -14,6 +14,7 @@
  * Im Spiel (shared/quests.ts) seit 27.11. (Inhalte Phase 9, Kartenstücke und Reisekarte).
  * Figuren in mehreren Quests: Ysolde, Hagan, Hedda, Merit. Stellen: shared/quest_f_orte.ts. Liste: doku/quests/f-bausteine.md.
  */
+import { questInhalt } from "./quest_inhalt";
 import type { QuestDef, Bed, Option } from "./questbau";
 import { D2 } from "./quest_d2";
 import { E4 } from "./quest_e4";
@@ -30,13 +31,9 @@ const HILFE = ["Fünf Stücke. Der Bote war vorsichtig: Wo er rastete, ließ er 
   "Und eins … eins ging mit ihm nach Süden, in den Sand. Dorthin, wo etwas Großes unter dem Tempel schläft."];
 const tschuess: Option = { id: "tschuess", text: "Auf Wiedersehen.", folge: [{ f: { zeilen: ["Gute Wege."] } }] };
 
+const { buch, schritte } = questInhalt(KARTE);
 export const QUEST_KARTE: QuestDef = {
-  id: KARTE, titel: "Die Karte des Boten", ort: "Quer über das Festland · Waldmark · Rabenmoor · Graufurt · Grauwacht · Glutsande",
-  start: "Sprich mit Ysolde auf dem Dach des Turms mit dem grünen Licht am Ostufer.",
-  logNeu: "Auf dem Dach des Turms am Ostufer flackert Ysolde noch manchmal auf, wenn jemand kommt. Sie wartet auf einen Boten, der nie ankam.",
-  logAngeboten: "Ysolde auf dem Turm am Ostufer hat dir vom Boten der Wacht erzählt.",
-  logAbgabe: "Alle fünf Stücke der Karte sind beisammen. Bring sie Ysolde auf den Turm am Ostufer.",
-  logFertig: "Die Karte des Boten ist wieder ganz. Sie zeigt alle Wegsteine des Grenzlands – und Wege, die weiterführen: nach Süden zur Smaragdküste und nach Kielmund, nach Norden über die Furt bei Grauwacht in die Hochlande.",
+  id: KARTE, ...buch,
   geber: "ysolde",
   figuren: [
     { id: "ysolde", name: "Ysolde", modell: "npc.ysolde", x: YSOLDE[0], y: YSOLDE[1], blick: [-1, 0] },
@@ -46,18 +43,12 @@ export const QUEST_KARTE: QuestDef = {
   ],
   voraussetzungen: [{ text: "„Das grüne Licht“ abgeschlossen", wenn: { quest: { id: D2, phase: ["fertig"] } } }],
   schritte: [
-    { id: "archiv", text: "Hagan Voss um das Archiv bitten", ereignis: { art: "antwort" }, bei: "hagan", wo: HAGAN,
-      log: "Bürgermeister Hagan Voss in der Waldmark hütet das Archiv hinter dem Ratssaal. Frag ihn, ob du hinein darfst." },
-    { id: "stueck_1", text: "Das Stück der Karte in der Waldmark", ereignis: { art: "objekt", id: "karte_archiv" }, nach: ["archiv"], gruppe: "karte", wo: ARCHIV,
-      log: "Sammle die fünf Stücke der Karte des Boten ({n:karte}): in der Waldmark, im Rabenmoor, in Graufurt, in Grauwacht und in den Glutsanden." },
-    { id: "stueck_2", text: "Das Stück der Karte im Rabenmoor", ereignis: { art: "antwort" }, bei: "hedda", gruppe: "karte", wo: HEDDA,
-      log: "Sammle die fünf Stücke der Karte des Boten ({n:karte}): in der Waldmark, im Rabenmoor, in Graufurt, in Grauwacht und in den Glutsanden." },
-    { id: "stueck_3", text: "Das Stück der Karte in Graufurt", ereignis: { art: "antwort" }, bei: "merit", gruppe: "karte", wo: MERIT,
-      log: "Sammle die fünf Stücke der Karte des Boten ({n:karte}): in der Waldmark, im Rabenmoor, in Graufurt, in Grauwacht und in den Glutsanden." },
-    { id: "stueck_4", text: "Das Stück der Karte in Grauwacht", ereignis: { art: "objekt", id: "karte_sarkophag" }, gruppe: "karte", wo: SARKOPHAG,
-      log: "Sammle die fünf Stücke der Karte des Boten ({n:karte}): in der Waldmark, im Rabenmoor, in Graufurt, in Grauwacht und in den Glutsanden." },
-    { id: "stueck_5", text: "Das Stück der Karte in den Glutsanden", ereignis: { art: "objekt", id: "karte_tempel" }, gruppe: "karte", wo: TEMPEL.kammer,
-      log: "Sammle die fünf Stücke der Karte des Boten ({n:karte}): in der Waldmark, im Rabenmoor, in Graufurt, in Grauwacht und in den Glutsanden." },
+    { id: "archiv", ...schritte["archiv"], ereignis: { art: "antwort" }, bei: "hagan", wo: HAGAN },
+    { id: "stueck_1", ...schritte["stueck_1"], ereignis: { art: "objekt", id: "karte_archiv" }, nach: ["archiv"], gruppe: "karte", wo: ARCHIV },
+    { id: "stueck_2", ...schritte["stueck_2"], ereignis: { art: "antwort" }, bei: "hedda", gruppe: "karte", wo: HEDDA },
+    { id: "stueck_3", ...schritte["stueck_3"], ereignis: { art: "antwort" }, bei: "merit", gruppe: "karte", wo: MERIT },
+    { id: "stueck_4", ...schritte["stueck_4"], ereignis: { art: "objekt", id: "karte_sarkophag" }, gruppe: "karte", wo: SARKOPHAG },
+    { id: "stueck_5", ...schritte["stueck_5"], ereignis: { art: "objekt", id: "karte_tempel" }, gruppe: "karte", wo: TEMPEL.kammer },
   ],
   objekte: [
     { id: "karte_archiv", name: "Archivregal", x: ARCHIV[0], y: ARCHIV[1], modell: "stelle", tat: "untersuchen", tatText: "Das Regal durchsuchen", weit: 2.5, geben: [{ g: "kartenstueck_1" }],
@@ -141,8 +132,5 @@ export const QUEST_KARTE: QuestDef = {
       ],
     },
   },
-  glueckwunsch: "Die Karte ist ganz. Der Bote ist angekommen – durch dich.",
-  belohnungText: "Belohnung: die Reisekarte (alle Wegstein-Ziele, einmal am Tag ein Sprung ohne Ladung), je 6.000 XP Stärke, Geschick, Defense, Fernkampf und Magie, 4.000 LP-XP, 3.000 Splitter",
-  belohnung: { xp: { staerke: 6000, geschick: 6000, defense: 6000, fernkampf: 6000, magie: 6000, lp: 4000 }, splitter: 3000, gegenstaende: [{ g: "reisekarte" }] },
   punkte: 4,
 };

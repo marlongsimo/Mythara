@@ -11,6 +11,7 @@
  *
  * Im Spiel (shared/quests.ts) seit 27.11. (Einbau Süden #126, Anschlüsse #134). Stellen aus der Welt (#120). Liste: doku/quests/s-bausteine.md.
  */
+import { questInhalt } from "./quest_inhalt";
 import type { QuestDef, Bed, QuestFigur, Option, Rede } from "./questbau";
 import { HECKENHOF, RIKE, TAMME } from "./quest_s_orte";
 
@@ -33,12 +34,9 @@ const SCHAF_FIG: QuestFigur[] = SCHAFE.map((id, i) => { const [x, y] = HECKENHOF
 const HILFE_SCHAFE = ["Fünf sind's. Berta, Wolke, die Graue, Klecks und die Alte. Eins … zwei … fünf.",
   "Geh zu jeder hin und lock sie. Die laufen dir nach, wenn du langsam gehst.", "Dann alle in den Pferch und das Gatter zu. Und dann zählen wir."];
 
+const { buch, schritte } = questInhalt(S1);
 export const QUEST_S1: QuestDef = {
-  id: S1, titel: "Der Heckenhof", ort: "Heckenhof · südlich von Weidenhain", start: "Sprich mit Rike Heck auf dem Heckenhof an der Südstraße.",
-  logNeu: "Auf dem Heckenhof, gleich südlich von Weidenhain, schimpft eine Bäuerin über die Krähen auf ihrem Feld. Am Pferch zählt ein Schäfer – und zählt noch einmal.",
-  logAngeboten: "Rike Heck auf dem Heckenhof braucht jemanden gegen die Krähen.",
-  logAbgabe: "Die Vogelscheuche steht, Tammes Schafe sind im Pferch. Bring Rike Heck den Hasenbraten für die Knechte.",
-  logFertig: "Auf dem Feld des Heckenhofs steht eine Vogelscheuche, und die Krähen trauen sich nicht weiter als bis zum Zaun. Tammes Schafe sind wieder im Pferch. Er zählt sie noch immer – jetzt mit einem Lächeln.",
+  id: S1, ...buch,
   geber: "rike",
   figuren: [RIKE, TAMME, ...SCHAF_FIG],
   voraussetzungen: [
@@ -46,21 +44,14 @@ export const QUEST_S1: QuestDef = {
     { text: "Kochen 5", wenn: { skill: { k: "kochen", min: 5 } } },
   ],
   schritte: [
-    { id: "kraehen", text: "Drei Krähenschwärme vertreiben", ereignis: { art: "erlegen", typ: "kraehenschwarm" }, anzahl: 3, wo: HECKENHOF.feld,
-      log: "Vertreib die Krähenschwärme vom Feld des Heckenhofs ({n:kraehen})." },
-    { id: "tuch", text: "Ein Hanftuch weben", ereignis: { art: "herstellen", rezept: "stoff_hanf" }, nach: ["kraehen"],
-      log: "Web an einer Werkbank ein Hanftuch. Garn spinnst du aus Hanf – er wächst am Feldrand." },
-    { id: "scheuche", text: "Die Vogelscheuche aufstellen", ereignis: { art: "objekt", id: "s1_scheuche" }, nach: ["tuch"], wo: HECKENHOF.scheuche,
-      log: "Häng das Hanftuch und zwei Hand voll Hanf an das Holzkreuz am Feld." },
-    { id: "braten", text: "Einen Hasenbraten braten", ereignis: { art: "herstellen", rezept: "hasenbraten" }, nach: ["kraehen"], wo: HECKENHOF.feld,
-      log: "Erleg auf dem Feld einen Feldhasen und brat das Fleisch an einem Feuer – für Rikes Knechte." },
+    { id: "kraehen", ...schritte["kraehen"], ereignis: { art: "erlegen", typ: "kraehenschwarm" }, anzahl: 3, wo: HECKENHOF.feld },
+    { id: "tuch", ...schritte["tuch"], ereignis: { art: "herstellen", rezept: "stoff_hanf" }, nach: ["kraehen"] },
+    { id: "scheuche", ...schritte["scheuche"], ereignis: { art: "objekt", id: "s1_scheuche" }, nach: ["tuch"], wo: HECKENHOF.scheuche },
+    { id: "braten", ...schritte["braten"], ereignis: { art: "herstellen", rezept: "hasenbraten" }, nach: ["kraehen"], wo: HECKENHOF.feld },
     /* früher „Schafe zählen“ (heckenhof_schafe_zaehlen) – geht neben den Krähen */
-    ...SCHAFE.map((id, i) => ({ id, text: "Tammes entlaufene Schafe locken", ereignis: { art: "antwort" as const }, bei: id, gruppe: "schafe", wo: HECKENHOF.schafe[i],
-      log: "Schäfer Tamme am Pferch vermisst fünf Schafe. Such sie auf den Weiden um den Heckenhof und lock sie zum Pferch ({n:schafe})." })),
-    { id: "gatter", text: "Das Gatter schließen", ereignis: { art: "objekt", id: "s6_gatter" }, nach: SCHAFE, wo: HECKENHOF.pferch,
-      log: "Alle fünf laufen hinter dir. Schließ das Gatter des Pferchs hinter ihnen." },
-    { id: "gezaehlt", text: "Tamme Bescheid sagen", ereignis: { art: "antwort" }, nach: ["gatter"], bei: "tamme", wo: "tamme",
-      log: "Alle fünf sind im Pferch. Sag Tamme Bescheid." },
+    ...SCHAFE.map((id, i) => ({ id, ...schritte[id], ereignis: { art: "antwort" as const }, bei: id, gruppe: "schafe", wo: HECKENHOF.schafe[i] })),
+    { id: "gatter", ...schritte["gatter"], ereignis: { art: "objekt", id: "s6_gatter" }, nach: SCHAFE, wo: HECKENHOF.pferch },
+    { id: "gezaehlt", ...schritte["gezaehlt"], ereignis: { art: "antwort" }, nach: ["gatter"], bei: "tamme", wo: "tamme" },
   ],
   objekte: [
     { id: "s1_scheuche", name: "Holzkreuz am Feld", x: HECKENHOF.scheuche[0], y: HECKENHOF.scheuche[1], modell: "stelle", tat: "benutzen", tatText: "Die Vogelscheuche bauen", weit: 3,
@@ -130,9 +121,6 @@ export const QUEST_S1: QuestDef = {
       ],
     },
   },
-  glueckwunsch: "Der Kerl winkt, die Knechte sind satt, die Schafe sind drin. Danke.",
-  belohnungText: "Belohnung: Holzkunst oder Schneiderei 300, Kochen 200, Geschick 300 XP, 2 Brot, 2 Kuhfleisch, 110 Splitter",
-  belohnung: { xp: { geschick: 300 }, berufe: { holzkunst: 150, schneiderei: 150, kochen: 200 }, splitter: 110, gegenstaende: [{ g: "brot", n: 2 }, { g: "kuhfleisch", n: 2 }] },
   punkte: 2,
   /* Questprüfung 09.12. (#307): „heckenhof_schafe_zaehlen“ ist hier aufgegangen – alte Stände rechnet der Motor beim Login um; „(abgabe)“ = die alte Abgabe von A, gesetzt, wenn A fertig war */
   nimmtAuf: [{ id: "heckenhof_schafe_zaehlen", punkte: 1, schritte: [{ alt: "schaf_1", neu: "schaf_1" }, { alt: "schaf_2", neu: "schaf_2" }, { alt: "schaf_3", neu: "schaf_3" }, { alt: "schaf_4", neu: "schaf_4" }, { alt: "schaf_5", neu: "schaf_5" }, { alt: "gatter", neu: "gatter" }, { alt: "(abgabe)", neu: "gezaehlt" }] }],

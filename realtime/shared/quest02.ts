@@ -6,6 +6,7 @@
  * Schritte (Bit i = schritte[i]): odo · zaun1–3 · rute1–4 · abgabe · beobachten · kampf (Zähler 0–3).
  * Ältere Stände (bis 26.11.2026: "angenommen", "spuren_Z_R", "abgabe", "beobachten", "kampf_N", "bereit") übersetzt alt() beim Laden.
  */
+import { questInhalt } from "./quest_inhalt";
 import type { QuestDef, QuestObjekt, Sperre, Bed } from "./questbau";
 
 export const Q2 = "osthof_der_stille_rain";
@@ -14,7 +15,6 @@ export const MOOSRAIN: [number, number] = [6578, 6411];
 export const MOOSRAIN_WEIT = 22;
 
 const ZAUN = ["zaun1", "zaun2", "zaun3"], RUTEN = ["rute1", "rute2", "rute3", "rute4"], SPUREN = [...ZAUN, ...RUTEN];
-const SPUREN_LOG = "Untersuche die drei beschädigten Stellen am Hofrain ({n:zaun}) und sammle vier Bündel Weidenruten am Feldweg ({n:ruten}).";
 /* die dritte Bruchstelle verrät, wohin die Spuren führen */
 const SPUREN_TEXT = " Die Spuren führen zum Moosrain. Die Tiere sind nicht auf Beute aus – sie suchen feuchte, geschützte Stellen.";
 const NEU: Bed = { phase: ["neu"] }, FERTIG: Bed = { phase: ["fertig"] };
@@ -37,12 +37,9 @@ function alt(s: string): string | null {
   if (s === "bereit") return "auftrag_2047_3"; return null; }
 
 const ENDE = "tschuess";
+const { buch, schritte } = questInhalt(Q2);
 export const QUEST2: QuestDef = {
-  id: Q2, titel: "Der stille Rain", ort: "Osthof",
-  start: "Sprich mit Brida Wegner am Wegposten im Süden der Waldmark.",
-  logNeu: "Brida Wegner wartet am Wegposten im Süden der Waldmark. Sie hat einen Auftrag für jemanden, der zum Osthof geht.",
-  logFertig: "Der Zaun ist vorläufig gesichert und Odo ist zufrieden. Die Mooshocker bleiben am Moosrain – dort kannst du dich weiter mit ihnen messen.",
-  logAbgabe: "Drei Mooshocker sind besiegt. Kehre zu Odo Kern am Hofrain zurück.",
+  id: Q2, ...buch,
   geber: "brida", abgabe: "odo",
   figuren: [
     /* Wegposten am Südausgang der Waldmark (der Weg führt durch den Kreuzwald zum Osthof) */
@@ -52,16 +49,12 @@ export const QUEST2: QuestDef = {
     { id: "wenzel", name: "Wenzel", modell: "npc.junge", x: 6544.5, y: 6443.5, blick: [1, 0] },
   ],
   schritte: [
-    { id: "odo", text: "Odo Kern am Hofrain im Osthof finden", ereignis: { art: "antwort" }, bei: "odo", wo: "odo",
-      log: "Brida Wegner hat dich gebeten, Odo Kern am Hofrain im Osthof aufzusuchen. Dort ist die Einfriedung beschädigt." },
-    ...ZAUN.map((id) => ({ id, text: "Die Bruchstellen untersuchen", ereignis: { art: "objekt" as const, id }, nach: ["odo"], gruppe: "zaun", log: SPUREN_LOG })),
-    ...RUTEN.map((id) => ({ id, text: "Vier Bündel Weidenruten sammeln", ereignis: { art: "objekt" as const, id }, nach: ["odo"], gruppe: "ruten", log: SPUREN_LOG })),
-    { id: "abgabe", text: "Die Ruten bei Odo abgeben", ereignis: { art: "antwort" }, nach: SPUREN, bei: "odo", wo: "odo",
-      log: "Du hast alle Bruchstellen untersucht und genug Weidenruten gesammelt. Bring sie zu Odo Kern am Hofrain." },
-    { id: "beobachten", text: "Einen Mooshocker untersuchen", ereignis: { art: "untersuchen", ziel: "mooshocker", bei: [MOOSRAIN[0], MOOSRAIN[1], MOOSRAIN_WEIT] }, nach: ["abgabe"], wo: MOOSRAIN,
-      log: "Die Schleifspuren führen zum Moosrain nordöstlich der Windmühle. Untersuche einen Mooshocker, um herauszufinden, wie er sich verhält." },
-    { id: "kampf", text: "Drei Mooshocker besiegen", ereignis: { art: "erlegen", typ: "mooshocker" }, anzahl: 3, nach: ["beobachten"], wo: MOOSRAIN,
-      log: "Die Mooshocker blockieren den Bereich am Zaun. Besiege drei von ihnen am Moosrain ({n:kampf}), damit Odo den Rain wieder nutzen kann." },
+    { id: "odo", ...schritte["odo"], ereignis: { art: "antwort" }, bei: "odo", wo: "odo" },
+    ...ZAUN.map((id) => ({ id, ...schritte[id], ereignis: { art: "objekt" as const, id }, nach: ["odo"], gruppe: "zaun" })),
+    ...RUTEN.map((id) => ({ id, ...schritte[id], ereignis: { art: "objekt" as const, id }, nach: ["odo"], gruppe: "ruten" })),
+    { id: "abgabe", ...schritte["abgabe"], ereignis: { art: "antwort" }, nach: SPUREN, bei: "odo", wo: "odo" },
+    { id: "beobachten", ...schritte["beobachten"], ereignis: { art: "untersuchen", ziel: "mooshocker", bei: [MOOSRAIN[0], MOOSRAIN[1], MOOSRAIN_WEIT] }, nach: ["abgabe"], wo: MOOSRAIN },
+    { id: "kampf", ...schritte["kampf"], ereignis: { art: "erlegen", typ: "mooshocker" }, anzahl: 3, nach: ["beobachten"], wo: MOOSRAIN },
   ],
   objekte: [
     /* drei Bruchstellen auf dem Weg vom Hofrain zum Moosrain, vier Rutenbündel am Feldweg */
@@ -118,9 +111,6 @@ export const QUEST2: QuestDef = {
       optionen: [{ id: ENDE, text: "Auf Wiedersehen.", folge: [{ f: { zeilen: ["Pass auf die Steine auf!"] } }] }],
     },
   },
-  glueckwunsch: "Der Rain ist ruhig, der Zaun hält. Mehr wollte ich nicht. Danke.",
-  belohnungText: "Belohnung: 20 Splitter",
-  belohnung: { splitter: 20 },
   /* #81: wer den Rain befriedet hat, den greifen die Mooshocker danach an (MonsterDef.aggressivNach in shared/config.ts) */
   schalter: { moosrain_wach: FERTIG },
   punkte: 1,

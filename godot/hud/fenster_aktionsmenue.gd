@@ -44,13 +44,15 @@ func _ready() -> void:
 			var w := 7.0 + 18.0 + 8.0 + cinzel.get_string_size(Tx.t(String(a.get("text", ""))), HORIZONTAL_ALIGNMENT_LEFT, -1, 39).x / CSS + 7.0
 			inn = maxf(inn, w)
 	var breite := minf(inn, Werte.zahl("fenster.aktionsmenue.breite_max", 266.0)) + 14.0
+	var zeilenhoehe := clampf(Werte.zahl("fenster.aktionsmenue.zeilenhoehe", 30.0), 30.0, 40.0)
+	var abstand := clampf(Werte.zahl("fenster.aktionsmenue.abstand", 3.0), 2.0, 8.0)
 	var y := 7.0
 	var zeilen: Array = []
 	var erster := true
 	for g in gruppen:
 		if String(g.get("kopf", "")) != "":
 			if not erster:
-				y += 6.0
+				y += clampf(Werte.zahl("fenster.aktionsmenue.gruppenabstand", 6.0), 2.0, 12.0)
 			zeilen.append(["kopf", g, y])
 			y += Werte.zahl("fenster.aktionsmenue.kopf_hoehe", 27.3)
 			erster = false
@@ -61,19 +63,19 @@ func _ready() -> void:
 		if g.get("liste", false):
 			for a in akt:
 				if not a.get("haupt", false):
-					y += 3.0
+					y += abstand
 					zeilen.append(["ding", a, y])
-					y += 30.0
+					y += zeilenhoehe
 			for a in akt:
 				if a.get("haupt", false):
-					y += 3.0
+					y += abstand
 					zeilen.append(["haupt", a, y])
-					y += 30.0
+					y += zeilenhoehe
 		else:
 			for a in akt:
-				y += 3.0
+				y += abstand
 				zeilen.append(["knopf", a, y])
-				y += 30.0
+				y += zeilenhoehe
 	var hoehe := y + 7.0
 	# ── Platz: am Punkt, leicht darunter (oder darüber), im Bild halten (aktionsmenue.ts) ──
 	var css_hud := 923.0 / 393.0                                  # HUD-Einheiten je CSS-Punkt
@@ -81,8 +83,10 @@ func _ready() -> void:
 	var H := hud.y / css_hud
 	var px := float(daten.get("x", hud.x * 0.5)) / css_hud
 	var py := float(daten.get("y", hud.y * 0.5)) / css_hud
-	var mx := clampf(px - breite * 0.5, 6.0, W - breite - 6.0)
-	var my := maxf(6.0, py - hoehe - 10.0) if py + 10.0 + hoehe > H - 6.0 else py + 10.0
+	var rand := clampf(Werte.zahl("fenster.aktionsmenue.rand", 6.0), 2.0, 16.0)
+	var versatz := clampf(Werte.zahl("fenster.aktionsmenue.versatz", 10.0), 0.0, 30.0)
+	var mx := clampf(px - breite * 0.5, rand, maxf(rand, W - breite - rand))
+	var my := maxf(rand, py - hoehe - versatz) if py + versatz + hoehe > H - rand else py + versatz
 	_rect_hud = Rect2(Vector2(mx, my) * css_hud, Vector2(breite, hoehe) * css_hud)
 	# Kasten: Container in Bildpunkten, Ursprung = linke obere Ecke des Kastens (Schatten ragt PAD heraus)
 	_kasten = Control.new()
@@ -100,15 +104,15 @@ func _ready() -> void:
 		match String(z[0]):
 			"kopf": _kopf(z[1], z[2], breite)
 			"trenn": _trenn(z[2], breite)
-			"knopf": _knopf(z[1], Rect2(7.0, z[2], breite - 14.0, 30.0), false)
-			"haupt": _knopf(z[1], Rect2(7.0, z[2], breite - 14.0, 30.0), true)
+			"knopf": _knopf(z[1], Rect2(7.0, z[2], breite - 14.0, zeilenhoehe), false)
+			"haupt": _knopf(z[1], Rect2(7.0, z[2], breite - 14.0, zeilenhoehe), true)
 			"ding":
 				var a: Dictionary = z[1]
 				if a.has("lupe") and a["lupe"] != null:
-					_knopf(a, Rect2(7.0, z[2], breite - 14.0 - 33.0, 30.0), false)
-					_knopf({"text": "", "sym": "🔍", "tat": a["lupe"]}, Rect2(breite - 7.0 - 30.0, z[2], 30.0, 30.0), false)
+					_knopf(a, Rect2(7.0, z[2], breite - 14.0 - 33.0, zeilenhoehe), false)
+					_knopf({"text": "", "sym": "🔍", "tat": a["lupe"]}, Rect2(breite - 7.0 - 30.0, z[2], 30.0, zeilenhoehe), false)
 				else:
-					_knopf(a, Rect2(7.0, z[2], breite - 14.0, 30.0), false)
+					_knopf(a, Rect2(7.0, z[2], breite - 14.0, zeilenhoehe), false)
 
 func _farbe(v, vorgabe: Color) -> Color:
 	if v is Color:
@@ -198,7 +202,7 @@ func _knopf(a: Dictionary, r: Rect2, haupt: bool) -> void:
 			im.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 			im.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 			im.size = Vector2(18, 18) * CSS
-			im.position = Vector2(r.position.x + 8.0, r.position.y + 6.0) * CSS
+			im.position = Vector2(r.position.x + 8.0, r.position.y + (r.size.y - 18.0) * 0.5) * CSS
 			im.mouse_filter = Control.MOUSE_FILTER_IGNORE
 			im.material = FZier.entsaettigt_material()
 			_kasten.add_child(im)
@@ -206,7 +210,7 @@ func _knopf(a: Dictionary, r: Rect2, haupt: bool) -> void:
 		var m := Label.new()
 		m.theme_type_variation = "MenueMenge"
 		m.text = "×%d" % int(a["anzahl"])
-		m.position = Vector2(r.end.x - 30.0, r.position.y + 6.0) * CSS
+		m.position = Vector2(r.end.x - 30.0, r.position.y + (r.size.y - 18.0) * 0.5) * CSS
 		m.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		_kasten.add_child(m)
 

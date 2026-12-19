@@ -34,7 +34,7 @@ var _fluegel_pfad := {}       # glb-Pfad -> Flügel-Liste (die Knoten fehlen dan
 var obj_raum := {}           # Objektart -> {dach: [Knoten], innen: [Knoten], raum: [{x0,x1,y0,y1}], fern} (begehbare Modell-Gebäude, Kontore #576)
 var _raum_pfad := {}         # glb-Pfad -> obj_raum-Eintrag
 ## Ab dieser Entfernung zeigen Modell-Gebäude ihr Fernmodell (glbFern) statt des vollen Modells
-const FERN_AB := 48.0
+var _fern_ab := clampf(Werte.zahl("weltbild.welt_fern_ab", 48.0), 20, 80)
 var glb_teile := {}          # glb-Pfad -> {"teile": [[Mesh, Transform3D]], "unten": float}
 var szene                    # szene.gd (Bibliothek)
 var gegner_je_chunk := {}    # Vector2i -> Array von Gegnerplätzen
@@ -424,7 +424,7 @@ func _raum_anlegen(wurzel: Node3D, v: Dictionary, xf: Transform3D, pos: Vector2,
 		var mi := MeshInstance3D.new()
 		mi.mesh = t[0]
 		mi.transform = t[1]
-		mi.visibility_range_end = FERN_AB + 6.0
+		mi.visibility_range_end = _fern_ab + 6.0
 		dn.add_child(mi)
 	var inn := Node3D.new()
 	inn.transform = xf
@@ -548,14 +548,14 @@ func _objekte_bauen(k: Vector2i, wurzel: Node3D) -> void:
 					var fv := _glb_vorlage(fp)
 					gruppen[fk].append(Transform3D(gxf.basis, Vector3(x, gxf.origin.y + (float(v["unten"]) - float(fv["unten"])) * s2, z)))
 	for gk in gruppen:
-		if String(gk).begins_with("fern:"):   # Fernmodell eines Modell-Gebäudes: erst ab FERN_AB
+		if String(gk).begins_with("fern:"):   # Fernmodell eines Modell-Gebäudes: erst ab _fern_ab
 			for t in _glb_vorlage(String(gk).substr(5).get_slice("|", 0))["teile"]:
-				_mm(wurzel, t[0], _mit_lage(gruppen[gk], t[1]), null, true, 95.0, FERN_AB)
+				_mm(wurzel, t[0], _mit_lage(gruppen[gk], t[1]), null, true, 95.0, _fern_ab)
 		elif String(gk).begins_with("glb:"):
 			var gv := _glb_vorlage(String(gk).substr(4))
 			var nah := 95.0
 			if gv.has("raum") and String((gv["raum"] as Dictionary).get("fern", "")) != "" and ResourceLoader.exists("res://modelle/" + String(gv["raum"]["fern"]).replace("img/objekte3d/", "")):
-				nah = FERN_AB + 6.0   # volles Modell nur in der Nähe, weiter weg das Fernmodell
+				nah = _fern_ab + 6.0   # volles Modell nur in der Nähe, weiter weg das Fernmodell
 			for t in gv["teile"]:
 				_mm(wurzel, t[0], _mit_lage(gruppen[gk], t[1]), null, true, nah)
 		else:

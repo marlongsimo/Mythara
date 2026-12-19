@@ -15,6 +15,10 @@ static func _daten() -> Dictionary:
 				_d = j
 	return _d
 
+## Nach dem Einhängen eines Pakets können bereits gelesene Einstellungen veraltet sein.
+static func neu_laden() -> void:
+	_d = null
+
 ## Nur für Tests: Werte neu lesen bzw. vorgeben
 static func setzen(d) -> void:
 	_d = d
@@ -31,11 +35,15 @@ static func wert(pfad: String, standard = null):
 
 static func zahl(pfad: String, standard: float) -> float:
 	var v = wert(pfad, standard)
-	return float(v) if (v is float or v is int) else standard
+	return float(v) if (v is float or v is int) and is_finite(float(v)) else standard
+
+## Gleiche Kante für Seitenfenster, Rucksack und die daneben liegenden Fenster.
+static func leistenabstand() -> float:
+	return clampf(Werte.zahl("fenster.leistenabstand", 6.0), 2.0, 16.0)
 
 static func ganz(pfad: String, standard: int) -> int:
 	var v = wert(pfad, standard)
-	return int(v) if (v is float or v is int) else standard
+	return int(v) if (v is float or v is int) and is_finite(float(v)) and v == floor(v) else standard
 
 static func an(pfad: String, standard: bool) -> bool:
 	var v = wert(pfad, standard)

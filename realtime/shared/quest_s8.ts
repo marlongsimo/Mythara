@@ -6,6 +6,7 @@
  *
  * Im Spiel (shared/quests.ts) seit 27.11. (Einbau Süden #126, Anschlüsse #134). Stellen aus der Welt (#120). Liste: doku/quests/s-bausteine.md.
  */
+import { questInhalt } from "./quest_inhalt";
 import type { QuestDef, Bed } from "./questbau";
 import { ERLENGRUND, BODO, HARTWIG } from "./quest_s_orte";
 import { S4 } from "./quest_s4";
@@ -16,12 +17,9 @@ const SPUREN = ["spur_1", "spur_2", "spur_3"];
 const HILFE = ["Hartwig im Nordwald! Der kennt jeden Wolf beim Vornamen!", "Spuren im Wald hinter der Mühle! Drei! Dann weißt du, wo er schläft!",
   "Die Senke! Er kommt nicht jeden Tag! Und nie allein!"];
 
+const { buch, schritte } = questInhalt(S8);
 export const QUEST_S8: QuestDef = {
-  id: S8, titel: "Der Graupelz", ort: "Erlengrund · Nordwald", start: "Sprich mit Bodo Span an der Sägemühle in Erlengrund.",
-  logNeu: "In Erlengrund erzählen sie von einem grauen Wolf, so groß wie ein Kalb.",
-  logAngeboten: "Bodo Span in Erlengrund will den Graupelz los sein.",
-  logAbgabe: "Der Graupelz ist erlegt. Sag Bodo Span Bescheid.",
-  logFertig: "Das Fell des Graupelzes hängt an der Wand der Sägemühle in Erlengrund. Die Zugpferde schlafen wieder.",
+  id: S8, ...buch,
   geber: "bodo",
   figuren: [BODO, HARTWIG],
   voraussetzungen: [
@@ -29,12 +27,9 @@ export const QUEST_S8: QuestDef = {
     { text: "Heldenlevel 25", wenn: { heldenlevel: 25 } },
   ],
   schritte: [
-    { id: "hartwig", text: "Förster Hartwig nach dem Graupelz fragen", ereignis: { art: "antwort" }, bei: "foerster", wo: "foerster",
-      log: "Frag Förster Hartwig am Waldweg westlich der Waldmark nach dem Graupelz." },
-    ...SPUREN.map((id, i) => ({ id, text: "Die Spuren des Graupelzes lesen", ereignis: { art: "objekt" as const, id: "s8_" + id }, gruppe: "spuren", nach: ["hartwig"], wo: ERLENGRUND.spuren[i],
-      log: "Lies im Wald hinter der Sägemühle die Spuren des Graupelzes ({n:spuren})." })),
-    { id: "graupelz", text: "Den Graupelz stellen", ereignis: { art: "erlegen", typ: "graupelz" }, nach: SPUREN, wo: ERLENGRUND.senke,
-      log: "Stell den Graupelz in der Waldsenke bei Erlengrund. Er kommt nicht jeden Tag – und nie allein." },
+    { id: "hartwig", ...schritte["hartwig"], ereignis: { art: "antwort" }, bei: "foerster", wo: "foerster" },
+    ...SPUREN.map((id, i) => ({ id, ...schritte[id], ereignis: { art: "objekt" as const, id: "s8_" + id }, gruppe: "spuren", nach: ["hartwig"], wo: ERLENGRUND.spuren[i] })),
+    { id: "graupelz", ...schritte["graupelz"], ereignis: { art: "erlegen", typ: "graupelz" }, nach: SPUREN, wo: ERLENGRUND.senke },
   ],
   objekte: [
     ...SPUREN.map((id, i) => ({ id: "s8_" + id, name: ["Pfotenabdruck", "Gerissener Zaunpfahl", "Graue Haare an der Rinde"][i], x: ERLENGRUND.spuren[i][0], y: ERLENGRUND.spuren[i][1],
@@ -78,8 +73,5 @@ export const QUEST_S8: QuestDef = {
   schalter: { s8_trophaee: FERTIG },
   /* Das Fell des Graupelzes an der Wand der Sägemühle (6389 | 7002), sichtbar nach der Quest (#134, QuestDef.deko) */
   deko: [{ id: "trophaee_graupelz", glb: "img/objekte3d/sueden/trophaee_graupelz.glb", x: 6389, y: 7002, h: 1.8, dreh: 90, sichtbar: FERTIG }],
-  glueckwunsch: "SEIN FELL KOMMT AN DIE WAND! Und meine Pferde schlafen wieder!",
-  belohnungText: "Belohnung: Stärke 800, Geschick 400 XP, 2 Heiltränke, 150 Splitter · danach: das Fell des Graupelzes an der Wand der Sägemühle",
-  belohnung: { xp: { staerke: 800, geschick: 400 }, splitter: 150, gegenstaende: [{ g: "heiltrank", n: 2 }] },
   punkte: 1,
 };

@@ -7,6 +7,7 @@
  *
  * Im Spiel (shared/quests.ts) seit 27.11. (Kräuterkunde #133). Mira ist Händlerin (shared/laeden.ts) und Questfigur zugleich. Liste: doku/quests/c-bausteine.md.
  */
+import { questInhalt } from "./quest_inhalt";
 import type { QuestDef, Bed } from "./questbau";
 
 export const MIRA = "waldmark_miras_rezeptbuch";
@@ -17,12 +18,9 @@ const HILFE = ["Fünf Wegerich. Wächst überall vor der Waldmark, die breiten B
   "Dann an den Kessel im Kräuterhaus, ein Kleiner Heiltrank. Damit Hedda sieht, dass du weißt, was du tust.",
   "Und dann nach Rabenmoor, zu Mutter Hedda auf ihre Insel. Sie hat mein Heft. Sie wird dich prüfen – sie prüft jeden."];
 
+const { buch, schritte } = questInhalt(MIRA);
 export const QUEST_MIRA: QuestDef = {
-  id: MIRA, titel: "Miras Rezeptbuch", ort: "Einführung in Kräuterkunde · Waldmark · Rabenmoor", start: "Sprich mit Mira Kräuterlieb am Trankladen „Schluck auf!“ in der Waldmark.",
-  logNeu: "Mira Kräuterlieb am Trankladen der Waldmark blättert in losen Zetteln und seufzt. Etwas fehlt ihr.",
-  logAngeboten: "Mira Kräuterlieb am Trankladen der Waldmark vermisst ihr altes Rezeptheft.",
-  logAbgabe: "Du hast Miras Rezeptheft. Bring es ihr zurück an den Trankladen in der Waldmark.",
-  logFertig: "Mira hat ihr Rezeptheft zurück. Am Kessel im Kräuterhaus braust du Tränke, und Mira kauft dir welche ab – zum halben Ladenpreis.",
+  id: MIRA, ...buch,
   geber: "mira",
   figuren: [
     { id: "mira", name: "Mira Kräuterlieb", modell: "npc.kraeuterfrau", x: MIRA_XY[0], y: MIRA_XY[1], blick: [0, -1] },
@@ -30,12 +28,9 @@ export const QUEST_MIRA: QuestDef = {
   ],
   voraussetzungen: [{ text: "„Die gesperrte Straße“ abgeschlossen (Rabenmoor)", wenn: { quest: { id: "die_gesperrte_strasse", phase: ["fertig"] } } }],
   schritte: [
-    { id: "wegerich", text: "Fünf Wegerich sammeln", ereignis: { art: "sammeln", ziel: "wegerich" }, anzahl: 5, wo: WEGERICH,
-      log: "Pflück vor der Waldmark fünf Wegerich ({n:wegerich})." },
-    { id: "trank", text: "Einen Kleinen Heiltrank brauen", ereignis: { art: "herstellen", rezept: "brauen_kleiner_heiltrank" }, nach: ["wegerich"], wo: KESSEL,
-      log: "Brau am Kessel im Kräuterhaus der Waldmark einen Kleinen Heiltrank – Wegerich und ein leeres Fläschchen." },
-    { id: "hedda", text: "Mutter Hedda in Rabenmoor um das Heft bitten", ereignis: { art: "antwort" }, nach: ["trank"], bei: "hedda",
-      log: "Geh nach Rabenmoor zu Mutter Hedda auf ihre Insel und bitte sie um Miras Rezeptheft." },
+    { id: "wegerich", ...schritte["wegerich"], ereignis: { art: "sammeln", ziel: "wegerich" }, anzahl: 5, wo: WEGERICH },
+    { id: "trank", ...schritte["trank"], ereignis: { art: "herstellen", rezept: "brauen_kleiner_heiltrank" }, nach: ["wegerich"], wo: KESSEL },
+    { id: "hedda", ...schritte["hedda"], ereignis: { art: "antwort" }, nach: ["trank"], bei: "hedda" },
   ],
   /* Mira: munter, plappert, verliert ständig etwas, kennt jedes Kraut beim Vornamen. Hedda: alt, spöttisch, prüft jeden, redet Leute mit „Kind“ an. */
   dialoge: {
@@ -84,8 +79,5 @@ export const QUEST_MIRA: QuestDef = {
     },
   },
   schalter: { mira_ankauf: FERTIG },
-  glueckwunsch: "Mein Heft! Mit allen Flecken! Du bist ein Schatz, weißt du das?",
-  belohnungText: "Belohnung: Kräuterkunde-XP, 3 Heiltränke, 80 Splitter · danach: Mira kauft deine Tränke an (halber Ladenpreis)",
-  belohnung: { berufe: { kraeuterkunde: 400 }, splitter: 80, gegenstaende: [{ g: "heiltrank", n: 3 }] },
   punkte: 1,
 };

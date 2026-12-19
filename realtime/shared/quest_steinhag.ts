@@ -10,6 +10,7 @@
  * Alle nach H1 („Über den Pass“, die Stadt ist offen). Entwurf (shared/quest_entwuerfe.ts), bis die Stadt gebaut ist (#167: Welt, Figuren, Systeme).
  * Keine neuen Gegenstände: Sterneisen-Erz, Bauerneintopf (Rezept am Herd) gibt es schon.
  */
+import { questInhalt } from "./quest_inhalt";
 import type { QuestDef, Bed, QuestFigur, Voraussetzung } from "./questbau";
 import { H_QUESTS } from "./hochlande";
 import { WIGAND, WENDEL } from "./quest_h_orte";
@@ -55,29 +56,20 @@ const SPUR_TEXT = [
   "In der Gasse hängt ein Fetzen Stoff an einem Nagel. Grob gewebt, voller Fischschuppen.",
   "Am Steg: nasse Fußspuren, die zu den Fischerhäusern führen. Und ein Sterneisen-Brocken, der jemandem aus der Tasche gefallen ist.",
 ];
+const quest_steinhag_burgwacheDaten = questInhalt(STEINHAG_BURGWACHE);
 export const QUEST_STEINHAG_BURGWACHE: QuestDef = {
-  id: STEINHAG_BURGWACHE, titel: "Die Burgwache", ort: "Steinhag · Ringmauer · Bergmarkt · Seeufer · Grauwacht", start: "Sprich mit Hauptfrau Ragnhild auf dem Burgplatz in Steinhag.",
-  logNeu: "Auf dem Burgplatz von Steinhag sucht eine Hauptfrau Leute für die Nachtwache.",
-  logAngeboten: "Hauptfrau Ragnhild braucht jemanden, der die Ringmauer abgeht.",
-  logAbgabe: "Wigand Fels hat den Bericht. Geh zurück zu Hauptfrau Ragnhild auf dem Burgplatz.",
-  logFertig: "Die Mauer von Steinhag ist bewacht, Jakob hat sein Sterneisen zurück, und Fenn geht im Frühjahr nach Graufurt – als Lehrling, nicht als Dieb.",
+  id: STEINHAG_BURGWACHE, ...quest_steinhag_burgwacheDaten.buch,
   geber: "ragnhild",
   figuren: [RAGNHILD, SCHLAEFER, JAKOB, FENN, WIGAND],
   voraussetzungen: [NACH_H1],
   schritte: [
-    ...PO.map((id, i) => ({ id, text: "Die vier Posten der Ringmauer abgehen", ereignis: { art: "objekt" as const, id: "bw_" + id }, gruppe: "posten", wo: POSTEN[i],
-      log: "Geh die Ringmauer ab und sieh an den vier Ecktürmen nach dem Rechten – Nordwest am See, Ost, Südost, Südwest ({n:posten})." })),
-    { id: "kuno", text: "Den schlafenden Wachmann wecken", ereignis: { art: "antwort" }, nach: ["posten_3"], bei: "wachmann_kuno",
-      log: "An der Südostecke fehlt der Wachmann. Er kann nicht weit sein." },
-    { id: "wigand", text: "Wigand Fels in Grauwacht den Wachbericht bringen", ereignis: { art: "antwort" }, nach: [...PO, "kuno", "jakob"], bei: "wigand",
-      log: "Ragnhild schickt den Wachbericht nach Grauwacht – zu Wigand Fels, über die Furt. Und vielleicht hat Wigand ein Wort für Fenn übrig." },
+    ...PO.map((id, i) => ({ id, ...quest_steinhag_burgwacheDaten.schritte[id], ereignis: { art: "objekt" as const, id: "bw_" + id }, gruppe: "posten", wo: POSTEN[i] })),
+    { id: "kuno", ...quest_steinhag_burgwacheDaten.schritte["kuno"], ereignis: { art: "antwort" }, nach: ["posten_3"], bei: "wachmann_kuno" },
+    { id: "wigand", ...quest_steinhag_burgwacheDaten.schritte["wigand"], ereignis: { art: "antwort" }, nach: [...PO, "kuno", "jakob"], bei: "wigand" },
     /* angehängt: „Der Dieb vom Bergmarkt“ */
-    ...SP.map((id, i) => ({ id, text: "Den Spuren des Diebs folgen", ereignis: { art: "objekt" as const, id: "sd_" + id }, gruppe: "spuren", wo: SPUREN[i], nach: [i ? SP[i - 1] : "kuno"],
-      log: "Berno hat einen kleinen Dieb vom Bergmarkt zum See laufen hören. Jakob Kiesel fehlt ein Beutel Sterneisen. Folg den Spuren hinter seinem Stand ({n:spuren})." })),
-    { id: "fenn", text: "Den Dieb stellen", ereignis: { art: "antwort" }, nach: ["spur_3"], bei: "fenn",
-      log: "Die Spuren führen zu den Fischerhäusern am Seeufer. Dort hockt ein Junge am Steg." },
-    { id: "jakob", text: "Jakob Kiesel das Sterneisen zurückbringen", ereignis: { art: "antwort" }, nach: ["fenn"], bei: "jakob",
-      log: "Fenn hat dir den Beutel gegeben. Bring Jakob Kiesel am Bergmarkt sein Sterneisen zurück." },
+    ...SP.map((id, i) => ({ id, ...quest_steinhag_burgwacheDaten.schritte[id], ereignis: { art: "objekt" as const, id: "sd_" + id }, gruppe: "spuren", wo: SPUREN[i], nach: [i ? SP[i - 1] : "kuno"] })),
+    { id: "fenn", ...quest_steinhag_burgwacheDaten.schritte["fenn"], ereignis: { art: "antwort" }, nach: ["spur_3"], bei: "fenn" },
+    { id: "jakob", ...quest_steinhag_burgwacheDaten.schritte["jakob"], ereignis: { art: "antwort" }, nach: ["fenn"], bei: "jakob" },
   ],
   objekte: [
     ...PO.map((id, i) => ({ id: "bw_" + id, name: "Wachposten", x: POSTEN[i][0], y: POSTEN[i][1], modell: "stelle", tat: "benutzen" as const, tatText: "Nach dem Rechten sehen", weit: 3,
@@ -171,9 +163,6 @@ export const QUEST_STEINHAG_BURGWACHE: QuestDef = {
       ],
     },
   },
-  glueckwunsch: "Eine gute Nacht auf der Mauer – und ein Dieb weniger, ein Lehrling mehr. Die Wache von Steinhag vergisst so etwas nicht.",
-  belohnungText: "Belohnung: Geschick 1.500, Defense 1.500 XP, 500 Splitter",
-  belohnung: { xp: { geschick: 1500, defense: 1500 }, splitter: 500 },
   punkte: 2,
   /* Questprüfung 09.12. (#307): „steinhag_dieb_vom_bergmarkt“ ist hier aufgegangen – alte Stände rechnet der Motor beim Login um; „(abgabe)“ = die alte Abgabe von A, gesetzt, wenn A fertig war; „merit“ (Rückweg nach Graufurt) entfällt */
   nimmtAuf: [{ id: "steinhag_dieb_vom_bergmarkt", punkte: 1, schritte: [{ alt: "spur_1", neu: "spur_1" }, { alt: "spur_2", neu: "spur_2" }, { alt: "spur_3", neu: "spur_3" }, { alt: "fenn", neu: "fenn" }, { alt: "merit", neu: "merit" }, { alt: "(abgabe)", neu: "jakob" }] }],
@@ -182,22 +171,16 @@ export const QUEST_STEINHAG_BURGWACHE: QuestDef = {
 
 /* ══════════════ „Eintopf für die Kumpel“ ══════════════ */
 export const STEINHAG_EINTOPF = "steinhag_eintopf_fuer_die_kumpel";
+const quest_steinhag_eintopfDaten = questInhalt(STEINHAG_EINTOPF);
 export const QUEST_STEINHAG_EINTOPF: QuestDef = {
-  id: STEINHAG_EINTOPF, titel: "Eintopf für die Kumpel", ort: "Steinhag · Zunftviertel · Erzberg", start: "Sprich mit Wirt Ruprecht Talg in der Taverne „Zum Grubenlicht“.",
-  logNeu: "In der Taverne „Zum Grubenlicht“ dampft ein großer Topf, und der Wirt hat keine Zeit.",
-  logAngeboten: "Wirt Ruprecht Talg braucht einen Boten für heißen Eintopf.",
-  logAbgabe: "Beide Töpfe sind angekommen. Sag Ruprecht Talg in der Taverne Bescheid.",
-  logFertig: "Die Kumpel am Stollen und am Erzberg haben warm gegessen. Ruprecht kocht jetzt jeden Tag einen Topf mehr.",
+  id: STEINHAG_EINTOPF, ...quest_steinhag_eintopfDaten.buch,
   geber: "ruprecht",
   figuren: [RUPRECHT, ZUNFTWACHE, WENDEL],
   voraussetzungen: [NACH_H1, { text: "Kochen 25", wenn: { skill: { k: "kochen", min: 25 } } }],
   schritte: [
-    { id: "kochen", text: "Zwei Bauerneintöpfe am Herd der Taverne kochen", ereignis: { art: "herstellen", rezept: "bauerneintopf" }, anzahl: 2, wo: [7008, 5879],
-      log: "Koch am Herd der Taverne zwei Bauerneintöpfe ({n:kochen}). Ruprecht hat keine Hand frei." },
-    { id: "zunft", text: "Der Zunftwache am Stollen einen Eintopf bringen", ereignis: { art: "antwort" }, nach: ["kochen"], bei: "zunftwache", gruppe: "boten",
-      log: "Bring einen Eintopf zur Zunftwache am Abstieg zum Stollen der Bergmannszunft im Zunftviertel." },
-    { id: "wendel", text: "Steiger Wendel am Erzberg einen Eintopf bringen", ereignis: { art: "antwort" }, nach: ["kochen"], bei: "wendel", gruppe: "boten",
-      log: "Bring einen Eintopf zu Steiger Wendel am Eingang des Bergwerks am Erzberg, östlich der Stadt." },
+    { id: "kochen", ...quest_steinhag_eintopfDaten.schritte["kochen"], ereignis: { art: "herstellen", rezept: "bauerneintopf" }, anzahl: 2, wo: [7008, 5879] },
+    { id: "zunft", ...quest_steinhag_eintopfDaten.schritte["zunft"], ereignis: { art: "antwort" }, nach: ["kochen"], bei: "zunftwache", gruppe: "boten" },
+    { id: "wendel", ...quest_steinhag_eintopfDaten.schritte["wendel"], ereignis: { art: "antwort" }, nach: ["kochen"], bei: "wendel", gruppe: "boten" },
   ],
   /* Ruprecht: Wirt, laut, gutmütig, kocht für alle. Gero: Zunftwächter, streng an der Tür, weich beim Essen. Wendel: Steiger, Glück auf. */
   dialoge: {
@@ -245,9 +228,5 @@ export const QUEST_STEINHAG_EINTOPF: QuestDef = {
       ],
     },
   },
-  glueckwunsch: "Nicht gemeckert! Das ist das höchste Lob in Steinhag. Glück auf, Kumpel.",
-  belohnungText: "Belohnung: Kochen 600 XP, 60 Splitter, ein Bauerneintopf",
-  /* Questprüfung 09.12.: eine Aufgabe, keine Quest – keine Questpunkte für neue Spieler, kleine Belohnung */
-  belohnung: { berufe: { kochen: 600 }, splitter: 60, gegenstaende: [{ g: "bauerneintopf" }] },
   aufgabe: true, aufgabeSeit: "2026-12-09T18:00:00Z", punkte: 1, /* wer sie vorher fertig hatte, behält den Questpunkt */
 };

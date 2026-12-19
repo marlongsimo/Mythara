@@ -7,6 +7,7 @@
  * Im Spiel (shared/quests.ts) seit 27.11. (Inhalte Phase 7 #114, meilerpech ffb6891f).
  * Stellen aus der Welt (#36): Ostanleger in graufurt, Wappentür in ostufer (Ursprung 6784 | 6400), Turm turm_ebene1–3 und turm_dach (Ursprung 10880 … 10976 | 9600). Liste: doku/quests/d-bausteine.md.
  */
+import { questInhalt } from "./quest_inhalt";
 import type { QuestDef, Bed } from "./questbau";
 import { D1 } from "./quest_d1";
 
@@ -18,12 +19,9 @@ const BUCH: [number, number] = [10960, 9616.4], DACH: [number, number] = [10992,
 const HILFE = ["Der Turm steht oben auf der Anhöhe. Die Tür hat das Wappen – Turm über drei Wellen. Du weißt ja, wie das aussieht.",
   "Drinnen sollen Wächter stehen. Steinerne. Die alten Leute sagen, die haben nie aufgehört zu wachen.", "Ganz oben brennt das Licht. Bring der Hauptfrau, was du findest."];
 
+const { buch, schritte } = questInhalt(D2);
 export const QUEST_D2: QuestDef = {
-  id: D2, titel: "Das grüne Licht", ort: "Ostufer · Turm · Graufurt", start: "Sprich mit Kord Weller am Ostanleger, gegenüber von Graufurt.",
-  logNeu: "Am Ostufer steht auf einer Anhöhe ein Turm. In seinem obersten Fenster brennt ein grünes Licht – jede Nacht, seit die Fährkette riss.",
-  logAngeboten: "Kord Weller am Ostanleger hat dir vom grünen Licht im Turm erzählt.",
-  logAbgabe: "Bring den Splitterkern aus dem Signalfeuer zu Hauptfrau Merit Stahl in den Bergfried von Graufurt.",
-  logFertig: "Das grüne Licht ist erloschen. Ysolde hat gewartet, dass Grauwacht antwortet – niemand antwortete. Der Weg nach Grauwacht im Nordsaum ist zugewachsen. Noch.",
+  id: D2, ...buch,
   geber: "kord_ost", abgabe: "merit",
   figuren: [
     { id: "kord_ost", name: "Kord Weller", modell: "npc.kord", x: OSTANLEGER[0], y: OSTANLEGER[1], blick: [1, 0] },
@@ -32,18 +30,12 @@ export const QUEST_D2: QuestDef = {
   ],
   voraussetzungen: [{ text: "„Die Fährkette“ abgeschlossen", wenn: { quest: { id: D1, phase: ["fertig"] } } }],
   schritte: [
-    { id: "tuer", text: "Die Wappentür des Turms öffnen", ereignis: { art: "objekt", id: "d2_tuer" }, wo: TUER,
-      log: "Geh zum Turm auf der Anhöhe am Ostufer und öffne die Tür mit dem Wappen. (Heldenlevel 45 empfohlen.)" },
-    { id: "waechter", text: "Die Turmwächter auf Ebene 1 und 2 besiegen", ereignis: { art: "erlegen", typ: "turmwaechter" }, anzahl: 2, nach: ["tuer"], wo: EBENE,
-      log: "Auf den ersten beiden Ebenen des Turms wachen steinerne Turmwächter. Besieg sie ({n:waechter}). Weich aus, wenn die Felder um sie leuchten." },
-    { id: "buch", text: "Das Wächterbuch lesen", ereignis: { art: "objekt", id: "d2_buch" }, nach: ["waechter"], wo: BUCH,
-      log: "Auf der dritten Ebene liegt ein Buch. Lies es." },
-    { id: "gruenlicht", text: "Das Grünlicht auf dem Dach besiegen", ereignis: { art: "erlegen", typ: "gruenlicht" }, nach: ["buch"], wo: DACH,
-      log: "Auf dem Dach bewacht ein Grünlicht das Signalfeuer. Besieg es." },
-    { id: "kern", text: "Den Splitterkern aus dem Signalfeuer nehmen", ereignis: { art: "objekt", id: "d2_feuer" }, nach: ["gruenlicht"], wo: DACH,
-      log: "Nimm den Splitterkern aus dem grünen Signalfeuer." },
-    { id: "ysolde", text: "Mit der Wächterin Ysolde sprechen", ereignis: { art: "antwort" }, nach: ["kern"], bei: "ysolde",
-      log: "Als das Feuer erlischt, steht eine Gestalt auf dem Dach. Sprich mit ihr." },
+    { id: "tuer", ...schritte["tuer"], ereignis: { art: "objekt", id: "d2_tuer" }, wo: TUER },
+    { id: "waechter", ...schritte["waechter"], ereignis: { art: "erlegen", typ: "turmwaechter" }, anzahl: 2, nach: ["tuer"], wo: EBENE },
+    { id: "buch", ...schritte["buch"], ereignis: { art: "objekt", id: "d2_buch" }, nach: ["waechter"], wo: BUCH },
+    { id: "gruenlicht", ...schritte["gruenlicht"], ereignis: { art: "erlegen", typ: "gruenlicht" }, nach: ["buch"], wo: DACH },
+    { id: "kern", ...schritte["kern"], ereignis: { art: "objekt", id: "d2_feuer" }, nach: ["gruenlicht"], wo: DACH },
+    { id: "ysolde", ...schritte["ysolde"], ereignis: { art: "antwort" }, nach: ["kern"], bei: "ysolde" },
   ],
   objekte: [
     { id: "d2_tuer", name: "Tür mit dem Wappen", x: TUER[0], y: TUER[1], modell: "stelle", tat: "benutzen", tatText: "Die Tür öffnen", weit: 3,
@@ -109,8 +101,5 @@ export const QUEST_D2: QuestDef = {
   },
   /* Die Wappentür (shared/bosse.ts, TUEREN „turm_wappentuer“) ist offen ab dem Schritt „tuer“ und nach der Quest */
   schalter: { wappentuer_offen: [{ erledigt: ["tuer"] }, FERTIG] },
-  glueckwunsch: "Ysolde hat gewartet. Jetzt nicht mehr. Die Wacht dankt dir – und ich auch.",
-  belohnungText: "Belohnung: je 1.000 XP Stärke, Geschick und Defense, 500 LP-XP, 600 Splitter · danach: Wegstein-Ziel Ostufer (Turm)",
-  belohnung: { xp: { staerke: 1000, geschick: 1000, defense: 1000, lp: 500 }, splitter: 600 },
   punkte: 2,
 };

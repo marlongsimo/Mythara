@@ -2,7 +2,7 @@ extends Node3D
 ## Test (godot --headless --path godot res://ci/effekte_test.tscn): Effekt-Baukasten (Nutzer 17.12.: Effekte ohne Build). Prüft die Rezepte in
 ## netz/effekte.json (nur bekannte Bausteine, Farben lesbar, jede Gruppe mit _standard), Rückfall bei unbekanntem Namen, und dass Ansage-Felder,
 ## Spezial- und Ereignis-Effekte tatsächlich Knoten in die Welt setzen.
-const BAUSTEINE := ["feld", "ring", "spirale", "strahl", "stoss", "siegel", "wolke", "licht", "wackeln", "bewegung", "text", "ranken", "bruch"]
+const BAUSTEINE := ["feld", "ring", "spirale", "strahl", "stoss", "siegel", "wolke", "licht", "wackeln", "bewegung", "text", "ranken", "bruch", "partikel", "szene"]
 var fehler := 0
 var held := {}
 func _h(_x: float, _z: float) -> float: return 0.0
@@ -22,6 +22,17 @@ func _ready() -> void:
 	var E = load("res://figuren/effekte.gd").new()
 	add_child(E)
 	E.starten(self, kampf)
+	var bild = JSON.parse_string(FileAccess.get_file_as_string(kampf.BILD_DATEI))
+	_pruef(kampf.bild_gueltig(bild), "Kampfbild hat gültige Werte")
+	var kaputt: Dictionary = bild.duplicate(true)
+	kaputt.partikel.ranken[0].anzahl = 100000
+	_pruef(not kampf.bild_gueltig(kaputt), "Teilchenlimit greift")
+	kaputt = bild.duplicate(true)
+	kaputt.waffen.stab = 5
+	_pruef(not kampf.bild_gueltig(kaputt), "Ungültiger Clip abgelehnt")
+	var vorher := get_child_count()
+	kampf.partikel(Vector3.ZERO, "ranken")
+	_pruef(get_child_count() == vorher + 2, "Ranken mit zwei Partikelschichten")
 	# Rezepte
 	var unbekannt := []
 	for g in ["ansage", "spezial", "ereignis"]:

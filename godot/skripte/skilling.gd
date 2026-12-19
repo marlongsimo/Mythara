@@ -3,8 +3,8 @@ extends Node3D
 ## Liste aus daten/welt/skilling.json (bauen_skilling.py, Quelle: dieselben Listen wie im Web-Spiel).
 ## Nur die Objekte um den Helden stehen als Knoten da; Antippen/Sammeln folgt mit dem Spielzustand vom Server.
 
-const RADIUS := 70.0
-const HALTEN := 85.0
+var _radius := clampf(Werte.zahl("weltbild.skilling_radius", 70.0), 35, 120)
+var _halten := maxf(_radius + 1.0, clampf(Werte.zahl("weltbild.skilling_halten", 85.0), 40, 150))
 
 var haupt: Node
 var gel
@@ -78,9 +78,9 @@ func _werk_sync(pos: Vector3) -> void:
 		if not (st in ["esse", "amboss", "werkbank", "schneidertisch", "bindestein", "herd", "kessel", "backofen", "raeucherhuette", "feuer"]):
 			continue   # an JEDER Station (Wunsch des Nutzers 15.12.) das neue Modell; die alten gebackenen Weltobjekte sind ausgeblendet (bauen_welt.py)
 		var d := Vector2(float(w["x"]) - pos.x, float(w["y"]) - pos.z).length()
-		if d < RADIUS and not werk_da.has(i):
+		if d < _radius and not werk_da.has(i):
 			werk_da[i] = _werk_bauen(st, float(w["x"]), float(w["y"])) if st in ["esse", "amboss"] else _werk_neu(st, float(w["x"]), float(w["y"]))
-		elif d > HALTEN and werk_da.has(i):
+		elif d > _halten and werk_da.has(i):
 			(werk_da[i] as Node).queue_free()
 			werk_da.erase(i)
 
@@ -302,11 +302,11 @@ func _werkstatt_nur_amboss(pos: Vector3, dt: float) -> void:
 		if not STATISCH.has(st):
 			continue
 		var d := Vector2(float(w["x"]) - pos.x, float(w["y"]) - pos.z).length()
-		if d < RADIUS and not werk_da.has(i):
+		if d < _radius and not werk_da.has(i):
 			var n: Node3D = haupt.darsteller_obj._werkstatt_bauen(st, float(w["x"]), float(w["y"]))
 			if n != null:
 				werk_da[i] = n
-		elif d > HALTEN and werk_da.has(i):
+		elif d > _halten and werk_da.has(i):
 			(werk_da[i] as Node).queue_free()
 			werk_da.erase(i)
 
@@ -324,9 +324,9 @@ func aktualisieren(pos: Vector3, dt: float) -> void:
 	for i in objekte.size():
 		var o: Array = objekte[i]
 		var d := Vector2(o[2] - pos.x, o[3] - pos.z).length()
-		if d < RADIUS and not da.has(i):
+		if d < _radius and not da.has(i):
 			da[i] = _bauen(o)
-		elif d > HALTEN and da.has(i):
+		elif d > _halten and da.has(i):
 			(da[i] as Node).queue_free()
 			da.erase(i)
 
@@ -705,7 +705,7 @@ func _werkstatt_finden(bild: Vector2, kamera: Camera3D, held_pos: Vector3) -> Di
 	for w in Netz.handwerk().get("werkstaetten", []):
 		var wx: float = w["x"]
 		var wz: float = w["y"]
-		if Vector2(wx - held_pos.x, wz - held_pos.z).length() > RADIUS:
+		if Vector2(wx - held_pos.x, wz - held_pos.z).length() > _radius:
 			continue
 		var sp := kamera.unproject_position(Vector3(wx, gel.steh_hoehe(wx, wz) + 0.7, wz))
 		if sp.distance_to(bild) < bd:
@@ -756,7 +756,7 @@ func _wegstein_finden(bild: Vector2, kamera: Camera3D, held_pos: Vector3) -> Dic
 	var best: Dictionary = {}
 	var bd := Werte.zahl("tipp.wegstein", 70.0)
 	for w in _wegsteine:
-		if Vector2(w["x"] - held_pos.x, w["z"] - held_pos.z).length() > RADIUS:
+		if Vector2(w["x"] - held_pos.x, w["z"] - held_pos.z).length() > _radius:
 			continue
 		var sp := kamera.unproject_position(Vector3(w["x"], gel.steh_hoehe(w["x"], w["z"]) + 0.8, w["z"]))
 		if sp.distance_to(bild) < bd:

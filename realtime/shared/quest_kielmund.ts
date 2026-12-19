@@ -14,6 +14,7 @@
  * Keine neuen Gegenstände (Segeltuch = stoff_hanf, Eisenbarren, Eichenstamm, Fischsuppe, Räucherhering gibt es; die Rezepte für Planken und Tau sind an C1/B2 gebunden).
  * Das Leuchtfeuer bleibt bei G2 (keine Wiederholung).
  */
+import { questInhalt } from "./quest_inhalt";
 import type { QuestDef, Bed, QuestFigur, Voraussetzung, Option, Rede } from "./questbau";
 import { KIELMUND, LEUCHTTURM, MOEWENBUCHT, WRACK } from "./quest_g_orte";
 
@@ -46,24 +47,17 @@ export const tschuess = (zeile: string): Option => ({ id: "tschuess", text: "Auf
 
 /* ══════════════ 2. „Kiel auf Stapel“ ══════════════ */
 export const KIELMUND_KIEL = "kielmund_kiel_auf_stapel";
+const quest_kielmund_kielDaten = questInhalt(KIELMUND_KIEL);
 export const QUEST_KIELMUND_KIEL: QuestDef = {
-  id: KIELMUND_KIEL, titel: "Kiel auf Stapel", ort: "Kielmund · Werft · Erlengrund", start: "Sprich mit Werftmeister Okko Spant an der Werft von Kielmund.",
-  logNeu: "An der Werft von Kielmund liegt ein halbes Boot – und der Werftmeister schaut es an, als würde es gleich wegschwimmen.",
-  logAngeboten: "Werftmeister Okko Spant soll ein Fischerboot bauen, aber ihm fehlt fast alles.",
-  logAbgabe: "Das Boot liegt im Wasser. Sag Okko Spant Bescheid.",
-  logFertig: "Das neue Fischerboot liegt im Hafen von Kielmund. Im Fischerquartier streiten sie schon, wer zuerst damit hinausfährt.",
+  id: KIELMUND_KIEL, ...quest_kielmund_kielDaten.buch,
   geber: "okko",
   figuren: [OKKO, JOST],
   voraussetzungen: [NACH_G1, { text: "Schneiderei 15", wenn: { skill: { k: "schneiderei", min: 15 } } }, { text: "Schmieden 15", wenn: { skill: { k: "schmieden", min: 15 } } }],
   schritte: [
-    { id: "segel", text: "Zwei Bahnen Segeltuch weben", ereignis: { art: "herstellen", rezept: "stoff_hanf" }, anzahl: 2, wo: "werkbank",
-      log: "Okko braucht Segeltuch: Web an einer Werkbank zwei Bahnen Hanftuch aus Garn ({n:segel})." },
-    { id: "eisen", text: "Zwei Eisenbarren für die Beschläge schmelzen", ereignis: { art: "herstellen", rezept: "barren_eisen" }, anzahl: 2, wo: "esse",
-      log: "Für Nägel und Beschläge braucht Okko Eisen: Schmilz an einer Esse zwei Eisenbarren ({n:eisen})." },
-    { id: "holz", text: "Eichenholz vom Holzfällerhof in Erlengrund holen", ereignis: { art: "antwort" }, bei: "hofwaechter_jost",
-      log: "Gutes Eichenholz gibt es nur am Holzfällerhof in Erlengrund. Bring Okkos Brief zu Hofwächter Raimund – er schickt eine Ladung." },
-    { id: "stapellauf", text: "Das Boot vom Stapel lassen", ereignis: { art: "objekt", id: "kk_stapellauf" }, nach: ["segel", "eisen", "holz"], wo: WERFT,
-      log: "Segeltuch, Eisen und Eichenholz sind da. Bring alles zur Werft – dann geht das Boot vom Stapel." },
+    { id: "segel", ...quest_kielmund_kielDaten.schritte["segel"], ereignis: { art: "herstellen", rezept: "stoff_hanf" }, anzahl: 2, wo: "werkbank" },
+    { id: "eisen", ...quest_kielmund_kielDaten.schritte["eisen"], ereignis: { art: "herstellen", rezept: "barren_eisen" }, anzahl: 2, wo: "esse" },
+    { id: "holz", ...quest_kielmund_kielDaten.schritte["holz"], ereignis: { art: "antwort" }, bei: "hofwaechter_jost" },
+    { id: "stapellauf", ...quest_kielmund_kielDaten.schritte["stapellauf"], ereignis: { art: "objekt", id: "kk_stapellauf" }, nach: ["segel", "eisen", "holz"], wo: WERFT },
   ],
   objekte: [
     { id: "kk_stapellauf", name: "Helling der Werft", x: WERFT[0], y: WERFT[1], modell: "stelle", tat: "benutzen", tatText: "Das Boot vom Stapel lassen", weit: 3,
@@ -111,9 +105,6 @@ export const QUEST_KIELMUND_KIEL: QuestDef = {
     },
   },
   schalter: { kielmund_neues_boot: FERTIG },
-  glueckwunsch: "Sie schwimmt. Und sie ist dicht. Mehr kann ein Werftmeister nicht sagen.",
-  belohnungText: "Belohnung: Schneiderei 900, Schmieden 900 XP, 250 Splitter · danach: ein neues Fischerboot im Hafen",
-  belohnung: { berufe: { schneiderei: 900, schmieden: 900 }, splitter: 250 },
   punkte: 1,
 };
 
@@ -130,17 +121,13 @@ const ANTWORT: Record<string, { text: string; zeilen: string[]; geben?: { g: str
     geben: [{ g: "brot", name: "Brot" }] },
 };
 const EMPF_FIG: Record<string, QuestFigur> = { ilka: ILKA, samira: SAMIRA, maren: MAREN, hanne_kombuese: HANNE };
+const quest_kielmund_briefDaten = questInhalt(KIELMUND_BRIEF);
 export const QUEST_KIELMUND_BRIEF: QuestDef = {
-  id: KIELMUND_BRIEF, titel: "Der Brief des Ratsherrn", ort: "Kielmund · alle vier Viertel", start: "Sprich mit Ratsherr Edzard Wellmann am Haus der Küstenhäuser.",
-  logNeu: "Vor dem Haus der Küstenhäuser steht ein Ratsherr mit einem Stapel versiegelter Briefe und sieht sich nach einem Boten um.",
-  logAngeboten: "Ratsherr Edzard Wellmann braucht einen Boten für die vier Viertel von Kielmund.",
-  logAbgabe: "Alle vier Briefe sind angekommen. Bring die Antworten zu Ratsherr Wellmann.",
-  logFertig: "Du kennst jetzt jedes Viertel von Kielmund – und jedes Viertel kennt dich.",
+  id: KIELMUND_BRIEF, ...quest_kielmund_briefDaten.buch,
   geber: "edzard",
   figuren: [EDZARD, ...EMPF.map((id) => EMPF_FIG[id])],
   voraussetzungen: [NACH_G1],
-  schritte: EMPF.map((id, i) => ({ id: "brief_" + id, text: "Die Briefe in die vier Viertel bringen", ereignis: { art: "antwort" as const }, bei: id, gruppe: "briefe",
-    log: `Bring die Briefe des Ratsherrn in alle vier Viertel: Hafenmeisterin Ilka am Kai (Hafen), Samira Pfeffer am Markt (Kaufmannsviertel), Schwester Maren am Tempel (Altstadt), Gesche in der Kombüse (Fischerquartier) ({n:briefe}). Diesmal: ${EMPF_VIERTEL[i]}.` })),
+  schritte: EMPF.map((id, i) => ({ id: "brief_" + id, ...quest_kielmund_briefDaten.schritte["brief_" + id], ereignis: { art: "antwort" as const }, bei: id, gruppe: "briefe" })),
   /* Edzard: Ratsherr, umständlich, wohlmeinend, verliert gern den Faden. Die Empfänger: wie in den anderen Quests. */
   dialoge: {
     edzard: {
@@ -173,8 +160,5 @@ export const QUEST_KIELMUND_BRIEF: QuestDef = {
       ],
     }])),
   },
-  glueckwunsch: "Vier Viertel, ein Bote, kein verlorener Brief. Der Rat von Kielmund ist beeindruckt – und das kommt selten vor.",
-  belohnungText: "Belohnung: Geschick 800 XP, 150 Splitter",
-  belohnung: { xp: { geschick: 800 }, splitter: 150 },
   punkte: 1,
 };

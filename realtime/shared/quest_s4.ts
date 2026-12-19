@@ -6,6 +6,7 @@
  *
  * Im Spiel (shared/quests.ts) seit 27.11. (Einbau Süden #126, Anschlüsse #134). Stellen aus der Welt (#120). Liste: doku/quests/s-bausteine.md.
  */
+import { questInhalt } from "./quest_inhalt";
 import type { QuestDef, Bed } from "./questbau";
 import { ERLENGRUND, BODO, TEBBE } from "./quest_s_orte";
 import { B2 } from "./quest_b2";
@@ -15,12 +16,9 @@ const NEU: Bed = { phase: ["neu"] }, FERTIG: Bed = { phase: ["fertig"] }, LAEUFT
 const HILFE = ["Vier Eichenstämme! Aus dem Wald hinter der Mühle!", "Eisenbänder! Zwei! Frag Tebbe in Weidenhain, der hat sein Mühlrad auch so geflickt!",
   "Dann ans Rad! Stämme rein, Bänder drum! Und dann hörst du sie wieder singen!"];
 
+const { buch, schritte } = questInhalt(S4);
 export const QUEST_S4: QuestDef = {
-  id: S4, titel: "Klemmende Säge", ort: "Erlengrund · Weidenhain", start: "Sprich mit Bodo Span an der Sägemühle in Erlengrund.",
-  logNeu: "In Erlengrund am Waldrand steht die Sägemühle still. Der Sägemüller ruft trotzdem, als würde sie laufen.",
-  logAngeboten: "Bodo Span in Erlengrund braucht Hilfe mit dem Wasserrad seiner Sägemühle.",
-  logAbgabe: "Das Rad dreht sich. Sag Bodo Span Bescheid.",
-  logFertig: "Die Sägemühle von Erlengrund klappert wieder. Die Werkbank darin steht dir offen.",
+  id: S4, ...buch,
   geber: "bodo",
   figuren: [BODO, TEBBE],
   voraussetzungen: [
@@ -28,14 +26,10 @@ export const QUEST_S4: QuestDef = {
     { text: "Holzfällerei 10", wenn: { skill: { k: "holzfaellerei", min: 10 } } },
   ],
   schritte: [
-    { id: "staemme", text: "Vier Eichenstämme schlagen", ereignis: { art: "sammeln", ziel: "eiche" }, anzahl: 4, wo: ERLENGRUND.wald,
-      log: "Schlag im Wald hinter der Sägemühle vier Eichenstämme ({n:staemme})." },
-    { id: "tebbe", text: "Tebbe nach den Eisenbändern fragen", ereignis: { art: "antwort" }, bei: "tebbe", wo: "tebbe",
-      log: "Frag Tebbe in Weidenhain, wie er die Eisenbänder um sein Mühlrad gelegt hat." },
-    { id: "baender", text: "Zwei Eisenbänder schmieden", ereignis: { art: "herstellen", rezept: "eisenbaender" }, nach: ["tebbe"],
-      log: "Schmied am Amboss Eisenbänder aus einem Eisenbarren." },
-    { id: "rad", text: "Das Wasserrad reparieren", ereignis: { art: "objekt", id: "s4_rad" }, nach: ["staemme", "baender"], wo: ERLENGRUND.rad,
-      log: "Setz die vier Eichenstämme ins Wasserrad der Sägemühle und leg die Eisenbänder darum." },
+    { id: "staemme", ...schritte["staemme"], ereignis: { art: "sammeln", ziel: "eiche" }, anzahl: 4, wo: ERLENGRUND.wald },
+    { id: "tebbe", ...schritte["tebbe"], ereignis: { art: "antwort" }, bei: "tebbe", wo: "tebbe" },
+    { id: "baender", ...schritte["baender"], ereignis: { art: "herstellen", rezept: "eisenbaender" }, nach: ["tebbe"] },
+    { id: "rad", ...schritte["rad"], ereignis: { art: "objekt", id: "s4_rad" }, nach: ["staemme", "baender"], wo: ERLENGRUND.rad },
   ],
   objekte: [
     { id: "s4_rad", name: "Wasserrad der Sägemühle", x: ERLENGRUND.rad[0], y: ERLENGRUND.rad[1], modell: "stelle", tat: "benutzen", tatText: "Das Rad reparieren", weit: 3,
@@ -86,8 +80,5 @@ export const QUEST_S4: QuestDef = {
     { wenn: { offen: ["tebbe"] }, text: "Wie man Eisenbänder um ein Rad legt, weiß Tebbe in Weidenhain. Frag ihn zuerst." },
     { wenn: { erledigt: ["baender"] }, text: "Zwei Eisenbänder hast du schon." }] } },
   schalter: { saegemuehle_frei: FERTIG },
-  glueckwunsch: "HÖRST DU SIE? SIE SINGT! Die Werkbank gehört dir, wann du willst!",
-  belohnungText: "Belohnung: Holzfällerei 400, Schmieden 300 XP, 2 Eichenstämme, 70 Splitter · danach: die Werkbank in der Sägemühle",
-  belohnung: { berufe: { holzfaellerei: 400, schmieden: 300 }, splitter: 70, gegenstaende: [{ g: "stamm_eiche", n: 2 }] },
   punkte: 1,
 };

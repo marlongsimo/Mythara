@@ -12,6 +12,7 @@
  * Bausteine (Systeme 8f50070c, shared/hochlande.ts, shared/bosse.ts HUETER): die drei Hüter mit Instanzen und Schaltern. Die Räume für Sturmschwinge und Frostwitwe baut die Welt (#162).
  * Die Eisrunen schreibt man ab (eisrunen_abschrift, Systeme); den Splitterkern lässt man liegen – Hedda hört davon.
  */
+import { questInhalt } from "./quest_inhalt";
 import type { QuestDef, Bed } from "./questbau";
 import { HILDE, WENDEL, HEDDA, EINSIEDLER, BRUN, GRAUHORN, HOCHPASS, TROLLHALLE } from "./quest_h_orte";
 import { H_QUESTS, H_SCHALTER } from "./hochlande";
@@ -26,12 +27,9 @@ const HILFE = ["Grumhold schläft in der Trollhalle im Erzberg. Wendel kennt den
   "Die Sturmschwinge horstet auf dem Grauhorn. Wer den Weg hinauf sucht, folgt ihren Federn.", "Die Frostwitwe haust in einer Eishöhle am Hochpass. Am Pass sind Runen ins Eis geritzt – der Einsiedler am Spiegelsee kann sie lesen.",
   "In welcher Reihenfolge, ist mir gleich. Hauptsache, du kommst zurück."];
 
+const { buch, schritte } = questInhalt(H4);
 export const QUEST_H4: QuestDef = {
-  id: H4, titel: "Die Hüter der Hochlande", ort: "Steinhag · Trollhalle · Grauhorn · Hochpass · Spiegelsee · Rabenmoor", start: "Sprich mit der Bergvögtin Hilde Erzgrund in Steinhag.",
-  logNeu: "In Steinhag erzählen sie von drei Hütern, die älter sind als die Stadt. Seit der Berg unruhig ist, glaubt niemand mehr, dass es nur Geschichten sind.",
-  logAngeboten: "Die Bergvögtin Hilde Erzgrund sucht jemanden, der sich den drei Hütern der Hochlande stellt.",
-  logAbgabe: "Grumhold, die Sturmschwinge und die Frostwitwe sind besiegt. Geh zurück zu Hilde Erzgrund in Steinhag.",
-  logFertig: "Die drei Hüter sind besiegt – fürs Erste. Sie kommen wieder, stärker als zuvor, und wer sich ihnen stellt, kann ihre alte Rüstung gewinnen.",
+  id: H4, ...buch,
   geber: "bergvoegtin",
   figuren: [HILDE, WENDEL, HEDDA, EINSIEDLER, BRUN],
   voraussetzungen: [
@@ -41,26 +39,17 @@ export const QUEST_H4: QuestDef = {
   ],
   schritte: [
     /* Grumhold */
-    { id: "weg", text: "Steiger Wendel nach dem Weg in die Trollhalle fragen", ereignis: { art: "antwort" }, bei: "wendel",
-      log: "Grumhold schläft in der Trollhalle unter dem Erzberg. Steiger Wendel kennt den Weg durch den tiefen Stollen." },
-    { id: "grumhold", text: "Grumhold in der Trollhalle besiegen", ereignis: { art: "erlegen", typ: "grumhold" }, nach: ["weg"], wo: TROLLHALLE,
-      log: "In der großen Halle gleich hinter dem Eingang des Bergwerks schläft Grumhold, der uralte Bergtroll. Seine Steinhaut hält Klingen ab – Magie trifft ihn besser. Weich seinen Stampf-Ringen aus und zerschlag die Felsbrocken, bevor sie ihn heilen." },
-    { id: "kern", text: "Den Splitterkern in der Trollhalle finden", ereignis: { art: "objekt", id: "h4_kern" }, nach: ["grumhold"], wo: TROLLHALLE,
-      log: "Wo Grumhold geschlafen hat, leuchtet etwas im Boden. Sieh es dir an." },
-    { id: "hedda", text: "Mutter Hedda den Splitterkern zeigen", ereignis: { art: "antwort" }, nach: ["kern"], bei: "hedda",
-      log: "Mutter Hedda im Rabenmoor hat schon die Erzprobe erkannt. Erzähl ihr, was Grumhold bewacht hat." },
+    { id: "weg", ...schritte["weg"], ereignis: { art: "antwort" }, bei: "wendel" },
+    { id: "grumhold", ...schritte["grumhold"], ereignis: { art: "erlegen", typ: "grumhold" }, nach: ["weg"], wo: TROLLHALLE },
+    { id: "kern", ...schritte["kern"], ereignis: { art: "objekt", id: "h4_kern" }, nach: ["grumhold"], wo: TROLLHALLE },
+    { id: "hedda", ...schritte["hedda"], ereignis: { art: "antwort" }, nach: ["kern"], bei: "hedda" },
     /* Sturmschwinge */
-    ...FEDERN.map((id, i) => ({ id, text: "Sturmfedern am Aufstieg zum Grauhorn finden", ereignis: { art: "objekt" as const, id: "h4_" + id }, gruppe: "federn", wo: GRAUHORN.federn[i],
-      log: "Die Sturmschwinge horstet auf dem Grauhorn. Folg ihren Federn den Aufstieg hinauf ({n:federn})." })),
-    { id: "sturmschwinge", text: "Die Sturmschwinge im Horst besiegen", ereignis: { art: "erlegen", typ: "sturmschwinge" }, nach: FEDERN, wo: GRAUHORN.horst,
-      log: "Die Federn führen zum Gipfel, in den Horst. Die Sturmschwinge kreist außer Reichweite und stößt herab – achte auf ihren Schatten. Der Wind lenkt Zauber ab; Pfeile treffen sie, und nach dem Sturzflug ist sie kurz am Boden." },
+    ...FEDERN.map((id, i) => ({ id, ...schritte[id], ereignis: { art: "objekt" as const, id: "h4_" + id }, gruppe: "federn", wo: GRAUHORN.federn[i] })),
+    { id: "sturmschwinge", ...schritte["sturmschwinge"], ereignis: { art: "erlegen", typ: "sturmschwinge" }, nach: FEDERN, wo: GRAUHORN.horst },
     /* Frostwitwe */
-    { id: "runen", text: "Die Eisrunen am Hochpass abschreiben", ereignis: { art: "objekt", id: "h4_runen" }, wo: HOCHPASS.runen,
-      log: "Südlich der Passwacht, am Höhlenmund im Eis, sind Runen geritzt. Schreib sie ab." },
-    { id: "einsiedler", text: "Den Einsiedler am Spiegelsee die Runen deuten lassen", ereignis: { art: "antwort" }, nach: ["runen"], bei: "einsiedler",
-      log: "Der Einsiedler am Spiegelsee schreibt die Geschichte der Hochlande auf. Er kann die Eisrunen lesen." },
-    { id: "frostwitwe", text: "Die Frostwitwe in der Eishöhle besiegen", ereignis: { art: "erlegen", typ: "frostwitwe" }, nach: ["einsiedler"], wo: HOCHPASS.hoehle,
-      log: "Die Runen nennen den Eingang der Eishöhle: am Höhlenmund südlich der Passwacht, wo der Schnee nie schmilzt. Die Frostwitwe friert den Boden ein – bleib nicht zu lange auf dem Eis stehen. Ihre Eiswand fängt Pfeile ab; geh nah heran." },
+    { id: "runen", ...schritte["runen"], ereignis: { art: "objekt", id: "h4_runen" }, wo: HOCHPASS.runen },
+    { id: "einsiedler", ...schritte["einsiedler"], ereignis: { art: "antwort" }, nach: ["runen"], bei: "einsiedler" },
+    { id: "frostwitwe", ...schritte["frostwitwe"], ereignis: { art: "erlegen", typ: "frostwitwe" }, nach: ["einsiedler"], wo: HOCHPASS.hoehle },
   ],
   objekte: [
     { id: "h4_kern", name: "Leuchten im Boden", x: TROLLHALLE[0], y: TROLLHALLE[1], modell: "stelle", tat: "untersuchen", tatText: "Das Leuchten ansehen", weit: 3,
@@ -167,8 +156,5 @@ export const QUEST_H4: QuestDef = {
     [H_SCHALTER.sturmschwinge]: { phase: ["laeuft"], erledigt: FEDERN, offen: ["sturmschwinge"] }, [H_SCHALTER.sturmschwingeDanach]: FERTIG,
     [H_SCHALTER.frostwitwe]: { phase: ["laeuft"], erledigt: ["einsiedler"], offen: ["frostwitwe"] }, [H_SCHALTER.frostwitweDanach]: FERTIG,
   },
-  glueckwunsch: "Drei Hüter. Ein Wanderer. Die Hochlande werden deinen Namen in Stein schreiben – neben die Steinmänner.",
-  belohnungText: "Belohnung: Stärke, Fernkampf, Magie, Defense je 4.000 XP, 2.000 Splitter · danach: die drei Hüter in ihrer starken Fassung – jeder kann seinen Rüstungssatz der Stufe 70 fallen lassen",
-  belohnung: { xp: { staerke: 4000, fernkampf: 4000, magie: 4000, defense: 4000 }, splitter: 2000 },
   punkte: 4,
 };

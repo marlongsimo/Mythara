@@ -1,13 +1,13 @@
 extends Node
-## Türen begehbarer Häuser schwingen auf (Auftrag des Nutzers 15.12.): kommt der eigene Held oder eine andere Figur bis NAH Meter an eine Tür, dreht sich der
-## Flügel in DAUER Sekunden weich auf und schließt wieder, wenn niemand mehr da ist. Nur Darstellung: kein Server, keine Sperre, der Durchgang bleibt frei.
+## Türen begehbarer Häuser schwingen auf (Auftrag des Nutzers 15.12.): kommt der eigene Held oder eine andere Figur bis _nah Meter an eine Tür, dreht sich der
+## Flügel in _dauer Sekunden weich auf und schließt wieder, wenn niemand mehr da ist. Nur Darstellung: kein Server, keine Sperre, der Durchgang bleibt frei.
 ## Daten: haus/bauten/bauten.json „tueren“ (haus/bauten_klar.py tueren_daten): angel [x, 0, z] in Hauskoordinaten, breite, hoehe, richtung (+1/-1), auf (Grad).
-## welt.gd legt die Flügel beim Chunk-Aufbau an (sie hängen am Chunk und verschwinden mit ihm). Sparsam: geprüft wird nur alle PRUEF Sekunden und nur
-## Türen im Umkreis SICHT um den Helden; gedreht werden nur Flügel, die sich gerade bewegen. Besitzer: Godot-Spiel.
-const NAH := 2.5
-const DAUER := 0.4
-const PRUEF := 0.15
-const SICHT := 40.0
+## welt.gd legt die Flügel beim Chunk-Aufbau an (sie hängen am Chunk und verschwinden mit ihm). Sparsam: geprüft wird nur alle _pruef Sekunden und nur
+## Türen im Umkreis _sicht um den Helden; gedreht werden nur Flügel, die sich gerade bewegen. Besitzer: Godot-Spiel.
+var _nah := clampf(Werte.zahl("weltbild.tueren_nah", 2.5), 1, 6)
+var _dauer := clampf(Werte.zahl("weltbild.tueren_dauer", 0.4), 0.1, 2)
+var _pruef := clampf(Werte.zahl("weltbild.tueren_pruef", 0.15), 0.05, 0.5)
+var _sicht := clampf(Werte.zahl("weltbild.tueren_sicht", 40.0), 15, 75)
 const HOLZ := Color("6e4a2a")
 const LEISTE := Color("4a3a2c")
 
@@ -59,7 +59,7 @@ func anlegen(wurzel: Node3D, xf: Transform3D, daten: Array) -> void:
 		wurzel.add_child(p)
 		if bool(t.get("zu", false)):
 			continue   # Haus nicht begehbar: Tür bleibt geschlossen
-		dazu(p, float(t.get("auf", 95.0)), NAH, p.transform * mitte_lokal)
+		dazu(p, float(t.get("auf", 95.0)), _nah, p.transform * mitte_lokal)
 
 ## Einen drehbaren Flügel anmelden (Haustür oder Tor): p = Drehpunkt (dreht um seine senkrechte Achse), auf = Grad, nah = Abstand (m), mitte = Bezugspunkt (Welt)
 func dazu(p: Node3D, auf: float, nah: float, mitte: Vector3) -> void:
@@ -95,14 +95,14 @@ func _process(dt: float) -> void:
 	if liste.is_empty():
 		return
 	_zeit += dt
-	if _zeit >= PRUEF:
+	if _zeit >= _pruef:
 		_zeit = 0.0
 		liste = liste.filter(func(t): return is_instance_valid(t["p"]))
 		var figs := _figuren()
 		var mitte: Vector3 = figs[0] if not figs.is_empty() else Vector3(INF, 0, INF)
 		for t in liste:
 			var tp: Vector3 = t["pos"]
-			if Vector2(tp.x - mitte.x, tp.z - mitte.z).length() > SICHT:
+			if Vector2(tp.x - mitte.x, tp.z - mitte.z).length() > _sicht:
 				t["ziel"] = 0.0
 				continue
 			var nah := false
@@ -111,7 +111,7 @@ func _process(dt: float) -> void:
 					nah = true
 					break
 			t["ziel"] = 1.0 if nah else 0.0
-	var schritt := dt / DAUER
+	var schritt := dt / _dauer
 	for t in liste:
 		var a: float = t["a"]
 		var z: float = t["ziel"]

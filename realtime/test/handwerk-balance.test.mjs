@@ -31,3 +31,27 @@ for (const [gruppe, mengen, xp] of [
   assert.deepEqual(rezepte.map(r => r.zutaten[0].n), mengen, gruppe);
 }
 console.log("Handwerksbalance und Rezepte aller sechs Materialstufen geprüft.");
+
+const { SAMMEL_BALANCE: sammeln, pruefeSammelBalance } = laden("sammel_balance.ts");
+const { PRODUKTION_BALANCE: produzieren, pruefeProduktionBalance } = laden("produktion_balance.ts");
+const quellen = {
+  ...laden("holz.ts").BAEUME, ...laden("bergbau.ts").ADERN, ...laden("kraeuter.ts").KRAEUTER,
+  ...laden("fischen.ts").FISCHE, wurmacker: laden("fischen.ts").WURMACKER_ART,
+  ...laden("splitterbinden.ts").LICHTER, ...laden("handwerk.ts").PFLANZEN,
+};
+assert.deepEqual(Object.keys(quellen).sort(), Object.keys(sammeln).sort());
+for (const [id, { level, xp, lo, hi, fall, nachwachsen }] of Object.entries(quellen)) {
+  assert.deepEqual({ level, xp, lo, hi, fall, nachwachsen }, sammeln[id], id);
+}
+for (const [id, werte] of Object.entries(produzieren)) {
+  const r = REZEPTE.find(r => r.id === id);
+  assert.ok(r, id);
+  assert.deepEqual({ level: r.level, xp: r.xp, ticks: r.ticks }, werte, id);
+}
+for (const [feld, wert] of [["level", 100], ["xp", -1], ["lo", 256], ["hi", 257], ["fall", 1.1], ["nachwachsen", -3], ["ertrag", 0]]) {
+  assert.throws(() => pruefeSammelBalance({ eiche: { ...sammeln.eiche, [feld]: wert } }), /eiche/);
+}
+for (const [feld, wert] of [["level", 0], ["xp", -1], ["ticks", 0], ["ticks", 1.2], ["ergebnis", ""]]) {
+  assert.throws(() => pruefeProduktionBalance({ brot_backen: { ...produzieren.brot_backen, [feld]: wert } }), /brot_backen/);
+}
+console.log("Alle Sammelarten und festen Rezeptwerte geprüft.");
