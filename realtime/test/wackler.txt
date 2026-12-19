@@ -18,3 +18,5 @@ anzeige-ui   # 16.12.: wechselnd rot unter Last (Verbindungsaufbau: „reading '
 quest02-ui   # 16.12.: wechselnd rot unter Last („mindestens zehn rote Punkte an der Stelle der Mooshocker“, Minikarte), bei #576, #585, #599, #600, #603; Wiederholung grün
 welt3d-kampf   # 16.12.: wechselnd rot unter Last (page.goto Timeout 30 s), bei #599, #600, #603; Wiederholung grün
 regionswechsel-ui   # 16.12.: wechselnd rot unter Last („Über die Regionsgrenze: Anna hört Ben“, Chat kommt nicht binnen 20 s), auch auf feature (Lauf 49918376163) und zweimal bei #634 (943f9e58, 54e5d13b); Wiederholung grün, lokal grün, kein Bezug zu den Änderungen
+betreten-ui   # 19.12.: wechselnd rot (Ziel-Prüfung: Held läuft ~3 Felder über das Ziel, Server und Browser einig), bei #709, #721, #729 u. a. ohne Bezug zu den Änderungen; Wiederholung grün, lokal 4× grün; eingefrorener Web-Client, fällt mit dessen Abschaltung weg (Issue #745)
+handwerk-ui   # 19.12.: wechselnd rot („Antippen: das Herstellfenster des Schneidertischs geht auf“), bei #709, #721, #715 u. a. ohne Bezug; Wiederholung grün; fällt mit der Abschaltung des Web-Clients weg (Issue #745)
