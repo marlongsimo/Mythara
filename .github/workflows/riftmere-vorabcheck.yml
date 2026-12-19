@@ -52,12 +52,41 @@ jobs:
     permissions:
       contents: read
     runs-on: ubuntu-24.04
-    timeout-minutes: 5
+    timeout-minutes: 12
     steps:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
-          sparse-checkout: hetzner/inhalte
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /hetzner/inhalte/
+            /godot/
+            /img/objekte3d/stationen_modelle.json
+            /lasttest/attrappe-supabase.cjs
+            /realtime/package*.json
+            /realtime/shared/
+            /realtime/welt/
+            /realtime/server/src/
+            /realtime/server/spielschalter.beispiel.json
+            /realtime/werkzeug/inhalte_pruefen.mjs
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
       - run: |
           bash -n hetzner/inhalte/packen.sh
           sudo systemd-analyze verify hetzner/inhalte/*.service
+      - name: Archiv ohne Produktionszugriff bauen und Vorschau testen
+        run: |
+          set -euo pipefail
+          bash hetzner/inhalte/packen.sh "$RUNNER_TEMP/probe"
+          cd "$RUNNER_TEMP/probe"
+          sha256sum -c Riftmere-Servervorbereitung.tar.gz.sha256
+          tar -xzf Riftmere-Servervorbereitung.tar.gz
+          test "$(cat STAND)" = "$GITHUB_SHA"
+          cd vorschau
+          env -i PATH="$PATH" PORT=8789 WELT=vorschau WELT_NAME=vorschau \
+            SUPABASE_URL=http://127.0.0.1:8961 SUPABASE_SERVICE_KEY=sb_secret_test node server.js &
+          pid=$!
+          trap 'kill "$pid" || true' EXIT
+          curl -fsS --retry 10 --retry-connrefused --retry-delay 1 http://127.0.0.1:8789/ | grep -q '"ok":true'
+          curl -fsS -H 'Authorization: Bearer tok_bot_1' http://127.0.0.1:8961/auth/v1/user | grep -q '"id"'

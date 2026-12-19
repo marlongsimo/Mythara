@@ -6,7 +6,10 @@ cd "$(git rev-parse --show-toplevel)"
 stand=$(git rev-parse HEAD)
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
-git archive "$stand" godot realtime/{shared,welt,server/src,server/spielschalter.beispiel.json,werkzeug/inhalte_pruefen.mjs,package.json,package-lock.json} hetzner/inhalte | tar -xf - -C "$tmp"
+export GIT_INDEX_FILE="$tmp/index"
+git -c core.sparseCheckout=false read-tree "$stand"
+git ls-files -z -- img/objekte3d/stationen_modelle.json godot realtime/{shared,welt,server/src,server/spielschalter.beispiel.json,werkzeug/inhalte_pruefen.mjs,package.json,package-lock.json} hetzner/inhalte | git checkout-index --ignore-skip-worktree-bits --prefix="$tmp/" -z --stdin
+unset GIT_INDEX_FILE
 git show "$stand:lasttest/attrappe-supabase.cjs" > "$tmp/attrappe.cjs"
 cd "$tmp"
 printf '%s\n' "$stand" > STAND
@@ -21,6 +24,6 @@ printf 'require("./attrappe.cjs");require("./server-real.js");\n' > vorschau/ser
 for datei in vorschau/*; do node --check "$datei"; done
 mkdir -p "$ziel"
 name=Riftmere-Servervorbereitung.tar.gz
-tar --exclude=realtime/node_modules -czf "$ziel/$name" STAND vorschau godot realtime hetzner
+tar --exclude=realtime/node_modules -czf "$ziel/$name" STAND vorschau godot realtime hetzner img
 cd "$ziel"
 sha256sum "$name" > "$name.sha256"

@@ -8,11 +8,10 @@ on:
     inputs:
       quelle:
         description: "Zweig oder Commit mit dem Server-Stand"
-        default: feature/realtime-engine
         required: true
       welten:
         description: "Welten (Leerzeichen-getrennt): riftmere1 admin vorschau (vorschau = Testwelt, Quelle z. B. ein claude/…-Zweig)"
-        default: "riftmere1 admin"
+        default: "vorschau"
         required: true
 concurrency: { group: hetzner-ausspielen, cancel-in-progress: false }
 permissions: { contents: read }
@@ -21,9 +20,18 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     env:
+      WELTEN: ${{ inputs.welten }}
       HOST: ${{ secrets.HETZNER_HOST }}
       DOMAIN: ${{ vars.HETZNER_DOMAIN || 'welt.riftmere.de' }}
     steps:
+      - name: Zielwelten vor dem ersten Zugriff prüfen
+        run: |
+          set -efu
+          set -- $WELTEN
+          test "$#" -gt 0
+          for welt do
+            case "$welt" in riftmere1|admin|vorschau) ;; *) exit 1 ;; esac
+          done
       - uses: actions/checkout@v4
         with: { ref: "${{ inputs.quelle }}" }
       - uses: actions/setup-node@v4
@@ -51,12 +59,12 @@ jobs:
           # Etappe 1 folgt dem Schalter im Code (shared/etappe1.ts ETAPPE1_AN): false → nur Admin-Welt, true → alle Welten (Freischaltung 14.12. in einem Schritt)
           E1=admin; grep -Eq "ETAPPE1_AN *= *true" realtime/shared/etappe1.ts && E1=alle; echo "Etappe 1: $E1"
           port() { case "$1" in riftmere1) echo 8787;; admin) echo 8788;; vorschau) echo 8789;; *) echo "unbekannte Welt $1" >&2; exit 1;; esac; }
-          for W in ${{ inputs.welten }}; do
+          for W in $WELTEN; do
             P=$(port "$W")
             if [ "$W" = vorschau ]; then
               # Testwelt: Server + Attrappe von Supabase (nur lokal, nie echte Daten) im selben Prozess, damit keine Root-Rechte nötig sind
               mkdir -p /tmp/v && cp realtime/server/dist/server.js /tmp/v/server-real.js
-              curl -fsSL https://raw.githubusercontent.com/marlongsimo/Mythara/feature/realtime-engine/lasttest/attrappe-supabase.cjs -o /tmp/v/attrappe.cjs
+              cp lasttest/attrappe-supabase.cjs /tmp/v/attrappe.cjs
               printf 'require("./attrappe.cjs");require("./server-real.js");\n' > /tmp/v/server.js
               for F in server-real.js attrappe.cjs; do scp -q "/tmp/v/$F" "deploy@$HOST:/opt/riftmere/welten/$W/$F"; done
               scp -q /tmp/v/server.js "deploy@$HOST:/opt/riftmere/welten/$W/server.js.neu"
@@ -74,5 +82,5 @@ jobs:
       - name: Prüfen
         run: |
           sleep 5
-          for W in ${{ inputs.welten }}; do pfad=$([ "$W" = riftmere1 ] && echo r1 || echo "$W")
+          for W in $WELTEN; do pfad=$([ "$W" = riftmere1 ] && echo r1 || echo "$W")
             curl -fsS "https://$DOMAIN/$pfad/" | tee /dev/stderr | grep -q '"ok":true' && echo "✓ $W antwortet"; done

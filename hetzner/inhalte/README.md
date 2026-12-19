@@ -4,7 +4,7 @@
 
 Die bestehende Ubuntu-24.04-Installation mit Node 22, Caddy, rift@vorschau und eingeschränktem Deploy-Benutzer vorausgesetzt (siehe ../ANLEITUNG.md im Repo). Vor Änderungen den bisherigen Commit, die drei Dateien der Vorschau, die Umgebung und den Schalterstand gesichert aufbewahren. Prüfen, dass 8961 für die lokale Attrappe frei ist.
 
-Erst nach Freigabe auf GitHub unter Actions → Hetzner ausspielen den geprüften Zweig auswählen, als **quelle** die vollständige Commit-ID aus STAND angeben und **welten auf ausschließlich vorschau** stellen. Die Vorgabe würde zwei echte Welten neu starten. Der bestehende Workflow lädt die Attrappe vom Entwicklungszweig. Das lokale Paket enthält die zum geprüften Commit gehörende Attrappe für einen isolierten Probelauf.
+Erst nach Freigabe auf GitHub unter Actions → Hetzner ausspielen den geprüften Zweig auswählen, als **quelle** die vollständige Commit-ID aus STAND angeben und **welten auf ausschließlich vorschau** stellen. Auf anderen Zweigen kann die Vorgabe zwei echte Welten neu starten. Der Workflow auf diesem Zweig verwendet die Attrappe aus dem gewählten Commit. Der GitHub-Vorabcheck erfasst auch Produktions- und R2-Werte, die der lokale Vorschautest nicht braucht.
 
 ```bash
 sha256sum -c Riftmere-Servervorbereitung.tar.gz.sha256
@@ -17,7 +17,7 @@ env -i PATH="$PATH" PORT=8789 WELT=vorschau WELT_NAME=vorschau \
   SUPABASE_URL=http://127.0.0.1:8961 SUPABASE_SERVICE_KEY=sb_secret_test node server.js
 ```
 
-In einem zweiten Terminal mit curl -fsS http://127.0.0.1:8789/ prüfen. Nach einem freigegebenen Vorschau-Deployment muss auch https://welt.riftmere.de/vorschau/ mit ok=true antworten. Anmeldung mit Testkonto, Kampf, Beute, Quest, Handwerk, Inhaltswechsel und Offline-Rückfall prüfen. Die Attrappe verwirft Schreibzugriffe. Für Wiederanmeldung und Migration eine getrennte persistente Testdatenbank verwenden.
+In einem zweiten Terminal mit curl -fsS http://127.0.0.1:8789/ prüfen. Nach einem freigegebenen Vorschau-Deployment muss auch https://welt.riftmere.de/vorschau/ mit ok=true antworten. Die Attrappe akzeptiert nur Bot-Tokens wie `tok_bot_1`. Mit einem Testclient Anmeldung, Kampf, Beute, Quest, Handwerk, Inhaltswechsel und Offline-Rückfall prüfen. Die Attrappe verwirft Schreibzugriffe. Für Wiederanmeldung und Migration eine getrennte persistente Testdatenbank verwenden.
 
 Nie die Vorschau-Dateien in echte Welten kopieren. Keine abgelaufenen Beispielschalter aktivieren. Vor Freigabe echter Welten Spielstände sichern und Wiederherstellung testen. Vor Rückkehr zu einem älteren Server Zeitaufgaben deaktivieren, Schreibzugriffe stoppen und betroffene Inventare sichern. Alte Versionen können die Aufgaben beim Speichern entfernen. Bei Fehlern den gesicherten Stand nur für die betroffene Welt wiederherstellen und erneut prüfen.
 
@@ -39,7 +39,7 @@ Bei Erstinstallation im entpackten Verzeichnis als root ausführen. Für später
 set -eu
 test ! -e /opt/rift-inhalte
 install -d -m 755 /opt/rift-inhalte
-cp -R godot realtime STAND /opt/rift-inhalte/
+cp -R godot realtime img STAND /opt/rift-inhalte/
 chown -R root:root /opt/rift-inhalte
 chmod -R u=rwX,go=rX /opt/rift-inhalte
 install -d -m 700 /etc/rift-inhalte
@@ -65,7 +65,7 @@ handle /inhalte/messung {
 }
 ```
 
-Erst nach Abnahme die vollständige HTTPS-Adresse als INHALTE_MESS_URL konfigurieren. Die beiden Dienste haben getrennte private Datenverzeichnisse. Die Verwaltung hat in dieser Konfiguration keinen Zugriff auf die Messwerte. Freiwillige Meldungen lösen keinen automatischen Rollback aus. Die Wache bleibt aus. Details in godot/ci/STUFE6.md und godot/ci/inhalte_messung.md.
+Erst nach Abnahme die vollständige HTTPS-Adresse als INHALTE_MESS_URL vor dem nächsten Basis-Build konfigurieren. Die App übernimmt die Adresse ausschließlich aus dem Build. Spätere Änderungen oder das Entfernen der GitHub-Variable wirken nicht auf bereits installierte Apps. Die beiden Dienste haben getrennte private Datenverzeichnisse. Die Verwaltung hat in dieser Konfiguration keinen Zugriff auf die Messwerte. Freiwillige Meldungen lösen keinen automatischen Rollback aus. Die Wache bleibt aus. Details in godot/ci/STUFE6.md und godot/ci/inhalte_messung.md.
 
 Zum Abschalten Mess-URL und Caddy-Route entfernen, danach systemctl disable --now rift-messung rift-admin. Entwürfe und Messdaten bleiben unter /var/lib/rift-admin und /var/lib/rift-messung erhalten.
 
