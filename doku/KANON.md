@@ -950,3 +950,4 @@ Ersetzt die bisherige Beute-Regel für die Skilling-Bosse. Axt und Spitzhacke al
 - **Wegelagerer und Strandräuber V2** (Nutzer 18.12.): Knüppel = wegelagerer_knueppel, Steinschleuder = wegelagerer_schleuder, Säbel = strandraeuber_saebel, Armbrust = strandraeuber_armbrust (doku/uebergabe/eingang/wegelagerer_strandraeuber/). Per Nachladen nach Build 2.2 (124).
 - **Altgegner-Werte** (Nutzer 18.12.): Knochenwächter, Riesenkröte, Junge Kröte, Moorleiche, Irrlicht bekommen Kampfwerte passend zur geplanten Stufe (#735, Variante a). Zu starke Nachbarn (Wiedergänger, Mangrovenlurch, Grabwächter) werden später gezielt nachgeschärft.
 - **App Store** (19.12.): Version 2.1 (Build 122) von Apple freigegeben und live (READY_FOR_SALE).
+- **Jagdaufträge** (Nutzer 19.12.): Die Auswahl an der Tafel bleibt fest, bis man einen Auftrag annimmt oder gegen Jagdmarken neu würfelt (2 Marken, in der Werkstatt einstellbar). Kein Neuwürfeln beim Rein- und Rausgehen.
