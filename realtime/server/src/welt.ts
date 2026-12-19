@@ -65,7 +65,7 @@ import { pflanzenEinrichten, pflueckStart, pflueckStop, pflueckTakt, pflueckWeg,
 import { lichterEinrichten, lichtStart, lichtStop, lichtTakt, lichtWeg, verloschene } from "./lichter";
 import { krautEinrichten, krautStart, krautStop, krautTau, krautTakt, krautWeg, abgeschnittene } from "./kraeuter";
 import { fischEinrichten, fischStart, fischStop, fischTakt, fischWeg, fischMoment, leereFangstellen, wurmEinrichten, wurmStart, wurmStop, wurmTakt, wurmWeg, leereWurmstellen } from "./fischen";
-import { jagdTafel, jagdWaehlen, jagdAbbrechen, jagdLaden, jagdKaufen, jagdStand, jagdTauschen } from "./jagd";
+import { jagdTafel, jagdWaehlen, jagdAbbrechen, jagdLaden, jagdNeu, jagdKaufen, jagdStand, jagdTauschen } from "./jagd";
 import { sammelbuchAnmelden } from "./sammelbuch";
 import { gruenderPruefen, gruenderText, istGruenderGegenstand } from "./gruender";
 import { GRUENDER } from "../../shared/pets";
@@ -573,6 +573,7 @@ export function weltVerbindung(ws: WebSocket, url: URL, H: WeltHilfen): void { w
       if (s.gast) { senden(s, { t: "jagd", fehler: "Jagdaufträge gibt es mit Konto (Menü → Anmelden)." }); return; }
       const tat = String((e as { tat?: unknown }).tat || ""); if (tat === "tafel") jagdTafel(s.nutzer, String((e as { id?: unknown }).id || "").slice(0, 40), { x: s.wx, y: s.wy });
       else if (tat === "tauschen") jagdTauschen(s.nutzer, String((e as { id?: unknown }).id || "").slice(0, 40), { x: s.wx, y: s.wy }); else if (tat === "waehlen") jagdWaehlen(s.nutzer, (e as { nr?: unknown }).nr); else if (tat === "abbrechen") jagdAbbrechen(s.nutzer);
+      else if (tat === "neu") jagdNeu(s.nutzer, String((e as { id?: unknown }).id || "").slice(0, 40), { x: s.wx, y: s.wy }); /* 19.12.: Angebote gegen Marken neu würfeln */
       else if (tat === "laden") jagdLaden(s.nutzer, String((e as { id?: unknown }).id || "").slice(0, 40), { x: s.wx, y: s.wy }); /* Laden der Jagdmeisterin (Nutzer 16.12.) */
       else if (tat === "kaufen") jagdKaufen(s.nutzer, String((e as { id?: unknown }).id || "").slice(0, 40), String((e as { ware?: unknown }).ware || "").slice(0, 60), { x: s.wx, y: s.wy });
       else if (tat === "stand" && jagdAn(process.env.JAGD, weltVonKennung(s.nutzer))) { const m = jagdStand(s.nutzer); if (m) senden(s, m); } }

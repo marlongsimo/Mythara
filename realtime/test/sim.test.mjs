@@ -6,6 +6,8 @@ import { ausliefern } from "./ausliefern.mjs";
 import { spawn } from "node:child_process";
 import { createRequire } from "node:module";
 import { Sim, HELDEN, MONSTER, K, HELDENREIHE, trefferchance, BIT } from "./sim.gebaut.mjs";
+/* 18.12.: der Knochenwächter hat jetzt Kampfwerte (v2); diese Prüfungen gelten den alten Kampfregeln (v1) der 2D-Kampagne */
+delete MONSTER.knochenwaechter.v2;
 const require = createRequire(import.meta.url), { WebSocket } = require("ws");
 let ok = true; const check = (b, t) => { console.log(`  ${b ? "✓" : "✗"} ${t}`); if (!b) ok = false; };
 const warte = (ms) => new Promise((r) => setTimeout(r, ms));

@@ -464,6 +464,19 @@
    "art": "zahl",
    "standard": 3.0
   },
+  "fenster.zu_weit_fenster": {
+   "art": "liste",
+   "standard": [
+    "dialog",
+    "laden",
+    "bank",
+    "kontor",
+    "jagd",
+    "grotte",
+    "herstellen",
+    "salon"
+   ]
+  },
   "amulett.hoch": {
    "art": "zahl",
    "standard": 0.1
@@ -503,6 +516,10 @@
   "bild.waerme": {
    "art": "zahl",
    "standard": 0.0
+  },
+  "neuigkeiten.bild_basis": {
+   "art": "wert",
+   "standard": "https://riftmere.de/img/echtzeit/start"
   },
   "neuigkeiten.url": {
    "art": "wert",

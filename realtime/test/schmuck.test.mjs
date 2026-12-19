@@ -108,7 +108,7 @@ console.log("\nHafenanhänger und Berserker-Amulett (Leitstelle 02.12.)");
   const X = { ...NULL_XP, staerke: 13_000_000, geschick: 13_000_000, lp: 13_000_000 }, kw = kampfwerte(X, { waffe: "ritterschwert", hals: B }); check(kw.wut && kw.wut.mal === 0.15 && !kampfwerte(X, { waffe: "ritterschwert" }).wut, "Kampfwerte tragen die Wut nur mit dem Amulett");
   /* im Kampf: derselbe Wurf, einmal mit vollem Leben, einmal unter 30 % */
   const s = Sim.welt(9, undefined, true), U = KARTEN.welt.ursprung; s.ursprung = [U[0], U[1]]; const id = s.beitreten("schildwaechter", 0, { x: 300, y: 300 }, kw), h = s.nach(id);
-  const g = s.wesen.find((w) => !w.held && !w.tot && w.lp > 100); const wurf = () => { const lp0 = g.lp; s.zf = () => 0.5; s.treffen(h, g, { art: "nah", grund: 10 }); const n = lp0 - g.lp; g.lp = g.max; return n; };
+  const g = s.wesen.find((w) => !w.held && !w.tot); g.max = g.lp = 10_000; /* 18.12.: genug Leben für drei Würfe, egal welcher Gegner */ const wurf = () => { const lp0 = g.lp; s.zf = () => 0.5; s.treffen(h, g, { art: "nah", grund: 10 }); const n = lp0 - g.lp; g.lp = g.max; return n; };
   g.x = h.x + 1; g.y = h.y; const voll = wurf(); h.lp = Math.floor(h.max * 0.25); const wenig = wurf(); h.lp = Math.floor(h.max * 0.35); const knapp = wurf();
   check(voll >= 5 && wenig > voll && Math.abs(wenig - voll * 1.15) <= 1 && knapp === voll, `Schaden mit vollem Leben ${voll}, unter 30 % ${wenig} (×1,15), bei 35 % ${knapp} (normal)`); }
 

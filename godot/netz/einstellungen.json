@@ -186,7 +186,8 @@
    "breite_max": 266.0,
    "kopf_hoehe": 27.3
   },
-  "zu_weit": 3.0
+  "zu_weit": 3.0,
+  "zu_weit_fenster": ["dialog", "laden", "bank", "kontor", "jagd", "grotte", "herstellen", "salon"]
  },
  "amulett": {
   "hoch": 0.1,
@@ -268,6 +269,11 @@
   "versatz": {},
   "radius": {},
   "namen": {}
+ },
+ "neuigkeiten": {
+  "_hinweis": "Neuigkeiten im Willkommen: url = Liste der Neuigkeiten; bild_basis = Adresse für eigene Bilder (Name ohne eingebautes Bild → <bild_basis>/<name>.webp, nur riftmere.de)",
+  "bild_basis": "https://riftmere.de/img/echtzeit/start",
+  "url": "https://riftmere.de/echtzeit/neuigkeiten.json"
  },
  "effekte": {
   "_hinweis": "Effekt-Baukasten (figuren/effekte.gd, Rezepte netz/effekte.json): an = alle Kampf-Effekte, wackeln = Kamerawackeln (dazu die Schalter des Spielers in den Einstellungen)",
