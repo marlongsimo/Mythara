@@ -140,10 +140,14 @@
    "modellHoehe": 3.73
   },
   "oberster_rabenpriester": {
-   "datei": "oberster_rabenpriester3d",
+   "datei": "rabenfuerst3d",
    "angriff": "doppelhieb",
-   "mass": 2.2,
-   "modellHoehe": 2.17
+   "mass": 3.05,
+   "modellHoehe": 2.4,
+   "kampf": {
+    "dauer": 1.417
+   },
+   "hinweis": "mass 3,05 hält die bisherige Erscheinungsgröße (altes Modell: 3,02 m hoch bei mass 2,2/modellHoehe 2,17)"
   },
   "schlickkrebs": {
    "datei": "schlickkrebs3d",

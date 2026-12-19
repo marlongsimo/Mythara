@@ -361,6 +361,13 @@
    ]
   },
   {
+   "name": "rabenfuerst",
+   "text": "Rabenfürst (Oberster Rabenpriester, Thronsaal) – eigenes Paket, damit das Modell ohne Build kommt",
+   "muster": [
+    "modelle/figuren/rabenfuerst3d.glb"
+   ]
+  },
+  {
    "name": "gegner",
    "text": "Gegner, Tiere, Bosse",
    "muster": [

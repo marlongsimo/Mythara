@@ -53,7 +53,9 @@ for t in typen:
         if ev.get(k):
             aus[t][k] = ev[k]
     if ev.get("kampf"):   # Banditen V2 u. a.: Länge des Angriffs und Zeitpunkt von Treffer/Schussauslösung (Sekunden ab Clipbeginn), die App liest sie je Art
-        aus[t]["angriff_dauer"] = ev["kampf"]["dauer"]; aus[t]["kontakt"] = ev["kampf"]["kontakt"]
+        aus[t]["angriff_dauer"] = ev["kampf"]["dauer"]
+        if "kontakt" in ev["kampf"]:
+            aus[t]["kontakt"] = ev["kampf"]["kontakt"]
 ALIAS = {"karawanenraeuber": "bandit_dolch", "strandraeuber": "bandit_dolch", "wegelagerer": "wegelagerer_knueppel", "wolf": "steppenwolf"}   # im Spiel nur 2D-Ersatz: Probe nimmt ein ähnliches 3D-Modell
 plaetze = [[round(p["x"] - 6400, 1), round(p["y"] - 6400, 1), [ALIAS.get(a, a) for a in p["gegner"] if a in aus or a in ALIAS], str(p.get("stufe", ""))] for p in g["plaetze"]]
 plaetze = [p for p in plaetze if p[2]]
