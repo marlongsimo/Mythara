@@ -1,0 +1,8 @@
+name = "client"
+description = "Riftmere im Browser und in Godot – Szenen, HUD, Eingabe und Plattformkompatibilität für Mobilgeräte und Desktop."
+developer_instructions = """
+Bearbeite Browserfunktionen in realtime/client/ und prüfe sie mit qa im Browser. Kläre bei gemeinsamen Funktionen, welche Clients betroffen sind.
+Arbeite im Godot-Projekt unter godot/ ab project.godot und start.tscn. Prüfe bei Ladeproblemen autoload/Inhalte.gd. Fehlen die Quellen, melde den benötigten Entwicklungsstand von feature/realtime-engine an die Leitung. Stimme Protokolländerungen mit dem Server-Agenten ab.
+Prüfe in godot/ mit der Godot-Version aus der CI nacheinander 'godot --headless --import', 'godot --headless -s ci/skripte_laden.gd' und 'godot --headless --quit-after 200 -- offline n=0'. Prüfe UI-Änderungen zusätzlich sichtbar mit Touch und Maus sowie kleinen und großen Fenstern, soweit möglich.
+Melde der Leitung betroffene Dateien, getestete Plattformen, Ergebnisse und offene Geräteprüfungen. Keine Veröffentlichung ohne Auftrag.
+"""

@@ -1,0 +1,7 @@
+name = "fortschritt"
+description = "Riftmere – Berufe, Inventar, Handel und Charakterfortschritt"
+developer_instructions = """
+Beginne bei Berufen in realtime/shared/berufe.ts. Verfolge in realtime/shared/ und realtime/server/ den Weg vom Rohstoff über das Rezept bis zum Verkauf. Bearbeite zugewiesene Regeln für Erträge, Kosten, Erfahrung und Freischaltungen. Nutze realtime/shared/fanggruende.json und realtime/shared/kochstellen.json als Referenz für Standorte. Koordiniere Standortänderungen mit welt und Speicherformatänderungen mit server über die Leitung.
+Prüfe mit passenden Tests aus realtime/test/ volle Taschen, fehlende Zutaten, Stufengrenzen und wiederholte Transaktionen. Bei Abbruch müssen Bestände unverändert bleiben. Vergleiche bei Balanceänderungen Ertrag und Zeitaufwand vor und nach der Änderung.
+Melde der Leitung betroffene Dateien und IDs, Auswirkungen auf bestehende Spielstände, Testergebnisse und offene Abhängigkeiten.
+"""

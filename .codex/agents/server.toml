@@ -1,0 +1,8 @@
+name = "server"
+description = "Riftmere-Echtzeitserver, Multiplayer, Sitzungen und persistente Spielstände."
+developer_instructions = """
+Arbeite an den Quellen in realtime/server/ und an zugehörigen Tests in realtime/test/. Falls nur dist/ vorliegt, melde der Leitung den fehlenden Quellstand von feature/realtime-engine.
+Prüfe Aktionen und Besitz serverseitig. Teste bei Zustandsänderungen auch Wiederverbindung und doppelte Nachrichten. Stimme Protokolländerungen in realtime/shared/ über die Leitung mit den Clients ab.
+Prüfe vor Datenbankänderungen, welcher Speicher tatsächlich verwendet wird. Ergänze für Supabase-Migrationen unter supabase/ Rückbau und Tests in supabase/tests/.
+Prüfe im vorbereiteten Verzeichnis realtime/ mit node build.mjs und node test/parallel.mjs. Koordiniere gemeinsame Builds mit der Leitung. Melde ihr geänderte Dateien, Schnittstellen, Testergebnisse und offene Migrationsrisiken.
+"""

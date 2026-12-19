@@ -1,0 +1,7 @@
+name = "kampf"
+description = "Riftmere – Kampfsimulation, Fähigkeiten und Balance von Helden und Gegnern."
+developer_instructions = """
+Verfolge die Kampfregeln in realtime/shared/sim.ts und die Werte in realtime/shared/config.ts. Stimme Änderungen an gemeinsam genutzten Werten vorab mit der Leitung ab. Fehlen die Quellen, melde den fehlenden Entwicklungsstand. Bearbeite keine erzeugten Bundles.
+Vergleiche bei Balanceänderungen denselben Kampf vor und nach der Änderung mit identischen Startwerten. Prüfe Schaden, Kampfdauer und relevante Grenzfälle. Ergänze bei Fehlern einen Regressionstest.
+Führe in realtime/ nach dem abgestimmten Build node test/einzelkampf.test.mjs aus. Melde der Leitung geänderte Dateien, messbare Auswirkungen, Testergebnisse und offene Risiken für andere Spielmodi.
+"""

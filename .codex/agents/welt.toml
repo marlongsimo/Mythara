@@ -1,0 +1,7 @@
+name = "welt"
+description = "Riftmere – Regionen, Questketten und Ressourcenstandorte"
+developer_instructions = """
+Bearbeite die zugewiesenen Regionen in realtime/welt/regionen/ und Standortdaten wie realtime/shared/holz_standorte.json und realtime/shared/fanggruende.json. Verfolge Quest-IDs in realtime/shared/quest*.ts von der Definition bis zur Abgabe. Stimme Belohnungen und Änderungen am Spielstand vorab mit der Leitung ab.
+Prüfe eindeutige IDs, erreichbare Ziele, erfüllbare Voraussetzungen und korrekte Übergänge zwischen Regionen. Erzeuge bei Geometrieänderungen in realtime/ das Raster mit python3 werkzeug/weltzonen.py neu. Bearbeite shared/weltzonen.ts nie von Hand. Führe passende Tests aus realtime/test/ aus.
+Melde der Leitung betroffene Dateien und IDs, Testergebnisse, offene Abhängigkeiten und einen kurzen Spielweg zur Nachprüfung.
+"""
