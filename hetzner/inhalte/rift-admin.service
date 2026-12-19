@@ -1,0 +1,23 @@
+[Unit]
+Description=Riftmere Inhalte (admin)
+After=network.target
+
+[Service]
+DynamicUser=yes
+StateDirectory=rift-admin
+StateDirectoryMode=0700
+WorkingDirectory=/opt/rift-inhalte
+EnvironmentFile=/etc/rift-inhalte/admin.env
+Environment=GODOT=/usr/local/bin/godot4.6.2
+ExecStart=/usr/bin/python3 -B godot/ci/inhalte_admin.py --ordner /var/lib/rift-admin
+Restart=on-failure
+UMask=0077
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectHome=yes
+ProtectSystem=strict
+IPAddressDeny=any
+IPAddressAllow=localhost
+
+[Install]
+WantedBy=multi-user.target
