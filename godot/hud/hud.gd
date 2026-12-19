@@ -336,7 +336,7 @@ func _roehre2(c: Control, rinne: Rect2, anteil: float, oben: Color, unten: Color
 	c.draw_rect(rinne.grow(3.6), gold)
 	c.draw_rect(rinne.grow(1.4), Color("1c120a"))
 	c.draw_rect(rinne, Color("1a0d06"))
-	var fm = c.get_meta("fuell_%s" % symbol, null)
+	var fm = c.get_meta("fuell_%s" % symbol) if c.has_meta("fuell_%s" % symbol) else null
 	if fm == null:
 		var r := ColorRect.new()
 		r.mouse_filter = Control.MOUSE_FILTER_IGNORE

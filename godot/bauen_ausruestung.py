@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Ausrüstung der Helden (Rüstung, Helme, Waffen, Schilde): Gegenstand -> Teile-Dateien je Geschlecht (wie held4.ts teilV4).
 Quelle: welt/ausruestung_quelle.json (export/ausruestung_dump.mjs). Schreibt daten/ausruestung.json und kopiert die Mobil-Teile nach
-modelle/figuren/held5<g>_teile/ (entpackt).
+modelle/figuren/held5<g>_teile/ (entpackt). Mit --nur-daten nur die JSON-Zuordnung aktualisieren.
 Held v5: Rüstung/Helme aus img/figuren-echt3d/held5/held5<g>.teile (held5<g>.json), Waffen/Schilde/Werkzeug weiter aus held4<g>.teile (held5<g>.json: waffen_aus).
 Gegenstände ohne v5-Teil (Handschuhe, Füße, Umhänge, Amulette) entfallen – die Grundkleidung (Körpernetze) bleibt sichtbar. v4-Rüstung passt NICHT aufs v5-Skelett."""
 import json, os, shutil, subprocess, sys
@@ -70,6 +70,7 @@ print("Gegenstände:", len(aus), "Teile-Dateien:", {g: len(v) for g, v in dateie
 if nur_zaehlen:
     print("Größe (gepackt) MB:", round(sum(os.path.getsize(q) for g in dateien for q in dateien[g].values()) / 1e6, 1)); sys.exit()
 os.makedirs("daten", exist_ok=True); json.dump(aus, open("daten/ausruestung.json", "w"), separators=(",", ":"))
+if "--nur-daten" in sys.argv: sys.exit(0)
 for g, ts in dateien.items():
     ordner_z = f"modelle/figuren/held5{g}_teile"
     shutil.rmtree(ordner_z, ignore_errors=True)   # Fassung (voll/halb) kann wechseln: nie Reste der anderen behalten

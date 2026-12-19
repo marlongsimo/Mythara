@@ -9,6 +9,7 @@
  * Weltzustand je Welt (Entscheidung des Nutzers 07.12., KANON): leere und wandernde Stellen gelten nur in der Welt, in der es passiert ist
  * (Riftmere 1 = "beta", Riftmere Admin = "admin", später weitere). Welt eines Spielers aus seiner Kennung (admin:<uuid>); Meldungen nur an dieselbe Welt.
  */
+import { eventErtrag, spielschalter } from "./spielschalter";
 import { nebenan } from "../../shared/nebenan";
 import { levelAus } from "../../shared/kampfwerte";
 import { GEGENSTAENDE } from "../../shared/gegenstaende";
@@ -100,12 +101,12 @@ export function sammelBeruf(B: SammelBeruf) { SAMMEL_BERUFE.set(B.t, B);
   }
   /** Ein Stück (beim Moment zwei): Rucksack, XP, Splitter-Wurf, Erschöpfung. Zurück: ob es weitergeht */
   function ernten(z: Sitzung, moment: boolean, jetzt: number): boolean {
-    const { s, ziel } = z, A = B.arten[ziel.art], G = GEGENSTAENDE[A.ertrag]; let stuecke = 0, splitter = 0;
+    const { s, ziel } = z, A = B.arten[ziel.art], G = GEGENSTAENDE[A.ertrag]; let stuecke = 0, splitter = 0; const bonus = spielschalter();
     for (let i = 0; i < (moment ? 2 : 1); i++) { const K = koederFuer(A, (g) => anzahlVon(s.nutzer, g)); if (K === "fehlt") break; if (!aufnehmen(sb, s.nutzer, A.ertrag, 1)) break; stuecke++; if (K) abgeben(sb, s.nutzer, K.g);
-      if (!B.ohneSplitter && wuerfel() < SPLITTER_CHANCE) { const n = SPLITTER_MIN + Math.floor(wuerfel() * (SPLITTER_MAX - SPLITTER_MIN + 1)); if (platzFuer(s.nutzer, "splitter")) splitter += aufnehmen(sb, s.nutzer, "splitter", n); } }
+      if (!B.ohneSplitter && wuerfel() < SPLITTER_CHANCE) { const n = SPLITTER_MIN + Math.floor(wuerfel() * (SPLITTER_MAX - SPLITTER_MIN + 1)); if (platzFuer(s.nutzer, "splitter")) splitter += aufnehmen(sb, s.nutzer, "splitter", eventErtrag(n, bonus.lohnMal)); } }
     if (!stuecke) { stop(s, koederFuer(A, (g) => anzahlVon(s.nutzer, g)) === "fehlt" ? "koeder" : "voll"); return false; }
     z.gefangen = (z.gefangen || 0) + stuecke;
-    const vorher = level(s.nutzer), xp = A.xp * stuecke * (moment ? 1.5 : 1); berufXpDazu(sb, s.nutzer, B.beruf, Math.round(xp * berufVorteil(s.nutzer, B.beruf).xpMal * 100) / 100); /* Etappe 2: Teile der Skilling-Bosse +0,5 % je Teil */ const nachher = level(s.nutzer);
+    const vorher = level(s.nutzer), xp = eventErtrag(A.xp * stuecke * (moment ? 1.5 : 1), bonus.xpMal); berufXpDazu(sb, s.nutzer, B.beruf, Math.round(xp * berufVorteil(s.nutzer, B.beruf).xpMal * 100) / 100); /* Etappe 2: Teile der Skilling-Bosse +0,5 % je Teil */ const nachher = level(s.nutzer);
     senden(s, { t: B.t, tat: B.tatErtrag, id: ziel.id, g: A.ertrag, name: G ? G.name : A.ertrag, n: stuecke, xp, splitter, [B.tatMoment]: moment, level: nachher, aufstieg: nachher > vorher ? nachher : 0 });
     { const P = petFuerBeruf(B.beruf); /* #170: Skilling-Pet – je abgebautem Stück ein Wurf, Chance nach der Stufe der Ressource; je Beruf nur eins */
       if (P && !A.quest && !petsVon(s.nutzer).includes(P.id)) for (let i = 0; i < stuecke; i++) if (wuerfel() < (PET_ZWANG >= 0 ? PET_ZWANG : petChance(A.level))) {

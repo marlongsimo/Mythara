@@ -1,5 +1,5 @@
 """Prüft die Paket-CLI ohne Godot, Netz oder Änderungen an export_presets.cfg."""
-import json
+import json, hashlib, os
 from pathlib import Path
 import shutil
 import subprocess
@@ -25,6 +25,34 @@ class Paketbau(unittest.TestCase):
             [sys.executable, "ci/pakete_bauen.py", "--plattform", "linux", "--version", "T1",
              "--lokal", "--ohne-vergleich", "--ohne-nachimport", "--aus", "build", *args],
             cwd=self.root, capture_output=True, text=True)
+
+    def test_export_nur_bei_bedarf(self):
+        (self.root / "netz").mkdir()
+        quelle = self.root / "netz/probe.json"
+        quelle.write_bytes(b"{}")
+        daten = b"Testpaket"
+        h = hashlib.sha256(daten).hexdigest()
+        datei = f"client_daten.{h[:8]}.pck"
+        cache = self.root / "build/cache/linux"
+        (cache / "T0").mkdir(parents=True)
+        (cache / "aktuell.json").write_text('{"version":"T0"}')
+        q = hashlib.sha256(b"client_daten|linux|4.6.2\nnetz/probe.json\0" + hashlib.sha256(b"{}").digest()).hexdigest()
+        paket = dict(name="client_daten", quelle=q, datei=datei, sha256=h, groesse=len(daten))
+        (cache / "T0/manifest.linux.T0.json").write_text(json.dumps(dict(version="T0", plattform="linux", pakete=[paket])))
+        def lauf():
+            # Python als Platzhalter scheitert sicher beim Aufruf von --export-pack.
+            return subprocess.run([sys.executable, "ci/pakete_bauen.py", "--plattform", "linux",
+                "--version", "T1", "--lokal", "--ohne-nachimport", "--aus", "build/aus", "--godot", sys.executable],
+                env=dict(os.environ, PAKET_CACHE=str(cache.parent)), cwd=self.root, capture_output=True, text=True)
+        self.assertIn("Export fehlgeschlagen", lauf().stderr)
+        (cache / "T0" / datei).write_bytes(b"x" * len(daten))
+        self.assertIn("Export fehlgeschlagen", lauf().stderr)
+        (cache / "T0" / datei).write_bytes(daten)
+        r = lauf()
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        self.assertEqual((self.root / "build/aus/linux/T1" / datei).read_bytes(), daten)
+        quelle.write_bytes(b"[]")
+        self.assertIn("Export fehlgeschlagen", lauf().stderr)
 
     def test_kompatibilitaet(self):
         for unten, oben in [(0, 0), (120, 0), (0, 125), (120, 125), (120, 120)]:

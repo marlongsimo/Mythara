@@ -254,7 +254,10 @@ export function fensterProbe(): FensterDef { return { id: "probe", titel: "Serve
   { art: "bild", ding: "ring_waage", hoehe: 64 }, { art: "trenner" },
   { art: "liste", id: "wahl", wahl: true, eintraege: [{ id: "a", text: "Erste Wahl | First choice" }, { id: "b", text: "Zweite Wahl | Second choice", rechts: "×2" }] },
   { art: "eingabe", id: "menge", text: "Menge | Amount", wert: 1, zahl: true, min: 1, max: 99 },
-  { art: "reihe", teile: [{ art: "knopf", id: "ok", text: "Übernehmen | Apply", stil: "haupt" }, { art: "knopf", id: "ab", text: "Schließen | Close", stil: "neben", zu: true }] }] }; }
+  { art: "knopf", id: "ok", text: "Übernehmen | Apply", stil: "haupt" }
+  ], seiten: [[
+  { art: "text", stil: "hinweis", text: "Übernehmen zeigt die Auswahl im Systemchat. Zurück führt wieder zur Eingabe. | Apply displays your selection in system chat. Back returns to the form." },
+  { art: "reihe", teile: [{ art: "knopf", id: "bestaetigen", text: "Übernehmen | Apply", stil: "haupt" }, { art: "knopf", id: "ab", text: "Schließen | Close", stil: "neben", zu: true }] }]] }; }
 /** Der Spieler läuft selbst oder wählt ein Ziel (index.ts): ein laufender Auftrag endet */
 export function auftragStop(nutzer: string): void { auftraege.stop(nutzer); }
 /** Heilende Stellen: wann zuletzt gebetet (Stelle:Konto → Zeit) */
@@ -283,7 +286,9 @@ const senden = (s: Spieler, m: object): boolean => { if (s.ws.readyState === Web
 const eventGesehen = new WeakMap<Spieler, string>();
 setInterval(() => {
   if (!spieler.size) return;
-  const text = spielschalter().eventText;
+  const { eventText, xpMal, lohnMal } = spielschalter();
+  const text = eventText?.split(" | ").map((teil, i) => teil + (xpMal ? " · XP ×" + xpMal : "")
+    + (lohnMal ? (i ? " · Rewards ×" : " · Lohn ×") + lohnMal : "")).join(" | ");
   for (const s of spieler) {
     if (!text) eventGesehen.delete(s);
     else if (eventGesehen.get(s) !== text && senden(s, { t: "chat", kanal: "system", text, zeit: Date.now() }))

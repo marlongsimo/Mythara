@@ -6,6 +6,7 @@
  * Schritte (Bit i = schritte[i]): odo · zaun1–3 · rute1–4 · abgabe · beobachten · kampf (Zähler 0–3).
  * Ältere Stände (bis 26.11.2026: "angenommen", "spuren_Z_R", "abgabe", "beobachten", "kampf_N", "bereit") übersetzt alt() beim Laden.
  */
+import { questAblauf } from "./quest_ablauf";
 import { questInhalt } from "./quest_inhalt";
 import type { QuestDef, QuestObjekt, Sperre, Bed } from "./questbau";
 
@@ -13,8 +14,6 @@ export const Q2 = "osthof_der_stille_rain";
 /** Der Moosrain (Mitte, Weltfelder) und wie nah man zum Untersuchen der Mooshocker sein muss */
 export const MOOSRAIN: [number, number] = [6578, 6411];
 export const MOOSRAIN_WEIT = 22;
-
-const ZAUN = ["zaun1", "zaun2", "zaun3"], RUTEN = ["rute1", "rute2", "rute3", "rute4"], SPUREN = [...ZAUN, ...RUTEN];
 /* die dritte Bruchstelle verrät, wohin die Spuren führen */
 const SPUREN_TEXT = " Die Spuren führen zum Moosrain. Die Tiere sind nicht auf Beute aus – sie suchen feuchte, geschützte Stellen.";
 const NEU: Bed = { phase: ["neu"] }, FERTIG: Bed = { phase: ["fertig"] };
@@ -35,9 +34,7 @@ function alt(s: string): string | null {
   if (s === "abgabe") return "auftrag_255"; if (s === "beobachten") return "auftrag_511";
   const k = /^kampf_([0-2])$/.exec(s); if (k) return `auftrag_1023` + (Number(k[1]) ? `_${k[1]}` : "");
   if (s === "bereit") return "auftrag_2047_3"; return null; }
-
-const ENDE = "tschuess";
-const { buch, schritte } = questInhalt(Q2);
+const { buch } = questInhalt(Q2);
 export const QUEST2: QuestDef = {
   id: Q2, ...buch,
   geber: "brida", abgabe: "odo",
@@ -48,14 +45,7 @@ export const QUEST2: QuestDef = {
     { id: "odo", name: "Odo Kern", modell: "npc.alter_bauer", x: 6546.5, y: 6441.5, blick: [0, -1] },
     { id: "wenzel", name: "Wenzel", modell: "npc.junge", x: 6544.5, y: 6443.5, blick: [1, 0] },
   ],
-  schritte: [
-    { id: "odo", ...schritte["odo"], ereignis: { art: "antwort" }, bei: "odo", wo: "odo" },
-    ...ZAUN.map((id) => ({ id, ...schritte[id], ereignis: { art: "objekt" as const, id }, nach: ["odo"], gruppe: "zaun" })),
-    ...RUTEN.map((id) => ({ id, ...schritte[id], ereignis: { art: "objekt" as const, id }, nach: ["odo"], gruppe: "ruten" })),
-    { id: "abgabe", ...schritte["abgabe"], ereignis: { art: "antwort" }, nach: SPUREN, bei: "odo", wo: "odo" },
-    { id: "beobachten", ...schritte["beobachten"], ereignis: { art: "untersuchen", ziel: "mooshocker", bei: [MOOSRAIN[0], MOOSRAIN[1], MOOSRAIN_WEIT] }, nach: ["abgabe"], wo: MOOSRAIN },
-    { id: "kampf", ...schritte["kampf"], ereignis: { art: "erlegen", typ: "mooshocker" }, anzahl: 3, nach: ["beobachten"], wo: MOOSRAIN },
-  ],
+  ...questAblauf(Q2),
   objekte: [
     /* drei Bruchstellen auf dem Weg vom Hofrain zum Moosrain, vier Rutenbündel am Feldweg */
     zaun("zaun1", "Bruchstelle am Weg", 6556.5, 6428.5, "Der Pfahl ist nicht sauber gebrochen. Er wurde samt Wurzel aus dem Boden gedrückt. Am Holz klebt feuchtes Moos – etwas Schweres hat sich dagegengelehnt."),
@@ -63,54 +53,6 @@ export const QUEST2: QuestDef = {
     zaun("zaun3", "Bruchstelle am Feldrand", 6560.5, 6409.5, "Im Gras liegt ein zusammengedrücktes Moospolster, daneben kurze Schleifspuren. Hier hat etwas geruht und seinen Panzer an der rauen Fläche gerieben." + SPUREN_TEXT),
     rute("rute1", 6543.5, 6437.5), rute("rute2", 6551.5, 6435.5), rute("rute3", 6559.5, 6431.5), rute("rute4", 6566.5, 6426.5),
   ],
-  dialoge: {
-    brida: {
-      reden: [
-        { wenn: NEU, zeilen: ["Du gehst nach Osten? Dann habe ich etwas für dich. Odo Kern vom Osthof hat um Hilfe gebeten. Kein Hilferuf, eher eine Bitte, die er nicht allein erledigt bekommt.",
-          "Am Hofrain ist die Einfriedung an mehreren Stellen offen. Er schreibt von seltsamen Spuren und kleinen Tieren, die sich dort breitmachen. Nimm den Weg zum Osthof und melde dich bei ihm."],
-          antworten: ["gefahr", "annehmen", "spaeter"] },
-        { wenn: FERTIG, zeilen: ["Odo hat mir geschrieben. Der Zaun steht wieder – und er sagt, du hättest dir die Dinge erst angesehen, bevor du draufgehauen hast. Gut so."], antworten: [ENDE] },
-        { zeilen: ["Odo Kern wartet am Hofrain im Osthof. Nimm den Weg durch den Kreuzwald nach Osten – und sag ihm, dass Brida dich schickt."], antworten: [ENDE] },
-      ],
-      optionen: [
-        { id: "gefahr", text: "Sind dort gefährliche Kreaturen?", folge: [{ f: { weiter: true, zeilen: ["Nicht nach allem, was ich gehört habe. Sie sollen zäh sein und sich kaum vertreiben lassen. Aber sie jagen niemanden. Odo wird dir zeigen, worauf du achten musst."] } }] },
-        { id: "annehmen", text: "Ich sehe nach. (Quest annehmen)", folge: [{ f: { start: true, zeilen: ["Sag ihm, dass Brida dich geschickt hat. Und sieh dir die Dinge erst an, bevor du draufhaust."] } }] },
-        { id: "spaeter", text: "Jetzt nicht.", folge: [{ f: { anbieten: true, zeilen: ["Wie du meinst. Ich stehe hier am Wegposten, falls du es dir anders überlegst."] } }] },
-        { id: ENDE, text: "Auf Wiedersehen.", folge: [{ f: { zeilen: ["Gute Wege."] } }] },
-      ],
-    },
-    odo: {
-      reden: [
-        { wenn: NEU, zeilen: ["Der Zaun macht mir Sorgen, aber das ist meine Sache. Wenn du helfen willst – in der Waldmark am Wegposten weiß Brida Bescheid."], antworten: [ENDE] },
-        { wenn: FERTIG, zeilen: ["Die Ruten halten. Und wenn du deine Waffen ausprobieren willst – die Mooshocker sind am Moosrain. Sie lassen dir Zeit, deinen eigenen Takt zu finden."], antworten: [ENDE] },
-        { wenn: { offen: ["odo"] }, zeilen: ["Brida hat dich also geschickt. Gut. Sieh dich um: Der Rain war gestern noch geschlossen. Heute kann man an drei Stellen hindurchgehen.",
-          "Keine Stiefelspuren, keine Hufe. Nur runde Schleifspuren im feuchten Boden und Moos, das an den Steinen abgerieben wurde. Die Mooshocker sind wieder da."], antworten: ["mooshocker", "auftrag"] },
-        { wenn: { alle: true }, zeilen: ["Du hast sie aus dem Zaunbereich vertrieben. Gut. Die Ruten halten jetzt, und die Tiere werden sich wieder an den Steinrändern sammeln."], antworten: ["wieder", "lohn"] },
-        { wenn: { erledigt: SPUREN, offen: ["abgabe"] }, zeilen: ["Du hast die Ruten? Und die Bruchstellen angesehen?"], antworten: ["abgeben"] },
-        { wenn: { offen: ["abgabe"] }, zeilen: ["Sieh dir die drei Bruchstellen an ({n:zaun}) und bring mir vier Bündel Weidenruten vom Feldweg ({n:ruten}). Dann sichern wir den Zaun."], antworten: [ENDE] },
-        { wenn: { offen: ["beobachten"] }, zeilen: ["Geh zum Moosrain, nordöstlich der Windmühle. Sieh dir einen der Mooshocker genau an, bevor du etwas tust."], antworten: [ENDE] },
-        { zeilen: ["Sie greifen dich nicht an, solange du sie in Ruhe lässt. Vertreib drei von ihnen aus dem Zaunbereich ({n:kampf})."], antworten: [ENDE] },
-      ],
-      optionen: [
-        { id: "mooshocker", text: "Mooshocker?", folge: [{ f: { weiter: true, zeilen: ["So nennen wir sie. Kleine, gedrungene Tiere mit einem Rücken wie ein alter Stein. Sie sind langsam, aber wenn sie sich einmal festgesetzt haben, rücken sie nicht freiwillig ab."] } }] },
-        { id: "auftrag", text: "Was soll ich tun?", folge: [{ f: { erledige: ["odo"], zeilen: ["Sieh dir die drei Bruchstellen an – eine am Weg, eine bei den Steinen, eine am Feldrand. Dann bring mir vier brauchbare Bündel Weidenruten vom Rand des Feldwegs. Damit können wir den Zaun vorläufig sichern."] } }] },
-        { id: "abgeben", text: "Die Weidenruten übergeben.", folge: [{ f: { erledige: ["abgabe"], zeilen: ["Das reicht. Die Ruten halten die Pfähle nicht für immer, aber bis morgen. Jetzt fehlt nur noch, dass die Mooshocker den Rain wieder freigeben.",
-          "Geh zum Moosrain, nordöstlich der Windmühle, und sieh dir einen von ihnen genau an. Sie greifen nicht von selbst an."] } }] },
-        { id: "wieder", text: "Kommen sie wieder?", folge: [{ f: { weiter: true, zeilen: ["Sicher. Der Moosrain gehört nicht nur uns. Wenn es feucht wird, ziehen sie wieder her. Lass sie dort. Auf dem Feld brauchen wir sie nicht, aber ausrotten müssen wir sie auch nicht."] } }] },
-        { id: "lohn", text: "Dann ist meine Arbeit hier getan.", folge: [{ f: { abschluss: true, zeilen: ["Du hast heute mehr gelernt als nur, wie man einen Zaun flickt. Wenn du deine Waffen ausprobieren willst, findest du sie dort draußen wieder. Sie sind zäh – aber sie lassen dir Zeit, deinen eigenen Takt zu finden.",
-          "Nimm das hier. Nicht viel, aber ein fairer Lohn. Und wenn du wieder im Osthof bist, weißt du jetzt, wo du mich findest."] } }] },
-        { id: ENDE, text: "Auf Wiedersehen.", folge: [{ f: { zeilen: ["Bis bald."] } }] },
-      ],
-    },
-    wenzel: {
-      reden: [
-        { wenn: { zaehler: { schritt: "kampf", min: 1 } }, zeilen: ["Ich hab's gesehen! Du hast dich von dem Stein mit Gras darauf nicht überraschen lassen. Das erzähl ich Odo.",
-          "Wenn sie sich zusammenrollen, sehen sie aus wie ein Stein mit Gras darauf. Mein Bruder hat einmal einen aufgehoben. Der Stein hat ihn gebissen."], antworten: [ENDE] },
-        { zeilen: ["Wenn sie sich zusammenrollen, sehen sie aus wie ein Stein mit Gras darauf. Mein Bruder hat einmal einen aufgehoben. Der Stein hat ihn gebissen."], antworten: [ENDE] },
-      ],
-      optionen: [{ id: ENDE, text: "Auf Wiedersehen.", folge: [{ f: { zeilen: ["Pass auf die Steine auf!"] } }] }],
-    },
-  },
   /* #81: wer den Rain befriedet hat, den greifen die Mooshocker danach an (MonsterDef.aggressivNach in shared/config.ts) */
   schalter: { moosrain_wach: FERTIG },
   punkte: 1,

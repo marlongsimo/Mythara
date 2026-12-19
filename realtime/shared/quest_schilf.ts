@@ -11,6 +11,7 @@
  * Sammelziel „wurmacker“ (Ertrag wurm), Fischen meldet „sammeln“ mit der Fischart als Ziel („bachling“), Rezept „fisch_bachling_gebraten“ (Station Feuer),
  * Gegenstände angelrute, wurm, fisch_bachling_roh, fisch_bachling_gebraten.
  */
+import { questAblauf } from "./quest_ablauf";
 import { questInhalt } from "./quest_inhalt";
 import type { QuestDef, Bed, Geben } from "./questbau";
 import { SCHILFSEE, EBBA } from "./quest_s_orte";
@@ -21,96 +22,13 @@ export const SCHILF = "schilfsee_der_alte_hecht";
 const NEU: Bed = { phase: ["neu"] }, FERTIG: Bed = { phase: ["fertig"] }, LAEUFT: Bed = { phase: ["laeuft"] };
 /** Lambert am Mühlgraben, oberhalb der Wassermühle (Vorschlag, Welt prüft die Stelle) */
 const LAMBERT: [number, number] = [6462.5, 6687.5] /* 6463,5 · 6686,5 war im Gehraster gesperrt (Mühlengebäude) – das freie Ufer-Feld daneben (Integration, 26.11.) */, ACKER: [number, number] = [6512.5, 6440.5], GRABEN: [number, number] = [6464.5, 6688.5], FEUER: [number, number] = [6442, 6687.9];
-const RUTE: Geben[] = [{ g: "angelrute", name: "Lamberts alte Angelrute", fehlt: true, gleich: "^angelrute" }];
-const HILFE = ["Würmer zuerst. Auf den Äckern am Osthof, wo die Erde schwer ist. Drei Hände voll.",
-  "Dann hierher, an den Graben. Rute rein, Wurm dran, warten. Drei Bachlinge.", "Einen davon bratest du am Erntefeuer auf dem Dorfplatz. Und den bringst du mir. Ich hab Hunger."];
-const WUERMER: Geben[] = Array.from({ length: 20 }, () => ({ g: "wurm", name: "ein Wurm" }));
-const HILFE_HECHT = ["Drei Mühlbarsche. Lebend, als Köder. Der Alte frisst keine Würmer, der ist nicht dumm.",
-  "Dann an den Steg. Und warten. Lange. Er beißt, wenn er will, nicht wenn du willst.", "Hast du ihn – zeig ihn Lambert in Weidenhain. Sonst glaubt der mir wieder nicht. Dann kommt er an meine Wand."];
 
-const { buch, schritte } = questInhalt(SCHILF);
+const { buch } = questInhalt(SCHILF);
 export const QUEST_SCHILF: QuestDef = {
   id: SCHILF, ...buch,
   geber: "lambert", abgabe: "ebba",
   figuren: [{ id: "lambert", name: "Lambert Schilf", modell: "npc.lambert", x: LAMBERT[0], y: LAMBERT[1], blick: [1, 0] }, EBBA],
-  voraussetzungen: [{ text: "„Die gesperrte Straße“ abgeschlossen", wenn: { quest: { id: "die_gesperrte_strasse", phase: ["fertig"] } } }],
-  schritte: [
-    /* „Der alte Hecht“ – die alten Schritte dieser Kennung, vorn in alter Reihenfolge */
-    { id: "koeder", ...schritte["koeder"], ereignis: { art: "sammeln", ziel: "muehlbarsch" }, anzahl: 3, nach: ["kosten"], wo: SCHILFSEE.steg },
-    { id: "hecht", ...schritte["hecht"], ereignis: { art: "sammeln", ziel: "alter_hecht" }, nach: ["koeder"], wo: SCHILFSEE.steg },
-    { id: "lambert", ...schritte["lambert"], ereignis: { art: "antwort" }, nach: ["hecht"], bei: "lambert", wo: "lambert" },
-    /* früher „Schilf und Schnur“ (weidenhain_schilf_und_schnur) – in der Geschichte zuerst, hier hinten angehängt (Umrechnung #307) */
-    { id: "wuermer", ...schritte["wuermer"], ereignis: { art: "sammeln", ziel: "wurmacker" }, anzahl: 3, wo: ACKER },
-    { id: "fang", ...schritte["fang"], ereignis: { art: "sammeln", ziel: "bachling" }, anzahl: 3, nach: ["wuermer"], wo: GRABEN },
-    { id: "braten", ...schritte["braten"], ereignis: { art: "herstellen", rezept: "fisch_bachling_gebraten" }, nach: ["fang"], wo: FEUER },
-    /* neu beim Umbau: früher die Abgabe von „Schilf und Schnur“ („(abgabe)“ in nimmtAuf) */
-    { id: "kosten", ...schritte["kosten"], ereignis: { art: "antwort" }, nach: ["braten"], bei: "lambert", wo: "lambert" },
-  ],
-  /* Lambert: leise, langsam, redet über Fische wie über Nachbarn. Kein Satz zu viel – der Graben hört mit. Je Schritt eine eigene Begrüßung. */
-  dialoge: {
-    lambert: {
-      reden: [
-        { wenn: { ...NEU, voraussetzungen: true }, zeilen: ["Psst.", "…", "Weg ist er. Der Dicke unter der Wurzel. Seit drei Sommern lacht er mich aus."],
-          antworten: ["annehmen", "wer", "spaeter"] },
-        { wenn: NEU, zeilen: ["Psst. Du machst die Fische nervös.", "Wie bist du überhaupt hergekommen? Die Straße war doch gesperrt."], antworten: ["wer", "tschuess"] },
-        { wenn: { ...LAEUFT, erledigt: ["hecht"], offen: ["lambert"], hat: "alter_hecht" }, zeilen: ["Psst. …Was trägst du da?"], antworten: ["hecht_zeigen", "tschuess"] },
-        { wenn: { ...LAEUFT, erledigt: ["lambert"] }, zeilen: ["Bring ihn Ebba. Bevor ich es mir anders überlege und ihn selber an die Wand häng."], antworten: ["tschuess"] },
-        { wenn: { ...LAEUFT, erledigt: ["kosten"] }, zeilen: ["Der Schilfsee, südlich, abseits der Straße. Ebba Ried. Die mit dem Hecht.", "Sie erzählt Lügen über einen Fisch. Vielleicht sind's keine. Sieh nach."],
-          antworten: ["tschuess"] },
-        { wenn: FERTIG, zeilen: ["Na. Beißen sie?", "Im Graben die Bachlinge. Weiter unten, wo's tiefer ist, die Barsche – wenn du so weit bist. Der Dicke unter der Wurzel gehört aber mir."],
-          antworten: ["wer", "tschuess"] },
-        { wenn: { ...LAEUFT, erledigt: ["braten"], hat: "fisch_bachling_gebraten" }, zeilen: ["Riecht man bis hier. Na komm, her damit."], antworten: ["abgeben", "tschuess"] },
-        { wenn: { ...LAEUFT, erledigt: ["braten"] }, zeilen: ["Gebraten hast du ihn, sagst du. Und wo ist er?", "Gegessen? …Na, dann weißt du ja, wie er schmeckt."], antworten: ["abgeben", "tschuess"] },
-        { wenn: { erledigt: ["fang"] }, zeilen: ["Drei Stück. Nicht schlecht für den ersten Tag.", "Jetzt einen davon ans Feuer. Nicht zu nah, nicht zu lang – sonst wird er Kohle."],
-          antworten: ["hilfe", "rute", "tschuess"] },
-        { wenn: { erledigt: ["wuermer"], zaehler: { schritt: "fang", min: 1 } }, zeilen: ["Einer zappelt schon im Korb. Hab's gehört.", "Weiter. Nicht reden. Angeln."],
-          antworten: ["hilfe", "rute", "tschuess"] },
-        { wenn: { erledigt: ["wuermer"] }, zeilen: ["Gute Würmer. Fett. Die Bachlinge werden sich freuen.", "Rute ins Wasser, gleich hier am Graben. Und still sein."],
-          antworten: ["hilfe", "rute", "tschuess"] },
-        { zeilen: ["Ohne Würmer beißt hier nichts. Nicht mal ich.", "Die Äcker am Osthof. Da, wo die Erde schwer ist."], antworten: ["hilfe", "rute", "tschuess"] },
-      ],
-      optionen: [
-        { id: "annehmen", text: "Zeig mir, wie man angelt. (Quest annehmen)", folge: [{ f: { start: true, geben: RUTE, zeilen: ["Zeigen. Hm. Angeln zeigt man nicht. Angeln wartet man.",
-          "Aber gut. Erst Würmer, drei Hände voll, von den Äckern am Osthof. Dann drei Bachlinge aus dem Graben. Einen bratest du am Erntefeuer.",
-          "Und den bringst du mir. Das ist der Preis."] } }] },
-        { id: "wer", text: "Wer bist du?", folge: [
-          { wenn: FERTIG, f: { weiter: true, zeilen: ["Lambert. Schilf heißen wir, seit einer von uns im Schilf eingeschlafen ist. Mein Großvater, glaub ich.", "Jetzt kennst du den Graben fast so gut wie ich. Fast."] } },
-          { f: { weiter: true, zeilen: ["Lambert. Schilf heißen wir, seit einer von uns im Schilf eingeschlafen ist. Mein Großvater, glaub ich.",
-            "Früher hab ich Fisch nach Graufurt gebracht. Seit die Straße zu war, essen ihn die Weidenhainer selbst. Die beschweren sich nicht."] } }] },
-        { id: "spaeter", text: "Jetzt nicht.", folge: [{ f: { anbieten: true, zeilen: ["Mhm. Ich bin hier.", "Ich bin immer hier."] } }] },
-        { id: "hilfe", text: "Wie war das noch?", folge: [{ f: { weiter: true, zeilen: HILFE } }] },
-        { id: "rute", text: "Ich habe keine Angelrute.", folge: [{ f: { weiter: true, geben: RUTE, zeilen: ["Hier. Meine alte. Biegt sich, bricht aber nicht. Wie ich."],
-          nichtsZuGeben: ["Doch, hast du. Schau in den Rucksack.", "Und eine bessere gibt's nicht. Eine Rute ist eine Rute. Den Fisch fängt der, der sie hält."] } }] },
-        { id: "abgeben", text: "Den gebratenen Bachling geben.", folge: [
-          { wenn: { hat: "fisch_bachling_gebraten" }, f: { erledige: ["kosten"], nehmen: [{ g: "fisch_bachling_gebraten" }], geben: WUERMER, zeilen: ["Lambert riecht daran, beißt hinein und kaut lange. Sehr lange.",
-            "…Gut. Ein bisschen zu lang am Feuer. Aber gut.", "Würmer hast du verbraucht, hier, nimm meine.",
-            "Und wenn du was Größeres willst: Am Schilfsee, südlich, sitzt Ebba Ried. Die erzählt von einem Hecht, älter als sie. Geh hin. Ich hab zu tun."] } },
-          { f: { erledige: ["kosten"], geben: WUERMER, zeilen: ["Na gut. Ich glaub dir.", "Wer drei Bachlinge aus dem Graben holt, kann auch einen braten. Hier, Würmer für den Weg.",
-            "Und wenn du was Größeres willst: Am Schilfsee, südlich, sitzt Ebba Ried. Die erzählt von einem Hecht. Geh hin."] } }] },
-        { id: "hecht_zeigen", text: "Den alten Hecht vom Schilfsee zeigen.", wenn: { hat: "alter_hecht" }, folge: [{ f: { erledige: ["lambert"],
-          zeilen: ["Lambert steht auf. Zum ersten Mal, seit du ihn kennst.", "…Ebbas Hecht. Den gibt's wirklich.", "Sag ihr nicht, dass ich gestanden hab. Und jetzt geh. Der Dicke unter meiner Wurzel lacht schon."] } }] },
-        { id: "tschuess", text: "Auf Wiedersehen.", folge: [{ wenn: FERTIG, f: { zeilen: ["Mhm. Petri."] } }, { f: { zeilen: ["Psst."] } }] },
-      ],
-    },
-    /* Ebba: trocken, misstrauisch gegen jedes Anglerlatein – außer ihrem eigenen. */
-    ebba: {
-      reden: [
-        { wenn: FERTIG, zeilen: ["Da hängt er. Zwei Ellen. Na gut, anderthalb.", "Wenn einer fragt: Ich hab ihn müde gemacht. Du hast nur gezogen."], antworten: ["tschuess"] },
-        { wenn: { ...LAEUFT, erledigt: ["lambert"], hat: "alter_hecht" }, zeilen: ["Lambert hat ihn gesehen? Und? Hat er geweint?"], antworten: ["abgeben", "tschuess"] },
-        { wenn: { ...LAEUFT, erledigt: ["hecht"] }, zeilen: ["DAS ist er. Das ist er! Die Narbe am Kiefer – die ist von mir.", "Zeig ihn Lambert. Sofort. Bevor er stinkt."], antworten: ["e_hilfe", "tschuess"] },
-        { wenn: { ...LAEUFT, erledigt: ["koeder"] }, zeilen: ["Gute Barsche. An den Steg. Und keinen Mucks."], antworten: ["e_hilfe", "tschuess"] },
-        { wenn: { ...LAEUFT, erledigt: ["kosten"] }, zeilen: ["Lambert schickt dich? Der alte Schweiger. Siehst du den Schatten da? Unterm Steg? Nein? Eben.",
-          "Der alte Hecht. Älter als ich. Hat meinem Vater die Rute geklaut. Und mir drei Reusen.", "Drei Mühlbarsche als Köder. Dann an den Steg. Und Geduld. Viel Geduld."], antworten: ["e_hilfe", "tschuess"] },
-        { zeilen: ["Erst angeln lernen. Lambert in Weidenhain zeigt's dir, wenn er wach ist."], antworten: ["tschuess"] },
-      ],
-      optionen: [
-        { id: "e_hilfe", text: "Wie war das noch?", folge: [{ f: { weiter: true, zeilen: HILFE_HECHT } }] },
-        { id: "abgeben", text: "Den alten Hecht geben.", wenn: { hat: "alter_hecht" }, folge: [{ f: { abschluss: true, nehmen: [{ g: "alter_hecht" }],
-          zeilen: ["Ebba hebt ihn hoch, mit beiden Armen. Lange sagt sie gar nichts.", "…An die Wand mit dir, Alter. Da kannst du mich jeden Tag ansehen.", "Hier. Würmer. Und Splitter. Und erzähl's nicht zu groß."] } }] },
-        { id: "tschuess", text: "Auf Wiedersehen.", folge: [{ f: { zeilen: ["Petri. Oder wie die da oben sagen."] } }] },
-      ],
-    },
-  },
+  ...questAblauf(SCHILF),
   /* Der alte Hecht beißt nur, solange die Quest ihn sucht (shared/fischen.ts: 1 % je Mühlbarsch am Fanggrund schilfsee_steg) */
   beute: { s3_alter_hecht: { erledigt: ["koeder"], offen: ["hecht"] } },
   schalter: { s3_trophaee: FERTIG },

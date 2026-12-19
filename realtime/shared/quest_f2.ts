@@ -7,6 +7,7 @@
  *
  * Im Spiel (shared/quests.ts) seit 27.11. (Inhalte Phase 9/10, 9c0d16bd und e7f482af). Liste: doku/quests/f-bausteine.md.
  */
+import { questAblauf } from "./quest_ablauf";
 import { questInhalt } from "./quest_inhalt";
 import type { QuestDef, Bed } from "./questbau";
 import { F1 } from "./quest_f1";
@@ -14,24 +15,13 @@ import { SALZPFANNE } from "./quest_f_orte";
 
 export const F2 = "glutsande_salz_und_feuer";
 const NEU: Bed = { phase: ["neu"] }, FERTIG: Bed = { phase: ["fertig"] }, LAEUFT: Bed = { phase: ["laeuft"] };
-const HILFE = ["Die Skorpione zuerst. Fünf. Die anderen laufen dann von allein.", "Das Pfannenblech ist durchgebrannt. Ich brauch ein neues – Schwarzeisen, das hält die Glut. Aus dem Norden, sagt man, gibt's welches im Burgfels von Grauwacht.",
-  "Am Amboss in Glutbrunn schmiedest du's, dann setzen wir's ein. Und dann sieden wir."];
 
-const { buch, schritte } = questInhalt(F2);
+const { buch } = questInhalt(F2);
 export const QUEST_F2: QuestDef = {
   id: F2, ...buch,
   geber: "ruwen",
   figuren: [{ id: "ruwen", name: "Ruwen Kehl", modell: "npcmann3d", x: SALZPFANNE.ruwen[0], y: SALZPFANNE.ruwen[1], blick: [1, 0] }],
-  voraussetzungen: [
-    { text: "„Ende des Grases“ abgeschlossen", wenn: { quest: { id: F1, phase: ["fertig"] } } },
-    { text: "Schmieden 50", wenn: { skill: { k: "schmieden", min: 50 } } },
-  ],
-  schritte: [
-    { id: "skorpione", ...schritte["skorpione"], ereignis: { art: "erlegen", typ: "glutskorpion" }, anzahl: 5, wo: SALZPFANNE.skorpione },
-    { id: "blech", ...schritte["blech"], ereignis: { art: "herstellen", rezept: "pfannenblech" }, wo: "amboss" },
-    { id: "pfanne", ...schritte["pfanne"], ereignis: { art: "objekt", id: "f2_pfanne" }, nach: ["skorpione", "blech"], wo: SALZPFANNE.pfanne },
-    { id: "sieden", ...schritte["sieden"], ereignis: { art: "objekt", id: "f2_sieden" }, nach: ["pfanne"], wo: SALZPFANNE.pfanne },
-  ],
+  ...questAblauf(F2),
   objekte: [
     { id: "f2_pfanne", name: "Siedepfanne", x: SALZPFANNE.pfanne[0], y: SALZPFANNE.pfanne[1], modell: "stelle", tat: "benutzen", tatText: "Das Blech einsetzen", weit: 3,
       braucht: { wenn: { hat: "pfannenblech" }, text: "Die große Pfanne, das Blech durchgebrannt bis auf den Rost. Ohne neues Blech siedet hier nichts." }, nehmen: [{ g: "pfannenblech" }],
@@ -41,29 +31,6 @@ export const QUEST_F2: QuestDef = {
       text: "Die Sole zischt, dampft, wird weiß an den Rändern. Ruwen kratzt die erste Kruste ab und hält sie in die Sonne. Sie glitzert.",
       schon: "Die Pfanne siedet von selbst. Ruwen passt auf.", sonst: [{ wenn: NEU, text: "Eine kalte Feuerstelle." }, { wenn: FERTIG, text: "Die Pfanne siedet." }, { wenn: { offen: ["sieden"] }, text: "Erst muss die Pfanne dicht sein." }] },
   ],
-  /* Ruwen: Salzsieder, sonnenverbrannt, flucht farbig, aber nie gemein; liebt sein Salz wie andere ihre Kinder. */
-  dialoge: {
-    ruwen: {
-      reden: [
-        { wenn: { ...NEU, voraussetzungen: true }, zeilen: ["Glutskorpione! In MEINEN Pfannen! Sie mögen die Wärme, die Biester.", "Und als ob das nicht reicht, ist mir das Blech durchgebrannt. Ohne Blech kein Salz. Ohne Salz kein Glutbrunn."], antworten: ["annehmen", "spaeter"] },
-        { wenn: NEU, zeilen: ["Salz? Hab keins. Frag die Skorpione."], antworten: ["tschuess"] },
-        { wenn: FERTIG, zeilen: ["Salz! Weißes Gold! Willst du welches? Für dich zum Freundespreis."], antworten: ["tschuess"] },
-        { wenn: { ...LAEUFT, alle: true }, zeilen: ["Riechst du das? Salz in der Luft! Komm her!"], antworten: ["fertig"] },
-        { wenn: { ...LAEUFT, erledigt: ["pfanne"] }, zeilen: ["Das Blech sitzt! Jetzt Feuer drunter. Langsam, sonst springt's."], antworten: ["tschuess"] },
-        { wenn: { ...LAEUFT, erledigt: ["skorpione", "blech"] }, zeilen: ["Skorpione weg, Blech da. Zur Pfanne, ohne Verzug!"], antworten: ["hilfe", "tschuess"] },
-        { wenn: { ...LAEUFT, erledigt: ["skorpione"] }, zeilen: ["Ruhe in den Pfannen. Hörst du? Kein Zischen. Herrlich.", "Jetzt das Blech."], antworten: ["hilfe", "tschuess"] },
-        { zeilen: ["Fünf Skorpione. Und ein Blech. Mehr will ich gar nicht."], antworten: ["hilfe", "tschuess"] },
-      ],
-      optionen: [
-        { id: "annehmen", text: "Ich bringe deine Siederei zum Laufen. (Quest annehmen)", folge: [{ f: { start: true, zeilen: ["Du? Gut! Die Skorpione sind in den hinteren Pfannen.", "Und das Blech – Schwarzeisen, zwei Barren, am Amboss. Kriegst du das hin?"] } }] },
-        { id: "spaeter", text: "Jetzt nicht.", folge: [{ f: { anbieten: true, zeilen: ["Dann wirf ich weiter Steine. Bringt nichts, tut aber gut."] } }] },
-        { id: "hilfe", text: "Wie war das noch?", folge: [{ f: { weiter: true, zeilen: HILFE } }] },
-        { id: "fertig", text: "Das erste Salz ist fertig.", folge: [{ f: { abschluss: true, zeilen: ["Ruwen nimmt eine Prise und lässt sie auf der Zunge zergehen. Er schließt die Augen.",
-          "Das ist es. Das beste Salz zwischen hier und dem Meer. Behalt, was du gesiedet hast. Ab heute verkauf ich wieder."] } }] },
-        { id: "tschuess", text: "Auf Wiedersehen.", folge: [{ f: { zeilen: ["Und tritt auf keinen Skorpion!"] } }] },
-      ],
-    },
-  },
   sperren: { herstellen: { pfannenblech: [{ wenn: { phase: ["neu", "fertig"] }, text: "Ein Pfannenblech schmiedest du nur für Ruwens Siederei." }, { wenn: { erledigt: ["blech"] }, text: "Das Blech hast du schon." }] } },
   schalter: { ruwen_salz: FERTIG },
   punkte: 2,

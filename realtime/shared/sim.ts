@@ -5,6 +5,7 @@
  *
  * Reihenfolge bei jedem Angriff (siehe treffen): 1 prüfen (Reichweite, Sicht) · 2 Trefferwurf · 3 Schadenswurf · 4 Boni · 5 Block und Schutz · 6 Leben
  */
+import { FAEHIGKEITEN } from "./faehigkeiten";
 import { ANGRIFFSCLIPS } from "./angriffsclips";
 import { Ausdauer } from "./sprint";
 const UMWEG = 4; /* Felder: so viel länger darf der Umweg eines Gegners sein */
@@ -89,7 +90,7 @@ export interface Wesen { cdS: number; ladeT: number; ladeX: number; ladeY: numbe
   /** Stilwechsel (MonsterDef.stile): der laufende Stil und seine Zeit; Verkleidung: was der Held angelegt hat (setzt der Server, MonsterDef.friedlichMit) */ stil?: number; stilT?: number; angelegt?: string[];
   /** Türen: für diesen Helden gesperrte Felder (Rechenfelder x0, y0, x1, y1) mit Text; wann zuletzt gemeldet */ sperren?: { f: number[]; t: string }[]; sperrZ?: number;
   /** #212 Filmmodus: Statist eines Admins – keine Beute, keine XP, kein Sieg, zählt nirgends; tötet keinen Helden */ statist?: boolean;
-  /** Spezialangriff (shared/spezial.ts, Etappe 1): Energie 0–100, nächster Angriff markiert, Sekunden seit dem letzten Zuwachs; Verteidigung gesenkt bis (Rest in s, Steingolembogen) */ spezE?: number; /** Filmmodus (Admin-Welt, nur gesetzt über film_spezial): dieser Spezialangriff geht immer, ohne Waffe, Ladung und Energie */ filmSpezial?: SpezialId; /** Filmmodus (Admin-Welt): verliert keine Lebenspunkte */ filmGott?: boolean; /** Filmmodus (Admin-Welt): greift den nächsten Gegner selbst an */ filmAngriff?: boolean; spezMark?: boolean; spezT?: number; senkT?: number; /** Arkan-Siegel: Magie-Abwehr gesenkt, Rest in s */ mrSenkT?: number; /** Eisenschuss: Abwehrzuwachs (alle Arten) und Rest in s */ abwehrPlus?: number; abwehrPlusT?: number }
+  /** Spezialangriff (shared/spezial.ts, Etappe 1): Energie 0–100, nächster Angriff markiert, Sekunden seit dem letzten Zuwachs; Verteidigung gesenkt bis (Rest in s, Steingolembogen) */ spezE?: number; /** Filmmodus (Admin-Welt, nur gesetzt über film_spezial): dieser Spezialangriff geht immer, ohne Waffe, Ladung und Energie */ filmSpezial?: SpezialId; /** Filmmodus (Admin-Welt): verliert keine Lebenspunkte */ filmGott?: boolean; /** Filmmodus (Admin-Welt): greift den nächsten Gegner selbst an */ filmAngriff?: boolean; spezMark?: boolean; spezT?: number; senkT?: number; senkung?: number; magieSenkung?: number; /** Arkan-Siegel: Magie-Abwehr gesenkt, Rest in s */ mrSenkT?: number; /** Eisenschuss: Abwehrzuwachs (alle Arten) und Rest in s */ abwehrPlus?: number; abwehrPlusT?: number }
 export interface Geschoss { id: number; x: number; y: number; zielId: number; zx: number; zy: number; tempo: number; von: number; spec: Spec; knall: number; art: string; /** Spieltakt: noch so viele Ticks im Flug; neu = in diesem Schritt abgeschossen (erst sichtbar, dann fliegen) */ ticks?: number; neu?: boolean }
 export type Ereignis = { a: "schaden"; id: number; n: number; art?: string } | { a: "null"; id: number } | { a: "block"; id: number } | { a: "heil"; id: number; n: number } | { a: "hieb"; id: number; /** 17.12.: Bewegungsname des Angriffs (Clip im Modell) */ b?: string } | { a: "aushol"; id: number; t: number } | { a: "ep"; x: number; y: number; n: number; id?: number } | { a: "stufe"; id: number; s: number } | { a: "schleuse"; x: number; y: number } | { a: "auftauchen"; id: number; x: number; y: number } | { a: "blinzeln"; id: number; x: number; y: number } | { a: "aufstehen"; id: number; x: number; y: number } | { a: "laden"; id: number; x: number; y: number; r: number; t: number } | { a: "speien"; id: number; x: number; y: number; r: number } | { a: "anlegen"; id: number; t: number }
   /* Boss-Baukasten und Instanzen (shared/boss.ts): Felder leuchten t Sekunden vorher; neue Phase; trinkt/heilt; Boss besiegt (alle, die Schaden gemacht haben, Kampfdauer); Welle einer Kopie gefallen */
@@ -111,6 +112,7 @@ export interface Zustand { tick: number; phase: "lauf" | "sieg"; zeit: number; s
 /** Sicherheit 16.12.: so weit (Felder) darf ein Laufziel höchstens vom Helden entfernt sein */
 export const LAUF_WEIT_MAX = 200;
 export class Sim {
+  eventXpMal = 1; /** Serverereignisse skalieren nur neu erworbene Kampf-XP. */
   /** Takt dieser Simulation (s je Schritt): beim Anlegen der globale (config DT); Kampagnenkämpfe auf dem Server behalten 1/20 auch im Spieltakt der Welt */
   dt = DT;
   /** Schritte je Sekunde für diese Simulation setzen (vor dem ersten Schritt) */
@@ -376,7 +378,7 @@ export class Sim {
       if (nur && von && von.held && art !== "dauer" && kampfartVon !== nur) { this.ev.push({ a: "text", id: z.id, t: NUR_ART[nur] }); return; } /* #190 Übungspuppe: andere Kampfart geht ins Leere */
       if (von && von.held && art !== "dauer") { const kampfart = kampfartVon; this.ev.push({ a: "treffer", typ: z.typ, von: von.id, art: kampfart });
         if (!this.ohneWertung && von.kw && von.xpNeu && von.zielscheibeFrei && kampfart === "fern" && levelAus(von.kw.skills.fernkampf || 0, "fernkampf") < ZIELSCHEIBE_BIS) { const ziel = xpZiel("fern", von.kw.stil), rest = von.xpRest || (von.xpRest = { ...NULL_XP });
-          for (const k of SKILLS) { const rate = ziel[k] || 0; if (!rate) continue; rest[k] += m * rate; const n = Math.floor(rest[k] + 1e-9); if (n) { rest[k] -= n; von.xpNeu[k] += n; von.kw.skills[k] += n; } } } }
+          for (const k of SKILLS) { const rate = ziel[k] || 0; if (!rate) continue; rest[k] += m * rate * this.eventXpMal; const n = Math.floor(rest[k] + 1e-9); if (n) { rest[k] -= n; von.xpNeu[k] += n; von.kw.skills[k] += n; } } } }
       this.ev.push({ a: "schaden", id: z.id, n: m }); z.lp = z.max; return; }
     if (z.schutz > 0) { const a = Math.min(z.schutz, m); z.schutz -= a; m -= a; if (m <= 0) { this.ev.push({ a: "block", id: z.id }); return; } }
     if (this.weltZeit && !z.held && !z.statist && !this.ohneWertung && von && von.held) { const a = this.anteile.get(z.id) || new Map<number, number>(); a.set(von.id, (a.get(von.id) || 0) + Math.min(m, Math.max(0, z.lp))); this.anteile.set(z.id, a); } /* Schadensanteil für die EP */
@@ -384,7 +386,7 @@ export class Sim {
       /* v3: XP je tatsächlich abgezogenem Lebenspunkt nach Stil (z. B. 4 Geschick, oder je 1,33 an drei Skills) plus 1,33 LP-XP; Bruchteile bleiben als Rest stehen, gebucht werden ganze XP */
       const rest = von.xpRest || (von.xpRest = { ...NULL_XP });
       const mal = von.jagdTyp && von.jagdTyp === z.typ ? JAGD_XP_MAL : 1; /* Jagdauftrag (Etappe 1): ×1,5 Kampf-XP je Treffer am Auftragsgegner */
-      for (const k of SKILLS) { const rate = (ziel[k] || 0) + (k === "lp" ? LP_XP_JE_SCHADEN : 0); if (!rate) continue; rest[k] += echt * rate * mal; const n = Math.floor(rest[k] + 1e-9); if (n) { rest[k] -= n; von.xpNeu[k] += n; von.kw.skills[k] += n; } } }
+      for (const k of SKILLS) { const rate = (ziel[k] || 0) + (k === "lp" ? LP_XP_JE_SCHADEN : 0); if (!rate) continue; rest[k] += echt * rate * mal * this.eventXpMal; const n = Math.floor(rest[k] + 1e-9); if (n) { rest[k] -= n; von.xpNeu[k] += n; von.kw.skills[k] += n; } } }
     z.lp -= m; z.ruhe = 0; this.ev.push(art ? { a: "schaden", id: z.id, n: m, art } : { a: "schaden", id: z.id, n: m });
     if (z.held && z.kw && z.kw.set && !art && z.lp > 0 && this.zf() < z.kw.set.chance) this.heilen(z, Math.round(m * z.kw.set.anteil)); /* Set-Bonus (Phase 5d, Rabenset): ein Treffer, der Schaden macht, heilt mit chance um anteil – nie über das Leben */
     if (!z.held) { z.wach = true; if (von && von.held && !z.zielId) z.zielId = von.id; this.wecken(z); }
@@ -432,8 +434,8 @@ export class Sim {
       const v2a = this.v2Von(von), v2z = this.v2Von(z), V2a = v2a ? gegnerWerte(v2a, s.art as Art) : undefined, V2z = v2z ? gegnerWerte(v2z, "nah") : undefined; /* v3: Gegner nach denselben Regeln wie die Helden (Skills + Ausrüstung) */
       let a = von.kw ? von.kw.angriff[s.art as Art] : V2a ? V2a.treffer / (z.kw ? 1 : 64) /* gegen alte Heldentypen ohne Skills: Trefferwurf auf die alte Skala */ : (von.held ? HELDEN[von.typ].angriff : MONSTER[von.typ].angriffswert)[s.art] + (z.kw ? 0 : SB(von).angriff);
       let d = z.kw ? z.kw.abwehr[s.art as Art] : V2z ? (V2z.abwehr[s.art as Art] ?? 0) / (von.kw ? 1 : 64) : this.wert(z).abwehr[s.art] + (von.kw ? 0 : SB(z).abwehr); if (s.art === "magie") d += (z.mrPlusT > 0 ? K.SCHUTZKREIS.magie : 0) + (z.held && this.freunde(z).some((o) => o.typ === "lichtbringer" && abstand(o, z) <= K.BEISTAND.radius) ? K.BEISTAND.magie : 0); else if (z.bruchT > 0) d -= K.DURCHBRECHEN.abwehr;
-      if (s.spezial) a *= SPEZ_GENAU; /* Etappe 2: Spezialangriff +15 % Trefferwert (relativ) */ if (z.senkT && z.senkT > 0) d *= 1 - (SPEZIAL.bruch.senkung || 0); /* Steingolembogen: alle Verteidigungen −15 % */
-      if (s.art === "magie" && z.mrSenkT && z.mrSenkT > 0) d *= 1 - (SPEZIAL.arkansiegel.magieSenkung || 0); /* Arkanum: Magie-Abwehr −10 % */ if (z.abwehrPlusT && z.abwehrPlusT > 0 && z.abwehrPlus) d += z.abwehrPlus; /* Eisenwacht: Abwehr + verursachter Schaden */
+      if (s.spezial) a *= SPEZ_GENAU; /* Etappe 2: Spezialangriff +15 % Trefferwert (relativ) */ if (z.senkT && z.senkT > 0) d *= 1 - (z.senkung ?? SPEZIAL.bruch.senkung ?? 0); /* Steingolembogen: alle Verteidigungen −15 % */
+      if (s.art === "magie" && z.mrSenkT && z.mrSenkT > 0) d *= 1 - (z.magieSenkung ?? SPEZIAL.arkansiegel.magieSenkung ?? 0); /* Arkanum: Magie-Abwehr −10 % */ if (z.abwehrPlusT && z.abwehrPlusT > 0 && z.abwehrPlus) d += z.abwehrPlus; /* Eisenwacht: Abwehr + verursachter Schaden */
       if (z.abwehrMal !== undefined) d *= z.abwehrMal; /* #160: Quest-Fassung leichter zu treffen */
       d = Math.max(0, d) / (1 - minder); // ein Block von 60 % heißt: der Verteidigungswurf reicht 2,5-mal so hoch
       const v1 = Boolean(von.kw || z.kw); /* v1: Angriffswurf Zufall(0, Angriff) gegen Blockwurf Zufall(0, Verteidigung); Blockwurf ≥ Angriffswurf → geblockt */
@@ -493,28 +495,25 @@ export class Sim {
   private faehigkeit(w: Wesen, taste: Taste, ziel: Punkt): boolean {
     if (w.tot || w.betaeubt > 0 || !w.held || w.aushol > 0) return false; const D = HELDEN[w.typ], cd = taste === "q" ? "cdQ" : taste === "e" ? "cdE" : "cdR"; if (w[cd] > 0) return false;
     const richtung = Math.atan2(ziel.y - w.y, ziel.x - w.x), nahBei = (reich: number): Punkt => { const d = Math.min(reich, abstand(w, ziel)); return { x: w.x + Math.cos(richtung) * d, y: w.y + Math.sin(richtung) * d }; };
+    const aktion = FAEHIGKEITEN.helden[w.typ as keyof typeof FAEHIGKEITEN.helden][taste].aktion;
     let ok = true;
-    if (w.typ === "schildwaechter") {
-      if (taste === "q") { w.blick = richtung; this.ev.push({ a: "stoss", id: w.id }); this.sprung(w, richtung, K.STOSS.weite, (o) => { this.treffen(w, o, { grund: K.STOSS.schaden, art: "nah", wucht: true, sicher: true }); if (!o.tot) this.stossen(o, Math.cos(richtung), Math.sin(richtung), K.STOSS.zurueck); w.zielId = o.id; }); }
-      else if (taste === "e") w.bollwerk = K.BOLLWERK.dauer;
-      else { const S = K.SCHILD_GRAUWACHT; for (const o of this.feinde(w, S.radius)) if (abstand(w, o) <= S.radius) { o.spottT = S.spott; o.spottId = w.id; o.zielId = w.id; o.wach = true; } for (const o of this.freunde(w, S.radius)) if (abstand(w, o) <= S.radius) this.schutzGeben(o, S.schutz, S.schutzDauer); this.ev.push({ a: "knall", x: w.x, y: w.y, r: S.radius, farbe: "licht" }); }
-    } else if (w.typ === "elementarist") {
-      if (taste === "q") { const o = nahBei(K.FROST.reich); this.ev.push({ a: "knall", x: o.x, y: o.y, r: K.FROST.radius, farbe: "eis" }); this.flaeche(w, o, K.FROST.radius, { grund: K.FROST.schaden, art: "magie" }, (g) => this.langsam(g, K.FROST.langsam, K.FROST.dauer)); }
-      else if (taste === "e") { const o = nahBei(K.DONNER.reich); this.ev.push({ a: "knall", x: o.x, y: o.y, r: K.DONNER.radius, farbe: "blitz" }); this.flaeche(w, o, K.DONNER.radius, { grund: K.DONNER.schaden, art: "magie" }, (g) => this.stossen(g, g.x - o.x || 0.01, g.y - o.y, K.DONNER.zurueck)); }
-      else this.schuss(w, null, nahBei(K.GLUT.reich), K.GLUT.flug, { grund: K.GLUT.schaden, art: "magie", nach: "brand" }, "feuer", K.GLUT.radius);
-    } else if (w.typ === "lichtbringer") {
-      if (taste === "q") { const g = this.nach(w.zielId), z = g && !g.tot && g.team === w.team && abstand(w, g) <= K.WORT.reich ? g : this.schwaechster(w, K.WORT.reich); if (!z) ok = false; else this.heilen(z, K.WORT.heilung, w); }
-      else if (taste === "e") { const S = K.SCHUTZKREIS; for (const o of this.freunde(w, S.radius)) if (abstand(w, o) <= S.radius) { this.schutzGeben(o, S.schutz, S.dauer); o.mrPlusT = S.dauer; } this.ev.push({ a: "knall", x: w.x, y: w.y, r: S.radius, farbe: "licht" }); }
-      else { const S = K.GOETTLICH; for (const o of this.freunde(w, S.radius)) if (abstand(w, o) <= S.radius) this.heilen(o, o.max * S.anteil, w); for (const o of this.feinde(w, S.radius)) if (abstand(w, o) <= S.radius && this.untot(o)) this.abziehen(o, S.heilig, w, "licht"); this.ev.push({ a: "knall", x: w.x, y: w.y, r: S.radius, farbe: "licht" }); }
-    } else if (w.typ === "assassine") {
-      if (taste === "q") { const z = this.zielBei(w, ziel, K.STICH.weite); if (!z) ok = false; else { const hin = Math.atan2(z.y - w.y, z.x - w.x); let d = Math.abs(Math.atan2(w.y - z.y, w.x - z.x) - z.blick) % (2 * Math.PI); if (d > Math.PI) d = 2 * Math.PI - d; const hinten = d > Math.PI * 2 / 3;
+    if (aktion === "STOSS") { w.blick = richtung; this.ev.push({ a: "stoss", id: w.id }); this.sprung(w, richtung, K.STOSS.weite, (o) => { this.treffen(w, o, { grund: K.STOSS.schaden, art: "nah", wucht: true, sicher: true }); if (!o.tot) this.stossen(o, Math.cos(richtung), Math.sin(richtung), K.STOSS.zurueck); w.zielId = o.id; }); }
+    else if (aktion === "BOLLWERK") w.bollwerk = K.BOLLWERK.dauer;
+    else if (aktion === "SCHILD_GRAUWACHT") { const S = K.SCHILD_GRAUWACHT; for (const o of this.feinde(w, S.radius)) if (abstand(w, o) <= S.radius) { o.spottT = S.spott; o.spottId = w.id; o.zielId = w.id; o.wach = true; } for (const o of this.freunde(w, S.radius)) if (abstand(w, o) <= S.radius) this.schutzGeben(o, S.schutz, S.schutzDauer); this.ev.push({ a: "knall", x: w.x, y: w.y, r: S.radius, farbe: "licht" }); }
+    else if (aktion === "FROST") { const o = nahBei(K.FROST.reich); this.ev.push({ a: "knall", x: o.x, y: o.y, r: K.FROST.radius, farbe: "eis" }); this.flaeche(w, o, K.FROST.radius, { grund: K.FROST.schaden, art: "magie" }, (g) => this.langsam(g, K.FROST.langsam, K.FROST.dauer)); }
+    else if (aktion === "DONNER") { const o = nahBei(K.DONNER.reich); this.ev.push({ a: "knall", x: o.x, y: o.y, r: K.DONNER.radius, farbe: "blitz" }); this.flaeche(w, o, K.DONNER.radius, { grund: K.DONNER.schaden, art: "magie" }, (g) => this.stossen(g, g.x - o.x || 0.01, g.y - o.y, K.DONNER.zurueck)); }
+    else if (aktion === "GLUT") this.schuss(w, null, nahBei(K.GLUT.reich), K.GLUT.flug, { grund: K.GLUT.schaden, art: "magie", nach: "brand" }, "feuer", K.GLUT.radius);
+    else if (aktion === "WORT") { const g = this.nach(w.zielId), z = g && !g.tot && g.team === w.team && abstand(w, g) <= K.WORT.reich ? g : this.schwaechster(w, K.WORT.reich); if (!z) ok = false; else this.heilen(z, K.WORT.heilung, w); }
+    else if (aktion === "SCHUTZKREIS") { const S = K.SCHUTZKREIS; for (const o of this.freunde(w, S.radius)) if (abstand(w, o) <= S.radius) { this.schutzGeben(o, S.schutz, S.dauer); o.mrPlusT = S.dauer; } this.ev.push({ a: "knall", x: w.x, y: w.y, r: S.radius, farbe: "licht" }); }
+    else if (aktion === "GOETTLICH") { const S = K.GOETTLICH; for (const o of this.freunde(w, S.radius)) if (abstand(w, o) <= S.radius) this.heilen(o, o.max * S.anteil, w); for (const o of this.feinde(w, S.radius)) if (abstand(w, o) <= S.radius && this.untot(o)) this.abziehen(o, S.heilig, w, "licht"); this.ev.push({ a: "knall", x: w.x, y: w.y, r: S.radius, farbe: "licht" }); }
+    else if (aktion === "STICH") { const z = this.zielBei(w, ziel, K.STICH.weite); if (!z) ok = false; else { const hin = Math.atan2(z.y - w.y, z.x - w.x); let d = Math.abs(Math.atan2(w.y - z.y, w.x - z.x) - z.blick) % (2 * Math.PI); if (d > Math.PI) d = 2 * Math.PI - d; const hinten = d > Math.PI * 2 / 3;
           this.sprung(w, hin, Math.max(0, abstand(w, z) - w.r - z.r - 0.1)); w.blick = hin; this.ev.push({ a: "stoss", id: w.id }); this.treffen(w, z, { grund: K.STICH.schaden * (hinten ? 1 + K.STICH.hinten : 1), art: "nah", sicher: true }); if (hinten) this.ev.push({ a: "text", id: z.id, t: "von hinten" }); w.zielId = z.id; } }
-      else if (taste === "e") { w.giftHiebe = K.GIFT.hiebe; this.ev.push({ a: "text", id: w.id, t: "Giftklinge" }); }
-      else { const z = this.zielBei(w, ziel, K.HINRICHTUNG.reich); if (!z) ok = false; else { const H = K.HINRICHTUNG, mehr = z.lp / z.max < H.unter && !(MONSTER[z.typ] && MONSTER[z.typ].boss); w.blick = Math.atan2(z.y - w.y, z.x - w.x); this.ev.push({ a: "hieb", id: w.id }); this.treffen(w, z, { grund: H.schaden * (mehr ? 1 + H.plus : 1), art: "nah", sicher: true }); } }
-    } else if (w.typ === "kopfgeldjaeger") {
-      const z = this.zielBei(w, ziel, taste === "q" ? K.MAL.reich : HELDEN[w.typ].modi[0].reich); if (!z) ok = false;
-      else if (taste === "q") { for (const o of this.wesen) o.malT = 0; z.malT = K.MAL.dauer; w.zielId = z.id; this.ev.push({ a: "text", id: z.id, t: "Jägermal" }); }
-      else if (taste === "e") { w.blick = Math.atan2(z.y - w.y, z.x - w.x); this.schuss(w, z, z, 20, { grund: K.BOLZEN.schaden, art: "fern", mal: K.MAL.plus, nach: "laehmen" }, "bolzen"); }
+    else if (aktion === "GIFT") { w.giftHiebe = K.GIFT.hiebe; this.ev.push({ a: "text", id: w.id, t: "Giftklinge" }); }
+    else if (aktion === "HINRICHTUNG") { const z = this.zielBei(w, ziel, K.HINRICHTUNG.reich); if (!z) ok = false; else { const H = K.HINRICHTUNG, mehr = z.lp / z.max < H.unter && !(MONSTER[z.typ] && MONSTER[z.typ].boss); w.blick = Math.atan2(z.y - w.y, z.x - w.x); this.ev.push({ a: "hieb", id: w.id }); this.treffen(w, z, { grund: H.schaden * (mehr ? 1 + H.plus : 1), art: "nah", sicher: true }); } }
+    else {
+      const z = this.zielBei(w, ziel, aktion === "MAL" ? K.MAL.reich : HELDEN[w.typ].modi[0].reich); if (!z) ok = false;
+      else if (aktion === "MAL") { for (const o of this.wesen) o.malT = 0; z.malT = K.MAL.dauer; w.zielId = z.id; this.ev.push({ a: "text", id: z.id, t: "Jägermal" }); }
+      else if (aktion === "BOLZEN") { w.blick = Math.atan2(z.y - w.y, z.x - w.x); this.schuss(w, z, z, 20, { grund: K.BOLZEN.schaden, art: "fern", mal: K.MAL.plus, nach: "laehmen" }, "bolzen"); }
       else { const E = K.ERLEGEN; w.blick = Math.atan2(z.y - w.y, z.x - w.x); this.schuss(w, z, z, 24, { grund: E.schaden * (z.lp / z.max < E.unter ? 1 + E.plus : 1), art: "fern", mal: E.mal, sicher: true }, "erlegen"); }
     }
     if (ok) w[cd] = D[taste].zeit * (1 - SB(w).abklingen); return ok;
@@ -556,8 +555,8 @@ export class Sim {
     if (S.zweiter && !z.tot) { this.abziehen(z, m, von); this.ev.push({ a: "text", id: von.id, t: S.name }); } /* Wirbelwind: zweiter Stoß gleich danach, selber Schaden */
     if (z.tot) return;
     if (S.fest) { this.langsam(z, 1, S.fest); z.pfad = []; this.ev.push({ a: "ranken", id: z.id, t: S.fest }); }
-    if (S.senkung && S.dauer) { z.senkT = S.dauer; this.ev.push({ a: "bruch", id: z.id, t: S.dauer }); }
-    if (S.magieSenkung && S.magieDauer) { z.mrSenkT = S.magieDauer; this.ev.push({ a: "text", id: z.id, t: S.name }); } /* Arkan-Siegel */
+    if (S.senkung && S.dauer) { z.senkT = S.dauer; z.senkung = S.senkung; this.ev.push({ a: "bruch", id: z.id, t: S.dauer }); }
+    if (S.magieSenkung && S.magieDauer) { z.mrSenkT = S.magieDauer; z.magieSenkung = S.magieSenkung; this.ev.push({ a: "text", id: z.id, t: S.name }); } /* Arkan-Siegel */
     if (S.abwehrDauer && n > 0) { von.abwehrPlus = n; von.abwehrPlusT = S.abwehrDauer; this.ev.push({ a: "text", id: von.id, t: S.name + " +" + n }); } /* Eisenschuss: nicht stapelnd, ein neuer Treffer ersetzt */ }
   /** Was ein Treffer zusätzlich auslöst */
   private nachTreffer(von: Wesen, z: Wesen, was: string): void {
@@ -652,7 +651,7 @@ export class Sim {
         if (w.vergraben || w.auftauchen) { this.grabSchritt(w, D); continue; } /* Sand-Auftauchen (#102) */
         if (D.friedlichBei) { if (ziel && ziel.held && (ziel.schalterAn || []).includes(D.friedlichBei)) { ziel = undefined; w.zielId = 0; w.wach = false; w.pfad = []; } } /* Glocke (#102) */
         if (D.heiler && ziel) { const Hh = D.heiler; w.heilT = (w.heilT || 0) + this.dt; if (w.heilT >= Hh.alle) { /* Heiler (Grünlicht): der schwächste Verbündete in der Nähe */
-          let o: Wesen | null = null; for (const f of this.freunde(w, Hh.radius)) if (!f.held && f !== w && (!Hh.nur || f.typ === Hh.nur) && f.lp < f.max * 0.85 && abstand(w, f) <= Hh.radius && (!o || f.lp / f.max < o.lp / o.max)) o = f;
+          let o: Wesen | null = null; for (const f of this.freunde(w, Hh.radius)) if (!f.held && f !== w && (!Hh.nur || f.typ === Hh.nur) && f.lp < f.max * (Hh.unter ?? 0.85) && abstand(w, f) <= Hh.radius && (!o || f.lp / f.max < o.lp / o.max)) o = f;
           if (o) { w.heilT = 0; this.heilen(o, o.max * Hh.anteil, w); this.ev.push({ a: "text", id: w.id, t: "heilt" }); } } }
         if (D.flackern && ziel) { w.flackerT = (w.flackerT || 0) + this.dt; if (w.flackerT >= D.flackern.alle) { w.flackerT = 0; w.weg0 = this.zeit + D.flackern.dauer; this.ev.push({ a: "flackern", id: w.id, t: D.flackern.dauer }); } }
         if (D.stile && D.stile.length) this.stilSchritt(w, D, ziel);

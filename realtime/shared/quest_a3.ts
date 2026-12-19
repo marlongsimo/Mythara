@@ -4,11 +4,12 @@
  * Kupfer abbauen, Kupferbarren schmelzen, am Amboss ein Mühlenachslager schmieden (Quest-Rezept), an der Mühle einbauen, Mehl zu Grete.
  * Lohn: 5 Brot, 150 Defense-XP, 50 Splitter, 1 Questpunkt; danach dreht sich die Mühle (nur für diesen Spieler) und die Bäckerei verkauft Brot.
  */
+import { questAblauf } from "./quest_ablauf";
 import type { QuestDef, Bed } from "./questbau";
 import waldland from "./quest_waldland.json";
 
 export const A3 = "osthof_die_muehle_steht_still";
-const { buch, schritte: texte } = waldland[A3];
+const { buch } = waldland[A3];
 const NEU: Bed = { phase: ["neu"] }, FERTIG: Bed = { phase: ["fertig"] }, LAEUFT: Bed = { phase: ["laeuft"] };
 const MUEHLE: [number, number] = [6566.5, 6423.5];
 
@@ -19,14 +20,7 @@ export const QUEST_A3: QuestDef = {
     { id: "till", name: "Till Mahler", modell: "npc.junge", x: 6564.5, y: 6425.5, blick: [1, -1] },
     { id: "grete", name: "Grete Korn", modell: "npcfrau3d", x: 6439.5, y: 6450.8, blick: [0, 1] },
   ],
-  schritte: [
-    { id: "kupfer", ...texte.kupfer, ereignis: { art: "sammeln", ziel: "kupfer" }, anzahl: 4, wo: [6438.5, 6475.5] },
-    { id: "eichen", ...texte.eichen, ereignis: { art: "sammeln", ziel: "eiche" }, anzahl: 2, wo: [6411.5, 6477.5] },
-    { id: "barren", ...texte.barren, ereignis: { art: "herstellen", rezept: "barren_kupfer" }, anzahl: 2, nach: ["kupfer", "eichen"], wo: "esse" },
-    { id: "lager", ...texte.lager, ereignis: { art: "herstellen", rezept: "muehlenachslager" }, nach: ["barren"], wo: "amboss" },
-    { id: "einbau", ...texte.einbau, ereignis: { art: "objekt", id: "a3_muehle" }, nach: ["lager"] },
-    { id: "mehl", ...texte.mehl, ereignis: { art: "antwort" }, nach: ["einbau"], bei: "till" },
-  ],
+  ...questAblauf(A3),
   objekte: [
     { id: "a3_muehle", name: "Windmühle", x: MUEHLE[0], y: MUEHLE[1], modell: "stelle", tat: "benutzen", tatText: "Das Achslager einbauen", weit: 3.2,
       braucht: { wenn: { hat: "muehlenachslager" }, text: "Das alte Achslager ist gebrochen. Ohne ein neues dreht sich hier nichts." },
@@ -34,44 +28,6 @@ export const QUEST_A3: QuestDef = {
       text: "Du setzt das Lager ein, Till hält die Welle. Ein Ruck – und über euch beginnen die Flügel zu knarren. Die Mühle dreht sich wieder!",
       schon: "Die Mühle dreht sich.", sonst: [] },
   ],
-  dialoge: {
-    till: {
-      reden: [
-        { wenn: NEU, zeilen: ["Sieh dir das an. Steht still. Das Achslager ist gebrochen, und Vater ist mit dem letzten Mehl auf dem Markt in Weidenhain.",
-          "Ich soll das „bis zum Abend“ lösen. Ich hab einen Plan! Aber keine Spitzhacke. Und keine Ahnung, wie man aus Erz Metall macht."], antworten: ["annehmen", "plan", "spaeter"] },
-        { wenn: FERTIG, zeilen: ["Hörst du das? Sie mahlt! Vater wird's nicht glauben.", "Er hat übrigens Ärger mit dem Wehr in Weidenhain, schreibt er. Aber das ist eine andere Geschichte."], antworten: ["tschuess"] },
-        { wenn: { ...LAEUFT, erledigt: ["mehl"] }, zeilen: ["Bring das Mehl zu Grete! Sie wollte schon zumachen."], antworten: ["tschuess"] },
-        { wenn: { ...LAEUFT, erledigt: ["einbau"] }, zeilen: ["Sie dreht sich! Sie dreht sich wirklich! Warte – der erste Sack ist gleich voll."], antworten: ["mehlsack"] },
-        { wenn: { erledigt: ["lager"] }, zeilen: ["Das ist es! Das Lager! Schnell, an die Mühle damit – ich halt die Welle."], antworten: ["tschuess"] },
-        { wenn: { erledigt: ["barren"] }, zeilen: ["Zwei Barren! Jetzt an den Amboss – und den Hammer nicht vergessen."], antworten: ["hilfe", "tschuess"] },
-        { zeilen: ["Kupfer! Vater sagt immer: Kupfer hält, bis die Mühle umfällt. Und die fällt nicht um. Glaub ich.",
-          "Kupfer gibt's in der Senke vor der Waldmark. Eine Spitzhacke hat der Handwerker vor der Schmiede."], antworten: ["hilfe", "tschuess"] },
-      ],
-      optionen: [
-        { id: "annehmen", text: "Ich helfe dir. (Quest annehmen)", folge: [{ f: { start: true, zeilen: ["Wirklich? Danke! Also: Kupfererz – vier Stück, aus der Senke vor der Waldmark. Und Holz für die Esse.",
-          "In der Schmiede der Waldmark schmilzt du daraus Barren, und am Amboss wird ein Achslager draus. Hast du keine Spitzhacke – der Handwerker vor der Schmiede verkauft welche."] } }] },
-        { id: "plan", text: "Was für ein Plan?", folge: [{ f: { weiter: true, zeilen: ["Kupfer schmelzen, ein neues Lager schmieden, einbauen. Ganz einfach. Glaub ich. Nur … ich hab das noch nie gemacht."] } }] },
-        { id: "spaeter", text: "Jetzt nicht.", folge: [{ f: { anbieten: true, zeilen: ["Oh. Na gut. Ich bin hier. Die Mühle läuft ja nicht weg."] } }] },
-        { id: "hilfe", text: "Wie war das noch?", folge: [{ f: { weiter: true, zeilen: ["Vier Kupfererz aus der Senke vor der Waldmark, zwei Eichen fürs Feuer.",
-          "An der Esse zwei Kupferbarren, am Amboss das Achslager – Hammer im Rucksack! Dann einbauen, hier an der Mühle."] } }] },
-        { id: "mehlsack", text: "Den Mehlsack nehmen.", folge: [{ f: { erledige: ["mehl"], geben: [{ g: "mehlsack", name: "einen Sack Mehl" }],
-          zeilen: ["Hier, der erste Sack! Bring ihn zu Grete Korn in die Waldmark – die Bäckerei. Sie war kurz davor, zuzumachen."] } }] },
-        { id: "tschuess", text: "Auf Wiedersehen.", folge: [{ f: { zeilen: ["Bis gleich!"] } }] },
-      ],
-    },
-    grete: {
-      reden: [
-        { wenn: { ...LAEUFT, alle: true, hat: "mehlsack" }, zeilen: ["Ist das … Mehl? Aus der Mühle im Osthof?", "Ich hatte die Läden schon halb zu."], antworten: ["abgeben"] },
-        { wenn: FERTIG, zeilen: ["Der Ofen ist heiß, das Brot ist warm. Kauf dir eins – an der Tür, für 8 Splitter."], antworten: ["tschuess"] },
-        { zeilen: ["Kein Mehl, kein Brot. Die Mühle im Osthof steht still, und ich weiß nicht, wie lange ich noch aufmache."], antworten: ["tschuess"] },
-      ],
-      optionen: [
-        { id: "abgeben", text: "Den Mehlsack übergeben.", wenn: { hat: "mehlsack" }, folge: [{ f: { abschluss: true, nehmen: [{ g: "mehlsack" }],
-          zeilen: ["Du bist ein Segen. Warte – die ersten Laibe sind gleich fertig. Hier, nimm fünf. Die gehen aufs Haus.", "Und von morgen an: Brot für alle. 8 Splitter, und es ist jeden Splitter wert."] } }] },
-        { id: "tschuess", text: "Auf Wiedersehen.", folge: [{ f: { zeilen: ["Gute Wege."] } }] },
-      ],
-    },
-  },
   sperren: { herstellen: {
     muehlenachslager: [{ wenn: { phase: ["neu", "fertig"] }, text: "Ein Mühlenachslager schmiedest du nur im Auftrag von Till Mahler." }, { wenn: { erledigt: ["lager"] }, text: "Das Lager hast du schon geschmiedet." }],
   } },

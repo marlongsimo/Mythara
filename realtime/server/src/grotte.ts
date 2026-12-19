@@ -8,6 +8,7 @@
  * Weltstelle minus Ursprung. „start“ mit welt:true gilt am Grottenmund (Rabenmoor) und setzt den Helden in den Raum; verlässt er ihn, endet der Durchgang.
  * Ohne welt:true läuft die Grotte im eigenen Fenster (Rückfall, Spielerstelle = Fensterfeld).
  */
+import { eventErtrag, spielschalter } from "./spielschalter";
 import { etappeFuer } from "../../shared/etappen";
 import { GEGENSTAENDE } from "../../shared/gegenstaende";
 import { levelAus } from "../../shared/kampfwerte";
@@ -25,7 +26,7 @@ export const BERUF_GROTTE = "splitterbinden", ERSTER_FREI = "grotte_erster_durch
 export const TICK_MS = process.env.GROTTE_TICK_MS !== undefined ? Number(process.env.GROTTE_TICK_MS) : 500;
 export const LADEN: { id: string; preis: number }[] = ["fuesse_staerke", "fuesse_fernkampf", "fuesse_magie"].map((id) => ({ id, preis: 200 }));
 /* welt: der Held ist der eigene Held in der Spielwelt (Raum in der Welt); sonst Fenster mit eigener Steuerung (Rückfall). draussen: Takte, seit denen der Held nicht im Raum war */
-interface Sitz { welt: boolean; draussen: number; s: GrotteSpieler; z: GrotteZustand; ziel: [number, number] | null; antippen?: number; gutgeschrieben: number; r: () => number }
+interface Sitz { welt: boolean; draussen: number; s: GrotteSpieler; z: GrotteZustand; ziel: [number, number] | null; antippen?: number; gutgeschrieben: number; erhalten: number; r: () => number }
 const sitze = new Map<GrotteSpieler, Sitz>();
 let sb: Sb = async () => null, senden: (s: GrotteSpieler, m: object) => void = () => {};
 export let zufall: () => number = Math.random;
@@ -56,7 +57,7 @@ export function grotteStartBefehl(s: GrotteSpieler, welt = false): string | null
   else merkerDazu(sb, s.nutzer, ERSTER_FREI);
   const level = grotteLevel(s.nutzer), z = grotteStart(level, GROTTE_KARTE, zufall);
   if (!welt) { z.held.x = Math.round(z.held.x - 0.5); z.held.y = Math.round(z.held.y - 0.5); } /* Fenster: ganze Felder */
-  sitze.set(s, { welt, draussen: 0, s, z, ziel: null, gutgeschrieben: 0, r: zufall });
+  sitze.set(s, { welt, draussen: 0, s, z, ziel: null, gutgeschrieben: 0, erhalten: 0, r: zufall });
   melden(s.nutzer, "grotte_betreten");
   if (welt) versetzen(s, GROTTE_ANKUNFT[0], GROTTE_ANKUNFT[1]); /* der Server setzt den Helden in den Raum (Position nur vom Server, #553) */
   senden(s, { t: "grotte", tat: "start", karte: karteNachricht(welt), erster: frei, level });
@@ -67,15 +68,18 @@ export function grotteGehe(s: GrotteSpieler, x: unknown, y: unknown): void { con
 export function grotteTippe(s: GrotteSpieler, i: unknown): void { const a = sitze.get(s); if (a && Number.isInteger(i)) a.antippen = Number(i); }
 export function grotteEnde(s: GrotteSpieler, grund: "aufgegeben" | "weg" = "aufgegeben"): void { const a = sitze.get(s); if (!a) return; if (!a.z.ende) a.z.ende = "abgebrochen"; fertigMachen(a, grund); }
 
-function xpBuchen(a: Sitz): void { const d = a.z.aktionsXp - a.gutgeschrieben; if (d > 0) { berufXpDazu(sb, a.s.nutzer, BERUF_GROTTE, d); a.gutgeschrieben = a.z.aktionsXp; } }
+function xpBuchen(a: Sitz): void { const d = a.z.aktionsXp - a.gutgeschrieben; if (d > 0) { const xp = eventErtrag(d, spielschalter().xpMal); berufXpDazu(sb, a.s.nutzer, BERUF_GROTTE, xp); a.erhalten += xp; a.gutgeschrieben = a.z.aktionsXp; } }
 function fertigMachen(a: Sitz, grund: string): void {
   xpBuchen(a); sitze.delete(a.s); const lohn = grotteLohn(a.z), n = a.s.nutzer; let marken = 0, funke = false, vorher = grotteLevel(n);
+  const bonus = spielschalter();
+  lohn.bonusXp = eventErtrag(lohn.bonusXp, bonus.xpMal);
+  lohn.marken = eventErtrag(lohn.marken, bonus.lohnMal);
   if (lohn.bonusXp) berufXpDazu(sb, n, BERUF_GROTTE, lohn.bonusXp);
   if (lohn.marken && platzFuer(n, "lichtmarke")) marken = aufnehmen(sb, n, "lichtmarke", lohn.marken) ? lohn.marken : 0;
   if (lohn.lootchance && funken(n) < GROTTE.lootchanceMax && platzFuer(n, "lichtfunke")) funke = Boolean(aufnehmen(sb, n, "lichtfunke", 1));
   if (a.z.ende === "erfolg") melden(n, "grotte_erfolg");
   const nachher = grotteLevel(n);
-  senden(a.s, { t: "grotte", tat: "ende", ende: a.z.ende, grund, punkte: a.z.punkte, aktionsXp: a.z.aktionsXp, bonusXp: lohn.bonusXp, marken, funke, laternen: a.z.laternen.filter((l) => !l.aus).length, aufstieg: nachher > vorher ? nachher : 0 });
+  senden(a.s, { t: "grotte", tat: "ende", ende: a.z.ende, grund, punkte: a.z.punkte, aktionsXp: a.erhalten, bonusXp: lohn.bonusXp, marken, funke, laternen: a.z.laternen.filter((l) => !l.aus).length, aufstieg: nachher > vorher ? nachher : 0 });
   grotteInfo(a.s); }
 
 /** Ein Takt (alle 0,5 s): jede laufende Grotte einen Schritt weiter */
@@ -90,7 +94,7 @@ export function grotteTakt(): void {
     const ev = grotteSchritt(a.z, ein, GROTTE_QUELLEN, a.r); xpBuchen(a);
     if (a.z.ende) { fertigMachen(a, "ende"); continue; }
     senden(a.s, { t: "grotte", tat: "stand", welt: a.welt, s: a.z.schritt, held: { x: h.x, y: h.y, l: h.lichter, k: h.kristalle }, lichter: a.z.lichter.map((l) => ({ i: l.id, a: l.art, x: l.x, y: l.y, r: l.rest, g: l.gesperrt })),
-      laternen: a.z.laternen.map((l) => ({ h: Math.round(l.hell), aus: l.aus })), stein: a.z.aktiverStein, vorlauf: a.z.naechsterWechsel - a.z.schritt <= GROTTE.steinVorlauf ? (a.z.aktiverStein + 1) % a.z.steine.length : -1, wische: a.z.wische.map((w) => ({ l: w.laterne })), punkte: a.z.punkte, xp: a.z.aktionsXp, ev: ev.filter((e) => e !== "licht_neu") });
+      laternen: a.z.laternen.map((l) => ({ h: Math.round(l.hell), aus: l.aus })), stein: a.z.aktiverStein, vorlauf: a.z.naechsterWechsel - a.z.schritt <= GROTTE.steinVorlauf ? (a.z.aktiverStein + 1) % a.z.steine.length : -1, wische: a.z.wische.map((w) => ({ l: w.laterne })), punkte: a.z.punkte, xp: a.erhalten, ev: ev.filter((e) => e !== "licht_neu") });
   } }
 let uhr: ReturnType<typeof setInterval> | null = null;
 export function grotteUhr(): void { if (!uhr && TICK_MS > 0) uhr = setInterval(grotteTakt, TICK_MS); }

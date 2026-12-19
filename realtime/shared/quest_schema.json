@@ -1,0 +1,495 @@
+{
+  "QuestDef": {
+    "id": "string",
+    "titel": "string",
+    "ort": "string",
+    "start": "string",
+    "logNeu": "string",
+    "logFertig": "string",
+    "logAbgabe": "string",
+    "logAngeboten?": "string",
+    "geber": "string",
+    "abgabe?": "string",
+    "figuren": [
+      "QuestFigur"
+    ],
+    "schritte": [
+      "Schritt"
+    ],
+    "dialoge": {
+      "*": {
+        "reden": [
+          "Rede"
+        ],
+        "optionen": [
+          "Option"
+        ]
+      }
+    },
+    "objekte?": [
+      "QuestObjekt"
+    ],
+    "deko?": [
+      "QuestDeko"
+    ],
+    "sperren?": {
+      "sammeln?": {
+        "*": [
+          "Sperre"
+        ]
+      },
+      "herstellen?": {
+        "*": [
+          "Sperre"
+        ]
+      }
+    },
+    "beute?": {
+      "*": "Bed"
+    },
+    "voraussetzungen?": [
+      "Voraussetzung"
+    ],
+    "einsteiger?": "boolean",
+    "abschlussTitel?": "string",
+    "ankunft?": {
+      "x": "number",
+      "y": "number",
+      "region": "string",
+      "text?": "string"
+    },
+    "punkte?": "number",
+    "belohnungText": "string",
+    "glueckwunsch?": "string",
+    "belohnung?": "Belohnung",
+    "nimmtAuf?": [
+      "Aufnahme"
+    ],
+    "belohnungAlt?": "Belohnung",
+    "aufgabe?": "=true",
+    "aufgabeSeit?": "string",
+    "abgeloest?": "boolean",
+    "einfuehrung?": "boolean",
+    "schranken?": [
+      "Schranke"
+    ],
+    "freigaben?": {
+      "*": [
+        "Bed"
+      ]
+    },
+    "zurueck?": {
+      "x": "number",
+      "y": "number",
+      "text": "string"
+    },
+    "schalter?": {
+      "*": {
+        "|": [
+          "Bed",
+          [
+            "Bed"
+          ]
+        ]
+      }
+    },
+    "reihenfolge?": {
+      "schritt": "string",
+      "teile": [
+        "string"
+      ],
+      "namen?": [
+        "string"
+      ],
+      "falsch": "string",
+      "fest?": "boolean"
+    },
+    "drehen?": [
+      {
+        "schalter": "string",
+        "x": "number",
+        "y": "number",
+        "r": "number"
+      }
+    ]
+  },
+  "QuestFigur": {
+    "id": "string",
+    "name": "string",
+    "modell": "string",
+    "x": "number",
+    "y": "number",
+    "blick": [
+      "number",
+      "number"
+    ],
+    "weit?": "number",
+    "wandert?": "string",
+    "beiseite?": {
+      "wenn": "Bed",
+      "dx": "number",
+      "dy": "number",
+      "blick": [
+        "number",
+        "number"
+      ]
+    },
+    "kommt?": {
+      "region": "string",
+      "wenn": "Bed"
+    },
+    "ausbau?": "string",
+    "ausbau_bis?": "string",
+    "sichtbar?": "Bed",
+    "folgt?": {
+      "wenn": "Bed",
+      "abstand?": "number"
+    },
+    "mass?": "number"
+  },
+  "Schritt": {
+    "id": "string",
+    "text": "string",
+    "log": "string",
+    "ereignis": "Ereignis",
+    "anzahl?": "number",
+    "gruppe?": "string",
+    "nach?": [
+      "string"
+    ],
+    "wo?": {
+      "|": [
+        [
+          "number",
+          "number"
+        ],
+        "string"
+      ]
+    },
+    "bei?": {
+      "|": [
+        "string",
+        [
+          "string"
+        ]
+      ]
+    }
+  },
+  "Rede": {
+    "wenn?": "Bed",
+    "zeilen": [
+      "Text"
+    ],
+    "antworten": [
+      "string"
+    ],
+    "anbieten?": "boolean"
+  },
+  "Option": {
+    "id": "string",
+    "text": "string",
+    "wenn?": "Bed",
+    "folge": [
+      {
+        "wenn?": "Bed",
+        "f": "Folge"
+      }
+    ]
+  },
+  "QuestObjekt": {
+    "id": "string",
+    "name": "string",
+    "x": "number",
+    "y": "number",
+    "modell": "string",
+    "tatText?": "string",
+    "tat": {
+      "|": [
+        "=untersuchen",
+        "=aufheben",
+        "=benutzen"
+      ]
+    },
+    "braucht?": {
+      "wenn": "Bed",
+      "text": "string"
+    },
+    "nehmen?": [
+      {
+        "g": "string",
+        "n?": "number"
+      }
+    ],
+    "geben?": [
+      {
+        "g": "string",
+        "n?": "number"
+      }
+    ],
+    "text": "string",
+    "schon": "string",
+    "sonst": [
+      "Sperre"
+    ],
+    "weit?": "number",
+    "heil?": [
+      "Bed"
+    ],
+    "hoerbar?": {
+      "alle": "number",
+      "dauer": "number",
+      "still": "string"
+    }
+  },
+  "QuestDeko": {
+    "id": "string",
+    "glb": "string",
+    "x": "number",
+    "y": "number",
+    "h?": "number",
+    "dreh?": "number",
+    "mass?": "number",
+    "sichtbar": "Bed"
+  },
+  "Sperre": {
+    "wenn": "Bed",
+    "text": "string"
+  },
+  "Bed": {
+    "phase?": [
+      "Phase"
+    ],
+    "angeboten?": "boolean",
+    "erledigt?": [
+      "string"
+    ],
+    "offen?": [
+      "string"
+    ],
+    "alle?": "boolean",
+    "zaehler?": {
+      "schritt": "string",
+      "min": "number"
+    },
+    "hat?": "string",
+    "verloren?": "string",
+    "anzahl?": {
+      "g": "string",
+      "min": "number"
+    },
+    "quest?": {
+      "id": "string",
+      "phase": [
+        "Phase"
+      ]
+    },
+    "skill?": {
+      "k": {
+        "|": [
+          "string",
+          [
+            "string"
+          ]
+        ]
+      },
+      "min": "number"
+    },
+    "heldenlevel?": "number",
+    "voraussetzungen?": "boolean",
+    "merker?": "string"
+  },
+  "Voraussetzung": {
+    "text": "string",
+    "wenn": "Bed"
+  },
+  "Belohnung": {
+    "xp?": {
+      "geschick?": "number",
+      "staerke?": "number",
+      "fernkampf?": "number",
+      "magie?": "number",
+      "lp?": "number",
+      "defense?": "number"
+    },
+    "berufe?": {
+      "*": "number"
+    },
+    "splitter?": "number",
+    "gegenstaende?": [
+      {
+        "g": "string",
+        "n?": "number"
+      }
+    ],
+    "ladungen?": {
+      "*": "number"
+    },
+    "jagdmarken?": "number",
+    "wahl?": [
+      "WahlOption"
+    ]
+  },
+  "Aufnahme": {
+    "id": "string",
+    "punkte?": "number",
+    "schritte": [
+      {
+        "neu": "string",
+        "anzahl?": "number"
+      }
+    ]
+  },
+  "Schranke": {
+    "id": "string",
+    "feld": [
+      "number",
+      "number",
+      "number",
+      "number"
+    ],
+    "staemme": [
+      [
+        "number",
+        "number",
+        "number",
+        "number"
+      ]
+    ]
+  },
+  "Ereignis": {
+    "|": [
+      {
+        "art": "=sammeln",
+        "ziel": "string"
+      },
+      {
+        "art": "=herstellen",
+        "rezept": "string"
+      },
+      {
+        "art": "=erlegen",
+        "typ": "string"
+      },
+      {
+        "art": "=untersuchen",
+        "ziel": "string",
+        "bei?": [
+          "number",
+          "number",
+          "number"
+        ]
+      },
+      {
+        "art": "=objekt",
+        "id": "string"
+      },
+      {
+        "art": "=aufheben",
+        "g": "string"
+      },
+      {
+        "art": "=betreten",
+        "region?": "string",
+        "bei?": [
+          "number",
+          "number",
+          "number"
+        ]
+      },
+      {
+        "art": "=benutzen",
+        "g": "string",
+        "ziel": "string"
+      },
+      {
+        "art": "=treffen",
+        "ziel": "string",
+        "waffe?": {
+          "|": [
+            "=nah",
+            "=fern",
+            "=magie"
+          ]
+        }
+      },
+      {
+        "art": "=jagd_angenommen"
+      },
+      {
+        "art": "=jagd_fertig"
+      },
+      {
+        "art": "=grotte_betreten"
+      },
+      {
+        "art": "=grotte_erfolg"
+      },
+      {
+        "art": "=antwort"
+      }
+    ]
+  },
+  "Text": {
+    "|": [
+      "string",
+      "Zeile"
+    ]
+  },
+  "Folge": {
+    "zeilen": [
+      "Text"
+    ],
+    "start?": "boolean",
+    "anbieten?": "boolean",
+    "erledige?": [
+      "string"
+    ],
+    "vonVorn?": "boolean",
+    "abschluss?": "boolean",
+    "weiter?": "boolean",
+    "geben?": [
+      "Geben"
+    ],
+    "nehmen?": [
+      {
+        "g": "string",
+        "n?": "number"
+      }
+    ],
+    "nichtsZuGeben?": [
+      "Text"
+    ],
+    "oeffne?": "string",
+    "angriff?": "string"
+  },
+  "Phase": {
+    "|": [
+      "=neu",
+      "=laeuft",
+      "=fertig"
+    ]
+  },
+  "WahlOption": {
+    "g": "string",
+    "n?": "number",
+    "id?": "string",
+    "name?": "string",
+    "mit?": [
+      {
+        "g": "string",
+        "n?": "number"
+      }
+    ]
+  },
+  "Zeile": {
+    "wer": "string",
+    "text": "string"
+  },
+  "Geben": {
+    "g": "string",
+    "name": "string",
+    "fehlt?": "boolean",
+    "gleich?": "string",
+    "verloren?": "boolean"
+  }
+}

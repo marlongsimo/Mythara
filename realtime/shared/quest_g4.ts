@@ -13,6 +13,7 @@
  *
  * Im Spiel (shared/quests.ts) seit 27.11. (Inhalte Phase 9/10, 9c0d16bd und e7f482af). Liste: doku/quests/g-bausteine.md.
  */
+import { questAblauf } from "./quest_ablauf";
 import { questInhalt } from "./quest_inhalt";
 import type { QuestDef, Bed } from "./questbau";
 import { G1 } from "./quest_g1";
@@ -21,39 +22,13 @@ import { MAREN, WIEBKE_HERING, TEMPEL_PLATZ, KESSEL, RAEUCHER, KAI_FANG, tschues
 
 export const G4 = "kueste_netze_fuer_die_moewenbucht";
 const NEU: Bed = { phase: ["neu"] }, FERTIG: Bed = { phase: ["fertig"] }, LAEUFT: Bed = { phase: ["laeuft"] };
-/** der Suppen-Teil beginnt, sobald Bente die Räucherheringe hat */
-const SUPPE: Bed = { ...LAEUFT, erledigt: ["heringe_geben"] };
-const NACH_BENTE = ["heringe_geben"];
-const SUPPE_HILFE = ["Mühlbarsche von Anke Hering am Fischmarkt, drei Heringe vom Kai, ein Korb von Bente in der Möwenbucht.",
-  "Zwei Fischsuppen am Kessel, fünf Räucherheringe in der Räucherhütte am Hafen. Dann auf die Tische vor dem Tempel."];
 
-const { buch, schritte } = questInhalt(G4);
+const { buch } = questInhalt(G4);
 export const QUEST_G4: QuestDef = {
   id: G4, ...buch,
   geber: "bente", abgabe: "maren",
   figuren: [{ id: "bente", name: "Bente Möller", modell: "npcfrau3d", x: MOEWENBUCHT.fischerin[0], y: MOEWENBUCHT.fischerin[1], blick: [0, 1] }, MAREN, WIEBKE_HERING],
-  voraussetzungen: [
-    { text: "„Die Südstraße“ abgeschlossen", wenn: { quest: { id: G1, phase: ["fertig"] } } },
-    { text: "Schneiderei 20", wenn: { skill: { k: "schneiderei", min: 20 } } },
-    { text: "Fischen 20", wenn: { skill: { k: "fischen", min: 20 } } },
-    { text: "Kochen 25", wenn: { skill: { k: "kochen", min: 25 } } },
-  ],
-  schritte: [
-    /* die alten G4-Schritte (vorn) */
-    { id: "netz", ...schritte["netz"], ereignis: { art: "herstellen", rezept: "fischernetz" }, wo: "werkbank" },
-    { id: "netz_geben", ...schritte["netz_geben"], ereignis: { art: "antwort" }, nach: ["netz"], bei: "bente" },
-    { id: "heringe", ...schritte["heringe"], ereignis: { art: "sammeln", ziel: "hering" }, anzahl: 5, nach: ["netz_geben"], wo: MOEWENBUCHT.steg },
-    { id: "raeuchern", ...schritte["raeuchern"], ereignis: { art: "herstellen", rezept: "raeucherhering" }, anzahl: 3, nach: ["heringe"], wo: MOEWENBUCHT.raeucherhuette },
-    /* früher die Abgabe von G4 */
-    { id: "heringe_geben", ...schritte["heringe_geben"], ereignis: { art: "antwort" }, nach: ["raeuchern"], bei: "bente", wo: "bente" },
-    /* früher „Suppe für die Altstadt“ – hinten angehängt, IDs wie dort (zwei umbenannt) */
-    { id: "fischmarkt", ...schritte["fischmarkt"], ereignis: { art: "antwort" }, nach: NACH_BENTE, bei: "wiebke_hering" },
-    { id: "kai_heringe", ...schritte["kai_heringe"], ereignis: { art: "sammeln", ziel: "hering" }, anzahl: 3, nach: NACH_BENTE, wo: KAI_FANG },
-    { id: "bente", ...schritte["bente"], ereignis: { art: "antwort" }, nach: NACH_BENTE, bei: "bente" },
-    { id: "suppe", ...schritte["suppe"], ereignis: { art: "herstellen", rezept: "fischsuppe" }, anzahl: 2, nach: ["fischmarkt"], wo: KESSEL },
-    { id: "suppe_raeuchern", ...schritte["suppe_raeuchern"], ereignis: { art: "herstellen", rezept: "raeucherhering" }, anzahl: 5, nach: ["kai_heringe", "bente"], wo: RAEUCHER },
-    { id: "speisung", ...schritte["speisung"], ereignis: { art: "objekt", id: "ks_speisung" }, nach: ["suppe", "suppe_raeuchern"], wo: TEMPEL_PLATZ },
-  ],
+  ...questAblauf(G4),
   objekte: [
     { id: "ks_speisung", name: "Tische vor dem Tempel", x: TEMPEL_PLATZ[0], y: TEMPEL_PLATZ[1], modell: "stelle", tat: "benutzen", tatText: "Die Speisung bereiten", weit: 3,
       braucht: { wenn: { anzahl: { g: "fischsuppe", min: 2 } }, text: "Dafür brauchst du zwei Fischsuppen und fünf Räucherheringe." },
@@ -62,70 +37,6 @@ export const QUEST_G4: QuestDef = {
       schon: "Die Tische sind gedeckt.", sonst: [{ wenn: NEU, text: "Leere Tische vor dem Tempel." }, { wenn: FERTIG, text: "Die Tische sind abgeräumt. Es riecht noch nach Rauch und Suppe." },
         { wenn: { offen: ["heringe_geben"] }, text: "Leere Tische vor dem Tempel." }] },
   ],
-  /* Bente: Fischerin, laut, lacht über alles, am meisten über sich. Maren: Priesterin, warm, ruhig, zählt die, die nicht heimkamen. Anke Hering: Fischfrau, laut, großzügig. */
-  dialoge: {
-    bente: {
-      reden: [
-        { wenn: { ...NEU, voraussetzungen: true }, zeilen: ["Sturm. Drei Nächte. Und jetzt schau dir das an. Mehr Loch als Netz.", "Kannst du knüpfen? Dann kannst du mir helfen."], antworten: ["annehmen", "spaeter"] },
-        { wenn: NEU, zeilen: ["Fisch? Morgen. Vielleicht."], antworten: ["tschuess"] },
-        { wenn: FERTIG, zeilen: ["Die Hütte raucht, die Netze halten. Und du? Willst du räuchern? Die Hütte steht offen."], antworten: ["tschuess"] },
-        { wenn: { ...SUPPE, offen: ["bente"], anzahl: { g: "garn", min: 4 } }, zeilen: ["Du kommst von Maren? Mit Garn in der Tasche? Das riech ich."], antworten: ["garn_geben", "tschuess"] },
-        { wenn: { ...SUPPE, offen: ["bente"] }, zeilen: ["Für Maren hab ich immer einen Korb. Bring mir vier Garn – meine alten Netze haben auch Löcher."], antworten: ["tschuess"] },
-        { wenn: SUPPE, zeilen: ["Grüß Maren. Und sag ihr, die Heringe sind von gestern Nacht."], antworten: ["tschuess"] },
-        { wenn: { ...LAEUFT, erledigt: ["raeuchern"], anzahl: { g: "raeucherhering", min: 3 } }, zeilen: ["Riecht man bis Kielmund! Her damit."], antworten: ["abgeben"] },
-        { wenn: { ...LAEUFT, erledigt: ["raeuchern"] }, zeilen: ["Geräuchert hast du? Und gegessen auch, wie's riecht. Räucher noch drei."], antworten: ["tschuess"] },
-        { wenn: { ...LAEUFT, erledigt: ["heringe"] }, zeilen: ["Fünf! Und jetzt in die Hütte. Nicht zu heiß, sonst wird's Kohle."], antworten: ["tschuess"] },
-        { wenn: { ...LAEUFT, erledigt: ["netz_geben"] }, zeilen: ["Das Netz hält. Jetzt fischen – am Steg, da beißen die Heringe."], antworten: ["tschuess"] },
-        { wenn: { ...LAEUFT, erledigt: ["netz"], hat: "fischernetz" }, zeilen: ["Ist das …? Ein Netz! Gib her!"], antworten: ["netz_geben", "tschuess"] },
-        { wenn: { ...LAEUFT, erledigt: ["netz"] }, zeilen: ["Du hast ein Netz geknüpft, sagst du? Dann bring es her. Ohne Netz kein Fisch."], antworten: ["tschuess"] },
-        { zeilen: ["Vier Garn, eine Werkbank, ruhige Finger. Hier an der Küste hat keiner eine – geh nach Weidenhain, in den Osthof oder nach Rabenmoor."], antworten: ["tschuess"] },
-      ],
-      optionen: [
-        { id: "annehmen", text: "Ich knüpfe dir ein Netz. (Quest annehmen)", folge: [{ f: { start: true, zeilen: ["Vier Garn. Eine Werkbank – die nächsten stehen in Rabenmoor und im Osthof. Und dann zeig ich dir, wie man Heringe räuchert. Das kann hier jeder, aber keiner wie ich."] } }] },
-        { id: "spaeter", text: "Jetzt nicht.", folge: [{ f: { anbieten: true, zeilen: ["Dann flick ich weiter. Mit den Zähnen."] } }] },
-        { id: "netz_geben", text: "Das Netz übergeben.", wenn: { hat: "fischernetz" }, folge: [{ f: { erledige: ["netz_geben"], nehmen: [{ g: "fischernetz" }], zeilen: ["Bente zieht am Netz, mit aller Kraft. Es hält. Sie lacht laut.", "Jetzt fischen wir. Du auch."] } }] },
-        { id: "abgeben", text: "Die Räucherheringe geben.", wenn: { anzahl: { g: "raeucherhering", min: 3 } }, folge: [
-          /* wer „Suppe für die Altstadt“ schon vor dem Umbau fertig hatte: hier ist alles erledigt */
-          { wenn: { erledigt: ["speisung"] }, f: { abschluss: true, nehmen: [{ g: "raeucherhering", n: 3 }],
-            zeilen: ["Bente beißt in einen Hering. Kaut. Nickt.", "Fast so gut wie meine. Fast. Die Hütte gehört jetzt auch dir. Und Maren schwärmt noch heute von deiner Suppe."] } },
-          { f: { erledige: ["heringe_geben"], nehmen: [{ g: "raeucherhering", n: 3 }],
-            zeilen: ["Bente beißt in einen Hering. Kaut. Nickt.", "Fast so gut wie meine. Fast. Die Hütte gehört jetzt auch dir.",
-              "Und weil du jetzt räuchern kannst: Schwester Maren am Tempel in Kielmund speist am Festtag die Armen. Dieses Jahr fehlt ihr der Fisch. Geh hin, hilf ihr."] } }] },
-        { id: "garn_geben", text: "Vier Garn für deine Netze – Schwester Maren braucht Fisch für die Speisung.", wenn: { anzahl: { g: "garn", min: 4 } }, folge: [{ f: { erledige: ["bente"], nehmen: [{ g: "garn", n: 4 }],
-          geben: [{ g: "fisch_hering_roh", name: "Hering" }, { g: "fisch_hering_roh", name: "Hering" }],
-          zeilen: ["Bente nimmt das Garn und prüft es zwischen den Fingern. „Taugt.“", "Sie holt einen Korb aus der Räucherhütte. Zwei Heringe, frisch. „Für Maren. Mehr hat die Bucht heute nicht.“"] } }] },
-        { id: "tschuess", text: "Auf Wiedersehen.", folge: [{ f: { zeilen: ["Mast- und Schotbruch!"] } }] },
-      ],
-    },
-    maren: {
-      reden: [
-        { wenn: { ...LAEUFT, alle: true }, zeilen: ["Ich habe es gesehen. Jede Bank besetzt."], antworten: ["fertig"] },
-        { wenn: SUPPE, zeilen: ["Bente schickt dich? Dann weißt du es schon: Am Festtag speisen wir die, die vom Meer nichts mehr bekommen. Witwen, Kinder, alte Matrosen.",
-          "Dieses Jahr war die See geizig. Ich habe Brot, aber keinen Fisch."], antworten: ["hilfe", "tschuess"] },
-        { wenn: FERTIG, zeilen: ["Sie fragen nach dir, weißt du. Die Kinder. Ob du nächstes Jahr wiederkommst."], antworten: ["tschuess"] },
-        { zeilen: ["Der Tempel ist für alle offen, die vom Meer heimkehren – und für die, die warten."], antworten: ["tschuess"] },
-      ],
-      optionen: [
-        { id: "hilfe", text: "Was brauchst du für die Speisung?", folge: [{ f: { weiter: true, zeilen: SUPPE_HILFE } }] },
-        { id: "fertig", text: "Die Speisung ist bereitet.", folge: [{ f: { abschluss: true, zeilen: ["Schwester Maren nimmt deine Hände. Sie sind kalt vom Kai und riechen nach Rauch.",
-          "Heute hat niemand in der Altstadt gehungert. Das ist mehr, als die See uns oft lässt. Danke."] } }] },
-        tschuess("Mögen die Wellen dich tragen."),
-      ],
-    },
-    wiebke_hering: {
-      reden: [
-        { wenn: { ...SUPPE, offen: ["fischmarkt"] }, zeilen: ["Frisch vom Kai! …Ach, für Schwester Maren? Für die Speisung?"], antworten: ["fische_bitten", "tschuess"] },
-        { wenn: { ...SUPPE, erledigt: ["fischmarkt"] }, zeilen: ["Mühlbarsche, vom Schilfsee. Die Händler aus dem Süden bringen sie, und keiner kauft sie. Für Suppe sind sie gut."], antworten: ["tschuess"] },
-        { zeilen: ["Am Fischmarkt wird geschrien, nicht geflüstert! Was darf's sein?"], antworten: ["tschuess"] },
-      ],
-      optionen: [
-        { id: "fische_bitten", text: "Hast du übrige Fische für die Speisung am Tempel?", folge: [{ f: { erledige: ["fischmarkt"],
-          geben: [{ g: "fisch_muehlbarsch_roh", name: "Mühlbarsch" }, { g: "fisch_muehlbarsch_roh", name: "Mühlbarsch" }],
-          zeilen: ["Anke wischt sich die Hände an der Schürze ab. „Für Maren? Immer.“", "Zwei Mühlbarsche, vom Schilfsee. Nicht schön, aber für Suppe gibt's nichts Besseres. Und sag ihr, die nächsten gehen auch auf mich."] } }] },
-        tschuess("Komm morgen wieder, dann ist's frischer."),
-      ],
-    },
-  },
   sperren: { herstellen: { fischernetz: [{ wenn: { phase: ["neu", "fertig"] }, text: "Ein Fischernetz knüpfst du für Bente in der Möwenbucht." }, { wenn: { erledigt: ["netz_geben"] }, text: "Bente hat ihr Netz schon." }] } },
   schalter: { raeucherhuette_frei: [LAEUFT, FERTIG] },
   punkte: 2,

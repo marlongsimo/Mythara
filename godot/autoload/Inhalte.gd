@@ -128,7 +128,10 @@ func _lokal_einhaengen() -> void:
 	if not (s is Dictionary) or _manifest_fehler(s, true) != "":
 		return
 	# Zwischenspeicher älter als der Build-Stand (z. B. nach einem App-Update): nicht einhängen, sonst überdeckt alter Inhalt den neueren Build
-	if basis_version != "" and String(s.get("version", "")).substr(0, 14) < basis_version.substr(0, 14):
+	if s.has("_rollback_basis"):
+		if s["_rollback_basis"] != basis_version or s.get("_rollback_build") != basis_build:
+			return
+	elif basis_version != "" and String(s.get("version", "")).substr(0, 14) < basis_version.substr(0, 14):
 		return
 	# Vor dem ersten Einhängen alle Dateien prüfen. Godot kann Pakete nicht wieder aushängen.
 	for p in s["pakete"]:
@@ -225,6 +228,7 @@ func _hole(url: String, warten: float, ziel := "", teil: Callable = Callable()) 
 ## mindestens FRAGE_AB groß ist (Entscheidung des Nutzers 15.12.); false = „Später“: der zuletzt geladene Stand bleibt, beim nächsten Start kommt die Frage wieder.
 ## Pflicht-Updates: Merker "pflicht": true im Manifest (godot-inhalte.yml, Eingabe pflicht) – dann ohne „Später“.
 const FRAGE_AB := 5 * 1048576
+var neustart_noetig := false
 var spaeter := false         ## dieser Start: Nutzer hat „Später“ gewählt
 var abbruch := false         ## start.gd: „Erneut versuchen“/„Ohne Update weiter“ – laufende Anfragen enden sofort, letzter guter Stand bleibt
 
@@ -245,6 +249,8 @@ func aktualisieren(frage: Callable = Callable()) -> void:
 	var sek := (Time.get_ticks_msec() - t0) / 1000.0
 	phase("ende")
 	diag_zeile = ("VORIGER START ENDETE IN: %s\n" % vorher_phase if vorher_phase != "" else "") + "Inhalte: %s · Stand %s · %d Pakete im Cache · Build-Stand %s · %.1f s%s" % [("Fehler" if letzter_fehler != "" else "ok"), (version if version != "" else "Build"), eingehaengt.size(), (basis_version if basis_version != "" else "?"), sek, ((" · " + letzter_fehler) if letzter_fehler != "" else "")]
+	if neustart_noetig:
+		diag_zeile += " · Neustart nötig"
 
 func _aktualisieren(frage: Callable) -> void:
 	if not aktiv():
@@ -263,6 +269,10 @@ func _aktualisieren(frage: Callable) -> void:
 	var ist := version if not version.is_empty() else basis_version
 	if String(zeiger.get("version", "")) == ist and not ist.is_empty():
 		return   # schon aktuell (Zwischenspeicher oder Build-Stand)
+	var rollback: bool = zeiger.get("rollback") == true and zeiger.has("manifest_v2")
+	if not rollback and zeiger["version"].substr(0, 14) < ist.substr(0, 14):
+		letzter_fehler = "Veralteter Zeiger"
+		return
 	phase("manifest holen")
 	var m := await _hole(wurzel + _manifest_pfad(zeiger), WARTEN_MANIFEST)
 	var man = JSON.parse_string(m["text"]) if m["ok"] else null
@@ -273,11 +283,19 @@ func _aktualisieren(frage: Callable) -> void:
 	if letzter_fehler != "":
 		return
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(LOKAL))
+	# Nur lokal erstellte Marker gelten für genau diesen App-Stand.
+	man.erase("_rollback_basis")
+	man.erase("_rollback_build")
+	if rollback:
+		man["_rollback_basis"] = basis_version
+		man["_rollback_build"] = basis_build
 	var neue: Array = []
 	var gesamt := 0
 	for p in man["pakete"]:
 		var im_cache: bool = FileAccess.file_exists(LOKAL + String(p["datei"])) and _groesse(LOKAL + String(p["datei"])) == int(p["groesse"])
 		var im_build: bool = String(basis_pakete.get(String(p["name"]), "")) == String(p["sha256"])
+		if rollback and im_cache and not im_build and FileAccess.get_sha256(LOKAL + p["datei"]) != p["sha256"]:
+			im_cache = false
 		if not im_cache and not im_build:
 			neue.append(p)
 			gesamt += int(p["groesse"])
@@ -313,12 +331,14 @@ func _aktualisieren(frage: Callable) -> void:
 	if abbruch:
 		return   # abgebrochen: nichts einhängen
 	# alles da und geprüft: einhängen (neue überdecken ältere/Basisstand), Stand merken, Altes wegräumen
+	# Godot kann den bisherigen Stand erst beim nächsten Prozessstart vollständig entfernen.
+	var aufschieben := rollback and not eingehaengt.is_empty()
 	var behalten: Array = []
 	for p in man["pakete"]:
 		var pfad: String = LOKAL + String(p["datei"])
 		if basis_pakete.get(p["name"]) == p["sha256"]:
 			continue   # steckt schon im Build-Stand
-		if not eingehaengt.has(String(p["datei"])):
+		if not aufschieben and not eingehaengt.has(String(p["datei"])):
 			phase("einhängen %s" % String(p["datei"]))
 			await get_tree().process_frame   # ein Paket je Bild: keine Lastspitze, der Marker steht sicher auf der Platte
 			if not ProjectSettings.load_resource_pack(pfad, true):
@@ -337,7 +357,9 @@ func _aktualisieren(frage: Callable) -> void:
 	if DirAccess.rename_absolute(ProjectSettings.globalize_path(tmp), ProjectSettings.globalize_path(STAND)) != OK:
 		letzter_fehler = "Stand konnte nicht ersetzt werden"
 		return
-	version = String(man["version"])
+	neustart_noetig = aufschieben
+	if not aufschieben:
+		version = String(man["version"])
 	# Altes wegräumen erst beim nächsten Start (_alte_wegraeumen): ein hier eingehängtes Paket darf seine Datei nicht verlieren
 	var dir := DirAccess.open(LOKAL)
 	if dir:

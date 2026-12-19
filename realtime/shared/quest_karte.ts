@@ -14,6 +14,7 @@
  * Im Spiel (shared/quests.ts) seit 27.11. (Inhalte Phase 9, Kartenstücke und Reisekarte).
  * Figuren in mehreren Quests: Ysolde, Hagan, Hedda, Merit. Stellen: shared/quest_f_orte.ts. Liste: doku/quests/f-bausteine.md.
  */
+import { questAblauf } from "./quest_ablauf";
 import { questInhalt } from "./quest_inhalt";
 import type { QuestDef, Bed, Option } from "./questbau";
 import { D2 } from "./quest_d2";
@@ -23,15 +24,8 @@ import { YSOLDE, HAGAN, ARCHIV, HEDDA, MERIT, SARKOPHAG, TEMPEL } from "./quest_
 
 export const KARTE = "festland_karte_des_boten";
 const NEU: Bed = { phase: ["neu"] }, FERTIG: Bed = { phase: ["fertig"] }, LAEUFT: Bed = { phase: ["laeuft"] };
-const STUECKE = ["stueck_1", "stueck_2", "stueck_3", "stueck_4", "stueck_5"];
-const ALLE_STUECKE = STUECKE.map((_, i) => ({ g: "kartenstueck_" + (i + 1) }));
-const gib = (i: number) => [{ g: "kartenstueck_" + i, name: "ein Stück der Karte des Boten (" + i + "/5)" }];
-const HILFE = ["Fünf Stücke. Der Bote war vorsichtig: Wo er rastete, ließ er eins zurück, damit nie einer alles hat.",
-  "In der Waldmark beim Bürgermeister. Im Rabenmoor bei der Kräuterfrau. In Graufurt bei der Hauptfrau. In Grauwacht, im Grab des letzten Hauptmanns.",
-  "Und eins … eins ging mit ihm nach Süden, in den Sand. Dorthin, wo etwas Großes unter dem Tempel schläft."];
-const tschuess: Option = { id: "tschuess", text: "Auf Wiedersehen.", folge: [{ f: { zeilen: ["Gute Wege."] } }] };
 
-const { buch, schritte } = questInhalt(KARTE);
+const { buch } = questInhalt(KARTE);
 export const QUEST_KARTE: QuestDef = {
   id: KARTE, ...buch,
   geber: "ysolde",
@@ -41,15 +35,7 @@ export const QUEST_KARTE: QuestDef = {
     { id: "hedda", name: "Mutter Hedda", modell: "npc.hedda", x: HEDDA[0], y: HEDDA[1], blick: [1, 0] },
     { id: "merit", name: "Merit Stahl", modell: "npc.merit", x: MERIT[0], y: MERIT[1], blick: [0, 1] },
   ],
-  voraussetzungen: [{ text: "„Das grüne Licht“ abgeschlossen", wenn: { quest: { id: D2, phase: ["fertig"] } } }],
-  schritte: [
-    { id: "archiv", ...schritte["archiv"], ereignis: { art: "antwort" }, bei: "hagan", wo: HAGAN },
-    { id: "stueck_1", ...schritte["stueck_1"], ereignis: { art: "objekt", id: "karte_archiv" }, nach: ["archiv"], gruppe: "karte", wo: ARCHIV },
-    { id: "stueck_2", ...schritte["stueck_2"], ereignis: { art: "antwort" }, bei: "hedda", gruppe: "karte", wo: HEDDA },
-    { id: "stueck_3", ...schritte["stueck_3"], ereignis: { art: "antwort" }, bei: "merit", gruppe: "karte", wo: MERIT },
-    { id: "stueck_4", ...schritte["stueck_4"], ereignis: { art: "objekt", id: "karte_sarkophag" }, gruppe: "karte", wo: SARKOPHAG },
-    { id: "stueck_5", ...schritte["stueck_5"], ereignis: { art: "objekt", id: "karte_tempel" }, gruppe: "karte", wo: TEMPEL.kammer },
-  ],
+  ...questAblauf(KARTE),
   objekte: [
     { id: "karte_archiv", name: "Archivregal", x: ARCHIV[0], y: ARCHIV[1], modell: "stelle", tat: "untersuchen", tatText: "Das Regal durchsuchen", weit: 2.5, geben: [{ g: "kartenstueck_1" }],
       text: "Zwischen Steuerlisten und Grenzbriefen steckt ein Pergament, das nicht dazugehört. Am Rand, in zierlicher Schrift: „Weiter nach Rabenmoor. Die Kräuterfrau weiß, wo man trocken schläft.“ ({n:karte})",
@@ -66,71 +52,5 @@ export const QUEST_KARTE: QuestDef = {
       text: "Im Sand ein Lederbeutel, die Naht von Hand geflickt. Darin: ein Stück Karte und ein Abzeichen der Wacht. Der Bote ist bis hierher gekommen. Nicht weiter ({n:karte}).",
       schon: "Die Nische ist leer.", sonst: [{ wenn: NEU, text: "Eine Nische, halb voller Sand." }, { wenn: FERTIG, text: "Die Nische ist leer." }] },
   ],
-  /* Ysolde: Geist, langsam, spricht in der Zeit von damals. Hagan: Bürgermeister, gründlich, liebt Ordnung und Akten. Hedda: spöttisch, „Kind“. Merit: förmlich, Wacht. */
-  dialoge: {
-    ysolde: {
-      reden: [
-        { wenn: { ...NEU, voraussetzungen: true }, zeilen: ["Du bist es. Die Glocke … hat sie geläutet?", "Dann gibt es noch eine Frage, die ich nicht loslasse. Der Bote. Er ging mit der Karte los, als der Himmel riss, und ist nie zurückgekehrt."],
-          antworten: ["annehmen", "karte_was", "spaeter"] },
-        { wenn: NEU, zeilen: ["Eine Gestalt flackert über dem kalten Feuer. Sie sieht nach Norden."], antworten: ["tschuess"] },
-        { wenn: FERTIG, zeilen: ["Die Karte ist ganz. Und der Bote … ruht, wo er gefallen ist. Danke."], antworten: ["tschuess"] },
-        { wenn: { ...LAEUFT, alle: true }, zeilen: ["Ich sehe es an dir. Alle fünf.", "Leg sie aneinander. Hier, auf den Stein."], antworten: ["zusammenlegen"] },
-        { wenn: LAEUFT, zeilen: ["Hast du weitere Stücke gefunden? Jedes zeigt den Weg zum nächsten. Er war ein ordentlicher Bote."], antworten: ["hilfe", "tschuess"] },
-      ],
-      optionen: [
-        { id: "annehmen", text: "Ich suche die Karte. (Quest annehmen)", folge: [{ f: { start: true, zeilen: ["Er war vorsichtig. Wo er rastete, ließ er ein Stück zurück. Fünf Stücke, fünf Orte.",
-          "Fang an, wo du willst. Jedes Stück nennt das nächste."] } }] },
-        { id: "karte_was", text: "Was zeigt die Karte?", folge: [{ f: { weiter: true, zeilen: ["Alle Wegsteine der Wacht. Und die Orte, an denen wir die Siegel hielten. Wer sie hat, findet überall heim.",
-          "Und vielleicht … einen Ort, den nur die Boten kannten."] } }] },
-        { id: "spaeter", text: "Jetzt nicht.", folge: [{ f: { anbieten: true, zeilen: ["Ich habe Zeit. Nur Zeit."] } }] },
-        { id: "hilfe", text: "Wie war das noch?", folge: [{ f: { weiter: true, zeilen: HILFE } }] },
-        { id: "zusammenlegen", text: "Die fünf Stücke zusammenlegen.", folge: [{ f: { abschluss: true, nehmen: ALLE_STUECKE,
-          zeilen: ["Du legst die Stücke aneinander. Die Risse schließen sich – nicht ganz, aber die Linien laufen ineinander. Wegsteine, Siegelorte, Straßen, die es nicht mehr gibt.",
-            "Ysolde berührt die Karte. Für einen Augenblick leuchtet sie grün.", "Sie gehört dir. Sie zeigt dir jeden Wegstein, und einmal am Tag trägt sie dich hin, auch wenn dein Stein leer ist.",
-            "Und hier – die Linien hören nicht auf. Südlich von Weidenhain ein Weg zur Küste, „Kielmund“ steht daneben. Und hinter der Furt bei Grauwacht: die Hochlande.", "Der Bote kannte Wege, die wir vergessen haben. Geh sie, wenn du kannst."] } }] },
-        { id: "tschuess", text: "Gehen.", folge: [{ f: { zeilen: ["…"] } }] },
-      ],
-    },
-    hagan: {
-      reden: [
-        { wenn: { ...LAEUFT, offen: ["archiv"] }, zeilen: ["Eine Karte? Von einem Boten der Wacht? …Im Archiv liegt allerhand. Mein Vorgänger hat alles aufgehoben, was nicht weglief.",
-          "Aber ich gebe Akten nicht jedem. Sag mir: Was steht über dem Tor jeder Wachtburg?"], antworten: ["raetsel_turm", "raetsel_rabe", "raetsel_linde", tschuess.id] },
-        { wenn: { erledigt: ["archiv"] }, zeilen: ["Das Archiv ist hinter dem Ratssaal, die Tür links. Fass nichts an, was du nicht brauchst. Ich hoffe, die Karte führt dich weit. Und bring sie mir irgendwann zum Abschreiben."], antworten: [tschuess.id] },
-        { zeilen: ["Das Rathaus der Waldmark. Was kann ich für dich tun? Kurz, bitte. Ich habe Akten."], antworten: [tschuess.id] },
-      ],
-      optionen: [
-        { id: "raetsel_turm", text: "Ein Turm über drei Wellen.", folge: [{ f: { erledige: ["archiv"],
-          zeilen: ["Richtig. Das wissen nur noch wenige.", "Gut. Das Archiv ist oben, hinter dem Ratssaal. Such selbst – ich hab keine Zeit für Boten, die schon dreißig Jahre tot sind."] } }] },
-        { id: "raetsel_rabe", text: "Ein Rabe über einem Steinkreis.", folge: [{ f: { weiter: true, zeilen: ["Das ist das Zeichen der Rabenpriester. Wenn du das über einem Wachttor siehst, lauf."] } }] },
-        { id: "raetsel_linde", text: "Eine Linde mit sieben Wurzeln.", folge: [{ f: { weiter: true, zeilen: ["Hübsch. Das ist aber das Wappen von Weidenhain. Noch einmal."] } }] },
-        tschuess,
-      ],
-    },
-    hedda: {
-      reden: [
-        { wenn: { ...LAEUFT, offen: ["stueck_2"] }, zeilen: ["Ein Stück Karte? Das alte Ding mit den Linien? Darauf trockne ich seit Jahren meine Moorglöckchen.",
-          "Kriegst du. Aber nicht umsonst, Kind. Brau mir eine Steinhaut. Meine Knie knirschen."], antworten: ["steinhaut", tschuess.id] },
-        { wenn: { erledigt: ["stueck_2"] }, zeilen: ["Meine Knie danken dir. Die Moorglöckchen weniger."], antworten: [tschuess.id] },
-        { zeilen: ["Na, Kind? Krank oder neugierig? Beides kostet."], antworten: [tschuess.id] },
-      ],
-      optionen: [
-        { id: "steinhaut", text: "Eine schwache Steinhaut geben.", wenn: { hat: "steinhaut_schwach" }, folge: [{ f: { erledige: ["stueck_2"], nehmen: [{ g: "steinhaut_schwach" }], geben: gib(2),
-          zeilen: ["Hedda trinkt, verzieht das Gesicht und klopft auf ihr Knie. „Hm. Geht.“", "Hier. Es riecht nach Moor, aber es ist noch lesbar. Da steht: „Graufurt. Die Hauptfrau hält, was man ihr gibt.“"] } }] },
-        tschuess,
-      ],
-    },
-    merit: {
-      reden: [
-        { wenn: { ...LAEUFT, offen: ["stueck_3"] }, zeilen: ["Ein Kartenstück? …Ja. Es liegt im Bergfried, seit ich hier diene. Niemand wusste, wozu es gehört.", "Wenn Ysolde dich schickt, gehört es dir."], antworten: ["stueck_nehmen", tschuess.id] },
-        { wenn: { erledigt: ["stueck_3"] }, zeilen: ["Für die Wacht. Und für den Boten."], antworten: [tschuess.id] },
-        { zeilen: ["Hauptfrau Merit Stahl, Wacht von Graufurt."], antworten: [tschuess.id] },
-      ],
-      optionen: [
-        { id: "stueck_nehmen", text: "Das Kartenstück nehmen.", folge: [{ f: { erledige: ["stueck_3"], geben: gib(3),
-          zeilen: ["Merit gibt dir ein Pergament in einer Lederhülle.", "Auf der Rückseite steht: „Nach Norden, zum Hauptmann. Er hält, was ihm anvertraut ist, auch über den Tod.“"] } }] },
-        tschuess,
-      ],
-    },
-  },
   punkte: 4,
 };

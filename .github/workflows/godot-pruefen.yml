@@ -49,9 +49,11 @@ jobs:
         working-directory: godot
         run: |
           python3 ci/pakete_bauen_test.py
+          python3 ci/inhalte_rollback_test.py
           python3 ci/inhalte_http_test.py
           timeout 60 "$GODOT" --headless --path . res://ci/inhalte_aufraeumen_test.tscn -- inhalte
           timeout 60 "$GODOT" --headless --path . -s ci/inhalte_kompat_test.gd
+          timeout 60 "$GODOT" --headless --path . -s ci/hilfe_test.gd
       - name: Nachladbare Werte, Fenster, Effekte und Ton prüfen
         working-directory: godot
         run: |
@@ -82,3 +84,13 @@ jobs:
             exit 1
           fi
           echo "Start ohne Übersetzungsfehler"
+      - name: Clientdaten als lokale Linux-Vorschau prüfen
+        working-directory: godot
+        run: |
+          python3 ci/pakete_bauen.py --plattform linux --nur client_daten --ohne-vergleich --ohne-nachimport --version "Vorschau-${GITHUB_SHA:0:8}" --aus build/vorschau
+      - uses: actions/upload-artifact@v4
+        with:
+          name: vorschau-clientdaten-linux
+          path: godot/build/vorschau/linux/*/*.pck
+          if-no-files-found: error
+          retention-days: 7

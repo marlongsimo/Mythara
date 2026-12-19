@@ -1,3 +1,5 @@
+import { FAEHIGKEITEN } from "./faehigkeiten";
+import { gegnerKiAnwenden } from "./gegnerki";
 /*
  * Mythara Echtzeit – die Wertetabelle (Kampfsystem 0.1). Server und Client lesen dieselben Zahlen.
  * Längen in Feldern, Zeiten in Sekunden. Wer am Balancing dreht, ändert nur diese Datei.
@@ -46,7 +48,7 @@ export const K = {
   /* Torvalds Schild (zweiter Waffenmodus): von vorn wird er um diesen Anteil seltener getroffen (sein Verteidigungswurf steigt entsprechend).
      Gegen Flächen ohne Trefferwurf mindert der Schild stattdessen den Schaden um „flaeche“. */
   BLOCK: { nah: 0.6, fern: 0.4, magie: 0.2, flaeche: 0.05, winkel: 70, tempo: 0.85 }, // winkel: so viele Grad links und rechts der Blickrichtung
-  BOLLWERK: { dauer: 3, plus: 0.25, hinter: 0.35 },  // zusätzliche Minderung für Torvald; Verbündete direkt hinter ihm bekommen „hinter“
+  BOLLWERK: FAEHIGKEITEN.werte.BOLLWERK,  // zusätzliche Minderung für Torvald; Verbündete direkt hinter ihm bekommen „hinter“
   MINDERUNG_MAX: 0.8,                      // mehr als 80 % bringen Schild und Bollwerk zusammen nie
   WUCHT: 0.5,                              // Wuchtangriffe gegen Gegner mit dieser Schwäche: +50 %
   WECHSEL: 0.4,                            // so lange dauert der Waffenwechsel (Sperre)
@@ -60,24 +62,24 @@ export const K = {
   SPLITTER: [1, 20] as [number, number],
   EINGABEN_JE_SEK: 30,
   /* Einzelne Fähigkeiten */
-  FESTNAGELN: { langsam: 0.15, dauer: 1.5, sperre: 3 },
-  STOSS: { weite: 2.5, schaden: 30, zurueck: 1.6 },
-  SCHILD_GRAUWACHT: { radius: 6, schutz: 80, schutzDauer: 6, spott: 4 },
-  FROST: { reich: 8, radius: 2, schaden: 24, langsam: 0.3, dauer: 2 },
-  DONNER: { reich: 7, radius: 2, schaden: 42, zurueck: 1.5 },
-  GLUT: { reich: 8, radius: 3, schaden: 85, brand: 8, dauer: 3, flug: 9 },
-  WORT: { reich: 7, heilung: 55 },
-  SCHUTZKREIS: { radius: 3, schutz: 35, magie: 15, dauer: 4 },   // magie: Punkte auf die Magieverteidigung
-  GOETTLICH: { radius: 6, anteil: 0.3, heilig: 50 },
-  BEISTAND: { radius: 3, magie: 5 },
-  STICH: { weite: 3.5, schaden: 38, hinten: 0.25 },
-  GIFT: { hiebe: 3, jeSek: 6, dauer: 3 },
-  HINRICHTUNG: { reich: 2.2, schaden: 110, unter: 0.25, plus: 0.75 },
-  NACHBLUTEN: { jeSek: 3, dauer: 3 },
-  MAL: { reich: 10, dauer: 7, plus: 0.12 },
-  BOLZEN: { schaden: 28, langsam: 0.4, dauer: 2.5 },
-  ERLEGEN: { schaden: 100, mal: 0.25, unter: 0.35, plus: 0.4 },
-  DURCHBRECHEN: { abwehr: 10, dauer: 3, sperre: 5 },              // senkt Nah- und Fernkampfverteidigung des Ziels
+  FESTNAGELN: FAEHIGKEITEN.werte.FESTNAGELN,
+  STOSS: FAEHIGKEITEN.werte.STOSS,
+  SCHILD_GRAUWACHT: FAEHIGKEITEN.werte.SCHILD_GRAUWACHT,
+  FROST: FAEHIGKEITEN.werte.FROST,
+  DONNER: FAEHIGKEITEN.werte.DONNER,
+  GLUT: FAEHIGKEITEN.werte.GLUT,
+  WORT: FAEHIGKEITEN.werte.WORT,
+  SCHUTZKREIS: FAEHIGKEITEN.werte.SCHUTZKREIS,   // magie: Punkte auf die Magieverteidigung
+  GOETTLICH: FAEHIGKEITEN.werte.GOETTLICH,
+  BEISTAND: FAEHIGKEITEN.werte.BEISTAND,
+  STICH: FAEHIGKEITEN.werte.STICH,
+  GIFT: FAEHIGKEITEN.werte.GIFT,
+  HINRICHTUNG: FAEHIGKEITEN.werte.HINRICHTUNG,
+  NACHBLUTEN: FAEHIGKEITEN.werte.NACHBLUTEN,
+  MAL: FAEHIGKEITEN.werte.MAL,
+  BOLZEN: FAEHIGKEITEN.werte.BOLZEN,
+  ERLEGEN: FAEHIGKEITEN.werte.ERLEGEN,
+  DURCHBRECHEN: FAEHIGKEITEN.werte.DURCHBRECHEN,              // senkt Nah- und Fernkampfverteidigung des Ziels
 };
 
 export const HELDEN: Record<string, HeldDef> = {
@@ -85,41 +87,41 @@ export const HELDEN: Record<string, HeldDef> = {
     lp: 320, tempo: 3.3, angriff: { nah: 100, fern: 55, magie: 25 }, abwehr: { nah: 90, fern: 80, magie: 45 },
     modi: [{ name: "Langschwert", art: "nah", schaden: [18, 30], takt: 0.9, reich: 1.6, text: "Nahkampf. Treffer verlangsamen den Gegner kurz (Festnageln)." },
       { name: "Schild", art: "nah", schaden: [0, 0], takt: 1, reich: 0, schild: true, text: "Kein Angriff. Torvald hält den Schild dem Gegner entgegen: Von vorn treffen ihn Nahkampfangriffe 60 % seltener, Fernkampf 40 %, Magie 20 %. Er läuft 15 % langsamer. Fähigkeiten gehen weiter." }],
-    q: { name: "Schildstoß", zeit: 8, text: "Stürmt bis zu 2,5 Felder vor, 30 Schaden, stößt den Gegner zurück." },
-    e: { name: "Bollwerk", zeit: 14, text: "3 Sekunden deutlich stärkerer Block. Verbündete direkt hinter Torvald sind mitgeschützt." },
-    r: { name: "Schild von Grauwacht", zeit: 80, text: "Gegner im Umkreis von 6 Feldern greifen Torvald an. Verbündete in der Nähe bekommen 80 Schutzpunkte." },
+    q: FAEHIGKEITEN.helden.schildwaechter.q,
+    e: FAEHIGKEITEN.helden.schildwaechter.e,
+    r: FAEHIGKEITEN.helden.schildwaechter.r,
     passiv: "Festnageln: Schwerttreffer verlangsamen um 15 % für 1,5 Sekunden (je Gegner höchstens alle 3 Sekunden)." },
   elementarist: { name: "Vaelin", titel: "Der Elementarist", klasse: "Magier", rolle: "Flächenschaden aus der Ferne", bild: "img/figuren/elementarist.jpg", figur: "img/echtzeit/vaelin.webp", fuss: [0.55, 0.96], gross: 1.075, lauf: "img/echtzeit/vaelin-lauf.webp", laufMass: [0.516, 0.91, 0.81], hieb: "img/echtzeit/vaelin-zauber.webp", hiebMass: [0.47, 0.982, 0.80], hieb2: "img/echtzeit/vaelin-schlag.webp", hieb2Mass: [0.45, 0.926, 0.824],
     lp: 210, tempo: 3.4, angriff: { nah: 25, fern: 25, magie: 115 }, abwehr: { nah: 25, fern: 35, magie: 70 },
     modi: [{ name: "Elementarstab", art: "magie", schaden: [16, 30], takt: 1.2, reich: 8, flug: 13, text: "Magisches Geschoss aus der Ferne." },
       { name: "Stabschlag", art: "nah", schaden: [5, 13], takt: 0.9, reich: 1.5, text: "Schwacher Nahkampfschlag zur Selbstverteidigung, stößt leicht zurück." }],
-    q: { name: "Frosthauch", zeit: 9, text: "Eiswolke (Radius 2): 24 Magieschaden, verlangsamt um 30 % für 2 Sekunden." },
-    e: { name: "Donnerwelle", zeit: 14, text: "Blitz (Radius 2): 42 Magieschaden, stößt Gegner zurück." },
-    r: { name: "Glutsphäre", zeit: 75, text: "Feuerexplosion (Radius 3): 85 Magieschaden, danach 8 Schaden je Sekunde für 3 Sekunden." },
+    q: FAEHIGKEITEN.helden.elementarist.q,
+    e: FAEHIGKEITEN.helden.elementarist.e,
+    r: FAEHIGKEITEN.helden.elementarist.r,
     passiv: "Zauberformung: Vaelins Flächenzauber treffen keine Verbündeten." },
   lichtbringer: { name: "Elara", titel: "Die Lichtbringerin", klasse: "Kleriker", rolle: "Heilerin, stark gegen Untote", bild: "img/figuren/lichtbringer.jpg", figur: "img/echtzeit/elara.webp", fuss: [0.42, 0.965], gross: 1.07, lauf: "img/echtzeit/elara-lauf.webp", laufMass: [0.44, 0.957, 0.875], hieb: "img/echtzeit/elara-heil.webp", hiebMass: [0.42, 0.955, 0.867], hieb2: "img/echtzeit/elara-hieb.webp", hieb2Mass: [0.42, 0.94, 0.77],
     lp: 270, tempo: 3.5, angriff: { nah: 65, fern: 25, magie: 100 }, abwehr: { nah: 65, fern: 55, magie: 65 },
     modi: [{ name: "Heilstab", art: "heil", schaden: [10, 18], takt: 2.2, reich: 6, text: "Heilt einen Verbündeten (oder Elara selbst) um 10 bis 18. Ohne gewähltes Ziel: wer am schwersten verletzt ist. Heilung braucht keinen Trefferwurf." },
       { name: "Streitkolben", art: "nah", schaden: [15, 27], takt: 1.0, reich: 1.5, untot: 0.15, text: "Nahkampf, 15 % mehr Schaden gegen Untote." }],
-    q: { name: "Heilendes Wort", zeit: 8, text: "Heilt einen Verbündeten in bis zu 7 Feldern um 55." },
-    e: { name: "Schutzkreis", zeit: 16, text: "Kreis (Radius 3) um Elara: Verbündete bekommen 35 Schutzpunkte und 15 Magieverteidigung für 4 Sekunden." },
-    r: { name: "Göttliches Licht", zeit: 90, text: "Heilt Verbündete im Umkreis von 6 Feldern um 30 % ihres Höchstlebens. Untote dort erleiden 50 heiligen Schaden." },
+    q: FAEHIGKEITEN.helden.lichtbringer.q,
+    e: FAEHIGKEITEN.helden.lichtbringer.e,
+    r: FAEHIGKEITEN.helden.lichtbringer.r,
     passiv: "Beistand: Verbündete im Umkreis von 3 Feldern haben 5 Magieverteidigung mehr." },
   assassine: { name: "Vex", titel: "Der Assassine", klasse: "Schurke", rolle: "Schneller Einzelschaden", bild: "img/figuren/assassine.jpg", figur: "img/echtzeit/vex.webp", fuss: [0.5, 0.95], gross: 1.07, lauf: "img/echtzeit/vex-lauf.webp", laufMass: [0.47, 0.93, 0.885], hieb: "img/echtzeit/vex-dolch.webp", hiebMass: [0.45, 0.975, 0.895], hieb2: "img/echtzeit/vex-schuss.webp", hieb2Mass: [0.46, 0.985, 0.925],
     lp: 220, tempo: 4.4, angriff: { nah: 110, fern: 90, magie: 15 }, abwehr: { nah: 45, fern: 70, magie: 30 },
     modi: [{ name: "Dolch", art: "nah", schaden: [7, 18], takt: 0.55, reich: 1.5, text: "Sehr schneller Nahkampf. Jeder Treffer lässt den Gegner nachbluten." },
       { name: "Armbrust", art: "fern", schaden: [19, 32], takt: 1.2, reich: 7.5, flug: 16, text: "Fernkampf aus sicherem Abstand." }],
-    q: { name: "Schattenstich", zeit: 7, text: "Springt bis zu 3,5 Felder auf ein Ziel: 38 Schaden, von hinten 25 % mehr." },
-    e: { name: "Giftklinge", zeit: 14, text: "Die nächsten 3 Dolchtreffer vergiften: 6 Schaden je Sekunde für 3 Sekunden." },
-    r: { name: "Hinrichtung", zeit: 75, text: "110 Schaden an einem Ziel in Nahkampfreichweite; unter 25 % Leben 75 % mehr (nicht bei Bossen)." },
+    q: FAEHIGKEITEN.helden.assassine.q,
+    e: FAEHIGKEITEN.helden.assassine.e,
+    r: FAEHIGKEITEN.helden.assassine.r,
     passiv: "Nachbluten: Dolchtreffer verursachen 3 Schaden je Sekunde für 3 Sekunden (wird erneuert, nicht gestapelt)." },
   kopfgeldjaeger: { name: "Orin", titel: "Der Kopfgeldjäger", klasse: "Waldläufer", rolle: "Gezielter Fernkampf", bild: "img/figuren/kopfgeldjaeger.jpg", figur: "img/echtzeit/orin.webp", fuss: [0.46, 0.95], gross: 1.07, lauf: "img/echtzeit/orin-lauf.webp", laufMass: [0.46, 0.941, 0.854], hieb: "img/echtzeit/orin-schuss.webp", hiebMass: [0.48, 0.98, 0.925], hieb2: "img/echtzeit/orin-messer.webp", hieb2Mass: [0.47, 0.959, 0.9],
     lp: 245, tempo: 3.9, angriff: { nah: 45, fern: 115, magie: 20 }, abwehr: { nah: 55, fern: 75, magie: 40 },
     modi: [{ name: "Schwere Armbrust", art: "fern", schaden: [25, 45], takt: 1.45, reich: 9, flug: 18, text: "Hoher Einzelschaden. Treffer senken die Verteidigung des Ziels (Durchbrechen)." },
       { name: "Jagdmesser", art: "nah", schaden: [8, 16], takt: 0.85, reich: 1.5, text: "Schneller Nahkampf zur Selbstverteidigung." }],
-    q: { name: "Jägermal", zeit: 10, text: "Markiert einen Gegner für 7 Sekunden: Orins Angriffe machen dort 12 % mehr Schaden." },
-    e: { name: "Lähmender Bolzen", zeit: 14, text: "28 Schaden, verlangsamt das Ziel um 40 % für 2,5 Sekunden." },
-    r: { name: "Erlegen", zeit: 80, text: "Schuss mit 100 Schaden; gegen ein markiertes Ziel 25 % mehr, unter 35 % Leben weitere 40 % mehr." },
+    q: FAEHIGKEITEN.helden.kopfgeldjaeger.q,
+    e: FAEHIGKEITEN.helden.kopfgeldjaeger.e,
+    r: FAEHIGKEITEN.helden.kopfgeldjaeger.r,
     passiv: "Durchbrechen: Treffer der schweren Armbrust senken Nah- und Fernkampfverteidigung um 10 für 3 Sekunden (je Gegner höchstens alle 5 Sekunden)." },
 };
 export const HELDENREIHE = ["schildwaechter", "elementarist", "lichtbringer", "assassine", "kopfgeldjaeger"];
@@ -131,7 +133,7 @@ export interface MonsterDef { name: string; /** 17.12.: Bewegungsname des Grunda
   /* aufstehen: fällt der Gegner, steht er einmal wieder auf – mit diesem Anteil seines Lebens (Moorleichen) */
   aufstehen?: number;
   /** Heiler (Phase 7, Grünlicht): heilt im Kampf alle alle Sekunden den schwächsten Verbündeten (nur dieser Art, wenn nur) im Umkreis radius um anteil seines Lebens */
-  heiler?: { alle: number; anteil: number; radius: number; nur?: string };
+  heiler?: { alle: number; anteil: number; radius: number; nur?: string; unter?: number };
   /** Glocke (#102): friedlich gegen Helden, für die dieser Schalter an ist (der Server setzt „glocke_laeutet“ eine Minute nach jeder vollen Stunde) – greift sie nicht an und lässt von ihnen ab */
   friedlichBei?: string;
   /** Gift (#102): nach einem Treffer mit dieser Chance Schaden über Zeit (jeSek Leben je Sekunde, dauer Sekunden) */
@@ -218,16 +220,15 @@ export const MONSTER: Record<string, MonsterDef> = {
     drops: [{ wurf: [{ g: "splitter", chance: 100, anzahl: [5, 10] }] }] },
   /* Mooshocker (Quest „Der stille Rain“, Osthof, 23.11.2026): passiver Trainingsgegner – viel Leben, Max Hit 1, langsam, greift nie von selbst an.
      Für Helden um Kampflevel 5–6 gedacht (gut eine Minute je Mooshocker), ab Level 1 machbar. Modell img/figuren-echt3d/mooshocker3d.glb. */
-  mooshocker: { name: "Mooshocker", familie: "wald", stufe: 1, bild: "img/echtzeit/bandit.webp", hoehe: 62, lp: 40, tempo: 1.5, angriffswert: { nah: 1, fern: 0, magie: 0 }, abwehr: { nah: 1, fern: 1, magie: 1 }, r: 0.4, aggressiv: false,
+  mooshocker: { name: "Mooshocker", familie: "wald", stufe: 1, bild: "img/echtzeit/bandit.webp", hoehe: 62, lp: 40, tempo: 1.5, angriffswert: { nah: 1, fern: 0, magie: 0 }, abwehr: { nah: 1, fern: 1, magie: 1 }, r: 0.4,
     /* #81: nach „Der stille Rain“ greifen sie den Helden im Umkreis von 8 Feldern an (Schalter aus shared/quest02.ts); ein Wurf Beute, keine Ausrüstung (Wegerich folgt, sobald es den Gegenstand gibt) */
-    aggressivNach: { schalter: "moosrain_wach", weit: 8 },
     drops: [{ wurf: [{ g: "wurm", chance: 15, anzahl: [1, 3] }, { g: "stamm_eiche", chance: 8, anzahl: [1, 2] }, { g: "stamm_tanne", chance: 4 }, { g: "erz_kupfer", chance: 6, anzahl: [1, 2] },
       { g: "erz_eisen", chance: 3 }, { g: "seelenlicht", chance: 3 }] }],
     angriff: { name: "Kopfstoß", art: "nah", schaden: [1, 1], takt: 3.0, reich: 1.5, aushol: 0 },
     v2: { geschick: 1, staerke: 1, defense: 1, magie: 1, angriffBonus: -50, ticks: 6, abwehr: { nah: 0, fern: 0, magie: 0 } }, /* trifft selten (Angriffsbonus −50): Simulation – Level 1: 98–100 % Siege, 110–150 s, −2 bis −4 LP · Kampflevel 6–7: 55–70 s (Stab 128 s), −1 LP */
     info: "Ein gedrungenes Wesen mit einem breiten, moosbewachsenen Panzer. Es bewegt sich langsam und sucht feuchte Steine, an denen es seinen Rücken reibt. Es wirkt träge, hält aber erstaunlich viel aus. Bei Bedrängnis stößt es mit dem Kopf nach seinem Angreifer." },
   /* Kuh (Handwerk, Gehege im Osthof, 25.11.2026): friedlich, Level 1, 10 Lebenspunkte, lässt immer eine Kuhhaut fallen, steht nach 20 s wieder da. Modell img/figuren-echt3d/kuh3d.glb. */
-  kuh: { name: "Kuh", stufe: 1, bild: "img/echtzeit/bandit.webp", hoehe: 50, lp: 10, tempo: 1.2, angriffswert: { nah: 1, fern: 0, magie: 0 }, abwehr: { nah: 1, fern: 1, magie: 1 }, r: 0.45, aggressiv: false, wiederkehr: 20,
+  kuh: { name: "Kuh", stufe: 1, bild: "img/echtzeit/bandit.webp", hoehe: 50, lp: 10, tempo: 1.2, angriffswert: { nah: 1, fern: 0, magie: 0 }, abwehr: { nah: 1, fern: 1, magie: 1 }, r: 0.45, wiederkehr: 20,
     angriff: { name: "Kopfstoß", art: "nah", schaden: [0, 1], takt: 3.0, reich: 1.5, aushol: 0 },
     v2: { geschick: 1, staerke: 1, defense: 1, magie: 1, angriffBonus: -60, ticks: 6, abwehr: { nah: 0, fern: 0, magie: 0 } },
     drops: [{ wurf: [{ g: "kuhhaut", chance: 100 }] }, { wurf: [{ g: "kuhfleisch", chance: 100 }] }] /* Phase 3b: Kuhfleisch für den Bauerneintopf */,
@@ -235,7 +236,7 @@ export const MONSTER: Record<string, MonsterDef> = {
   /* Waldgolem (Nordwald, verfallene Feste, 24.11.2026): Level 15, wie ein klassisches Monster – schlägt selten, aber hart (Max Hit 5 aus Stärke 36), langsam (6 Ticks),
      Holz: Pfeile bleiben stecken (+20 Fern), Magie trifft gut (−10). Greift nur Helden unter Level 15 von selbst an. Modell img/figuren-echt3d/waldgolem3d.glb.
      Simulation (Heldenlevel 15, Einfach-Ausrüstung, ohne Tränke): Schwert 90 % Siege, 42 s, 62 % LP übrig · Bogen 83 %, 34 s, 45 % · Stab 89 %, 24 s, 51 %. */
-  waldgolem: { name: "Waldgolem", familie: "wald", stufe: 15, bild: "img/echtzeit/bandit.webp", hoehe: 134, lp: 30, tempo: 1.6, angriffswert: { nah: 6, fern: 0, magie: 0 }, abwehr: { nah: 12, fern: 12, magie: 3 }, r: 0.5, aggroBisLevel: 15, aggroReich: 4,
+  waldgolem: { name: "Waldgolem", familie: "wald", stufe: 15, bild: "img/echtzeit/bandit.webp", hoehe: 134, lp: 30, tempo: 1.6, angriffswert: { nah: 6, fern: 0, magie: 0 }, abwehr: { nah: 12, fern: 12, magie: 3 }, r: 0.5,
     angriff: { name: "Faustschlag", art: "nah", schaden: [1, 5], takt: 3.0, reich: 1.5, aushol: 0 },
     v2: { geschick: 6, staerke: 36, defense: 12, magie: 3, ticks: 6, abwehr: { nah: 10, fern: 20, magie: -10 } },
     info: "Ein hünenhaftes Wesen aus Wurzelholz, Moos und altem Mauerstein. Es bewegt sich schwerfällig und trifft selten – doch wenn seine Faust trifft, dann mit aller Wucht. Pfeile bleiben in seiner Rinde stecken; Zauber setzen ihm sichtlich zu.",
@@ -248,7 +249,7 @@ export const MONSTER: Record<string, MonsterDef> = {
      Modelle img/figuren-echt3d/bandit3d_spaeher|_schlaeger|_armbrust.glb und banditenboss3d.glb (#24). Max Hit: Späher 3, Schläger 4, Armbrustschütze 5, Rotmantel 14.
      Ausrüstung der Stufe „Einfach“ und „Episch“ aus beute.md gibt es noch nicht – dafür steht Trainings- bzw. Selten-Ausrüstung. */
   bandit_spaeher: { name: "Banditen-Späher", stufe: 18, bild: "img/echtzeit/bandit.webp", hoehe: 96, lp: 22, tempo: 3.2, angriffswert: { nah: 4, fern: 18, magie: 0 }, abwehr: { nah: 10, fern: 14, magie: 4 }, r: 0.3,
-    angriff: { name: "Schleuder", art: "fern", schaden: [1, 3], takt: 2.5, reich: 5.5, aushol: 0.4 }, fliehen: 0.25,
+    angriff: { name: "Schleuder", art: "fern", schaden: [1, 3], takt: 2.5, reich: 5.5, aushol: 0.4 },
     v2: { fernkampf: 18, defense: 14, magie: 8, staerkeBonus: 10, ticks: 5, abwehr: { nah: 5, fern: 10, magie: 0 } },
     drops: [{ wurf: [{ g: "splitter", chance: 90, anzahl: [3, 10] }] },
       { wurf: [{ g: "leder_rau", chance: 15 }, { g: "garn", chance: 10, anzahl: [5, 10] }, { g: "apfel", chance: 10, anzahl: [1, 3] }, { g: "kleiner_heiltrank", chance: 8 }] },
@@ -283,17 +284,17 @@ export const MONSTER: Record<string, MonsterDef> = {
       { wurf: [{ g: "rotes_banner", chance: 0.67 }] },
       { nur: "b4_rabenbrief", wurf: [{ g: "rabenbrief", chance: 100 }] }],
     info: "Ein Hüne im roten Mantel, der Zweihänder lehnt an seiner Schulter wie ein Spazierstock. Früher Söldner der Wacht – heute der Mann, vor dem die Westmark flüstert." },
-  zielscheibe: { name: "Zielscheibe", bild: "img/echtzeit/bandit.webp", hoehe: 160, lp: 100, tempo: 0, fest: true, zielscheibe: true, aggressiv: false, angriffswert: { nah: 0, fern: 0, magie: 0 }, abwehr: { nah: 0, fern: 0, magie: 0 }, r: 0.5,
+  zielscheibe: { name: "Zielscheibe", bild: "img/echtzeit/bandit.webp", hoehe: 160, lp: 100, tempo: 0, fest: true, zielscheibe: true, angriffswert: { nah: 0, fern: 0, magie: 0 }, abwehr: { nah: 0, fern: 0, magie: 0 }, r: 0.5,
     angriff: { name: "–", art: "nah", schaden: [0, 0], takt: 99, reich: 0, aushol: 0 },
     info: "Eine Strohscheibe auf einem Holzgestell, bemalt mit drei Ringen. Hier üben die Wachen der Waldmark – bis Fernkampf 10 lernst du daran etwas, danach nicht mehr." },
   /* #190 Übungspuppen auf Ankerholm (Haukes Übungsplatz): Zielscheiben, die je nur eine Kampfart spüren – an der Farbe zu erkennen */
-  puppe_nah: { name: "Rote Übungspuppe", bild: "img/echtzeit/bandit.webp", hoehe: 160, lp: 100, tempo: 0, fest: true, zielscheibe: true, nurArt: "nah", aggressiv: false, angriffswert: { nah: 0, fern: 0, magie: 0 }, abwehr: { nah: 0, fern: 0, magie: 0 }, r: 0.5,
+  puppe_nah: { name: "Rote Übungspuppe", bild: "img/echtzeit/bandit.webp", hoehe: 160, lp: 100, tempo: 0, fest: true, zielscheibe: true, nurArt: "nah", angriffswert: { nah: 0, fern: 0, magie: 0 }, abwehr: { nah: 0, fern: 0, magie: 0 }, r: 0.5,
     angriff: { name: "–", art: "nah", schaden: [0, 0], takt: 99, reich: 0, aushol: 0 }, info: "Eine Strohpuppe mit rotem Tuch. Sie spürt nur das Schwert – Nahkampf." },
-  puppe_fern: { name: "Grüne Übungspuppe", bild: "img/echtzeit/bandit.webp", hoehe: 160, lp: 100, tempo: 0, fest: true, zielscheibe: true, nurArt: "fern", aggressiv: false, angriffswert: { nah: 0, fern: 0, magie: 0 }, abwehr: { nah: 0, fern: 0, magie: 0 }, r: 0.5,
+  puppe_fern: { name: "Grüne Übungspuppe", bild: "img/echtzeit/bandit.webp", hoehe: 160, lp: 100, tempo: 0, fest: true, zielscheibe: true, nurArt: "fern", angriffswert: { nah: 0, fern: 0, magie: 0 }, abwehr: { nah: 0, fern: 0, magie: 0 }, r: 0.5,
     angriff: { name: "–", art: "nah", schaden: [0, 0], takt: 99, reich: 0, aushol: 0 }, info: "Eine Strohpuppe mit grünem Tuch. Sie spürt nur den Bogen – Fernkampf." },
-  puppe_magie: { name: "Blaue Übungspuppe", bild: "img/echtzeit/bandit.webp", hoehe: 160, lp: 100, tempo: 0, fest: true, zielscheibe: true, nurArt: "magie", aggressiv: false, angriffswert: { nah: 0, fern: 0, magie: 0 }, abwehr: { nah: 0, fern: 0, magie: 0 }, r: 0.5,
+  puppe_magie: { name: "Blaue Übungspuppe", bild: "img/echtzeit/bandit.webp", hoehe: 160, lp: 100, tempo: 0, fest: true, zielscheibe: true, nurArt: "magie", angriffswert: { nah: 0, fern: 0, magie: 0 }, abwehr: { nah: 0, fern: 0, magie: 0 }, r: 0.5,
     angriff: { name: "–", art: "nah", schaden: [0, 0], takt: 99, reich: 0, aushol: 0 }, info: "Eine Strohpuppe mit blauem Tuch. Sie spürt nur den Stab – Magie." },
-  moorleiche: { name: "Moorleiche", familie: "gebein", bild: "img/gegner/moorleiche.jpg", figur: "img/echtzeit/moorleiche.webp", fuss: [0.433, 0.957], lauf: "img/echtzeit/moorleiche-lauf.webp", laufMass: [0.433, 0.957, 0.936], hieb: "img/echtzeit/moorleiche-hieb.webp", hiebMass: [0.438, 0.945, 0.912], ruhe: "img/echtzeit/moorleiche-ruhe.webp", ruheMass: [0.482, 0.979, 0.958], hoehe: 88, stufe: 14, lp: 22, tempo: 1.9, angriffswert: { nah: 72, fern: 0, magie: 0 }, abwehr: { nah: 50, fern: 60, magie: 35 }, r: 0.38, untot: true, aufstehen: 0.5,
+  moorleiche: { name: "Moorleiche", familie: "gebein", bild: "img/gegner/moorleiche.jpg", figur: "img/echtzeit/moorleiche.webp", fuss: [0.433, 0.957], lauf: "img/echtzeit/moorleiche-lauf.webp", laufMass: [0.433, 0.957, 0.936], hieb: "img/echtzeit/moorleiche-hieb.webp", hiebMass: [0.438, 0.945, 0.912], ruhe: "img/echtzeit/moorleiche-ruhe.webp", ruheMass: [0.482, 0.979, 0.958], hoehe: 88, stufe: 14, lp: 22, tempo: 1.9, angriffswert: { nah: 72, fern: 0, magie: 0 }, abwehr: { nah: 50, fern: 60, magie: 35 }, r: 0.38, untot: true,
     v2: { staerke: 12, geschick: 8, defense: 10, magie: 1, ticks: 6, abwehr: { nah: 10, fern: 5, magie: -10 } }, /* 18.12. Werte (Wunsch des Nutzers): Planstufe 14 (Trockenmoore, Irrlichtmoor 10–16) */
     angriff: { name: "Nasser Griff", art: "nah", schaden: [16, 28], takt: 1.9, reich: 1.6, aushol: 0.6 } }, // langsam und zäh; steht einmal wieder auf
   kornsack: { name: "Kornsack", bild: "img/gegner/schlammkroete.jpg", figur: "img/echtzeit/kornsack.webp", fuss: [0.5, 0.975], hoehe: 78, fest: true, lp: 150, tempo: 0, angriffswert: { nah: 0, fern: 0, magie: 0 }, abwehr: { nah: 20, fern: 20, magie: 20 }, r: 0.4,
@@ -310,13 +311,13 @@ Object.assign(MONSTER, {
   /** Moorrabe: Stufe 20, 25 LP, Max Hit 4, schnell, in Schwärmen (Federgänge, Moor bei Nacht) */
   moorrabe: { name: "Moorrabe", familie: "rabe", stufe: 20, bild: "img/echtzeit/bandit.webp", hoehe: 70, lp: 25, tempo: 4.2, angriffswert: { nah: 20, fern: 0, magie: 0 }, abwehr: { nah: 15, fern: 10, magie: 15 }, r: 0.35,
     angriff: { name: "Sturz", art: "nah", schaden: [1, 4], takt: 1.5, reich: 1.3, aushol: 0 },
-    v2: { geschick: 22, staerke: 28, defense: 15, magie: 5, ticks: 3, abwehr: { nah: 0, fern: -5, magie: 5 } }, aggroReich: 5,
-    heiler: { alle: 4, anteil: 0.03, radius: 14, nur: "federmutter" } /* #178: aus dem Nest gerufen heilen sie Ravena, bis man sie erschlägt (anderswo ist keine Federmutter in der Nähe) */,
+    v2: { geschick: 22, staerke: 28, defense: 15, magie: 5, ticks: 3, abwehr: { nah: 0, fern: -5, magie: 5 } },
+    /* #178: aus dem Nest gerufen heilen sie Ravena, bis man sie erschlägt (anderswo ist keine Federmutter in der Nähe) */
     info: "Ein schwarzer Rabe, größer als jeder Rabe sein dürfte. Wo einer ist, sind mehr.",
     drops: [{ wurf: [{ g: "splitter", chance: 50, anzahl: [1, 3] }] }, { wurf: [{ g: "rabenfedern", chance: 40 }] }] },
   /** Rabenpriester-Novize: Stufe 28, 60 LP, Max Hit 7 (Magie), schwach gegen Fernkampf; friedlich gegen Helden mit Rabenkapuze (C2) */
   rabenpriester_novize: { name: "Novize des Rabenordens", familie: "rabe", stufe: 28, bild: "img/echtzeit/bandit.webp", hoehe: 96, lp: 60, tempo: 2.8, angriffswert: { nah: 5, fern: 0, magie: 30 }, abwehr: { nah: 20, fern: 10, magie: 35 }, r: 0.4,
-    angriff: { name: "Rabenfluch", art: "magie", schaden: [1, 7], takt: 2.5, reich: 5, aushol: 0 }, friedlichMit: ["rabenkapuze"],
+    angriff: { name: "Rabenfluch", art: "magie", schaden: [1, 7], takt: 2.5, reich: 5, aushol: 0 },
     v2: { magie: 70, geschick: 10, staerke: 10, defense: 20, ticks: 5, abwehr: { nah: 0, fern: -10, magie: 20 } },
     info: "Ein junger Priester in schwarzer Kutte. Er murmelt ohne Pause – Silben, die in den Ohren kleben bleiben. " + RABE_INFO,
     drops: [{ wurf: [{ g: "splitter", chance: 90, anzahl: [8, 15] }] }, { wurf: [{ g: "rabenfedern", chance: 50, anzahl: [1, 3] }, { g: "seelenlicht", chance: 10 }] }, /* Moorglöckchen 15 % kommt mit Kräuterkunde (#29) */
@@ -356,9 +357,6 @@ Object.assign(MONSTER, {
   turmmeister: { name: "Der Turmmeister", stufe: 64, bild: "img/echtzeit/bandit.webp", hoehe: 106, lp: 330, tempo: 3.0, angriffswert: { nah: 0, fern: 0, magie: 62 }, abwehr: { nah: 40, fern: 55, magie: 60 }, r: 0.5, boss: true, wiederkehr: 600,
     angriff: { name: "Funkenwurf", art: "magie", schaden: [1, 14], takt: 2.5, reich: 6, aushol: 0 },
     v2: { magie: 105, fernkampf: 40, staerke: 40, geschick: 40, defense: 62, staerkeBonus: 30 /* Taktiker: schwächere Grundangriffe */, ticks: 5, abwehr: { nah: -10, fern: 40, magie: 45 } /* schwach gegen Nahkampf */ },
-    stile: [{ sek: 20, name: "Schutz: Magie", angriff: { name: "Funkenwurf", art: "magie", schaden: [1, 14], takt: 2.5, reich: 6, aushol: 0 }, v2: { ticks: 5, abwehr: { nah: -10, fern: 40, magie: 85 } } },
-      { sek: 20, name: "Schutz: Fernkampf", text: "dreht die Siegelringe: Der Schutz gilt jetzt gegen Pfeile!", angriff: { name: "Funkenwurf", art: "magie", schaden: [1, 14], takt: 2.5, reich: 6, aushol: 0 }, v2: { ticks: 5, abwehr: { nah: -10, fern: 85, magie: 45 } } },
-      { sek: 20, name: "Schutz: Nahkampf", text: "dreht die Siegelringe: Der Schutz gilt jetzt gegen Klingen!", angriff: { name: "Funkenwurf", art: "magie", schaden: [1, 14], takt: 2.5, reich: 6, aushol: 0 }, v2: { ticks: 5, abwehr: { nah: 70, fern: 40, magie: 45 } } }],
     info: "Der Meister des Grünen Turms. Wer ihn schlagen will, muss lernen, wann sein Schutz gilt – und seinen Zauber rechtzeitig stören.",
     drops: [{ wurf: [{ g: "splitter", chance: 100, anzahl: [250, 500] }] }, /* höchstens drei Würfe (Nutzer 07.12.): primär Splitter, sekundär selten + Rohstoffe, tertiär episch + Etappe-1-Waffe */
       { wurf: [{ g: "@selten", chance: 100 / 8 }, { g: "seelenlicht", chance: 30, anzahl: [3, 6] }, { g: "stamm_kernbaum", chance: 8, anzahl: [1, 2] }] },
@@ -366,9 +364,6 @@ Object.assign(MONSTER, {
   federmutter: { name: "Federmutter Ravena", familie: "rabe", stufe: 40, bild: "img/echtzeit/bandit.webp", hoehe: 104, lp: 200, tempo: 3.0, angriffswert: { nah: 45, fern: 45, magie: 45 }, abwehr: { nah: 45, fern: 45, magie: 45 }, r: 0.45, boss: true, wiederkehr: 300,
     angriff: { name: "Rabenstab", art: "magie", schaden: [1, 12], takt: 2.5, reich: 5, aushol: 0 },
     v2: { magie: 60, fernkampf: 60, staerke: 60, geschick: 55, defense: 45, staerkeBonus: 35 /* #178 Taktikerin: schwächere Grundangriffe */, ticks: 5, abwehr: { nah: 35, fern: -5, magie: 35 } /* #178: schwach gegen Fernkampf */ },
-    stile: [{ sek: 20, name: "Stab", angriff: { name: "Rabenstab", art: "magie", schaden: [1, 12], takt: 2.5, reich: 5, aushol: 0 }, v2: { ticks: 5 } },
-      { sek: 20, name: "Bogen", text: "greift zum Bogen!", angriff: { name: "Federpfeil", art: "fern", schaden: [1, 12], takt: 2.0, reich: 6, aushol: 0 }, v2: { ticks: 4 } },
-      { sek: 20, name: "Speer", text: "greift zum Speer!", angriff: { name: "Federspeer", art: "nah", schaden: [1, 12], takt: 2.5, reich: 1.9, aushol: 0 }, v2: { ticks: 5 } }],
     info: "Die Federmutter des Ordens. Ihre Waffe wechselt, kaum dass man sich darauf eingestellt hat – Stab, Bogen, Speer.",
     drops: [{ wurf: [{ g: "splitter", chance: 100, anzahl: [100, 200] }] }, { wurf: [{ g: "rabenfedern", chance: 100, anzahl: [5, 10] }] }, { wurf: [{ g: "seelenlicht", chance: 30, anzahl: [3, 6] }] },
       { wurf: [{ g: "@selten", chance: 5 }] }] },
@@ -390,7 +385,7 @@ Object.assign(MONSTER, {
   /** Schlickkrebs: Stufe 45, langsam, hohe Defense (Ufer, Schilf) */
   schlickkrebs: { name: "Schlickkrebs", stufe: 45, bild: "img/echtzeit/bandit.webp", hoehe: 70, lp: 80, tempo: 1.6, angriffswert: { nah: 40, fern: 0, magie: 0 }, abwehr: { nah: 70, fern: 70, magie: 40 }, r: 0.5,
     angriff: { name: "Scherenhieb", art: "nah", schaden: [1, 9], takt: 3, reich: 1.5, aushol: 0 },
-    v2: { staerke: 80, geschick: 45, defense: 75, magie: 10, ticks: 6, abwehr: { nah: 40, fern: 35, magie: 0 } }, aggroReich: 3,
+    v2: { staerke: 80, geschick: 45, defense: 75, magie: 10, ticks: 6, abwehr: { nah: 40, fern: 35, magie: 0 } },
     info: "Ein Krebs so groß wie ein Hund, der Panzer voller Schlick. Langsam – aber an seinen Scheren beißt man sich die Zähne aus.",
     drops: [{ wurf: [{ g: "splitter", chance: 90, anzahl: [12, 25] }] }, { wurf: [{ g: "krebsschere", chance: 40, anzahl: [1, 2] }] }, { wurf: [{ g: "erz_splittereisen", chance: 8, anzahl: [1, 2] }] }, { wurf: [{ g: "@selten", chance: 100 / 200 }] }] },
   /** Splitterreiher: Stufe 50, Fernkampf (Splitter-Stoß), flieht nicht (Ostufer-Wiesen) */
@@ -402,13 +397,12 @@ Object.assign(MONSTER, {
   /** Turmwächter: Stufe 58, gerüstete Steinfigur der Wacht, Rundumschlag mit Ansage (Fläche um sein Ziel) */
   turmwaechter: { name: "Turmwächter", stufe: 58, bild: "img/echtzeit/bandit.webp", hoehe: 100, lp: 120, tempo: 2.2, angriffswert: { nah: 60, fern: 0, magie: 0 }, abwehr: { nah: 80, fern: 70, magie: 45 }, r: 0.55,
     angriff: { name: "Speerhieb", art: "nah", schaden: [1, 13], takt: 2.5, reich: 1.9, aushol: 0 },
-    spezial: { name: "Rundumschlag", laden: 1, alle: 9, radius: 2.2, reich: 2, schaden: [8, 14], art: "nah" },
-    v2: { staerke: 105, geschick: 70, defense: 85, magie: 20, ticks: 5, abwehr: { nah: 40, fern: 30, magie: -5 } }, aggroReich: 4,
+    v2: { staerke: 105, geschick: 70, defense: 85, magie: 20, ticks: 5, abwehr: { nah: 40, fern: 30, magie: -5 } },
     info: "Eine gerüstete Steinfigur mit dem Wappen der Wacht auf der Brust. Wer den Turm betritt, wird gestellt.",
     drops: [{ wurf: [{ g: "splitter", chance: 100, anzahl: [25, 45] }] }, { wurf: [{ g: "wachtstein", chance: 30 }] }, { wurf: [{ g: "erz_ureisen", chance: 6 }] }, { wurf: [{ g: "@selten", chance: 100 / 64 }, { g: "@episch", chance: 100 / 512 }] }] },
   /** Grünlicht: Stufe 60, Irrlicht auf dem Turmdach, heilt Turmwächter in der Nähe */
   gruenlicht: { name: "Grünlicht", stufe: 60, bild: "img/gegner/irrlicht.jpg", hoehe: 90, lp: 60 /* #150: 90 → 60, auf dem Dach mit dem Turmwächter zusammen (D2, Heldenlevel 45) */, tempo: 3.0, angriffswert: { nah: 0, fern: 0, magie: 60 }, abwehr: { nah: 60, fern: 40, magie: 80 }, r: 0.4,
-    angriff: { name: "Grünes Feuer", art: "magie", schaden: [1, 10], takt: 2.5, reich: 5, aushol: 0 }, heiler: { alle: 6, anteil: 0.15, radius: 8, nur: "turmwaechter" },
+    angriff: { name: "Grünes Feuer", art: "magie", schaden: [1, 10], takt: 2.5, reich: 5, aushol: 0 },
     v2: { magie: 95, geschick: 30, staerke: 10, defense: 60, ticks: 5, abwehr: { nah: 10, fern: -10, magie: 40 } },
     info: "Ein grünes Licht, das schwebt und flüstert. Wo es ist, stehen die Turmwächter wieder auf.",
     drops: [{ wurf: [{ g: "splitter", chance: 100, anzahl: [20, 40] }] }, { wurf: [{ g: "seelenlicht", chance: 60, anzahl: [2, 5] }] }, { wurf: [{ g: "splitterkern_gruen", chance: 100 / 100 }] }, { wurf: [{ g: "gruenlicht_kern", chance: 25 }] } /* #180: handelbar, für die grüne Ladung */] },
@@ -419,23 +413,23 @@ Object.assign(MONSTER, {
   /** Heidewolf: Stufe 32, im Rudel (offene Heide) */
   heidewolf: { name: "Heidewolf", stufe: 32, bild: "img/echtzeit/bandit.webp", hoehe: 80, lp: 45, tempo: 4.4, angriffswert: { nah: 30, fern: 0, magie: 0 }, abwehr: { nah: 25, fern: 20, magie: 20 }, r: 0.45,
     angriff: { name: "Sprungbiss", art: "nah", schaden: [1, 6], takt: 2, reich: 1.4, aushol: 0 },
-    v2: { staerke: 50, geschick: 35, defense: 25, magie: 5, ticks: 4, abwehr: { nah: 5, fern: 0, magie: 0 } }, aggroReich: 6,
+    v2: { staerke: 50, geschick: 35, defense: 25, magie: 5, ticks: 4, abwehr: { nah: 5, fern: 0, magie: 0 } },
     info: "Ein grauer Wolf der Heide, mager und zäh. Wo einer heult, antworten drei.",
     drops: [{ wurf: [{ g: "splitter", chance: 80, anzahl: [6, 14] }] }, { wurf: [{ g: "wolfsfell", chance: 50 }] }, { wurf: [{ g: "wolfsfleisch", chance: 40 }] }] },
   /** Rudelführer: Stufe 36, führt das Rudel (E1) */
   rudelfuehrer: { name: "Rudelführer", stufe: 36, bild: "img/echtzeit/bandit.webp", hoehe: 95, lp: 80, tempo: 4.4, angriffswert: { nah: 40, fern: 0, magie: 0 }, abwehr: { nah: 35, fern: 30, magie: 25 }, r: 0.5,
     angriff: { name: "Reißen", art: "nah", schaden: [1, 8], takt: 2, reich: 1.5, aushol: 0 },
-    v2: { staerke: 70, geschick: 45, defense: 35, magie: 5, ticks: 4, abwehr: { nah: 10, fern: 5, magie: 0 } }, aggroReich: 6,
+    v2: { staerke: 70, geschick: 45, defense: 35, magie: 5, ticks: 4, abwehr: { nah: 10, fern: 5, magie: 0 } },
     info: "Der größte Wolf der Heide, das Fell grau wie Asche. Er heult – und das Rudel kommt.",
     drops: [{ wurf: [{ g: "splitter", chance: 100, anzahl: [20, 40] }] }, { wurf: [{ g: "leder_gehaertet", chance: 30, anzahl: [1, 2] }] }, { wurf: [{ g: "@selten", chance: 100 / 64 }] }] },
   /** Wiedergänger: Stufe 38, langsam und zäh; friedlich, solange die Glocke läutet (shared/weltereignisse.ts) */
   wiedergaenger: { name: "Wiedergänger", stufe: 38, bild: "img/gegner/moorleiche.jpg", hoehe: 118, lp: 110, tempo: 1.4, angriffswert: { nah: 35, fern: 0, magie: 0 }, abwehr: { nah: 40, fern: 45, magie: 20 }, r: 0.45, untot: true,
-    angriff: { name: "Rostklinge", art: "nah", schaden: [1, 8], takt: 3, reich: 1.6, aushol: 0 }, friedlichBei: "glocke_laeutet",
-    v2: { staerke: 70, geschick: 40, defense: 40, magie: 10, ticks: 6, abwehr: { nah: 15, fern: 25, magie: -10 } }, aggroReich: 4,
+    angriff: { name: "Rostklinge", art: "nah", schaden: [1, 8], takt: 3, reich: 1.6, aushol: 0 },
+    v2: { staerke: 70, geschick: 40, defense: 40, magie: 10, ticks: 6, abwehr: { nah: 15, fern: 25, magie: -10 } },
     info: "Ein Toter in rostiger Wachtrüstung. Er geht, als hätte er noch einen Befehl. Wenn die Glocke von Grauwacht schlägt, bleibt er stehen und lauscht.",
     drops: [{ wurf: [{ g: "splitter", chance: 90, anzahl: [8, 18] }] }, { wurf: [{ g: "seelenlicht", chance: 15 }] }, { wurf: [{ g: "@selten", chance: 100 / 256 }] }, ...ABWEHRSCHUHE] },
   /** Deserteur mit Schwert: Stufe 42, flieht zum Lager (Grenzposten) */
-  deserteur_schwert: { name: "Deserteur", stufe: 42, bild: "img/echtzeit/bandit.webp", hoehe: 96, lp: 85, tempo: 3.2, angriffswert: { nah: 45, fern: 0, magie: 0 }, abwehr: { nah: 45, fern: 40, magie: 30 }, r: 0.4, fliehen: 0.25,
+  deserteur_schwert: { name: "Deserteur", stufe: 42, bild: "img/echtzeit/bandit.webp", hoehe: 96, lp: 85, tempo: 3.2, angriffswert: { nah: 45, fern: 0, magie: 0 }, abwehr: { nah: 45, fern: 40, magie: 30 }, r: 0.4,
     angriff: { name: "Wachtschwert", art: "nah", schaden: [1, 9], takt: 2.5, reich: 1.6, aushol: 0 },
     v2: { staerke: 80, geschick: 55, defense: 45, magie: 10, ticks: 5, abwehr: { nah: 20, fern: 15, magie: 0 } },
     info: "Ein Wachtmann in grauem Wappenrock, das Wappen abgerissen. Er hat die Wacht verlassen – und verteidigt jetzt nur noch sich selbst.",
@@ -454,8 +448,8 @@ Object.assign(MONSTER, {
     drops: [{ wurf: [{ g: "splitter", chance: 100, anzahl: [120, 220] }] }, { wurf: [{ g: "wachtstein", chance: 60, anzahl: [2, 4] }] }, { wurf: [{ g: "@selten", chance: 10 }, { g: "@episch", chance: 1 }] }] },
   /** Grabwächter: Stufe 48, Steinfigur der Grabkammern, Rundumschlag mit Ansage */
   grabwaechter: { name: "Grabwächter", stufe: 48, bild: "img/echtzeit/bandit.webp", hoehe: 135, lp: 105, tempo: 2.0, angriffswert: { nah: 50, fern: 0, magie: 0 }, abwehr: { nah: 75, fern: 65, magie: 40 }, r: 0.55,
-    angriff: { name: "Steinspeer", art: "nah", schaden: [1, 11], takt: 3, reich: 1.9, aushol: 0 }, spezial: { name: "Rundumschlag", laden: 1, alle: 10, radius: 2.2, reich: 2, schaden: [7, 12], art: "nah" },
-    v2: { staerke: 90, geschick: 55, defense: 75, magie: 15, ticks: 6, abwehr: { nah: 35, fern: 30, magie: -5 } }, aggroReich: 4,
+    angriff: { name: "Steinspeer", art: "nah", schaden: [1, 11], takt: 3, reich: 1.9, aushol: 0 },
+    v2: { staerke: 90, geschick: 55, defense: 75, magie: 15, ticks: 6, abwehr: { nah: 35, fern: 30, magie: -5 } },
     info: "Eine Steinfigur am Eingang einer Grabkammer. Sie hält Wache, seit es keine Wacht mehr gibt.",
     drops: [{ wurf: [{ g: "splitter", chance: 100, anzahl: [18, 35] }] }, { wurf: [{ g: "wachtstein", chance: 25 }] }, { wurf: [{ g: "erz_schwarzeisen", chance: 10, anzahl: [1, 2] }] }, { wurf: [{ g: "@selten", chance: 100 / 80 }] }] },
   /** Der Graue Hauptmann: Mini-Boss, Stufe 52, Geist in Wachtrüstung (Gruft, Instanz – shared/bosse.ts) */
@@ -470,31 +464,31 @@ Object.assign(MONSTER, {
 Object.assign(MONSTER, {
   /** Sandkriecher: Stufe 42, liegt eingegraben und taucht mit Ansage-Feld unter dem Helden auf (Dünen) */
   sandkriecher: { name: "Sandkriecher", stufe: 42, bild: "img/echtzeit/bandit.webp", hoehe: 80, lp: 90, tempo: 2.6, angriffswert: { nah: 45, fern: 0, magie: 0 }, abwehr: { nah: 50, fern: 45, magie: 30 }, r: 0.55,
-    angriff: { name: "Kieferbiss", art: "nah", schaden: [1, 9], takt: 2.5, reich: 1.6, aushol: 0 }, eingegraben: { weit: 3, schaden: [6, 12], name: "Der Sand bebt" },
+    angriff: { name: "Kieferbiss", art: "nah", schaden: [1, 9], takt: 2.5, reich: 1.6, aushol: 0 },
     v2: { staerke: 80, geschick: 50, defense: 50, magie: 10, ticks: 5, abwehr: { nah: 20, fern: 15, magie: 0 } },
     info: "Ein Wurm aus Panzerplatten, so lang wie ein Wagen. Man sieht ihn erst, wenn der Sand unter den Füßen nachgibt.",
     drops: [{ wurf: [{ g: "splitter", chance: 85, anzahl: [10, 20] }] }, { wurf: [{ g: "chitin", chance: 40 }] }, { wurf: [{ g: "salz", chance: 20, anzahl: [1, 3] }] }] },
   /** Glutskorpion: Stufe 48, Gift (Schaden über Zeit), Salzpfanne und Kanal */
   glutskorpion: { name: "Glutskorpion", stufe: 48, bild: "img/echtzeit/bandit.webp", hoehe: 70, lp: 95, tempo: 3.0, angriffswert: { nah: 50, fern: 0, magie: 0 }, abwehr: { nah: 60, fern: 55, magie: 35 }, r: 0.5,
-    angriff: { name: "Stachel", art: "nah", schaden: [1, 10], takt: 2.5, reich: 1.5, aushol: 0 }, gift: { chance: 0.3, jeSek: 1, dauer: 8 },
+    angriff: { name: "Stachel", art: "nah", schaden: [1, 10], takt: 2.5, reich: 1.5, aushol: 0 },
     v2: { staerke: 85, geschick: 60, defense: 60, magie: 10, ticks: 5, abwehr: { nah: 25, fern: 20, magie: 0 } },
     info: "Ein Skorpion mit glühendem Stachel. Wen er trifft, dem brennt das Gift noch lange in den Adern.",
     drops: [{ wurf: [{ g: "splitter", chance: 90, anzahl: [14, 28] }] }, { wurf: [{ g: "giftdruese", chance: 30 }] }, { wurf: [{ g: "salz", chance: 25, anzahl: [1, 3] }] }, { wurf: [{ g: "@selten", chance: 100 / 200 }] }] },
   /** Karawanenräuber mit Säbel: Stufe 50, wie Banditen, flieht (Kanal-Lager) */
-  karawanenraeuber_saebel: { name: "Karawanenräuber", stufe: 50, bild: "img/echtzeit/bandit.webp", hoehe: 96, lp: 95, tempo: 3.4, angriffswert: { nah: 55, fern: 0, magie: 0 }, abwehr: { nah: 50, fern: 45, magie: 30 }, r: 0.4, fliehen: 0.25,
+  karawanenraeuber_saebel: { name: "Karawanenräuber", stufe: 50, bild: "img/echtzeit/bandit.webp", hoehe: 96, lp: 95, tempo: 3.4, angriffswert: { nah: 55, fern: 0, magie: 0 }, abwehr: { nah: 50, fern: 45, magie: 30 }, r: 0.4,
     angriff: { name: "Säbel", art: "nah", schaden: [1, 11], takt: 2, reich: 1.6, aushol: 0 },
     v2: { staerke: 95, geschick: 70, defense: 50, magie: 10, ticks: 4, abwehr: { nah: 20, fern: 15, magie: 0 } },
     info: "Ein Räuber in Tüchern gegen den Sand, mit krummem Säbel. Wer die Karawanen überfällt, kennt keine Gnade – und läuft, wenn es eng wird.",
     drops: [{ wurf: [{ g: "splitter", chance: 90, anzahl: [15, 30] }] }, { wurf: [{ g: "barren_splittereisen", chance: 12 }] }, { wurf: [{ g: "fisch_glutwels_roh", chance: 10 }] }, { wurf: [{ g: "@selten:Schwert", chance: 100 / 96 }, { g: "@episch:Schwert", chance: 100 / 800 }] }] },
   /** Karawanenräuber mit Bogen: Stufe 52, Fernkampf */
-  karawanenraeuber_bogen: { name: "Karawanenräuber", stufe: 52, bild: "img/echtzeit/bandit.webp", hoehe: 96, lp: 85, tempo: 3.2, angriffswert: { nah: 10, fern: 55, magie: 0 }, abwehr: { nah: 40, fern: 50, magie: 30 }, r: 0.4, fliehen: 0.25,
+  karawanenraeuber_bogen: { name: "Karawanenräuber", stufe: 52, bild: "img/echtzeit/bandit.webp", hoehe: 96, lp: 85, tempo: 3.2, angriffswert: { nah: 10, fern: 55, magie: 0 }, abwehr: { nah: 40, fern: 50, magie: 30 }, r: 0.4,
     angriff: { name: "Wüstenbogen", art: "fern", schaden: [1, 11], takt: 2, reich: 6, aushol: 0 },
     v2: { fernkampf: 100, geschick: 40, staerke: 20, defense: 45, magie: 10, ticks: 4, abwehr: { nah: 5, fern: 20, magie: 0 } },
     info: "Ein Räuber mit Kurzbogen, das Gesicht hinter Tüchern. Er schießt aus dem Schatten der Kanalmauer.",
     drops: [{ wurf: [{ g: "splitter", chance: 90, anzahl: [15, 30] }] }, { wurf: [{ g: "barren_splittereisen", chance: 12 }] }, { wurf: [{ g: "fisch_glutwels_roh", chance: 10 }] }, { wurf: [{ g: "@selten:Bogen", chance: 100 / 96 }, { g: "@episch:Bogen", chance: 100 / 800 }] }] },
   /** Glutgeist: Stufe 56, Magie, flackert (kurz unangreifbar) – Tempel, nachts in den Dünen */
   glutgeist: { name: "Glutgeist", stufe: 56, bild: "img/gegner/irrlicht.jpg", hoehe: 110, lp: 85, tempo: 3.0, angriffswert: { nah: 0, fern: 0, magie: 60 }, abwehr: { nah: 55, fern: 45, magie: 70 }, r: 0.45,
-    angriff: { name: "Glutstrahl", art: "magie", schaden: [1, 12], takt: 2.5, reich: 5, aushol: 0 }, flackern: { alle: 7, dauer: 1.5 },
+    angriff: { name: "Glutstrahl", art: "magie", schaden: [1, 12], takt: 2.5, reich: 5, aushol: 0 },
     v2: { magie: 100, geschick: 30, staerke: 10, defense: 55, ticks: 5, abwehr: { nah: 10, fern: -5, magie: 35 } },
     info: "Eine Gestalt aus Hitze und Licht. Sie flackert – und für einen Atemzug ist da nichts, was man treffen könnte.",
     drops: [{ wurf: [{ g: "splitter", chance: 100, anzahl: [20, 40] }] }, { wurf: [{ g: "seelenlicht", chance: 40, anzahl: [2, 4] }] }, { wurf: [{ g: "erz_ureisen", chance: 6 }] }, { wurf: [{ g: "@selten", chance: 100 / 120 }] }] },
@@ -520,7 +514,7 @@ Object.assign(MONSTER, {
   /** Seevogel: Stufe 26, Sturzflug von den Klippen (wie der Moorrabe), schwach gegen Fernkampf */
   seevogel: { name: "Seevogel", stufe: 26, bild: "img/echtzeit/bandit.webp", hoehe: 75, lp: 30, tempo: 4.6, angriffswert: { nah: 26, fern: 0, magie: 0 }, abwehr: { nah: 20, fern: 10, magie: 20 }, r: 0.4,
     angriff: { name: "Sturzflug", art: "nah", schaden: [1, 5], takt: 2, reich: 1.4, aushol: 0 },
-    v2: { geschick: 30, staerke: 32, defense: 18, magie: 5, ticks: 4, abwehr: { nah: 0, fern: -10, magie: 5 } }, aggroReich: 6,
+    v2: { geschick: 30, staerke: 32, defense: 18, magie: 5, ticks: 4, abwehr: { nah: 0, fern: -10, magie: 5 } },
     info: "Eine Möwe mit der Spannweite eines Mannes. Sie stößt herab, wo jemand ihren Klippen zu nahe kommt.",
     drops: [{ wurf: [{ g: "splitter", chance: 60, anzahl: [2, 6] }] }, { wurf: [{ g: "federn", chance: 50, anzahl: [1, 3] }] }] },
   /** Strandräuber mit Säbel: Stufe 30, wie Banditen, Wrack und Klippenhöhlen (G1, G3) */
@@ -537,7 +531,7 @@ Object.assign(MONSTER, {
     drops: [{ wurf: [{ g: "splitter", chance: 85, anzahl: [6, 15] }] }, { wurf: [{ g: "stamm_eibe", chance: 15 }] }, { wurf: [{ g: "erz_kupfer", chance: 8 }, { g: "erz_eisen", chance: 7 }] }, { wurf: [{ g: "@selten:Armbrust", chance: 100 / 160 }] }] },
   /** Mangrovenlurch: Stufe 38, leichtes Gift, Mangroven */
   mangrovenlurch: { name: "Mangrovenlurch", stufe: 38, bild: "img/echtzeit/bandit.webp", hoehe: 70, lp: 75, tempo: 2.8, angriffswert: { nah: 40, fern: 0, magie: 0 }, abwehr: { nah: 35, fern: 30, magie: 25 }, r: 0.55,
-    angriff: { name: "Schnappen", art: "nah", schaden: [1, 8], takt: 2.5, reich: 1.5, aushol: 0 }, gift: { chance: 0.2, jeSek: 1, dauer: 5 },
+    angriff: { name: "Schnappen", art: "nah", schaden: [1, 8], takt: 2.5, reich: 1.5, aushol: 0 },
     v2: { staerke: 55, geschick: 40, defense: 35, magie: 5, ticks: 5, abwehr: { nah: 10, fern: 5, magie: 0 } },
     info: "Ein Lurch, halb so lang wie ein Boot, schleimig und still. Sein Biss brennt noch lange nach.",
     drops: [{ wurf: [{ g: "splitter", chance: 90, anzahl: [8, 18] }] }, { wurf: [{ g: "fisch_seeaal_roh", chance: 15 }] }, { wurf: [{ g: "@selten", chance: 100 / 200 }] }] },
@@ -549,7 +543,7 @@ Object.assign(MONSTER, {
     drops: [{ wurf: [{ g: "splitter", chance: 100, anzahl: [120, 250] }] }, { wurf: [{ g: "fisch_seeaal_roh", chance: 50, anzahl: [2, 4] }] }, { wurf: [{ g: "barren_eisen", chance: 30, anzahl: [3, 6] }] }, { wurf: [{ g: "@selten", chance: 100 / 12 }, { g: "@episch", chance: 100 / 60 }] }] },
   /* ───── Süden (#126, doku/konzepte/sueden.md): Heckenhof bis Lehmfurt, Stufe 2–30; Beute nach beute.md (nur Fleisch neu) ───── */
   /** Feldhase: Stufe 3, Heckenhof-Felder, Hasenfleisch für den Hasenbraten (S1) */
-  feldhase: { name: "Feldhase", stufe: 3, bild: "img/echtzeit/bandit.webp", hoehe: 40, lp: 8, tempo: 3.6, angriffswert: { nah: 3, fern: 0, magie: 0 }, abwehr: { nah: 3, fern: 2, magie: 2 }, r: 0.3, aggressiv: false,
+  feldhase: { name: "Feldhase", stufe: 3, bild: "img/echtzeit/bandit.webp", hoehe: 40, lp: 8, tempo: 3.6, angriffswert: { nah: 3, fern: 0, magie: 0 }, abwehr: { nah: 3, fern: 2, magie: 2 }, r: 0.3,
     angriff: { name: "Tritt", art: "nah", schaden: [0, 1], takt: 2.4, reich: 1.2, aushol: 0 },
     v2: { geschick: 3, staerke: 3, defense: 2, magie: 1, ticks: 4, abwehr: { nah: 0, fern: 0, magie: 0 } },
     info: "Ein brauner Feldhase. Er duckt sich in die Furche – bis man zu nah kommt.",
@@ -557,17 +551,17 @@ Object.assign(MONSTER, {
   /** Krähenschwarm: Stufe 4, stiehlt Saat (S1), fliegt wie der Moorrabe */
   kraehenschwarm: { name: "Krähenschwarm", stufe: 4, bild: "img/echtzeit/bandit.webp", hoehe: 60, lp: 10, tempo: 4.0, angriffswert: { nah: 4, fern: 0, magie: 0 }, abwehr: { nah: 3, fern: 1, magie: 3 }, r: 0.35,
     angriff: { name: "Hacken", art: "nah", schaden: [1, 2], takt: 2, reich: 1.3, aushol: 0 },
-    v2: { geschick: 4, staerke: 4, defense: 3, magie: 1, ticks: 4, abwehr: { nah: 0, fern: -5, magie: 0 } }, aggroReich: 4,
+    v2: { geschick: 4, staerke: 4, defense: 3, magie: 1, ticks: 4, abwehr: { nah: 0, fern: -5, magie: 0 } },
     info: "Ein Dutzend schwarze Krähen, die aufflattern und gleich wieder landen. Auf den Feldern des Heckenhofs bleibt kein Korn liegen.",
     drops: [{ wurf: [{ g: "splitter", chance: 50, anzahl: [1, 3] }] }, { wurf: [{ g: "federn", chance: 30 }] }] },
   /** Wildbienen-Schwarm: Stufe 8, greift nur an, wer den Stöcken zu nah kommt */
   wildbienen_schwarm: { name: "Wildbienen-Schwarm", stufe: 8, bild: "img/echtzeit/bandit.webp", hoehe: 70, lp: 14, tempo: 3.4, angriffswert: { nah: 9, fern: 0, magie: 0 }, abwehr: { nah: 10, fern: 4, magie: 6 }, r: 0.4,
     angriff: { name: "Stiche", art: "nah", schaden: [1, 3], takt: 2, reich: 1.3, aushol: 0 },
-    v2: { geschick: 10, staerke: 8, defense: 6, magie: 1, ticks: 4, abwehr: { nah: 10, fern: -5, magie: 0 } }, aggroReich: 2,
+    v2: { geschick: 10, staerke: 8, defense: 6, magie: 1, ticks: 4, abwehr: { nah: 10, fern: -5, magie: 0 } },
     info: "Eine summende Wolke über der Wiese. Wer die Stöcke in Ruhe lässt, den lassen sie in Ruhe.",
     drops: [{ wurf: [{ g: "splitter", chance: 60, anzahl: [2, 4] }] }] },
   /** Schilfkröte: Stufe 12, langsam und zäh – Trainingsgegner wie der Mooshocker (Schilfsee) */
-  schilfkroete: { name: "Schilfkröte", stufe: 12, bild: "img/echtzeit/bandit.webp", hoehe: 55, lp: 45, tempo: 1.4, angriffswert: { nah: 10, fern: 0, magie: 0 }, abwehr: { nah: 20, fern: 15, magie: 8 }, r: 0.45, aggressiv: false,
+  schilfkroete: { name: "Schilfkröte", stufe: 12, bild: "img/echtzeit/bandit.webp", hoehe: 55, lp: 45, tempo: 1.4, angriffswert: { nah: 10, fern: 0, magie: 0 }, abwehr: { nah: 20, fern: 15, magie: 8 }, r: 0.45,
     angriff: { name: "Kopfstoß", art: "nah", schaden: [1, 2], takt: 3, reich: 1.4, aushol: 0 },
     v2: { geschick: 8, staerke: 10, defense: 22, magie: 1, angriffBonus: -20, ticks: 6, abwehr: { nah: 15, fern: 10, magie: -5 } },
     info: "Eine Kröte mit einem Panzer aus Schlick und Schilf. Sie hat keine Eile – und hält viel aus.",
@@ -575,23 +569,23 @@ Object.assign(MONSTER, {
   /** Fuchs: Stufe 14, Erlengrund-Wald */
   fuchs: { name: "Fuchs", stufe: 14, bild: "img/echtzeit/bandit.webp", hoehe: 50, lp: 24, tempo: 4.0, angriffswert: { nah: 14, fern: 0, magie: 0 }, abwehr: { nah: 10, fern: 8, magie: 8 }, r: 0.35,
     angriff: { name: "Biss", art: "nah", schaden: [1, 3], takt: 2, reich: 1.3, aushol: 0 },
-    v2: { geschick: 16, staerke: 14, defense: 10, magie: 1, ticks: 4, abwehr: { nah: 0, fern: 0, magie: 0 } }, aggroReich: 4,
+    v2: { geschick: 16, staerke: 14, defense: 10, magie: 1, ticks: 4, abwehr: { nah: 0, fern: 0, magie: 0 } },
     info: "Ein roter Fuchs, schlau und schnell. Er beißt lieber zuerst.",
     drops: [{ wurf: [{ g: "splitter", chance: 75, anzahl: [3, 7] }] }, { wurf: [{ g: "leder_rau", chance: 20 }] }] },
   /** Wildschwein: Stufe 18, Erlengrund-Wald, Wildschweinfleisch */
   wildschwein: { name: "Wildschwein", stufe: 18, bild: "img/echtzeit/bandit.webp", hoehe: 70, lp: 38, tempo: 3.4, angriffswert: { nah: 18, fern: 0, magie: 0 }, abwehr: { nah: 16, fern: 12, magie: 10 }, r: 0.5,
     angriff: { name: "Hauer", art: "nah", schaden: [1, 4], takt: 2.4, reich: 1.4, aushol: 0 },
-    v2: { staerke: 22, geschick: 16, defense: 16, magie: 1, ticks: 5, abwehr: { nah: 5, fern: 0, magie: 0 } }, aggroReich: 4,
+    v2: { staerke: 22, geschick: 16, defense: 16, magie: 1, ticks: 5, abwehr: { nah: 5, fern: 0, magie: 0 } },
     info: "Ein borstiger Keiler mit gelben Hauern. Er bricht durchs Unterholz wie ein Karren.",
     drops: [{ wurf: [{ g: "splitter", chance: 80, anzahl: [4, 9] }] }, { wurf: [{ g: "wildschweinfleisch", chance: 70 }] }, { wurf: [{ g: "leder_rau", chance: 20 }] }] },
   /** Wegelagerer mit Knüppel: Stufe 20, Südstraße, flieht */
-  wegelagerer_knueppel: { name: "Wegelagerer", stufe: 20, bild: "img/echtzeit/bandit.webp", hoehe: 96, lp: 40, tempo: 3.0, angriffswert: { nah: 20, fern: 0, magie: 0 }, abwehr: { nah: 18, fern: 16, magie: 12 }, r: 0.4, fliehen: 0.25,
+  wegelagerer_knueppel: { name: "Wegelagerer", stufe: 20, bild: "img/echtzeit/bandit.webp", hoehe: 96, lp: 40, tempo: 3.0, angriffswert: { nah: 20, fern: 0, magie: 0 }, abwehr: { nah: 18, fern: 16, magie: 12 }, r: 0.4,
     angriff: { name: "Knüppel", art: "nah", schaden: [1, 4], takt: 2.4, reich: 1.5, aushol: 0 },
     v2: { staerke: 24, geschick: 20, defense: 18, magie: 1, ticks: 5, abwehr: { nah: 5, fern: 0, magie: 0 } },
     info: "Ein Mann mit einem Knüppel und schlechten Absichten. Wenn es eng wird, ist er schneller weg als gekommen.",
     drops: [{ wurf: [{ g: "splitter", chance: 85, anzahl: [5, 11] }] }, { wurf: [{ g: "brot", chance: 15 }, { g: "kleiner_heiltrank", chance: 8 }] }, { wurf: [{ g: "@selten", chance: 100 / 256 }] }] },
   /** Wegelagerer mit Schleuder: Stufe 22, Fernkampf, flieht */
-  wegelagerer_schleuder: { name: "Wegelagerer", stufe: 22, bild: "img/echtzeit/bandit.webp", hoehe: 96, lp: 36, tempo: 3.0, angriffswert: { nah: 6, fern: 22, magie: 0 }, abwehr: { nah: 14, fern: 20, magie: 12 }, r: 0.4, fliehen: 0.25,
+  wegelagerer_schleuder: { name: "Wegelagerer", stufe: 22, bild: "img/echtzeit/bandit.webp", hoehe: 96, lp: 36, tempo: 3.0, angriffswert: { nah: 6, fern: 22, magie: 0 }, abwehr: { nah: 14, fern: 20, magie: 12 }, r: 0.4,
     angriff: { name: "Schleuderstein", art: "fern", schaden: [1, 4], takt: 2.6, reich: 5, aushol: 0 },
     v2: { fernkampf: 28, geschick: 15, staerke: 10, defense: 16, magie: 1, ticks: 5, abwehr: { nah: 0, fern: 5, magie: 0 } },
     info: "Er wirft Steine aus dem Gebüsch und rennt, sobald jemand auf ihn zukommt.",
@@ -605,15 +599,15 @@ Object.assign(MONSTER, {
   /** Der Graupelz: Stufe 30, Alpha-Wolf (Mini-Gegner, kein Boss), mit zwei Wölfen in der Waldsenke; kommt nur alle 15 Minuten wieder (S8) */
   graupelz: { name: "Der Graupelz", stufe: 30, bild: "img/echtzeit/bandit.webp", hoehe: 95, lp: 110, tempo: 4.2, angriffswert: { nah: 32, fern: 0, magie: 0 }, abwehr: { nah: 28, fern: 24, magie: 20 }, r: 0.55, wiederkehr: 900,
     angriff: { name: "Reißen", art: "nah", schaden: [1, 7], takt: 2.2, reich: 1.5, aushol: 0 },
-    v2: { staerke: 45, geschick: 38, defense: 28, magie: 5, ticks: 4, abwehr: { nah: 5, fern: 0, magie: 0 } }, aggroReich: 6,
+    v2: { staerke: 45, geschick: 38, defense: 28, magie: 5, ticks: 4, abwehr: { nah: 5, fern: 0, magie: 0 } },
     info: "Ein grauer Wolf, größer als die anderen, mit einer Narbe über dem Auge. Das Rudel folgt ihm.",
     drops: [{ wurf: [{ g: "splitter", chance: 100, anzahl: [40, 80] }] }, { wurf: [{ g: "wolfsfleisch", chance: 100, anzahl: [1, 2] }] }, { wurf: [{ g: "wolfsfell", chance: 100 }] }, { wurf: [{ g: "@selten", chance: 100 / 24 }, { g: "@episch", chance: 100 / 240 }] }] },
   /* Tiere zur Stimmung (friedlich wie die Kuh): Schafe am Heckenhof, Enten am Schilfsee */
-  schaf: { name: "Schaf", stufe: 1, bild: "img/echtzeit/bandit.webp", hoehe: 50, lp: 8, tempo: 1.4, angriffswert: { nah: 0, fern: 0, magie: 0 }, abwehr: { nah: 1, fern: 1, magie: 1 }, r: 0.4, aggressiv: false, wiederkehr: 30,
+  schaf: { name: "Schaf", stufe: 1, bild: "img/echtzeit/bandit.webp", hoehe: 50, lp: 8, tempo: 1.4, angriffswert: { nah: 0, fern: 0, magie: 0 }, abwehr: { nah: 1, fern: 1, magie: 1 }, r: 0.4, wiederkehr: 30,
     angriff: { name: "Stoß", art: "nah", schaden: [0, 1], takt: 3, reich: 1.3, aushol: 0 },
     v2: { geschick: 1, staerke: 1, defense: 1, magie: 1, angriffBonus: -60, ticks: 6, abwehr: { nah: 0, fern: 0, magie: 0 } },
     info: "Ein wolliges Schaf vom Heckenhof. Es kaut und schaut.", drops: [{ wurf: [{ g: "garn", chance: 30, anzahl: [1, 2] }] }] },
-  ente: { name: "Ente", stufe: 1, bild: "img/echtzeit/bandit.webp", hoehe: 30, lp: 4, tempo: 2.0, angriffswert: { nah: 0, fern: 0, magie: 0 }, abwehr: { nah: 1, fern: 1, magie: 1 }, r: 0.25, aggressiv: false, wiederkehr: 30,
+  ente: { name: "Ente", stufe: 1, bild: "img/echtzeit/bandit.webp", hoehe: 30, lp: 4, tempo: 2.0, angriffswert: { nah: 0, fern: 0, magie: 0 }, abwehr: { nah: 1, fern: 1, magie: 1 }, r: 0.25, wiederkehr: 30,
     angriff: { name: "Schnabel", art: "nah", schaden: [0, 1], takt: 3, reich: 1.2, aushol: 0 },
     v2: { geschick: 1, staerke: 1, defense: 1, magie: 1, angriffBonus: -60, ticks: 6, abwehr: { nah: 0, fern: 0, magie: 0 } },
     info: "Eine Ente vom Schilfsee. Sie watschelt, wohin sie will.", drops: [{ wurf: [{ g: "federn", chance: 30 }] }] },
@@ -621,55 +615,55 @@ Object.assign(MONSTER, {
      Noch ohne Lager – die Gegnerplätze mit quelle „fehlt“ bleiben aus, bis Figuren die Modelle liefert und die Gebiete stehen. Neu ist nur Wildbret (Fleisch). ───── */
   steppenwolf: { name: "Steppenwolf", stufe: 46, bild: "img/echtzeit/bandit.webp", hoehe: 85, lp: 90, tempo: 4.6, angriffswert: { nah: 46, fern: 0, magie: 0 }, abwehr: { nah: 40, fern: 35, magie: 30 }, r: 0.45,
     angriff: { name: "Biss", art: "nah", schaden: [1, 9], takt: 2, reich: 1.4, aushol: 0 },
-    v2: { staerke: 78, geschick: 60, defense: 42, magie: 5, ticks: 4, abwehr: { nah: 5, fern: 0, magie: 0 } }, aggroReich: 6,
+    v2: { staerke: 78, geschick: 60, defense: 42, magie: 5, ticks: 4, abwehr: { nah: 5, fern: 0, magie: 0 } },
     info: "Ein sandfarbener Wolf der Steppe. Sie jagen zu zweit und kreisen ihre Beute ein.",
     drops: [{ wurf: [{ g: "splitter", chance: 85, anzahl: [12, 24] }] }, { wurf: [{ g: "wolfsfleisch", chance: 50 }] }, { wurf: [{ g: "wolfsfell", chance: 40 }] }, { wurf: [{ g: "@selten", chance: 100 / 220 }] }] },
   ockerhyaene: { name: "Ockerhyäne", stufe: 50, bild: "img/echtzeit/bandit.webp", hoehe: 80, lp: 100, tempo: 4.2, angriffswert: { nah: 50, fern: 0, magie: 0 }, abwehr: { nah: 45, fern: 38, magie: 32 }, r: 0.45,
-    angriff: { name: "Zerren", art: "nah", schaden: [1, 10], takt: 2.2, reich: 1.4, aushol: 0 }, gift: { chance: 0.15, jeSek: 1, dauer: 5 },
-    v2: { staerke: 85, geschick: 62, defense: 48, magie: 5, ticks: 4, abwehr: { nah: 5, fern: 0, magie: 0 } }, aggroReich: 6,
+    angriff: { name: "Zerren", art: "nah", schaden: [1, 10], takt: 2.2, reich: 1.4, aushol: 0 },
+    v2: { staerke: 85, geschick: 62, defense: 48, magie: 5, ticks: 4, abwehr: { nah: 5, fern: 0, magie: 0 } },
     info: "Eine gefleckte Hyäne der Ockerlande. Ihr Biss entzündet sich, wenn man ihn nicht auswäscht.",
     drops: [{ wurf: [{ g: "splitter", chance: 90, anzahl: [14, 26] }] }, { wurf: [{ g: "wildbret", chance: 40 }] }, { wurf: [{ g: "leder_gehaertet", chance: 15 }] }, { wurf: [{ g: "@selten", chance: 100 / 200 }] }] },
-  hochlandwidder: { name: "Hochlandwidder", stufe: 52, bild: "img/echtzeit/bandit.webp", hoehe: 95, lp: 115, tempo: 3.6, angriffswert: { nah: 52, fern: 0, magie: 0 }, abwehr: { nah: 55, fern: 45, magie: 35 }, r: 0.5, aggressiv: false,
+  hochlandwidder: { name: "Hochlandwidder", stufe: 52, bild: "img/echtzeit/bandit.webp", hoehe: 95, lp: 115, tempo: 3.6, angriffswert: { nah: 52, fern: 0, magie: 0 }, abwehr: { nah: 55, fern: 45, magie: 35 }, r: 0.5,
     angriff: { name: "Rammstoß", art: "nah", schaden: [1, 11], takt: 2.6, reich: 1.5, aushol: 0 }, anfaellig: "wucht",
     v2: { staerke: 90, geschick: 50, defense: 58, magie: 5, ticks: 5, abwehr: { nah: 15, fern: 5, magie: 0 } },
     info: "Ein Widder mit geschwungenen Hörnern. Er lässt einen in Ruhe – bis man ihm zu nahe kommt.",
     drops: [{ wurf: [{ g: "splitter", chance: 85, anzahl: [14, 26] }] }, { wurf: [{ g: "wildbret", chance: 70 }] }, { wurf: [{ g: "garn", chance: 40, anzahl: [4, 10] }] }, { wurf: [{ g: "@selten", chance: 100 / 220 }] }] },
   hochlandbaer: { name: "Hochlandbär", stufe: 54, bild: "img/echtzeit/bandit.webp", hoehe: 140, lp: 150, tempo: 3.2, angriffswert: { nah: 56, fern: 0, magie: 0 }, abwehr: { nah: 55, fern: 48, magie: 38 }, r: 0.7,
     angriff: { name: "Prankenhieb", art: "nah", schaden: [1, 13], takt: 2.8, reich: 1.7, aushol: 0 },
-    v2: { staerke: 100, geschick: 55, defense: 58, magie: 5, ticks: 5, abwehr: { nah: 10, fern: 5, magie: 0 } }, aggroReich: 5,
+    v2: { staerke: 100, geschick: 55, defense: 58, magie: 5, ticks: 5, abwehr: { nah: 10, fern: 5, magie: 0 } },
     info: "Ein Bär mit silbrigem Fell. Im Hochland ist er der König, und er weiß es.",
     drops: [{ wurf: [{ g: "splitter", chance: 90, anzahl: [16, 30] }] }, { wurf: [{ g: "wildbret", chance: 80, anzahl: [1, 2] }] }, { wurf: [{ g: "leder_gehaertet", chance: 25 }] }, { wurf: [{ g: "@selten", chance: 100 / 160 }] }] },
   klippenadler: { name: "Klippenadler", stufe: 56, bild: "img/echtzeit/bandit.webp", hoehe: 90, lp: 95, tempo: 5.0, angriffswert: { nah: 58, fern: 0, magie: 0 }, abwehr: { nah: 45, fern: 30, magie: 45 }, r: 0.45,
     angriff: { name: "Sturzflug", art: "nah", schaden: [1, 11], takt: 2, reich: 1.4, aushol: 0 },
-    v2: { geschick: 70, staerke: 88, defense: 45, magie: 10, ticks: 4, abwehr: { nah: 0, fern: -10, magie: 5 } }, aggroReich: 7,
+    v2: { geschick: 70, staerke: 88, defense: 45, magie: 10, ticks: 4, abwehr: { nah: 0, fern: -10, magie: 5 } },
     info: "Ein Adler, der von den Klippen stößt. Gegen Pfeile ist er schutzlos – wenn man ihn trifft.",
     drops: [{ wurf: [{ g: "splitter", chance: 85, anzahl: [14, 28] }] }, { wurf: [{ g: "federn", chance: 60, anzahl: [2, 5] }] }, { wurf: [{ g: "@selten:Bogen", chance: 100 / 200 }] }] },
   bergtroll: { name: "Bergtroll", stufe: 58, bild: "img/echtzeit/bandit.webp", hoehe: 190, lp: 190, tempo: 2.6, angriffswert: { nah: 60, fern: 0, magie: 0 }, abwehr: { nah: 62, fern: 55, magie: 30 }, r: 0.8,
-    angriff: { name: "Keulenhieb", art: "nah", schaden: [1, 15], takt: 3, reich: 1.9, aushol: 0 }, spezial: { name: "Felsbrocken", reich: 6, laden: 1.5, radius: 1.5, schaden: [8, 16], alle: 12, art: "nah" },
+    angriff: { name: "Keulenhieb", art: "nah", schaden: [1, 15], takt: 3, reich: 1.9, aushol: 0 },
     v2: { staerke: 110, geschick: 45, defense: 65, magie: 5, ticks: 6, abwehr: { nah: 20, fern: 15, magie: -10 } },
     info: "Ein Troll aus Stein und Moos. Wer ihm zu lange zusieht, bekommt einen Felsbrocken.",
     drops: [{ wurf: [{ g: "splitter", chance: 100, anzahl: [25, 45] }] }, { wurf: [{ g: "erz_splittereisen", chance: 20, anzahl: [1, 3] }, { g: "erz_ureisen", chance: 6 }] }, { wurf: [{ g: "@selten", chance: 100 / 80 }, { g: "@episch", chance: 100 / 600 }] }, ...TROLLZAHN_AMULETT, ...ABWEHRSCHUHE] },
   /* ───── #160 (Block H): die drei Hüter der Hochlande (Bosse nach #116, Mechaniken in shared/bosse.ts) und ihre Helfer – Dreieck aus stark und schwach (widerstand).
      Werte der starken Fassung; Stufe nach den Boss-Regeln (#175) aus den Werten (kampfwerte.ts gegnerStufe): 150–200. Die Quest-Fassung (H4) ist schwächer (QUEST_MILDE in bosse.ts). Rüstung der Stufe 70 nur in der starken Fassung: der letzte Wurf (stark) – insgesamt 1 : 75 je Sieg, welches Teil gleich verteilt (Entscheidung des Nutzers, #160). Modelle vorerst Platzhalter (#159). ───── */
   /** Grumhold: uralter Bergtroll in der Trollhalle – Steinhaut (Nahkampf −50 %), schwach gegen Magie; Stampf-Ring, Felsbrocken, bei halbem Leben zwei Felsbrocken-Wächter, die ihn heilen */
-  grumhold: { name: "Grumhold", stufe: 200, bild: "img/echtzeit/bandit.webp", hoehe: 230, lp: 440, tempo: 2.4, angriffswert: { nah: 72, fern: 0, magie: 0 }, abwehr: { nah: 80, fern: 70, magie: 40 }, r: 1.0, boss: true, wiederkehr: 600, aggressiv: false, aggressivNach: { schalter: "grumhold_danach", weit: 8 } /* öffentlich nur gegen die, die H4 abgeschlossen haben */,
+  grumhold: { name: "Grumhold", stufe: 200, bild: "img/echtzeit/bandit.webp", hoehe: 230, lp: 440, tempo: 2.4, angriffswert: { nah: 72, fern: 0, magie: 0 }, abwehr: { nah: 80, fern: 70, magie: 40 }, r: 1.0, boss: true, wiederkehr: 600, /* öffentlich nur gegen die, die H4 abgeschlossen haben */
     angriff: { name: "Keulenhieb", art: "nah", schaden: [1, 18], takt: 3, reich: 2.2, aushol: 0 }, widerstand: { nah: 0.5, magie: 1.5 },
     v2: { staerke: 130, geschick: 85, defense: 82, magie: 20, staerkeBonus: 5 /* #175: Grundangriff höchstens ~15 % des Höchstlebens (Max Hit 15) */, ticks: 6, abwehr: { nah: 45, fern: 35, magie: -10 } },
     info: "Der älteste Troll des Erzbergs, mit Steinplatten statt Haut. Klingen prallen an ihm ab – Zauber nicht.",
     drops: [{ wurf: [{ g: "splitter", chance: 100, anzahl: [400, 800] }] }, { wurf: [{ g: "erz_ureisen", chance: 40, anzahl: [2, 5] }, { g: "erz_splittereisen", chance: 60, anzahl: [3, 6] }] }, { wurf: [{ g: "@episch", chance: 100 / 20 }, { g: "@legendaer", chance: 100 / 120 }] }, { stark: true, wurf: [{ g: "steinvogt_helm", chance: 100 / 75 / 3 }, { g: "steinvogt_platte", chance: 100 / 75 / 3 }, { g: "steinvogt_beinschienen", chance: 100 / 75 / 3 }] }] },
   /** Felsbrocken-Wächter: stehen still, werfen Geröll und heilen Grumhold, bis man sie zerschlägt */
   felsbrocken_waechter: { name: "Felsbrocken-Wächter", stufe: 64, bild: "img/echtzeit/bandit.webp", hoehe: 120, lp: 90, tempo: 0, angriffswert: { nah: 0, fern: 50, magie: 0 }, abwehr: { nah: 50, fern: 50, magie: 20 }, r: 0.6,
-    angriff: { name: "Geröll", art: "fern", schaden: [1, 8], takt: 3, reich: 8, aushol: 0 }, heiler: { alle: 4, anteil: 0.03, radius: 14, nur: "grumhold" },
+    angriff: { name: "Geröll", art: "fern", schaden: [1, 8], takt: 3, reich: 8, aushol: 0 },
     v2: { fernkampf: 70, defense: 60, magie: 10, ticks: 6, abwehr: { nah: 30, fern: 30, magie: -20 } },
     info: "Ein Felsbrocken mit glühenden Adern. Solange er steht, wachsen Grumhold die Platten nach.", drops: [{ wurf: [{ g: "splitter", chance: 100, anzahl: [10, 20] }] }] },
   /** Die Sturmschwinge: Riesenadler auf dem Grauhorn – Wind lenkt Zauber ab (Magie −50 %), schwach gegen Fernkampf; kreist außer Nahkampf-Reichweite, Sturzflug, danach 4 s am Boden, Sturmböen schieben */
-  sturmschwinge: { name: "Die Sturmschwinge", stufe: 184, bild: "img/echtzeit/bandit.webp", hoehe: 160, lp: 400, tempo: 4.5, angriffswert: { nah: 72, fern: 0, magie: 0 }, abwehr: { nah: 70, fern: 55, magie: 75 }, r: 0.9, boss: true, wiederkehr: 600, aggressiv: false, aggressivNach: { schalter: "sturmschwinge_danach", weit: 8 } /* öffentlich nur gegen die, die H4 abgeschlossen haben */,
+  sturmschwinge: { name: "Die Sturmschwinge", stufe: 184, bild: "img/echtzeit/bandit.webp", hoehe: 160, lp: 400, tempo: 4.5, angriffswert: { nah: 72, fern: 0, magie: 0 }, abwehr: { nah: 70, fern: 55, magie: 75 }, r: 0.9, boss: true, wiederkehr: 600, /* öffentlich nur gegen die, die H4 abgeschlossen haben */
     angriff: { name: "Krallen", art: "nah", schaden: [1, 16], takt: 2.4, reich: 1.6, aushol: 0 }, widerstand: { magie: 0.5, fern: 1.5 },
     v2: { geschick: 90, staerke: 115, defense: 72, magie: 40, staerkeBonus: 8 /* #175: Max Hit 14 */, ticks: 4, abwehr: { nah: 30, fern: -5, magie: 45 } },
     info: "Ein Adler, so groß wie eine Hütte. Wer auf dem Grauhorn steht, sieht zuerst ihren Schatten.",
     drops: [{ wurf: [{ g: "splitter", chance: 100, anzahl: [400, 800] }] }, { wurf: [{ g: "federn", chance: 100, anzahl: [10, 20] }] }, { wurf: [{ g: "@episch", chance: 100 / 20 }, { g: "@legendaer", chance: 100 / 120 }] }, { stark: true, wurf: [{ g: "sturmfeder_haube", chance: 100 / 75 / 3 }, { g: "sturmfeder_wams", chance: 100 / 75 / 3 }, { g: "sturmfeder_hose", chance: 100 / 75 / 3 }] }] },
   /** Die Frostwitwe: Eismagierin in der Eishöhle am Hochpass – Eiswand (Fernkampf −50 %), schwach gegen Nahkampf; Eisfelder (verlangsamen, Erstarren), Eissplitter-Wächter, Frostnova */
-  frostwitwe: { name: "Die Frostwitwe", stufe: 171, bild: "img/echtzeit/bandit.webp", hoehe: 150, lp: 380, tempo: 2.8, angriffswert: { nah: 0, fern: 0, magie: 75 }, abwehr: { nah: 55, fern: 80, magie: 80 }, r: 0.6, boss: true, wiederkehr: 600, aggressiv: false, aggressivNach: { schalter: "frostwitwe_danach", weit: 8 } /* öffentlich nur gegen die, die H4 abgeschlossen haben */,
+  frostwitwe: { name: "Die Frostwitwe", stufe: 171, bild: "img/echtzeit/bandit.webp", hoehe: 150, lp: 380, tempo: 2.8, angriffswert: { nah: 0, fern: 0, magie: 75 }, abwehr: { nah: 55, fern: 80, magie: 80 }, r: 0.6, boss: true, wiederkehr: 600, /* öffentlich nur gegen die, die H4 abgeschlossen haben */
     angriff: { name: "Eislanze", art: "magie", schaden: [1, 16], takt: 3, reich: 6, aushol: 0 }, widerstand: { fern: 0.5, nah: 1.5 },
     v2: { magie: 120, defense: 70, staerkeBonus: -16, ticks: 5, abwehr: { nah: -10, fern: 50, magie: 50 } } /* #175 Taktikerin: schwächere Grundangriffe (Max Hit 9, ~9 % des Höchstlebens) */,
     info: "Sie wartet seit dem letzten Winter, der nie zu Ende ging. Pfeile zerspringen an ihrer Eiswand – eine Klinge nicht.",
@@ -679,19 +673,19 @@ Object.assign(MONSTER, {
     angriff: { name: "Eissplitter", art: "nah", schaden: [1, 10], takt: 2.5, reich: 1.5, aushol: 0 },
     v2: { geschick: 70, staerke: 85, defense: 60, ticks: 4, abwehr: { nah: 20, fern: 20, magie: 0 } },
     info: "Ein Splitter Eis mit Armen. Er zerspringt, wenn man fest genug zuschlägt.", drops: [{ wurf: [{ g: "splitter", chance: 100, anzahl: [8, 16] }] }] },
-  tundraelch: { name: "Tundraelch", stufe: 62, bild: "img/echtzeit/bandit.webp", hoehe: 170, lp: 170, tempo: 3.8, angriffswert: { nah: 62, fern: 0, magie: 0 }, abwehr: { nah: 60, fern: 50, magie: 40 }, r: 0.7, aggressiv: false,
+  tundraelch: { name: "Tundraelch", stufe: 62, bild: "img/echtzeit/bandit.webp", hoehe: 170, lp: 170, tempo: 3.8, angriffswert: { nah: 62, fern: 0, magie: 0 }, abwehr: { nah: 60, fern: 50, magie: 40 }, r: 0.7,
     angriff: { name: "Geweih", art: "nah", schaden: [1, 14], takt: 2.6, reich: 1.8, aushol: 0 },
     v2: { staerke: 108, geschick: 60, defense: 62, magie: 5, ticks: 5, abwehr: { nah: 10, fern: 5, magie: 0 } },
     info: "Ein Elch mit einem Geweih wie ein Baum. Friedlich – solange man ihn friedlich lässt.",
     drops: [{ wurf: [{ g: "splitter", chance: 90, anzahl: [18, 34] }] }, { wurf: [{ g: "wildbret", chance: 90, anzahl: [1, 3] }] }, { wurf: [{ g: "leder_gehaertet", chance: 30 }] }, { wurf: [{ g: "@selten", chance: 100 / 180 }] }] },
   frostwolf: { name: "Frostwolf", stufe: 64, bild: "img/echtzeit/bandit.webp", hoehe: 95, lp: 140, tempo: 4.8, angriffswert: { nah: 64, fern: 0, magie: 0 }, abwehr: { nah: 55, fern: 48, magie: 50 }, r: 0.5,
     angriff: { name: "Eisbiss", art: "nah", schaden: [1, 13], takt: 2, reich: 1.4, aushol: 0 },
-    v2: { staerke: 112, geschick: 80, defense: 58, magie: 20, ticks: 4, abwehr: { nah: 5, fern: 0, magie: 10 } }, aggroReich: 7,
+    v2: { staerke: 112, geschick: 80, defense: 58, magie: 20, ticks: 4, abwehr: { nah: 5, fern: 0, magie: 10 } },
     info: "Ein weißer Wolf der Frostkrone. Sein Atem gefriert in der Luft.",
     drops: [{ wurf: [{ g: "splitter", chance: 90, anzahl: [18, 34] }] }, { wurf: [{ g: "wolfsfleisch", chance: 50 }] }, { wurf: [{ g: "wolfsfell", chance: 50 }] }, { wurf: [{ g: "seelenlicht", chance: 15, anzahl: [1, 3] }] }, { wurf: [{ g: "@selten", chance: 100 / 150 }] }] },
   drakling: { name: "Drakling", stufe: 66, bild: "img/echtzeit/bandit.webp", hoehe: 120, lp: 160, tempo: 3.6, angriffswert: { nah: 60, fern: 0, magie: 66 }, abwehr: { nah: 62, fern: 60, magie: 55 }, r: 0.6, /* Bodengegner – der Drakling fliegt nicht (Entscheidung) */
     angriff: { name: "Glutatem", art: "magie", schaden: [1, 14], takt: 2.6, reich: 4, aushol: 0 },
-    v2: { staerke: 90, geschick: 60, defense: 64, magie: 115, ticks: 5, abwehr: { nah: 15, fern: 15, magie: 5 } }, aggroReich: 6,
+    v2: { staerke: 90, geschick: 60, defense: 64, magie: 115, ticks: 5, abwehr: { nah: 15, fern: 15, magie: 5 } },
     info: "Ein junger Drache, noch ohne Flügel, die ihn tragen. Sein Atem brennt trotzdem.",
     drops: [{ wurf: [{ g: "splitter", chance: 100, anzahl: [24, 44] }] }, { wurf: [{ g: "erz_ureisen", chance: 12, anzahl: [1, 2] }] }, { wurf: [{ g: "seelenlicht", chance: 30, anzahl: [2, 4] }] }, { wurf: [{ g: "@selten", chance: 100 / 90 }, { g: "@episch", chance: 100 / 500 }] }] },
   eisgolem: { name: "Eisgolem", familie: "stein", stufe: 72, bild: "img/echtzeit/bandit.webp", hoehe: 180, lp: 230, tempo: 2.2, angriffswert: { nah: 72, fern: 0, magie: 0 }, abwehr: { nah: 75, fern: 70, magie: 40 }, r: 0.8,
@@ -721,6 +715,7 @@ export function aggroBisStufe(art: string): number { const M = MONSTER[art]; if 
 export const aggroGegen = (art: string, heldenlevel: number): boolean => heldenlevel <= aggroBisStufe(art);
 /* die gesetzte Stufe bleibt als planStufe (Stufe des Gebiets im Konzept, für die Planung und die Inhaltstests) */
 /** Werkstatt-Anpassungen (shared/anpassung.ts, 18.12.): Gegnerwerte vor allem Abgeleiteten (Stufe aus v2 …); Meldungen fürs Server-Log */
+gegnerKiAnwenden(MONSTER);
 export const ANPASSUNG_MELDUNGEN: AnpassungsMeldung[] = anpassungAnwenden("gegner", ANP_GEGNER, MONSTER as unknown as Record<string, unknown>);
 for (const art of Object.keys(MONSTER)) { const M = MONSTER[art]; if (M.v2) { M.planStufe = M.stufe; M.stufe = stufeVon(art); } }
 /* ───── Ausgabe 1: Gegnerfamilien für die Quest-Waffen (gegen: wild / untot, Quests 9d3174ba2). Hier gesetzt und nicht im Eintrag selbst –

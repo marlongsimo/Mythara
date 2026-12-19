@@ -39,6 +39,8 @@ func _b() -> float:
 func _bauen() -> void:
 	if _wurzel and is_instance_valid(_wurzel):
 		_wurzel.queue_free()
+	_eingaben.clear()
+	_wahl.clear()
 	var b := _b()
 	var h := clampf(80.0 + _hoehe(daten.get("teile", [])), 120.0, 340.0)
 	var inh := RTafel.tafel(self, "SetRahmen", Vector2(b, h), RAND)
@@ -92,6 +94,18 @@ func _teil(t: Dictionary) -> Control:
 			l.custom_minimum_size.x = (_b() - 46.0) * P
 			if String(t.get("stil", "")) == "hinweis":
 				l.add_theme_color_override("font_color", Color("ffd98a"))
+			# Ältere Clients lesen denselben Stand als Text.
+			if t.get("fortschritt") is float or t.get("fortschritt") is int:
+				var gruppe := VBoxContainer.new()
+				var balken := ProgressBar.new()
+				balken.show_percentage = false
+				balken.max_value = 1.0
+				balken.step = 0.001
+				balken.value = clampf(t.fortschritt, 0.0, 1.0)
+				balken.custom_minimum_size.y = 5.0 * P
+				gruppe.add_child(l)
+				gruppe.add_child(balken)
+				return gruppe
 			return l
 		"trenner":
 			var c := Control.new()
@@ -133,6 +147,7 @@ func _teil(t: Dictionary) -> Control:
 			# Werte-Tabelle (Gegenstand-Info #694): Einträge mit „rechts“ und ohne ausdrückliche Wahl sind nicht anklickbar
 			var tabelle: bool = not t.has("wahl") and (t.get("eintraege", []) as Array).any(func(x): return x is Dictionary and x.has("rechts"))
 			var waehlbar := bool(t.get("wahl", not tabelle))
+			var gruppe := ButtonGroup.new()
 			for e in t.get("eintraege", []):
 				if not (e is Dictionary): continue
 				var eid := String(e.get("id", ""))
@@ -154,11 +169,15 @@ func _teil(t: Dictionary) -> Control:
 					zeile.add_child(r)
 				if tabelle:
 					zeile.mouse_filter = Control.MOUSE_FILTER_IGNORE
+				if waehlbar:
+					zeile.button_group = gruppe
+					if t.get("gewaehlt") == eid:
+						_wahl[lid] = eid
 				zeile.toggle_mode = waehlbar
 				zeile.button_pressed = waehlbar and _wahl.get(lid, "") == eid
 				zeile.custom_minimum_size.x = (_b() - 46.0) * P
 				if waehlbar:
-					zeile.pressed.connect(func(): _wahl[lid] = eid; _bauen())
+					zeile.pressed.connect(func(): _wahl[lid] = eid)
 				v.add_child(zeile)
 			return v
 		"bild":

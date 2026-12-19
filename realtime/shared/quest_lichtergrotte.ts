@@ -49,56 +49,20 @@ export const LICHTERHUETER = {
 };
 
 /* ══════════════ Einführung „Was die Lichter wissen“ (Agnes an der Linde → Liam → ein Durchgang → Liam), Etappe 2 ══════════════ */
+import { questAblauf } from "./quest_ablauf";
 import { questInhalt } from "./quest_inhalt";
 import type { QuestDef, Bed, QuestFigur } from "./questbau";
 import { B1_ID } from "./wegstein";
 /** Liams Platz vor der Grotte: PLATZHALTER, bis Welt die Grotte baut (Rand des Rabenmoors) */
 export const LIAM_PLATZ: [number, number] = [6378.0, 6728.6];
 const LIAM: QuestFigur = { id: LICHTERHUETER.figur.id, name: LICHTERHUETER.figur.name, modell: LICHTERHUETER.figur.modell, x: LIAM_PLATZ[0], y: LIAM_PLATZ[1], blick: [-1, 0] };
-const AGNES: QuestFigur = { id: "agnes", name: "Agnes", modell: "npc.agnes", x: 6450.5, y: 6681.6, blick: [-1, 0] }; /* wie in quest_b1.ts */
-const N: Bed = { phase: ["neu"] }, F: Bed = { phase: ["fertig"] }, L: Bed = { phase: ["laeuft"] };
+const AGNES: QuestFigur = { id: "agnes", name: "Agnes", modell: "npc.agnes", x: 6450.5, y: 6681.6, blick: [-1, 0] };
 export const LICHTER_WISSEN = "rabenmoor_was_die_lichter_wissen";
-const { buch, schritte } = questInhalt(LICHTER_WISSEN);
+const { buch } = questInhalt(LICHTER_WISSEN);
 export const QUEST_LICHTER_WISSEN: QuestDef = {
   id: LICHTER_WISSEN, ...buch,
   geber: "agnes", abgabe: LICHTERHUETER.figur.id,
   figuren: [AGNES, LIAM],
-  voraussetzungen: [{ text: "„Der Wegstein“ abgeschlossen", wenn: { quest: { id: B1_ID, phase: ["fertig"] } } }],
-  schritte: [
-    { id: "liam", ...schritte["liam"], ereignis: { art: "antwort" }, bei: LICHTERHUETER.figur.id, wo: LIAM_PLATZ },
-    { id: "betreten", ...schritte["betreten"], ereignis: { art: "grotte_betreten" }, nach: ["liam"], wo: LIAM_PLATZ },
-    { id: "durchgang", ...schritte["durchgang"], ereignis: { art: "grotte_erfolg" }, nach: ["betreten"], wo: LIAM_PLATZ },
-  ],
-  dialoge: {
-    agnes: {
-      reden: [
-        { wenn: { ...N, voraussetzungen: true }, zeilen: ["Du hast der Linde einen Stein gegeben. Jetzt will ich dir etwas zeigen, das älter ist als sie.",
-          "Am Rand des Rabenmoors liegt eine Grotte. Dort sammeln sich die Seelenlichter, die keinen Weg nach Hause finden. Ein alter Freund hütet sie: Liam."], antworten: ["annehmen", "spaeter"] },
-        { wenn: L, zeilen: ["Liam wartet an der Grotte. Sag ihm, Agnes schickt dich – dann ist er freundlicher. Ein bisschen."], antworten: ["tschuess"] },
-        { wenn: F, zeilen: ["Liam sagt, die Lichter mögen dich. Das sagt er nicht über jeden."], antworten: ["tschuess"] },
-      ],
-      optionen: [
-        { id: "annehmen", text: "Ich gehe zu Liam. (Quest annehmen)", folge: [{ f: { start: true,
-          zeilen: ["Gut. Du hast gelernt, Splitter zu binden. Dort lernst du, was du damit tust: Du trägst eine Seele ein Stück weiter. Vergiss das nie."] } }] },
-        { id: "spaeter", text: "Später.", folge: [{ f: { anbieten: true, zeilen: ["Die Lichter warten. Sie haben nichts anderes zu tun."] } }] },
-        { id: "tschuess", text: "Auf Wiedersehen.", folge: [{ f: { zeilen: ["Die Linde grüßt dich."] } }] },
-      ],
-    },
-    [LICHTERHUETER.figur.id]: {
-      reden: [
-        { wenn: { ...L, offen: ["liam"] }, zeilen: ["Agnes schickt dich? Dann bist du keiner, der nur Marken will. Gut.", LICHTERHUETER.texte.erklaerung[0], LICHTERHUETER.texte.erklaerung[1]], antworten: ["verstanden"] },
-        { wenn: { ...L, alle: true }, zeilen: ["Du bist wieder draußen, und drinnen brennt noch Licht. Erzähl."], antworten: ["fertig"] },
-        { wenn: L, zeilen: [LICHTERHUETER.texte.erklaerung[2], LICHTERHUETER.texte.erklaerung[3]], antworten: ["grotte", "tschuess"] },
-        { zeilen: [LICHTERHUETER.texte.gruss[2]], antworten: ["grotte", "tschuess"] },
-      ],
-      optionen: [
-        { id: "grotte", text: "Ich möchte zur Grotte (Eintritt, Kiste, Laden).", folge: [{ f: { oeffne: "grotte", zeilen: [LICHTERHUETER.texte.laden[0]] } }] },
-        { id: "verstanden", text: "Ich bin bereit.", folge: [{ f: { erledige: ["liam"], zeilen: ["Dann geh. Und hör auf das Wasser – es sagt dir, wo das nächste Licht entsteht."] } }] },
-        { id: "fertig", text: "Die Laternen brennen noch. Die Lichter sind ruhiger.", folge: [{ f: { abschluss: true,
-          zeilen: ["Liam schließt die Augen und lauscht. Dann lächelt er.", LICHTERHUETER.texte.lore[1], "Hier, deine ersten Marken. Komm wieder, so oft du magst."] } }] },
-        { id: "tschuess", text: "Bis später.", folge: [{ f: { zeilen: [LICHTERHUETER.texte.tschuess[0]] } }] },
-      ],
-    },
-  },
+  ...questAblauf(LICHTER_WISSEN),
   punkte: 1,
 };

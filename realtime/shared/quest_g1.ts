@@ -12,6 +12,7 @@
  * früher die Abgabe von S9). Die Schritte von S9 stehen hinten (der Questmotor rechnet alte Stände nach Position um, shared/quest_umbau.ts, #307).
  * Lohn und Questpunkte sind die Summe beider.
  */
+import { questAblauf } from "./quest_ablauf";
 import { questInhalt } from "./quest_inhalt";
 import type { QuestDef, Bed, Option, Rede } from "./questbau";
 import { OTHMAR, SUEDSTRASSE, KIELMUND } from "./quest_g_orte";
@@ -19,7 +20,6 @@ import { RIKE, IMME, EBBA, BODO, ODILA, KUNO } from "./quest_s_orte";
 
 export const G1 = "kueste_die_suedstrasse";
 const NEU: Bed = { phase: ["neu"] }, FERTIG: Bed = { phase: ["fertig"] }, LAEUFT: Bed = { phase: ["laeuft"] };
-const SPUREN = ["spur_1", "spur_2"];
 /** Briefe (früher S9): Empfänger, Ort, was sie sagt, was sie mitgibt */
 const POST = [
   { f: RIKE, gruss: "Post? Ich hab keine Zeit für Post. …Gib her.", ort: "auf dem Heckenhof", sagt: ["Von Othmar? Der schreibt, als hätte er Zeit.", "…Er will Kuhfleisch für das Erntefest. Na gut. Hier, ein Brot für den Weg."], g: "brot", name: "ein Brot" },
@@ -29,12 +29,8 @@ const POST = [
   { f: ODILA, gruss: "Ein Bote. Friede mit dir.", ort: "am Kreuzstein", sagt: ["Ein Brief. Für eine Pilgerin.", "Othmar bittet um ein Gebet für die Ernte. Gern. Nimm ein Licht mit."], g: "seelenlicht", name: "ein Seelenlicht" },
   { f: KUNO, gruss: "Brief?", ort: "in Lehmfurt", sagt: ["Brief.", "…Nägel. Er will Nägel. Gut. Kupfer. Ein Barren. Für dich."], g: "barren_kupfer", name: "einen Kupferbarren" },
 ];
-const BRIEFE = POST.map((p) => "brief_" + p.f.id);
-const HILFE = ["Die Südstraße, gleich hinter dem Dorf nach Süden. Der Wagen ist vor drei Wochen los. Such Spuren.",
-  "Wenn du ihn findest – der Kutscher hatte einen Frachtbrief. Den will das Küstenhaus sehen, sonst zahlen die nicht.", "Kielmund liegt an der Flussmündung. Frag nach Jasper Kranich, dem Kaufherrn.",
-  "Und die Briefe: Rike auf dem Heckenhof, Imme in Summweide, Ebba am Schilfsee, Bodo in Erlengrund, Odila am Kreuzstein, Kuno in Lehmfurt. Der mit dem Siegel ist für Kranich."];
 
-const { buch, schritte } = questInhalt(G1);
+const { buch } = questInhalt(G1);
 export const QUEST_G1: QuestDef = {
   id: G1, ...buch,
   geber: "othmar", abgabe: "kranich",
@@ -43,19 +39,7 @@ export const QUEST_G1: QuestDef = {
     { id: "kranich", name: "Jasper Kranich", modell: "npcmann3d", x: KIELMUND.kaufherr[0], y: KIELMUND.kaufherr[1], blick: [0, 1] },
     ...POST.map((p) => p.f),
   ],
-  voraussetzungen: [
-    { text: "„Die gesperrte Straße“ abgeschlossen", wenn: { quest: { id: "die_gesperrte_strasse", phase: ["fertig"] } } },
-    { text: "Heldenlevel 20", wenn: { heldenlevel: 20 } },
-  ],
-  schritte: [
-    ...SPUREN.map((id, i) => ({ id, ...schritte[id], ereignis: { art: "objekt" as const, id: "g1_" + id }, gruppe: "spuren", wo: i === 0 ? SUEDSTRASSE.spur_1 : SUEDSTRASSE.spur_2 })),
-    { id: "raeuber_knueppel", ...schritte["raeuber_knueppel"], ereignis: { art: "erlegen", typ: "wegelagerer_knueppel" }, anzahl: 2, nach: SPUREN, wo: SUEDSTRASSE.raeuber, gruppe: "raeuber" },
-    { id: "raeuber_schleuder", ...schritte["raeuber_schleuder"], ereignis: { art: "erlegen", typ: "wegelagerer_schleuder" }, anzahl: 2, nach: SPUREN, wo: SUEDSTRASSE.raeuber, gruppe: "raeuber" },
-    { id: "wagen", ...schritte["wagen"], ereignis: { art: "objekt", id: "g1_wagen" }, nach: ["raeuber_knueppel", "raeuber_schleuder"], wo: SUEDSTRASSE.wagen },
-    /* früher „Briefe nach Süden“ (S9) – hinten angehängt, IDs wie in S9 */
-    ...POST.map((p, i) => ({ id: BRIEFE[i], ...schritte[BRIEFE[i]], ereignis: { art: "antwort" as const }, bei: p.f.id, gruppe: "briefe", wo: p.f.id })),
-    { id: "brief_kranich", ...schritte["brief_kranich"], ereignis: { art: "antwort" }, nach: BRIEFE, bei: "kranich", wo: "kranich" },
-  ],
+  ...questAblauf(G1),
   objekte: [
     { id: "g1_spur_1", name: "Radspur", x: SUEDSTRASSE.spur_1[0], y: SUEDSTRASSE.spur_1[1], modell: "stelle", tat: "untersuchen", weit: 2.5,
       text: "Tiefe Radspuren, schwer beladen. Hier hat jemand gebremst – und dann ging es im Galopp weiter ({n:spuren}).", schon: "Die Spur eines schweren Wagens.",
@@ -67,58 +51,6 @@ export const QUEST_G1: QuestDef = {
       text: "Die Säcke sind aufgeschlitzt, das Korn ist fort. Unter dem Kutschbock, in einer Lederhülle: der Frachtbrief. „Sechzig Sack, Weidenhain an Küstenhaus Kranich.“",
       schon: "Ein leerer Wagen.", sonst: [{ wenn: NEU, text: "Ein umgestürzter Wagen am Wegrand." }, { wenn: FERTIG, text: "Ein leerer Wagen." }, { wenn: { offen: ["wagen"] }, text: "Die Räuber lassen dich nicht an den Wagen." }] },
   ],
-  /* Othmar: Bürgermeister, besonnen, rechnet mit dem Schlimmsten. Jasper Kranich: Kaufherr, höflich, berechnend, freundlicher, wenn Geld im Spiel ist. */
-  dialoge: {
-    othmar: {
-      reden: [
-        { wenn: { ...NEU, voraussetzungen: true }, zeilen: ["Sechzig Sack Korn, nach Kielmund. Die Küstenhäuser zahlen gut. Wenn das Korn ankommt.", "Der Wagen ist vor drei Wochen los. Seitdem nichts.",
-          "Und seit die Straße wieder offen ist, schreibt ganz Weidenhain. Keiner trägt's."], antworten: ["annehmen", "spaeter"] },
-        { wenn: NEU, zeilen: ["Kielmund. Da riecht sogar das Geld nach Salz."], antworten: ["tschuess"] },
-        { wenn: FERTIG, zeilen: ["Kranich hat gezahlt. Rike hat geantwortet, Bodo auch, in Großbuchstaben. Und Weidenhain hat wieder einen Weg zum Meer. Wer hätte das gedacht."], antworten: ["tschuess"] },
-        { wenn: { ...LAEUFT, erledigt: ["wagen"] }, zeilen: ["Das Korn ist fort? …Dann bring wenigstens den Brief nach Kielmund. Kranich soll wissen, dass wir geliefert haben."], antworten: ["hilfe", "tschuess"] },
-        { zeilen: ["Die Südstraße, nach Süden. Folg den Spuren. Und vergiss die Briefe nicht."], antworten: ["hilfe", "tschuess"] },
-      ],
-      optionen: [
-        { id: "annehmen", text: "Ich suche den Wagen. (Quest annehmen)", folge: [{ f: { start: true, zeilen: ["Danke. Die Südstraße, immer nach Süden, bis du das Meer riechst.",
-          "Nimm die Briefe mit, du kommst ja an allen vorbei: Heckenhof, Summweide, Schilfsee, Erlengrund, der Kreuzstein, Lehmfurt.",
-          "Und dieser – mit dem Siegel – für Jasper Kranich vom Küstenhaus in Kielmund. Sag ihm, Weidenhain hat geliefert."] } }] },
-        { id: "spaeter", text: "Jetzt nicht.", folge: [{ f: { anbieten: true, zeilen: ["Das Korn wird nicht frischer. Aber gut."] } }] },
-        { id: "hilfe", text: "Wie war das noch?", folge: [{ f: { weiter: true, zeilen: HILFE } }] },
-        { id: "tschuess", text: "Auf Wiedersehen.", folge: [{ f: { zeilen: ["Gute Wege."] } }] },
-      ],
-    },
-    kranich: {
-      reden: [
-        { wenn: { ...LAEUFT, alle: true, hat: "frachtbrief" }, zeilen: ["Othmars Brief habe ich. Und du hast noch etwas für mich, schreibt er?"], antworten: ["brief_geben"] },
-        { wenn: { ...LAEUFT, alle: true }, zeilen: ["Ein Frachtbrief, sagst du? Und wo ist er?"], antworten: ["tschuess"] },
-        { wenn: { ...LAEUFT, erledigt: BRIEFE, offen: ["brief_kranich"] }, zeilen: ["Post aus Weidenhain? Zu Fuß? Dann hat Othmar dich geschickt. Willkommen im Haus der Küstenhäuser."], antworten: ["brief_kranich", "tschuess"] },
-        { wenn: { ...LAEUFT, erledigt: ["brief_kranich"] }, zeilen: ["Othmars Brief habe ich. Jetzt fehlt mir nur noch sein Getreidewagen. Oder wenigstens der Frachtbrief."], antworten: ["tschuess"] },
-        { wenn: LAEUFT, zeilen: ["Du hast noch Briefe für den Süden in der Tasche. Erst die, dann ich. Ordnung, bitte."], antworten: ["tschuess"] },
-        { wenn: FERTIG, zeilen: ["Das Haus Kranich vergisst nicht, wer seinen Weizen gerettet hat. Nun ja – den Brief zum Weizen."], antworten: ["tschuess"] },
-        { zeilen: ["Jasper Kranich, Küstenhaus Kranich. Womit kann ich dienen?"], antworten: ["tschuess"] },
-      ],
-      optionen: [
-        { id: "brief_kranich", text: "Othmars Brief für das Küstenhaus geben.", folge: [
-          { wenn: { erledigt: ["wagen"] }, f: { erledige: ["brief_kranich"], weiter: true, zeilen: ["Kranich bricht das Siegel. „Othmar schreibt, er hat geliefert. Sechzig Sack.“", "„Und du hast den Beweis dabei, schreibt er.“"] } },
-          { f: { erledige: ["brief_kranich"], zeilen: ["Kranich bricht das Siegel. „Othmar fragt nach seinem Getreidewagen. Den fragt er jede Woche.“",
-            "„Sechzig Sack, nie angekommen. Wenn du auf der Südstraße etwas davon siehst – bring mir den Frachtbrief.“"] } }] },
-        { id: "brief_geben", text: "Den Frachtbrief übergeben.", wenn: { hat: "frachtbrief" }, folge: [{ f: { abschluss: true, nehmen: [{ g: "frachtbrief" }],
-          zeilen: ["Kranich liest, seine Augenbrauen wandern nach oben. „Sechzig Sack. Geliefert. Und auf der Straße gestohlen.“", "Dann zahlt das Haus. Othmar bekommt sein Geld, und du bekommst deinen Anteil – das Küstenhaus zahlt auch Boten.",
-            "Der Wegstein am Markt kennt dich jetzt. Willkommen in Kielmund."] } }] },
-        { id: "tschuess", text: "Auf Wiedersehen.", folge: [{ f: { zeilen: ["Gute Geschäfte."] } }] },
-      ],
-    },
-    ...Object.fromEntries(POST.map((p, i) => [p.f.id, {
-      reden: [
-        { wenn: { ...LAEUFT, offen: [BRIEFE[i]] }, zeilen: [p.gruss], antworten: [BRIEFE[i], "tschuess"] } as Rede,
-        { zeilen: ["Schön, dich zu sehen."], antworten: ["tschuess"] } as Rede,
-      ],
-      optionen: [
-        { id: BRIEFE[i], text: `Othmars Brief ${p.ort} abgeben.`, folge: [{ f: { erledige: [BRIEFE[i]], geben: [{ g: p.g, name: p.name }], zeilen: p.sagt } }] } as Option,
-        { id: "tschuess", text: "Auf Wiedersehen.", folge: [{ f: { zeilen: ["Gute Reise."] } }] } as Option,
-      ],
-    }])),
-  },
   punkte: 3,
   /* Questprüfung 09.12. (#307): „weidenhain_briefe_nach_sueden“ ist hier aufgegangen – alte Stände rechnet der Motor beim Login um; „(abgabe)“ = die alte Abgabe von A, gesetzt, wenn A fertig war */
   nimmtAuf: [{ id: "weidenhain_briefe_nach_sueden", punkte: 1, schritte: [{ alt: "brief_rike", neu: "brief_rike" }, { alt: "brief_imme", neu: "brief_imme" }, { alt: "brief_ebba", neu: "brief_ebba" }, { alt: "brief_bodo", neu: "brief_bodo" }, { alt: "brief_odila", neu: "brief_odila" }, { alt: "brief_kuno", neu: "brief_kuno" }, { alt: "(abgabe)", neu: "brief_kranich" }] }],

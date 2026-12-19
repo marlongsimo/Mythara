@@ -95,9 +95,16 @@ jobs:
         env:
           ASSET_BASIS: ${{ vars.ASSET_BASIS }}
         run: bash ci/basis_schreiben.sh
+      - uses: actions/cache/restore@v4
+        if: github.ref == 'refs/heads/feature/realtime-engine' && inputs.quelle == 'feature/realtime-engine'
+        with:
+          path: ${{ runner.temp }}/paket-cache
+          key: pck-v1-${{ matrix.plattform }}-${{ env.V }}-${{ hashFiles('godot/project.godot', 'godot/ci/pakete*.py', 'godot/ci/pakete.json', 'godot/ci/pck*.py') }}-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: pck-v1-${{ matrix.plattform }}-${{ env.V }}-${{ hashFiles('godot/project.godot', 'godot/ci/pakete*.py', 'godot/ci/pakete.json', 'godot/ci/pck*.py') }}-
       - name: Pakete bauen, säubern, prüfen
         working-directory: godot
         env:
+          PAKET_CACHE: ${{ runner.temp }}/paket-cache
           MIN_BUILD: ${{ inputs.min_build }}
           MAX_BUILD: ${{ inputs.max_build }}
         run: python3 ci/pakete_bauen.py --min-build "$MIN_BUILD" --max-build "$MAX_BUILD" --plattform "${{ matrix.plattform }}" --godot "$GODOT" --aus build/pakete --version "${{ needs.version.outputs.v }}"
@@ -120,6 +127,16 @@ jobs:
         with:
           name: inhalte-${{ matrix.plattform }}
           path: godot/build/pakete/${{ matrix.plattform }}
+      - name: Nur geprüfte Pakete für den nächsten Lauf vorhalten
+        if: github.ref == 'refs/heads/feature/realtime-engine' && inputs.quelle == 'feature/realtime-engine'
+        run: |
+          if [ -d "$RUNNER_TEMP/paket-cache" ]; then mv "$RUNNER_TEMP/paket-cache" "$RUNNER_TEMP/paket-alt"; fi
+          mv godot/build/pakete "$RUNNER_TEMP/paket-cache"
+      - uses: actions/cache/save@v4
+        if: github.ref == 'refs/heads/feature/realtime-engine' && inputs.quelle == 'feature/realtime-engine'
+        with:
+          path: ${{ runner.temp }}/paket-cache
+          key: pck-v1-${{ matrix.plattform }}-${{ env.V }}-${{ hashFiles('godot/project.godot', 'godot/ci/pakete*.py', 'godot/ci/pakete.json', 'godot/ci/pck*.py') }}-${{ github.run_id }}-${{ github.run_attempt }}
   hochladen:
     needs: [version, pakete]
     if: ${{ inputs.hochladen == 'ja' }}

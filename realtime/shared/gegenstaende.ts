@@ -5,6 +5,8 @@
  * Magie: Magische Genauigkeit und Schadensbereich. Schild und Rüstung: Verteidigungsboni je Angriffsart.
  * Startausrüstung bewusst schwach, aber klar verschieden: Upgrades sollen sich deutlich bemerkbar machen, die Heldenwerte zählen von Anfang an.
  */
+import neueDaten from "./gegenstaende_neu.json";
+import { neueGegenstaende } from "./gegenstaende_register";
 import { etappeIrgendwo } from "./etappen";
 import { ETAPPE1_AN } from "./etappe1";
 import type { SpezialId } from "./spezial";
@@ -1071,3 +1073,6 @@ GEGENSTAENDE.schiffsbeschlaege = { id: "schiffsbeschlaege", name: "Schiffsbeschl
   SETS.waldmagier = { id: "waldmagier", name: "Waldmagier", teile: ["waldmagier_robe", "waldmagier_rock"], berufStufen: { beruf: "holzfaellerei", plus: 3 }, text: "Robe und Rock angelegt: +3 unsichtbare Stufen Holzfällerei, die Schläge gelingen öfter." };
   SETS.bergmann = { id: "bergmann", name: "Bergmann", teile: ["bergmann_jacke", "bergmann_hose"], berufStufen: { beruf: "bergbau", plus: 3 }, text: "Jacke und Hose angelegt: +3 unsichtbare Stufen Bergbau, die Schläge gelingen öfter." };
 }
+
+// Nach allen Vorlagen, ihren Balancing- und Bildkorrekturen registrieren.
+Object.assign(GEGENSTAENDE, neueGegenstaende(neueDaten, GEGENSTAENDE, PASSIVE, SELTENHEITEN));

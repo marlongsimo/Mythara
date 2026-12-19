@@ -7,7 +7,8 @@ const standard = Object.freeze({
 });
 type Funktion = keyof typeof standard;
 type Schalter = Readonly<Record<Funktion, boolean>>;
-type Ereignis = { von: number; bis: number; text: string; pause: Funktion[] };
+type Boni = { xpMal?: number; lohnMal?: number };
+type Ereignis = Boni & { von: number; bis: number; text: string; pause: Funktion[] };
 type Plan = Schalter & { marktwertMax?: number; events?: Ereignis[] };
 const bekannt = (k: unknown): k is Funktion => typeof k === "string" && Object.prototype.hasOwnProperty.call(standard, k);
 function objekt(v: unknown): v is Record<string, unknown> {
@@ -20,14 +21,22 @@ function zeit(v: unknown): number {
   return Date.parse(v);
 }
 
+function faktor(v: unknown): number {
+  if (typeof v !== "number" || !(v >= 1 && v <= 3) || Math.round(v * 100) / 100 !== v)
+    throw new Error("Eventfaktor muss zwischen 1 und 3 liegen, mit höchstens zwei Nachkommastellen");
+  return v;
+}
+
 function ereignis(v: unknown): Ereignis {
-  if (!objekt(v) || Object.keys(v).some(k => !["von", "bis", "text", "pause"].includes(k)))
+  if (!objekt(v) || Object.keys(v).some(k => !["von", "bis", "text", "pause", "xpMal", "lohnMal"].includes(k)))
     throw new Error("Unbekanntes Eventformat");
   const von = zeit(v.von), bis = zeit(v.bis), pause = v.pause === undefined ? [] : v.pause;
   if (bis <= von || typeof v.text !== "string" || !v.text.trim() || v.text.length > 240
     || /[\x00-\x1f<>]/.test(v.text) || !Array.isArray(pause) || !pause.every(bekannt))
     throw new Error("Ungültiges Event");
-  return { von, bis, text: v.text.trim(), pause: [...pause] };
+  return { von, bis, text: v.text.trim(), pause: [...pause],
+    ...(v.xpMal !== undefined ? { xpMal: faktor(v.xpMal) } : {}),
+    ...(v.lohnMal !== undefined ? { lohnMal: faktor(v.lohnMal) } : {}) };
 }
 
 export function spielschalterPruefen(roh: unknown): Plan {
@@ -71,12 +80,18 @@ function laden(datei: string, jetzt: number): Plan {
 
 // Zeitgrenzen auch innerhalb der fünf Sekunden beachten. Ein Event kann nur zusätzlich sperren.
 export function spielschalter(datei = process.env.SPIELSCHALTER_DATEI || "spielschalter.json", jetzt = Date.now()):
-    Schalter & { marktwertMax?: number; eventText?: string } {
+    Schalter & Boni & { marktwertMax?: number; eventText?: string } {
   const plan = laden(datei, jetzt);
   if (!plan.events) return plan;
   const { events, ...aktiv } = plan;
   const event = events.find(e => e.von <= jetzt && jetzt < e.bis);
   if (!event) return aktiv;
   for (const k of event.pause) aktiv[k] = false;
-  return { ...aktiv, eventText: event.text };
+  return { ...aktiv, eventText: event.text,
+    ...(event.xpMal ? { xpMal: event.xpMal } : {}), ...(event.lohnMal ? { lohnMal: event.lohnMal } : {}) };
+}
+
+// Einmal am Ursprung eines neuen Ertrags anwenden. Keine Bestände, Rückgaben oder Speicherwiederholungen.
+export function eventErtrag(basis: number, mal = 1): number {
+  return mal === 1 ? basis : Math.round(basis * Math.round(mal * 100) / 100);
 }

@@ -1,0 +1,52 @@
+name: Godot Inhalte zurücksetzen
+on:
+  workflow_dispatch:
+    inputs:
+      plattform:
+        description: "Plattform (ein Zeiger je Lauf)"
+        type: choice
+        options: [ios, android, windows, macos]
+        required: true
+      ziel:
+        description: "aktuell = nur prüfen. Für Rollback exakte frühere freigegebene Version eintragen."
+        default: "aktuell"
+        required: true
+        type: string
+      freigabe:
+        description: "Leer = Trockenlauf. Zum Umschalten den Prüfwert des Trockenlaufs eintragen."
+        type: string
+        default: ""
+permissions:
+  contents: read
+concurrency:
+  group: godot-inhalte
+  cancel-in-progress: false
+jobs:
+  rollback:
+    if: github.ref == 'refs/heads/feature/realtime-engine'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Lokale Simulation
+        run: python3 godot/ci/inhalte_rollback_test.py
+      - name: R2 prüfen und nur bei exakter Freigabe umschalten
+        env:
+          R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
+          AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          R2_BUCKET: ${{ vars.R2_BUCKET }}
+          AWS_DEFAULT_REGION: auto
+          PL: ${{ inputs.plattform }}
+          ZIEL: ${{ inputs.ziel }}
+          FREIGABE: ${{ inputs.freigabe }}
+        run: |
+          set -euo pipefail
+          args=(--plattform="$PL" --ziel="$ZIEL")
+          if [[ -n "$FREIGABE" ]]; then args+=(--freigabe="$FREIGABE"); fi
+          python3 godot/ci/inhalte_rollback.py "${args[@]}"

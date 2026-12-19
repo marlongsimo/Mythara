@@ -12,6 +12,7 @@
  * Bausteine (Systeme 8f50070c, shared/hochlande.ts, shared/bosse.ts HUETER): die drei Hüter mit Instanzen und Schaltern. Die Räume für Sturmschwinge und Frostwitwe baut die Welt (#162).
  * Die Eisrunen schreibt man ab (eisrunen_abschrift, Systeme); den Splitterkern lässt man liegen – Hedda hört davon.
  */
+import { questAblauf } from "./quest_ablauf";
 import { questInhalt } from "./quest_inhalt";
 import type { QuestDef, Bed } from "./questbau";
 import { HILDE, WENDEL, HEDDA, EINSIEDLER, BRUN, GRAUHORN, HOCHPASS, TROLLHALLE } from "./quest_h_orte";
@@ -23,34 +24,13 @@ export const H4 = H_QUESTS.h4;
 const NEU: Bed = { phase: ["neu"] }, FERTIG: Bed = { phase: ["fertig"] }, LAEUFT: Bed = { phase: ["laeuft"] };
 const FEDERN = ["feder_1", "feder_2", "feder_3"];
 const HUETER = ["grumhold", "sturmschwinge", "frostwitwe"];
-const HILFE = ["Grumhold schläft in der Trollhalle im Erzberg. Wendel kennt den Weg, seit du seine Leute herausgeholt hast.",
-  "Die Sturmschwinge horstet auf dem Grauhorn. Wer den Weg hinauf sucht, folgt ihren Federn.", "Die Frostwitwe haust in einer Eishöhle am Hochpass. Am Pass sind Runen ins Eis geritzt – der Einsiedler am Spiegelsee kann sie lesen.",
-  "In welcher Reihenfolge, ist mir gleich. Hauptsache, du kommst zurück."];
 
-const { buch, schritte } = questInhalt(H4);
+const { buch } = questInhalt(H4);
 export const QUEST_H4: QuestDef = {
   id: H4, ...buch,
   geber: "bergvoegtin",
   figuren: [HILDE, WENDEL, HEDDA, EINSIEDLER, BRUN],
-  voraussetzungen: [
-    { text: "„Über den Pass“ abgeschlossen", wenn: { quest: { id: H1, phase: ["fertig"] } } },
-    { text: "„Tiefer als erlaubt“ abgeschlossen", wenn: { quest: { id: H3, phase: ["fertig"] } } },
-    { text: "Heldenlevel 55", wenn: { heldenlevel: 55 } },
-  ],
-  schritte: [
-    /* Grumhold */
-    { id: "weg", ...schritte["weg"], ereignis: { art: "antwort" }, bei: "wendel" },
-    { id: "grumhold", ...schritte["grumhold"], ereignis: { art: "erlegen", typ: "grumhold" }, nach: ["weg"], wo: TROLLHALLE },
-    { id: "kern", ...schritte["kern"], ereignis: { art: "objekt", id: "h4_kern" }, nach: ["grumhold"], wo: TROLLHALLE },
-    { id: "hedda", ...schritte["hedda"], ereignis: { art: "antwort" }, nach: ["kern"], bei: "hedda" },
-    /* Sturmschwinge */
-    ...FEDERN.map((id, i) => ({ id, ...schritte[id], ereignis: { art: "objekt" as const, id: "h4_" + id }, gruppe: "federn", wo: GRAUHORN.federn[i] })),
-    { id: "sturmschwinge", ...schritte["sturmschwinge"], ereignis: { art: "erlegen", typ: "sturmschwinge" }, nach: FEDERN, wo: GRAUHORN.horst },
-    /* Frostwitwe */
-    { id: "runen", ...schritte["runen"], ereignis: { art: "objekt", id: "h4_runen" }, wo: HOCHPASS.runen },
-    { id: "einsiedler", ...schritte["einsiedler"], ereignis: { art: "antwort" }, nach: ["runen"], bei: "einsiedler" },
-    { id: "frostwitwe", ...schritte["frostwitwe"], ereignis: { art: "erlegen", typ: "frostwitwe" }, nach: ["einsiedler"], wo: HOCHPASS.hoehle },
-  ],
+  ...questAblauf(H4),
   objekte: [
     { id: "h4_kern", name: "Leuchten im Boden", x: TROLLHALLE[0], y: TROLLHALLE[1], modell: "stelle", tat: "untersuchen", tatText: "Das Leuchten ansehen", weit: 3,
       text: "Ein Stein im Fels, so groß wie eine Faust, durchscheinend grün. Er pocht, langsam, wie ein Herz, das schläft. Er lässt sich nicht lösen – und du willst ihn auch nicht anfassen.", schon: "Den Splitterkern hast du gesehen.",
@@ -63,93 +43,6 @@ export const QUEST_H4: QuestDef = {
       text: "Zeichen, tief ins blaue Eis geritzt, älter als die Passwacht. Du schreibst sie ab, so gut es mit klammen Fingern geht.", schon: "Die Runen hast du abgeschrieben.",
       sonst: [{ wenn: NEU, text: "Kratzer im Eis. Oder Zeichen?" }, { wenn: FERTIG, text: "Die Runen sind noch da. Lesen kannst du sie jetzt." }] },
   ],
-  /* Hilde: Bergvögtin, kennt die alten Geschichten, glaubt sie erst jetzt. Wendel: Steiger, will seine Leute nie wieder in die Halle schicken.
-     Hedda: weiß mehr, als sie sagt. Einsiedler: ruhig, bedächtig, spricht in Bildern. Brun: Passwächterin, hat die Frostwitwe gesehen. */
-  dialoge: {
-    bergvoegtin: {
-      reden: [
-        { wenn: { ...NEU, voraussetzungen: true }, zeilen: ["Wendel hat mir erzählt, was in der Halle schläft. Und Hedda hat recht gehabt.",
-          "Meine Großmutter hat von drei Hütern gesprochen. Grumhold im Berg, die Sturmschwinge auf dem Grauhorn, die Frostwitwe am Pass. Ich dachte, das sind Geschichten für Kinder.",
-          "Seit der Berg wach ist, sind sie wach. Alle drei."], antworten: ["annehmen", "spaeter"] },
-        { wenn: NEU, zeilen: ["Die Wagen fahren. Aber der Berg ist unruhig."], antworten: ["tschuess"] },
-        { wenn: FERTIG, zeilen: ["Drei Hüter, und du stehst noch. Die Alten singen jetzt ein Lied über dich. Es ist schlecht, aber es ist laut.",
-          "Sie kommen wieder, das weißt du. Stärker. Aber wer sie dann besiegt, dem geben sie, was sie bewachen – ihre alte Rüstung."], antworten: ["tschuess"] },
-        { wenn: { ...LAEUFT, alle: true }, zeilen: ["Alle drei? …Setz dich. Erzähl. Von Anfang an."], antworten: ["fertig"] },
-        { wenn: { ...LAEUFT, erledigt: HUETER }, zeilen: ["Alle drei besiegt – und Hedda weiß noch nichts? Dann geh zu ihr, bevor der Kern Unheil anrichtet."], antworten: ["hilfe", "tschuess"] },
-        { wenn: { ...LAEUFT, erledigt: ["grumhold"] }, zeilen: ["Grumhold liegt? Dann hört der Berg vielleicht auf zu zittern. Zwei bleiben."], antworten: ["hilfe", "tschuess"] },
-        { wenn: { ...LAEUFT, erledigt: ["sturmschwinge"] }, zeilen: ["Die Murmeltiere pfeifen nicht mehr, sagt Bartl. Die Sturmschwinge ist fort."], antworten: ["hilfe", "tschuess"] },
-        { wenn: { ...LAEUFT, erledigt: ["frostwitwe"] }, zeilen: ["Am Pass taut es, sagt Brun. Zum ersten Mal seit Wochen."], antworten: ["hilfe", "tschuess"] },
-        { zeilen: ["Grumhold im Berg, die Sturmschwinge auf dem Grauhorn, die Frostwitwe am Pass. Die Reihenfolge wählst du."], antworten: ["hilfe", "tschuess"] },
-      ],
-      optionen: [
-        { id: "annehmen", text: "Ich stelle mich den Hütern. (Quest annehmen)", folge: [{ f: { start: true, zeilen: ["Hilde sieht dich lange an. Dann nickt sie.",
-          "Grumhold zuerst, wenn du mich fragst – Wendel kennt den Weg in die Halle. Aber das ist deine Sache.",
-          "Die Sturmschwinge horstet auf dem Grauhorn; folg ihren Federn. Und am Pass sind Runen ins Eis geritzt, die führen zur Frostwitwe. Der Einsiedler am Spiegelsee kann sie lesen.",
-          "Jeden von ihnen stellst du allein. Glück auf."] } }] },
-        { id: "spaeter", text: "Jetzt nicht.", folge: [{ f: { anbieten: true, zeilen: ["Sie warten. Sie haben immer gewartet."] } }] },
-        { id: "hilfe", text: "Wie war das noch?", folge: [{ f: { weiter: true, zeilen: HILFE } }] },
-        { id: "fertig", text: "Grumhold, die Sturmschwinge und die Frostwitwe sind besiegt.", folge: [{ f: { abschluss: true, zeilen: ["Hilde Erzgrund steht auf. Im Hof der Vögte wird es still.",
-          "Steinhag hat dir viel zu danken. Mehr, als in eine Truhe passt.", "Aber hör: Die Hüter sterben nicht. Sie schlafen nur. Wenn sie wieder erwachen, sind sie stärker – und wer sie dann bezwingt, dem lassen sie ihre Rüstung."] } }] },
-        { id: "tschuess", text: "Auf Wiedersehen.", folge: [{ f: { zeilen: ["Glück auf."] } }] },
-      ],
-    },
-    wendel: {
-      reden: [
-        { wenn: { ...LAEUFT, offen: ["weg"] }, zeilen: ["Die Vögtin schickt dich in die Halle? …Dann muss ich dir den Weg zeigen. Ich wünschte, ich müsste nicht."], antworten: ["weg_fragen", "tschuess"] },
-        { wenn: { ...LAEUFT, erledigt: ["weg"], offen: ["grumhold"] }, zeilen: ["Die große Halle, gleich hinter dem Eingang, nach Norden. Wenn der Boden warm wird, bist du da."], antworten: ["tschuess"] },
-        { wenn: { ...LAEUFT, erledigt: ["grumhold"] }, zeilen: ["Er ist tot? Der Berg … der Berg ist still. Zum ersten Mal seit Wochen."], antworten: ["tschuess"] },
-        { wenn: FERTIG, zeilen: ["Die Halle bleibt zu für meine Leute. Was dort unten wieder erwacht, ist deine Sache. Glück auf."], antworten: ["tschuess"] },
-        { zeilen: ["Glück auf."], antworten: ["tschuess"] },
-      ],
-      optionen: [
-        { id: "weg_fragen", text: "Wie komme ich in die Trollhalle?", folge: [{ f: { erledige: ["weg"], zeilen: ["Gleich hinter dem Eingang, nach Norden. Die große Halle, in der wir die Knochen gefunden haben. Seit Marthe wieder oben ist, weiß ich, was da liegt.",
-          "Eine Halle, zu groß für den Berg. Und darin schläft er. Grumhold. Ein Troll, so alt wie der Fels.", "Klingen helfen wenig gegen seine Haut, sagt Marthe. Sie hat ihn gesehen. Nimm Zauber mit, wenn du kannst."] } }] },
-        { id: "tschuess", text: "Auf Wiedersehen.", folge: [{ f: { zeilen: ["Glück auf."] } }] },
-      ],
-    },
-    hedda: {
-      reden: [
-        { wenn: { ...LAEUFT, erledigt: ["kern"], offen: ["hedda"] }, zeilen: ["Kind. Du riechst nach Fels und nach Licht. Was hast du gesehen?"], antworten: ["kern_zeigen", "tschuess"] },
-        { wenn: { ...LAEUFT, erledigt: ["hedda"] }, zeilen: ["Lass den Kern, wo er ist. Und sag den Bergleuten: nicht anfassen."], antworten: ["tschuess"] },
-        { zeilen: ["Kind. Setz dich nicht auf den Kessel."], antworten: ["tschuess"] },
-      ],
-      optionen: [
-        { id: "kern_zeigen", text: "Unter Grumhold lag ein grüner Stein. Er pocht.", folge: [{ f: { erledige: ["hedda"],
-          zeilen: ["Hedda wird still. Dann legt sie die Hand auf deinen Arm, fest.", "Ein Splitterkern. Daraus wachsen die Risse, Kind. Wo einer liegt, öffnet sich die Welt.",
-          "Grumhold hat ihn nicht bewacht. Er hat auf ihm gelegen, seit der Himmel riss, damit er nicht wächst. …Und jetzt liegt keiner mehr darauf.", "Wenn unter dem Erzberg ein Riss aufgeht, dann weißt du, warum."] } }] },
-        { id: "tschuess", text: "Auf Wiedersehen.", folge: [{ f: { zeilen: ["Geh, Kind."] } }] },
-      ],
-    },
-    einsiedler: {
-      reden: [
-        { wenn: { ...LAEUFT, erledigt: ["runen"], offen: ["einsiedler"], hat: "eisrunen_abschrift" }, zeilen: ["Du bringst mir Zeichen aus dem Eis? Zeig her. Langsam."], antworten: ["runen_zeigen", "tschuess"] },
-        { wenn: { ...LAEUFT, erledigt: ["runen"], offen: ["einsiedler"] }, zeilen: ["Zeichen aus dem Eis, sagst du? Und wo ist die Abschrift?"], antworten: ["runen_erzaehlen", "tschuess"] },
-        { wenn: { ...LAEUFT, erledigt: ["einsiedler"] }, zeilen: ["Wo der Schnee nie schmilzt. Geh nicht ohne Feuer."], antworten: ["tschuess"] },
-        { zeilen: ["Ah, ein Wanderer. Setz dich. Der See erzählt dir mehr als ich."], antworten: ["tschuess"] },
-      ],
-      optionen: [
-        { id: "runen_zeigen", text: "Runen vom Hochpass.", wenn: { hat: "eisrunen_abschrift" }, folge: [{ f: { erledige: ["einsiedler"], nehmen: [{ g: "eisrunen_abschrift" }],
-          zeilen: ["Der Einsiedler fährt die Zeichen mit dem Finger nach. Seine Lippen bewegen sich.", "„Hier ruht, die den Pass hielt, als die Wacht fiel. Wer sie weckt, friert.“",
-          "Die Frostwitwe. Sie war eine Wächterin, vor langer Zeit. Die letzte am Pass. Sie wollte nicht gehen – und das Eis hat sie behalten.",
-          "Der Eingang ist der Höhlenmund südlich der Passwacht, wo der Schnee nie schmilzt. Geh nah an sie heran; das Eis fängt alles, was fliegt."] } }] },
-        { id: "runen_erzaehlen", text: "Die Abschrift ist fort. Aber ich weiß die Zeichen noch. (Sie in den Sand zeichnen)", folge: [{ f: { erledige: ["einsiedler"],
-          zeilen: ["Der Einsiedler sieht dir zu, wie du die Zeichen in den Sand ziehst. Zweimal verbessert er dich.", "„Hier ruht, die den Pass hielt, als die Wacht fiel. Wer sie weckt, friert.“",
-          "Die Frostwitwe. Sie war eine Wächterin, vor langer Zeit. Der Eingang ist der Höhlenmund südlich der Passwacht. Geh nah an sie heran; das Eis fängt alles, was fliegt."] } }] },
-        { id: "tschuess", text: "Auf Wiedersehen.", folge: [{ f: { zeilen: ["Geh mit den Steinen."] } }] },
-      ],
-    },
-    brun: {
-      reden: [
-        { wenn: { ...LAEUFT, offen: ["runen"] }, zeilen: ["Die Frostwitwe? …Ich hab sie gesehen. Nachts, wenn der Mond tief steht. Am Höhlenmund unterhalb der Wacht.", "Dort sind Zeichen ins Eis geritzt. Keiner von uns kann sie lesen."], antworten: ["tschuess"] },
-        { wenn: { ...LAEUFT, erledigt: ["frostwitwe"] }, zeilen: ["Es taut. Hörst du das? Das Eis singt, wenn es schmilzt."], antworten: ["tschuess"] },
-        { wenn: FERTIG, zeilen: ["Manchmal friert es wieder, nachts. Dann weiß ich, sie ist zurück."], antworten: ["tschuess"] },
-        { zeilen: ["Halt. Hinter dem Pass beginnt die Kälte. Wer weitergeht, tut es auf eigene Gefahr."], antworten: ["tschuess"] },
-      ],
-      optionen: [
-        { id: "tschuess", text: "Auf Wiedersehen.", folge: [{ f: { zeilen: ["Bleib auf dem Weg."] } }] },
-      ],
-    },
-  },
   /* Boss-Regel #116: in der Quest allein und schwächer (Kammer als eigene Instanz), danach die starke Fassung */
   schalter: {
     [H_SCHALTER.grumhold]: { phase: ["laeuft"], erledigt: ["weg"], offen: ["grumhold"] }, [H_SCHALTER.grumholdDanach]: FERTIG,

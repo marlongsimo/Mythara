@@ -17,6 +17,22 @@ func _ready() -> void:
 	if "offline" in OS.get_cmdline_user_args():
 		_spiel.call_deferred()  # Beim Start ohne Download ist der Szenenbaum noch im Aufbau.
 		return
+	if Inhalte.neustart_noetig:
+		var ebene := CanvasLayer.new()
+		ebene.layer = 100
+		add_child(ebene)
+		var flaeche := ColorRect.new()
+		flaeche.color = Color.BLACK
+		flaeche.set_anchors_preset(Control.PRESET_FULL_RECT)
+		ebene.add_child(flaeche)
+		var hinweis := Label.new()
+		hinweis.set_anchors_preset(Control.PRESET_FULL_RECT)
+		hinweis.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		hinweis.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		hinweis.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		hinweis.text = Inhalte._text("Bitte schließe die App vollständig und starte sie neu.\nErst dann wird die frühere Version der Inhalte geladen.", "Please close the app completely and restart it.\nThe previous content version will load on restart.")
+		flaeche.add_child(hinweis)
+		return
 	_status(Inhalte._text("Verbindung wird geprüft …", "Checking connection …"))
 	await _app_steuerung()   # Wartung / Pflicht-Update / Hinweis vom Server (hud/app_steuerung.gd); ohne Antwort geht es normal weiter
 	Spielzustand.verbindung_geaendert.connect(_wechsel)

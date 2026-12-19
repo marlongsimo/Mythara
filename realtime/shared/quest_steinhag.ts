@@ -10,6 +10,7 @@
  * Alle nach H1 („Über den Pass“, die Stadt ist offen). Entwurf (shared/quest_entwuerfe.ts), bis die Stadt gebaut ist (#167: Welt, Figuren, Systeme).
  * Keine neuen Gegenstände: Sterneisen-Erz, Bauerneintopf (Rezept am Herd) gibt es schon.
  */
+import { questAblauf } from "./quest_ablauf";
 import { questInhalt } from "./quest_inhalt";
 import type { QuestDef, Bed, QuestFigur, Voraussetzung } from "./questbau";
 import { H_QUESTS } from "./hochlande";
@@ -17,7 +18,6 @@ import { WIGAND, WENDEL } from "./quest_h_orte";
 
 type Feld = [number, number];
 const NEU: Bed = { phase: ["neu"] }, FERTIG: Bed = { phase: ["fertig"] }, LAEUFT: Bed = { phase: ["laeuft"] };
-const NACH_H1: Voraussetzung = { text: "„Über den Pass“ abgeschlossen", wenn: { quest: { id: H_QUESTS.h1, phase: ["fertig"] } } };
 
 /* ───── Stellen (Plan der Welt, a29fc0ee) ───── */
 const SPUREN: Feld[] = [[6984, 5898.5], [6975.5, 5880.5], [6962.5, 5867.5]];   /* hinter dem Bergmarkt · Gasse zum See · bei den Fischerhäusern */
@@ -61,16 +61,7 @@ export const QUEST_STEINHAG_BURGWACHE: QuestDef = {
   id: STEINHAG_BURGWACHE, ...quest_steinhag_burgwacheDaten.buch,
   geber: "ragnhild",
   figuren: [RAGNHILD, SCHLAEFER, JAKOB, FENN, WIGAND],
-  voraussetzungen: [NACH_H1],
-  schritte: [
-    ...PO.map((id, i) => ({ id, ...quest_steinhag_burgwacheDaten.schritte[id], ereignis: { art: "objekt" as const, id: "bw_" + id }, gruppe: "posten", wo: POSTEN[i] })),
-    { id: "kuno", ...quest_steinhag_burgwacheDaten.schritte["kuno"], ereignis: { art: "antwort" }, nach: ["posten_3"], bei: "wachmann_kuno" },
-    { id: "wigand", ...quest_steinhag_burgwacheDaten.schritte["wigand"], ereignis: { art: "antwort" }, nach: [...PO, "kuno", "jakob"], bei: "wigand" },
-    /* angehängt: „Der Dieb vom Bergmarkt“ */
-    ...SP.map((id, i) => ({ id, ...quest_steinhag_burgwacheDaten.schritte[id], ereignis: { art: "objekt" as const, id: "sd_" + id }, gruppe: "spuren", wo: SPUREN[i], nach: [i ? SP[i - 1] : "kuno"] })),
-    { id: "fenn", ...quest_steinhag_burgwacheDaten.schritte["fenn"], ereignis: { art: "antwort" }, nach: ["spur_3"], bei: "fenn" },
-    { id: "jakob", ...quest_steinhag_burgwacheDaten.schritte["jakob"], ereignis: { art: "antwort" }, nach: ["fenn"], bei: "jakob" },
-  ],
+  ...questAblauf(STEINHAG_BURGWACHE),
   objekte: [
     ...PO.map((id, i) => ({ id: "bw_" + id, name: "Wachposten", x: POSTEN[i][0], y: POSTEN[i][1], modell: "stelle", tat: "benutzen" as const, tatText: "Nach dem Rechten sehen", weit: 3,
       text: POSTEN_TEXT[i] + " ({n:posten})", schon: "Dieser Posten ist abgegangen.",
@@ -79,90 +70,6 @@ export const QUEST_STEINHAG_BURGWACHE: QuestDef = {
       tatText: "Genauer ansehen", weit: 2.5, text: SPUR_TEXT[i] + " ({n:spuren})", schon: "Hier warst du schon.",
       sonst: [{ wenn: NEU, text: "Nichts Besonderes." }, { wenn: FERTIG, text: "Nichts Besonderes mehr." }, { wenn: { offen: [i ? SP[i - 1] : "kuno"] }, text: "Hier ist nichts – noch nicht." }] })),
   ],
-  /* Ragnhild: Hauptfrau der Vogtsburg, streng, trockener Humor, kennt Wigand aus alten Zeiten. Berno: schläfrig, ehrlich, verlegen.
-   * Jakob: Händler, laut, rechnet alles in Kupfer, im Herzen weich. Fenn: zwölf, frech, verzweifelt. */
-  dialoge: {
-    ragnhild: {
-      reden: [
-        { wenn: { ...NEU, voraussetzungen: true }, zeilen: ["Eine Mauer ist nur so gut wie der, der darauf steht. Und meine Leute stehen seit Wochen doppelt.",
-          "Geh heute Nacht die vier Ecktürme ab. Und wenn einer schläft – weck ihn. Freundlich. Beim ersten Mal."], antworten: ["annehmen", "spaeter"] },
-        { wenn: NEU, zeilen: ["Halt dich an die Gassen. Die Mauer ist für die Wache."], antworten: ["tschuess"] },
-        { wenn: FERTIG, zeilen: ["Wigand schreibt zurück. Zwei Seiten, die Hälfte über das Wetter. Er wird alt.", "Berno steht jetzt freiwillig an der Südostecke. Er sagt, dort ist der Wind am lautesten."], antworten: ["tschuess"] },
-        { wenn: { ...LAEUFT, alle: true }, zeilen: ["Du warst in Grauwacht? Was sagt der alte Fels?"], antworten: ["fertig"] },
-        { wenn: { ...LAEUFT, erledigt: ["jakob"] }, zeilen: ["Jakob hat sein Eisen, Berno ist wach. Bleibt der Bericht.", "Bring ihn nach Grauwacht, zu Wigand Fels. Über die Furt, die Straße hinunter. Und wegen des Jungen: Frag Wigand. Merit Stahl ist seine Hauptfrau."], antworten: ["tschuess"] },
-        { wenn: { ...LAEUFT, erledigt: ["fenn"] }, zeilen: ["Ein Fischerjunge, der Sterneisen stiehlt, um Schmied zu werden? Bring Jakob erst sein Eisen zurück. Dann reden wir weiter."], antworten: ["tschuess"] },
-        { wenn: { ...LAEUFT, erledigt: ["kuno"] }, zeilen: ["Berno hat einen Dieb gehört? Mit geschlossenen Augen, nehm ich an.", "Geh trotzdem nachsehen. Jakob Kiesel schreit am Bergmarkt schon seit einer Stunde."], antworten: ["tschuess"] },
-        { zeilen: ["Nordwest am See, Ost, Südost, Südwest. In der Reihenfolge, die dir passt."], antworten: ["tschuess"] },
-      ],
-      optionen: [
-        { id: "annehmen", text: "Ich gehe die Mauer ab. (Quest annehmen)", folge: [{ f: { start: true, zeilen: ["Gut. Vier Ecktürme: Nordwest am See, Ost beim Erzberg-Tor, Südost und Südwest.", "Und morgen früh bringst du den Bericht nach Grauwacht. Wigand Fels soll wissen, dass Steinhag wach ist."] } }] },
-        { id: "spaeter", text: "Jetzt nicht.", folge: [{ f: { anbieten: true, zeilen: ["Die Nacht kommt so oder so."] } }] },
-        { id: "fertig", text: "Wigand Fels lässt grüßen. Grauwacht hält, die Furt gehört beiden – und Fenn darf im Frühjahr zu Merit Stahl.", folge: [{ f: { abschluss: true,
-          zeilen: ["Ragnhild lacht kurz, zum ersten Mal.", "Der alte Fels. Wir haben zusammen am Pass gestanden, bevor die Wacht zerfiel. …Gut, dass er noch steht.",
-            "Und der Junge geht in die Lehre statt in den Turm. Das ist mehr, als die meisten Nachtwachen schaffen. Die Wache von Steinhag schuldet dir was."] } }] },
-        { id: "tschuess", text: "Auf Wiedersehen.", folge: [{ f: { zeilen: ["Augen auf."] } }] },
-      ],
-    },
-    wachmann_kuno: {
-      reden: [
-        { wenn: { ...LAEUFT, offen: ["kuno"], erledigt: ["posten_3"] }, zeilen: ["Chrrr … chrrr …"], antworten: ["wecken", "tschuess"] },
-        { wenn: { ...LAEUFT, erledigt: ["kuno"] }, zeilen: ["Ich steh. Ich steh ja schon. Sag Ragnhild nichts. Oder … nur das Nötigste."], antworten: ["tschuess"] },
-        { wenn: FERTIG, zeilen: ["Hellwach! Seit Tagen! Fast."], antworten: ["tschuess"] },
-        { zeilen: ["Halt. Wer da? …Ach so. Weitergehen."], antworten: ["tschuess"] },
-      ],
-      optionen: [
-        { id: "wecken", text: "Ihn an der Schulter rütteln.", folge: [{ f: { erledige: ["kuno"], zeilen: ["Berno fährt hoch, den Speer verkehrt herum. „Wer da! …Ach. Ich hab nicht geschlafen. Ich hab gehorcht. Mit geschlossenen Augen.“",
-          "„Und ich hab was gehört! Vorhin hat Jakob am Bergmarkt geschrien, und dann ist einer an der Mauer vorbei zum See gerannt. Klein. Barfuß. Mit einem Beutel, der geklirrt hat.“",
-          "„Zwei Nächte Wache, eine Nacht Schlaf. So geht das seit dem Pass. Du sagst es doch nicht der Hauptfrau?“"] } }] },
-        { id: "tschuess", text: "Weitergehen.", folge: [{ f: { zeilen: ["Augen auf. Meine auch."] } }] },
-      ],
-    },
-    jakob: {
-      reden: [
-        { wenn: FERTIG, zeilen: ["Fenn kommt jetzt jeden Morgen und fegt meinen Stand. Umsonst. Ich hab nicht gefragt.", "Der Junge wird mal was. Bei Merit sowieso."], antworten: ["tschuess"] },
-        { wenn: { ...LAEUFT, erledigt: ["jakob"] }, zeilen: ["Alles da. Bis auf einen Brocken, der im See liegt, schätz ich."], antworten: ["tschuess"] },
-        { wenn: { ...LAEUFT, erledigt: ["fenn"] }, zeilen: ["Und? Hast du den Halunken?"], antworten: ["beutel", "tschuess"] },
-        { wenn: { ...LAEUFT, erledigt: ["kuno"] }, zeilen: ["Dieb! Ein Dieb mitten in der Nacht! Ein ganzer Beutel Sterneisen, weg, während ich den Stand zugemacht hab.",
-          "Die Wache? Die Wache bist ja wohl du. Hinter dem Stand ging's los. Schau dir den Boden an."], antworten: ["tschuess"] },
-        { zeilen: ["Krüge, Angeln, Würmer, Äpfel aus dem Tal – alles den Pass herauf getragen."], antworten: ["tschuess"] },
-      ],
-      optionen: [
-        { id: "beutel", text: "Hier ist dein Sterneisen. Es war Fenn, der Fischerjunge. Er will nach Graufurt, in die Lehre.", folge: [{ f: { erledige: ["jakob"],
-          zeilen: ["Jakob nimmt den Beutel, zählt die Brocken, zählt sie noch einmal.", "Alles da. Bis auf einen, der im See liegt, schätz ich.",
-            "Fenn, vom Fischer Arne? Ein Lehrling will er werden … Na. Bis dahin fegt er meinen Stand. Dann sind wir quitt.", "Sag der Hauptfrau, sie soll ihn nicht in den Turm stecken. Der Junge braucht einen Hammer, keine Zelle."] } }] },
-        { id: "tschuess", text: "Auf Wiedersehen.", folge: [{ f: { zeilen: ["Komm wieder, wenn die Wagen fahren."] } }] },
-      ],
-    },
-    fenn: {
-      reden: [
-        { wenn: { ...LAEUFT, erledigt: ["spur_3"], offen: ["fenn"] }, zeilen: ["Was willst du? Ich hab nichts gemacht. Ich sitz hier nur."], antworten: ["stellen", "tschuess"] },
-        { wenn: { ...LAEUFT, erledigt: ["fenn"], offen: ["wigand"] }, zeilen: ["Legst du ein Wort für mich ein? Wirklich? …Sag ihnen, ich kann schon einen Hammer halten."], antworten: ["tschuess"] },
-        { wenn: { ...LAEUFT, erledigt: ["fenn", "wigand"] }, zeilen: ["Im Frühjahr? Bei Merit Stahl? …Ich fang heute schon an zu packen."], antworten: ["tschuess"] },
-        { wenn: FERTIG, zeilen: ["Bald ist Frühjahr. Ich zähl mit."], antworten: ["tschuess"] },
-        { zeilen: ["Platz da, ich angle."], antworten: ["tschuess"] },
-      ],
-      optionen: [
-        { id: "stellen", text: "Der Brocken Sterneisen am Steg. Und Fischschuppen an Jakobs Kiste. Gib den Beutel her.", folge: [{ f: { erledige: ["fenn"],
-          zeilen: ["Fenn sieht dich lange an. Dann zieht er einen Beutel unter dem Steg hervor.", "Ich wollte nach Graufurt. Zur Hauptfrau, Merit Stahl. Sie hat eine Schmiede, sagen die Kutscher. Da lernt man was.",
-          "Aber keiner nimmt einen Fischerjungen ohne Geld. Also hab ich gedacht … Sterneisen ist Geld.", "Er drückt dir den Beutel in die Hand. „Bringst du mich zur Wache? …Oder legst du ein Wort für mich ein?“"] } }] },
-        { id: "tschuess", text: "Auf Wiedersehen.", folge: [{ f: { zeilen: ["Hm."] } }] },
-      ],
-    },
-    wigand: {
-      reden: [
-        { wenn: { ...LAEUFT, erledigt: [...PO, "kuno", "jakob"], offen: ["wigand"] }, zeilen: ["Aus Steinhag? Mit Staub vom Pass auf den Stiefeln. Was bringst du?"], antworten: ["bericht_steinhag", "tschuess"] },
-        { wenn: { ...LAEUFT, erledigt: ["wigand"] }, zeilen: ["Grüß Ragnhild. Und sag ihr, sie schuldet mir noch ein Bier vom Pass."], antworten: ["tschuess"] },
-        { zeilen: ["Für die Wacht."], antworten: ["tschuess"] },
-      ],
-      optionen: [
-        { id: "bericht_steinhag", text: "Den Wachbericht von Hauptfrau Ragnhild aus Steinhag. Und eine Bitte: Ein Fischerjunge will bei Merit Stahl in die Lehre.", folge: [{ f: { erledige: ["wigand"],
-          zeilen: ["Wigand liest. Bei einer Stelle hebt er die Brauen.", "Ragnhild. Sie lebt und hält die Mauer von Steinhag. …Und ein Wachmann schläft. Das hätte sie früher auch nicht durchgehen lassen.",
-            "Ein Junge, der gestohlen hat, um Schmied zu werden? Merit hat mit vierzehn einem Hauptmann das Pferd gestohlen, um zur Wacht zu kommen. Ich schreib ihr. Im Frühjahr – er arbeitet das Sterneisen vorher ab.",
-            "Sag Ragnhild: Grauwacht hält. Und die Furt gehört beiden Wachen. Wie früher."] } }] },
-        { id: "tschuess", text: "Auf Wiedersehen.", folge: [{ f: { zeilen: ["Für die Wacht."] } }] },
-      ],
-    },
-  },
   punkte: 2,
   /* Questprüfung 09.12. (#307): „steinhag_dieb_vom_bergmarkt“ ist hier aufgegangen – alte Stände rechnet der Motor beim Login um; „(abgabe)“ = die alte Abgabe von A, gesetzt, wenn A fertig war; „merit“ (Rückweg nach Graufurt) entfällt */
   nimmtAuf: [{ id: "steinhag_dieb_vom_bergmarkt", punkte: 1, schritte: [{ alt: "spur_1", neu: "spur_1" }, { alt: "spur_2", neu: "spur_2" }, { alt: "spur_3", neu: "spur_3" }, { alt: "fenn", neu: "fenn" }, { alt: "merit", neu: "merit" }, { alt: "(abgabe)", neu: "jakob" }] }],
@@ -176,57 +83,6 @@ export const QUEST_STEINHAG_EINTOPF: QuestDef = {
   id: STEINHAG_EINTOPF, ...quest_steinhag_eintopfDaten.buch,
   geber: "ruprecht",
   figuren: [RUPRECHT, ZUNFTWACHE, WENDEL],
-  voraussetzungen: [NACH_H1, { text: "Kochen 25", wenn: { skill: { k: "kochen", min: 25 } } }],
-  schritte: [
-    { id: "kochen", ...quest_steinhag_eintopfDaten.schritte["kochen"], ereignis: { art: "herstellen", rezept: "bauerneintopf" }, anzahl: 2, wo: [7008, 5879] },
-    { id: "zunft", ...quest_steinhag_eintopfDaten.schritte["zunft"], ereignis: { art: "antwort" }, nach: ["kochen"], bei: "zunftwache", gruppe: "boten" },
-    { id: "wendel", ...quest_steinhag_eintopfDaten.schritte["wendel"], ereignis: { art: "antwort" }, nach: ["kochen"], bei: "wendel", gruppe: "boten" },
-  ],
-  /* Ruprecht: Wirt, laut, gutmütig, kocht für alle. Gero: Zunftwächter, streng an der Tür, weich beim Essen. Wendel: Steiger, Glück auf. */
-  dialoge: {
-    ruprecht: {
-      reden: [
-        { wenn: { ...NEU, voraussetzungen: true }, zeilen: ["Setz dich zu den Kumpeln! …Nein, warte. Steh wieder auf.",
-          "Die Zunftwache am Stollen und der Steiger am Erzberg kriegen jeden Tag einen Topf Eintopf. Heute hab ich keine Hand frei. Kannst du kochen?"], antworten: ["annehmen", "spaeter"] },
-        { wenn: NEU, zeilen: ["Setz dich zu den Kumpeln! Eintopf, Braten, Bier – such dir was aus."], antworten: ["tschuess"] },
-        { wenn: FERTIG, zeilen: ["Gero hat den Topf ausgeleckt, sagen sie. Und Wendel will das Rezept. Kriegt er nicht."], antworten: ["tschuess"] },
-        { wenn: { ...LAEUFT, alle: true }, zeilen: ["Zurück! Und? Haben sie gemeckert?"], antworten: ["fertig"] },
-        { wenn: { ...LAEUFT, erledigt: ["kochen"] }, zeilen: ["Riecht gut! Jetzt los, bevor's kalt wird. Einer zur Zunftwache, einer zum Erzberg."], antworten: ["tschuess"] },
-        { zeilen: ["Der Herd steht da. Zwei Töpfe Bauerneintopf. Nicht anbrennen lassen."], antworten: ["tschuess"] },
-      ],
-      optionen: [
-        { id: "annehmen", text: "Ich koche und bringe sie hin. (Aufgabe annehmen)", folge: [{ f: { start: true, zeilen: ["Herrlich! Zwei Bauerneintöpfe am Herd da hinten.",
-          "Einen für Gero, die Zunftwache am Stollen im Zunftviertel. Einen für Steiger Wendel draußen am Erzberg. Heiß, wenn's geht."] } }] },
-        { id: "spaeter", text: "Jetzt nicht.", folge: [{ f: { anbieten: true, zeilen: ["Dann kriegen sie eben Brot. Und schimpfen."] } }] },
-        { id: "fertig", text: "Beide haben gegessen. Und nicht gemeckert.", folge: [{ f: { abschluss: true, zeilen: ["Ruprecht klopft dir auf die Schulter, dass es staubt.",
-          "Nicht gemeckert! Das ist bei Kumpeln das höchste Lob. Komm, iss selbst was. Geht aufs Haus."] } }] },
-        { id: "tschuess", text: "Auf Wiedersehen.", folge: [{ f: { zeilen: ["Glück auf!"] } }] },
-      ],
-    },
-    zunftwache: {
-      reden: [
-        { wenn: { ...LAEUFT, erledigt: ["kochen"], offen: ["zunft"], anzahl: { g: "bauerneintopf", min: 1 } }, zeilen: ["Halt. Der Stollen der Zunft ist nur für Bergleute ab Stufe 60. …Was riecht hier so gut?"], antworten: ["eintopf_bodo", "tschuess"] },
-        { wenn: { ...LAEUFT, erledigt: ["zunft"] }, zeilen: ["Sag Ruprecht, mehr Speck nächstes Mal."], antworten: ["tschuess"] },
-        { zeilen: ["Halt. Der Stollen der Zunft ist nur für Bergleute ab Stufe 60."], antworten: ["tschuess"] },
-      ],
-      optionen: [
-        { id: "eintopf_bodo", text: "Eintopf von Ruprecht. Noch heiß.", wenn: { anzahl: { g: "bauerneintopf", min: 1 } }, folge: [{ f: { erledige: ["zunft"], nehmen: [{ g: "bauerneintopf" }],
-          zeilen: ["Gero stellt den Speer an die Wand und nimmt den Topf mit beiden Händen.", "Ruprecht. Der gute Mann. Ich steh hier seit dem Morgengrauen."] } }] },
-        { id: "tschuess", text: "Auf Wiedersehen.", folge: [{ f: { zeilen: ["Glück auf."] } }] },
-      ],
-    },
-    wendel: {
-      reden: [
-        { wenn: { ...LAEUFT, erledigt: ["kochen"], offen: ["wendel"], anzahl: { g: "bauerneintopf", min: 1 } }, zeilen: ["Glück auf! Du riechst nach Taverne. Bringst du etwa …?"], antworten: ["eintopf_wendel", "tschuess"] },
-        { wenn: { ...LAEUFT, erledigt: ["wendel"] }, zeilen: ["Sag Ruprecht, ich will das Rezept. Er gibt's mir eh nicht."], antworten: ["tschuess"] },
-        { zeilen: ["Glück auf."], antworten: ["tschuess"] },
-      ],
-      optionen: [
-        { id: "eintopf_wendel", text: "Bauerneintopf von Ruprecht.", wenn: { anzahl: { g: "bauerneintopf", min: 1 } }, folge: [{ f: { erledige: ["wendel"], nehmen: [{ g: "bauerneintopf" }],
-          zeilen: ["Wendel setzt sich auf eine Lore und löffelt. Eine Weile sagt er gar nichts.", "Das ist der erste warme Mittag seit dem Einsturz. Danke. Und Glück auf."] } }] },
-        { id: "tschuess", text: "Auf Wiedersehen.", folge: [{ f: { zeilen: ["Glück auf."] } }] },
-      ],
-    },
-  },
+  ...questAblauf(STEINHAG_EINTOPF),
   aufgabe: true, aufgabeSeit: "2026-12-09T18:00:00Z", punkte: 1, /* wer sie vorher fertig hatte, behält den Questpunkt */
 };

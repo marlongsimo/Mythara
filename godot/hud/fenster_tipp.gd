@@ -30,8 +30,13 @@ func _ready() -> void:
 		daten = {"id": "rucksack"}
 	_merk = daten
 	var t: Dictionary = TIPPS.get(String(daten.get("id", "")), {})
-	var titel_s := Tx.t(String(daten.get("titel", t.get("titel", ""))))
-	var text_s := Tx.t(String(daten.get("text", t.get("handy" if daten.get("handy", false) else "pc", ""))))
+	for seite in load("res://hud/fenster_hilfe.gd").laden():
+		if seite.id == daten.get("id"):
+			t = seite
+			break
+	var handy := bool(daten.get("handy", DisplayServer.is_touchscreen_available()))
+	var titel_s := Tx.wahl(Tx.t(String(daten.get("titel", t.get("titel", "")))))
+	var text_s := Tx.wahl(Tx.t(String(daten.get("text", t.get("handy" if handy else "pc", t.get("text", ""))))))
 	var f_t := FZier.cinzel()
 	var f_x := FZier.inter()
 	var breit := BREITE - 2.0 * 1.5 - 12.0 - 30.0

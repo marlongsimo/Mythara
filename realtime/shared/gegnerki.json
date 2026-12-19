@@ -1,0 +1,381 @@
+{
+  "mooshocker": {
+    "aggressiv": false,
+    "aggressivNach": {
+      "schalter": "moosrain_wach",
+      "weit": 8
+    }
+  },
+  "kuh": {
+    "aggressiv": false
+  },
+  "waldgolem": {
+    "aggroBisLevel": 15,
+    "aggroReich": 4
+  },
+  "bandit_spaeher": {
+    "fliehen": 0.25
+  },
+  "zielscheibe": {
+    "aggressiv": false
+  },
+  "puppe_nah": {
+    "aggressiv": false
+  },
+  "puppe_fern": {
+    "aggressiv": false
+  },
+  "puppe_magie": {
+    "aggressiv": false
+  },
+  "moorleiche": {
+    "aufstehen": 0.5
+  },
+  "moorrabe": {
+    "aggroReich": 5,
+    "heiler": {
+      "alle": 4,
+      "anteil": 0.03,
+      "radius": 14,
+      "nur": "federmutter"
+    }
+  },
+  "rabenpriester_novize": {
+    "friedlichMit": [
+      "rabenkapuze"
+    ]
+  },
+  "turmmeister": {
+    "stile": [
+      {
+        "sek": 20,
+        "name": "Schutz: Magie",
+        "angriff": {
+          "name": "Funkenwurf",
+          "art": "magie",
+          "schaden": [
+            1,
+            14
+          ],
+          "takt": 2.5,
+          "reich": 6,
+          "aushol": 0
+        },
+        "v2": {
+          "ticks": 5,
+          "abwehr": {
+            "nah": -10,
+            "fern": 40,
+            "magie": 85
+          }
+        }
+      },
+      {
+        "sek": 20,
+        "name": "Schutz: Fernkampf",
+        "text": "dreht die Siegelringe: Der Schutz gilt jetzt gegen Pfeile!",
+        "angriff": {
+          "name": "Funkenwurf",
+          "art": "magie",
+          "schaden": [
+            1,
+            14
+          ],
+          "takt": 2.5,
+          "reich": 6,
+          "aushol": 0
+        },
+        "v2": {
+          "ticks": 5,
+          "abwehr": {
+            "nah": -10,
+            "fern": 85,
+            "magie": 45
+          }
+        }
+      },
+      {
+        "sek": 20,
+        "name": "Schutz: Nahkampf",
+        "text": "dreht die Siegelringe: Der Schutz gilt jetzt gegen Klingen!",
+        "angriff": {
+          "name": "Funkenwurf",
+          "art": "magie",
+          "schaden": [
+            1,
+            14
+          ],
+          "takt": 2.5,
+          "reich": 6,
+          "aushol": 0
+        },
+        "v2": {
+          "ticks": 5,
+          "abwehr": {
+            "nah": 70,
+            "fern": 40,
+            "magie": 45
+          }
+        }
+      }
+    ]
+  },
+  "federmutter": {
+    "stile": [
+      {
+        "sek": 20,
+        "name": "Stab",
+        "angriff": {
+          "name": "Rabenstab",
+          "art": "magie",
+          "schaden": [
+            1,
+            12
+          ],
+          "takt": 2.5,
+          "reich": 5,
+          "aushol": 0
+        },
+        "v2": {
+          "ticks": 5
+        }
+      },
+      {
+        "sek": 20,
+        "name": "Bogen",
+        "text": "greift zum Bogen!",
+        "angriff": {
+          "name": "Federpfeil",
+          "art": "fern",
+          "schaden": [
+            1,
+            12
+          ],
+          "takt": 2,
+          "reich": 6,
+          "aushol": 0
+        },
+        "v2": {
+          "ticks": 4
+        }
+      },
+      {
+        "sek": 20,
+        "name": "Speer",
+        "text": "greift zum Speer!",
+        "angriff": {
+          "name": "Federspeer",
+          "art": "nah",
+          "schaden": [
+            1,
+            12
+          ],
+          "takt": 2.5,
+          "reich": 1.9,
+          "aushol": 0
+        },
+        "v2": {
+          "ticks": 5
+        }
+      }
+    ]
+  },
+  "schlickkrebs": {
+    "aggroReich": 3
+  },
+  "turmwaechter": {
+    "spezial": {
+      "name": "Rundumschlag",
+      "laden": 1,
+      "alle": 9,
+      "radius": 2.2,
+      "reich": 2,
+      "schaden": [
+        8,
+        14
+      ],
+      "art": "nah"
+    },
+    "aggroReich": 4
+  },
+  "gruenlicht": {
+    "heiler": {
+      "alle": 6,
+      "anteil": 0.15,
+      "radius": 8,
+      "nur": "turmwaechter"
+    }
+  },
+  "heidewolf": {
+    "aggroReich": 6
+  },
+  "rudelfuehrer": {
+    "aggroReich": 6
+  },
+  "wiedergaenger": {
+    "friedlichBei": "glocke_laeutet",
+    "aggroReich": 4
+  },
+  "deserteur_schwert": {
+    "fliehen": 0.25
+  },
+  "grabwaechter": {
+    "spezial": {
+      "name": "Rundumschlag",
+      "laden": 1,
+      "alle": 10,
+      "radius": 2.2,
+      "reich": 2,
+      "schaden": [
+        7,
+        12
+      ],
+      "art": "nah"
+    },
+    "aggroReich": 4
+  },
+  "sandkriecher": {
+    "eingegraben": {
+      "weit": 3,
+      "schaden": [
+        6,
+        12
+      ],
+      "name": "Der Sand bebt"
+    }
+  },
+  "glutskorpion": {
+    "gift": {
+      "chance": 0.3,
+      "jeSek": 1,
+      "dauer": 8
+    }
+  },
+  "karawanenraeuber_saebel": {
+    "fliehen": 0.25
+  },
+  "karawanenraeuber_bogen": {
+    "fliehen": 0.25
+  },
+  "glutgeist": {
+    "flackern": {
+      "alle": 7,
+      "dauer": 1.5
+    }
+  },
+  "seevogel": {
+    "aggroReich": 6
+  },
+  "mangrovenlurch": {
+    "gift": {
+      "chance": 0.2,
+      "jeSek": 1,
+      "dauer": 5
+    }
+  },
+  "feldhase": {
+    "aggressiv": false
+  },
+  "kraehenschwarm": {
+    "aggroReich": 4
+  },
+  "wildbienen_schwarm": {
+    "aggroReich": 2
+  },
+  "schilfkroete": {
+    "aggressiv": false
+  },
+  "fuchs": {
+    "aggroReich": 4
+  },
+  "wildschwein": {
+    "aggroReich": 4
+  },
+  "wegelagerer_knueppel": {
+    "fliehen": 0.25
+  },
+  "wegelagerer_schleuder": {
+    "fliehen": 0.25
+  },
+  "graupelz": {
+    "aggroReich": 6
+  },
+  "schaf": {
+    "aggressiv": false
+  },
+  "ente": {
+    "aggressiv": false
+  },
+  "steppenwolf": {
+    "aggroReich": 6
+  },
+  "ockerhyaene": {
+    "gift": {
+      "chance": 0.15,
+      "jeSek": 1,
+      "dauer": 5
+    },
+    "aggroReich": 6
+  },
+  "hochlandwidder": {
+    "aggressiv": false
+  },
+  "hochlandbaer": {
+    "aggroReich": 5
+  },
+  "klippenadler": {
+    "aggroReich": 7
+  },
+  "bergtroll": {
+    "spezial": {
+      "name": "Felsbrocken",
+      "reich": 6,
+      "laden": 1.5,
+      "radius": 1.5,
+      "schaden": [
+        8,
+        16
+      ],
+      "alle": 12,
+      "art": "nah"
+    }
+  },
+  "grumhold": {
+    "aggressiv": false,
+    "aggressivNach": {
+      "schalter": "grumhold_danach",
+      "weit": 8
+    }
+  },
+  "felsbrocken_waechter": {
+    "heiler": {
+      "alle": 4,
+      "anteil": 0.03,
+      "radius": 14,
+      "nur": "grumhold"
+    }
+  },
+  "sturmschwinge": {
+    "aggressiv": false,
+    "aggressivNach": {
+      "schalter": "sturmschwinge_danach",
+      "weit": 8
+    }
+  },
+  "frostwitwe": {
+    "aggressiv": false,
+    "aggressivNach": {
+      "schalter": "frostwitwe_danach",
+      "weit": 8
+    }
+  },
+  "tundraelch": {
+    "aggressiv": false
+  },
+  "frostwolf": {
+    "aggroReich": 7
+  },
+  "drakling": {
+    "aggroReich": 6
+  }
+}

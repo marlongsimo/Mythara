@@ -14,6 +14,7 @@
  * weiter jagen, oder nach einer Stunde ohne genug Marken: Auftrag kostenlos abgeben. Kein XP-Bonus beim Abschluss, sondern 1,5-fache XP während der Jagd.
  */
 
+import { questAblauf } from "./quest_ablauf";
 import { questInhalt } from "./quest_inhalt";
 import { etappeIrgendwo } from "./etappen";
 import type { QuestDef, Bed, QuestFigur } from "./questbau";
@@ -124,44 +125,15 @@ export const JAGD_MEISTERINNEN: Jagdmeisterin[] = [
 /** Runas Platz an der Jagdtafel in Weidenhain (Vorschlag Quests; die Tafel stellt Integration daneben: JAGD_TAFELN jagdtafel_weidenhain) */
 export const RUNA_PLATZ: [number, number] = [6458.5, 6690.5];
 const RUNA: QuestFigur = { id: "jagdmeisterin_runa", name: "Jagdmeisterin Runa Eschwald", modell: "npc.wanderin", x: RUNA_PLATZ[0], y: RUNA_PLATZ[1], blick: [0, 1] };
-const NEU_J: Bed = { phase: ["neu"] }, FERTIG_J: Bed = { phase: ["fertig"] }, LAEUFT_J: Bed = { phase: ["laeuft"] };
 export const FUER_DIE_WACHT = "weidenhain_fuer_die_wacht";
 /** Ist die Jagd an? Wie shared/jagd.ts jagdAn(): Schalter der Etappe 1, auf dem Server übersteuerbar mit JAGD=an/aus. Ohne Jagd gibt es keine Tafel –
  *  dann steht „Für die Wacht“ nur als Entwurf da und Runa bietet nichts an (Leitstelle 02.12.). */
 export const JAGD_JETZT: boolean = (() => { const e = typeof process !== "undefined" && process.env ? process.env.JAGD : undefined; return e === "an" ? true : e === "aus" ? false : etappeIrgendwo(1); })(); /* Etappen je Welt: in irgendeiner Welt an → die Quest ist da (Server); gestartet wird sie nur an der Tafel, und die gibt es nur, wo die Jagd an ist. Browser: questsFuerEtappen() */
-const { buch, schritte } = questInhalt(FUER_DIE_WACHT);
+const { buch } = questInhalt(FUER_DIE_WACHT);
 export const QUEST_FUER_DIE_WACHT: QuestDef = {
   id: FUER_DIE_WACHT, ...buch,
   geber: "jagdmeisterin_runa",
   figuren: [RUNA],
-  voraussetzungen: [{ text: "„Die gesperrte Straße“ abgeschlossen", wenn: { quest: { id: Q1, phase: ["fertig"] } } }],
-  schritte: [
-    { id: "annehmen", ...schritte["annehmen"], ereignis: { art: "jagd_angenommen" }, wo: RUNA_PLATZ },
-    { id: "jagen", ...schritte["jagen"], ereignis: { art: "jagd_fertig" }, nach: ["annehmen"] },
-  ],
-  dialoge: {
-    jagdmeisterin_runa: {
-      reden: [
-        { wenn: { ...NEU_J, voraussetzungen: true }, zeilen: ["Runa winkt dich heran. „Du siehst aus, als könntest du mit einer Waffe umgehen. Hast du einen Moment?“",
-          "Seit die Wacht zerfallen ist, schützt niemand mehr die Wege. Was von uns übrig ist, hängt Zettel an diese Tafel – Wölfe hier, Banditen da. Und Wanderer wie du nehmen sie ab."],
-          antworten: ["annehmen", "spaeter"] },
-        { wenn: NEU_J, zeilen: ["Die Tafel ist für Leute, die schon ein bisschen herumgekommen sind. Komm wieder, wenn die Straße nach Weidenhain frei ist."], antworten: ["tschuess"] },
-        { wenn: { ...LAEUFT_J, alle: true }, zeilen: ["Geschafft? Lass sehen!"], antworten: ["fertig"] },
-        { wenn: { ...LAEUFT_J, erledigt: ["annehmen"] }, zeilen: ["Du hast einen Zettel, gut. Jetzt los – und komm wieder, wenn alles erlegt ist."], antworten: ["tschuess"] },
-        { wenn: LAEUFT_J, zeilen: ["Die Tafel steht gleich neben mir. Tritt hin und such dir einen von drei Aufträgen aus."], antworten: ["tschuess"] },
-        { wenn: FERTIG_J, zeilen: ["Die Tafel ist frisch behängt. Such dir was aus – die Wege warten nicht."], antworten: ["tschuess"] },
-      ],
-      optionen: [
-        { id: "annehmen", text: "Ich jage für die Wacht. (Quest annehmen)", folge: [{ f: { start: true,
-          zeilen: ["Wunderbar! Ganz einfach: Tritt an die Tafel und wähl einen von drei Aufträgen. Nur einer auf einmal.",
-            "Erleg, was draufsteht, dann zahlt die Wacht – in Splittern und Jagdmarken. Und solange du jagst, lernst du anderthalbmal so schnell."] } }] },
-        { id: "spaeter", text: "Vielleicht später.", folge: [{ f: { anbieten: true, zeilen: ["Die Tafel läuft nicht weg. Die Wölfe leider auch nicht."] } }] },
-        { id: "fertig", text: "Der Auftrag ist erfüllt.", folge: [{ f: { abschluss: true,
-          zeilen: ["Runa trägt deinen Namen ins Buch der Wacht ein, in sauberer, großer Schrift.", "Damit bist du einer von uns. Nicht in Rüstung, nicht mit Fahne – aber einer von uns.",
-            "In Grauwacht steht Thora, in Glutbrunn Kaja. Sag ihnen, Runa schickt dich."] } }] },
-        { id: "tschuess", text: "Auf Wiedersehen.", folge: [{ f: { zeilen: ["Augen auf am Wegrand!"] } }] },
-      ],
-    },
-  },
+  ...questAblauf(FUER_DIE_WACHT),
   punkte: 1,
 };

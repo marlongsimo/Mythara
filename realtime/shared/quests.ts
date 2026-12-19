@@ -1,7 +1,8 @@
 /*
  * Riftmere – alle Quests des Baukastens (shared/questbau.ts). Eine Liste für Server (questmotor.ts), Browser und Tests.
- * Neue Quest: Datei shared/questNN.ts mit den Daten anlegen und hier eintragen – sonst nichts.
+ * Weitere Quests als vollständige Einträge in quest_zusatz.json und mit Schrittfolge in quest_stand.json.
  */
+import { zusatzQuests } from "./quest_ablauf";
 import { schalter as schalterVon, moeglich, gilt, lage, type QuestDef, type Phase } from "./questbau";
 import { WEGSTEIN_ZIELE, type WegZiel } from "./wegstein";
 import { QUEST1 } from "./quest01";
@@ -61,6 +62,7 @@ import { NPC_ORTE, ortSetzen } from "./npc_orte";
 export const QUESTS: QuestDef[] = [QUEST1, QUEST2, QUEST3, QUEST_A1, QUEST_A2, QUEST_A3, QUEST_B1, QUEST_SCHILF, QUEST_TAVERNE, QUEST_B2, QUEST_B3, QUEST_B4, QUEST_MIRA, QUEST_KRAEUTERHOF, QUEST_C1, QUEST_C2, QUEST_C3, QUEST_D1, QUEST_D2, QUEST_D3, QUEST_E1, QUEST_E2, QUEST_E4, QUEST_SCHAFE, QUEST_GRAEBER, QUEST_F1, QUEST_F2, QUEST_F3, QUEST_F4, QUEST_KARTE, QUEST_G1, QUEST_G2, QUEST_G3, QUEST_G4, QUEST_S1, QUEST_S4, QUEST_S5, QUEST_S7, QUEST_S8, QUEST_H1, QUEST_H2, QUEST_H3, QUEST_H4, QUEST_H_EINSIEDLER, QUEST_STEINHAG_BURGWACHE, QUEST_STEINHAG_EINTOPF, QUEST_KIELMUND_KIEL, QUEST_KIELMUND_BRIEF, QUEST_I1, QUEST_I2, QUEST_I3, QUEST_EIBENBOGEN, QUEST_LINDENSTAB, QUEST_PECHTANN_WILDSCHWEINE, QUEST_PECHTANN_HARZEIMER, QUEST_ANKERHOLM, ...(JAGD_JETZT ? [QUEST_FUER_DIE_WACHT] : []) /* nur mit Jagd (Tafel) */];
 /* Etappe 2: „Was die Lichter wissen“ (Lichtergrotte) – nur wo ETAPPE2_WELTEN nicht aus ist; im Browser trägt etappenbrowser.ts sie je Welt ein */
 if (etappe2Irgendwo(2)) QUESTS.push(QUEST_LICHTER_WISSEN);
+QUESTS.push(...zusatzQuests([...QUESTS, QUEST_FUER_DIE_WACHT, QUEST_LICHTER_WISSEN]));
 /* Positionen der Quest-Figuren aus realtime/welt/npc_orte.json (Leitstelle 15.12., Werkstatt) – auch für Quests, die erst später je Welt dazukommen */
 for (const q of new Set([...QUESTS, QUEST_FUER_DIE_WACHT, QUEST_LICHTER_WISSEN])) for (const f of q.figuren || []) ortSetzen(f, NPC_ORTE.figuren[f.id]);
 export const questDef = (id: string): QuestDef | undefined => QUESTS.find((q) => q.id === id);

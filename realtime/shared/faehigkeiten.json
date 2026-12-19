@@ -1,0 +1,208 @@
+{
+  "werte": {
+    "BOLLWERK": {
+      "dauer": 3,
+      "plus": 0.25,
+      "hinter": 0.35
+    },
+    "FESTNAGELN": {
+      "langsam": 0.15,
+      "dauer": 1.5,
+      "sperre": 3
+    },
+    "STOSS": {
+      "weite": 2.5,
+      "schaden": 30,
+      "zurueck": 1.6
+    },
+    "SCHILD_GRAUWACHT": {
+      "radius": 6,
+      "schutz": 80,
+      "schutzDauer": 6,
+      "spott": 4
+    },
+    "FROST": {
+      "reich": 8,
+      "radius": 2,
+      "schaden": 24,
+      "langsam": 0.3,
+      "dauer": 2
+    },
+    "DONNER": {
+      "reich": 7,
+      "radius": 2,
+      "schaden": 42,
+      "zurueck": 1.5
+    },
+    "GLUT": {
+      "reich": 8,
+      "radius": 3,
+      "schaden": 85,
+      "brand": 8,
+      "dauer": 3,
+      "flug": 9
+    },
+    "WORT": {
+      "reich": 7,
+      "heilung": 55
+    },
+    "SCHUTZKREIS": {
+      "radius": 3,
+      "schutz": 35,
+      "magie": 15,
+      "dauer": 4
+    },
+    "GOETTLICH": {
+      "radius": 6,
+      "anteil": 0.3,
+      "heilig": 50
+    },
+    "BEISTAND": {
+      "radius": 3,
+      "magie": 5
+    },
+    "STICH": {
+      "weite": 3.5,
+      "schaden": 38,
+      "hinten": 0.25
+    },
+    "GIFT": {
+      "hiebe": 3,
+      "jeSek": 6,
+      "dauer": 3
+    },
+    "HINRICHTUNG": {
+      "reich": 2.2,
+      "schaden": 110,
+      "unter": 0.25,
+      "plus": 0.75
+    },
+    "NACHBLUTEN": {
+      "jeSek": 3,
+      "dauer": 3
+    },
+    "MAL": {
+      "reich": 10,
+      "dauer": 7,
+      "plus": 0.12
+    },
+    "BOLZEN": {
+      "schaden": 28,
+      "langsam": 0.4,
+      "dauer": 2.5
+    },
+    "ERLEGEN": {
+      "schaden": 100,
+      "mal": 0.25,
+      "unter": 0.35,
+      "plus": 0.4
+    },
+    "DURCHBRECHEN": {
+      "abwehr": 10,
+      "dauer": 3,
+      "sperre": 5
+    }
+  },
+  "helden": {
+    "schildwaechter": {
+      "q": {
+        "aktion": "STOSS",
+        "name": "Schildstoß",
+        "zeit": 8,
+        "text": "Stürmt bis zu 2,5 Felder vor, 30 Schaden, stößt den Gegner zurück."
+      },
+      "e": {
+        "aktion": "BOLLWERK",
+        "name": "Bollwerk",
+        "zeit": 14,
+        "text": "3 Sekunden deutlich stärkerer Block. Verbündete direkt hinter Torvald sind mitgeschützt."
+      },
+      "r": {
+        "aktion": "SCHILD_GRAUWACHT",
+        "name": "Schild von Grauwacht",
+        "zeit": 80,
+        "text": "Gegner im Umkreis von 6 Feldern greifen Torvald an. Verbündete in der Nähe bekommen 80 Schutzpunkte."
+      }
+    },
+    "elementarist": {
+      "q": {
+        "aktion": "FROST",
+        "name": "Frosthauch",
+        "zeit": 9,
+        "text": "Eiswolke (Radius 2): 24 Magieschaden, verlangsamt um 30 % für 2 Sekunden."
+      },
+      "e": {
+        "aktion": "DONNER",
+        "name": "Donnerwelle",
+        "zeit": 14,
+        "text": "Blitz (Radius 2): 42 Magieschaden, stößt Gegner zurück."
+      },
+      "r": {
+        "aktion": "GLUT",
+        "name": "Glutsphäre",
+        "zeit": 75,
+        "text": "Feuerexplosion (Radius 3): 85 Magieschaden, danach 8 Schaden je Sekunde für 3 Sekunden."
+      }
+    },
+    "lichtbringer": {
+      "q": {
+        "aktion": "WORT",
+        "name": "Heilendes Wort",
+        "zeit": 8,
+        "text": "Heilt einen Verbündeten in bis zu 7 Feldern um 55."
+      },
+      "e": {
+        "aktion": "SCHUTZKREIS",
+        "name": "Schutzkreis",
+        "zeit": 16,
+        "text": "Kreis (Radius 3) um Elara: Verbündete bekommen 35 Schutzpunkte und 15 Magieverteidigung für 4 Sekunden."
+      },
+      "r": {
+        "aktion": "GOETTLICH",
+        "name": "Göttliches Licht",
+        "zeit": 90,
+        "text": "Heilt Verbündete im Umkreis von 6 Feldern um 30 % ihres Höchstlebens. Untote dort erleiden 50 heiligen Schaden."
+      }
+    },
+    "assassine": {
+      "q": {
+        "aktion": "STICH",
+        "name": "Schattenstich",
+        "zeit": 7,
+        "text": "Springt bis zu 3,5 Felder auf ein Ziel: 38 Schaden, von hinten 25 % mehr."
+      },
+      "e": {
+        "aktion": "GIFT",
+        "name": "Giftklinge",
+        "zeit": 14,
+        "text": "Die nächsten 3 Dolchtreffer vergiften: 6 Schaden je Sekunde für 3 Sekunden."
+      },
+      "r": {
+        "aktion": "HINRICHTUNG",
+        "name": "Hinrichtung",
+        "zeit": 75,
+        "text": "110 Schaden an einem Ziel in Nahkampfreichweite; unter 25 % Leben 75 % mehr (nicht bei Bossen)."
+      }
+    },
+    "kopfgeldjaeger": {
+      "q": {
+        "aktion": "MAL",
+        "name": "Jägermal",
+        "zeit": 10,
+        "text": "Markiert einen Gegner für 7 Sekunden: Orins Angriffe machen dort 12 % mehr Schaden."
+      },
+      "e": {
+        "aktion": "BOLZEN",
+        "name": "Lähmender Bolzen",
+        "zeit": 14,
+        "text": "28 Schaden, verlangsamt das Ziel um 40 % für 2,5 Sekunden."
+      },
+      "r": {
+        "aktion": "ERLEGEN",
+        "name": "Erlegen",
+        "zeit": 80,
+        "text": "Schuss mit 100 Schaden; gegen ein markiertes Ziel 25 % mehr, unter 35 % Leben weitere 40 % mehr."
+      }
+    }
+  }
+}

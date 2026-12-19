@@ -12,6 +12,8 @@ for f in hud/werkzeug/*.mjs; do node "$f" > /dev/null; done
 # Sammelstellen aus denselben IDs und Positionen wie auf dem Server, ohne Modellexport.
 node export/skilling_dump.mjs welt/skilling_quelle.json
 python3 bauen_skilling.py --nur-daten
+node export/ausruestung_dump.mjs welt/ausruestung_quelle.json
+python3 bauen_ausruestung.py --nur-daten
 bash ci/stationen_neu.sh > /dev/null
 if [ "$WELT" = 1 ]; then
   (cd ../realtime && node werkzeug/welt/drei.mjs > /dev/null)

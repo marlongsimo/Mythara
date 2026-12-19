@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="de">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'">
+<title>Riftmere · Inhaltswerkstatt</title>
+<style>
+*{box-sizing:border-box}body{background:#101f23;color:#f8eedb;font:16px/1.5 system-ui;margin:4vh auto;width:min(95%,960px)}
+h1{font:36px Georgia}small,h1{color:#ebc588}section{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin:20px auto}
+input,textarea,button{background:#193338;color:inherit;padding:10px;border:1px solid #467074;border-radius:6px;font:inherit;max-width:100%}
+button{color:#132827;background:#ebc588;cursor:pointer}button:disabled{opacity:.5;cursor:default}
+label{display:grid;grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr);gap:12px;padding:12px 0;border-bottom:1px solid #30484d;overflow-wrap:anywhere;align-items:center}
+input[type=checkbox]{justify-self:start;accent-color:#ebc588;width:24px;height:24px}textarea{resize:vertical;width:100%}
+#suche{flex:1;min-width:180px}output{color:#96d8c3}
+</style>
+<small>RIFTMERE &nbsp; / &nbsp; WERKSTATT</small>
+<h1>Inhalte bearbeiten</h1>
+<p>Öffne eine JSON-Datei für Quests, Kampf, Hilfe oder Events. Die Datei bleibt auf deinem Gerät. Suche nach einer ID, einem Feld oder einem Text.</p>
+<section><input type="file" id="datei" accept=".json" aria-label="JSON öffnen"><button id="speichern" disabled>Kopie speichern</button><button id="reset" disabled>Zurücksetzen</button></section>
+<section><input type="search" id="suche" placeholder="Feld oder Inhalt suchen" aria-label="Suchen"><button id="vorher" disabled>Zurück</button><button id="weiter" disabled>Weiter</button></section>
+<output id="stand" aria-live="polite">Noch keine Datei geöffnet</output>
+<form id="werte"></form>
+<p>Die Kopie enthält die gesamte Tabelle. Prüfe den Diff und die Fachtests vor der Freigabe. Neue IDs und Strukturänderungen gehören direkt in die Quelldatei.</p>
+<script>
+"use strict";
+const el=id=>document.getElementById(id), seite=40;
+let daten, quelle, name, felder=[], start=0, lauf=0;
+const geaendert=new Set();
+function sammeln(obj,pfad=[]){
+  for(const [key,v] of Object.entries(obj)){
+    const k=pfad.concat(key);
+    if(v!==null && typeof v==="object") sammeln(v,k);
+    else if(v!==null){
+      if(typeof v==="number" && (!Number.isFinite(v) || (Number.isInteger(v) && !Number.isSafeInteger(v)))) throw Error("Zahl außerhalb des Bereichs");
+      felder.push({obj,key,v,text:k.join(" / ")});
+    }
+  }
+}
+function status(){
+  el("stand").textContent=felder.length+" Felder · "+geaendert.size+" geändert · "+bereich;
+  el("speichern").disabled=el("reset").disabled=!geaendert.size;
+}
+let bereich="";
+function anzeigen(){
+  const q=el("suche").value.trim().toLowerCase();
+  const liste=felder.filter(f=>(f.text+" "+f.obj[f.key]).toLowerCase().includes(q));
+  start=Math.min(start, Math.max(0,Math.floor((liste.length-1)/seite)*seite));
+  const form=el("werte");
+  form.replaceChildren();
+  for(const f of liste.slice(start,start+seite)){
+    const label=document.createElement("label"), typ=typeof f.v;
+    label.textContent=f.text;
+    const input=document.createElement(typ==="string"?"textarea":"input");
+    if(typ==="boolean"){input.type="checkbox";input.checked=f.obj[f.key]}
+    else{
+      if(typ==="number"){input.type="number";input.step="any";input.required=true}
+      input.value=f.obj[f.key];
+    }
+    input.oninput=()=>{
+      const v=typ==="boolean"?input.checked:typ==="number"?input.valueAsNumber:input.value;
+      input.setCustomValidity(typ==="number" && (!Number.isFinite(v) || (Number.isInteger(v)&&!Number.isSafeInteger(v)))?"Bitte gültige Zahl eingeben":"");
+      if(!input.checkValidity()){input.reportValidity();el("speichern").disabled=true;return}
+      f.obj[f.key]=v;
+      if(f.v===v) geaendert.delete(f); else geaendert.add(f);
+      status();
+      if(!form.checkValidity())el("speichern").disabled=true;
+    };
+    label.append(input); form.append(label);
+  }
+  bereich=liste.length?(start+1)+"–"+Math.min(start+seite,liste.length)+" von "+liste.length:"Keine Treffer";
+  el("vorher").disabled=!start;el("weiter").disabled=start+seite>=liste.length;status();
+}
+function laden(text){
+  daten=JSON.parse(text);
+  if(!daten || typeof daten!=="object")throw Error("Tabelle fehlt");
+  felder=[];sammeln(daten);quelle=text;geaendert.clear();start=0;el("suche").value="";anzeigen();
+}
+el("datei").onchange=async e=>{
+  const file=e.target.files[0];e.target.value="";
+  if(!file || (geaendert.size && !confirm("Ungespeicherte Änderungen verwerfen?")))return;
+  const nr=++lauf;
+  try{
+    const text=await file.text();if(nr!==lauf)return;
+    laden(text);name=file.name;
+  }catch(err){
+    el("werte").replaceChildren();felder=[];geaendert.clear();quelle=null;
+    for(const id of ["speichern","reset","vorher","weiter"])el(id).disabled=true;
+    el("stand").textContent="Ungültige Datei · "+err.message;
+  }
+};
+el("suche").oninput=()=>{if(quelle){start=0;anzeigen()}};
+el("vorher").onclick=()=>{start-=seite;anzeigen()};
+el("weiter").onclick=()=>{start+=seite;anzeigen()};
+el("reset").onclick=()=>{if(confirm("Alle Änderungen verwerfen?"))laden(quelle)};
+el("speichern").onclick=()=>{
+  if(!el("werte").reportValidity())return;
+  const indent=quelle.match(/\n([ \t]+)"/)?.[1]||0;
+  const a=document.createElement("a");
+  a.href=URL.createObjectURL(new Blob([JSON.stringify(daten,null,indent)+(quelle.endsWith("\n")?"\n":"")],{type:"application/json"}));
+  a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000);
+};
+</script>
+</html>

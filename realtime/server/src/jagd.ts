@@ -12,6 +12,7 @@
  * Abschüsse meldet index.ts (jeder Held mit Schaden am Gegner, auch in der Gruppe).
  */
 type Sb = (pfad: string, init?: RequestInit) => Promise<unknown>;
+import { eventErtrag, spielschalter } from "./spielschalter";
 import { weltVonKennung, etappeFuer } from "../../shared/etappen";
 import { GEGENSTAENDE } from "../../shared/gegenstaende";
 import { jagdVon, jagdSetzen, jagdAngeboteVon, jagdAngeboteSetzen, jagdmarkenDazu, aufnehmen, bodenDazu, platzFuer, QUESTLOHN } from "./inventar";
@@ -82,7 +83,8 @@ export function jagdAbschuss(nutzer: string, typ: string, wo?: { x: number; y: n
   const j = jagdVon(nutzer); if (!j || !j.stand || j.stand.typ !== typ) return null; const s = { ...j.stand, ist: j.stand.ist + 1 };
   if (s.ist < s.soll) { jagdSetzen(H.sb, nutzer, s); H.senden(nutzer, { t: "jagd", abschuss: { typ, ist: s.ist, soll: s.soll } }); return null; }
   /* fertig: Lohn sofort (wie ein Kopfgeldauftrag): Splitter und Marken – die Kampf-XP gab es schon je Treffer (×1,5) */
-  const L = jagdLohn(typ, s.soll); jagdSetzen(H.sb, nutzer, undefined);
+  const basis = jagdLohn(typ, s.soll), mal = spielschalter().lohnMal;
+  const L = { splitter: eventErtrag(basis.splitter, mal), marken: eventErtrag(basis.marken, mal) }; jagdSetzen(H.sb, nutzer, undefined);
   if (L.splitter) { const k = aufnehmen(H.sb, nutzer, "splitter", L.splitter); if (k < L.splitter && wo) bodenDazu(weltRegionBei(wo.x, wo.y), wo.x, wo.y, "splitter", L.splitter - k, nutzer, QUESTLOHN); }
   if (L.marken) jagdmarkenDazu(H.sb, nutzer, L.marken); H.auftrag(nutzer, undefined);
   if (H.quest) H.quest(nutzer, "jagd_fertig");

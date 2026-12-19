@@ -6,26 +6,20 @@
  *
  * Im Spiel (shared/quests.ts) seit 27.11. (Einbau Süden #126, Anschlüsse #134). Stellen aus der Welt (#120). Liste: doku/quests/s-bausteine.md.
  */
+import { questAblauf } from "./quest_ablauf";
 import { questInhalt } from "./quest_inhalt";
 import type { QuestDef, Bed } from "./questbau";
 import { KREUZSTEIN, ODILA, AGNES } from "./quest_s_orte";
 
 export const S7 = "kreuzstein_licht_am_kreuzstein";
 const NEU: Bed = { phase: ["neu"] }, FERTIG: Bed = { phase: ["fertig"] }, LAEUFT: Bed = { phase: ["laeuft"] };
-const HILFE = ["Drei Lichter. Sie schweben über der Wiese hinter dem Stein, wenn es still ist.",
-  "Agnes an der Linde in Weidenhain hat die Kapelle damals geweiht. Ohne ihren Segen bleibt das Licht nicht.", "Dann die Lichter in die Schale am Kreuzstein."];
 
-const { buch, schritte } = questInhalt(S7);
+const { buch } = questInhalt(S7);
 export const QUEST_S7: QuestDef = {
   id: S7, ...buch,
   geber: "odila",
   figuren: [ODILA, AGNES],
-  voraussetzungen: [{ text: "Splitterbinden 10", wenn: { skill: { k: "splitterbinden", min: 10 } } }],
-  schritte: [
-    { id: "lichter", ...schritte["lichter"], ereignis: { art: "sammeln", ziel: "wiese" }, anzahl: 3, wo: KREUZSTEIN.lichter },
-    { id: "segen", ...schritte["segen"], ereignis: { art: "antwort" }, bei: "agnes", wo: "agnes" },
-    { id: "weihen", ...schritte["weihen"], ereignis: { art: "objekt", id: "s7_schale" }, nach: ["lichter", "segen"], wo: KREUZSTEIN.stein },
-  ],
+  ...questAblauf(S7),
   objekte: [
     { id: "s7_schale", name: "Schale am Kreuzstein", x: KREUZSTEIN.stein[0], y: KREUZSTEIN.stein[1], modell: "stelle", tat: "benutzen", tatText: "Die Lichter hineinlegen", weit: 3,
       braucht: { wenn: { anzahl: { g: "seelenlicht", min: 3 } }, text: "Eine leere Steinschale. Drei Seelenlichter passen hinein." }, nehmen: [{ g: "seelenlicht", n: 3 }],
@@ -33,40 +27,6 @@ export const QUEST_S7: QuestDef = {
       schon: "Die Lichter schweben unter dem Dach.", sonst: [{ wenn: NEU, text: "Eine leere Steinschale." }, { wenn: FERTIG, text: "Die Lichter schweben unter dem Dach." },
         { wenn: { offen: ["segen"] }, text: "Ohne Segen halten die Lichter nicht. Agnes in Weidenhain." }] },
   ],
-  /* Odila: leise, feierlich, spricht in kurzen Gebeten. Agnes: warm, praktisch, die gute Seele von Weidenhain. */
-  dialoge: {
-    odila: {
-      reden: [
-        { wenn: { ...NEU, voraussetzungen: true }, zeilen: ["Sieh. Dunkel. Seit dem Winter.", "Wer hier rastet, soll heil weitergehen. Das war das Versprechen dieser Kapelle."], antworten: ["annehmen", "spaeter"] },
-        { wenn: NEU, zeilen: ["Friede auf deinem Weg."], antworten: ["tschuess"] },
-        { wenn: FERTIG, zeilen: ["Es brennt. Ruh dich aus, wenn du müde bist."], antworten: ["tschuess"] },
-        { wenn: { ...LAEUFT, alle: true }, zeilen: ["Licht. Endlich wieder Licht."], antworten: ["fertig"] },
-        { wenn: { ...LAEUFT, erledigt: ["lichter", "segen"] }, zeilen: ["Gesegnet und gesammelt. In die Schale, bitte."], antworten: ["hilfe", "tschuess"] },
-        { wenn: { ...LAEUFT, erledigt: ["segen"] }, zeilen: ["Agnes hat gesegnet? Dann fehlen nur die Lichter."], antworten: ["hilfe", "tschuess"] },
-        { wenn: { ...LAEUFT, erledigt: ["lichter"] }, zeilen: ["Drei Lichter. Schön. Doch ohne Segen verlöschen sie. Agnes, in Weidenhain."], antworten: ["hilfe", "tschuess"] },
-        { zeilen: ["Hinter dem Stein, auf der Wiese. Wenn es still ist."], antworten: ["hilfe", "tschuess"] },
-      ],
-      optionen: [
-        { id: "annehmen", text: "Ich bringe das Licht zurück. (Quest annehmen)", folge: [{ f: { start: true, zeilen: ["Danke.", "Drei Lichter von der Wiese. Und den Segen von Agnes, in Weidenhain."] } }] },
-        { id: "spaeter", text: "Jetzt nicht.", folge: [{ f: { anbieten: true, zeilen: ["Ich warte. Das kann ich."] } }] },
-        { id: "hilfe", text: "Wie war das noch?", folge: [{ f: { weiter: true, zeilen: HILFE } }] },
-        { id: "fertig", text: "Die Kapelle leuchtet wieder.", folge: [{ f: { abschluss: true, zeilen: ["Odila steht auf. Ihre Knie knacken.",
-          "Friede auf deinem Weg. Und Licht. Hier, nimm ein paar mit."] } }] },
-        { id: "tschuess", text: "Auf Wiedersehen.", folge: [{ f: { zeilen: ["Friede auf deinem Weg."] } }] },
-      ],
-    },
-    agnes: {
-      reden: [
-        { wenn: { ...LAEUFT, offen: ["segen"] }, zeilen: ["Setz dich. Der Kreuzstein? Die Kapelle haben wir mit Blüten von dieser Linde geweiht. Damals, als ich jung war.", "Ist sie dunkel?"], antworten: ["segen_bitten", "tschuess"] },
-        { zeilen: ["Setz dich, setz dich."], antworten: ["tschuess"] },
-      ],
-      optionen: [
-        { id: "segen_bitten", text: "Gib mir deinen Segen für die Kapelle.", folge: [{ f: { erledige: ["segen"],
-          zeilen: ["Agnes pflückt eine Lindenblüte und legt sie dir in die Hand. „Die gehört in die Schale. Dann hält das Licht.“", "Grüß Odila. Sie betet zu viel und isst zu wenig."] } }] },
-        { id: "tschuess", text: "Auf Wiedersehen.", folge: [{ f: { zeilen: ["Die Linde wartet. Ich auch."] } }] },
-      ],
-    },
-  },
   schalter: { kreuzstein_heil: FERTIG },
   punkte: 1,
 };

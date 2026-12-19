@@ -5,5 +5,13 @@
   "ladenverkaeufe": true,
   "bankeinzahlungen": true,
   "bankkisten": true,
-  "events": []
+  "events": [
+    {
+      "von": "2025-01-03T18:00:00Z",
+      "bis": "2025-01-05T18:00:00Z",
+      "text": "Mehr Erfahrung und Jagdlohn | Bonus experience and hunting rewards",
+      "xpMal": 1.5,
+      "lohnMal": 2
+    }
+  ]
 }

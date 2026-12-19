@@ -5,21 +5,37 @@
  * Nur Waffen mit `spezial` (gegenstaende.ts) und nur geladen (Aufladen am Bindestein ab Splitterbinden SPEZ_LADEN_AB).
  * Schalter: Etappe 1 je Welt (shared/etappen.ts); der Server setzt Sim.spezialAn je Zone.
  */
-export type SpezialId = "ranken" | "bruch" | "wirbelwind" | "arkansiegel" | "eisenschuss";
+import daten from "./spezialangriffe.json";
+import { bool, felder, id, objekt, pruefe, text, zahl } from "./kampfschema";
+export type SpezialId = keyof typeof daten.rezepte;
 export interface SpezialDef { name: string; /** Animation am Helden (held4mann/held4frau, #236) */ anim: string; /** Effekt-Rezept der App (netz/effekte.json, 17.12.) – fehlt es, gilt die Spezial-Id */ fx?: string;
   /** Schaden × (Waldgottstab: 0,75) */ schadenMal?: number; /** festhalten (s): kann nicht laufen, greift weiter an – auch Bosse */ fest?: number;
   /** alle Verteidigungen × (1 − senkung) für dauer s, ohne Stapeln (ein neuer Treffer frischt nur auf) */ senkung?: number; dauer?: number;
   /** Wirbelwind: ein zweiter Stoß gleich danach (selber Schaden, trifft mit dem ersten; nur Optik von Kreuzen, getroffen wird ein Ziel) */ zweiter?: boolean;
   /** Arkan-Siegel: Magie-Abwehr des Ziels × (1 − magieSenkung) für magieDauer s */ magieSenkung?: number; magieDauer?: number;
   /** Eisenschuss: trifft er, steigt die eigene Abwehr (alle drei Arten) für abwehrDauer s um den verursachten Schaden */ abwehrDauer?: number }
-export const SPEZIAL: Record<SpezialId, SpezialDef> = {
-  ranken: { name: "Rankengriff", anim: "spezial_stab", schadenMal: 0.75, fest: 4 },
-  bruch: { name: "Steinbruch", anim: "spezial_bogen", senkung: 0.15, dauer: 10 },
-  /* Nischenwaffen (Konzept waffen-spezial.md, Nutzer 03.12./07.12.): Spezialangriffe abgeschwächt, kein Flächenschaden, keine Betäubung, keine Verlangsamung */
-  wirbelwind: { name: "Wirbelwind", anim: "spezial_speer", schadenMal: 0.6, zweiter: true },
-  arkansiegel: { name: "Arkan-Siegel", anim: "spezial_buch", magieSenkung: 0.1, magieDauer: 8 },
-  eisenschuss: { name: "Eisenschuss", anim: "spezial_schildbogen", schadenMal: 0.75, abwehrDauer: 15 },
-};
-/** Kosten je Spezialangriff, Zuwachs, Abstand des Zuwachses (s), Trefferwert-Faktor, Splitterbinden-Level zum Aufladen */
-export const SPEZ_KOSTEN = 50, SPEZ_PLUS = 10, SPEZ_ALLE_S = 30, SPEZ_GENAU = 1.15, SPEZ_LADEN_AB = 50;
+
+const zeit = zahl(0.1, 600), anteil = zahl(0.001, 1);
+const energie = felder({ kosten: zahl(1, 100, true), plus: zahl(1, 100, true), alleSekunden: zeit,
+  genauigkeit: zahl(0.01, 10), ladenAb: zahl(1, 100, true) });
+const rezept = felder({ name: text, anim: id }, { fx: id, schadenMal: zahl(0.01, 10), fest: zeit, senkung: anteil,
+  dauer: zeit, zweiter: bool, magieSenkung: anteil, magieDauer: zeit, abwehrDauer: zeit });
+export function pruefeSpezialangriffe(v: unknown) {
+  felder({ energie, rezepte: objekt })(v, "spezialangriffe.json");
+  const paket = v as typeof daten;
+  for (const k of ["ranken", "bruch", "wirbelwind", "arkansiegel", "eisenschuss"])
+    pruefe(Object.prototype.hasOwnProperty.call(paket.rezepte, k), "spezialangriffe.json.rezepte." + k);
+  for (const [k, r] of Object.entries(paket.rezepte)) {
+    const p = "spezialangriffe.json.rezepte." + k;
+    id(k, p);
+    rezept(r, p);
+    pruefe(("senkung" in r) === ("dauer" in r), p + ".dauer");
+    pruefe(("magieSenkung" in r) === ("magieDauer" in r), p + ".magieDauer");
+  }
+  return paket;
+}
+const paket = pruefeSpezialangriffe(daten);
+export const SPEZIAL: Record<SpezialId, SpezialDef> = paket.rezepte;
+export const { kosten: SPEZ_KOSTEN, plus: SPEZ_PLUS, alleSekunden: SPEZ_ALLE_S,
+  genauigkeit: SPEZ_GENAU, ladenAb: SPEZ_LADEN_AB } = paket.energie;
 export const istSpezial = (v: unknown): v is SpezialId => typeof v === "string" && Object.prototype.hasOwnProperty.call(SPEZIAL, v);

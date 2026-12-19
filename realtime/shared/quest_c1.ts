@@ -11,6 +11,7 @@
  * Figuren in mehreren Quests: Ulf (D1), Bertold (C3), Gisbert (B3). Stellen aus der Welt (#23): rabenmoor (Ursprung 6272 | 6656), aschenwerth (6144 | 6592).
  * Liste: doku/quests/c-bausteine.md.
  */
+import { questAblauf } from "./quest_ablauf";
 import { questInhalt } from "./quest_inhalt";
 import type { QuestDef, Bed } from "./questbau";
 import { B4 } from "./quest_b4";
@@ -20,11 +21,8 @@ const NEU: Bed = { phase: ["neu"] }, FERTIG: Bed = { phase: ["fertig"] }, LAEUFT
 /** Rabenmoor: Bertold 48 | 41, Joost 56 | 70,4, Harm 40,5 | 45,6, Brücke 24,6 | 44,3 · Aschenwerth: Steinkreis 98 | 142,4, Westende der Brücke 112,5 | 109,8 */
 const BERTOLD: [number, number] = [6320, 6697], JOOST: [number, number] = [6328, 6726.4], HARM: [number, number] = [6312.5, 6701.6], BRUECKE: [number, number] = [6296.6, 6700.3];
 const GISBERT: [number, number] = [6562.5, 6691.5], WEIDEN: [number, number] = [6305.5, 6712.5], KREIS: [number, number] = [6242, 6734.4], EBBO: [number, number] = [6245.5, 6736.5] /* 6245,5 · 6738,5 war im Gehraster gesperrt (Steinkreis) */, UFER: [number, number] = [6254.5, 6703.5];
-const HILFE = ["Die Brücke nach Aschenwerth ist morsch. Welche Moorweiden taugen, weiß Gisbert Ast in den Obstwiesen. Vier neue Planken aus Moorweide – Harm hat eine Werkbank, oder er schneidet sie dir für Splitter.",
-  "Für die Fugen Pech. Köhler Ulf im Nordwald brennt es dir, wenn du ihm fünf Tannenstämme bringst.",
-  "Und drüben: Pass auf. Wer immer da singt, singt nicht für uns. Bring mir Ebbo, wenn du kannst. Und alles, was mir sagt, wer sie sind."];
 
-const { buch, schritte } = questInhalt(C1);
+const { buch } = questInhalt(C1);
 export const QUEST_C1: QuestDef = {
   id: C1, ...buch,
   geber: "bertold",
@@ -36,23 +34,7 @@ export const QUEST_C1: QuestDef = {
     { id: "ulf", name: "Köhler Ulf", modell: "npc.schmied", x: 6360.5, y: 6428.5, blick: [1, 0] },
     { id: "ebbo", name: "Ebbo", modell: "npc.ebbo", x: EBBO[0], y: EBBO[1], blick: [-1, 0] },
   ],
-  voraussetzungen: [
-    { text: "„Das rote Banner“ abgeschlossen", wenn: { quest: { id: B4, phase: ["fertig"] } } },
-    { text: "Holzfällerei 35", wenn: { skill: { k: "holzfaellerei", min: 35 } } },
-    { text: "Holzkunst 25", wenn: { skill: { k: "holzkunst", min: 25 } } },
-    { text: "Heldenlevel 30", wenn: { heldenlevel: 30 } },
-  ],
-  schritte: [
-    { id: "joost", ...schritte["joost"], ereignis: { art: "antwort" }, bei: "joost" },
-    { id: "gisbert", ...schritte["gisbert"], ereignis: { art: "antwort" }, nach: ["joost"], bei: "gisbert" },
-    { id: "weiden", ...schritte["weiden"], ereignis: { art: "sammeln", ziel: "moorweide" }, anzahl: 4, nach: ["gisbert"], wo: WEIDEN },
-    { id: "planken", ...schritte["planken"], ereignis: { art: "antwort" }, nach: ["joost"], bei: "harm" },
-    { id: "pech", ...schritte["pech"], ereignis: { art: "antwort" }, nach: ["joost"], bei: "ulf" },
-    { id: "bruecke", ...schritte["bruecke"], ereignis: { art: "objekt", id: "c1_bruecke" }, nach: ["planken", "pech"], wo: BRUECKE },
-    { id: "novizen", ...schritte["novizen"], ereignis: { art: "erlegen", typ: "rabenpriester_novize" }, anzahl: 3, nach: ["bruecke"], wo: KREIS },
-    { id: "ebbo", ...schritte["ebbo"], ereignis: { art: "antwort" }, nach: ["novizen"], bei: "ebbo" },
-    { id: "kapuze", ...schritte["kapuze"], ereignis: { art: "objekt", id: "c1_kapuze" }, nach: ["ebbo"], wo: UFER },
-  ],
+  ...questAblauf(C1),
   objekte: [
     { id: "c1_bruecke", name: "Morsche Brücke", x: BRUECKE[0], y: BRUECKE[1], modell: "stelle", tat: "benutzen", tatText: "Die Brücke flicken", weit: 3,
       braucht: { wenn: { hat: "meilerpech" }, text: "Harms Planken liegen bereit. Ohne Pech für die Fugen hält hier nichts." }, nehmen: [{ g: "meilerpech" }],
@@ -64,102 +46,6 @@ export const QUEST_C1: QuestDef = {
       text: "Eine Kapuze aus schwarzen Federn, sorgfältig vernäht. Innen ist ein Zeichen eingestickt: ein Rabe über einem Kreis aus Steinen.",
       schon: "Die Kapuze hast du.", sonst: [{ wenn: NEU, text: "Schilf und schwarzer Schlamm." }, { wenn: FERTIG, text: "Schilf und schwarzer Schlamm." }, { wenn: { offen: ["kapuze"] }, text: "Schilf und schwarzer Schlamm." }] },
   ],
-  /* Bertold: Schulze, schwer, bedächtig, spricht wie einer, der seinem Dorf schon zu viele schlechte Nachrichten gebracht hat. Joost: Fischer, verängstigt, redet zu schnell.
-     Harm: Schmied, grob und hilfsbereit. Ulf: Köhler (aus A2), wortkarg, riecht nach Rauch. Ebbo: Torfstecher, wirr, flüstert. */
-  dialoge: {
-    bertold: {
-      reden: [
-        { wenn: { ...NEU, voraussetzungen: true, hat: "rabenbrief" }, zeilen: ["Du kommst aus Weidenhain. Othmar hat dich angekündigt.", "Was hast du da? …Zeig her."], antworten: ["brief", "banner", "spaeter"] },
-        { wenn: { ...NEU, voraussetzungen: true }, zeilen: ["Du kommst aus Weidenhain. Othmar hat mir geschrieben – von einem Brief mit einem Raben drauf.",
-          "Die Insel nimmt sich, wen sie will. Das haben unsere Großmütter gesagt, und wir haben gelacht. Joost lacht nicht mehr."], antworten: ["annehmen", "spaeter"] },
-        { wenn: NEU, zeilen: ["Rabenmoor hat keine guten Tage im Moment. Komm wieder, wenn du stärker bist als die Leute hier."], antworten: ["tschuess"] },
-        { wenn: FERTIG, zeilen: ["Ebbo schläft bei Hedda. Er redet im Schlaf. Von Steinen, die singen.", "Behalte die Kapuze. Ich glaube, wir sind noch nicht fertig mit denen."], antworten: ["tschuess"] },
-        { wenn: { ...LAEUFT, alle: true, hat: "novizenkapuze" }, zeilen: ["Ebbo ist zurück. Joost hat ihn zu Hedda gebracht.", "Und du – was hast du da in der Hand?"], antworten: ["kapuze_zeigen"] },
-        { wenn: { ...LAEUFT, alle: true }, zeilen: ["Ebbo sagt, am Ufer lag etwas. Eine Kapuze. Hast du sie?"], antworten: ["tschuess"] },
-        { wenn: { ...LAEUFT, erledigt: ["bruecke"] }, zeilen: ["Die Brücke trägt? Dann geh. Und komm wieder."], antworten: ["hilfe", "tschuess"] },
-        { wenn: { ...LAEUFT, erledigt: ["planken", "pech"] }, zeilen: ["Planken und Pech. Mehr braucht die Brücke nicht. Mehr Mut braucht's, sie zu betreten."], antworten: ["hilfe", "tschuess"] },
-        { wenn: { ...LAEUFT, erledigt: ["joost"] }, zeilen: ["Joost will nicht hinüber? Kann ich verstehen.", "Dann die Brücke. Sie ist alt, aber nicht tot."], antworten: ["hilfe", "tschuess"] },
-        { zeilen: ["Red mit Joost an seinem Steg. Er war der Letzte, der drüben war."], antworten: ["hilfe", "tschuess"] },
-      ],
-      optionen: [
-        { id: "brief", text: "Den Brief mit dem Rabensiegel zeigen.", wenn: { hat: "rabenbrief" }, folge: [{ f: { weiter: true, zeilen: ["Bertold liest ihn zweimal. Dann legt er ihn ins Torffeuer.",
-          "„Die Insel wartet.“ Es gibt nur eine Insel, die so etwas schreibt. Aschenwerth. Seit Wochen brennen dort nachts Lichter. Und der Torfstecher Ebbo ist nicht vom Stich zurückgekommen."] } }] },
-        { id: "banner", text: "Das rote Banner aus Rotmantels Kammer zeigen.", wenn: { hat: "rotes_banner" }, folge: [{ f: { weiter: true, zeilen: ["Bertold streicht über den roten Stoff, dann dreht er das Banner um. Auf der Rückseite, schwarz auf schwarz eingenäht: ein Rabe über einem Kreis aus Steinen.",
-          "Das Zeichen kenn ich. Meine Großmutter hat es in die Türbalken geschnitzt, gegen das Böse. Rotmantel hat unter diesem Zeichen gekämpft. Er wusste es vielleicht nicht einmal."] } }] },
-        { id: "annehmen", text: "Ich gehe nach Aschenwerth. (Quest annehmen)", folge: [{ f: { start: true, zeilen: ["Dann red erst mit Joost am Steg. Er hat Ebbo zuletzt gesehen.",
-          "Und hör nicht auf das, was du nachts vom Wasser her hörst."] } }] },
-        { id: "spaeter", text: "Jetzt nicht.", folge: [{ f: { anbieten: true, zeilen: ["Die Insel wartet, steht da. Wir auch."] } }] },
-        { id: "hilfe", text: "Wie war das noch?", folge: [{ f: { weiter: true, zeilen: HILFE } }] },
-        { id: "kapuze_zeigen", text: "Die Kapuze zeigen.", wenn: { hat: "novizenkapuze" }, folge: [{ f: { abschluss: true, nehmen: [{ g: "novizenkapuze" }],
-          zeilen: ["Bertold dreht die Kapuze um. Das Zeichen innen. Er wird still.", "Das ist ihr Zeichen. Ein Rabe über dem Steinkreis. Meine Großmutter hat es in den Türbalken geschnitzt, gegen das Böse.",
-            "Harm hat sie dir ausgebessert und verstärkt. Behalte sie – vielleicht hilft sie dir, näher heranzukommen.", "Und frag Mutter Hedda. Ebbo redet bei ihr. Sie hört zu."] } }] },
-        { id: "tschuess", text: "Auf Wiedersehen.", folge: [{ f: { zeilen: ["Geh mit trockenen Füßen."] } }] },
-      ],
-    },
-    joost: {
-      reden: [
-        { wenn: { ...LAEUFT, offen: ["joost"] }, zeilen: ["Rüber? Nein. Nein, nein.", "Da drüben singen sie. Jede Nacht. Ich hab's gehört, ich war zu nah dran."], antworten: ["bruecke_frage"] },
-        { wenn: { ...LAEUFT, erledigt: ["ebbo"] }, zeilen: ["Ebbo! Er kam über die Brücke gerannt, als wär der Rabe hinter ihm. Ich hab ihn zu Hedda gebracht."], antworten: ["tschuess"] },
-        { wenn: FERTIG, zeilen: ["Die Fische beißen wieder. Seit du drüben warst, ist das Singen leiser. Oder ich hör weniger hin."], antworten: ["tschuess"] },
-        { zeilen: ["Fisch? Hab ich. Fragen? Lieber nicht."], antworten: ["tschuess"] },
-      ],
-      optionen: [
-        { id: "bruecke_frage", text: "Gibt es einen anderen Weg?", folge: [{ f: { erledige: ["joost"], zeilen: ["Die alte Brücke. Westlich vom Dorf. Morsch wie ein Sargdeckel.",
-          "Harm könnte neue Planken machen, aus Moorweide, die fault nicht. Welche Weiden taugen, weiß Gisbert Ast in den Obstwiesen – der hat damals das Holz geliefert.", "Und Pech für die Fugen – Köhler Ulf im Nordwald hat welches.", "Aber ich geh nicht mit. Ich hab Fische zu fangen."] } }] },
-        { id: "tschuess", text: "Auf Wiedersehen.", folge: [{ f: { zeilen: ["Geh nicht ans Wasser, wenn's singt."] } }] },
-      ],
-    },
-    gisbert: {
-      reden: [
-        { wenn: { ...LAEUFT, erledigt: ["joost"], offen: ["gisbert"] }, zeilen: ["Die Brücke nach Aschenwerth? Hab ich mit meinem Vater gebaut. Das Holz hab ich damals geliefert, Moorweide, aus dem Moor geschlagen.", "Moorweide, ja. Aber nicht jede."], antworten: ["weiden_frage", "tschuess"] },
-        { zeilen: ["Äpfel? Hab ich. Fragen? Auch."], antworten: ["tschuess"] },
-      ],
-      optionen: [
-        { id: "weiden_frage", text: "Welche Moorweiden taugen?", folge: [{ f: { erledige: ["gisbert"], zeilen: ["Die alten, knorrigen am Wasser. Die jungen am Weg sind weich wie Brot.", "Klopf dran. Klingt's hell, ist's gut. Klingt's dumpf, lass es stehen. Das hat mein Vater gesagt, und er hatte nie recht – außer da."] } }] },
-        { id: "tschuess", text: "Auf Wiedersehen.", folge: [{ f: { zeilen: ["Ein Apfel am Tag."] } }] },
-      ],
-    },
-    harm: {
-      reden: [
-        { wenn: { ...LAEUFT, erledigt: ["joost"], offen: ["planken"] }, zeilen: ["Planken für die alte Brücke? Joost hat's mir schon erzählt.", "Moorweide, vier Stück. Schneid sie selbst an meiner Werkbank – oder ich mach's, für Splitter."],
-          antworten: ["planken_geben", "planken_kaufen", "tschuess"] },
-        { wenn: { ...LAEUFT, erledigt: ["planken"] }, zeilen: ["Die Planken liegen an der Brücke. Fehlt nur noch Pech, dann hält das."], antworten: ["tschuess"] },
-        { wenn: FERTIG, zeilen: ["Die Kapuze sitzt? Hab die Nähte doppelt gemacht."], antworten: ["tschuess"] },
-        { zeilen: ["Werkbank, Amboss, ein Hammer. Mehr hab ich nicht. Mehr brauch ich nicht."], antworten: ["tschuess"] },
-      ],
-      optionen: [
-        { id: "planken_geben", text: "Vier Brückenplanken übergeben.", wenn: { anzahl: { g: "brueckenplanke", min: 4 } }, folge: [{ f: { erledige: ["planken"], nehmen: [{ g: "brueckenplanke", n: 4 }],
-          zeilen: ["Harm klopft auf jede Planke. Nickt. „Ordentlich.“", "Ich trag sie dir rüber zur Brücke."] } }] },
-        { id: "planken_kaufen", text: "Kauf sie dir: 160 Splitter.", wenn: { anzahl: { g: "splitter", min: 160 } }, folge: [{ f: { erledige: ["planken"], nehmen: [{ g: "splitter", n: 160 }],
-          zeilen: ["Gut. Ehrliche Arbeit für ehrliches Geld.", "Bis du zurück bist, liegen sie an der Brücke."] } }] },
-        { id: "tschuess", text: "Auf Wiedersehen.", folge: [{ f: { zeilen: ["Mhm."] } }] },
-      ],
-    },
-    ulf: {
-      reden: [
-        { wenn: { ...LAEUFT, erledigt: ["joost"], offen: ["pech"] }, zeilen: ["Pech? Für eine Brücke im Moor?", "Fünf Tannenstämme. Dann brenn ich's dir."], antworten: ["tannen", "tschuess"] },
-        { zeilen: ["Der Meiler brennt. Komm nicht zu nah."], antworten: ["tschuess"] },
-      ],
-      optionen: [
-        { id: "tannen", text: "Fünf Tannenstämme geben.", wenn: { anzahl: { g: "stamm_tanne", min: 5 } }, folge: [{ f: { erledige: ["pech"], nehmen: [{ g: "stamm_tanne", n: 5 }], geben: [{ g: "meilerpech", name: "einen Topf Meilerpech" }],
-          zeilen: ["Ulf wirft die Stämme in den Meiler, als wären sie Zweige.", "Hier. Noch warm. Nicht dran riechen."] } }] },
-        { id: "tschuess", text: "Auf Wiedersehen.", folge: [{ f: { zeilen: ["Hm."] } }] },
-      ],
-    },
-    ebbo: {
-      reden: [
-        { wenn: { ...LAEUFT, erledigt: ["novizen"], offen: ["ebbo"] }, zeilen: ["Ebbo liegt gefesselt am Menhir. Seine Augen sind offen, aber er sieht dich nicht.",
-          "„Sie füttern den Stein … sie füttern ihn mit dem, was wir sind.“"], antworten: ["losbinden"] },
-        { wenn: { erledigt: ["ebbo"] }, zeilen: ["Ebbo ist fort. Nur die Fesseln liegen noch am Stein."], antworten: ["tschuess"] },
-        { zeilen: ["Am äußersten Menhir liegt jemand. Er rührt sich nicht. Die Priester stehen zwischen dir und ihm."], antworten: ["tschuess"] },
-      ],
-      optionen: [
-        { id: "losbinden", text: "Ebbo losbinden.", folge: [{ f: { erledige: ["ebbo"], zeilen: ["Kaum sind die Fesseln ab, springt Ebbo auf und rennt – zum Ufer, zur Brücke, nach Hause.",
-          "Im Schilf, wo er vorbeigelaufen ist, bleibt etwas Dunkles liegen."] } }] },
-        { id: "tschuess", text: "Gehen.", folge: [{ f: { zeilen: ["…"] } }] },
-      ],
-    },
-  },
   sperren: {
     herstellen: { brueckenplanke: [{ wenn: { phase: ["neu", "fertig"] }, text: "Brückenplanken schneidest du nur für die alte Brücke." }, { wenn: { erledigt: ["planken"] }, text: "Harm hat die Planken schon." }] },
   },

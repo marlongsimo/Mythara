@@ -7,6 +7,7 @@
  * Lohn: Bergbau 3.000, Holzkunst 2.000 XP, 600 Splitter, 2 Questpunkte; Schalter urkammer_offen (die Tür zur Urkammer mit dem Ureisen, shared/bosse.ts TUEREN).
  * Bausteine (Systeme 8f50070c, shared/hochlande.ts): Grubenstempel (Rezept an der Werkbank, Holzkunst 45, 1 Kernbaumstamm), leuchtende Erzprobe.
  */
+import { questAblauf } from "./quest_ablauf";
 import { questInhalt } from "./quest_inhalt";
 import type { QuestDef, Bed, QuestFigur, Option, Rede } from "./questbau";
 import { WENDEL, HEDDA, BERGWERK } from "./quest_h_orte";
@@ -16,37 +17,18 @@ import { H1 } from "./quest_h1";
 export const H3 = H_QUESTS.h3;
 const NEU: Bed = { phase: ["neu"] }, FERTIG: Bed = { phase: ["fertig"] }, LAEUFT: Bed = { phase: ["laeuft"] };
 const STEMPEL = ["stempel_1", "stempel_2", "stempel_3"];
-const LEUTE = ["jost", "marthe", "pit"];
 const LEUTE_FIG: QuestFigur[] = [
   { id: "jost", name: "Hauer Tilo", modell: "npc.bergmann2", x: BERGWERK.verschuettet[0][0], y: BERGWERK.verschuettet[0][1], blick: [0, -1], sichtbar: { phase: ["laeuft"], offen: ["jost"] } },
   { id: "marthe", name: "Hauerin Marthe", modell: "npc.bergfrau", x: BERGWERK.verschuettet[1][0], y: BERGWERK.verschuettet[1][1], blick: [-1, 0], sichtbar: { phase: ["laeuft"], offen: ["marthe"] } },
   { id: "pit", name: "Lehrhauer Pit", modell: "npc.bergmann", x: BERGWERK.verschuettet[2][0], y: BERGWERK.verschuettet[2][1], blick: [0, -1], sichtbar: { phase: ["laeuft"], offen: ["pit"] } },
 ];
-const VERSORGT: Record<string, string[]> = {
-  jost: ["Tilo trinkt in einem Zug. Er hustet Staub. „Wir … wir sind zu tief. Ich hab's gewusst. Ich hab's gesagt.“"],
-  marthe: ["Marthe schiebt die Flasche erst weg, dann trinkt sie doch. „Danke. Mein Bein ist nicht gebrochen. Glaub ich.“", "„Die große Halle am Eingang, wo die Knochen lagen … da atmet etwas. Ich hab's gehört, als der Stollen kam.“"],
-  pit: ["Pit ist noch jung. Er zittert, als er trinkt. „Ich hab Licht gesehen. Grünes. In der Wand.“"],
-};
-const HILFE = ["Drei Stempel im Stollen sind morsch. Mach neue Stempel an der Werkbank – aus Kernbaum, sonst bricht's wieder. Holzkunst 45 brauchst du dafür.",
-  "Dann das Geröll vor dem tiefen Stollen. Mit der Hacke, und mit Verstand. Bergbau 50.", "Und nimm Heiltränke mit. Drei. Sie sind seit zwei Tagen da unten."];
 
-const { buch, schritte } = questInhalt(H3);
+const { buch } = questInhalt(H3);
 export const QUEST_H3: QuestDef = {
   id: H3, ...buch,
   geber: "wendel",
   figuren: [WENDEL, HEDDA, ...LEUTE_FIG],
-  voraussetzungen: [
-    { text: "„Über den Pass“ abgeschlossen", wenn: { quest: { id: H1, phase: ["fertig"] } } },
-    { text: "Bergbau 50", wenn: { skill: { k: "bergbau", min: 50 } } },
-    { text: "Holzkunst 45", wenn: { skill: { k: "holzkunst", min: 45 } } },
-  ],
-  schritte: [
-    ...STEMPEL.map((id, i) => ({ id, ...schritte[id], ereignis: { art: "objekt" as const, id: "h3_" + id }, gruppe: "stempel", wo: BERGWERK.stempel[i] })),
-    { id: "geroell", ...schritte["geroell"], ereignis: { art: "objekt", id: "h3_geroell" }, nach: STEMPEL, wo: BERGWERK.geroell },
-    ...LEUTE.map((id, i) => ({ id, ...schritte[id], ereignis: { art: "antwort" as const }, nach: ["geroell"], bei: id, gruppe: "leute", wo: BERGWERK.verschuettet[i] })),
-    { id: "probe", ...schritte["probe"], ereignis: { art: "objekt", id: "h3_ader" }, nach: ["geroell"], wo: BERGWERK.ader },
-    { id: "hedda", ...schritte["hedda"], ereignis: { art: "antwort" }, nach: ["probe"], bei: "hedda" },
-  ],
+  ...questAblauf(H3),
   objekte: [
     ...STEMPEL.map((id, i) => ({ id: "h3_" + id, name: "Morscher Stempel", x: BERGWERK.stempel[i][0], y: BERGWERK.stempel[i][1], modell: "stelle", tat: "benutzen" as const, tatText: "Den Stempel ersetzen", weit: 2.5,
       braucht: { wenn: { hat: "grubenstempel" }, text: "Der Stempel knackt, wenn du ihn ansiehst. Ohne einen neuen Grubenstempel fasst du ihn besser nicht an." },
@@ -64,61 +46,6 @@ export const QUEST_H3: QuestDef = {
       schon: "Die Probe hast du.", sonst: [{ wenn: NEU, text: "Grünes Licht im Gestein. Hier hat jemand zu tief gegraben." }, { wenn: FERTIG, text: "Das Leuchten ist schwächer geworden. Oder du hast dich daran gewöhnt." },
         { wenn: { offen: ["geroell"] }, text: "Dahinter liegt Geröll." }] },
   ],
-  /* Wendel: Steiger, Verantwortung für seine Leute, wütend und besorgt zugleich, Glück auf. Die Verschütteten: erschöpft, jeder anders.
-     Hedda: alt, scharf, „Kind“ – sie hat das Licht schon einmal gesehen. */
-  dialoge: {
-    ...Object.fromEntries(LEUTE.map((id) => [id, {
-      reden: [
-        { wenn: { ...LAEUFT, erledigt: ["geroell"], offen: [id], hat: "heiltrank" }, zeilen: ["Wasser … nein. Licht. Hast du was für mich?"], antworten: ["versorgen", "tschuess"] } as Rede,
-        { wenn: { ...LAEUFT, erledigt: ["geroell"], offen: [id] }, zeilen: ["Hast du … einen Trank? Irgendwas?"], antworten: ["tschuess"] } as Rede,
-        { zeilen: ["Glück auf."], antworten: ["tschuess"] } as Rede,
-      ],
-      optionen: [
-        { id: "versorgen", text: "Einen Heiltrank geben.", wenn: { hat: "heiltrank" }, folge: [{ f: { erledige: [id], nehmen: [{ g: "heiltrank" }], zeilen: [...VERSORGT[id], "({n:leute})"] } }] } as Option,
-        { id: "tschuess", text: "Halt durch.", folge: [{ f: { zeilen: ["Glück auf."] } }] } as Option,
-      ],
-    }])),
-    wendel: {
-      reden: [
-        { wenn: { ...NEU, voraussetzungen: true }, zeilen: ["Glück auf. Nein – kein Glück. Drei meiner Leute sind unten, im tiefen Stollen. Seit zwei Tagen.",
-          "Sie haben tiefer gegraben, als die Vögte erlaubten. Ich hab's ihnen verboten. Dann hat der Berg nachgegeben."], antworten: ["annehmen", "spaeter"] },
-        { wenn: NEU, zeilen: ["Glück auf! Unten liegt Sterneisen, Splittereisen – und ganz tief Ureisen. Wenn du Mut hast."], antworten: ["tschuess"] },
-        { wenn: FERTIG, zeilen: ["Tilo, Marthe und Pit sitzen in der Taverne und erzählen jedem, wie sie gerettet wurden. Jeden Abend etwas größer.",
-          "Die Urkammer steht dir offen. Aber die große Halle am Eingang … in die geht keiner von uns mehr allein."], antworten: ["tschuess"] },
-        { wenn: { ...LAEUFT, alle: true }, zeilen: ["Sie sind oben! Alle drei! Und Hedda sagt was?"], antworten: ["fertig"] },
-        { wenn: { ...LAEUFT, erledigt: ["probe"] }, zeilen: ["Grünes Licht im Gestein? Das hab ich in dreißig Jahren nicht gesehen.", "Mutter Hedda im Rabenmoor. Wenn einer weiß, was das ist, dann sie."], antworten: ["hilfe", "tschuess"] },
-        { wenn: { ...LAEUFT, erledigt: ["geroell"] }, zeilen: ["Du bist durch? Dann gib ihnen die Tränke, schnell!"], antworten: ["hilfe", "tschuess"] },
-        { zeilen: ["Erst die Stempel, dann das Geröll. In der Reihenfolge, oder du liegst neben ihnen."], antworten: ["hilfe", "tschuess"] },
-      ],
-      optionen: [
-        { id: "annehmen", text: "Ich hole sie heraus. (Quest annehmen)", folge: [{ f: { start: true, zeilen: ["Gut. Hör zu, denn ich sag's nur einmal.",
-          "Drei Stempel im Stollen sind morsch. Ersetz sie, sonst kommt die Decke runter, wenn du am Geröll hackst. Grubenstempel machst du an der Werkbank, aus Kernbaum.",
-          "Dann das Geröll vor dem tiefen Stollen. Und nimm drei Heiltränke mit. Glück auf. Diesmal mein ich's."] } }] },
-        { id: "spaeter", text: "Jetzt nicht.", folge: [{ f: { anbieten: true, zeilen: ["Dann such ich weiter. Zwei Tage. Zwei Tage sind lang im Berg."] } }] },
-        { id: "hilfe", text: "Wie war das noch?", folge: [{ f: { weiter: true, zeilen: HILFE } }] },
-        { id: "fertig", text: "Hedda sagt: Splitterlicht. Etwas da unten trinkt es.", folge: [{ f: { abschluss: true, zeilen: ["Wendel setzt sich auf eine Lore. Lange sagt er nichts.",
-          "Splitterlicht. Im Erzberg. …Dann haben die Alten recht gehabt, mit ihren Geschichten von den Hütern.",
-          "Du hast drei meiner Leute gerettet. Die Urkammer gehört dir – das beste Ureisen der Hochlande. Und sag der Vögtin, was du gesehen hast."] } }] },
-        { id: "tschuess", text: "Auf Wiedersehen.", folge: [{ f: { zeilen: ["Glück auf."] } }] },
-      ],
-    },
-    hedda: {
-      reden: [
-        { wenn: { ...LAEUFT, erledigt: ["probe"], offen: ["hedda"], hat: "erzprobe_leuchtend" }, zeilen: ["Kind. Was trägst du da in der Tasche? Es leuchtet durch den Stoff."], antworten: ["probe_zeigen", "tschuess"] },
-        { wenn: { ...LAEUFT, erledigt: ["probe"], offen: ["hedda"] }, zeilen: ["Kind. Du riechst nach Stollen. Was willst du?"], antworten: ["probe_erzaehlen", "tschuess"] },
-        { wenn: { ...LAEUFT, erledigt: ["hedda"] }, zeilen: ["Grabt nicht tiefer, sag ich. Aber sie graben immer tiefer."], antworten: ["tschuess"] },
-        { zeilen: ["Kind. Setz dich nicht auf den Kessel."], antworten: ["tschuess"] },
-      ],
-      optionen: [
-        { id: "probe_zeigen", text: "Eine Erzprobe aus dem Erzberg. Sie leuchtet.", wenn: { hat: "erzprobe_leuchtend" }, folge: [{ f: { erledige: ["hedda"], nehmen: [{ g: "erzprobe_leuchtend" }],
-          zeilen: ["Hedda dreht den Stein in der Hand. Sie hält ihn gegen das Licht, dann an ihr Ohr.", "Splitterlicht. Nicht im Stein gewachsen – hineingesickert. Von unten.",
-          "Da unten schläft etwas, das Splitterlicht trinkt, Kind. Und jetzt ist es wach. Sag deinem Steiger: Grabt nicht tiefer.", "Den Stein behalte ich. So etwas lässt man nicht in einer Tasche herumliegen."] } }] },
-        { id: "probe_erzaehlen", text: "Ich hatte eine Erzprobe aus dem Erzberg. Sie leuchtete grün – jetzt ist sie fort.", folge: [{ f: { erledige: ["hedda"],
-          zeilen: ["Grün? Und warm? …Kind, das war Splitterlicht. Nicht im Stein gewachsen – hineingesickert. Von unten.", "Da unten schläft etwas, das Splitterlicht trinkt. Und jetzt ist es wach. Sag deinem Steiger: Grabt nicht tiefer."] } }] },
-        { id: "tschuess", text: "Auf Wiedersehen.", folge: [{ f: { zeilen: ["Geh, Kind."] } }] },
-      ],
-    },
-  },
   sperren: { herstellen: {
     grubenstempel: [{ wenn: NEU, text: "Grubenstempel macht man nur für den Stollen. Frag den Steiger am Erzberg." }, { wenn: { ...LAEUFT, erledigt: STEMPEL }, text: "Die Stempel stehen alle." }],
   } },

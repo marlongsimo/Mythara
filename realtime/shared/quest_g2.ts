@@ -9,6 +9,7 @@
  *
  * Im Spiel (shared/quests.ts) seit 27.11. (Inhalte Phase 9/10, 9c0d16bd und e7f482af). Liste: doku/quests/g-bausteine.md.
  */
+import { questAblauf } from "./quest_ablauf";
 import { questInhalt } from "./quest_inhalt";
 import type { QuestDef, Bed } from "./questbau";
 import { G1 } from "./quest_g1";
@@ -16,27 +17,13 @@ import { LEUCHTTURM, KIELMUND, LINDE } from "./quest_g_orte";
 
 export const G2 = "kueste_das_leuchtfeuer";
 const NEU: Bed = { phase: ["neu"] }, FERTIG: Bed = { phase: ["fertig"] }, LAEUFT: Bed = { phase: ["laeuft"] };
-const HILFE = ["Öl: fünf Heringe vom Kai, ausgekocht im Kessel hier. Tran stinkt, aber er brennt.",
-  "Und Glut: Mit Öl allein sieht dich keiner auf See. Der alte Wärter hat einen Splitter hineingebunden, an einem Bindestein. Der nächste steht an der Linde in Weidenhain. Ein Seelenlicht und fünf Splitter.",
-  "Dann die Linse. Die ist blind vom Salz. Polier sie, mit ruhiger Hand. Und dann – Feuer."];
 
-const { buch, schritte } = questInhalt(G2);
+const { buch } = questInhalt(G2);
 export const QUEST_G2: QuestDef = {
   id: G2, ...buch,
   geber: "wiebke",
   figuren: [{ id: "wiebke", name: "Wiebke Strand", modell: "npcfrau3d", x: LEUCHTTURM.waerterin[0], y: LEUCHTTURM.waerterin[1], blick: [0, 1] }],
-  voraussetzungen: [
-    { text: "„Die Südstraße“ abgeschlossen", wenn: { quest: { id: G1, phase: ["fertig"] } } },
-    { text: "Splitterbinden 20", wenn: { skill: { k: "splitterbinden", min: 20 } } },
-    { text: "Holzkunst oder Schneiderei 25", wenn: { skill: { k: ["holzkunst", "schneiderei"], min: 25 } } },
-  ],
-  schritte: [
-    { id: "heringe", ...schritte["heringe"], ereignis: { art: "sammeln", ziel: "hering" }, anzahl: 5, wo: KIELMUND.kai },
-    { id: "oel", ...schritte["oel"], ereignis: { art: "herstellen", rezept: "lampenoel" }, nach: ["heringe"], wo: LEUCHTTURM.kessel },
-    { id: "glut", ...schritte["glut"], ereignis: { art: "herstellen", rezept: "splitterglut" }, wo: LINDE },
-    { id: "linse", ...schritte["linse"], ereignis: { art: "objekt", id: "g2_linse" }, wo: LEUCHTTURM.linse },
-    { id: "feuer", ...schritte["feuer"], ereignis: { art: "objekt", id: "g2_feuer" }, nach: ["oel", "glut", "linse"], wo: LEUCHTTURM.feuer },
-  ],
+  ...questAblauf(G2),
   objekte: [
     { id: "g2_linse", name: "Linse des Leuchtfeuers", x: LEUCHTTURM.linse[0], y: LEUCHTTURM.linse[1], modell: "stelle", tat: "benutzen", tatText: "Die Linse polieren", weit: 2.5,
       braucht: { wenn: { skill: { k: ["holzkunst", "schneiderei"], min: 25 } }, text: "Die Linse ist blind vom Salz. Wer sie zerkratzt, macht sie für immer stumpf. Dafür braucht es Holzkunst oder Schneiderei 25." },
@@ -47,28 +34,6 @@ export const QUEST_G2: QuestDef = {
       text: "Das Öl fängt Feuer, die Splitterglut flammt grün auf, und die Linse wirft das Licht weit hinaus. Unten im Hafen läutet jemand eine Glocke.",
       schon: "Das Feuer brennt.", sonst: [{ wenn: NEU, text: "Eine kalte Feuerschale." }, { wenn: FERTIG, text: "Das Feuer brennt." }, { wenn: { offen: ["feuer"] }, text: "Öl, Glut und eine saubere Linse – dann brennt es." }] },
   ],
-  /* Wiebke: Wärterin, wortkarg, wetterhart, zählt Schiffe statt Tage. */
-  dialoge: {
-    wiebke: {
-      reden: [
-        { wenn: { ...NEU, voraussetzungen: true }, zeilen: ["Drei Schiffe diesen Monat. Auf den Klippen.", "Das Feuer ist aus, seit der Alte starb. Ich krieg's nicht an. Öl allein reicht nicht. Er hatte etwas hineingebunden."], antworten: ["annehmen", "spaeter"] },
-        { wenn: NEU, zeilen: ["Leuchtturm. Kein Licht. Geh weiter."], antworten: ["tschuess"] },
-        { wenn: FERTIG, zeilen: ["Kein Schiff mehr auf den Klippen. Ich zähl sie trotzdem."], antworten: ["tschuess"] },
-        { wenn: { ...LAEUFT, alle: true }, zeilen: ["Es brennt. Es brennt wirklich."], antworten: ["fertig"] },
-        { wenn: { ...LAEUFT, erledigt: ["oel", "glut", "linse"] }, zeilen: ["Öl, Glut, Linse. Hoch mit dir."], antworten: ["tschuess"] },
-        { wenn: { ...LAEUFT, erledigt: ["glut"] }, zeilen: ["Grün. Wie beim Alten. Gut."], antworten: ["hilfe", "tschuess"] },
-        { wenn: { ...LAEUFT, erledigt: ["oel"] }, zeilen: ["Stinkt. Brennt aber. Jetzt die Glut."], antworten: ["hilfe", "tschuess"] },
-        { zeilen: ["Öl, Glut, Linse. In der Reihenfolge, die dir passt."], antworten: ["hilfe", "tschuess"] },
-      ],
-      optionen: [
-        { id: "annehmen", text: "Ich entzünde dein Feuer. (Quest annehmen)", folge: [{ f: { start: true, zeilen: ["Öl aus Hering, Glut aus Splittern, eine saubere Linse.", "Den Kessel kannst du benutzen. Den Rest musst du selbst holen."] } }] },
-        { id: "spaeter", text: "Jetzt nicht.", folge: [{ f: { anbieten: true, zeilen: ["Dann zähl ich weiter."] } }] },
-        { id: "hilfe", text: "Wie war das noch?", folge: [{ f: { weiter: true, zeilen: HILFE } }] },
-        { id: "fertig", text: "Das Feuer brennt.", folge: [{ f: { abschluss: true, zeilen: ["Wiebke steht lange am Fenster. Draußen dreht ein Schiff ab, weg von den Klippen.", "…Danke. Das Haus Kranich zahlt dir was. Ich hab nur das hier: Komm rauf, wann du willst. Die Aussicht ist umsonst."] } }] },
-        { id: "tschuess", text: "Auf Wiedersehen.", folge: [{ f: { zeilen: ["Mhm."] } }] },
-      ],
-    },
-  },
   sperren: { herstellen: {
     lampenoel: [{ wenn: { phase: ["neu"] }, text: "Lampenöl kochst du für Wiebkes Leuchtfeuer." }],
     splitterglut: [{ wenn: { phase: ["neu", "fertig"] }, text: "Eine Splitterglut bindest du nur für das Leuchtfeuer." }, { wenn: { erledigt: ["glut"] }, text: "Die Glut hast du schon." }],

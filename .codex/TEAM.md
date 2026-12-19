@@ -1,6 +1,6 @@
 # Riftmere · Übergabe
 
-Basis ist `feature/realtime-engine` bei `0820a251`. Die sechs Rollen haben zwei Ausbaustufen für die Umstellung
+Basis ist `feature/realtime-engine` bei `0820a251`. Die sechs Rollen haben vier Ausbaustufen für die Umstellung
 auf konfigurierbare Inhalte und kontrollierte Updates lokal umgesetzt.
 
 | Bereich | Verantwortlich | Stand |
@@ -24,3 +24,16 @@ zwischen Werkbank und Schneidertisch im Osthof. Platzierung separat mit der Welt
 Die dritte Ausbaustufe ergänzt Clipfolgen, Zufallsauswahl, Bossphasen und visuelles Timing.
 Die Tabellen sind zunächst leer. Bei neuen Zuordnungen beide Heldenmodelle und die
 Mobilvarianten prüfen. Anleitung in `godot/ci/INHALTE.md`. Keine produktiven Modelle geändert.
+
+## Vierte Ausbaustufe
+
+Kampf und Fortschritt haben Gegnerprofile, Fähigkeiten, Spezialangriffe und ein
+Gegenstandsregister ergänzt. Welt hat 59 Questabläufe mit geschützten Schrittfolgen
+ausgelagert. Server und Client unterstützen zeitlich begrenzte Boni, mehrseitige
+Fenster und Hilfe. QA und Leitung haben Paketvergleich, Linux-Vorschau, lokale
+Inhaltswerkstatt und Rollback mit Wiederanlauf ergänzt. Anleitung und Beispieldaten
+in `godot/ci/INHALTE.md` und `godot/ci/ROLLBACK.md`.
+
+Vor Freigabe vollständige Modelle und Ton erzeugen, die echte Paketablage samt
+bedingtem Schreiben in einer Testumgebung und alle vier Plattformen prüfen.
+Kein automatischer Upload. Keine Migration von Spielständen vorgenommen.

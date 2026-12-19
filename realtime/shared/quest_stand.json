@@ -1,0 +1,497 @@
+{
+  "die_gesperrte_strasse": [
+    "hagan",
+    "fenna",
+    "wachen",
+    "beweis",
+    "vorzeigen",
+    "durch"
+  ],
+  "osthof_der_stille_rain": [
+    "odo",
+    "zaun1",
+    "zaun2",
+    "zaun3",
+    "rute1",
+    "rute2",
+    "rute3",
+    "rute4",
+    "abgabe",
+    "beobachten",
+    "kampf:3"
+  ],
+  "nordwald_waldsaebel": [
+    "holz",
+    "erz",
+    "barren",
+    "saebel"
+  ],
+  "waldmark_sehnen_fuer_den_wachturm": [
+    "flachs:2",
+    "sehnen:2",
+    "eichen:2",
+    "schnitzen:2",
+    "bespannen:2",
+    "schiessen:5"
+  ],
+  "nordwald_das_wappen_mit_dem_turm": [
+    "obelisk",
+    "kohle",
+    "abrieb",
+    "tafeln:3",
+    "ordnen"
+  ],
+  "osthof_die_muehle_steht_still": [
+    "kupfer:4",
+    "eichen:2",
+    "barren:2",
+    "lager",
+    "einbau",
+    "mehl"
+  ],
+  "ankerholm_gestrandet": [
+    "telse_brack",
+    "kiefern:3",
+    "mast",
+    "erz:1",
+    "barren",
+    "beschlaege",
+    "fische:2",
+    "braten:2",
+    "kosten",
+    "puppe_nah",
+    "puppe_fern",
+    "puppe_magie",
+    "pluenderer:3",
+    "ole",
+    "zurueck"
+  ],
+  "weidenhain_der_wegstein": [
+    "quelle",
+    "span",
+    "opfer",
+    "fuegen",
+    "weihen"
+  ],
+  "weidenhain_wasser_auf_die_muehle": [
+    "ueberlauf_oben",
+    "ueberlauf_mitte",
+    "ueberlauf_unten",
+    "tafeln:3",
+    "baender:3",
+    "tau",
+    "setzen_mitte",
+    "setzen_unten",
+    "setzen_oben",
+    "hanne"
+  ],
+  "obstwiesen_fallobst": [
+    "spur_stiefel",
+    "spur_karren",
+    "spur_apfel",
+    "spaeher:5",
+    "brief",
+    "kisten",
+    "zurueck"
+  ],
+  "westmark_das_rote_banner": [
+    "gesa",
+    "schluessel",
+    "karte",
+    "truhe",
+    "halle:2",
+    "rotmantel",
+    "brief",
+    "banner"
+  ],
+  "rabenmoor_schwarze_federn": [
+    "joost",
+    "gisbert",
+    "weiden:4",
+    "planken",
+    "pech",
+    "bruecke",
+    "novizen:3",
+    "ebbo",
+    "kapuze"
+  ],
+  "aschenwerth_gesang_der_spiralsteine": [
+    "lauschen_moor",
+    "lauschen_insel",
+    "siegel:3",
+    "silben",
+    "mond",
+    "welle",
+    "feder",
+    "auge",
+    "abstieg",
+    "ravena"
+  ],
+  "rabengrund_der_oberste": [
+    "abstieg",
+    "schluessel",
+    "kaefige",
+    "weihen",
+    "becken",
+    "oberster",
+    "liske"
+  ],
+  "graufurt_die_faehrkette": [
+    "merit",
+    "erz:6",
+    "glieder:8",
+    "pech",
+    "schloss",
+    "winde"
+  ],
+  "ostufer_das_gruene_licht": [
+    "tuer",
+    "waechter:2",
+    "buch",
+    "gruenlicht",
+    "kern",
+    "ysolde"
+  ],
+  "graufurt_wels_im_trueben": [
+    "welse:3",
+    "pasteten:2"
+  ],
+  "grauwacht_der_weg": [
+    "dornen_1",
+    "dornen_2",
+    "dornen_3",
+    "othmar",
+    "mette",
+    "rudel"
+  ],
+  "grauwacht_die_glocke": [
+    "rezept",
+    "bronze:4",
+    "form",
+    "kloeppel",
+    "aufhaengen",
+    "schlag"
+  ],
+  "grauwacht_grab_des_hauptmanns": [
+    "abstieg",
+    "waechter:2",
+    "siegel",
+    "hauptmann",
+    "klinge",
+    "lager",
+    "tjark",
+    "bericht"
+  ],
+  "nordwald_hartwigs_eibenbogen": [
+    "eibe",
+    "sehne",
+    "federn",
+    "bauen",
+    "schiessen:3"
+  ],
+  "glutsande_ende_des_grases": [
+    "gras",
+    "raeuber_saebel:2",
+    "raeuber_bogen"
+  ],
+  "glutsande_salz_und_feuer": [
+    "skorpione:5",
+    "blech",
+    "pfanne",
+    "sieden"
+  ],
+  "glutsande_versandeter_tempel": [
+    "abstieg",
+    "geister:3",
+    "spiegel_1",
+    "spiegel_2",
+    "spiegel_3",
+    "spiegel_4",
+    "inschrift",
+    "sandmutter"
+  ],
+  "glutsande_der_strom_traegt": [
+    "welse:2",
+    "kruste"
+  ],
+  "weidenhain_fuer_die_wacht": [
+    "annehmen",
+    "jagen"
+  ],
+  "kueste_die_suedstrasse": [
+    "spur_1",
+    "spur_2",
+    "raeuber_knueppel:2",
+    "raeuber_schleuder:2",
+    "wagen",
+    "brief_rike",
+    "brief_imme",
+    "brief_ebba",
+    "brief_bodo",
+    "brief_odila",
+    "brief_kuno",
+    "brief_kranich"
+  ],
+  "kueste_das_leuchtfeuer": [
+    "heringe:5",
+    "oel",
+    "glut",
+    "linse",
+    "feuer"
+  ],
+  "kueste_was_das_wrack_verschweigt": [
+    "raeuber_saebel:2",
+    "raeuber_armbrust:2",
+    "kiste",
+    "bertold",
+    "merit",
+    "kapitaen",
+    "logbuch",
+    "kisten",
+    "wiebke",
+    "licht_1",
+    "licht_2",
+    "licht_3",
+    "raeuber:2",
+    "liste",
+    "liste_geben"
+  ],
+  "kueste_netze_fuer_die_moewenbucht": [
+    "netz",
+    "netz_geben",
+    "heringe:5",
+    "raeuchern:3",
+    "heringe_geben",
+    "fischmarkt",
+    "kai_heringe:3",
+    "bente",
+    "suppe:2",
+    "suppe_raeuchern:5",
+    "speisung"
+  ],
+  "grauwacht_ruhelose_graeber": [
+    "lichter:3",
+    "kammer_1",
+    "kammer_2",
+    "kammer_3"
+  ],
+  "hochlande_ueber_den_pass": [
+    "merit",
+    "furtwache",
+    "bergvoegtin",
+    "trolle:2",
+    "ansgar",
+    "afra"
+  ],
+  "hochlande_kaese_fuer_die_passwacht": [
+    "ziege_1",
+    "ziege_2",
+    "ziege_3",
+    "ziege_4",
+    "gatter",
+    "melken",
+    "lab",
+    "kaese",
+    "reifen",
+    "brun"
+  ],
+  "hochlande_tiefer_als_erlaubt": [
+    "stempel_1",
+    "stempel_2",
+    "stempel_3",
+    "geroell",
+    "jost",
+    "marthe",
+    "pit",
+    "probe",
+    "hedda"
+  ],
+  "hochlande_hueter_der_hochlande": [
+    "weg",
+    "grumhold",
+    "kern",
+    "hedda",
+    "feder_1",
+    "feder_2",
+    "feder_3",
+    "sturmschwinge",
+    "runen",
+    "einsiedler",
+    "frostwitwe"
+  ],
+  "hochlande_einsiedler_vom_spiegelsee": [
+    "kraeuter",
+    "stein_1",
+    "stein_2",
+    "stein_3",
+    "mira"
+  ],
+  "ockerlande_die_karawanenstrasse": [
+    "selma",
+    "tarik",
+    "rast_1",
+    "rast_2",
+    "hyaenen:3",
+    "wagen"
+  ],
+  "ockerlande_wasser_fuer_dornhag": [
+    "ayla",
+    "lehm_1",
+    "lehm_2",
+    "lehm_3",
+    "traenke",
+    "ziege_1",
+    "ziege_2",
+    "ziege_3",
+    "ziege_4",
+    "gatter"
+  ],
+  "ockerlande_der_tafelberg": [
+    "lore",
+    "erz:2",
+    "inschrift",
+    "hasim"
+  ],
+  "ockerlande_die_ockermutter": [
+    "malika",
+    "spur_1",
+    "spur_2",
+    "spur_3",
+    "mutter"
+  ],
+  "festland_karte_des_boten": [
+    "archiv",
+    "stueck_1",
+    "stueck_2",
+    "stueck_3",
+    "stueck_4",
+    "stueck_5"
+  ],
+  "kielmund_brief_des_ratsherrn": [
+    "brief_ilka",
+    "brief_samira",
+    "brief_maren",
+    "brief_hanne_kombuese"
+  ],
+  "kielmund_kiel_auf_stapel": [
+    "segel:2",
+    "eisen:2",
+    "holz",
+    "stapellauf"
+  ],
+  "kueste_der_kraeuterhof": [
+    "samen",
+    "ableger",
+    "beet_1",
+    "beet_2",
+    "traenke:2",
+    "summen_1",
+    "summen_2",
+    "summen_3",
+    "stock",
+    "blumen:6",
+    "mira",
+    "imme"
+  ],
+  "rabenmoor_was_die_lichter_wissen": [
+    "liam",
+    "betreten",
+    "durchgang"
+  ],
+  "weidenhain_der_stab_der_linde": [
+    "zweig",
+    "lichter:3",
+    "mira",
+    "weihen",
+    "zaubern:3"
+  ],
+  "waldmark_miras_rezeptbuch": [
+    "wegerich:5",
+    "trank",
+    "hedda"
+  ],
+  "pechtann_die_verlorenen_harzeimer": [
+    "lichtung",
+    "huette"
+  ],
+  "pechtann_drei_wildschweine": [
+    "lager",
+    "schweine:3"
+  ],
+  "heckenhof_saat_und_kraehen": [
+    "kraehen:3",
+    "tuch",
+    "scheuche",
+    "braten",
+    "schaf_1",
+    "schaf_2",
+    "schaf_3",
+    "schaf_4",
+    "schaf_5",
+    "gatter",
+    "gezaehlt"
+  ],
+  "erlengrund_klemmende_saege": [
+    "staemme:4",
+    "tebbe",
+    "baender",
+    "rad"
+  ],
+  "lehmfurt_die_furt": [
+    "bruch",
+    "stein_1",
+    "stein_2",
+    "stein_3",
+    "stein_4",
+    "stein_5"
+  ],
+  "kreuzstein_licht_am_kreuzstein": [
+    "lichter:3",
+    "segen",
+    "weihen"
+  ],
+  "erlengrund_der_graupelz": [
+    "hartwig",
+    "spur_1",
+    "spur_2",
+    "spur_3",
+    "graupelz"
+  ],
+  "heidrast_mettes_schafe": [
+    "woelfe:5",
+    "fleisch",
+    "eintopf"
+  ],
+  "schilfsee_der_alte_hecht": [
+    "koeder:3",
+    "hecht",
+    "lambert",
+    "wuermer:3",
+    "fang:3",
+    "braten",
+    "kosten"
+  ],
+  "steinhag_die_burgwache": [
+    "posten_1",
+    "posten_2",
+    "posten_3",
+    "posten_4",
+    "kuno",
+    "wigand",
+    "spur_1",
+    "spur_2",
+    "spur_3",
+    "fenn",
+    "jakob"
+  ],
+  "steinhag_eintopf_fuer_die_kumpel": [
+    "kochen:2",
+    "zunft",
+    "wendel"
+  ],
+  "waldmark_die_taverne_oeffnet": [
+    "brot",
+    "fisch",
+    "suppe"
+  ]
+}

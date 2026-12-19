@@ -10,6 +10,10 @@ TESTS=(
   kampfbalance
   bossangriffe
   angriffsclips
+  kampfrezepte
+  quest-ablauf-daten
+  gegenstaende-register
+  fenster_seiten
   handwerk-balance
   spielschalter
   quest-waldland-daten

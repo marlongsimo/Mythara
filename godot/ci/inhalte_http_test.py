@@ -90,8 +90,8 @@ func _initialize():
         try:
             schreiben(projekt / "daten/inhalte_basis.json", {"basis": "http://127.0.0.1:%d" % server.server_port})
 
-            def pruefen(build, vorher, nachher):
-                schreiben(projekt / "daten/inhalte_manifest_basis.json", {"build": build})
+            def pruefen(build, vorher, nachher, basis=""):
+                schreiben(projekt / "daten/inhalte_manifest_basis.json", {"build": build, "godot": "4.6.2", "version": basis})
                 log = lauf("res://ci/inhalte_test.tscn", "--", "inhalte")
                 for phase, stand in (("vorher", vorher), ("nachher", nachher)):
                     abstand = 13 if stand else 6
@@ -113,6 +113,18 @@ func _initialize():
             pruefen(126, "", "")
             schreiben(ziel / "aktuell.json", dict(version="T2", manifest_v2="fehlt.json"))
             pruefen(120, "T1", "T1")
+            # T1 liegt vor dem mitgelieferten Stand T2. Ein alter Zeiger allein genügt nicht.
+            schreiben(ziel / "aktuell.json", dict(version="T1", manifest_v2="T1/manifest.json"))
+            pruefen(120, "", "", "T2")
+            schreiben(ziel / "aktuell.json", dict(version="T1", manifest_v2="T1/manifest.json", rollback=True))
+            pruefen(120, "", "T1", "T2")
+            pruefen(120, "T1", "T1", "T2")
+            schreiben(ziel / "aktuell.json", dict(version="T3", manifest_v2="fehlt.json"))
+            pruefen(121, "", "", "T2")
+            schreiben(ziel / "T1/alt.json", {**man, "version": "T0"})
+            schreiben(ziel / "aktuell.json", dict(version="T0", manifest_v2="T1/alt.json", rollback=True))
+            pruefen(120, "T1", "T1", "T2")
+            pruefen(120, "T0", "T0", "T2")
         finally:
             server.shutdown()
 

@@ -1,0 +1,10 @@
+{
+  "energie": { "kosten": 50, "plus": 10, "alleSekunden": 30, "genauigkeit": 1.15, "ladenAb": 50 },
+  "rezepte": {
+    "ranken": { "name": "Rankengriff", "anim": "spezial_stab", "schadenMal": 0.75, "fest": 4 },
+    "bruch": { "name": "Steinbruch", "anim": "spezial_bogen", "senkung": 0.15, "dauer": 10 },
+    "wirbelwind": { "name": "Wirbelwind", "anim": "spezial_speer", "schadenMal": 0.6, "zweiter": true },
+    "arkansiegel": { "name": "Arkan-Siegel", "anim": "spezial_buch", "magieSenkung": 0.1, "magieDauer": 8 },
+    "eisenschuss": { "name": "Eisenschuss", "anim": "spezial_schildbogen", "schadenMal": 0.75, "abwehrDauer": 15 }
+  }
+}

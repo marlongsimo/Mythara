@@ -9,6 +9,7 @@ Aufruf (aus godot/):  python3 ci/pakete_bauen.py --plattform ios|android|windows
 import argparse, datetime, fnmatch, hashlib, json, os, re, shutil, subprocess, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import pckwerk
+from pathlib import Path
 
 # R2-Lesezugang (nur CI): sofort aus der Umgebung nehmen und nur dem aws-Aufruf in vergleich_laden() mitgeben – Godot und alle Skripte, die dieses
 # Programm startet, erben die Zugangsdaten so nicht.
@@ -127,7 +128,26 @@ def quelle(n, dateien, plattform, godot_v):
     return h.hexdigest()
 
 
+def passt(m, plattform, v):
+    return (isinstance(m, dict) and m.get("version") == v and m.get("plattform") == plattform
+            and isinstance(m.get("pakete"), list) and all(isinstance(p, dict) for p in m["pakete"]))
+
+
 def vergleich_laden(plattform):
+    # Nur geprüfte Artefakte des eigenen CI-Zweigs. Kein R2-Schlüssel im Baujob.
+    if os.environ.get("PAKET_CACHE"):
+        ordner = Path(os.environ["PAKET_CACHE"]) / plattform
+        try:
+            v = json.loads((ordner / "aktuell.json").read_text())["version"]
+            if not isinstance(v, str) or not re.fullmatch(r"[A-Za-z0-9_-]+", v):
+                raise ValueError("Versionsname")
+            m = json.loads((ordner / v / f"manifest.{plattform}.{v}.json").read_text())
+            if not passt(m, plattform, v):
+                raise ValueError("Manifest")
+            return ("", lambda pfad: (ordner / pfad).read_bytes()), [m]
+        except (OSError, KeyError, TypeError, ValueError):
+            print("Kein passender lokaler Vergleichsstand")
+
     try:
         basis = json.load(open(os.path.join(GODOT_ORDNER, "daten", "inhalte_basis.json")))["basis"].rstrip("/")
     except Exception:
@@ -163,9 +183,11 @@ def vergleich_laden(plattform):
     except Exception as e:
         print("Vergleich: Zeiger nicht erreichbar (%s)" % e)
     refs = []
-    for v in dict.fromkeys(versionen):
+    for v in dict.fromkeys(x for x in versionen if isinstance(x, str) and re.fullmatch(r"[A-Za-z0-9_-]+", x)):
         try:
             m = json.loads(hole("%s%s/manifest.%s.%s.json" % (wurzel, v, plattform, v)))
+            if not passt(m, plattform, v):
+                continue
             refs.append(m)
             print("Vergleich mit Stand %s (%d Pakete)" % (v, len(m.get("pakete", []))))
         except Exception as e:
@@ -182,10 +204,15 @@ def uebernehmen(n, q, aus, vergleich, refs):
         for p in m.get("pakete", []):
             if p.get("name") != n or p.get("quelle") != q:
                 continue
+            if (not re.fullmatch(r"[a-f0-9]{64}", str(p.get("sha256", "")))
+                    or p.get("datei") != "%s.%s.pck" % (n, p["sha256"][:8])
+                    or not re.fullmatch(r"[A-Za-z0-9_-]+", str(m.get("version", "")))):
+                continue
             ziel = os.path.join(aus, p["datei"])
             try:
-                open(ziel, "wb").write(hole("%s%s/%s" % (wurzel, m["version"], p["datei"])))
-                if sha256(ziel) == p["sha256"]:
+                with open(ziel, "wb") as f:
+                    f.write(hole("%s%s/%s" % (wurzel, m["version"], p["datei"])))
+                if os.path.getsize(ziel) == p.get("groesse") and sha256(ziel) == p["sha256"]:
                     return p["datei"], p["sha256"], os.path.getsize(ziel)
             except Exception as e:
                 print("  Vergleich %s: %s" % (p["datei"], e))
@@ -249,23 +276,22 @@ def main():
     pakete = []
     uebernommen = 0
     for n in wahl:
-        roh_pck = os.path.join(aus, n + ".pck")
-        r = subprocess.run([o.godot, "--headless", "--path", GODOT_ORDNER, "--export-pack", "pak_" + n, roh_pck], capture_output=True, text=True)
-        if not os.path.exists(roh_pck) or os.path.getsize(roh_pck) < 64:
-            print(r.stdout[-1500:], r.stderr[-1500:])
-            sys.exit("Paket %s: Export fehlgeschlagen" % n)
-        # Godot packt Projekteinstellungen und die Autoload-Skripte zwangsläufig mit ein: sofort entfernen (nachgeladener Code ist verboten)
-        behalten, entfernt = pckwerk.saeubern(roh_pck, cfg["verboten"])
-        print("  gesäubert: %d Einträge behalten, entfernt: %s" % (behalten, ", ".join(entfernt[:8]) + (" …" if len(entfernt) > 8 else "")))
-        h = sha256(roh_pck)
         q = quelle(n, zu[n], o.plattform, cfg["godot"])
         alt = uebernehmen(n, q, aus, vergleich, refs)
         if alt:
-            os.remove(roh_pck)
-            datei, h = alt[0], alt[1]
-            uebernommen += alt[2]
-            print("  Quellen unverändert – veröffentlichtes Paket übernommen: %s (wird nicht neu geladen)" % datei)
+            datei, h, groesse = alt
+            uebernommen += groesse
+            print("  Identische Quellen, Export entfällt: %s" % datei)
         else:
+            roh_pck = os.path.join(aus, n + ".pck")
+            r = subprocess.run([o.godot, "--headless", "--path", GODOT_ORDNER, "--export-pack", "pak_" + n, roh_pck], capture_output=True, text=True)
+            if r.returncode or not os.path.exists(roh_pck) or os.path.getsize(roh_pck) < 64:
+                print(r.stdout[-1500:], r.stderr[-1500:])
+                sys.exit("Paket %s: Export fehlgeschlagen" % n)
+            # Godot packt Projekteinstellungen und die Autoload-Skripte zwangsläufig mit ein: sofort entfernen (nachgeladener Code ist verboten)
+            behalten, entfernt = pckwerk.saeubern(roh_pck, cfg["verboten"])
+            print("  gesäubert: %d Einträge behalten, entfernt: %s" % (behalten, ", ".join(entfernt[:8]) + (" …" if len(entfernt) > 8 else "")))
+            h = sha256(roh_pck)
             datei = "%s.%s.pck" % (n, h[:8])
             os.replace(roh_pck, os.path.join(aus, datei))
         text = next(p["text"] for p in cfg["pakete"] if p["name"] == n)
@@ -276,13 +302,19 @@ def main():
     mp = os.path.join(aus, "manifest.%s.%s.json" % (o.plattform, o.version))
     json.dump(man, open(mp, "w", encoding="utf8"), ensure_ascii=False, indent=1)
     print("Manifest:", mp, "– gesamt %.1f MB" % (sum(p["groesse"] for p in pakete) / 1048576))
-    neu = [p for p in pakete if not any(p["sha256"] == q["sha256"] for m in refs for q in m.get("pakete", []))]
-    print("Gegenüber dem veröffentlichten Stand neu: %d Pakete, %.1f MB (übernommen: %.1f MB)" % (len(neu), sum(p["groesse"] for p in neu) / 1048576, uebernommen / 1048576))
+    neu = [p for p in pakete if not any(p["sha256"] == q.get("sha256") for m in refs for q in m.get("pakete", []))]
+    print("Gegenüber dem Vergleichsstand neu: %d Pakete, %.1f MB (übernommen: %.1f MB)" % (len(neu), sum(p["groesse"] for p in neu) / 1048576, uebernommen / 1048576))
     for p in neu:
         print("  neu: %-26s %6.1f MB" % (p["name"], p["groesse"] / 1048576))
     r = subprocess.run([sys.executable, os.path.join(HIER, "pck_pruefen.py"), aus])
     if r.returncode != 0:
         sys.exit("Codeprüfung der Pakete fehlgeschlagen – Lauf abgebrochen")
+    if os.environ.get("GITHUB_STEP_SUMMARY"):
+        with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf8") as bericht:
+            print(f"### {o.plattform} · {len(pakete)} geprüfte Pakete", file=bericht)
+            print(f"{uebernommen / 1048576:.1f} MiB ohne Export übernommen. {len(neu)} Pakete gegenüber der Referenz neu.", file=bericht)
+            for p in neu:
+                print(f"- {p['name']} · {p['groesse'] / 1048576:.1f} MiB", file=bericht)
     # Zeiger auf die neue Version (klein, wird als Einziges überschrieben): erst NACH bestandener Prüfung
     json.dump(zeiger(man), open(os.path.join(o.aus, o.plattform, "aktuell.json"), "w"))
 

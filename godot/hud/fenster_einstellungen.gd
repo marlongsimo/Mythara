@@ -147,6 +147,10 @@ func _bauen() -> void:
 	_wurzel.add_child(inh)
 	var titel := _label("FensterTitel", Tx.t("Einstellungen").to_upper(), Vector2(10.9, 6.6))
 	inh.add_child(titel)
+	var hilfe := _zeile("AdBtn", Rect2(329.0, 7.5, 68.0, 21.3))
+	hilfe.text = Tx.wahl("Hilfe | Help")
+	hilfe.pressed.connect(func(): _unter("hilfe"))
+	inh.add_child(hilfe)
 	# Linie mit Raute unter dem Kopf
 	var zl := Panel.new()
 	zl.theme_type_variation = "Zierlinie"

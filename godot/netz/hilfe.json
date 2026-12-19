@@ -1,0 +1,54 @@
+{
+  "version": 1,
+  "seiten": [
+    {
+      "id": "aktionsmenue",
+      "titel": "Die erste Aktion | Your first action",
+      "pc": "Klicke auf eine Figur, um mit ihr zu sprechen. Ein Rechtsklick zeigt alle verfügbaren Aktionen. | Click a character to talk to them. Right-click to see all available actions.",
+      "handy": "Tippe eine Figur an, um mit ihr zu sprechen. Halte den Finger länger auf der Figur, um alle Aktionen zu sehen. | Tap a character to talk to them. Touch and hold to see all actions.",
+      "hinweis": "Probiere es bei Jori in der Waldmark. | Try it with Jori in Waldmark."
+    },
+    {
+      "id": "quests",
+      "titel": "Die nächste Aufgabe | Your next quest",
+      "text": "Öffne das Questbuch und wähle einen Auftrag. Lies den aktuellen Schritt, um herauszufinden, wen du als Nächstes aufsuchen sollst. | Open the quest log and select a quest. Read the current step to find out who to visit next.",
+      "ziel": "quests"
+    },
+    {
+      "id": "karte",
+      "titel": "Den Weg finden | Finding your way",
+      "pc": "Ziehe die Weltkarte mit der Maus. Mit dem Mausrad vergrößerst du die Umgebung. | Drag the world map with your mouse. Use the wheel to zoom in.",
+      "handy": "Verschiebe die Weltkarte mit einem Finger. Ziehe zwei Finger auseinander, um die Umgebung zu vergrößern. | Drag the map with one finger. Spread two fingers apart to zoom in.",
+      "ziel": "karte"
+    },
+    {
+      "id": "rucksack",
+      "titel": "Der Rucksack | Backpack",
+      "pc": "Klicke auf einen Gegenstand, um ihn zu benutzen oder anzulegen. Mit einem Rechtsklick kannst du ihn untersuchen. | Click an item to use or equip it. Right-click to inspect it.",
+      "handy": "Tippe auf einen Gegenstand, um ihn zu benutzen oder anzulegen. Halte ihn gedrückt, um weitere Möglichkeiten zu sehen. | Tap an item to use or equip it. Touch and hold for more options.",
+      "ziel": "rucksack"
+    },
+    {
+      "id": "bank",
+      "titel": "Platz schaffen | Making room",
+      "text": "Sprich mit einem Bankier. Wähle im Rucksack einen Gegenstand zum Einlagern oder in der Bank einen zum Abheben. | Talk to a banker. Select an item in your backpack to deposit it or in the bank to withdraw it."
+    },
+    {
+      "id": "laden",
+      "titel": "Beim Händler | Trading",
+      "pc": "Klicke auf eine Ware, um sie zu untersuchen. Mit Rechtsklick kaufst du sie. Im Rucksack zeigt ein Klick den Preis, mit Rechtsklick verkaufst du. | Click an item to inspect it. Right-click to buy. In your backpack, click to check the price or right-click to sell.",
+      "handy": "Tippe auf eine Ware, um sie zu untersuchen. Halte sie gedrückt, um sie zu kaufen. Im Rucksack zeigt ein Tipp den Preis, langes Drücken verkauft. | Tap an item to inspect it. Touch and hold to buy. In your backpack, tap to see its price or touch and hold to sell."
+    },
+    {
+      "id": "wegstein",
+      "titel": "Der Wegstein | Waystone",
+      "text": "Reibe den Wegstein und wähle ein Ziel. Jede Reise kostet eine Ladung. Lade ihn am Bindestein bei der Linde in Weidenhain auf. | Rub the waystone and select a destination. Each trip uses one charge. Recharge it at the binding stone near the linden tree in Weidenhain."
+    },
+    {
+      "id": "stil",
+      "titel": "Angriffsstil wählen | Choosing an attack style",
+      "text": "Wechsle den Angriffsstil und vergleiche die Werte unter den Schaltflächen. Die Auswahl hängt von deiner Waffe ab. | Switch attack styles and compare the stats below the buttons. Available styles depend on your weapon.",
+      "ziel": "stil"
+    }
+  ]
+}

@@ -181,3 +181,61 @@ Nutzung von Tempo und Alias ist die App mit der neuen Leselogik erforderlich.
 
 Erst die Modell- und gegebenenfalls Datenpakete in der Vorschau prüfen und ausliefern,
 dann die Auswahl mit dem Server veröffentlichen. Zum Rückbau zuerst die Auswahl entfernen.
+
+## Welche Änderung braucht welche Auslieferung?
+
+Die neue App muss einmal mit den erweiterten Lesern installiert werden. Die Daten in
+`realtime/shared` werden beim Server- und Webbau eingelesen. Nach Änderungen
+`bash godot/ci/daten_frisch.sh` im Repository ausführen und die erzeugten Dateien mitprüfen.
+Bei einem Diff meldet der Lauf veraltete Dateien. Nach Aufnahme der gewollten Änderungen
+in den Git-Index erneut prüfen. Geänderte Clientdaten und Modelle zuerst für die
+Zielplattformen bereitstellen. Server und Web passend aktualisieren. Bestehende Clients
+müssen die verwendeten Aktionen unterstützen. Neue Mechaniken, UI-Bausteine und
+Skelettformate mit den jeweiligen App-Versionen abstimmen.
+
+| Aufgabe | Quelle und Grenze |
+|---|---|
+| Gegnerverhalten | `gegnerki.json` enthält 52 Profile. Die Werkstatt kann Werte übersteuern. Prioritäten bleiben im Simulationscode. |
+| Fähigkeiten und Spezialangriffe | `faehigkeiten.json` steuert die klassischen Helden. `spezialangriffe.json` steuert fünf Waffenspezialangriffe der Echtzeitwelt. |
+| Neue Waffe | `gegenstaende_neu.json` erbt Steckplatz, Modell und Waffenart von einer Vorlage. Werte und vorhandene passive Effekte kombinieren. Fundort oder Händler separat hinterlegen. |
+| Quest | `quest_ablaeufe.json` für Dialoge, Voraussetzungen und Schritte. Schritttexte in `quest_inhalte.json` oder `quest_waldland.json`. Bestehende Figuren und Objekte bleiben im Quellcode. |
+| Neue Quest | Vollständige Definition in `quest_zusatz.json` mit eigenen Figuren- und Objekt-IDs, dazu Schrittfolge in `quest_stand.json`. Bestehende Signaturen schützen gespeicherten Fortschritt. Änderungen der Reihenfolge oder Zählziele benötigen eine geplante Migration. |
+| Events | `realtime/server/spielschalter.beispiel.json` zeigt Zeitfenster und Boni. `xpMal` und `lohnMal` liegen zwischen 1 und 3. Questbelohnungen und Übertragungen bleiben unverändert. |
+| Hilfe und Fenster | `godot/netz/hilfe.json` liefert deutsche und englische Hilfethemen. Der Server kann bis zu zwölf Seiten aus vorhandenen Fensterbausteinen senden. |
+
+### Beispiel für eine zusätzliche Waffe
+
+In `realtime/shared/gegenstaende_neu.json` einen neuen Eintrag ergänzen. Das Beispiel
+ist im ausgelieferten Register deaktiviert. Die Zuweisung weiterer Clips folgt dem Abschnitt
+über Angriffsanimationen. Bei einem neuen Clip müssen die passenden Modelle den Clip enthalten.
+
+```json
+{
+  "testklinge": {
+    "vorlage": "ritterschwert",
+    "name": "Testklinge",
+    "text": "Für die Vorschau",
+    "waffe": {"ticks": 4, "reich": 2, "staerke": 50},
+    "bewegung": "stich",
+    "passiv": {"id": "nachhall", "chance": 0.24},
+    "spezial": "wirbelwind"
+  }
+}
+```
+
+### Lokale Bearbeitung und Freigabe
+
+Öffne `godot/werkstatt/inhalte.html` lokal im Browser. Wähle eine JSON-Tabelle,
+suche nach der ID, ändere die Felder und speichere eine Kopie. Nur die geprüfte
+Kopie an die Stelle der Quelldatei setzen. Der Editor bearbeitet vorhandene Felder.
+Die Fachtests prüfen Wertebereiche und Querverweise. Die Seite hat keine Serveranbindung.
+
+`Godot prüfen` exportiert ein Linux-Testpaket der eingecheckten Clientdaten nach
+den Skripttests. Es enthält keine vollständige Welt. Die Vorschau bleibt sieben Tage
+als Artefakt verfügbar. Für die Zielplattform weiterhin `Godot Inhalte` zuerst mit
+`hochladen = nein` starten. Bei identischen Quellen können geprüfte Pakete aus dem
+vorigen Lauf übernommen werden. Der Cache gilt auf dem Entwicklungszweig pro
+Plattform, Engine und Exportkonfiguration. Ein Cachetreffer belegt keine Veröffentlichung.
+Die Übersicht im Lauf zeigt die übernommenen Größen. Sämtliche Pakete durchlaufen
+erneut die Codeprüfung. Live-Prüfung und Rückkehr zu einem freigegebenen Stand
+sind in [ROLLBACK.md](ROLLBACK.md) beschrieben.
