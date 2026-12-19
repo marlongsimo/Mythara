@@ -13,7 +13,14 @@ const Leser := preload("res://netz/delta_leser.gd")
 const Messung := preload("res://netz/messung.gd")
 
 ## Spielserver (Startargument --server=ws://… zum Testen)
-var server_url := "wss://welt.riftmere.de/r1"
+const SPIEL_SERVER := "wss://welt.riftmere.de/r1"
+const ADMIN_SERVER := "wss://welt.riftmere.de/admin"
+var server_url := SPIEL_SERVER
+var admin_server_url := ""
+var _verbindungswelt := ""
+var _generation := 0
+var _admin_frist := -1
+const ADMIN_HINWEIS := "Kontoänderungen sind nur in Riftmere 1 möglich. | Account changes are only available in Riftmere 1."
 ## Darstellungs-Puffer (KANON 476, Leitstelle 11.12.): Start 0,15 s über einen Tick hinaus, umschaltbar 0,3 / 0,5; < 0 = wie das Web (1,25 Ticks)
 var darstell_puffer := 0.15
 ## gemessener Abstand der Zustände (ms, gleitend wie kampf.ts zTakt)
@@ -92,6 +99,8 @@ func _ready() -> void:
 	for a in OS.get_cmdline_user_args() + OS.get_cmdline_args():
 		if a.begins_with("--server="):
 			server_url = a.substr(9)
+		elif a.begins_with("--admin-server="):
+			admin_server_url = a.trim_prefix("--admin-server=")
 		elif a.begins_with("--puffer="):
 			darstell_puffer = float(a.substr(9))
 		elif a.begins_with("--region="):
@@ -154,6 +163,8 @@ func verlassen() -> void:
 
 ## Passwort zur Bestätigung wie im Web (willkommen.html)
 func konto_loeschen(passwort := "") -> void:
+	if not _konto_erlaubt():
+		return
 	var http := server_url.replace("wss://", "https://").replace("ws://", "http://")
 	# wie willkommen.html: <Serveradresse ohne Schrägstrich am Ende>/konto/loeschen (…/r1/konto/loeschen)
 	if await Konto.konto_loeschen(passwort, http):
@@ -179,6 +190,8 @@ func helden_laden() -> void:
 
 ## Neuen Helden anlegen: {aussehen: {g, frisur, bart, haar, haut}, waffe: "schwert"|"bogen"|"stab"} – wie der Heldeneditor (rpg_held_speichern), danach in die Welt
 func held_erstellen(daten: Dictionary) -> void:
+	if not _konto_erlaubt():
+		return
 	var r = await Konto._rpc("rpg_held_speichern", {"p_aussehen": daten.get("aussehen", {}), "p_waffe": String(daten.get("waffe", "schwert"))})
 	if r is Dictionary and r.has("message"):
 		Spielzustand.melden(String(r.message), "fehler"); return
@@ -191,7 +204,39 @@ func held_erstellen(daten: Dictionary) -> void:
 func _helden_setzen(a: Array) -> void:
 	Spielzustand.helden_setzen(a)
 
+func _welt_url(welt: String) -> String:
+	if welt == "beta":
+		return server_url
+	if welt != "admin":
+		return ""
+	if admin_server_url != "":
+		return admin_server_url
+	if server_url.trim_suffix("/") == SPIEL_SERVER:
+		return ADMIN_SERVER
+	# Lokale Testserver können beide Welten über denselben Port anbieten.
+	if server_url.begins_with("ws://127.0.0.1:") or server_url.begins_with("ws://localhost:"):
+		return server_url
+	return ""
+
+func _welt_parameter() -> String:
+	return "&weltid=admin" if _verbindungswelt == "admin" else ""
+
+func _konto_erlaubt() -> bool:
+	if _verbindungswelt != "admin" and get_meta("welt_id", "beta") == "beta":
+		return true
+	Spielzustand.melden(ADMIN_HINWEIS, "fehler")
+	return false
+
+func ist_verbunden_oder_verbindet() -> bool:
+	return _soll_verbunden or _ws != null
+
 func beitreten() -> void:
+	if ist_verbunden_oder_verbindet():
+		return
+	_verbindungswelt = str(get_meta("welt_id", "beta"))
+	if _welt_url(_verbindungswelt).is_empty():
+		Spielzustand.melden("Kein Server für diese Welt. | No server for this world.", "fehler")
+		return
 	if not Spielzustand.helden.is_empty():
 		_wunsch_held = String(Spielzustand.helden[0].get("klasse", _wunsch_held))   # Satz aus der Startwaffe (shared/aussehen.ts STARTWAFFEN)
 	_soll_verbunden = true
@@ -200,11 +245,47 @@ func beitreten() -> void:
 	_aktiv_zuletzt = Time.get_ticks_msec()
 	_verbinden()
 
+func _admin_health_ok(res: Array) -> bool:
+	if res.size() != 4 or res[0] != HTTPRequest.RESULT_SUCCESS or res[1] != 200:
+		return false
+	var d = JSON.parse_string((res[3] as PackedByteArray).get_string_from_utf8())
+	return d is Dictionary and d.get("ok") is bool and d.ok and d.get("admin_isoliert") is bool and d.admin_isoliert
+
+func _admin_isoliert(basis: String) -> bool:
+	# Explizite lokale Testserver haben gegebenenfalls keine Statusroute.
+	if basis.begins_with("ws://127.0.0.1:") or basis.begins_with("ws://localhost:"):
+		return true
+	if not basis.begins_with("wss://"):
+		return false
+	var http := HTTPRequest.new()
+	http.timeout = 6.0
+	http.max_redirects = 0
+	http.body_size_limit = 16384
+	add_child(http)
+	var url := basis.replace("wss://", "https://").trim_suffix("/") + "/"
+	var ok := false
+	if http.request(url, ["Cache-Control: no-cache"]) == OK:
+		ok = _admin_health_ok(await http.request_completed)
+	http.queue_free()
+	return ok
+
 func _verbinden() -> void:
 	if _ws != null:
 		return
 	_kann = {}   # neue Verbindung: Merkmale kommen mit der Begrüßung neu
-	var t := await Konto.token()   # frischt ein abgelaufenes Token selbst auf
+	var generation := _generation
+	var basis := _welt_url(_verbindungswelt)
+	if _verbindungswelt == "admin":
+		var isoliert := await _admin_isoliert(basis)
+		if generation != _generation or not _soll_verbunden:
+			return
+		if not isoliert:
+			Spielzustand.melden("Admin-Welt nicht verfügbar. Trennung der Spielstände nicht bestätigt. | Admin world unavailable. Save isolation not confirmed.", "fehler")
+			verlassen()
+			return
+	var t := await Konto.token()
+	if generation != _generation or not _soll_verbunden:
+		return
 	if t == "":
 		if Konto.angemeldet():
 			_verloren(-3, "kein token")   # Netz weg beim Auffrischen: später noch einmal
@@ -220,13 +301,12 @@ func _verbinden() -> void:
 	_ws.handshake_headers = PackedStringArray(["Origin: " + Konto.HERKUNFT])   # der Server lässt nur eigene Seiten zu
 	_ws.inbound_buffer_size = 1 << 20
 	_ws.max_queued_packets = 4096
-	var url := server_url + ("&" if "?" in server_url else "?") + "welt=1&sd=1&ort=" + _region.uri_encode()
-	# Weltwahl aus dem Willkommen-Fenster (Netz.get_meta("welt_id"): "beta" oder "admin"); wie der Web-Client nur bei "admin" mit &weltid=admin, sonst wie bisher
-	if str(get_meta("welt_id", "beta")) == "admin":
-		url += "&weltid=admin"
-	if _ws.connect_to_url(url) != OK:
+	var url := basis + ("&" if "?" in basis else "?") + "welt=1&sd=1&ort=" + _region.uri_encode() + _welt_parameter()
+	if basis.is_empty() or _ws.connect_to_url(url) != OK:
 		_ws = null
-		Spielzustand.melden("Keine Verbindung zum Server. | No connection to the server.", "fehler"); return
+		Spielzustand.melden("Keine Verbindung zum Server. | No connection to the server.", "fehler")
+		verlassen()
+		return
 	_offen = false
 	_letzte_nachricht = Time.get_ticks_msec()
 	_puls_offen = 0
@@ -1175,14 +1255,23 @@ func _handel_nachricht(m: Dictionary) -> void:
 
 # ───── Freunde (Supabase rpg_my_friends / rpg_request_friend / rpg_answer_friend, Online-Stand vom Spielserver) ─────
 func freunde_laden() -> void:
+	if _verbindungswelt == "admin":
+		Spielzustand.freunde_setzen([], [], [])
+		return
 	_senden({"t": "freunde"})
+	var generation := _generation
 	var m = await Konto._rpc("rpg_my_friends", {})
+	if generation != _generation: return
 	if m is Dictionary and m.has("freunde"):
 		_freund_meine = m
 	_freunde_melden()
 
 func freund_anfragen(name: String) -> void:
+	if not _konto_erlaubt():
+		return
+	var generation := _generation
 	var r = await Konto._rpc("rpg_request_friend", {"p_handle": name.strip_edges()})
+	if generation != _generation: return
 	if r is Dictionary and r.has("message"):
 		_system(String(r.message))
 	else:
@@ -1191,7 +1280,11 @@ func freund_anfragen(name: String) -> void:
 	freunde_laden()
 
 func freund_antworten(name: String, ja: bool) -> void:
+	if not _konto_erlaubt():
+		return
+	var generation := _generation
 	var r = await Konto._rpc("rpg_answer_friend", {"p_handle": name, "p_accept": ja})
+	if generation != _generation: return
 	if r is Dictionary and r.has("message"):
 		_system(String(r.message))
 	elif ja:
@@ -1201,6 +1294,8 @@ func freund_antworten(name: String, ja: bool) -> void:
 
 ## Dem anderen live Bescheid sagen (Server leitet an den Spieler weiter, wenn er online ist): neue Anfrage oder „angenommen“. Wird von freund_anfragen/freund_antworten schon gerufen.
 func freund_melden(name: String, angenommen := false) -> void:
+	if not _konto_erlaubt():
+		return
 	_senden({"t": "freundanfrage", "n": name, "angenommen": angenommen})
 
 ## Zum Freund teleportieren (nur Freunde, die online sind, nicht im Kampf, im freigeschalteten Gebiet; der Server prüft und setzt den Helden). Antwort: bei Erfolg springt der Held (Signal verbindung/held),
@@ -1586,6 +1681,9 @@ const MELDE_GRUENDE := ["Beleidigung oder Belästigung", "Hassrede oder Drohung"
 ## Spieler melden (wie meldenFenster): Grund (einer aus MELDE_GRUENDE), eigene Worte (freiwillig), auch_blockieren; die letzten 20 Chatzeilen von ihm gehen mit.
 ## rueckruf(ok: bool, text: String); zeile: die gemeldete Chatzeile (lang drücken im Chat, hud/chat.gd), geht als „zeile“ mit
 func spieler_melden(name: String, grund: String, text := "", auch_blockieren := true, rueckruf := Callable(), zeile := {}) -> void:
+	if not _konto_erlaubt():
+		if rueckruf.is_valid(): rueckruf.call(false, ADMIN_HINWEIS)
+		return
 	var zeilen: Array = []
 	for z in Spielzustand.chat:
 		if String(z.get("von", "")) == name and String(z.get("kanal", "")) != "system":
@@ -1612,6 +1710,9 @@ func _melde_kontext(name: String, grund: String, zeilen: Array, zeile: Dictionar
 
 ## Fehler melden (wie fehlermelden.ts, rpg_feedback_send art „bug“, Ort, Gerät und Stand gehen automatisch mit). rueckruf(ok: bool, text: String)
 func fehler_melden(text: String, rueckruf := Callable()) -> void:
+	if not _konto_erlaubt():
+		if rueckruf.is_valid(): rueckruf.call(false, ADMIN_HINWEIS)
+		return
 	text = text.strip_edges()
 	if text.length() < 5:
 		if rueckruf.is_valid(): rueckruf.call(false, "Bitte schreib ein paar Worte dazu (mindestens 5 Zeichen). | Please write a few words (at least 5 characters).")
@@ -1700,6 +1801,8 @@ func _process(dt: float) -> void:
 		if st == WebSocketPeer.STATE_OPEN:
 			if not _offen:
 				_offen = true
+				if _verbindungswelt == "admin":
+					_admin_frist = Time.get_ticks_msec() + 10000
 				_anmeldung_senden()
 			while _ws != null and _ws.get_available_packet_count() > 0:
 				var roh := _ws.get_packet().get_string_from_utf8()
@@ -1710,7 +1813,8 @@ func _process(dt: float) -> void:
 					_nachricht(roh)
 			while _verzoegert.size() and _verzoegert[0][0] <= Time.get_ticks_msec():
 				_nachricht(_verzoegert.pop_front()[1])
-			_wachhund(dt)
+			if _ws != null:
+				_wachhund(dt)
 		elif st == WebSocketPeer.STATE_CLOSED:
 			var code := _ws.get_close_code()
 			var grund := _ws.get_close_reason()
@@ -1723,7 +1827,14 @@ func _process(dt: float) -> void:
 
 ## Puls alle 2 s (der Server antwortet sofort); 3 Pulse ohne jede Antwort und 5 s Stille: neu verbinden (welt.ts).
 ## Nach dem Hintergrund: Puls – kommt binnen 1,5 s nichts, neu verbinden. Alle 60 s „da“, wenn der Spieler in den letzten 5 min etwas tat.
+func _welt_fehler() -> void:
+	verlassen()
+	Spielzustand.melden("Gewählte Welt nicht bestätigt. | Selected world not confirmed.", "fehler")
+
 func _wachhund(dt: float) -> void:
+	if _admin_frist >= 0 and Time.get_ticks_msec() >= _admin_frist:
+		_welt_fehler()
+		return
 	var j := Time.get_ticks_msec()
 	if _puls_vor >= 0 and j - _puls_vor > 1500:
 		var vor := _puls_vor
@@ -1854,7 +1965,10 @@ func _vordergrund() -> void:
 		_ws.send_text('{"t":"puls"}')
 
 func _anmeldung_senden() -> void:
+	var socket := _ws
 	var t := await Konto.token()
+	if socket == null or socket != _ws or not _offen:
+		return
 	_senden({"t": "anmeldung", "sprache": Einstellungen.sprache, "token": t, "held": _wunsch_held, "raum": "",
 		"geraet": geraete_id(), "wieder": not _ich.is_empty()})
 	_blockiert_laden()
@@ -1869,6 +1983,9 @@ func _nachricht(roh: String) -> void:
 			var c = JSON.parse_string(roh.substr(2))
 			if c is Dictionary and c.get("t") == "zu":
 				_kanal_offen = false
+				if _verbindungswelt == "admin" and int(c.get("code", 0)) == 4403:
+					_welt_fehler()
+					return
 				Spielzustand.melden("Kampfwelt getrennt (%s) | Combat world closed" % String(c.get("grund", "")), "fehler")
 		else:
 			var m = JSON.parse_string(roh.substr(1))
@@ -1896,7 +2013,8 @@ func _nachricht(roh: String) -> void:
 			return
 		"ich":
 			_ich = m
-			_kanal_auf()
+			if _admin_frist < 0:
+				_kanal_auf()
 		"chat":
 			var tx = m.get("text", "")
 			if _rede_npc != "" and String(m.get("kanal", "")) == "system" and _rede_ersatz({"fehler": String(tx)}):
@@ -1941,8 +2059,13 @@ func _nachricht(roh: String) -> void:
 		"aussehen":   # Serverweite Vorgabe: Leder-Look für alle (LEDER=an|aus)
 			Spielzustand.leder_look = bool(m.get("leder", true))
 			Spielzustand.leder_look_geaendert.emit()
-		"weltid":   # in welcher Welt der Server uns wirklich hat (wie der Web-Client: rift_welt zurücksetzen, wenn das Recht fehlt)
-			set_meta("welt_id", String(m.get("id", "beta")))
+		"weltid":
+			if m.get("id") != _verbindungswelt:
+				_welt_fehler()
+			elif _admin_frist >= 0:
+				_admin_frist = -1
+				if not _ich.is_empty():
+					_kanal_auf()
 		"inventar":
 			_inventar(m.get("inv", {}) if m.get("inv") is Dictionary else {})
 		"handel":
@@ -2127,10 +2250,13 @@ func admin_befehl(m: Dictionary) -> void:
 	_senden(d)
 
 func _admin_neu_laden() -> void:
+	var generation := _generation
 	await get_tree().create_timer(0.7).timeout
+	if generation != _generation or _verbindungswelt != "admin": return
 	verlassen()
 	await get_tree().create_timer(0.3).timeout
-	beitreten()
+	if generation + 1 == _generation and get_meta("welt_id", "beta") == "admin":
+		beitreten()
 
 ## Admin-Werkzeuge anfordern (Antwort: Spielzustand.admin_aktionen_geaendert) und ausführen. Die ids kommen nur vom Server.
 func admin_aktionen_laden() -> void:
@@ -2267,13 +2393,18 @@ func beten() -> void:
 	_senden({"t": "beten"})
 
 func _kanal_auf() -> void:
+	if _admin_frist >= 0: return
+	var socket := _ws
 	var t := await Konto.token()
+	if socket == null or socket != _ws or not _offen:
+		return
 	var q := "kampf=%s&ort=%s&held=%s&mit=&zd=1" % [_zone.karte, _zone.karte, String(_ich.get("held", _wunsch_held))]
 	# Wo der Held die Kampfwelt betritt (wie welt/kampf.ts verbinden mit lx/ly = s.ort):
 	#  1. eine vorgegebene Stelle (Versetzen durch Wegstein/Fähre/Schiff, Test --bei)
 	#  2. beim Neuverbinden: wo der Held gerade steht
 	#  3. beim Anmelden: die vom Server gemerkte Stelle (ich.pos = {region, x, y}, Weltfelder; anschluss.ts serverStelle)
 	#  sonst ohne Stelle: der Server nimmt den Startplatz (neue Konten, nach dem Tod)
+	q += _welt_parameter()
 	var bei := _eintritt
 	if bei == Vector2.INF and Spielzustand.held.has("pos"):
 		bei = Spielzustand.held.pos
@@ -2846,6 +2977,16 @@ func _kanal(m: Dictionary) -> void:
 		_ws.send_text("K" + JSON.stringify(m))
 
 func _trennen(code: int, grund: String) -> void:
+	_verbindungswelt = ""
+	_region = "waldmark"
+	_eintritt = Vector2.INF
+	_folge = {}
+	_freund_status = []
+	_freund_meine = {}
+	fluester_ziel = ""
+	_generation += 1
+	_admin_frist = -1
+	_verzoegert.clear()
 	if _ws != null:
 		if _kanal_offen:
 			_ws.send_text("K!" + JSON.stringify({"t": "zu", "code": 1000, "grund": ""}))
@@ -2857,6 +2998,9 @@ func _trennen(code: int, grund: String) -> void:
 
 ## Verbindung weg: je nach Grund neu verbinden (Held bleibt stehen, Figuren bleiben) oder endgültig melden
 func _verloren(code: int, grund: String) -> void:
+	_generation += 1
+	_admin_frist = -1
+	_verzoegert.clear()
 	_kanal_offen = false
 	_offen = false
 	_puls_vor = -1
@@ -2885,19 +3029,16 @@ func _verloren(code: int, grund: String) -> void:
 				_token_neu_versucht = true
 				Konto.token_verwerfen()   # beim nächsten Versuch frisch holen
 	if not _soll_verbunden or endgueltig != "":
-		_soll_verbunden = false
-		_wieder_ab = -1
 		if endgueltig != "" and endgueltig != "-":
 			Spielzustand.melden(endgueltig, "fehler")
-		Spielzustand.verbindung = "angemeldet" if Konto.angemeldet() else "getrennt"
+		verlassen()
 		return
 	if _verloren_seit < 0:
 		_verloren_seit = j
 		Spielzustand.melden("Verbindung unterbrochen – verbinde neu … | Connection lost – reconnecting …", "fehler")
 	if j - _verloren_seit > WIEDER_FRIST:
-		_soll_verbunden = false
 		Spielzustand.melden("Keine Verbindung zum Spielserver. Bitte prüfe dein Netz und tippe auf „Spielen“. | No connection to the game server. Check your network and tap “Play”.", "fehler")
-		Spielzustand.verbindung = "angemeldet" if Konto.angemeldet() else "getrennt"
+		verlassen()
 		return
 	var warte := 15000 if code == 4503 else mini(10000, 1000 * (1 << mini(_wieder_versuch, 4)))
 	_wieder_versuch += 1

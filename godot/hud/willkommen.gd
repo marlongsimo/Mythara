@@ -20,6 +20,7 @@ func _ready() -> void:
 	theme = Riftmere.theme()
 	neu_angeordnet.connect(_neu)
 	Spielzustand.konto_geaendert.connect(_neu)
+	Spielzustand.meldung_neu.connect(func(_m): _neu())
 	if Spielzustand.has_signal("abmelde_grund_geaendert"):   # Netz (#459): Abmeldung wegen Inaktivität/anderem Gerät
 		Spielzustand.connect("abmelde_grund_geaendert", _neu)
 	Einstellungen.geaendert.connect(func(n): if n == "sprache": _neu())
@@ -151,6 +152,8 @@ func _meldung_text() -> String:
 				var zeit: String = (Tx.t("%d Minuten") % int(ceil(rest / 60.0))) if rest >= 90 else (Tx.t("%d Sekunden") % rest)
 				return t + Tx.t("Die Verbindung dort ist abgebrochen – in etwa %s ist dein Konto wieder frei.") % zeit
 			return t + Tx.t("Melde dich dort ab (Einstellungen → Abmelden) oder warte, bis es wegen Inaktivität abgemeldet wird – dann geht es hier weiter.")
+	if Spielzustand.meldung.get("art") == "fehler":
+		return Tx.wahl(str(Spielzustand.meldung.get("text", "")))
 	return AppSteuerung.hinweis   # Hinweis vom Server (app.json), sonst ""
 
 func _kasten(c: Control, r: Rect2, icon: String, titel: String, breite: float) -> void:
@@ -301,11 +304,12 @@ func _welten(c: Control) -> void:
 		b.position = (o + Vector2(7.5, y)) * P
 		b.size = Vector2(111.4, 25.2) * P
 		b.pressed.connect(func():
+			if Netz.ist_verbunden_oder_verbindet(): return
 			Welten.waehlen(id)
 			_neu())
 		c.add_child(b)
 		y += 25.2 + 3.7
-	var info := _txt("WkWeltInfo", Tx.t("Alle Welten teilen dein Konto: Held, Inventar, Bank und Quests nimmst du überallhin mit."), Rect2(o + Vector2(8.4, y + 1.0), Vector2(109.5, 26.4)), HORIZONTAL_ALIGNMENT_LEFT, false, true)
+	var info := _txt("WkWeltInfo", Tx.wahl("Getrennte Spielstände. Kontoänderungen nur in Riftmere 1. | Separate saves. Account changes only in Riftmere 1."), Rect2(o + Vector2(8.4, y + 1.0), Vector2(109.5, 26.4)), HORIZONTAL_ALIGNMENT_LEFT, false, true)
 	c.add_child(info)
 
 ## Sprachwahl DE | EN oben rechts (feste CSS-Punkte, nicht gezoomt)
@@ -365,6 +369,7 @@ func _popup(titel: String, text: String, konto: bool) -> void:
 		return
 	var del := Button.new()
 	del.theme_type_variation = "WkLoeschen"
+	del.disabled = Welten.wahl != "beta"
 	del.text = Tx.t("Konto löschen …")
 	del.position = (r.position + Vector2(7.5, 22.0)) * P
 	del.size = Vector2(75.0, 16.0) * P
@@ -396,10 +401,17 @@ func _popup(titel: String, text: String, konto: bool) -> void:
 		pn.size.y = 112.0 * P)
 
 func _ins_spiel() -> void:
+	if Netz.ist_verbunden_oder_verbindet():
+		return
+	if not Welten.liste.any(func(w): return w.get("id") == Welten.wahl):
+		Spielzustand.melden("Welt nicht verfügbar. Bitte wähle eine Welt. | World unavailable. Please choose a world.", "fehler")
+		return
 	var h = Spielzustand.get("helden")
 	if h is Array and not h.is_empty():
 		Netz.held_waehlen((h[0] as Dictionary).get("id"))
 		Netz.beitreten()
+	elif Welten.wahl == "admin":
+		Spielzustand.melden("Erstelle deinen Helden zuerst in Riftmere 1. | Create your hero in Riftmere 1 first.", "fehler")
 	else:
 		var s: Node = load("res://hud/figurenwahl.tscn").instantiate()
 		get_parent().add_child(s)

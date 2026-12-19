@@ -36,11 +36,7 @@ func _zurueck() -> void:
 		hud.fenster_oeffnen.call_deferred("einstellungen", "einstellungen")
 
 func _hinweis() -> String:
-	if Welten.wahl == "admin":
-		return Tx.t("Filmstudio – nur Admins, nichts zählt (keine Beute, XP, Handel, Bank).")
-	if Welten.liste.size() == 1:
-		return Tx.t("Weitere Welten folgen. Dein Konto, Held, Inventar und Quests gelten in jeder Welt.")
-	return Tx.t("Dein Konto, Held, Inventar und Quests gelten in jeder Welt.")
+	return Tx.wahl("Getrennte Spielstände. Kontoänderungen nur in Riftmere 1. | Separate saves. Account changes only in Riftmere 1.")
 
 func _bauen() -> void:
 	if _wurzel and is_instance_valid(_wurzel):
@@ -79,16 +75,15 @@ func _bauen() -> void:
 	inh.add_child(hl)
 
 func _wechseln(id: String) -> void:
-	if id == Welten.wahl:
+	if id == Welten.wahl or id not in ["admin", "beta"]:
+		return
+	if Kampfzeit.warten_s() > 0:
+		Spielzustand.melden("Weltwechsel erst nach dem Kampf möglich. | Finish combat before switching worlds.", "fehler")
 		return
 	Welten.waehlen(id)
-	if Netz.has_method("verlassen"):
-		schliessen.emit()
-		Engine.set_meta("welt_wechsel", true)   # Nutzer 17.12.: nach dem Wechsel direkt in der neuen Welt landen (start.gd), nicht im Willkommen
-		Netz.call("verlassen")
-	else:
-		Spielzustand.melden("Weltwechsel noch nicht möglich (Netz.verlassen fehlt). Die Welt ist gemerkt. | World change not possible yet (Netz.verlassen missing). The world is saved.", "fehler")
-		_bauen()
+	schliessen.emit()
+	Engine.set_meta("welt_wechsel", true)
+	Netz.verlassen()
 
 static func testdaten(_art: String) -> Dictionary:
 	return {}

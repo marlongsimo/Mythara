@@ -18,6 +18,8 @@ static func lesen() -> void:
 	Netz.set_meta("welt_id", wahl)
 
 static func waehlen(id: String) -> void:
+	if id not in ["admin", "beta"]:
+		return
 	wahl = id
 	Netz.set_meta("welt_id", id)
 	var cf := ConfigFile.new()
@@ -49,14 +51,14 @@ static func laden() -> bool:
 			if res[0] == HTTPRequest.RESULT_SUCCESS and int(res[1]) == 200:
 				var a = JSON.parse_string((res[3] as PackedByteArray).get_string_from_utf8())
 				if a is Dictionary and a.get("welten") is Array and (a["welten"] as Array).size() > 0:
-					liste = a["welten"]
-					geaendert = true
-					var ok := false
-					for w in liste:
-						if String(w.get("id", "")) == wahl:
-							ok = true
-					if not ok:
-						waehlen("beta")   # kein Recht (mehr) auf die Admin-Welt: zurück auf Riftmere 1
+					var neu: Array = []
+					for w in a["welten"]:
+						if w is Dictionary and w.get("id") in ["admin", "beta"]:
+							neu.append(w)
+					# Eine entzogene Berechtigung erfordert eine neue, ausdrückliche Wahl.
+					if not neu.is_empty():
+						liste = neu
+						geaendert = true
 		http.queue_free()
 	_laeuft = false
 	return geaendert

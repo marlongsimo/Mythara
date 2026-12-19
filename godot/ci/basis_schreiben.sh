@@ -8,6 +8,11 @@ if [ -n "${ASSET_BASIS:-}" ]; then
 import json, os
 from urllib.parse import urlsplit
 basis = {"basis": os.environ["ASSET_BASIS"].rstrip("/") + "/godot"}
+kanal = os.environ.get("RIFTMERE_KANAL", "standard")
+if kanal == "admin-test":
+    basis["basis"] += "/admin-test"
+elif kanal != "standard":
+    raise SystemExit("Unbekannter Paketkanal")
 url = os.environ.get("INHALTE_MESS_URL")
 if url:
     teile = urlsplit(url)
@@ -18,7 +23,7 @@ if url:
 with open("daten/inhalte_basis.json", "w", encoding="utf8") as f:
     json.dump(basis, f)
 PYTHON
-  echo "Inhalte-Basis: ${ASSET_BASIS%/}/godot"
+  echo "Inhalte-Kanal: ${RIFTMERE_KANAL:-standard}"
 else
   echo "ASSET_BASIS fehlt – die App lädt keine Inhalte nach"
 fi

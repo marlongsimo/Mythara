@@ -51,6 +51,8 @@ jobs:
   bauen:
     runs-on: macos-26
     timeout-minutes: 90
+    env:
+      RIFTMERE_KANAL: ${{ github.ref == 'refs/heads/codex/riftmere-stufen-1-6' && 'admin-test' || 'standard' }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -76,18 +78,44 @@ jobs:
           T="$HOME/Library/Application Support/Godot/export_templates/${V}.stable"; mkdir -p "$T"
           unzip -q "$RUNNER_TEMP/tpz.zip" -d "$RUNNER_TEMP/t"; cp -R "$RUNNER_TEMP"/t/templates/* "$T/"
           echo "GODOT=$RUNNER_TEMP/g/Godot.app/Contents/MacOS/Godot" >> "$GITHUB_ENV"
+      - name: Getrennten lokalen Paketcache für die Admin-Abnahme einrichten
+        if: env.RIFTMERE_KANAL == 'admin-test'
+        working-directory: godot
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path("autoload/Inhalte.gd")
+          s = p.read_text()
+          assert 'const LOKAL := "user://inhalte/"' in s
+          p.write_text(s.replace("user://inhalte/", "user://inhalte-admin-test/"))
+          PY
       - name: Daten und Modelle bauen
         working-directory: godot
         env:
           HELD_HALB: "1"   # Handy: halbe Held-Modelle
         # gemeinsamer Bau wie Android/Werkstatt/Inhalte (inkl. bauen_glb.py, Skript- und Modellprüfung) – sonst fehlen Objektmodelle (Build 2.0, 15.12.)
         run: bash ci/daten_bauen.sh
+      - name: Admin-Welt und Rückkehr in die reguläre Welt prüfen
+        if: env.RIFTMERE_KANAL == 'admin-test'
+        working-directory: godot
+        run: |
+          set -euo pipefail
+          "$GODOT" --headless --path . res://ci/admin_welt_test.tscn --quit-after 600 | tee "$RUNNER_TEMP/admin-test.log"
+          grep -q 'ADMIN-WELT Fehler: 0' "$RUNNER_TEMP/admin-test.log"
+          curl -fsS --max-time 15 --retry 2 https://welt.riftmere.de/admin/ | python3 -c 'import json,sys; d=json.load(sys.stdin); assert d.get("ok") is True and d.get("admin_isoliert") is True'
       - name: Adresse der Inhalte-Pakete eintragen (öffentlich)
         working-directory: godot
         env:
           ASSET_BASIS: ${{ vars.ASSET_BASIS }}
           INHALTE_MESS_URL: ${{ vars.INHALTE_MESS_URL }}
-        run: bash ci/basis_schreiben.sh
+        run: |
+          if [[ "$RIFTMERE_KANAL" == admin-test ]]; then
+            test -n "$ASSET_BASIS"
+            unset INHALTE_MESS_URL
+          fi
+          bash ci/basis_schreiben.sh
       - name: Inhalte-Pakete des Build-Stands bauen und Basis-Manifest einbetten
         # Die App vergleicht je Paket die Prüfsumme mit diesem Manifest und lädt nur Abweichendes nach (statt alles nach jedem Build).
         working-directory: godot
@@ -106,6 +134,10 @@ jobs:
           AWS_DEFAULT_REGION: auto
         run: |
           set -euo pipefail
+          if [[ "$RIFTMERE_KANAL" == admin-test ]]; then
+            test -n "$R2_ACCOUNT_ID" && test -n "$AWS_ACCESS_KEY_ID" && test -n "$AWS_SECRET_ACCESS_KEY" && test -n "$R2_BUCKET" || exit 1
+            grep -q '/godot/admin-test"' daten/inhalte_basis.json
+          fi
           if [ -z "${R2_ACCOUNT_ID:-}" ] || [ -z "${AWS_ACCESS_KEY_ID:-}" ]; then echo "::warning::R2-Zugang fehlt – kein Upload, die App lädt dann Abweichendes nicht nach"; exit 0; fi
           command -v aws >/dev/null || brew install awscli >/dev/null
           bash ci/hochladen.sh "$INHALTE_AUS" ios "$INHALTE_VER"

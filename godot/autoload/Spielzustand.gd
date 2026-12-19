@@ -284,6 +284,19 @@ func melden(text: String, art := "info") -> void:
 	meldung_neu.emit(meldung)
 
 func zuruecksetzen() -> void:
+	grotte = {}
+	sammel_ziel = {}
+	admin_stand = {}
+	admin_ziele = []
+	admin_aktionen = []
+	markt = {}
+	markt_buch = {}
+	jagd = {}
+	boss_wahl = {}
+	etappen = []
+	etappen_empfangen = false
+	film = {"erlaubt": false, "studio": false}
+	welt_spieler = []
 	sammel_leer = {}
 	sammeln = {}
 	herstellen = {}
