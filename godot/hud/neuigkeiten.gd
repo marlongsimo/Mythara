@@ -72,6 +72,12 @@ static func bild_url(bild: String) -> String:
 		return HOST + bild
 	if bild.contains("/") and not bild.contains("://"):
 		return HOST + "/" + bild
+	# Name ohne eingebautes Bild (eigene Bilder aus dem Werkstatt-Reiter „Neuigkeiten“, #711): von <neuigkeiten.bild_basis>/<name>.webp laden.
+	# Basis nachladbar, aber nur auf riftmere.de. Kristall erst, wenn das Laden scheitert.
+	if bild != "" and not bild.contains("://") and bild.is_valid_filename() and not ResourceLoader.exists("res://hud/bilder/start_%s.webp" % bild):
+		var basis := String(Werte.wert("neuigkeiten.bild_basis", HOST + "/img/echtzeit/start")).trim_suffix("/")
+		if basis.begins_with(HOST + "/"):
+			return "%s/%s.webp" % [basis, bild]
 	return ""   # eingebauter Name oder fremde Adresse (nur riftmere.de erlaubt)
 
 ## Bild in ein TextureRect setzen: eingebaut sofort; Adresse: aus dem Zwischenspeicher oder laden (bis dahin das eingebaute Kristall-Bild)

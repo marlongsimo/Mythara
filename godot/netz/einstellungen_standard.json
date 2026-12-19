@@ -504,6 +504,10 @@
    "art": "zahl",
    "standard": 0.0
   },
+  "neuigkeiten.bild_basis": {
+   "art": "wert",
+   "standard": "https://riftmere.de/img/echtzeit/start"
+  },
   "neuigkeiten.url": {
    "art": "wert",
    "standard": "https://riftmere.de/echtzeit/neuigkeiten.json"
