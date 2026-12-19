@@ -100,3 +100,22 @@ Den Ablauf für Folgeupdates beschreibt [die Betriebsanleitung](../hetzner/inhal
 
 [App Store Connect](https://github.com/marlongsimo/Mythara/actions/runs/50552617792)
 bestätigte Build 126 als VALID. Testgruppen und App-Store-Freigabe wurden nicht geändert.
+
+## Drei Gegner für TestFlight 126
+
+Alle sechs Rollen beteiligt. [Zusatzpaket](https://github.com/marlongsimo/Mythara/actions/runs/50554500262)
+20261219233556-a0f5338f mit 2.603.840 Bytes ausschließlich im Testkanal godot/admin-test/ios.
+Die 50 ursprünglichen Pakete von 20261219230742 bleiben unverändert. [51 Pakete geprüft](https://github.com/marlongsimo/Mythara/actions/runs/50554674297).
+Die Paketgrenzen stehen auf 126 bis 126. Kein App-Build. Neuere Pakete müssen die drei Modelle
+und das Rezept enthalten oder bewusst wieder entfernen. Für die Rückkehr zum Basisstand den
+Trockenlauf für 20261219230742 auf demselben Testzweig prüfen und nur nach Freigabe umschalten.
+Bei Rückbau auch den serverseitigen Impuls entfernen.
+
+[Admin-Server](https://github.com/marlongsimo/Mythara/actions/runs/50554670547) auf 98da0fd0.
+Nur hier erhält eine Moorleiche bei Annäherung (neun Felder, 500 ms) und bestehender Wiederbelebung
+das Aufsteh-Rezept. Keine Kampf- oder Spielstandänderungen. Die Test-App verwendet die Modelle
+weltübergreifend. Build 126 stellt auch Strand- und Karawanenräuber über bandit_dolch dar.
+Teststellen in Weltfeldern sind Kreuzwald 6550/6586, Frostkrone 6609/5174 und Osthang 6621/6539.
+Lokal mit Godot 4.6.2 wurden Download über Loopback, erneutes Laden ohne Netzwerk und
+Ruhe → Rise → Ruhe geprüft. Die importierten Texturen wurden trotz UID-Warnung über ihre
+Pfade geladen. Geräteprüfung mit iPhone und Admin-Konto offen. Riftmere 1 unverändert b0a6a0a5.
