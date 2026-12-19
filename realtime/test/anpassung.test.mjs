@@ -48,6 +48,14 @@ console.log("\nSchnittstelle (Spielserver, localhost:8919, nach node build.mjs)"
     check(p.ok === false && p.fehler[0].pfad === wo + ".lp", `pruefen: Wiederholung des TS-Werts → ok:false mit Pfad ${wo}.lp`);
     const q = await (await fetch(U + "/werkstatt/pruefen", { method: "POST", headers: S, body: JSON.stringify({ datei: "gegner", inhalt: { [wo]: { lp: { wert: g.werte[wo].lp + 5, ts: g.werte[wo].lp } } } }) })).json();
     check(q.ok === true && q.fehler.length === 0, "pruefen: gültige Anpassung → ok:true (nichts wird gespeichert)");
+    const post = async (pfad, body) => (await fetch(U + pfad, { method: "POST", headers: S, body: JSON.stringify(body) })).json();
+    const wv = Object.keys(g.werte).find((k) => g.werte[k].v2), b0 = await post("/werkstatt/rechner/balance", { arten: [wv] }), z0 = b0.arten[wv].zeilen, lp0 = g.werte[wv].lp; /* Gegner mit Kampfwerten v2 (ohne: kein Rechenwert) */
+    check(b0.ok && z0.length === 5 && z0.every((z) => ["gruen", "gelb", "orange", "rot"].includes(z.farbe) && z.siegSek > 0 && z.dpsHeld > 0) && z0[0].held === 10, `Balance ohne Anpassung: ${wv} je Heldenstufe (${z0.map((z) => z.held + ":" + z.farbe).join(" ")})`);
+    const b1 = await post("/werkstatt/rechner/balance", { gegner: { [wv]: { lp: { wert: lp0 * 3, ts: lp0 } } } }), g2 = await (await fetch(U + "/werkstatt/daten?art=gegner", { headers: S })).json();
+    check(b1.ok && b1.arten[wv].zeilen.every((z, i) => z.siegSek > z0[i].siegSek * 2.5) && g2.werte[wv].lp === lp0, "Balance mit Anpassung (LP ×3): Siegzeit ~×3; danach sind die wirksamen Werte unverändert (nur gerechnet)");
+    const ba = Object.keys(b.werte)[0], e0 = b.werte[ba][0], r0 = await post("/werkstatt/rechner/beute", { arten: [ba] }), x0 = r0.arten[ba].eintraege.find((x) => x.g === e0.g);
+    check(r0.ok && x0 && x0.proKill > 0 && (x0.medianKills === null || x0.medianKills >= 1) && typeof x0.je1000 === "number", `Beute ohne Anpassung: ${ba}/${e0.g} ${x0 && x0.je1000} je 1000 Siege, Median ${x0 && x0.medianKills}`);
+    check((await post("/werkstatt/rechner/balance", {})).ok === false, "Rechner ohne Arten: ok:false mit Hinweis");
     check((await fetch(U + "/werkstatt/pruefen", { method: "POST", headers: S, body: "{kaputt" })).status === 400 && (await fetch(U + "/werkstatt/gibtsnicht", { headers: S })).status === 404, "kaputtes JSON 400, unbekannter Pfad 404");
   } finally { srv.kill(); } }
 console.log(f ? `\n✗ ${f} Fehler` : "\n✓ alles gut"); process.exit(f ? 1 : 0);

@@ -88,3 +88,9 @@ export function anpassungAnwenden(datei: AnpassungsDatei, json: unknown, quelle:
   for (const E of anpassungFlach(datei, json).eintraege) { const p = E.pfad.join("."); if (schlecht.has(p)) continue; const z = zugriff(datei, quelle, E.pfad); if ("fehler" in z) continue;
     if (!ANPASSUNG_BASIS[datei].has(p)) ANPASSUNG_BASIS[datei].set(p, z.lesen()); z.schreiben(Array.isArray(E.wert) ? [...E.wert] : E.wert); }
   return [...P.fehler, ...P.warnungen]; }
+/** Rechnen mit einer Anpassung, ohne sie zu behalten (Werkstatt-Rechner): gültige Einträge setzen, f ausführen, alles zurück. Fehlerhafte Einträge bleiben weg. */
+export function anpassungVersuch<T>(datei: AnpassungsDatei, json: unknown, quelle: Record<string, unknown>, f: () => T): T {
+  const schlecht = new Set(anpassungPruefen(datei, json, quelle).fehler.map((x) => x.pfad)), zurueck: (() => void)[] = [];
+  for (const E of anpassungFlach(datei, json).eintraege) { const p = E.pfad.join("."); if (schlecht.has(p)) continue; const z = zugriff(datei, quelle, E.pfad); if ("fehler" in z) continue;
+    const alt = z.lesen(); z.schreiben(Array.isArray(E.wert) ? [...E.wert] : E.wert); zurueck.push(() => z.schreiben(alt)); }
+  try { return f(); } finally { for (const r of zurueck.reverse()) r(); } }
