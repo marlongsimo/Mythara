@@ -106,7 +106,9 @@ jobs:
   browser:
     name: browser ${{ matrix.teil }}/3
     needs: plan
-    if: needs.plan.outputs.browser_nur != '-'
+    # Web-Client abgeschaltet (Nutzerentscheidung 18.12.): die Browser-Tests laufen nur noch, wenn die Repository-Variable BROWSER_TESTS auf 1 steht (Rückfall).
+    # Die Freigabe stützen Server-Tests und die Godot-Prüfungen (godot-pruefen.yml).
+    if: vars.BROWSER_TESTS == '1' && needs.plan.outputs.browser_nur != '-'
     runs-on: ubuntu-latest
     container:
       image: mcr.microsoft.com/playwright:v1.63.0-noble   # Chromium und Systembibliotheken schon drin (gleiche Version wie unten)
