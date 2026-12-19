@@ -22,6 +22,16 @@ def fordere(ok, grund):
         raise ValueError(grund)
 
 
+def paketbasis(pl):
+    kanal = os.environ.get("RIFTMERE_KANAL", "standard")
+    fordere(kanal in ("admin-test", "standard"), "Unbekannter Paketkanal")
+    fordere(pl in PLATTFORMEN, "Unbekannte Plattform")
+    if kanal == "admin-test":
+        fordere(pl == "ios", "TestFlight-Kanal nur für iOS")
+        return "godot/admin-test/ios/"
+    return f"godot/{pl}/"
+
+
 class R2:
     def __init__(self):
         konto = os.environ["R2_ACCOUNT_ID"]
@@ -96,7 +106,7 @@ def rollback(r2, pl, ziel, freigabe=None, erhoehen=None):
         fordere(freigabe is None, "Die Prüfung des aktuellen Standes ist nur lesend")
     else:
         version(ziel)
-    basis = f"godot/{pl}/"
+    basis = paketbasis(pl)
     key = basis + "aktuell.json"
     with tempfile.TemporaryDirectory() as tmp:
         datei = Path(tmp) / "daten"

@@ -1,10 +1,26 @@
 # Riftmere auf Hetzner vorbereiten
 
-## 1. Vorschau ohne echte Spielstände
+## Admin-Welt auf dem Zweig codex/riftmere-stufen-1-6
+
+Der Hetzner-Workflow dieses Zweigs akzeptiert ausschließlich **welten = admin** und als **quelle** die vollständige aktuelle Commit-ID desselben Zweigs. Die Auswahl des Workflow-Zweigs ist entscheidend. Ein Lauf von main oder feature/realtime-engine kann alte Auslieferungsregeln verwenden und den Schutz wieder entfernen. Bei einem regulären Deployment die Admin-Welt ausnehmen, bis die getrennte Installation übernommen wurde.
+
+Der Ablauf prüft die Anmeldung und die Datenbankzugriffe mit einer lokalen Datenbankattrappe. Danach prüft er die Erreichbarkeit von rpg_admins und rpg_admin_stand ohne Abruf von Zeilen. Nur der Dienst rift@admin wird neu gestartet. Seine bisherige Serverdatei wird vor dem Tausch gesichert. Eine ungeschützte Vorgängerversion darf nicht automatisch zurückgespielt werden. Der Ordner der regulären Welt und die Umgebungsdateien bleiben unverändert.
+
+Der Adminserver verwendet das bestehende Supabase-Projekt und den bereits vorhandenen Dienstschlüssel. Der Server erlaubt nur Anmeldung, Prüfung der Adminrolle, Lesen des Profilnamens und Lesen und Schreiben von rpg_admin_stand für bestätigte Admins. Migration 061 muss aktiv bleiben. Für eine Trennung auch bei kompromittiertem Serverprozess ist eine separate Datenbank oder ein eingeschränktes, eigenes Datenbankkonto nötig. Der Handelskontor-Markt und Änderungen am gemeinsamen Konto sind im Adminbetrieb gesperrt.
+
+Vor dem Login prüft die App in der Admin-Welt https://welt.riftmere.de/admin/ auf ok und admin_isoliert. Bei Störungen nicht auf die reguläre Welt ausweichen. Nur eine ausdrückliche Auswahl von Riftmere 1 verbindet die App mit echten Spielständen. Der ältere Client über /r1 kennt diese Absicherung nicht.
+
+## TestFlight und Paketupdates
+
+Für TestFlight den Workflow iOS Godot-Probe auf diesem Zweig mit derselben Commit-ID als quelle verwenden. Die Bundle-ID ist de.riftmere.app. TestFlight nutzt auf diesem Zweig godot/admin-test/ios/ auf R2 und einen getrennten Cache. Dieser Kanal gilt für die ganze Test-App, auch wenn man ausdrücklich Riftmere 1 wählt. Die normalen Serverregeln von Riftmere 1 gelten dort weiter. Für Tests immer die Admin-Welt wählen.
+
+Im Workflow Godot Inhalte denselben Zweig als Workflow und Quelle wählen, plattform = ios und zunächst hochladen = nein. Die Freigabe mit hochladen = ja aktualisiert nur den Testkanal. Frühere Pakete nur über den Rücksetzworkflow desselben Zweigs mit Freigabewert aus dem Trockenlauf reaktivieren. Keine produktiven R2-Zeiger ändern. Messungen und automatische Eingriffe sind standardmäßig aus.
+
+## 1. Lokaler Probelauf mit der Datenbankattrappe
 
 Die bestehende Ubuntu-24.04-Installation mit Node 22, Caddy, rift@vorschau und eingeschränktem Deploy-Benutzer vorausgesetzt (siehe ../ANLEITUNG.md im Repo). Vor Änderungen den bisherigen Commit, die drei Dateien der Vorschau, die Umgebung und den Schalterstand gesichert aufbewahren. Prüfen, dass 8961 für die lokale Attrappe frei ist.
 
-Erst nach Freigabe auf GitHub unter Actions → Hetzner ausspielen den geprüften Zweig auswählen, als **quelle** die vollständige Commit-ID aus STAND angeben und **welten auf ausschließlich vorschau** stellen. Auf anderen Zweigen kann die Vorgabe zwei echte Welten neu starten. Der Workflow auf diesem Zweig verwendet die Attrappe aus dem gewählten Commit. Der GitHub-Vorabcheck erfasst auch Produktions- und R2-Werte, die der lokale Vorschautest nicht braucht.
+Der folgende lokale Probelauf ist unabhängig von der persistierenden Admin-Welt. Er verwendet ausschließlich Testkonten.
 
 ```bash
 sha256sum -c Riftmere-Servervorbereitung.tar.gz.sha256
@@ -17,7 +33,7 @@ env -i PATH="$PATH" PORT=8789 WELT=vorschau WELT_NAME=vorschau \
   SUPABASE_URL=http://127.0.0.1:8961 SUPABASE_SERVICE_KEY=sb_secret_test node server.js
 ```
 
-In einem zweiten Terminal mit curl -fsS http://127.0.0.1:8789/ prüfen. Nach einem freigegebenen Vorschau-Deployment muss auch https://welt.riftmere.de/vorschau/ mit ok=true antworten. Die Attrappe akzeptiert nur Bot-Tokens wie `tok_bot_1`. Mit einem Testclient Anmeldung, Kampf, Beute, Quest, Handwerk, Inhaltswechsel und Offline-Rückfall prüfen. Die Attrappe verwirft Schreibzugriffe. Für Wiederanmeldung und Migration eine getrennte persistente Testdatenbank verwenden.
+In einem zweiten Terminal mit curl -fsS http://127.0.0.1:8789/ prüfen. Die Attrappe akzeptiert nur Bot-Tokens wie `tok_bot_1`. Mit einem Testclient Anmeldung, Kampf, Beute, Quest, Handwerk, Inhaltswechsel und Offline-Rückfall prüfen. Die Attrappe verwirft Schreibzugriffe. Für Wiederanmeldung und Migration eine getrennte persistente Testdatenbank verwenden.
 
 Nie die Vorschau-Dateien in echte Welten kopieren. Keine abgelaufenen Beispielschalter aktivieren. Vor Freigabe echter Welten Spielstände sichern und Wiederherstellung testen. Vor Rückkehr zu einem älteren Server Zeitaufgaben deaktivieren, Schreibzugriffe stoppen und betroffene Inventare sichern. Alte Versionen können die Aufgaben beim Speichern entfernen. Bei Fehlern den gesicherten Stand nur für die betroffene Welt wiederherstellen und erneut prüfen.
 

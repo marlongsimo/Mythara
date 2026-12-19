@@ -5,7 +5,7 @@ from pathlib import Path
 import tempfile
 import time
 from inhalte_rollout import bewerten, pfad, zahl
-from inhalte_rollback import R2, PLATTFORMEN, fordere, rollback, version, manifest_pruefen
+from inhalte_rollback import paketbasis, R2, PLATTFORMEN, fordere, rollback, version, manifest_pruefen
 
 
 def status(ordner):
@@ -39,7 +39,7 @@ def pruefe(plan, messung, r2=None):
     # Der öffentliche Collector kann keine bestätigten Absturzzahlen liefern.
     fordere(messung.get("quelle") == "betrieb", "Bestätigte Betriebsdaten erforderlich")
     ziel = version(plan["ziel"])
-    basis = "godot/" + pl + "/"
+    basis = paketbasis(pl)
     with tempfile.TemporaryDirectory() as tmp:
         datei = Path(tmp) / "stand"
         def hole(key):

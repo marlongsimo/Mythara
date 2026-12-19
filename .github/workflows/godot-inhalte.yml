@@ -39,6 +39,8 @@ on:
       godot:
         description: "Godot-Version (muss zur App passen)"
         default: "4.6.2"
+env:
+  RIFTMERE_KANAL: ${{ github.ref == 'refs/heads/codex/riftmere-stufen-1-6' && 'admin-test' || 'standard' }}
 permissions:
   contents: read
 concurrency:
@@ -55,6 +57,9 @@ jobs:
         env:
           ZIEL: ${{ inputs.plattform }}
         run: |
+          if [[ "$RIFTMERE_KANAL" == admin-test ]]; then
+            [[ "$ZIEL" == ios ]] || { echo "::error::Im TestFlight-Kanal nur ios auswählen"; exit 1; }
+          fi
           case "$ZIEL" in
             alle) echo 'ziele=["ios","android","windows","macos"]' >> "$GITHUB_OUTPUT" ;;
             ios|android|windows|macos) printf 'ziele=["%s"]\n' "$ZIEL" >> "$GITHUB_OUTPUT" ;;
@@ -75,6 +80,9 @@ jobs:
       - uses: actions/checkout@v4
         with:
           ref: ${{ inputs.quelle || 'feature/realtime-engine' }}
+      - name: Nur den ausgewählten Admin-Stand paketieren
+        if: env.RIFTMERE_KANAL == 'admin-test'
+        run: test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
       - uses: actions/setup-node@v4
         with:
           node-version: 22
@@ -98,7 +106,12 @@ jobs:
         env:
           ASSET_BASIS: ${{ vars.ASSET_BASIS }}
           INHALTE_MESS_URL: ${{ vars.INHALTE_MESS_URL }}
-        run: bash ci/basis_schreiben.sh
+        run: |
+          if [[ "$RIFTMERE_KANAL" == admin-test ]]; then
+            test -n "$ASSET_BASIS"
+            unset INHALTE_MESS_URL
+          fi
+          bash ci/basis_schreiben.sh
       - uses: actions/cache/restore@v4
         if: github.ref == 'refs/heads/feature/realtime-engine' && inputs.quelle == 'feature/realtime-engine'
         with:
@@ -161,22 +174,27 @@ jobs:
         run: |
           set -euo pipefail
           for v in R2_ACCOUNT_ID AWS_ACCESS_KEY_ID AWS_SECRET_ACCESS_KEY R2_BUCKET; do [ -n "${!v}" ] || { echo "::error::$v fehlt – kein Upload"; exit 1; }; done
+          case "$RIFTMERE_KANAL" in
+            standard) BASIS=godot ;;
+            admin-test) BASIS=godot/admin-test ;;
+            *) exit 1 ;;
+          esac
           EP="https://${R2_ACCOUNT_ID}.r2.cloudflarestorage.com"
           VER="${{ needs.version.outputs.v }}"
           for dir in inhalte/inhalte-*; do
             PL="${dir##*/inhalte-}"
             # 1) Pakete (inhaltsbenannt) – vorhandene überspringen
             for f in "$dir/$VER"/*.pck; do
-              KEY="godot/$PL/$VER/$(basename "$f")"
+              KEY="$BASIS/$PL/$VER/$(basename "$f")"
               case "$KEY" in godot/*) ;; *) echo "::error::Schlüssel außerhalb godot/: $KEY"; exit 1;; esac
               if aws s3api head-object --bucket "$R2_BUCKET" --key "$KEY" --endpoint-url "$EP" > /dev/null 2>&1; then echo "vorhanden, übersprungen: $KEY"; continue; fi
               aws s3 cp "$f" "s3://$R2_BUCKET/$KEY" --endpoint-url "$EP" --only-show-errors --content-type application/octet-stream --cache-control "public, max-age=31536000, immutable"
             done
             # 2) Manifest der Version
             M="$dir/$VER/manifest.$PL.$VER.json"
-            aws s3api head-object --bucket "$R2_BUCKET" --key "godot/$PL/$VER/$(basename "$M")" --endpoint-url "$EP" > /dev/null 2>&1 || \
-              aws s3 cp "$M" "s3://$R2_BUCKET/godot/$PL/$VER/$(basename "$M")" --endpoint-url "$EP" --only-show-errors --content-type application/json --cache-control "public, max-age=31536000, immutable"
+            aws s3api head-object --bucket "$R2_BUCKET" --key "$BASIS/$PL/$VER/$(basename "$M")" --endpoint-url "$EP" > /dev/null 2>&1 || \
+              aws s3 cp "$M" "s3://$R2_BUCKET/$BASIS/$PL/$VER/$(basename "$M")" --endpoint-url "$EP" --only-show-errors --content-type application/json --cache-control "public, max-age=31536000, immutable"
             # 3) erst jetzt der Zeiger (das Einzige, was überschrieben wird)
-            aws s3 cp "$dir/aktuell.json" "s3://$R2_BUCKET/godot/$PL/aktuell.json" --endpoint-url "$EP" --only-show-errors --content-type application/json --cache-control "no-store"
-            echo "R2: godot/$PL/ → Version $VER"
+            aws s3 cp "$dir/aktuell.json" "s3://$R2_BUCKET/$BASIS/$PL/aktuell.json" --endpoint-url "$EP" --only-show-errors --content-type application/json --cache-control "no-store"
+            echo "R2: $BASIS/$PL/ → Version $VER"
           done

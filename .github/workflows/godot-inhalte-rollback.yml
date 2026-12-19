@@ -27,7 +27,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   rollback:
-    if: github.ref == 'refs/heads/feature/realtime-engine'
+    if: github.ref == 'refs/heads/feature/realtime-engine' || github.ref == 'refs/heads/codex/riftmere-stufen-1-6'
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
@@ -41,6 +41,7 @@ jobs:
         run: python3 godot/ci/inhalte_rollback_test.py
       - name: R2 prüfen und nur bei exakter Freigabe umschalten
         env:
+          RIFTMERE_KANAL: ${{ github.ref == 'refs/heads/codex/riftmere-stufen-1-6' && 'admin-test' || 'standard' }}
           R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
           AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
           AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}

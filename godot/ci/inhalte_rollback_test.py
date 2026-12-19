@@ -144,6 +144,17 @@ class Probe(unittest.TestCase):
         with self.assertRaises(ValueError):
             rollback(self.r2, "ios", ALT, token)
 
+    def test_testflight_ist_eigener_kanal(self):
+        normal = rollback(self.r2, "ios", ALT)
+        privat = Speicher({k.replace("godot/", "godot/admin-test/"): v for k, v in self.r2.items()})
+        with patch.dict("os.environ", RIFTMERE_KANAL="admin-test"):
+            with self.assertRaises(ValueError):
+                rollback(privat, "ios", ALT, normal)
+            token = rollback(privat, "ios", ALT)
+            rollback(privat, "ios", ALT, token)
+            self.assertEqual(json.loads(privat["godot/admin-test/ios/aktuell.json"])["version"], ALT)
+            self.assertEqual(json.loads(self.r2[ZEIGER])["version"], LIVE)
+
     def test_aws_bedingung(self):
         with patch.object(R2, "aufruf") as aufruf:
             R2.__new__(R2).ersetzen(ZEIGER, "lokal", '"etag"')

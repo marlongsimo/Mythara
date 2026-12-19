@@ -6,10 +6,15 @@ on:
       - ".github/workflows/riftmere-vorabcheck.yml"
       - "hetzner/inhalte/**"
   workflow_dispatch:
+    inputs:
+      testflight_build:
+        description: "Optional nur den Apple-Verarbeitungsstand dieser Riftmere-Buildnummer prüfen"
+        required: false
+        type: string
 permissions: {}
 jobs:
   belegung:
-    if: github.ref == 'refs/heads/codex/riftmere-stufen-1-6'
+    if: github.ref == 'refs/heads/codex/riftmere-stufen-1-6' && !inputs.testflight_build
     runs-on: ubuntu-latest
     timeout-minutes: 3
     steps:
@@ -48,7 +53,7 @@ jobs:
           done
           exit "$status"
   dienste:
-    if: github.ref == 'refs/heads/codex/riftmere-stufen-1-6'
+    if: github.ref == 'refs/heads/codex/riftmere-stufen-1-6' && !inputs.testflight_build
     permissions:
       contents: read
     runs-on: ubuntu-24.04
@@ -90,3 +95,50 @@ jobs:
           trap 'kill "$pid" || true' EXIT
           curl -fsS --retry 10 --retry-connrefused --retry-delay 1 http://127.0.0.1:8789/ | grep -q '"ok":true'
           curl -fsS -H 'Authorization: Bearer tok_bot_1' http://127.0.0.1:8961/auth/v1/user | grep -q '"id"'
+  testflight:
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/codex/riftmere-stufen-1-6' && inputs.testflight_build != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 13
+    steps:
+      - name: Verarbeitungsstand bei Apple lesen
+        env:
+          BUILD: ${{ inputs.testflight_build }}
+          KEY: ${{ secrets.ASC_KEY_P8 }}
+          KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ISSUER: ${{ secrets.ASC_ISSUER_ID }}
+        run: |
+          node --input-type=module <<'JS'
+          import { sign } from "node:crypto";
+          import { setTimeout as pause } from "node:timers/promises";
+          const { BUILD, KEY, KEY_ID, ISSUER } = process.env;
+          if (!/^[1-9][0-9]{0,8}$/.test(BUILD)) throw Error("Buildnummer ungültig");
+          const b64 = obj => Buffer.from(JSON.stringify(obj)).toString("base64url");
+          const iat = Math.floor(Date.now()/1000);
+          const data = b64({ alg:"ES256", kid:KEY_ID, typ:"JWT" }) + "." +
+            b64({ iss:ISSUER, iat, exp:iat+900, aud:"appstoreconnect-v1" });
+          const jwt = data + "." + sign("sha256", Buffer.from(data),
+            {key:KEY, dsaEncoding:"ieee-p1363"}).toString("base64url");
+          async function get(path, params) {
+            const url = new URL("https://api.appstoreconnect.apple.com/v1/" + path);
+            url.search = new URLSearchParams(params);
+            const r = await fetch(url, {headers:{Authorization:"Bearer " + jwt},
+              redirect:"error", signal:AbortSignal.timeout(15000)});
+            if (!r.ok) throw Error("Apple-Statusabfrage HTTP " + r.status);
+            return (await r.json()).data;
+          }
+          const apps = await get("apps", {"filter[bundleId]":"de.riftmere.app", "fields[apps]":"bundleId"});
+          if (apps.length !== 1) throw Error("Riftmere nicht eindeutig");
+          for (let i=0; i<24; i++) {
+            const rows = await get("builds", {"filter[app]":apps[0].id, "filter[version]":BUILD,
+              "fields[builds]":"version,processingState,expired,uploadedDate","sort":"-uploadedDate","limit":"1"});
+            const row = rows[0]?.attributes;
+            if (row && (row.expired || ["FAILED","INVALID"].includes(row.processingState)))
+              throw Error("Apple meldet Fehler oder Ablauf");
+            if (row?.version === BUILD && row.processingState === "VALID") {
+              console.log("::notice::Riftmere Build " + BUILD + " ist bei Apple verarbeitet (VALID).");
+              process.exit(0);
+            }
+            await pause(30000);
+          }
+          throw Error("Noch keine bestätigte Verarbeitung durch Apple");
+          JS
