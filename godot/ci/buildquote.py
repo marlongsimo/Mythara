@@ -27,6 +27,6 @@ def quote(zeilen):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("datei", type=Path, help="Freigabeprotokoll nach dem Muster buildquote.csv")
+    parser.add_argument("datei", type=Path, help="Freigabeprotokoll nach dem Muster buildquote.csv.example")
     with parser.parse_args().datei.open(encoding="utf-8-sig", newline="") as datei:
         print(quote(csv.DictReader(datei)))

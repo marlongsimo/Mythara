@@ -1,6 +1,6 @@
 # Riftmere · Übergabe
 
-Basis ist `feature/realtime-engine` bei `0820a251`. Die sechs Rollen haben fünf Ausbaustufen für die Umstellung
+Basis ist `feature/realtime-engine` bei `0820a251`. Die sechs Rollen haben sechs Ausbaustufen für die Umstellung
 auf konfigurierbare Inhalte und kontrollierte Updates lokal umgesetzt.
 
 | Bereich | Verantwortlich | Stand |
@@ -46,3 +46,11 @@ Auslieferungswege stehen in `godot/ci/STUFE5.md`. Keine Produktivfreigabe und
 keine gemessene 98-Prozent-Quote. Die nächste App-Version bündelt die neuen
 Freigabe-, Clip- und Menüfunktionen. Vor dem Ausrollen alle vier Geräteklassen,
 echte R2-Zugriffe und alte Clients mit den endgültigen Build-Grenzen prüfen.
+
+## Sechste Ausbaustufe
+
+Gemeinsame Verwaltung für 24 Tabellen mit serverseitiger Prüfung und Patch-Export.
+Freiwillige Update-Meldungen und bestätigte Betriebsdaten haben getrennte Rechte.
+Die Wache darf nur mit einem vorab genehmigten Ziel und unabhängig bestätigten Daten
+auf R2 zurücksetzen. Dienste, Geräteabnahme und Messung in `godot/ci/STUFE6.md`.
+Bisher ausschließlich lokal getestet. Keine Übernahme in die Produktion, keine gemessene Quote.

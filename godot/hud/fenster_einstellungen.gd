@@ -101,6 +101,24 @@ func _fehler_melden() -> void:
 	if hud != null:
 		hud.fenster_oeffnen.call_deferred("fehler", "fehler")
 
+func _messung() -> void:
+	var an := Inhalte.messung_an()
+	var frage := ConfirmationDialog.new()
+	frage.title = Tx.wahl("Update-Messung | Update reporting")
+	frage.dialog_text = Tx.wahl("Freiwillig und jederzeit hier abschaltbar. Bei gestaffelten Inhaltsupdates meldet das Spiel Plattform, Inhaltsversion, Freigabeanteil und Erfolg oder Fehler. Keine Geräte-ID oder Kontodaten. Bei der Verbindung ist die IP-Adresse für den Empfänger sichtbar. | Optional. You can turn this off here at any time. For staged content updates the game sends the platform, content version, rollout percentage and success or failure. No device ID or account data. The recipient can see your IP address when connecting.") + "\n\n" + Inhalte.mess_url
+	frage.dialog_autowrap = true
+	frage.ok_button_text = Tx.wahl("Ausschalten | Turn off") if an else Tx.wahl("Zustimmen und einschalten | Agree and enable")
+	frage.cancel_button_text = Tx.wahl("Abbrechen | Cancel")
+	frage.confirmed.connect(func():
+		if not Inhalte.messung_setzen(not an):
+			Spielzustand.melden(Tx.wahl("Einstellung nicht gespeichert. | Setting could not be saved."), "fehler")
+		_neu())
+	frage.visibility_changed.connect(func():
+		if not frage.visible: frage.queue_free())
+	add_child(frage)
+	frage.popup_centered_clamped(Vector2i(530, 320), 0.94)
+	frage.get_cancel_button().grab_focus()
+
 func _neu() -> void:
 	_bauen.call_deferred()
 
@@ -151,6 +169,11 @@ func _bauen() -> void:
 	hilfe.text = Tx.wahl("Hilfe | Help")
 	hilfe.pressed.connect(func(): _unter("hilfe"))
 	inh.add_child(hilfe)
+	if not Inhalte.mess_url.is_empty():
+		var messung := _zeile("AdBtn", Rect2(178.0, 7.5, 143.0, 21.3))
+		messung.text = Tx.wahl("Messung an | Reporting on") if Inhalte.messung_an() else Tx.wahl("Messung aus | Reporting off")
+		messung.pressed.connect(_messung)
+		inh.add_child(messung)
 	# Linie mit Raute unter dem Kopf
 	var zl := Panel.new()
 	zl.theme_type_variation = "Zierlinie"

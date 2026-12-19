@@ -16,6 +16,7 @@ TESTS=(
   zeitaufgaben
   gegenstaende-angebote
   inhaltswerkstatt
+  inhalte-pruefen
   quest-ablauf-daten
   gegenstaende-register
   fenster_seiten

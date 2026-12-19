@@ -243,3 +243,5 @@ sind in [ROLLBACK.md](ROLLBACK.md) beschrieben.
 ## Weitere Beispiele
 
 [Stufe 5 · Werkstatt, Spielsysteme, gestaffelte Freigabe und Messung](STUFE5.md)
+
+[Stufe 6 · Verwaltung, Überwachung und Geräteabnahme](STUFE6.md)

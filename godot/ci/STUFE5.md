@@ -54,7 +54,7 @@ Keine produktive Telemetrie oder automatische Umschaltung des R2-Speichers.
 ### Zielwert messen
 
 Eine Zeile pro tatsächlich ausgelieferter fachlicher Änderung in einer Kopie von
-`godot/ci/buildquote.csv` pflegen. Stabile Vorgangs-ID und Freigabeprotokoll angeben.
+`godot/ci/buildquote.csv.example` pflegen. Stabile Vorgangs-ID und Freigabeprotokoll angeben.
 Jede betroffene Plattform mit `app`, `paket` oder `server` kennzeichnen, unbetroffene
 mit `-`. Bei mehreren Wegen hat `app` Vorrang, danach `paket`. Auch Fehlerkorrekturen,
 neue Mechaniken und Engine-Updates mitzählen. Keine Aufteilung nach Dateizahl,

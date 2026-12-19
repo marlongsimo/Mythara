@@ -45,6 +45,20 @@ jobs:
       - name: Importieren
         working-directory: godot
         run: timeout 600 "$GODOT" --headless --path . --import > "$RUNNER_TEMP/import.log" 2>&1 || true
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: realtime/package-lock.json
+      - name: Werkstatt und Überwachung
+        run: |
+          npm ci --prefix realtime --include=dev --no-audit --no-fund
+          python3 godot/ci/inhalte_admin_test.py
+          python3 godot/ci/entwurf_pruefen_test.py
+          python3 godot/ci/inhalte_wache_test.py
+          python3 godot/ci/inhalte_collector_test.py
+          python3 godot/ci/inhalte_messung_test.py
+          XDG_DATA_HOME="$(mktemp -d)" timeout 60 "$GODOT" --headless --path godot -s ci/inhalte_einwilligung_test.gd
       - name: Kompatibilität der Inhaltsupdates
         working-directory: godot
         run: |

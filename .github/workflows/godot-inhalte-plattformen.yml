@@ -1,0 +1,62 @@
+name: Godot Inhaltsupdates auf Desktop-Systemen
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - "godot/autoload/Inhalte.gd"
+      - "godot/hud/werte.gd"
+      - "godot/ci/inhalte*"
+      - "godot/ci/pck*.py"
+      - "godot/ci/pakete*"
+      - ".github/workflows/godot-inhalte-plattformen.yml"
+permissions:
+  contents: read
+jobs:
+  abnahme:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-latest
+            archiv: linux.x86_64
+            programm: Godot_v4.6.2-stable_linux.x86_64
+          - os: windows-latest
+            archiv: win64.exe
+            programm: Godot_v4.6.2-stable_win64_console.exe
+          - os: macos-latest
+            archiv: macos.universal
+            programm: Godot.app/Contents/MacOS/Godot
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            godot/autoload/Inhalte.gd
+            godot/hud/werte.gd
+            godot/ci/
+          sparse-checkout-cone-mode: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Godot 4.6.2 laden und lokalen HTTP-Test ausführen
+        shell: bash
+        env:
+          ARCHIV: ${{ matrix.archiv }}
+          PROGRAMM: ${{ matrix.programm }}
+          PYTHONUTF8: "1"
+        run: |
+          set -euo pipefail
+          url="https://github.com/godotengine/godot-builds/releases/download/4.6.2-stable"
+          curl -fsSL --retry 3 "$url/Godot_v4.6.2-stable_$ARCHIV.zip" -o godot-test.zip
+          if [[ "$RUNNER_OS" == macOS ]]; then
+            ditto -x -k godot-test.zip godot-test
+          elif [[ "$RUNNER_OS" == Windows ]]; then
+            python -m zipfile -e godot-test.zip godot-test
+          else
+            unzip -q godot-test.zip -d godot-test
+          fi
+          export GODOT="$(python -c 'import os,pathlib; print((pathlib.Path("godot-test") / os.environ["PROGRAMM"]).resolve())')"
+          python godot/ci/inhalte_geraet_test.py
+          python godot/ci/inhalte_http_test.py

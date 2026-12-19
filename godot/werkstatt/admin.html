@@ -1,0 +1,324 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<title>Riftmere · Inhaltswerkstatt</title>
+<style>
+:root{color-scheme:dark;--bg:#0e1c20;--card:#15282d;--line:#30474b;--fg:#f0ede4;--dim:#abc0c2;--gold:#edca8f;--mint:#90e0bf;--bad:#ffa59a}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.5 system-ui,sans-serif}
+[hidden]{display:none!important}input,button,textarea,select{font:inherit;color:inherit;background:#102126;border:1px solid #456065;border-radius:7px;padding:9px 13px;max-width:100%}
+button{cursor:pointer;background:#20383e;font-size:14px;font-weight:550;transition:background .12s}
+button:hover:enabled{background:#34555a}button:disabled{opacity:.42;cursor:default}
+.primary{background:var(--gold);color:#132126;border-color:transparent}.primary:hover:enabled{background:#ffe0ac}
+:focus-visible{outline:2px solid var(--mint);outline-offset:2px}
+h1,h2,.brand{font-family:Georgia,serif;font-weight:400;margin:0}h1{font-size:clamp(26px,3vw,36px)}h2{font-size:24px}
+p{margin:8px 0}small,.dim{color:var(--dim);font-size:13px}.eyebrow{font-size:11px;font-weight:700;letter-spacing:2px;color:var(--gold);text-transform:uppercase}
+.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.spread{justify-content:space-between}.grow{flex:1;min-width:0}
+header{padding:16px 3vw;background:#13272c;border-bottom:1px solid var(--line)}
+.brand{font-size:25px;letter-spacing:1px}.brand svg{width:30px;height:36px;color:var(--gold)}
+.badge{color:var(--mint);border:1px solid #356053;background:#163931;border-radius:20px;padding:5px 12px;font-size:12px}
+#login{width:min(440px,92%);margin:12vh auto 0;background:linear-gradient(150deg,#1d3940,var(--card));border:1px solid #415d5f;border-radius:16px;padding:32px;box-shadow:0 20px 70px #0003}
+#login input,#login button{width:100%;margin:8px 0 14px;padding:12px}#login label{display:block;margin-top:24px}
+#app{padding:22px 3vw;max-width:1700px;margin:auto}
+.layout{display:grid;grid-template-columns:clamp(230px,23vw,320px) minmax(0,1fr);gap:18px;margin:17px 0}
+.panel,dialog{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px;min-width:0}
+#tables{max-height:calc(100vh - 337px);overflow:auto;margin-top:10px;min-height:180px}
+#tables button{width:100%;text-align:left;overflow-wrap:anywhere;padding:10px;background:transparent;border-color:transparent}
+#tables button:hover,#tables [aria-current=true],button[aria-pressed=true]{background:#24474b!important;border-color:#487373;color:var(--mint)}
+#tables .changed:before{content:'● ';color:var(--gold)}
+#filter{width:100%;margin-top:12px}#title,#file,#crumbs button,.key{overflow-wrap:anywhere}
+#file{font:12px/1.7 ui-monospace,monospace}#crumbs{gap:4px;margin:15px 0}
+#crumbs button,.link{background:none;border:none;color:var(--mint);padding:5px}
+#items{max-height:49vh;overflow:auto;margin:12px 0;border-top:1px solid var(--line)}
+.item{display:grid;align-items:center;grid-template-columns:minmax(90px,1fr) minmax(95px,2fr) auto;gap:14px;padding:11px 4px;border-bottom:1px solid var(--line)}
+.key{justify-self:start;text-align:left;font-family:ui-monospace,monospace;font-size:13px}
+.preview{color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:14px}
+.item button{padding:6px 9px}.danger,.error{color:var(--bad)}.ok{color:var(--mint)}
+textarea,pre{font:14px/1.6 ui-monospace,monospace;tab-size:2;width:100%;white-space:pre-wrap;overflow-wrap:anywhere}
+textarea{height:50vh;resize:vertical;margin:12px 0}pre{max-height:54vh;overflow:auto}
+dialog{color:inherit;width:min(760px,94vw);padding:24px}dialog::backdrop{background:#041013cb}
+dialog textarea{height:32vh}dialog input{width:100%}dialog label{display:block;margin-top:12px}
+#notice{white-space:pre-wrap;overflow-wrap:anywhere;max-height:10em;overflow:auto;margin-top:10px}
+#status{font-size:13px;color:var(--gold)}#actions{margin-top:14px}
+@media(max-width:850px){.layout{grid-template-columns:minmax(0,1fr)}#tables{max-height:150px;min-height:0}.panel{padding:14px}.item{grid-template-columns:1fr 1fr}.item .row{grid-column:span 2}#login{margin-top:6vh}#items{max-height:none}}
+</style>
+</head>
+<body>
+<header class="row spread">
+<div class="row brand"><svg viewBox="0 0 32 40" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M16 2 30 20 16 38 2 20Z M16 9 23 19 10 26 16 9ZM16 31 16 23"/></svg>Riftmere</div>
+<div class="row"><span class="badge">Entwurfsmodus · Kein Livezugriff</span><button hidden id="logout">Abmelden</button></div>
+</header>
+<form id="login" autocomplete="off">
+<div class="eyebrow">Verwaltung</div>
+<h1>Inhaltswerkstatt</h1>
+<p class="dim">Spieldaten bearbeiten, Änderungen prüfen und als Patch exportieren.</p>
+<label for="token">Zugangsschlüssel</label>
+<input id="token" type="password" required autocomplete="off" spellcheck="false" autofocus>
+<button class="primary" id="connect">Verbinden</button>
+<small>Der Schlüssel bleibt nur bis zum Abmelden oder Neuladen im Arbeitsspeicher dieser Seite.</small>
+<p role="alert" id="loginError" class="error"></p>
+</form>
+<main id="app" hidden>
+<div class="row spread">
+<div><div class="eyebrow" id="revision"></div><h1>Inhaltswerkstatt</h1></div>
+<div class="row" id="commands">
+<button id="save" class="primary">Entwurf speichern</button>
+<button id="check">Prüfen</button>
+<button id="export">Patch exportieren</button>
+</div></div>
+<div class="row spread" id="actions"><span id="status"></span>
+<div class="row"><button id="metrics">Rollout-Status</button><button id="refresh">Neu laden</button><button id="discard" class="danger">Entwurf verwerfen</button></div></div>
+<div id="notice" role="status" aria-live="polite"></div>
+<div class="layout">
+<aside class="panel">
+<div class="row spread"><strong>Tabellen</strong><small id="count"></small></div>
+<input type="search" id="filter" aria-label="Tabellen filtern" placeholder="Tabellen filtern …">
+<nav id="tables" aria-label="Tabellen"></nav>
+</aside>
+<section class="panel" id="editor">
+<div class="row spread">
+<div class="grow"><h2 id="title"></h2><div class="dim" id="file"></div></div>
+<div class="row"><button id="tree">Struktur</button><button id="raw">JSON</button></div></div>
+<div id="structure">
+<nav class="row" id="crumbs" aria-label="Datenpfad"></nav>
+<div class="row">
+<input class="grow" id="search" type="search" aria-label="Einträge filtern" placeholder="Schlüssel oder Werte suchen …">
+<button id="add">+ Hinzufügen</button>
+</div>
+<div id="items"></div>
+<div class="row spread"><small id="total"></small><div class="row"><button id="prev">Zurück</button><button id="next">Weiter</button></div></div>
+</div>
+<div id="source" hidden>
+<textarea id="json" aria-label="JSON der Tabelle" spellcheck="false" autocapitalize="off" autocomplete="off" wrap="off"></textarea>
+<div class="row spread"><span id="syntax" role="status"></span><button id="format">Formatieren</button></div>
+</div>
+<div class="row spread" style="margin-top:18px"><button id="reset">Tabelle zurücksetzen</button><button id="download">JSON herunterladen</button></div>
+</section>
+</div>
+<small>„Prüfen“ und „Patch exportieren“ verwenden den gespeicherten Stand. Beim Speichern wird nur der Entwurf geändert. Die Veröffentlichung erfolgt außerhalb der Werkstatt.</small>
+</main>
+<dialog id="modal" aria-labelledby="modalTitle">
+<form id="entry">
+<h2 id="modalTitle"></h2>
+<label id="keyLabel">Schlüssel<input id="key" spellcheck="false" autocomplete="off"></label>
+<label>Wert als JSON<textarea id="value" required spellcheck="false"></textarea></label>
+<small>Text in Anführungszeichen, Zahl, true, false, null, Objekt { } oder Liste [ ].</small>
+<p class="error" id="inputError" role="alert"></p>
+<div class="row spread"><button type="button" id="cancel">Abbrechen</button><button class="primary">Übernehmen</button></div>
+</form></dialog>
+<dialog id="result" aria-labelledby="resultTitle"><h2 id="resultTitle">Prüfbericht</h2><pre id="report"></pre><button id="closeReport">Schließen</button></dialog>
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const show=(id,on)=>$(id).hidden=!on;
+const say=(id,s)=>$(id).textContent=s;
+const pretty=x=>JSON.stringify(x,null,2);
+const object=x=>x!==null&&typeof x==="object";
+const label=p=>p==="realtime/server/spielschalter.beispiel.json"?"Spielschalter · Vorlage":p.split("/").pop().replace(/\.json$/,"").replaceAll("_"," ").replace(/^./,s=>s.toUpperCase());
+const item=(tag,s,klass="")=>{const el=document.createElement(tag);el.className=klass;el.textContent=s;return el};
+const action=(s,fn,klass="")=>{const b=item("button",s,klass);b.onclick=fn;return b};
+let token="", stand=null, file="", path=[], raw=false, page=0, busy=false, originalKey=null;
+const changes=new Map(), invalid=new Map(), size=50;
+function parse(s){
+  let fields=0;
+  const v=JSON.parse(s,(k,x)=>{
+    if(object(x)&&!Array.isArray(x))fields+=Object.keys(x).length;
+    if(typeof x==="number"&&(!Number.isFinite(x)||(Number.isInteger(x)&&!Number.isSafeInteger(x))))throw Error("Zahl außerhalb des sicheren Bereichs.");
+    return x;
+  });
+  // JSON.parse behält bei doppelten Schlüsseln still den letzten Wert.
+  // Nur vollständige String-Tokens vor einem Doppelpunkt als Schlüssel zählen.
+  for(const token of s.matchAll(/"(?:[^"\\]|\\.)*"(\s*:)?/g))if(token[1])fields--;
+  if(fields!==0)throw Error("Doppelter Schlüssel im JSON. Bitte jeden Namen je Objekt nur einmal verwenden.");
+  return v;
+}
+function data(){return changes.has(file)?parse(changes.get(file)):stand.dateien[file]}
+function node(root=data()){return path.reduce((o,k)=>o[k],root)}
+function notice(s,bad=false){$("notice").className=bad?"error":"ok";say("notice",s)}
+function valid(){
+  if(!stand)return;
+  say("status",(stand.entwurf?"Gespeicherter Entwurf":"Ausgangsstand")+" · "+(changes.size?changes.size+" lokal geändert":"Keine lokalen Änderungen")+(invalid.size?" · "+invalid.size+" mit JSON-Fehler":""));
+  $("save").disabled=!changes.size||!!invalid.size;
+  $("check").disabled=!!changes.size;
+  $("export").disabled=!!changes.size||!stand.entwurf||!checked||checked!==stand.revision;
+  $("discard").disabled=!stand.entwurf||!!changes.size;
+  $("reset").disabled=!changes.has(file);
+  $("download").disabled=invalid.has(file);
+  $("tree").disabled=invalid.has(file);
+  $("format").disabled=invalid.has(file);
+  $("syntax").className=invalid.has(file)?"error":"ok";
+  say("syntax",invalid.get(file)||"JSON syntaktisch gültig");
+}
+function edit(s){
+  invalid.delete(file);
+  try{
+    const v=parse(s);
+    if(!object(v)||Array.isArray(v)!==Array.isArray(stand.dateien[file]))throw Error("Den Typ der Tabelle beibehalten.");
+    if(JSON.stringify(v)===JSON.stringify(stand.dateien[file]))changes.delete(file);
+    else changes.set(file,s);
+  }catch(e){invalid.set(file,e.message);changes.set(file,s)}
+  notice("");valid();tables();
+}
+function tables(){
+  const q=$("filter").value.trim().toLowerCase();
+  const names=Object.keys(stand.dateien).sort().filter(p=>(p+" "+label(p)).toLowerCase().includes(q));
+  say("count",names.length);$("tables").replaceChildren();
+  for(const p of names){
+    const b=action(label(p),()=>{file=p;raw=invalid.has(file);render()},changes.has(p)?"changed":"");
+    b.title=p;b.setAttribute("aria-current",String(p===file));
+    if(invalid.has(p))b.classList.add("error");
+    $("tables").append(b);
+  }
+  if(!names.length)$("tables").append(item("p","Keine Treffer","dim"));
+}
+function render(){
+  path=[];page=0;$("search").value="";
+  tables();valid();show("editor",!!file);
+  if(!file)return;
+  say("title",label(file));say("file",file);
+  show("source",raw);show("structure",!raw);
+  $("tree").setAttribute("aria-pressed",String(!raw));$("raw").setAttribute("aria-pressed",String(raw));
+  if(raw)$("json").value=changes.get(file)??pretty(data());
+  else draw();
+}
+function go(parts){path=parts;page=0;$("search").value="";draw()}
+function draw(){
+  const obj=node(), list=Array.isArray(obj), query=$("search").value.trim().toLowerCase();
+  $("crumbs").replaceChildren(action("Tabelle",()=>go([])));
+  path.forEach((k,i)=>$("crumbs").append("›",action(k,()=>go(path.slice(0,i+1)))));
+  const keys=Object.keys(obj).filter(k=>!query||k.toLowerCase().includes(query)||JSON.stringify(obj[k]).toLowerCase().includes(query));
+  page=Math.min(page,Math.max(0,Math.ceil(keys.length/size)-1));
+  const start=page*size;
+  $("items").replaceChildren();$("items").scrollTop=0;
+  if(!keys.length)$("items").append(item("p",query?"Keine passenden Einträge.":"Noch keine Einträge. Mit „Hinzufügen“ beginnen.","dim"));
+  for(const k of keys.slice(start,start+size)){
+    const row=item("div","","item"), v=obj[k], group=object(v);
+    const key=list?"["+k+"]":k||'""';
+    const name=group?action(key+" ›",()=>go([...path,k]),"key link"):item("span",key,"key");
+    const hint=group?(Array.isArray(v)?"Liste":"Objekt")+" · "+Object.keys(v).length+"  "+String(v.name??v.titel??v.id??""):JSON.stringify(v);
+    const buttons=item("div","","row");
+    buttons.append(action("Bearbeiten",()=>openEntry(k)),action("Löschen",()=>{
+      if(!confirm("Eintrag „"+key+"“ lokal löschen?"))return;
+      const root=structuredClone(data()), target=node(root);
+      if(list)target.splice(Number(k),1);else delete target[k];
+      edit(pretty(root));draw();
+    },"danger"));
+    row.append(name,item("span",hint,"preview"),buttons);
+    $("items").append(row);
+  }
+  say("total",keys.length?(start+1)+"–"+Math.min(keys.length,start+size)+" von "+keys.length:"0 Einträge");
+  $("prev").disabled=!page;$("next").disabled=start+size>=keys.length;
+}
+function openEntry(k=null){
+  originalKey=k;
+  const obj=node(), list=Array.isArray(obj);
+  say("modalTitle",k===null?"Eintrag hinzufügen":"Eintrag bearbeiten");
+  show("keyLabel",!list);$("key").value=k??"";$("key").required=!list;
+  $("value").value=k===null?"{}":pretty(obj[k]);say("inputError","");
+  $("modal").showModal();
+}
+$("entry").onsubmit=e=>{
+  e.preventDefault();
+  try{
+    const v=parse($("value").value),root=structuredClone(data()),target=node(root),k=$("key").value;
+    if(Array.isArray(target)){
+      if(originalKey===null)target.push(v);else target[originalKey]=v;
+    }else{
+      if(!k.trim())throw Error("Schlüssel fehlt.");
+      if(k!==originalKey&&Object.hasOwn(target,k))throw Error("Schlüssel bereits vorhanden.");
+      if(originalKey!==null&&originalKey!==k)delete target[originalKey];
+      Object.defineProperty(target,k,{value:v,enumerable:true,configurable:true,writable:true});
+    }
+    edit(pretty(root));$("modal").close();draw();
+  }catch(e){say("inputError",e.message)}
+};
+let checked="";
+async function api(url,method="GET",body=null){
+  const headers={Authorization:"Bearer "+token};
+  if(body)headers["Content-Type"]="application/json";
+  const r=await fetch("/api/"+url,{method,headers,body:body?JSON.stringify(body):undefined,credentials:"omit",cache:"no-store",redirect:"error",referrerPolicy:"no-referrer"});
+  if(!r.ok){
+    const x=await r.json().catch(()=>({}));
+    throw Error(x.fehler||"Anfrage fehlgeschlagen (HTTP "+r.status+").");
+  }
+  return url.startsWith("patch?")?r.text():r.json();
+}
+async function run(fn){
+  if(busy)return;
+  busy=true;$("app").inert=true;$("logout").disabled=true;$("connect").disabled=true;
+  notice("Anfrage läuft …");say("loginError","");
+  try{await fn()}
+  catch(e){if(stand)notice(e.message,true);else{token="";say("loginError",e.message)}}
+  finally{busy=false;$("app").inert=false;$("logout").disabled=false;$("connect").disabled=false;valid()}
+}
+function load(s){
+  if(!s||typeof s.revision!=="string"||!object(s.dateien)||Array.isArray(s.dateien))throw Error("Ungültige Antwort vom Server.");
+  stand=s;checked="";changes.clear();invalid.clear();
+  if(!Object.hasOwn(s.dateien,file))file=Object.keys(s.dateien).sort()[0]||"";
+  say("revision","Revision "+s.revision.slice(0,12));
+  show("login",false);show("app",true);show("logout",true);
+  render();notice("");
+}
+function download(name,s,type){
+  const url=URL.createObjectURL(new Blob([s],{type})),a=document.createElement("a");
+  a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),5000);
+}
+function report(title,body){say("resultTitle",title);say("report",body);$("result").showModal()}
+function mayLeave(){return !changes.size||confirm("Lokale, ungespeicherte Änderungen verwerfen?")}
+$("login").onsubmit=e=>{
+  e.preventDefault();if(busy)return;
+  token=$("token").value.trim();$("token").value="";
+  if(!token){say("loginError","Zugangsschlüssel fehlt.");return}
+  run(async()=>load(await api("stand")));
+};
+$("logout").onclick=()=>{if(mayLeave()){token="";changes.clear();location.reload()}};
+$("filter").oninput=tables;
+$("search").oninput=()=>{page=0;draw()};
+$("prev").onclick=()=>{page--;draw()};
+$("next").onclick=()=>{page++;draw()};
+$("add").onclick=()=>openEntry();
+$("cancel").onclick=()=>$("modal").close();
+$("closeReport").onclick=()=>$("result").close();
+$("raw").onclick=()=>{raw=true;render()};
+$("tree").onclick=()=>{raw=false;render()};
+$("json").oninput=e=>edit(e.target.value);
+$("format").onclick=()=>{$("json").value=pretty(data());edit($("json").value)};
+$("reset").onclick=()=>{
+  if(confirm("Lokale Änderungen an dieser Tabelle verwerfen?")){
+    changes.delete(file);invalid.delete(file);render();notice("Tabelle zurückgesetzt.");
+  }
+};
+$("download").onclick=()=>download(file.split("/").pop(),pretty(data())+"\n","application/json");
+$("refresh").onclick=()=>{if(mayLeave())run(async()=>load(await api("stand")))};
+$("save").onclick=()=>run(async()=>{
+  const dateien=Object.fromEntries([...changes].map(([p,s])=>[p,parse(s)]));
+  load(await api("entwurf","PUT",{revision:stand.revision,dateien}));
+  notice("Entwurf gespeichert. Bitte den neuen Stand prüfen.");
+});
+$("discard").onclick=()=>{
+  if(confirm("Gespeicherten Entwurf mit allen Tabellen endgültig verwerfen?"))run(async()=>{
+    load(await api("entwurf","DELETE",{revision:stand.revision}));notice("Entwurf verworfen.");
+  });
+};
+$("check").onclick=()=>run(async()=>{
+  checked="";
+  const result=await api("pruefen","POST",{revision:stand.revision});
+  if(typeof result.bericht!=="string")throw Error("Prüfbericht fehlt.");
+  checked=stand.revision;notice("Prüfung abgeschlossen.");report("Prüfbericht",result.bericht);
+});
+$("export").onclick=()=>run(async()=>{
+  if(!checked||checked!==stand.revision||changes.size)throw Error("Bitte den gespeicherten Stand zuerst prüfen.");
+  const text=await api("patch?revision="+encodeURIComponent(stand.revision));
+  download("riftmere.patch",text,"text/plain");notice("Patch heruntergeladen.");
+});
+$("metrics").onclick=()=>run(async()=>{
+  const {messungen}=await api("status");
+  const lines=messungen.map(x=>[x.plattform+" · "+x.version+" · "+x.status,
+    "Rollout: "+x.rollout+" · Starts: "+x.starts+" · Fehler: "+x.fehler+" · "+x.zeit].join("\n"));
+  notice("");report("Rollout-Status",lines.join("\n\n")||"Noch keine Messungen vorhanden.");
+});
+window.addEventListener("beforeunload",e=>{if(changes.size){e.preventDefault();e.returnValue=""}});
+</script>
+</body></html>

@@ -97,6 +97,7 @@ jobs:
         working-directory: godot
         env:
           ASSET_BASIS: ${{ vars.ASSET_BASIS }}
+          INHALTE_MESS_URL: ${{ vars.INHALTE_MESS_URL }}
         run: bash ci/basis_schreiben.sh
       - uses: actions/cache/restore@v4
         if: github.ref == 'refs/heads/feature/realtime-engine' && inputs.quelle == 'feature/realtime-engine'

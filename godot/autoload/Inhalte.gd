@@ -34,7 +34,7 @@ func _init() -> void:
 	if vp != "" and not vp.begins_with("ende"):
 		vorher_phase = vp.strip_edges()
 	phase("start")
-	_basis_lesen()
+	_basis_lesen(true)
 	_basis_manifest_lesen()
 	_lokal_einhaengen()
 	_basis_lesen()   # ein eingehängtes Paket (client_daten) kann eine neue Adresse bringen (Umzug der Domain ohne App-Build)
@@ -48,12 +48,73 @@ func _basis_manifest_lesen() -> void:
 		for p in j.get("pakete", []):
 			basis_pakete[String(p["name"])] = String(p["sha256"])
 
-func _basis_lesen() -> void:
+func _basis_lesen(aus_build := false) -> void:
 	var f := FileAccess.open("res://daten/inhalte_basis.json", FileAccess.READ)
 	if f:
 		var j = JSON.parse_string(f.get_as_text())
 		if j is Dictionary and String(j.get("basis", "")) != "":
 			basis = String(j["basis"]).rstrip("/")
+			# Ein nachgeladenes Paket darf das Messziel nicht ändern.
+			if aus_build and _messziel_gueltig(j.get("mess_url")):
+				mess_url = j.mess_url
+				_messung_an = _json_lesen(EINWILLIGUNG) == mess_url
+
+## Freiwillige Startmessung. Nur der Ausgang des Inhaltsupdates, keine Absturzdiagnose.
+const EINWILLIGUNG := LOKAL + "messung.json"
+var mess_url := ""
+var _messung_an := false
+var _gemeldet := {}
+var _anfragen: Array[HTTPRequest] = []
+
+func _messziel_gueltig(url) -> bool:
+	if not url is String or url != url.strip_edges():
+		return false
+	if RegEx.create_from_string("^https://[a-zA-Z0-9.-]+(:[0-9]{1,5})?/inhalte/messung$").search(url):
+		return true
+	# Nur nicht exportierte Tests dürfen unverschlüsselt an die lokale Testinstanz senden.
+	return OS.has_feature("editor") and "messung-test" in OS.get_cmdline_user_args() and RegEx.create_from_string("^http://(127[.]0[.]0[.]1|localhost):[0-9]{1,5}/inhalte/messung$").search(url) != null
+
+func messung_an() -> bool:
+	return _messung_an
+
+func messung_setzen(an: bool) -> bool:
+	if an and mess_url.is_empty():
+		return false
+	if not an:
+		_messung_an = false
+		for anfrage in _anfragen:
+			anfrage.cancel_request()
+			anfrage.queue_free()
+		_anfragen.clear()
+	var f := FileAccess.open(EINWILLIGUNG, FileAccess.WRITE)
+	if not f or not f.store_string(JSON.stringify(mess_url if an else "")):
+		return false
+	f.close()
+	_messung_an = an
+	return true
+
+func _messergebnis(versuch: Dictionary) -> void:
+	if not _messung_an or versuch.is_empty() or abbruch or spaeter or not _messziel_gueltig(mess_url):
+		return
+	var kennung := "%s/%d" % [versuch.version, versuch.rollout]
+	if _gemeldet.has(kennung):
+		return
+	_gemeldet[kennung] = true
+	# Eigener Request ohne Warten, Umleitungen oder Wiederholung. Fehler ändern den Spielstart nicht.
+	var r := HTTPRequest.new()
+	r.timeout = 3.0
+	r.max_redirects = 0
+	r.body_size_limit = 1024
+	r.accept_gzip = false
+	add_child(r)
+	_anfragen.append(r)
+	r.request_completed.connect(func(_res, _code, _header, _daten):
+		_anfragen.erase(r)
+		r.queue_free())
+	var daten := {"plattform": plattform, "version": versuch.version, "rollout": versuch.rollout, "ergebnis": "ok" if letzter_fehler.is_empty() else "fehler"}
+	if r.request(mess_url, ["Content-Type: application/json"], HTTPClient.METHOD_POST, JSON.stringify(daten)) != OK:
+		_anfragen.erase(r)
+		r.queue_free()
 
 ## Absturz-Marker: schreibt vor einem riskanten Schritt die Phase samt Speicherstand (sofort geschrieben, übersteht einen Absturz)
 func phase(t: String) -> void:
@@ -266,7 +327,9 @@ func aktualisieren(frage: Callable = Callable()) -> void:
 	spaeter = false
 	letzter_fehler = ""
 	abbruch = false
-	await _aktualisieren(frage)
+	var versuch := {}
+	await _aktualisieren(frage, versuch)
+	_messergebnis(versuch)
 	if abbruch:
 		letzter_fehler = "abgebrochen"
 	abbruch = false
@@ -276,7 +339,7 @@ func aktualisieren(frage: Callable = Callable()) -> void:
 	if neustart_noetig:
 		diag_zeile += " · Neustart nötig"
 
-func _aktualisieren(frage: Callable) -> void:
+func _aktualisieren(frage: Callable, versuch: Dictionary) -> void:
 	if not aktiv():
 		diag_zeile = "Inhalte: aus"
 		return
@@ -337,6 +400,11 @@ func _aktualisieren(frage: Callable) -> void:
 			return
 	if abbruch:
 		return
+	# Erst nach Gruppenauswahl, erfolgreicher Kompatibilitätsprüfung und Zustimmung zum Update.
+	var anteil := int(zeiger.get("rollout", 100))
+	if _messung_an and plattform in ["android", "ios", "windows", "macos"] and anteil > 0 and anteil < 100 and RegEx.create_from_string("^[0-9]{14}(-[a-f0-9]{7,40})?$").search(zeiger.version):
+		versuch.version = zeiger.version
+		versuch.rollout = anteil
 	# Downloads parallel (PARALLEL gleichzeitig); Fortschritt = Summe der bisher geladenen Bytes
 	var geladen := {}          # Paketname → Bytes bisher
 	var zustand := {"fehler": "", "aktiv": 0, "naechstes": 0}

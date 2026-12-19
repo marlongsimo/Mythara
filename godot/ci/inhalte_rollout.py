@@ -76,6 +76,11 @@ def bewerten(d, pl, v, anteil, seit):
     fordere(zahl(d.get("zeit"), jetzt) and d["zeit"] >= max(seit, jetzt - 900),
             "Messung vor Stufenbeginn, veraltet oder aus der Zukunft")
     n = d.get("starts")
+    if d.get("quelle") == "client":
+        fordere(zahl(n, 2**63 - 1) and zahl(d.get("fehler"), n) and d.get("abstuerze") is None,
+                "Ungültige Clientmessung")
+        # Freiwillige, unbestätigte Meldungen sind nur ein Warnsignal.
+        return "warnung" if n >= 100 and 100*d["fehler"] >= 5*n else "abwarten"
     fordere(zahl(n, 2**63 - 1) and all(zahl(d.get(k), n) for k in ("fehler", "abstuerze")),
             "Ungültige Zählwerte")
     if n < 100:
@@ -123,7 +128,10 @@ def ausfuehren(root, pl, v, aktion, quelle=None, rollout=None, messung=None):
             fordere(aktion == "check" and quelle is None and messung is not None, "--messung fehlt")
             anteil = bisher.get("rollout")
             fordere(bisher["version"] == v and zahl(anteil, 100), "Falscher Live-Stand")
-            status = bewerten(json.loads(messung.read_bytes()), pl, v, anteil, int(aktuell.stat().st_mtime))
+            daten = json.loads(messung.read_bytes())
+            status = bewerten(daten, pl, v, anteil, int(aktuell.stat().st_mtime))
+            if daten.get("quelle") == "client":
+                return status
             if status == "rollback":
                 basis, _ = lesen(live, pl, alt, stand["basis_sha"])
                 schreiben(aktuell, zeiger(basis, rollback=True))

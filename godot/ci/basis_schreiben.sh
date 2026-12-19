@@ -4,7 +4,20 @@
 # „client_daten“ (ci/pakete.json): so kann ein späterer Umzug der Domain per Paket ausgeliefert werden, ohne neuen App-Build (Inhalte.gd liest sie nach dem Einhängen neu).
 set -euo pipefail
 if [ -n "${ASSET_BASIS:-}" ]; then
-  echo "{\"basis\": \"${ASSET_BASIS%/}/godot\"}" > daten/inhalte_basis.json
+  python3 - <<'PYTHON'
+import json, os
+from urllib.parse import urlsplit
+basis = {"basis": os.environ["ASSET_BASIS"].rstrip("/") + "/godot"}
+url = os.environ.get("INHALTE_MESS_URL")
+if url:
+    teile = urlsplit(url)
+    if (teile.scheme != "https" or not teile.hostname or teile.username is not None
+            or teile.query or teile.fragment or teile.path != "/inhalte/messung"):
+        raise SystemExit("INHALTE_MESS_URL muss eine öffentliche HTTPS-Adresse mit Pfad /inhalte/messung sein")
+    basis["mess_url"] = url
+with open("daten/inhalte_basis.json", "w", encoding="utf8") as f:
+    json.dump(basis, f)
+PYTHON
   echo "Inhalte-Basis: ${ASSET_BASIS%/}/godot"
 else
   echo "ASSET_BASIS fehlt – die App lädt keine Inhalte nach"

@@ -172,6 +172,7 @@ jobs:
         working-directory: godot
         env:
           ASSET_BASIS: ${{ vars.ASSET_BASIS }}
+          INHALTE_MESS_URL: ${{ vars.INHALTE_MESS_URL }}
         run: bash ci/basis_schreiben.sh
       - name: Gradle-Vorlage für die AAB einrichten
         working-directory: godot
