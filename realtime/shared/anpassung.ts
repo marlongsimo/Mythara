@@ -9,9 +9,10 @@
  *  gegner.json { "<art>": { lp?, tempo?, v2?: { geschick?, staerke?, fernkampf?, magie?, defense?, angriffBonus?, staerkeBonus?, ticks?, abwehr?: { nah?, fern?, magie? } }, widerstand?: { nah?, fern?, magie? } } }
  *  beute.json  { "<art>": { "<gegenstand>": { chance?, anzahl? } } }   (ändert vorhandene Würfe; chance in Prozent 0–100, anzahl [min, max])
  *  laeden.json { "<ladenId>": { "<gegenstand>": { preis? } } }          (ändert vorhandene Waren)
+ *  regeln.json { "<bereich>": { "<feld>": … } }                          (Spielregel-Zahlen aus shared/regeln.ts, je Bereich eigene Felder, z. B. jagd.neuKosten)
  * Werkzeug zum Übernehmen in die TS-Daten: werkzeug/anpassung_uebernehmen.mjs.
  */
-export type AnpassungsDatei = "gegner" | "beute" | "laeden";
+export type AnpassungsDatei = "gegner" | "beute" | "laeden" | "regeln";
 export interface AnpassungsMeldung { pfad: string; text: string }
 export interface AnpassungsEintrag { pfad: string[]; wert: unknown; ts: unknown }
 type Rahmen = { min: number; max: number; ganz?: boolean; paar?: boolean };
@@ -23,7 +24,9 @@ export const ANPASSUNG_FELDER: Record<AnpassungsDatei, Record<string, unknown>> 
   gegner: { lp: R(1, 1e6, true), tempo: R(0.1, 20), v2: { geschick: R(0, 1000, true), staerke: R(0, 1000, true), fernkampf: R(0, 1000, true), magie: R(0, 1000, true), defense: R(0, 1000, true),
     angriffBonus: R(-200, 1000, true), staerkeBonus: R(-200, 1000, true), ticks: R(1, 40, true), abwehr: ABWEHR }, widerstand: WIDER },
   beute: { chance: R(0.000001, 100) /* Prozent, wie im Spiel (Sim: zf() × 100 < chance) */, anzahl: { min: 1, max: 1e6, ganz: true, paar: true } as Rahmen },
-  laeden: { preis: R(0, 1e9, true) } };
+  laeden: { preis: R(0, 1e9, true) },
+  /** 19.12. Spielregeln (shared/regeln.ts): hier stehen die Bereiche selbst – jeder hat eigene Felder */
+  regeln: { jagd: { neuKosten: R(0, 1e6, true) } } };
 const istRahmen = (x: unknown): x is Rahmen => !!x && typeof x === "object" && "min" in (x as object) && "max" in (x as object);
 const gleich = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
 
@@ -35,7 +38,7 @@ export function anpassungFlach(datei: AnpassungsDatei, json: unknown): { eintrae
     if (!inhalt || typeof inhalt !== "object" || Array.isArray(inhalt)) { fehler.push({ pfad: id, text: "Erwartet ein Objekt. | Expected an object." }); continue; }
     const geh = (o: Record<string, unknown>, felder: Record<string, unknown>, pfad: string[]) => {
       for (const [k, v] of Object.entries(o)) { const p = [...pfad, k];
-        if (datei !== "gegner" && pfad.length === 1) { /* Beute/Läden: zweite Ebene ist der Gegenstand */
+        if ((datei === "beute" || datei === "laeden") && pfad.length === 1) { /* Beute/Läden: zweite Ebene ist der Gegenstand */
           if (!v || typeof v !== "object" || Array.isArray(v)) { fehler.push({ pfad: p.join("."), text: "Erwartet ein Objekt je Gegenstand. | Expected an object per item." }); continue; }
           geh(v as Record<string, unknown>, felder, p); continue; }
         const F = felder[k]; if (F === undefined) { fehler.push({ pfad: p.join("."), text: `Unbekanntes Feld „${k}“. | Unknown field "${k}".` }); continue; }
@@ -43,6 +46,8 @@ export function anpassungFlach(datei: AnpassungsDatei, json: unknown): { eintrae
           eintraege.push({ pfad: p, wert: e.wert, ts: e.ts }); continue; }
         if (!v || typeof v !== "object" || Array.isArray(v)) { fehler.push({ pfad: p.join("."), text: "Erwartet ein Objekt. | Expected an object." }); continue; }
         geh(v as Record<string, unknown>, F as Record<string, unknown>, p); } };
+    if (datei === "regeln") { const F = ANPASSUNG_FELDER.regeln[id]; if (!F) { fehler.push({ pfad: id, text: `Unbekannter Bereich „${id}“. | Unknown section "${id}".` }); continue; }
+      geh(inhalt as Record<string, unknown>, F as Record<string, unknown>, [id]); continue; }
     geh(inhalt as Record<string, unknown>, ANPASSUNG_FELDER[datei], [id]); }
   return { eintraege, fehler }; }
 
@@ -51,6 +56,8 @@ type Zugriff = { lesen: () => unknown; schreiben: (v: unknown) => void } | { feh
 function zugriff(datei: AnpassungsDatei, quelle: Record<string, unknown>, pfad: string[]): Zugriff {
   const [id, ...rest] = pfad, O = quelle[id] as Record<string, unknown> | undefined;
   if (!O) return { fehler: `Unbekannte Id „${id}“ (verwaist). | Unknown id "${id}" (orphaned).` };
+  if (datei === "regeln") { const k = rest[rest.length - 1]; if (rest.length !== 1 || !(k in O)) return { fehler: `„${id}“ hat kein Feld „${rest.join(".")}“. | "${id}" has no field "${rest.join(".")}".` };
+    return { lesen: () => O[k], schreiben: (v) => { O[k] = v; } }; }
   if (datei === "gegner") { let o: Record<string, unknown> = O; for (const k of rest.slice(0, -1)) { const n = o[k]; if (!n || typeof n !== "object") return { fehler: `„${id}“ hat kein „${rest.slice(0, -1).join(".")}“. | "${id}" has no "${rest.slice(0, -1).join(".")}".` }; o = n as Record<string, unknown>; }
     const k = rest[rest.length - 1], vorgabe = rest[0] === "widerstand" ? 1 : rest[0] === "v2" ? 0 : undefined; /* fehlt: Widerstand 1, v2-Werte 0 */
     if (!(k in o) && vorgabe === undefined) return { fehler: `„${id}“ hat kein Feld „${rest.join(".")}“. | "${id}" has no field "${rest.join(".")}".` };
@@ -66,14 +73,14 @@ function zugriff(datei: AnpassungsDatei, quelle: Record<string, unknown>, pfad: 
   return { lesen: () => Wa[0].preis, schreiben: (v) => { for (const w of Wa) w.preis = v as number; } }; }
 
 /** Grundwerte (TS) der angewendeten Pfade: Datei → Pfad → TS-Wert */
-export const ANPASSUNG_BASIS: Record<AnpassungsDatei, Map<string, unknown>> = { gegner: new Map(), beute: new Map(), laeden: new Map() };
+export const ANPASSUNG_BASIS: Record<AnpassungsDatei, Map<string, unknown>> = { gegner: new Map(), beute: new Map(), laeden: new Map(), regeln: new Map() };
 const tsWert = (datei: AnpassungsDatei, z: { lesen: () => unknown }, pfad: string) => (ANPASSUNG_BASIS[datei].has(pfad) ? ANPASSUNG_BASIS[datei].get(pfad) : z.lesen());
 
 /** Prüfen (Werkstatt beim Speichern, CI): Fehler blockieren, Warnungen nicht */
 export function anpassungPruefen(datei: AnpassungsDatei, json: unknown, quelle: Record<string, unknown>): { ok: boolean; fehler: AnpassungsMeldung[]; warnungen: AnpassungsMeldung[] } {
   const { eintraege, fehler } = anpassungFlach(datei, json), warnungen: AnpassungsMeldung[] = [];
   for (const E of eintraege) { const p = E.pfad.join("."), z = zugriff(datei, quelle, E.pfad); if ("fehler" in z) { fehler.push({ pfad: p, text: z.fehler }); continue; }
-    const F = (() => { let f: unknown = ANPASSUNG_FELDER[datei]; for (const k of datei === "gegner" ? E.pfad.slice(1) : E.pfad.slice(2)) f = (f as Record<string, unknown>)[k]; return f as Rahmen; })();
+    const F = (() => { let f: unknown = ANPASSUNG_FELDER[datei]; for (const k of datei === "gegner" ? E.pfad.slice(1) : datei === "regeln" ? E.pfad : E.pfad.slice(2)) f = (f as Record<string, unknown>)[k]; return f as Rahmen; })();
     const zahlOk = (x: unknown) => typeof x === "number" && Number.isFinite(x) && x >= F.min && x <= F.max && (!F.ganz || Number.isInteger(x));
     if (F.paar ? !(Array.isArray(E.wert) && E.wert.length === 2 && E.wert.every(zahlOk) && (E.wert[0] as number) <= (E.wert[1] as number)) : !zahlOk(E.wert)) {
       fehler.push({ pfad: p, text: F.paar ? `Erwartet [min, max] mit ganzen Zahlen ${F.min}–${F.max}. | Expected [min, max], integers ${F.min}–${F.max}.` : `Wert außerhalb ${F.min}–${F.max}${F.ganz ? " (ganze Zahl)" : ""}. | Value outside ${F.min}–${F.max}${F.ganz ? " (integer)" : ""}.` }); continue; }

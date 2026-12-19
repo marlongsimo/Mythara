@@ -81,8 +81,9 @@ export function jagdGewicht(typ: string, tafel?: { x: number; y: number }, gewic
   if (!tafel || !gewicht) return 1; const d = Math.min(...(JAGD_REGIONEN.get(typ) || []).map((r) => { const m = REGION_MITTE.get(r); return m ? Math.hypot(m.x - tafel.x, m.y - tafel.y) : Infinity; }));
   return Number.isFinite(d) ? 1 / Math.pow(1 + d / weite, gewicht) : 0.001; }
 /** 3 Angebote würfeln (verschiedene Arten). zufall: [0, 1); naehe: Tafel und Gewicht (vorbereitet, Standard aus) */
-export function jagdAngebote(level: number, frei: (region: string) => boolean, zufall: () => number = Math.random, naehe?: { tafel: { x: number; y: number }; gewicht?: number; weite?: number }): JagdAngebot[] {
-  const k = jagdKandidaten(level, frei).map((typ) => ({ typ, w: jagdGewicht(typ, naehe && naehe.tafel, naehe && naehe.gewicht !== undefined ? naehe.gewicht : NAEHE_GEWICHT, naehe && naehe.weite) })), aus: JagdAngebot[] = [];
+export function jagdAngebote(level: number, frei: (region: string) => boolean, zufall: () => number = Math.random, naehe?: { tafel: { x: number; y: number }; gewicht?: number; weite?: number }, /** 19.12. Neuwürfeln: diese Arten möglichst nicht wieder */ ohne: string[] = []): JagdAngebot[] {
+  const alle = jagdKandidaten(level, frei), rest = alle.filter((t) => !ohne.includes(t));
+  const k = (rest.length >= ANGEBOTE ? rest : alle).map((typ) => ({ typ, w: jagdGewicht(typ, naehe && naehe.tafel, naehe && naehe.gewicht !== undefined ? naehe.gewicht : NAEHE_GEWICHT, naehe && naehe.weite) })), aus: JagdAngebot[] = [];
   while (k.length && aus.length < ANGEBOTE) { const summe = k.reduce((n, x) => n + x.w, 0); let r = zufall() * summe, i = 0; while (i < k.length - 1 && r >= k[i].w) { r -= k[i].w; i++; }
     const typ = k.splice(i, 1)[0].typ, [a, b] = jagdSpanne(typ), n = a + Math.floor(zufall() * (b - a + 1));
     aus.push({ nr: aus.length + 1, typ, name: MONSTER[typ].name, stufe: stufeVon(MONSTER[typ]), n, lohn: jagdLohn(typ, n), regionen: (JAGD_REGIONEN.get(typ) || []).filter(frei) }); }
@@ -97,3 +98,14 @@ export function abbruchPruefen(stand: JagdStand | undefined, marken: number, jet
 export function jagdStandPruefen(v: unknown): JagdStand | undefined { const o = v as Partial<JagdStand> | null; if (!o || typeof o !== "object" || typeof o.typ !== "string" || !MONSTER[o.typ]) return undefined;
   const soll = Math.floor(Number(o.soll)), ist = Math.floor(Number(o.ist)), seit = Number(o.seit); if (!(soll >= 1 && soll <= 1000) || !(ist >= 0) || !Number.isFinite(seit)) return undefined;
   return { typ: o.typ, soll, ist: Math.min(ist, soll), seit }; }
+
+/** 19.12. (Wunsch des Nutzers): Die Angebote je Tafel bleiben fest, bis ein Auftrag angenommen oder gegen Marken neu gewürfelt wird – sie liegen im Inventar (JSON).
+ *  Gespeicherte Angebote beim Laden prüfen: unbekannte Arten und kaputte Einträge fallen weg; höchstens 12 Tafeln mit je 6 Angeboten. */
+export function jagdAngebotePruefen(v: unknown): Record<string, JagdAngebot[]> | undefined { if (!v || typeof v !== "object" || Array.isArray(v)) return undefined;
+  const aus: Record<string, JagdAngebot[]> = {}, ganz = (x: unknown, a: number, b: number) => typeof x === "number" && Number.isInteger(x) && x >= a && x <= b;
+  for (const [tafel, liste] of Object.entries(v as Record<string, unknown>).slice(0, 12)) { if (tafel.length > 40 || !Array.isArray(liste)) continue;
+    const L = liste.slice(0, 6).filter((a): a is JagdAngebot => { const o = a as Partial<JagdAngebot>; return !!o && typeof o === "object" && typeof o.typ === "string" && !!MONSTER[o.typ] && ganz(o.nr, 0, 99) && ganz(o.n, 1, 10000)
+      && !!o.lohn && ganz(o.lohn.splitter, 0, 1e7) && ganz(o.lohn.marken, 0, 1e7) && typeof o.name === "string" && typeof o.stufe === "number" && Array.isArray(o.regionen); })
+      .map((a) => ({ nr: a.nr, typ: a.typ, name: String(a.name).slice(0, 60), stufe: a.stufe, n: a.n, lohn: { splitter: a.lohn.splitter, marken: a.lohn.marken }, regionen: a.regionen.slice(0, 200).map((r) => String(r).slice(0, 40)) }));
+    if (L.length) aus[tafel] = L; }
+  return Object.keys(aus).length ? aus : undefined; }

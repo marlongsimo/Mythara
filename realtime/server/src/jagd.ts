@@ -2,7 +2,9 @@
  * Riftmere – Jagdaufträge auf dem Server (Etappe 1, shared/jagd.ts; hinter ETAPPE1_AN, Umgebung JAGD=an/aus).
  * Nachrichten (welt.ts): {t:"jagd", tat:"tafel", id} → Angebote, oder mit offenem Auftrag der Dialog der Jagdmeisterin; {t:"jagd", tat:"tauschen", id} (im Dialog bestätigt:
  * abbrechen gegen Marken bzw. kostenlos nach 1 h, dann Angebote); {t:"jagd", tat:"waehlen", nr}; {t:"jagd", tat:"abbrechen"}; {t:"jagd", tat:"stand"}.
- * Antworten: {t:"jagd", angebote, tafel} · {t:"jagd", dialog:"schonAuftrag", tafel, auftrag, kosten, abbruchFrei, marken, genug} · {t:"jagd", auftrag, marken} (Stand)
+ * 19.12. (Wunsch des Nutzers): Die Angebote je Tafel bleiben fest (im Inventar gespeichert, auch über einen Neustart), bis ein Auftrag angenommen wird;
+ *   {t:"jagd", tat:"neu", id:<Tafel>} würfelt sie gegen Jagdmarken neu (Kosten: shared/regeln.ts REGELN.jagd.neuKosten, in der Werkstatt anpassbar).
+ * Antworten: {t:"jagd", angebote, tafel, neuKosten, marken} · {t:"jagd", dialog:"schonAuftrag", tafel, auftrag, kosten, abbruchFrei, marken, genug} · {t:"jagd", auftrag, marken} (Stand)
  * Laden der Jagdmeisterin (Nutzer 16.12.): {t:"jagd", tat:"laden", id:<Tafel>} → {t:"jagd", laden:{tafel, waren:[{id, name, preis}], marken}};
  *   {t:"jagd", tat:"kaufen", id:<Tafel>, ware} → {t:"jagd", gekauft:{id, name, preis}, marken} (danach der Stand) oder {t:"jagd", fehler}.
  * · {t:"jagd", abschuss:{typ, ist, soll}} · {t:"jagd", fertig:{typ, n, lohn}} · {t:"jagd", abgebrochen, kosten} · {t:"jagd", fehler}.
@@ -12,9 +14,10 @@
 type Sb = (pfad: string, init?: RequestInit) => Promise<unknown>;
 import { weltVonKennung, etappeFuer } from "../../shared/etappen";
 import { GEGENSTAENDE } from "../../shared/gegenstaende";
-import { jagdVon, jagdSetzen, jagdmarkenDazu, aufnehmen, bodenDazu, platzFuer, QUESTLOHN } from "./inventar";
+import { jagdVon, jagdSetzen, jagdAngeboteVon, jagdAngeboteSetzen, jagdmarkenDazu, aufnehmen, bodenDazu, platzFuer, QUESTLOHN } from "./inventar";
 import { jagdAn, jagdtafel, jagdAngebote, jagdLohn, abbruchPruefen, JAGD_LADEN, JAGD_LADEN_WEIT, TAFEL_WEIT, ABBRUCH_MARKEN, ABBRUCH_FREI_MS, type JagdAngebot, type JagdLohn } from "../../shared/jagd";
 import { MONSTER } from "../../shared/config";
+import { REGELN } from "../../shared/regeln";
 import { weltRegionBei } from "../../shared/karten";
 
 export interface JagdHilfen { sb: Sb; senden(nutzer: string, m: object): void; /** Heldenlevel (Kampf) */ level(nutzer: string): number; /** darf der Spieler in die Region? */ frei(nutzer: string, region: string): boolean;
@@ -22,8 +25,8 @@ export interface JagdHilfen { sb: Sb; senden(nutzer: string, m: object): void; /
 let H: JagdHilfen | null = null;
 export function jagdEinrichten(h: JagdHilfen): void { H = h; }
 const an = (nutzer: string): boolean => jagdAn(process.env.JAGD, weltVonKennung(nutzer)); /* Etappen je Welt (shared/etappen.ts) */
-/** Die zuletzt gezeigten Angebote je Spieler (gewählt wird per Nummer – der Browser kann keinen eigenen Auftrag erfinden) */
-const angebote = new Map<string, { tafel: string; liste: JagdAngebot[]; bis: number }>();
+/** Die zuletzt geöffnete Tafel je Spieler (gewählt wird per Nummer aus deren gespeicherten Angeboten – die App kann keinen eigenen Auftrag erfinden) */
+const zuletzt = new Map<string, string>();
 const jetzt = (): number => (H && H.jetzt ? H.jetzt() : Date.now());
 
 /** Stand an den Browser (nach dem Laden, nach jeder Änderung) */
@@ -42,10 +45,22 @@ export function jagdTafel(nutzer: string, id: string, wo: { x?: number; y?: numb
     H.senden(nutzer, { t: "jagd", dialog: "schonAuftrag", tafel: id, auftrag: { typ: j.stand.typ, name: D ? D.name : j.stand.typ, soll: j.stand.soll, ist: j.stand.ist, seit: j.stand.seit },
       kosten: ABBRUCH_MARKEN, marken: j.marken, genug: j.marken >= ABBRUCH_MARKEN, abbruchFrei: !abbruchPruefen(j.stand, 0, jetzt()).fehler, freiAb: j.stand.seit + ABBRUCH_FREI_MS, geht: !p.fehler }); return null; }
   return anbieten(nutzer, id); }
-/** Die 3 Angebote würfeln und schicken */
-function anbieten(nutzer: string, id: string): string | null { if (!H) return null; const T = jagdtafel(id);
-  const liste = jagdAngebote(H.level(nutzer), (r) => H!.frei(nutzer, r), H.zufall, T ? { tafel: T } : undefined); if (!liste.length) return fehler(nutzer, "Für dich hängt gerade nichts an der Tafel.");
-  angebote.set(nutzer, { tafel: id, liste, bis: jetzt() + 10 * 60 * 1000 }); H.senden(nutzer, { t: "jagd", tafel: id, angebote: liste }); return null; }
+/** Die Angebote der Tafel schicken: die gespeicherten, sonst (oder mit neu) 3 frisch würfeln und speichern */
+function anbieten(nutzer: string, id: string, neu = false): string | null { if (!H) return null; const T = jagdtafel(id);
+  const alt = jagdAngeboteVon(nutzer, id); let liste = neu ? undefined : alt;
+  if (!liste) { liste = jagdAngebote(H.level(nutzer), (r) => H!.frei(nutzer, r), H.zufall, T ? { tafel: T } : undefined, neu && alt ? alt.map((a) => a.typ) : []); /* neu gewürfelt: andere Arten, wenn es genug gibt */ if (!liste.length) return fehler(nutzer, "Für dich hängt gerade nichts an der Tafel.");
+    jagdAngeboteSetzen(H.sb, nutzer, id, liste); }
+  zuletzt.set(nutzer, id); const j = jagdVon(nutzer);
+  H.senden(nutzer, { t: "jagd", tafel: id, angebote: liste, neuKosten: REGELN.jagd.neuKosten, marken: j ? j.marken : 0 }); return null; }
+/** 19.12.: Angebote gegen Jagdmarken neu würfeln (nur ohne laufenden Auftrag). Zurück: Fehlertext oder null */
+export function jagdNeu(nutzer: string, id: string, wo: { x?: number; y?: number }): string | null { if (!H) return "Die Jagd ist nicht eingerichtet."; if (!an(nutzer)) return fehler(nutzer, "Die Jagdtafel ist noch leer.");
+  const T = jagdtafel(id); if (!T) return fehler(nutzer, "Diese Tafel gibt es nicht.");
+  if (wo.x === undefined || wo.y === undefined || Math.hypot(wo.x - T.x, wo.y - T.y) > TAFEL_WEIT) return fehler(nutzer, "Geh näher an die Jagdtafel.");
+  const j = jagdVon(nutzer); if (!j) return fehler(nutzer, "Kein Inventar."); if (j.stand) return fehler(nutzer, "Du hast schon einen Jagdauftrag.");
+  const k = Math.max(0, Math.round(REGELN.jagd.neuKosten)); if (j.marken < k) return fehler(nutzer, `Neu würfeln kostet ${k} Jagdmarken – du hast ${j.marken}.`);
+  if (k && jagdmarkenDazu(H.sb, nutzer, -k) < 0) return fehler(nutzer, "Dafür hast du nicht genug Jagdmarken.");
+  const f = anbieten(nutzer, id, true); if (f && k) jagdmarkenDazu(H.sb, nutzer, k); /* nichts gewürfelt: Marken zurück */
+  if (!f) stand(nutzer); return f; }
 /** Im Dialog bestätigt: den laufenden Auftrag abgeben (Marken oder kostenlos nach 1 h) und gleich neue Angebote. Zurück: Fehlertext oder null */
 export function jagdTauschen(nutzer: string, id: string, wo: { x?: number; y?: number }): string | null { if (!H) return "Die Jagd ist nicht eingerichtet."; if (!an(nutzer)) return fehler(nutzer, "Die Jagdtafel ist noch leer.");
   const T = jagdtafel(id); if (!T) return fehler(nutzer, "Diese Tafel gibt es nicht.");
@@ -53,9 +68,9 @@ export function jagdTauschen(nutzer: string, id: string, wo: { x?: number; y?: n
   const f = jagdAbbrechen(nutzer); if (f) return f; return anbieten(nutzer, id); }
 /** Ein Angebot annehmen (Nummer aus den zuletzt gezeigten). Zurück: Fehlertext oder null */
 export function jagdWaehlen(nutzer: string, nr: unknown): string | null { if (!H) return "Die Jagd ist nicht eingerichtet."; if (!an(nutzer)) return fehler(nutzer, "Die Jagdtafel ist noch leer.");
-  const A = angebote.get(nutzer), a = A && A.bis > jetzt() ? A.liste.find((x) => x.nr === nr) : undefined; if (!a) return fehler(nutzer, "Dieser Auftrag hängt nicht mehr an der Tafel – schau noch einmal nach.");
+  const t = zuletzt.get(nutzer), L = t ? jagdAngeboteVon(nutzer, t) : undefined, a = L ? L.find((x) => x.nr === nr) : undefined; if (!a) return fehler(nutzer, "Dieser Auftrag hängt nicht mehr an der Tafel – schau noch einmal nach.");
   const j = jagdVon(nutzer); if (!j) return fehler(nutzer, "Kein Inventar."); if (j.stand) return fehler(nutzer, "Du hast schon einen Jagdauftrag.");
-  angebote.delete(nutzer); jagdSetzen(H.sb, nutzer, { typ: a.typ, soll: a.n, ist: 0, seit: jetzt() }); H.auftrag(nutzer, a.typ); if (H.quest) H.quest(nutzer, "jagd_angenommen"); stand(nutzer); return null; }
+  zuletzt.delete(nutzer); jagdAngeboteSetzen(H.sb, nutzer, null); /* angenommen: alle Tafeln würfeln beim nächsten Mal neu */ jagdSetzen(H.sb, nutzer, { typ: a.typ, soll: a.n, ist: 0, seit: jetzt() }); H.auftrag(nutzer, a.typ); if (H.quest) H.quest(nutzer, "jagd_angenommen"); stand(nutzer); return null; }
 /** Abbrechen: kostet Marken (oder nach einer Stunde kostenlos). Zurück: Fehlertext oder null */
 export function jagdAbbrechen(nutzer: string): string | null { if (!H) return "Die Jagd ist nicht eingerichtet.";
   const j = jagdVon(nutzer); if (!j) return fehler(nutzer, "Kein Inventar."); const p = abbruchPruefen(j.stand, j.marken, jetzt()); if (p.fehler) return fehler(nutzer, p.fehler);
@@ -75,7 +90,7 @@ export function jagdAbschuss(nutzer: string, typ: string, wo?: { x: number; y: n
 /** Gegnerart des laufenden Auftrags (index.ts beim Betreten der Kampfwelt) */
 export function jagdTypVon(nutzer: string): string | undefined { if (!an(nutzer)) return undefined; const j = jagdVon(nutzer); return j && j.stand ? j.stand.typ : undefined; }
 /** Nur für Tests */
-export function jagdVergessen(): void { angebote.clear(); }
+export function jagdVergessen(): void { zuletzt.clear(); }
 
 /* ───────── Laden der Jagdmeisterin (Jagdmarken, shared/jagd.ts JAGD_LADEN) ───────── */
 const waren = (nutzer: string) => JAGD_LADEN.filter((w) => GEGENSTAENDE[w.id] && (!w.etappe || etappeFuer(w.etappe, nutzer)));

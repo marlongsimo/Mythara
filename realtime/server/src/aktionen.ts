@@ -7,6 +7,8 @@
  * Neue Aktionen sind reine Server-Arbeit. Erste Beispiele: Figuren „Sprechen“, Reise-Schmuck „Nach … reisen (n Ladungen)“,
  * jeder Gegenstand (Rucksack, Ausrüstung, Bank, Laden: platz "laden", id = Gegenstand) „Info“ als Server-Fenster (18.12.).
  */
+import { jagdtafel } from "../../shared/jagd";
+import { REGELN } from "../../shared/regeln";
 import { REISE_SCHMUCK, reiseRest } from "../../shared/schmuck";
 import { GEGENSTAENDE, fachG, fachD, type Fach, type Platz } from "../../shared/gegenstaende";
 import { zielStelle, SERVER_KANN } from "./auftrag";
@@ -19,7 +21,7 @@ export interface AktionZiel { art: string; id: string; platz?: string; /** objek
 export type AktionTun = { nachricht: Record<string, unknown> } | { auftrag: { ziel: { art: string; id?: string }; dann: Record<string, unknown> } } | { fenster: FensterDef };
 export interface Aktion { id: string; text: string; sym?: string; haupt?: boolean; tun: AktionTun }
 export const ZIEL_ARTEN_AKTION = ["npc", "figur", "gegner", "bank", "spieler", "objekt", "ding", "stelle", "karte"] as const; /* stelle/karte: Format von Godot-Spiel 18.12. („aktionen_alle“) */
-interface InvSicht { angelegt: Partial<Record<Platz, string>>; angelegtD?: Partial<Record<Platz, unknown>>; rucksack: (Fach | null)[]; bank?: ([string, number, unknown?] | unknown[])[] }
+interface InvSicht { angelegt: Partial<Record<Platz, string>>; angelegtD?: Partial<Record<Platz, unknown>>; rucksack: (Fach | null)[]; bank?: ([string, number, unknown?] | unknown[])[]; /** Jagd: laufender Auftrag, Marken */ jagd?: unknown; jagdmarken?: number }
 
 const zahlOk = (v: unknown): v is number => typeof v === "number" && Number.isFinite(v) && Math.abs(v) < 1e6, kurz = (v: unknown, n: number) => (typeof v === "string" && v ? { ok: true, v: v.slice(0, n) } : { ok: false, v: "" });
 export function zielPruefen(roh: unknown): AktionZiel | null { const z = roh as { art?: unknown; id?: unknown; platz?: unknown; typ?: unknown; x?: unknown; y?: unknown; name?: unknown; punkt?: unknown } | undefined;
@@ -33,6 +35,8 @@ export function zielPruefen(roh: unknown): AktionZiel | null { const z = roh as 
 export function aktionenFuer(z: AktionZiel, inv: InvSicht | null): { kopf: string; liste: Aktion[] } {
   if (z.art === "figur" || z.art === "npc") { const Z = zielStelle({ art: "npc", id: z.id }); if (!Z) return { kopf: "", liste: [] };
     return { kopf: "", liste: [{ id: "reden", text: "Sprechen | Talk", sym: "reden", haupt: true, tun: { auftrag: { ziel: { art: "npc", id: z.id }, dann: { t: "rede", npc: z.id } } } }] }; }
+  if (z.art === "objekt" && z.typ === "jagdtafel" && jagdtafel(z.id) && inv && !inv.jagd) { const k = Math.max(0, Math.round(REGELN.jagd.neuKosten)); /* 19.12.: Angebote gegen Jagdmarken neu würfeln (ohne App-Build) */
+    return { kopf: "", liste: [{ id: "jagd_neu", text: `Aufträge neu würfeln (${k} Jagdmarken) | Reroll contracts (${k} hunt marks)`, sym: "🎲", tun: { nachricht: { t: "jagd", tat: "neu", id: z.id } } }] }; }
   /* "bank" (Schalter, Kiste): das Bankfenster öffnet die App selbst – leere Liste, ihr eigenes Menü gilt */
   if (z.art === "ding" && (inv || z.platz === "laden" || z.platz === "markt")) { /* Ladenware braucht kein Inventar */
     /* Reise-Schmuck (Ringe, Amulette): je Ziel eine Reise mit den übrigen Ladungen – angelegt (platz) oder aus dem Rucksack (fach) */
