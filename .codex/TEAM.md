@@ -54,3 +54,20 @@ Freiwillige Update-Meldungen und bestätigte Betriebsdaten haben getrennte Recht
 Die Wache darf nur mit einem vorab genehmigten Ziel und unabhängig bestätigten Daten
 auf R2 zurücksetzen. Dienste, Geräteabnahme und Messung in `godot/ci/STUFE6.md`.
 Bisher ausschließlich lokal getestet. Keine Übernahme in die Produktion, keine gemessene Quote.
+
+## Abnahme auf codex/riftmere-stufen-1-6
+
+Alle sechs Rollen haben den Stand geprüft. Der geprüfte Paketstand ist
+`4daf997db8241906b8695dddf24468c514f3addc`. Der Entwicklungszweig blieb unverändert.
+
+- Server und Welt bestanden 273 Einträge der Testliste (266 verschiedene Tests, sieben Dopplungen). 261 waren im ersten Lauf grün. Die zwölf nach Korrektur von Startzeit und Weltdaten wiederholten Tests bestanden vollständig. TypeScript war fehlerfrei.
+- 83 Gegnertypen, 35 Quest-Kampforte und 1.451 Wegabschnitte geprüft. Zwei veraltete Eisgolem-Plätze entfernt. Aktive Lager unverändert.
+- 59 Quests mit 377 Schritten, 422 Gegenstände, 589 Angebote in 93 Läden und 273 Rezepte aus neun Berufen geprüft. Bei Spezialangriffen Energiekosten und Schwelle in Server und Godot gemeinsam pflegen.
+- Godot 4.6.2 prüfte 319 Skripte ohne Parserfehler. Von 75 Client-Prüfungen bestanden 72 sofort. Jagdtafel, Startwiederholung und Salon bestanden im Nachtest. Einzelne Godot-Tests melden beim Beenden noch Ressourcenwarnungen. Beim stillgelegten Webclient wurden nur acht Browserproben durchgeführt.
+- Inhaltsupdates auf [Windows, Linux und macOS](https://github.com/marlongsimo/Mythara/actions/runs/50525138693) und [Serverpaket unter Node 22](https://github.com/marlongsimo/Mythara/actions/runs/50525574673) bestanden. Lokal zusätzlich beide Verwaltungstests im entpackten, schreibgeschützten Paket bestanden.
+- Alle zwölf Pflichtwerte waren in GitHub Actions belegt. Keine Prüfung auf Gültigkeit. Optional nicht verfügbar waren INHALTE_MESS_URL, WERKSTATT_SCHLUESSEL, HETZNER_DOMAIN und ERLAUBTE_HERKUNFT. Die letzten beiden haben Standardwerte. Einen eigenen Verwaltungsschlüssel nur am Server erzeugen.
+
+Vor der Freigabe [Anleitung](../hetzner/inhalte/README.md) verwenden. Zuerst nur vorschau,
+danach Testdatenbank mit dauerhaften Spielständen und echte Android- und iOS-Geräte prüfen.
+Messziel vor dem Basis-Build entscheiden. Kein Live-Deployment, kein R2-Schreibtest
+und keine gemessene Quote für Updates ohne App-Build.
