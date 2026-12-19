@@ -18,13 +18,19 @@ export class MoorleichenBlick {
   ausgabe(sicht: Zustand, jetzt: number): Zustand {
     const offen = new Map<number, number>();
     const impulse = [];
+    // Die Simulation überträgt bis zu 56 Felder. Erst in Kameranähe aufstehen,
+    // damit das Aufstehen beim Heranlaufen nicht außerhalb des Bildes endet.
+    const held = sicht.w.find(w => w[0] === sicht.ich.id && w[1] && !w[10]);
     for (const w of sicht.w) {
       const id = w[0];
       if (w[1] || w[2] !== "moorleiche") continue;
       if (w[10]) { this.gezeigt.delete(id); continue; }
-      if (this.gezeigt.has(id)) continue;
+      if (!held || Math.hypot(w[4] - held[4], w[5] - held[5]) > 9) continue;
+      // Die bestehende Wiederbelebung beim ersten tödlichen Treffer bleibt unverändert.
+      const erhebt = sicht.ev.some(e => e.a === "aufstehen" && e.id === id);
+      if (this.gezeigt.has(id) && !erhebt) continue;
       const seit = this.seit.get(id) ?? jetzt;
-      if (jetzt - seit < 500) { offen.set(id, seit); continue; }
+      if (!erhebt && jetzt - seit < 500) { offen.set(id, seit); continue; }
       this.gezeigt.add(id);
       // Das vorhandene Godot-Rezept nutzt fx und b. Keine Warnung, kein Angriff oder Statuswechsel.
       impulse.push({ a: "flackern" as const, id, fx: "aufstehen", b: "Rise", t: 2.67 });

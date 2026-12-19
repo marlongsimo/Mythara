@@ -10,7 +10,7 @@ import { serverBereit } from "./server-bereit.mjs";
 
 const origin = "http://localhost:8765";
 const welt = "welt=1&ort=waldmark", admin = welt + "&weltid=admin";
-const kampf = "kampf=welt_osthof&ort=welt_osthof&lx=70.5&ly=14.5";
+const kampf = "kampf=welt_osthang&ort=welt_osthang&lx=24&ly=142"; // Testplatz nahe der Moorleiche
 const ids = new Map(["anna", "ben", "gast", "rolle", "fremd", "ausfall", "defekt"]
   .map((name, i) => [name, "00000000-0000-0000-0000-00000000a00" + i]));
 const token = name => name ? "test_anmeldung_lokal_" + name : "";
@@ -119,6 +119,13 @@ try {
   await bis(() => a.nachrichten.some(m => m.t === "weltid" && m.id === "admin"), "Adminwelt");
   const k = anmelden(kampf, "anna");
   await bis(() => k.nachrichten.some(m => m.t === "z"), "Kampf");
+  const aufstehen = () => k.nachrichten.filter(m => m.t === "z").flatMap(m => (m.z || m).ev || []).filter(e => e.fx === "aufstehen");
+  await bis(() => aufstehen().length > 0, "Aufstehen am Osthang");
+  await pause(1200);
+  const impulse = aufstehen();
+  assert(impulse.every(e => e.a === "flackern" && e.b === "Rise"));
+  assert.equal(new Set(impulse.map(e => e.id)).size, impulse.length);
+  console.log("Osthang: Rise für", impulse.length, "Moorleichen, keine Wiederholung");
   a.ws.send(JSON.stringify({ t: "admin_stand", tat: "skill", skill: "magie", level: 55 }));
   await bis(() => a.nachrichten.some(m => m.t === "admin_stand" && m.ok && m.stand.skills.magie === 55), "Admin-Skill");
   a.ws.close();
