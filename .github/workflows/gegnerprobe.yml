@@ -1,0 +1,63 @@
+name: Drei Gegner für TestFlight 126
+on:
+  push:
+    branches: [codex/riftmere-stufen-1-6]
+    paths: [".github/workflows/gegnerprobe.yml", "godot/ci/gegnerprobe*.py", "godot/ci/gegnerprobe_test.gd"]
+  workflow_dispatch:
+    inputs:
+      aktivieren:
+        type: boolean
+        default: false
+        description: "Nach Prüfung ausschließlich im TestFlight-Kanal für Build 126 aktivieren"
+permissions:
+  contents: read
+concurrency: {group: godot-inhalte, cancel-in-progress: false}
+jobs:
+  probe:
+    if: github.ref == 'refs/heads/codex/riftmere-stufen-1-6'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /godot/ci/
+            /godot/daten/welt/gegner.json
+            /godot/netz/effekte.json
+            /img/figuren-echt3d/probe126_*.glb
+      - name: Drei GLBs ohne App-Export importieren
+        run: |
+          set -euo pipefail
+          curl --retry 3 -fsSL https://github.com/godotengine/godot-builds/releases/download/4.6.2-stable/Godot_v4.6.2-stable_linux.x86_64.zip -o "$RUNNER_TEMP/g.zip"
+          unzip -q "$RUNNER_TEMP/g.zip" -d "$RUNNER_TEMP/g"
+          export GODOT="$RUNNER_TEMP/g/Godot_v4.6.2-stable_linux.x86_64"
+          echo "GODOT=$GODOT" >> "$GITHUB_ENV"
+          python3 godot/ci/gegnerprobe_bauen.py modelle.pck
+      - name: Paket aus unveränderten Basisdaten ergänzen
+        env:
+          RIFTMERE_KANAL: admin-test
+          R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
+          AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          R2_BUCKET: ${{ vars.R2_BUCKET }}
+          AWS_DEFAULT_REGION: auto
+        run: python3 godot/ci/gegnerprobe.py vorbereiten
+      - name: Modelle, Texturen, Trefferzeiten und Rise aus dem Paket laden
+        run: |
+          set -euo pipefail
+          mkdir projekt
+          echo 'config_version=5' > projekt/project.godot
+          timeout 45 "$GODOT" --headless --path projekt -s "$PWD/godot/ci/gegnerprobe_test.gd" -- "$PWD/probe.pck" | tee pruefung.log
+          grep -q 'GEGNERPROBE OK' pruefung.log
+      - name: Bedingt aktivieren
+        if: github.event_name == 'workflow_dispatch' && inputs.aktivieren
+        env:
+          RIFTMERE_KANAL: admin-test
+          R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
+          AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          R2_BUCKET: ${{ vars.R2_BUCKET }}
+          AWS_DEFAULT_REGION: auto
+        run: python3 godot/ci/gegnerprobe.py aktivieren

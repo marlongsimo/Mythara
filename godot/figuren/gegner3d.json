@@ -2,12 +2,12 @@
  "_hinweis": "Modelle der Gegnerarten für Godot (bauen_gegner.py liest NUR diese Datei; Aufräumen 18.12.: vorher aus dem eingefrorenen Web-Client held3d.ts GEGNER3D). Je Art: datei (Modell unter img/figuren-echt3d ohne .glb), angriff (Animation, Standard „angriff“), variante (Baukasten-Variante), teile (sichtbare Teile), mass (Zielhöhe in Metern statt MONSTER.hoehe), modellHoehe (Höhe des Modells). Neue Gegnerart: hier eintragen. Banditen V2 (18.12.): datei „bandit_v2_*“, Bewegungen heißen ruhe/gehen/angriff/treffer/tod (Umbenennung durch fabrik/banditen_v2.py). kampf.dauer = Länge des Angriffs in Sekunden, kampf.kontakt = Zeitpunkt von Treffer bzw. Schussauslösung ab Clipbeginn (nachladbar, kommen in gegner.json).",
  "arten": {
   "bandit_dolch": {
-   "datei": "bandit_v2_dolch",
+   "datei": "probe126_bandit_dolch",
    "angriff": "angriff",
-   "modellHoehe": 1.85,
+   "modellHoehe": 1.814,
    "kampf": {
     "dauer": 0.75,
-    "kontakt": 0.29
+    "kontakt": 0.292
    },
    "tempo": 1.5
   },
@@ -30,8 +30,13 @@
    "angriff": "angriff"
   },
   "moorleiche": {
-   "datei": "moorleiche3d",
-   "angriff": "faustschlag"
+   "datei": "probe126_moorleiche",
+   "angriff": "angriff",
+   "modellHoehe": 1.801,
+   "kampf": {
+    "dauer": 1.333,
+    "kontakt": 0.792
+   }
   },
   "kornsack": {
    "datei": "kornsack3d",
@@ -397,9 +402,14 @@
    "mass": 2.0
   },
   "frostwolf": {
-   "datei": "frostwolf3d",
+   "datei": "probe126_frostwolf",
    "angriff": "angriff",
-   "mass": 2.0
+   "mass": 2.0,
+   "modellHoehe": 1.534,
+   "kampf": {
+    "dauer": 1.333,
+    "kontakt": 0.708
+   }
   },
   "eisgolem": {
    "datei": "eisgolem3d",

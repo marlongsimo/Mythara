@@ -682,6 +682,16 @@
   }
  },
  "ereignis": {
+  "aufstehen": {
+   "teile": [
+    {
+     "art": "bewegung",
+     "wer": "quelle",
+     "name": ["Rise"],
+     "dauer": 2.67
+    }
+   ]
+  },
   "bossphase": {
    "teile": [
     {

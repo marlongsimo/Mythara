@@ -246,6 +246,7 @@ TESTS=(
   admin-speicher
   admin-spielstand-welt
   admin-isolation
+  moorleiche-aufstehen
   admin-aktionen
   etappen
   etappen-welt

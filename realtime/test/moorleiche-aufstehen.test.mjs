@@ -1,0 +1,38 @@
+// Aus realtime/: node test/moorleiche-aufstehen.test.mjs
+import assert from "node:assert/strict";
+import { build } from "esbuild";
+import { fileURLToPath } from "node:url";
+const { outputFiles } = await build({
+  stdin: { contents: 'export { MoorleichenBlick } from "../server/src/moorleiche"; export { deltaVon, zdPacken } from "../shared/zdelta";',
+    resolveDir: fileURLToPath(new URL(".", import.meta.url)), loader: "ts" },
+  bundle: true, write: false, platform: "node", format: "esm",
+});
+const { MoorleichenBlick, deltaVon, zdPacken } = await import("data:text/javascript;base64," +
+  Buffer.from(outputFiles[0].contents).toString("base64"));
+const w = (id, art = "moorleiche", tot = 0, held = 0) => [id, held, art, 1, 2, 3, 0, 22, 22, 0, tot, 0, 0];
+const original = { a: "heil", id: 8, n: 1 };
+const sicht = Object.freeze({ w: [w(1), w(2, "wiedergaenger"), w(3, "moorleiche", 1), w(4, "moorleiche", 0, 1)], ev: Object.freeze([original]), g: [] });
+const leer = { w: [], ev: [] };
+const impuls = { a: "flackern", id: 1, fx: "aufstehen", b: "Rise", t: 2.67 };
+const anna = new MoorleichenBlick(), ben = new MoorleichenBlick();
+assert.equal(anna.ausgabe(sicht, 0), sicht);
+assert.equal(anna.ausgabe(sicht, 499), sicht);
+assert.equal(ben.ausgabe(sicht, 499), sicht);
+const aus = anna.ausgabe(sicht, 500);
+assert.deepEqual(aus.ev, [original, impuls]);
+assert.deepEqual(sicht.ev, [original]);
+assert.equal(aus.w, sicht.w);
+assert.deepEqual(zdPacken(deltaVon(aus, null).d, new Map()).e.at(-1), impuls);
+assert.equal(anna.ausgabe(sicht, 1000), sicht);
+assert.deepEqual(ben.ausgabe(sicht, 1000).ev, [original, impuls]);
+anna.ausgabe(leer, 1500);
+anna.schritt([{ a: "aufstehen", id: 1, x: 2, y: 3 }]);
+assert.equal(anna.ausgabe(sicht, 2000), sicht);
+assert.equal(anna.ausgabe(sicht, 2500), sicht);
+anna.schritt([{ a: "tot", id: 1 }]);
+assert.equal(anna.ausgabe(sicht, 3000), sicht);
+anna.ausgabe(leer, 3200);
+assert.equal(anna.ausgabe(sicht, 4000), sicht);
+assert.deepEqual(anna.ausgabe(sicht, 4500).ev, [original, impuls]);
+assert.equal(ben.ausgabe(sicht, 4500), sicht);
+console.log("Moorleiche: einmal je Spawn und Sicht des Empfängers, unveränderte Simulation, auch als Delta.");
