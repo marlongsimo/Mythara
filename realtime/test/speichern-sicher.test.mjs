@@ -3,6 +3,7 @@
  * eines Kontos laufen der Reihe nach, ein langsamer älterer Stand überschreibt keinen neueren. Echter Spielserver (localhost:8890), nachgebildete Supabase
  * (localhost:8889), die die ersten Speicherversuche ablehnt bzw. verzögert. Aufruf (nach node build.mjs): node test/speichern-sicher.test.mjs
  */
+import { serverBereit } from "./server-bereit.mjs";
 import { createServer } from "node:http"; import { spawn } from "node:child_process"; import { createRequire } from "node:module";
 const WebSocket = createRequire(import.meta.url)("ws");
 let f = 0; const check = (ok, t) => { console.log((ok ? "✓ " : "✗ ") + t); if (!ok) f++; };
@@ -21,7 +22,7 @@ const sb = createServer((req, res) => { let b = ""; req.on("data", (c) => (b += 
   if (req.url.startsWith("/rest/v1/")) return send(200, []);
   send(404, {}); }); }).listen(8889);
 const srv = spawn(process.execPath, ["server/dist/server.js"], { env: { ...process.env, PORT: "8890", SUPABASE_URL: "http://localhost:8889", SUPABASE_SERVICE_KEY: "sb_secret_test", ERLAUBTE_HERKUNFT: "http://localhost:8765", SPEICHERN_PAUSE_MS: "300" }, stdio: ["ignore", "pipe", "pipe"] });
-let log = ""; srv.stdout.on("data", (d) => (log += d)); srv.stderr.on("data", (d) => (log += d)); await schlaf(1500);
+let log = ""; srv.stdout.on("data", (d) => (log += d)); srv.stderr.on("data", (d) => (log += d)); await serverBereit(srv, 8890);
 const ws = new WebSocket("ws://localhost:8890/?welt=1&ort=waldmark", { origin: "http://localhost:8765" }); let inv = null;
 ws.on("message", (r) => { const m = JSON.parse(String(r)); if (m.t === "inventar") inv = m.inv; });
 await new Promise((r) => ws.on("open", r)); ws.send(JSON.stringify({ t: "anmeldung", token: TOK, geraet: "test-annaxxxx" })); await schlaf(1500);

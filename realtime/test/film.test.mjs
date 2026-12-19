@@ -5,6 +5,7 @@
  *  2. Server: nur ein Konto in rpg_admins bekommt { t: "film", erlaubt: true }.
  * Aufruf: node test/film.test.mjs (nach node build.mjs)
  */
+import { serverBereit } from "./server-bereit.mjs";
 import { build } from "esbuild"; import { createServer } from "node:http"; import { spawn } from "node:child_process"; import { createRequire } from "node:module"; import { mkdtempSync } from "node:fs"; import { tmpdir } from "node:os";
 const require = createRequire(import.meta.url), WebSocket = require("ws");
 let f = 0; const check = (ok, t) => { console.log((ok ? "✓ " : "✗ ") + t); if (!ok) f++; };
@@ -66,7 +67,7 @@ let f = 0; const check = (ok, t) => { console.log((ok ? "✓ " : "✗ ") + t); i
     if (req.url.startsWith("/rest/v1/rpc/")) return send(200, true);
     send(200, []); }); }).listen(8991);
   const srv = spawn(process.execPath, ["server/dist/server.js"], { env: { ...process.env, PORT: "8992", SPIELTAKT_WELTEN: "admin", SUPABASE_URL: "http://localhost:8991", SUPABASE_SERVICE_KEY: "sb_secret_test", ERLAUBTE_HERKUNFT: "http://localhost:8765" }, stdio: ["ignore", "pipe", "pipe"] });
-  await new Promise((r) => setTimeout(r, 1200));
+  await serverBereit(srv, 8992);
   const spieler = (token) => new Promise((fertig) => { const ws = new WebSocket("ws://localhost:8992/?welt=1&ort=waldmark", { origin: "http://localhost:8765" }), s = { ws, alle: [] };
     ws.on("message", (r) => s.alle.push(JSON.parse(String(r)))); ws.on("open", () => { ws.send(JSON.stringify({ t: "anmeldung", token, geraet: "test-" + token.slice(4, 8) })); fertig(s); }); });
   try { const a = await spieler("tok_anna_" + "x".repeat(30)), b = await spieler("tok_ben__" + "x".repeat(30)); await new Promise((r) => setTimeout(r, 2500));

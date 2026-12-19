@@ -5,6 +5,7 @@
  *   const W = await starte({ sb: 8811, srv: 8812, helden: { ida: { ...W0.held, ... } } });   (Ports im Test als „localhost:NNNN“ nennen, damit parallel.mjs sie sieht)
  * Helden: Name → Zeile wie rpg_held (skill_*, inventar, quests). Rückgabe: Helfer (spieler, stelle, rede, sag, ding, kampf, kaempfen, aufheben, sammeln, herstellen, fischen …).
  */
+import { serverBereit } from "./server-bereit.mjs";
 import { createServer } from "node:http"; import { spawn } from "node:child_process"; import { createRequire } from "node:module";
 import { build } from "esbuild"; import { tmpdir } from "node:os"; import { join } from "node:path"; import { pathToFileURL } from "node:url";
 import { QB, QUESTS, xpFuer, FANGSTELLEN, MONSTER } from "./sim.gebaut.mjs";
@@ -56,7 +57,7 @@ export async function starte({ sb: SB, srv: SRV, helden, env = {}, datei = "serv
     KRAUT_KERN: "0", KRAUT_FALL: "0", KRAUT_TAKT_MS: "200", HOLZ_KERN: "0", HOLZ_FALL: "0", BERG_KERN: "0", BERG_FALL: "0", LICHT_KERN: "0", LICHT_FALL: "0",
     TOD: "0" /* A3: der Tod kostet Sachen – fällt ein Testheld unterwegs (d-welt: Kai am Turmdach), fehlte danach z. B. die Angelrute; tod-welt schaltet ihn mit TOD=1 ein */, ...env }, stdio: ["ignore", "pipe", "pipe"] });
   let log = ""; srv.stdout.on("data", (d) => (log += d)); srv.stderr.on("data", (d) => (log += d));
-  await new Promise((r) => setTimeout(r, 1500));
+  await serverBereit(srv, SRV);
   const geraet = (t) => "test-" + String(t).slice(4, 12).replace(/[^A-Za-z0-9]/g, "x");
   function spieler(name, ort = "waldmark") { const token = TOKEN[name]; return new Promise((fertig) => { const ws = new WebSocket(`ws://localhost:${SRV}/?welt=1&ort=${ort}`, { origin: "http://localhost:8765" }),
     s = { name, ws, b: {}, punkte: 0, inv: null, chat: [], texte: [], dialoge: [], boden: [], warte: [], ruht: new Set(), msgs: {} };

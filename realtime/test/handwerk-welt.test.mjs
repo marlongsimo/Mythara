@@ -4,6 +4,7 @@
  * Lauf 2 mit HANDWERK_GLUT=1: Glut angetippt → eine Zutat gespart, 50 % mehr XP. Pflücken ohne Werkzeug (PFLANZE_FALL=0), kein Splitter.
  * Aufruf: node test/handwerk-welt.test.mjs   (nach node build.mjs)
  */
+import { serverBereit } from "./server-bereit.mjs";
 import { stationLage } from "./stationen_lage.mjs";
 import { createServer } from "node:http"; import { spawn } from "node:child_process"; import { createRequire } from "node:module"; import { readFileSync } from "node:fs";
 const require = createRequire(import.meta.url), WebSocket = require("ws");
@@ -26,7 +27,7 @@ const sb = createServer((req, res) => { let b = ""; req.on("data", (c) => (b += 
   send(404, {}); }); }).listen(8794);
 let srv, log = "";
 const starten = async (env) => { srv = spawn(process.execPath, ["server/dist/server.js"], { env: { ...process.env, PORT: "8784", SUPABASE_URL: "http://localhost:8794", SUPABASE_SERVICE_KEY: "sb_secret_test", ERLAUBTE_HERKUNFT: "http://localhost:8765", ...env }, stdio: ["ignore", "pipe", "pipe"] });
-  srv.stdout.on("data", (d) => (log += d)); srv.stderr.on("data", (d) => (log += d)); await new Promise((r) => setTimeout(r, 1200)); };
+  srv.stdout.on("data", (d) => (log += d)); srv.stderr.on("data", (d) => (log += d)); await serverBereit(srv, 8784); };
 function spieler(token, ort) { return new Promise((fertig) => { const ws = new WebSocket("ws://localhost:8785".replace("8785", "8784") + "/?welt=1&ort=" + ort, { origin: "http://localhost:8765" }), s = { ws, inv: null, chat: [], handwerk: [], pflanze: [], pflanzen: null, warte: [] };
   ws.on("message", (r) => { const m = JSON.parse(String(r)); if (m.t === "inventar") s.inv = m.inv; if (m.t === "chat" && m.kanal === "system") s.chat.push(m.text); if (m.t === "handwerk") s.handwerk.push(m); if (m.t === "pflanze") s.pflanze.push(m); if (m.t === "pflanzen") s.pflanzen = m.weg; for (const w of [...s.warte]) if (w.f(m)) { s.warte.splice(s.warte.indexOf(w), 1); w.r(m); } });
   ws.on("open", () => { ws.send(JSON.stringify(token ? { t: "anmeldung", token, geraet: "test-" + String(token).slice(4, 12).replace(/[^A-Za-z0-9]/g, "x") } : { t: "anmeldung", gast: true })); fertig(s); }); }); }

@@ -6,6 +6,7 @@
  *  · Verbindung weg ohne Kampf: der Held geht sofort.
  * Aufruf: node test/abmelden.test.mjs   (nach node build.mjs; dauert gut eine Minute)
  */
+import { serverBereit } from "./server-bereit.mjs";
 import { createServer } from "node:http"; import { spawn } from "node:child_process"; import { createRequire } from "node:module";
 const require = createRequire(import.meta.url), WebSocket = require("ws");
 let f = 0; const check = (ok, t) => { console.log((ok ? "✓ " : "✗ ") + t); if (!ok) f++; };
@@ -31,7 +32,7 @@ const sb = createServer((req, res) => { let b = ""; req.on("data", (c) => (b += 
 const FEHLT = [];
 const srv = spawn(process.execPath, ["server/dist/server.js"], { env: { ...process.env, HAENGEN_MS: "12000", PORT: "8788", SUPABASE_URL: "http://localhost:8798", SUPABASE_SERVICE_KEY: "sb_secret_test", ERLAUBTE_HERKUNFT: "http://localhost:8765" }, stdio: ["ignore", "pipe", "pipe"] });
 let log = ""; srv.stdout.on("data", (d) => (log += d)); srv.stderr.on("data", (d) => (log += d));
-await new Promise((r) => setTimeout(r, 1200));
+await serverBereit(srv, 8788);
 const schlaf = (ms) => new Promise((r) => setTimeout(r, ms));
 const TOK = { anna: "tok_anna_" + "x".repeat(30), ben: "tok_ben__" + "x".repeat(30) };
 function zone(token, lx, ly, geraet) { return new Promise((fertig) => { const ws = new WebSocket(`ws://localhost:8788/?kampf=welt_osthof&ort=welt_osthof&lx=${lx}&ly=${ly}`, { origin: "http://localhost:8765" }), Z = { ws, w: [], ev: [], namen: [], zu: null };

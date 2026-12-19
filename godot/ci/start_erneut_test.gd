@@ -31,6 +31,8 @@ func _ready() -> void:
 		(_haenger_cl.get_node("Nochmal") as Button).pressed.emit()
 	await get_tree().create_timer(0.4).timeout
 	_pruef(not z["fertig"] and _haenger_cl == null, "„Erneut versuchen“: Meldung weg, neuer Versuch läuft")
+	# Der erste Abbruch lädt die Paketwerte neu. Dieselbe Testfrist auch für Versuch zwei verwenden.
+	Werte.setzen({"start": {"zeitgrenze": 1.0}})
 	await get_tree().create_timer(1.3).timeout
 	_pruef(_haenger_cl != null, "hängt weiter: Meldung kommt wieder")
 	var t1 := Time.get_ticks_msec()

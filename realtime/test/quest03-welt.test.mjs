@@ -4,6 +4,7 @@
  * schmilzt an der Esse, schmiedet am Amboss, zeigt den Säbel → fertig. Ben ohne Auftrag: Baum, Stein und Rezepte gesperrt.
  * Aufruf: node test/quest03-welt.test.mjs   (nach node build.mjs)
  */
+import { serverBereit } from "./server-bereit.mjs";
 import { createServer } from "node:http"; import { spawn } from "node:child_process"; import { createRequire } from "node:module";
 const require = createRequire(import.meta.url), WebSocket = require("ws");
 let f = 0; const check = (ok, t) => { console.log((ok ? "✓ " : "✗ ") + t); if (!ok) f++; };
@@ -29,7 +30,7 @@ const sb = createServer((req, res) => { let b = ""; req.on("data", (c) => (b += 
   send(404, {}); }); }).listen(8797);
 const srv = spawn(process.execPath, ["server/dist/server.js"], { env: { ...process.env, PORT: "8787", SUPABASE_URL: "http://localhost:8797", SUPABASE_SERVICE_KEY: "sb_secret_test", ERLAUBTE_HERKUNFT: "http://localhost:8765", HOLZ_KERN: "0", BERG_KERN: "0", HANDWERK_GLUT: "0" }, stdio: ["ignore", "pipe", "pipe"] });
 let log = ""; srv.stdout.on("data", (d) => (log += d)); srv.stderr.on("data", (d) => (log += d));
-await new Promise((r) => setTimeout(r, 1200));
+await serverBereit(srv, 8787);
 function spieler(token, ort) { return new Promise((fertig) => { const ws = new WebSocket("ws://localhost:8787/?welt=1&ort=" + ort, { origin: "http://localhost:8765" }), s = { ws, q3: null, inv: null, chat: [], holz: [], berg: [], handwerk: [], warte: [] };
   ws.on("message", (r) => { const m = JSON.parse(String(r)); if (m.t === "quests") { s.q3 = (m.b || {}).nordwald_waldsaebel; s.punkte = m.punkte; } if (m.t === "inventar") s.inv = m.inv; if (m.t === "chat" && m.kanal === "system") s.chat.push(m.text);
     if (m.t === "boden") s.boden = m.liste; if (m.t === "holz") s.holz.push(m); if (m.t === "berg") s.berg.push(m); if (m.t === "handwerk") s.handwerk.push(m);

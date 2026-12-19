@@ -8,19 +8,15 @@ Prüft jeden Gegner der offenen Welt aus shared/weltzonen.ts (Gegnerplätze, geb
 Ausgabe: je Land die Zahl der Verstöße, die schlimmsten Stellen; schreibt welt/wegsicher.json (für Test und Umbau).
 Aufruf (im Ordner realtime, nach weltzonen.py): python3 werkzeug/welt/wegsicher.py [--alle]
 """
-import json, os, re, sys, math
+from gegnerwerte import gegnerwerte
+import json, os, sys, math
 import numpy as np
 from scipy import ndimage
 RT = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..')); W = os.path.join(RT, 'welt'); C = 32
 RESERVE = 2.0
 WEG = set('ekp')                   # Erdweg, Steinweg, Pflaster
 AUSNAHMEN = {}                     # Gegnerart oder Lager-Kennung → Grund (bewusst am Weg, z. B. Wegelagerer einer Quest)
-cfg = open(os.path.join(RT, 'shared', 'config.ts'), encoding='utf8').read()
-K_AGGRO = float(re.search(r'AGGRO:\s*([\d.]+)', cfg).group(1))
-ART = {}
-for m in re.finditer(r'^  ([a-z_0-9]+): \{ name:(.*?)(?=^  [a-z_0-9]+: \{ name:|\Z)', cfg, re.M | re.S):
-    t = m.group(2); a = re.search(r'aggroReich:\s*([\d.]+)', t)
-    ART[m.group(1)] = {'aggro': float(a.group(1)) if a else None, 'friedlich': bool(re.search(r'aggressiv:\s*false', t))}
+K_AGGRO, ART = gegnerwerte(RT)
 ZONEN = [json.loads(l.strip().rstrip(',')) for l in open(os.path.join(RT, 'shared', 'weltzonen.ts'), encoding='utf8') if l.strip().startswith('{"region"')]
 
 # Wegfelder der Oberwelt
@@ -55,10 +51,10 @@ for z in ZONEN:
     if z['region'] not in REG: continue   # Instanzen und Untergrund: dort gibt es keine Wege der Oberwelt
     za = z.get('aggro')
     for l in z['lager']:
-        a = ART.get(l['art'], {})
-        if a.get('friedlich') or (za == 0 and a.get('aggro') is None): continue
+        reich, friedlich = ART.get(l['art'], (None, False))
+        if friedlich or (za == 0 and reich is None): continue
         if l['art'] in AUSNAHMEN: continue
-        aggro = a.get('aggro') if a.get('aggro') is not None else l['aggro'] if 'aggro' in l else (za if za is not None else K_AGGRO)   # wie sim.ts: Gegnerart, dann Lager, dann Zone
+        aggro = reich if reich is not None else l['aggro'] if 'aggro' in l else (za if za is not None else K_AGGRO)   # wie sim.ts: Gegnerart, dann Lager, dann Zone
         wd = l.get('wandern', z.get('wandern', 4) or 0)
         hx, hy = z['x0'] + l['x'] * 2, z['y0'] + l['y'] * 2; geprueft += 1
         if l.get('streif'):

@@ -10,6 +10,7 @@ Regeln (Gebiet → Arten, Stufenbänder, Dichte) stehen in welt/gegnerplaetze_re
 Die Gegnerwerte und den Einbau in weltzonen.py macht Systeme/Integration. Test: test/welt-gegnerdichte.test.mjs
 Aufruf (im Ordner realtime): python3 werkzeug/welt/gegnerplaetze.py
 """
+from gegnerwerte import gegnerwerte
 import json, os, re, math
 import numpy as np
 from scipy import ndimage
@@ -184,9 +185,8 @@ ALT_GP = {(p['x'], p['y']): p for p in (json.load(open(_alt, encoding='utf8')).g
 QKAMPF_R = 20
 _qk = os.path.join(W, 'questkampforte.json'); QKAMPF = json.load(open(_qk, encoding='utf8'))['orte'] if os.path.exists(_qk) else []
 passt = lambda g, typ: g == typ or typ.startswith(g + '_') or g.startswith(typ + '_') or typ.endswith('_' + g) or g.endswith('_' + typ)
-import re as _re
-_cfgt = open(os.path.join(RT, 'shared', 'config.ts'), encoding='utf8').read()
-FRIEDLICH = {m.group(1) for m in _re.finditer(r'^  ([a-z_0-9]+): \{ name:(.*?)(?=^  [a-z_0-9]+: \{ name:|\Z)', _cfgt, _re.M | _re.S) if _re.search(r'aggressiv:\s*false', m.group(2))}
+_, verhalten = gegnerwerte(RT)
+FRIEDLICH = {art for art, (_, friedlich) in verhalten.items() if friedlich}
 def fremd_am_questkampf(g, wx, wy):   # aggressiver Gegner einer anderen Art nah an einem Quest-Kampfort (friedliche wie Feldhasen stören nicht)
     nah = [o for o in QKAMPF if math.hypot(o['x'] - wx, o['y'] - wy) < QKAMPF_R]
     return bool(nah) and g not in FRIEDLICH and not any(passt(g, o['gegner']) for o in nah)

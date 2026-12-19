@@ -4,6 +4,7 @@
  * Hugo (Fischen 25, Kochen 40) fängt Moorhechte mit der Reuse (Strömung lesen), schöpft Wasser, kocht Fischsuppe am Kessel und isst Eintopf und Suppe (Wirkungen).
  * Aufruf: node test/fischen-kochen-welt.test.mjs   (nach node build.mjs)
  */
+import { serverBereit } from "./server-bereit.mjs";
 import { createServer } from "node:http"; import { spawn } from "node:child_process"; import { createRequire } from "node:module";
 import { QB, QUESTS, xpFuer, kampfwerte, FISCHE, FANGGRUENDE, FANGSTELLEN, WURMSTELLEN, WIRKUNGEN, wirkungDazu, skillPlus, brennChance, REZEPTE, LAEDEN, MONSTER, BERUFE, VERBRAUCH, GEG } from "./sim.gebaut.mjs";
 const require = createRequire(import.meta.url), WebSocket = require("ws");
@@ -46,7 +47,7 @@ const srv = spawn(process.execPath, ["server/dist/server.js"], { env: { ...proce
   FISCH_KERN: "1", FISCH_FALL: "0", WURM_FALL: "0", FISCH_WANDER_MS: "5000", WURM_WANDER_MS: "0", HANDWERK_GLUT: "0", FISCH_TAKT_MS: "500", WURM_TAKT_MS: "500", HANDWERK_TICK_MS: "100",
   HANDWERK_STELLEN: JSON.stringify([{ id: "kessel_test", station: "kessel", x: 6440, y: 6440, ort: "waldmark" }, { id: "kessel_zu", station: "kessel", x: 6450, y: 6462, ort: "waldmark", schalter: "taverne_kueche", gesperrt: "Die Küche der Taverne ist noch zu." }]) }, stdio: ["ignore", "pipe", "pipe"] });
 let log = ""; srv.stdout.on("data", (d) => (log += d)); srv.stderr.on("data", (d) => (log += d));
-await new Promise((r) => setTimeout(r, 1200));
+await serverBereit(srv, 8790);
 function spieler(token, ort = "waldmark") { return new Promise((fertig) => { const ws = new WebSocket("ws://localhost:8790/?welt=1&ort=" + ort, { origin: "http://localhost:8765" }),
   s = { ws, b: {}, punkte: 0, inv: null, chat: [], texte: [], dialoge: [], fisch: [], wurm: [], handwerk: [], getrunken: [], ruht: new Set(), wruht: new Set(), warte: [] };
   ws.on("message", (r) => { const m = JSON.parse(String(r)); if (m.t === "quests") { s.b = m.b || {}; s.punkte = m.punkte; } if (m.t === "inventar") s.inv = m.inv; if (m.t === "chat" && m.kanal === "system") s.chat.push(m.text);

@@ -7,6 +7,7 @@
  *  · Zwei gleichzeitige Anmeldungen: genau eine kommt durch.
  * Aufruf: node test/ein-geraet.test.mjs   (nach node build.mjs; dauert etwa eine halbe Minute)
  */
+import { serverBereit } from "./server-bereit.mjs";
 import { createServer } from "node:http"; import { spawn } from "node:child_process"; import { createRequire } from "node:module";
 const require = createRequire(import.meta.url), WebSocket = require("ws");
 let f = 0; const check = (ok, t) => { console.log((ok ? "✓ " : "✗ ") + t); if (!ok) f++; };
@@ -22,7 +23,7 @@ const sb = createServer((req, res) => { let b = ""; req.on("data", (c) => (b += 
   send(404, {}); }); }).listen(8799);
 const PORT = 8789, srv = spawn(process.execPath, ["server/dist/server.js"], { env: { ...process.env, PORT: String(PORT), SUPABASE_URL: "http://localhost:8799", SUPABASE_SERVICE_KEY: "sb_secret_test", ERLAUBTE_HERKUNFT: "http://localhost:8765", SITZ_FRIST_MS: "4000" }, stdio: ["ignore", "pipe", "pipe"] });
 let log = ""; srv.stdout.on("data", (d) => (log += d)); srv.stderr.on("data", (d) => (log += d));
-await new Promise((r) => setTimeout(r, 1200));
+await serverBereit(srv, PORT);
 const schlaf = (ms) => new Promise((r) => setTimeout(r, ms));
 /** Welt-Verbindung: wartet auf „ich“ (drin) oder das Schließen (abgewiesen) */
 function welt(geraet) { return new Promise((fertig) => { const ws = new WebSocket(`ws://localhost:${PORT}/?welt=1&ort=waldmark`, { origin: "http://localhost:8765" }), V = { ws, drin: false, zu: null };

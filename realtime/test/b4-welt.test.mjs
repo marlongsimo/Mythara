@@ -4,6 +4,7 @@
  * Danach steht Rotmantel öffentlich in der Kammer. Tom (ohne B3) als Gegenprobe.
  * Aufruf: node test/b4-welt.test.mjs   (nach node build.mjs)
  */
+import { serverBereit } from "./server-bereit.mjs";
 import { createServer } from "node:http"; import { spawn } from "node:child_process"; import { createRequire } from "node:module";
 import { QB, QUESTS, LAEDEN } from "./sim.gebaut.mjs";
 const require = createRequire(import.meta.url), WebSocket = require("ws");
@@ -38,7 +39,7 @@ const sb = createServer((req, res) => { let b = ""; req.on("data", (c) => (b += 
 const srv = spawn(process.execPath, ["server/dist/server.js"], { env: { ...process.env, PORT: "8772", SUPABASE_URL: "http://localhost:8771", SUPABASE_SERVICE_KEY: "sb_secret_test", ERLAUBTE_HERKUNFT: "http://localhost:8765",
   BUCHUNG_RUHE_MS: "500", HAENGEN_MS: "2000", KAMPF_RUHE_MS: "2000" }, stdio: ["ignore", "pipe", "pipe"] });
 let log = ""; srv.stdout.on("data", (d) => (log += d)); srv.stderr.on("data", (d) => (log += d));
-await new Promise((r) => setTimeout(r, 1200));
+await serverBereit(srv, 8772);
 function spieler(token, ort = "waldmark") { return new Promise((fertig) => { const ws = new WebSocket("ws://localhost:8772/?welt=1&ort=" + ort, { origin: "http://localhost:8765" }),
   s = { ws, b: {}, punkte: 0, inv: null, chat: [], texte: [], dialoge: [], boden: [], fisch: [], wurm: [], handwerk: [], getrunken: [], ruht: new Set(), wruht: new Set(), warte: [] };
   ws.on("message", (r) => { const m = JSON.parse(String(r)); if (m.t === "quests") { s.b = m.b || {}; s.punkte = m.punkte; } if (m.t === "inventar") s.inv = m.inv; if (m.t === "boden") s.boden = m.liste; if (m.t === "chat" && m.kanal === "system") s.chat.push(m.text);

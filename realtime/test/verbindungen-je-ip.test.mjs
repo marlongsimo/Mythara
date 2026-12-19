@@ -3,13 +3,14 @@
  * (Adresse nur als Prüfwert). Abgewiesen wird niemand (Nutzer 16.12.: Abweisen später).
  * Echter Spielserver (localhost:8888), ohne Supabase-Anmeldung (nur Verbindungen). Aufruf (nach node build.mjs): node test/verbindungen-je-ip.test.mjs
  */
+import { serverBereit } from "./server-bereit.mjs";
 import { spawn } from "node:child_process"; import { createRequire } from "node:module";
 const WebSocket = createRequire(import.meta.url)("ws");
 let f = 0; const check = (ok, t) => { console.log((ok ? "✓ " : "✗ ") + t); if (!ok) f++; };
 const schlaf = (ms) => new Promise((r) => setTimeout(r, ms));
 async function lauf() { let log = ""; const srv = spawn(process.execPath, ["server/dist/server.js"], { env: { ...process.env, PORT: "8888", SUPABASE_URL: "http://localhost:8887", SUPABASE_SERVICE_KEY: "sb_secret_test",
   ERLAUBTE_HERKUNFT: "http://localhost:8765", VERBINDUNGEN_JE_IP: "3" }, stdio: ["ignore", "pipe", "pipe"] });
-  srv.stdout.on("data", (d) => (log += d)); srv.stderr.on("data", (d) => (log += d)); await schlaf(1500);
+  srv.stdout.on("data", (d) => (log += d)); srv.stderr.on("data", (d) => (log += d)); await serverBereit(srv, 8888);
   const auf = (ip) => new Promise((ok) => { const ws = new WebSocket("ws://localhost:8888/?welt=1&ort=waldmark", { origin: "http://localhost:8765", headers: { "x-forwarded-for": ip } }), r = { ws, zu: null };
     ws.on("close", (c) => (r.zu = c)); ws.on("open", () => setTimeout(() => ok(r), 150)); ws.on("error", () => ok(r)); });
   const a = []; for (let i = 0; i < 5; i++) a.push(await auf("203.0.113.7")); const b = await auf("198.51.100.9"); await schlaf(300);

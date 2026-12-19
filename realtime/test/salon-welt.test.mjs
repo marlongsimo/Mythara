@@ -6,6 +6,7 @@
  *  – Bert (100 Splitter): zu wenig – abgelehnt, nichts abgezogen. Carl: Speichern schlägt fehl – die Splitter kommen zurück. Gäste: nur mit Konto.
  * Aufruf: node test/salon-welt.test.mjs   (nach node build.mjs)
  */
+import { serverBereit } from "./server-bereit.mjs";
 import { createServer } from "node:http"; import { spawn } from "node:child_process"; import { createRequire } from "node:module";
 const require = createRequire(import.meta.url), WebSocket = require("ws");
 let f = 0; const check = (ok, t) => { console.log((ok ? "✓ " : "✗ ") + t); if (!ok) f++; };
@@ -28,7 +29,7 @@ const sb = createServer((req, res) => { let b = ""; req.on("data", (c) => (b += 
   if (req.url.startsWith("/rest/v1/rpc/")) return send(200, true);
   send(404, {}); }); }).listen(8912);
 let log = ""; const srv = spawn(process.execPath, ["server/dist/server.js"], { env: { ...process.env, PORT: "8911", SUPABASE_URL: "http://localhost:8912", SUPABASE_SERVICE_KEY: "sb_secret_test", ERLAUBTE_HERKUNFT: "http://localhost:8765", ANKERHOLM: "0" } });
-srv.stdout.on("data", (d) => (log += d)); srv.stderr.on("data", (d) => (log += d)); await new Promise((r) => setTimeout(r, 1200));
+srv.stdout.on("data", (d) => (log += d)); srv.stderr.on("data", (d) => (log += d)); await serverBereit(srv, 8911);
 function spieler(token, aussehen) { return new Promise((fertig) => { const ws = new WebSocket("ws://localhost:8911/?welt=1&ort=waldmark", { origin: "http://localhost:8765" }), s = { ws, inv: null, alle: [], warte: [] };
   ws.on("message", (r) => { const m = JSON.parse(String(r)); s.alle.push(m); if (m.t === "inventar") s.inv = m.inv; for (const w of [...s.warte]) if (w.f(m)) { s.warte.splice(s.warte.indexOf(w), 1); w.r(m); } });
   ws.on("open", () => { ws.send(JSON.stringify(token ? { t: "anmeldung", token, geraet: "test-" + token.slice(4, 8) } : { t: "anmeldung", aussehen, held: "schildwaechter" })); fertig(s); }); }); }

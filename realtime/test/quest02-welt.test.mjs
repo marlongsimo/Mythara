@@ -4,6 +4,7 @@
  * Ben sieht keinen Dialog; Abstand, Reihenfolge, Einmaligkeit, Fortschritt über eine neue Anmeldung, Belohnung genau einmal.
  * Aufruf: node test/quest02-welt.test.mjs   (nach node build.mjs)
  */
+import { serverBereit } from "./server-bereit.mjs";
 import { createServer } from "node:http"; import { spawn } from "node:child_process"; import { createRequire } from "node:module";
 const require = createRequire(import.meta.url), WebSocket = require("ws");
 import { QB, QUEST2 } from "./sim.gebaut.mjs";
@@ -34,7 +35,7 @@ const sb = createServer((req, res) => { let b = ""; req.on("data", (c) => (b += 
 const FEHLT = [];
 const srv = spawn(process.execPath, ["server/dist/server.js"], { env: { ...process.env, PORT: "8789", SUPABASE_URL: "http://localhost:8799", SUPABASE_SERVICE_KEY: "sb_secret_test", ERLAUBTE_HERKUNFT: "http://localhost:8765" }, stdio: ["ignore", "pipe", "pipe"] });
 let log = ""; srv.stdout.on("data", (d) => (log += d)); srv.stderr.on("data", (d) => (log += d));
-await new Promise((r) => setTimeout(r, 1200));
+await serverBereit(srv, 8789);
 function spieler(token, ort = "waldmark") { return new Promise((fertig) => { const ws = new WebSocket("ws://localhost:8789/?welt=1&ort=" + ort, { origin: "http://localhost:8765" }), s = { ws, q1: null, q2: null, texte: [], dialoge: [], chat: [], zurueck: null, inv: null, boden: [], warte: [] };
   ws.on("message", (roh) => { const m = JSON.parse(String(roh)); if (m.t === "quests") { s.q1 = (m.b || {}).die_gesperrte_strasse; s.q2 = (m.b || {}).osthof_der_stille_rain; } if (m.t === "qtext") s.texte.push(m.text); if (m.t === "dialog") s.dialoge.push(m); if (m.t === "inventar") s.inv = m.inv; if (m.t === "zurueck") s.zurueck = m; if (m.t === "boden") s.boden = m.liste; if (m.t === "chat" && m.kanal === "system") s.chat.push(m.text);
     for (const w of [...s.warte]) if (w.f(m)) { s.warte.splice(s.warte.indexOf(w), 1); w.r(m); } });

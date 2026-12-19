@@ -42645,36 +42645,6 @@
    "quelle": "vorhanden (Systeme)"
   },
   {
-   "id": "gp_fl_201_169_2841",
-   "region": "fl_201_169",
-   "land": "Die Frostkrone",
-   "x": 6640.5,
-   "y": 5850.5,
-   "gegner": [
-    "eisgolem"
-   ],
-   "modell": "eisgolem",
-   "anzahl": 1,
-   "stufe": 72,
-   "gelaende": "wiese",
-   "quelle": "vorhanden (Systeme)"
-  },
-  {
-   "id": "gp_fl_201_169_2842",
-   "region": "fl_201_169",
-   "land": "Die Frostkrone",
-   "x": 6640.5,
-   "y": 5850.5,
-   "gegner": [
-    "eisgolem"
-   ],
-   "modell": "eisgolem",
-   "anzahl": 1,
-   "stufe": 72,
-   "gelaende": "wiese",
-   "quelle": "vorhanden (Systeme)"
-  },
-  {
    "id": "gp_fl_201_183_2843",
    "region": "fl_201_183",
    "land": "Die Fahlen Weiten",
@@ -54162,8 +54132,8 @@
    "gegner": 255
   },
   "fl_201_169": {
-   "plaetze": 171,
-   "gegner": 253
+   "plaetze": 169,
+   "gegner": 251
   },
   "fl_201_225": {
    "plaetze": 163,

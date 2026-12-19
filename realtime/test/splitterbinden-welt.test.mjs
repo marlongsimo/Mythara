@@ -6,6 +6,7 @@
  * Eva hat ihren Wegstein verloren: Agnes macht einen neuen, die Ladungen bleiben.
  * Aufruf: node test/splitterbinden-welt.test.mjs   (nach node build.mjs)
  */
+import { serverBereit } from "./server-bereit.mjs";
 import { stationLage } from "./stationen_lage.mjs";
 import { createServer } from "node:http"; import { spawn } from "node:child_process"; import { createRequire } from "node:module";
 import { QB, QUEST_A1, QUEST_A3, QUEST_B1, LADUNG_MAX, xpFuer, teilAn } from "./sim.gebaut.mjs";
@@ -43,7 +44,7 @@ const sb = createServer((req, res) => { let b = ""; req.on("data", (c) => (b += 
 const srv = spawn(process.execPath, ["server/dist/server.js"], { env: { ...process.env, PORT: "8787", SUPABASE_URL: "http://localhost:8797", SUPABASE_SERVICE_KEY: "sb_secret_test", ERLAUBTE_HERKUNFT: "http://localhost:8765",
   HOLZ_KERN: "0", BERG_KERN: "0", HOLZ_FALL: "0", BERG_FALL: "0", PFLANZE_FALL: "0", HANDWERK_GLUT: "1", WEGSTEIN_PAUSE_MS: "4000", LICHT_FALL: "0" }, stdio: ["ignore", "pipe", "pipe"] });
 let log = ""; srv.stdout.on("data", (d) => (log += d)); srv.stderr.on("data", (d) => (log += d));
-await new Promise((r) => setTimeout(r, 1200));
+await serverBereit(srv, 8787);
 function spieler(token, ort = "waldmark") { return new Promise((fertig) => { const ws = new WebSocket("ws://localhost:8787/?welt=1&ort=" + ort, { origin: "http://localhost:8765" }),
   s = { ws, b: {}, punkte: 0, inv: null, chat: [], texte: [], dialoge: [], holz: [], berg: [], pflanze: [], licht: [], handwerk: [], wegstein: [], warte: [] };
   ws.on("message", (r) => { const m = JSON.parse(String(r)); if (m.t === "quests") { s.b = m.b || {}; s.punkte = m.punkte; } if (m.t === "inventar") s.inv = m.inv; if (m.t === "chat" && m.kanal === "system") s.chat.push(m.text);

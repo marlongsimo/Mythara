@@ -28,3 +28,7 @@ func _menue(was: String) -> void:
 		await get_tree().create_timer(0.3).timeout
 		var f = _hud._fenster.inhalt.get_child(0)
 		f.call("_weiter")
+
+func aufraeumen() -> void:
+	_hud.fenster_schliessen()
+	queue_free()

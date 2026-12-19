@@ -23,7 +23,7 @@ func _test() -> void:
 	_pruefe(not L.gueltig(test), "Unbekanntes Signal")
 	var z = load("res://hud/test/fenster_zeigen.tscn").instantiate()
 	root.add_child(z)
-	await create_timer(0.3).timeout
+	await create_timer(1.35).timeout  # Minikartenprüfung des HUD (1,2 s) abwarten
 	var hud = z._hud
 	var l = hud.lernen
 	var spiel = root.get_node("Spielzustand")
@@ -45,7 +45,7 @@ func _test() -> void:
 	_pruefe(l.stand("orientierung") == 1, "Rucksack geöffnet")
 	l._hinweis.pressed.emit()
 	hud._fenster_rf.knopf("pause",false)
-	hud.fenster_oeffnen("karte","karte")
+	await hud.fenster_oeffnen("karte","karte")
 	_pruefe(l.aktiv == "" and l.stand("orientierung") == 1, "Pausiert")
 	spiel.held.name = "test_lernwege_2"
 	spiel.held_geaendert.emit()
@@ -55,7 +55,7 @@ func _test() -> void:
 	_pruefe(l.stand("orientierung") == 1, "Gespeicherten Stand geladen")
 	l.starten("orientierung")
 	hud.fenster_schliessen()
-	hud.fenster_oeffnen("karte","karte")
+	await hud.fenster_oeffnen("karte","karte")
 	spiel.dialog_neu.emit({"ende":true})
 	_pruefe(l.stand("orientierung") == 2, "Gesprächsende zählt nicht")
 	spiel.dialog_neu.emit({"text":"Hallo"})
@@ -72,7 +72,7 @@ func _test() -> void:
 	l.starten("handwerk")
 	_pruefe(l.stand("handwerk") == 0, "Wiederholen")
 	hud.fenster_schliessen()
-	z.queue_free()
+	z.aufraeumen()
 	await process_frame
 	await create_timer(0.5).timeout
 	print("LERNWEGE: ", "ok" if not fehler else "FEHLER")

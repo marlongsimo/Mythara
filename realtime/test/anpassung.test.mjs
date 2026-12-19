@@ -6,6 +6,7 @@
  *  · Schnittstelle über den Spielserver (localhost:8919): ohne Schlüssel 403, /werkstatt/daten (wirksame Werte), /werkstatt/pruefen
  * Aufruf (im Ordner realtime): node test/anpassung.test.mjs
  */
+import { serverBereit } from "./server-bereit.mjs";
 import { build } from "esbuild"; import { tmpdir } from "node:os"; import { join } from "node:path"; import { unlinkSync, readFileSync } from "node:fs"; import { spawn } from "node:child_process";
 const R = new URL("..", import.meta.url).pathname, datei = join(tmpdir(), `riftmere-anpassung-${process.pid}.mjs`);
 await build({ stdin: { contents: 'export * from "./shared/anpassung"; export { MONSTER, ANPASSUNG_MELDUNGEN, stufeVon } from "./shared/config"; export { LAEDEN, ANPASSUNG_MELDUNGEN_LAEDEN } from "./shared/laeden";', resolveDir: R, loader: "ts" }, bundle: true, platform: "node", format: "esm", outfile: datei, logLevel: "error" });
@@ -39,7 +40,7 @@ check(A.anpassungPruefen("gegner", {}, A.MONSTER).ok && A.anpassungAnwenden("geg
 check(!A.anpassungPruefen("gegner", [], A.MONSTER).ok && !A.anpassungPruefen("gegner", { x: { lp: 5 } }, A.MONSTER).ok, "kaputte Form (Liste statt Objekt, Wert ohne { wert, ts }): Fehler");
 console.log("\nSchnittstelle (Spielserver, localhost:8919, nach node build.mjs)");
 { const srv = spawn(process.execPath, ["server/dist/server.js"], { cwd: R, env: { ...process.env, PORT: "8919", WERKSTATT_SCHLUESSEL: "probe-schluessel-123" }, stdio: ["ignore", "pipe", "pipe"] });
-  const warte = (ms) => new Promise((r) => setTimeout(r, ms)), U = "http://localhost:8919", S = { authorization: "Bearer probe-schluessel-123" }; let log = ""; srv.stderr.on("data", (c) => (log += c)); await warte(1500);
+  const warte = (ms) => new Promise((r) => setTimeout(r, ms)), U = "http://localhost:8919", S = { authorization: "Bearer probe-schluessel-123" }; let log = ""; srv.stderr.on("data", (c) => (log += c)); await serverBereit(srv, 8919);
   try {
     check((await fetch(U + "/werkstatt/daten?art=gegner")).status === 403 && (await fetch(U + "/werkstatt/daten?art=gegner", { headers: { authorization: "Bearer falsch-schluessel-12" } })).status === 403, "ohne oder mit falschem Schlüssel: 403");
     const g = await (await fetch(U + "/werkstatt/daten?art=gegner", { headers: S })).json(), b = await (await fetch(U + "/werkstatt/daten?art=beute", { headers: S })).json(), l = await (await fetch(U + "/werkstatt/daten?art=laeden", { headers: S })).json();

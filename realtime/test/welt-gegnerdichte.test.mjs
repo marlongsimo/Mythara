@@ -1,10 +1,11 @@
 /*
  * Mythara – Gegnerdichte (Welt #130), ohne Browser: von jedem begehbaren Feld der Oberwelt außerhalb der Ausnahmen (Städte, Dörfer, Orte, Questorte,
  * Bedienstellen, Trödler, Inselchen) ist der nächste Gegnerplatz höchstens ~25 Felder entfernt; Gegnerplätze stehen nicht auf Wegen und nicht in Orten.
- * Geprüft auf einem Gitter (jedes 3. Feld). Aufruf (im Ordner realtime): node test/welt-gegnerdichte.test.mjs
+ * Geprüft auf einem Gitter (jedes 3. Feld). Aufruf (im Ordner realtime, nach node build.mjs): node test/welt-gegnerdichte.test.mjs
  */
 import { readFileSync, readdirSync, existsSync } from "node:fs";
 import { join } from "node:path";
+import { MONSTER } from "./sim.gebaut.mjs";
 import { WELT } from "../werkzeug/welt/laden.mjs";
 let ok = true; const check = (b, t, e = []) => { console.log(`  ${b ? "✓" : "✗"} ${t}`); if (!b) { ok = false; for (const z of e.slice(0, 12)) console.log("      " + z); } };
 const X0 = 186 * 32, Y0 = 155 * 32, B = 75 * 32, H = 99 * 32, GEL = new Uint8Array(B * H), WEG = new Uint8Array(B * H);
@@ -45,9 +46,9 @@ const inOrt = D.plaetze.filter((p) => p.quelle !== "Süden #120" && ortKreise.so
 { const fehltPlatz = new Set(D.plaetze.filter((p) => p.quelle === "fehlt").flatMap((p) => p.gegner)), gelistet = new Set(D.fehlend.map((f) => f.gegner));   /* seit fab2fde5 haben alle neuen Gegner Werte – die Liste darf leer sein */
   check(D.fehlend.every((f) => f.gegner && f.stufe && f.gelaende) && [...fehltPlatz].every((g) => gelistet.has(g)), `${D.fehlend.length} fehlende Modelle mit Stufe und Gelände gelistet (jeder Platz ohne Modell steht in der Liste)`); }
 /* Quest-Kampforte (welt/questkampforte.json): kein fremder aggressiver Gegnerplatz im Umkreis – er mischte sich in den Kampf der Quest (f-welt, Kanal) */
-const CFG = readFileSync(join(WELT, "..", "shared", "config.ts"), "utf8"), FRIEDLICH = new Set([...CFG.matchAll(/^ {2}([a-z_0-9]+): \{ name:([\s\S]*?)(?=^ {2}[a-z_0-9]+: \{ name:|$(?![\s\S]))/gm)].filter((m) => /aggressiv:\s*false/.test(m[2])).map((m) => m[1]));
 const passt = (g, t) => g === t || t.startsWith(g + "_") || g.startsWith(t + "_") || t.endsWith("_" + g) || g.endsWith("_" + t);
 const QK = D.ausnahmen.filter((a) => String(a.grund).startsWith("Questkampf"));
-const fremd = D.plaetze.filter((p) => !FRIEDLICH.has(p.gegner[0])).flatMap((p) => { const nah = QK.filter((a) => Math.hypot(p.x - a.x, p.y - a.y) < (a.r_kampf ?? a.r)); return nah.length && !nah.some((a) => passt(p.gegner[0], a.nur)) ? [`${p.id} (${p.gegner[0]}) bei ${nah[0].grund}`] : []; });
+/* Gruppen wie „wegelagerer“ sind Platznamen, keine einzelne Monsterart. Im Zweifel als aggressiv prüfen. */
+const fremd = D.plaetze.filter((p) => MONSTER[p.gegner[0]]?.aggressiv !== false).flatMap((p) => { const nah = QK.filter((a) => Math.hypot(p.x - a.x, p.y - a.y) < (a.r_kampf ?? a.r)); return nah.length && !nah.some((a) => passt(p.gegner[0], a.nur)) ? [`${p.id} (${p.gegner[0]}) bei ${nah[0].grund}`] : []; });
 check(QK.length > 0 && !fremd.length, `kein fremder Gegner an den ${QK.length} Quest-Kampforten`, fremd);
 console.log(ok ? "\nGegnerdichte: alles in Ordnung" : "\nGegnerdichte: FEHLER"); process.exit(ok ? 0 : 1);

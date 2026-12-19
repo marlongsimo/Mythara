@@ -3,6 +3,7 @@
  * Anna und Ben sind befreundet, Cora nicht. Online-Stand nur für Freunde, Teleport zum Freund (Stelle), gesperrtes Gebiet (Weidenhain ohne Quest),
  * Fremde bekommen keine Stelle, Flüstern per Name, Bescheid über eine Anfrage. Aufruf: node test/freunde-welt.test.mjs   (nach node build.mjs)
  */
+import { serverBereit } from "./server-bereit.mjs";
 import { createServer } from "node:http"; import { spawn } from "node:child_process"; import { createRequire } from "node:module";
 const require = createRequire(import.meta.url), WebSocket = require("ws");
 let f = 0; const check = (ok, t) => { console.log((ok ? "✓ " : "✗ ") + t); if (!ok) f++; };
@@ -24,7 +25,7 @@ const sb = createServer((req, res) => { let b = ""; req.on("data", (c) => (b += 
   send(404, {}); }); }).listen(8795);
 const srv = spawn(process.execPath, ["server/dist/server.js"], { env: { ...process.env, ANKERHOLM: "0" /* neue Testfiguren ohne Einsteiger-Insel (#190) */, PORT: "8785", SUPABASE_URL: "http://localhost:8795", SUPABASE_SERVICE_KEY: "sb_secret_test", ERLAUBTE_HERKUNFT: "http://localhost:8765" }, stdio: ["ignore", "pipe", "pipe"] });
 let log = ""; srv.stdout.on("data", (d) => (log += d)); srv.stderr.on("data", (d) => (log += d));
-await new Promise((r) => setTimeout(r, 1200));
+await serverBereit(srv, 8785);
 function spieler(token, ort) { return new Promise((fertig) => { const ws = new WebSocket(`ws://localhost:8785/?welt=1&ort=${ort}`, { origin: "http://localhost:8765" }), s = { ws, chat: [], alle: [], warte: [] };
   ws.on("message", (roh) => { const m = JSON.parse(String(roh)); s.alle.push(m); if (m.t === "chat" && m.kanal === "system") s.chat.push(m.text); for (const w of [...s.warte]) if (w.f(m)) { s.warte.splice(s.warte.indexOf(w), 1); w.r(m); } });
   ws.on("open", () => { ws.send(JSON.stringify({ t: "anmeldung", token, geraet: "test-" + String(token).slice(4, 12).replace(/[^A-Za-z0-9]/g, "x") })); fertig(s); }); }); }

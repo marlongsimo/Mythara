@@ -5,6 +5,7 @@
  * Ben (Fernkampf 12, A1 fertig) lernt an der Zielscheibe nichts mehr. Bäckerei zu/offen, Brot heilt 4 und stapelt nicht.
  * Aufruf: node test/waldland-welt.test.mjs   (nach node build.mjs)
  */
+import { serverBereit } from "./server-bereit.mjs";
 import { stationLage } from "./stationen_lage.mjs";
 import { createServer } from "node:http"; import { spawn } from "node:child_process"; import { createRequire } from "node:module";
 import { QB, QUEST_A1, QUEST_A2, QUEST_A3, xpFuer } from "./sim.gebaut.mjs";
@@ -39,7 +40,7 @@ const sb = createServer((req, res) => { let b = ""; req.on("data", (c) => (b += 
 const srv = spawn(process.execPath, ["server/dist/server.js"], { env: { ...process.env, HOLZ_TAKT_MS: "400", BERG_TAKT_MS: "400", PFLANZE_TAKT_MS: "400", HANDWERK_TICK_MS: "100", PORT: "8786", SUPABASE_URL: "http://localhost:8796", SUPABASE_SERVICE_KEY: "sb_secret_test", ERLAUBTE_HERKUNFT: "http://localhost:8765",
   HOLZ_KERN: "0", BERG_KERN: "0", HOLZ_FALL: "0", BERG_FALL: "0", PFLANZE_FALL: "0", HANDWERK_GLUT: "0" }, stdio: ["ignore", "pipe", "pipe"] });
 let log = ""; srv.stdout.on("data", (d) => (log += d)); srv.stderr.on("data", (d) => (log += d));
-await new Promise((r) => setTimeout(r, 1200));
+await serverBereit(srv, 8786);
 function spieler(token, ort = "waldmark") { return new Promise((fertig) => { const ws = new WebSocket("ws://localhost:8786/?welt=1&ort=" + ort, { origin: "http://localhost:8765" }),
   s = { ws, b: {}, punkte: 0, inv: null, chat: [], texte: [], dialoge: [], holz: [], berg: [], pflanze: [], handwerk: [], warte: [] };
   ws.on("message", (r) => { const m = JSON.parse(String(r)); if (m.t === "quests") { s.b = m.b || {}; s.punkte = m.punkte; } if (m.t === "inventar") s.inv = m.inv; if (m.t === "chat" && m.kanal === "system") s.chat.push(m.text);

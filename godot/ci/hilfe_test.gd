@@ -18,7 +18,7 @@ func _test() -> void:
 		_pruefe(H.pruefen({"version":1,"seiten":[{"titel":"Test","text":"T","id":"a"}.merged(falsch, true)]}).is_empty(), str(falsch))
 	var z = load("res://hud/test/fenster_zeigen.tscn").instantiate()
 	root.add_child(z)
-	await create_timer(0.3).timeout
+	await create_timer(1.35).timeout  # Minikartenprüfung des HUD (1,2 s) abwarten
 	var hud = z._hud
 	hud.fenster_oeffnen("einstellungen", "einstellungen")
 	await process_frame
@@ -52,7 +52,7 @@ func _test() -> void:
 	_pruefe(f.werte().ziel == "ankerholm", "Auswahl beim Zurückblättern")
 	knoepfe[0].pressed.emit()
 	_pruefe(f.werte().ziel == "kielmund" and f.werte().anzahl == 3, "Auswahl erhält die Eingabe")
-	z.queue_free()
+	z.aufraeumen()
 	await process_frame
 	await create_timer(0.5).timeout
 	print("HILFE: ", "ok" if not fehler else "FEHLER")

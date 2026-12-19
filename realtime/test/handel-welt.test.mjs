@@ -3,6 +3,7 @@
  * Anfrage nur nah, Annehmen, Angebote (nicht handelbar: geladen, gebunden, Quest), Änderung setzt zurück, zwei Bestätigungen, atomarer Tausch,
  * kein Platz, Weglaufen und Verbindungsabbruch brechen ab, Gäste handeln nicht. Aufruf: node test/handel-welt.test.mjs (nach node build.mjs)
  */
+import { serverBereit } from "./server-bereit.mjs";
 import { createServer } from "node:http"; import { spawn } from "node:child_process"; import { createRequire } from "node:module";
 const require = createRequire(import.meta.url), WebSocket = require("ws");
 let f = 0; const check = (ok, t) => { console.log((ok ? "✓ " : "✗ ") + t); if (!ok) f++; };
@@ -25,7 +26,7 @@ const sb = createServer((req, res) => { let b = ""; req.on("data", (c) => (b += 
   send(404, {}); }); }).listen(8780);
 let srv, log = "";
 const starten = async () => { srv = spawn(process.execPath, ["server/dist/server.js"], { env: { ...process.env, PORT: "8779", SUPABASE_URL: "http://localhost:8780", SUPABASE_SERVICE_KEY: "sb_secret_test", ERLAUBTE_HERKUNFT: "http://localhost:8765" }, stdio: ["ignore", "pipe", "pipe"] });
-  srv.stdout.on("data", (d) => (log += d)); srv.stderr.on("data", (d) => (log += d)); await new Promise((r) => setTimeout(r, 1200)); };
+  srv.stdout.on("data", (d) => (log += d)); srv.stderr.on("data", (d) => (log += d)); await serverBereit(srv, 8779); };
 function spieler(token, ort) { return new Promise((fertig) => { const ws = new WebSocket("ws://localhost:8779/?welt=1&ort=" + ort, { origin: "http://localhost:8765" }), s = { ws, inv: null, chat: [], warte: [], handel: [] };
   ws.on("message", (roh) => { const m = JSON.parse(String(roh)); if (m.t === "inventar") s.inv = m.inv; if (m.t === "handel") s.handel.push(m); if (m.t === "chat" && m.kanal === "system") s.chat.push(m.text); for (const w of [...s.warte]) if (w.f(m)) { s.warte.splice(s.warte.indexOf(w), 1); w.r(m); } });
   ws.on("open", () => { ws.send(JSON.stringify(token ? { t: "anmeldung", token, geraet: "test-" + String(token).slice(4, 12).replace(/[^A-Za-z0-9]/g, "x") } : { t: "anmeldung", gast: true })); fertig(s); }); }); }

@@ -3,6 +3,7 @@
  * Anna bekommt ihr Inventar vom Server, legt den Schild ab, lässt ihn fallen (nur sie sieht ihn), Ben kann ihn nicht aufheben, Anna hebt ihn wieder auf,
  * legt ihn an; das Inventar wird gespeichert; Bitten eines Gastes werden abgelehnt. Aufruf: node test/inventar-welt.test.mjs   (nach node build.mjs)
  */
+import { serverBereit } from "./server-bereit.mjs";
 import { createServer } from "node:http"; import { spawn } from "node:child_process"; import { createRequire } from "node:module";
 const require = createRequire(import.meta.url), WebSocket = require("ws");
 let f = 0; const check = (ok, t) => { console.log((ok ? "✓ " : "✗ ") + t); if (!ok) f++; };
@@ -23,7 +24,7 @@ const sb = createServer((req, res) => { let b = ""; req.on("data", (c) => (b += 
   send(404, {}); }); }).listen(8796);
 const srv = spawn(process.execPath, ["server/dist/server.js"], { env: { ...process.env, ANKERHOLM: "0" /* neue Testfiguren ohne Einsteiger-Insel (#190) */, PORT: "8786", SUPABASE_URL: "http://localhost:8796", SUPABASE_SERVICE_KEY: "sb_secret_test", ERLAUBTE_HERKUNFT: "http://localhost:8765" }, stdio: ["ignore", "pipe", "pipe"] });
 let log = ""; srv.stdout.on("data", (d) => (log += d)); srv.stderr.on("data", (d) => (log += d));
-await new Promise((r) => setTimeout(r, 1200));
+await serverBereit(srv, 8786);
 function spieler(token) { return new Promise((fertig) => { const ws = new WebSocket("ws://localhost:8786/?welt=1&ort=waldweg", { origin: "http://localhost:8765" }), s = { ws, inv: null, boden: [], chat: [], ich: null, warte: [] };
   ws.on("message", (roh) => { const m = JSON.parse(String(roh)); if (m.t === "inventar") s.inv = m.inv; if (m.t === "boden") s.boden = m.liste; if (m.t === "chat" && m.kanal === "system") s.chat.push(m.text); if (m.t === "ich") s.ich = m; for (const w of [...s.warte]) if (w.f(m)) { s.warte.splice(s.warte.indexOf(w), 1); w.r(m); } });
   ws.on("open", () => { ws.send(JSON.stringify({ t: "anmeldung", token, geraet: "test-" + String(token).slice(4, 12).replace(/[^A-Za-z0-9]/g, "x") })); fertig(s); }); }); }

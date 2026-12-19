@@ -47,9 +47,9 @@ func _ready() -> void:
 	_cam.far = 600.0
 	_cam.cull_mask = 1 << 0                       # nur Ebene 1: ohne Figuren und Dächer
 	_vp.add_child(_cam)
-	_anzeige = TextureRect.new()
 	if nur_textur:
 		return
+	_anzeige = TextureRect.new()
 	var cl := CanvasLayer.new()
 	cl.layer = 5                                  # unter der durchsichtigen WebView, über der Welt
 	add_child(cl)
@@ -65,7 +65,7 @@ func _ready() -> void:
 
 ## Nachricht der Seite verarbeiten (nur t == "karte"); true = gehört dazu
 func karte_nachricht(m: Dictionary, seiten_breite_pkt: float) -> bool:
-	if str(m.get("t", "")) != "karte":
+	if nur_textur or str(m.get("t", "")) != "karte":
 		return false
 	var r = m.get("r")
 	if r == null or not (r is Array) or r.size() < 4:

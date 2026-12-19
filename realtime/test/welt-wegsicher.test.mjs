@@ -3,16 +3,15 @@
  * Für jeden Gegner der offenen Welt aus shared/weltzonen.ts: Abstand Lager → nächstes Wegfeld > Wandern + Aggro + 2 Felder Reserve;
  * Streifgebiete: im Rechteck plus Aggro + 2 liegt kein Wegfeld. Friedliche Gegner (aggressiv: false) zählen nicht.
  * Bewusste Ausnahmen (Wegelagerer einer Quest, mit Grund) stehen in welt/wegsicher_ausnahmen.json. Gleiche Regel wie werkzeug/welt/wegsicher.py.
- * Aufruf (im Ordner realtime, nach weltzonen.py): node test/welt-wegsicher.test.mjs
+ * Aufruf (im Ordner realtime, nach weltzonen.py und node build.mjs): node test/welt-wegsicher.test.mjs
  */
 import { readFileSync, readdirSync, existsSync } from "node:fs";
 import { join } from "node:path";
+import { K, MONSTER } from "./sim.gebaut.mjs";
 import { WELT } from "../werkzeug/welt/laden.mjs";
 
 let ok = true; const check = (b, t, e = []) => { console.log(`  ${b ? "✓" : "✗"} ${t}`); if (!b) { ok = false; for (const z of e.slice(0, 20)) console.log("      " + z); } };
 const C = 32, RESERVE = 2, WEG = new Set(["e", "k", "p"]), RT = join(WELT, "..");
-const cfg = readFileSync(join(RT, "shared", "config.ts"), "utf8"), K_AGGRO = +cfg.match(/AGGRO:\s*([\d.]+)/)[1];
-const ART = {}; for (const m of cfg.matchAll(/^ {2}([a-z_0-9]+): \{ name:([\s\S]*?)(?=^ {2}[a-z_0-9]+: \{ name:|$(?![\s\S]))/gm)) { const a = m[2].match(/aggroReich:\s*([\d.]+)/); ART[m[1]] = { aggro: a ? +a[1] : null, friedlich: /aggressiv:\s*false/.test(m[2]) }; }
 const zt = join(RT, "shared", "weltzonen.ts"); if (!existsSync(zt)) { console.log("✗ shared/weltzonen.ts fehlt – erst python3 werkzeug/weltzonen.py"); process.exit(1); }
 const ZONEN = readFileSync(zt, "utf8").split("\n").map((l) => l.trim()).filter((l) => l.startsWith('{"region"')).map((l) => JSON.parse(l.replace(/,$/, "")));
 const AUS = existsSync(join(WELT, "wegsicher_ausnahmen.json")) ? JSON.parse(readFileSync(join(WELT, "wegsicher_ausnahmen.json"), "utf8")).ausnahmen : [];
@@ -28,8 +27,8 @@ const wegImRechteck = (x0, y0, x1, y1) => { let n = 0; for (let a = Math.floor(x
 
 const fehler = [], streif = []; let geprueft = 0, aus = 0;
 for (const z of ZONEN) { if (!regionen.has(z.region)) continue; const za = z.aggro;
-  for (const l of z.lager) { const a = ART[l.art] || {}; if (a.friedlich || (za === 0 && a.aggro == null)) continue;
-    const aggro = a.aggro ?? l.aggro ?? za ?? K_AGGRO, wd = l.wandern ?? z.wandern ?? 4, x = z.x0 + l.x * 2, y = z.y0 + l.y * 2; geprueft++;   /* wie sim.ts: Gegnerart, dann Lager (LAGER_REICH), dann Zone */
+  for (const l of z.lager) { const a = MONSTER[l.art]; if (a.aggressiv === false || (za === 0 && a.aggroReich == null)) continue;
+    const aggro = a.aggroReich ?? l.aggro ?? za ?? K.AGGRO, wd = l.wandern ?? z.wandern ?? 4, x = z.x0 + l.x * 2, y = z.y0 + l.y * 2; geprueft++;   /* wie sim.ts: Gegnerart, dann Lager (LAGER_REICH), dann Zone */
     if (ausgenommen(z, l, x, y)) { aus++; continue; }
     if (l.streif) { const s = l.streif.map((v) => v * 2), r = aggro + RESERVE, n = wegImRechteck(z.x0 + s[0] - r, z.y0 + s[1] - r, z.x0 + s[2] + r, z.y0 + s[3] + r); if (n) streif.push(`${z.name}: ${l.art} – Streifgebiet erreicht ${n} Wegfelder`); continue; }
     const noetig = wd + aggro + RESERVE, d = wegab(x, y, noetig + 1); if (d < noetig) fehler.push(`${z.name}: ${l.art} bei ${x}|${y} – Weg ${d.toFixed(1)} Felder, nötig ${noetig}`); } }

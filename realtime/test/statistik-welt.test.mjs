@@ -4,6 +4,7 @@
  * aktiv/konto und aktiv/gast, zwei Ladezeiten, eine Spielerzeile unter Pseudonym (nicht die Konto-Kennung). Eine zweite Ladezeit je Verbindung zählt nicht.
  * Aufruf: node test/statistik-welt.test.mjs   (nach node build.mjs)
  */
+import { serverBereit } from "./server-bereit.mjs";
 import { createServer } from "node:http"; import { spawn } from "node:child_process"; import { createRequire } from "node:module";
 const require = createRequire(import.meta.url), WebSocket = require("ws");
 let f = 0; const check = (ok, t) => { console.log((ok ? "✓ " : "✗ ") + t); if (!ok) f++; };
@@ -18,7 +19,7 @@ const sb = createServer((req, res) => { let b = ""; req.on("data", (c) => (b += 
   if (req.url.startsWith("/rest/v1/rpc/")) return send(200, true);
   send(404, {}); }); }).listen(8916);
 const srv = spawn(process.execPath, ["server/dist/server.js"], { env: { ...process.env, PORT: "8915", SUPABASE_URL: "http://localhost:8916", SUPABASE_SERVICE_KEY: "sb_secret_test", ERLAUBTE_HERKUNFT: "http://localhost:8765", ANKERHOLM: "0", STAT_SALZ: "nur-fuer-den-test", STAT_FLUSH_MS: "1500" } });
-let log = ""; srv.stdout.on("data", (d) => (log += d)); srv.stderr.on("data", (d) => (log += d)); await new Promise((r) => setTimeout(r, 1200));
+let log = ""; srv.stdout.on("data", (d) => (log += d)); srv.stderr.on("data", (d) => (log += d)); await serverBereit(srv, 8915);
 function verbinden(token) { return new Promise((ok) => { const ws = new WebSocket("ws://localhost:8915/?welt=1&ort=waldmark", { origin: "http://localhost:8765" }), s = { ws, ich: null };
   ws.on("message", (r) => { const m = JSON.parse(String(r)); if (m.t === "ich") s.ich = m; }); ws.on("open", () => { ws.send(JSON.stringify({ t: "anmeldung", token, geraet: "test" })); ok(s); }); }); }
 const warte = async (f, ms = 8000) => { const t0 = Date.now(); while (Date.now() - t0 < ms) { if (f()) return true; await new Promise((r) => setTimeout(r, 100)); } return false; };

@@ -4,6 +4,7 @@
  * Überfahrt nach Grauwacht (wie ein Teleport): 60 Splitter weg, Ankunft in der Antwort, die Stelle am Ziel gespeichert (wie beim Wegstein).
  * Aufruf: node test/schiffe-welt.test.mjs   (nach node build.mjs)
  */
+import { serverBereit } from "./server-bereit.mjs";
 import { createServer } from "node:http"; import { spawn } from "node:child_process"; import { createRequire } from "node:module"; import { readFileSync } from "node:fs";
 const require = createRequire(import.meta.url), WebSocket = require("ws");
 let f = 0; const check = (ok, t) => { console.log((ok ? "✓ " : "✗ ") + t); if (!ok) f++; };
@@ -26,7 +27,7 @@ const sb = createServer((req, res) => { let b = ""; req.on("data", (c) => (b += 
   send(404, {}); }); }).listen(8906);
 let srv, log = "";
 srv = spawn(process.execPath, ["server/dist/server.js"], { env: { ...process.env, PORT: "8905", SUPABASE_URL: "http://localhost:8906", SUPABASE_SERVICE_KEY: "sb_secret_test", ERLAUBTE_HERKUNFT: "http://localhost:8765" } });
-srv.stdout.on("data", (d) => (log += d)); srv.stderr.on("data", (d) => (log += d)); await new Promise((r) => setTimeout(r, 1200));
+srv.stdout.on("data", (d) => (log += d)); srv.stderr.on("data", (d) => (log += d)); await serverBereit(srv, 8905);
 function spieler(ort) { return new Promise((fertig) => { const ws = new WebSocket("ws://localhost:8905/?welt=1&ort=" + ort, { origin: "http://localhost:8765" }), s = { ws, inv: null, alle: [], warte: [] };
   ws.on("message", (r) => { const m = JSON.parse(String(r)); s.alle.push(m); if (m.t === "inventar") s.inv = m.inv; for (const w of [...s.warte]) if (w.f(m)) { s.warte.splice(s.warte.indexOf(w), 1); w.r(m); } });
   ws.on("open", () => { ws.send(JSON.stringify({ t: "anmeldung", token: TA, geraet: "test-schiffe" })); fertig(s); }); }); }

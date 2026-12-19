@@ -3,6 +3,7 @@
  * aus einer Datei auf dem Server, ohne Build änderbar. Ohne Datei keine Sperre; Unsinn wird verworfen.
  * Aufruf (im Ordner realtime, nach node build.mjs): node test/app-steuerung.test.mjs
  */
+import { serverBereit } from "./server-bereit.mjs";
 import { build } from "esbuild"; import { tmpdir } from "node:os"; import { join } from "node:path"; import fs from "node:fs"; import { spawn } from "node:child_process";
 const datei = join(tmpdir(), `riftmere-app-${process.pid}.mjs`);
 await build({ entryPoints: [new URL("../server/src/appsteuerung.ts", import.meta.url).pathname], bundle: true, platform: "node", format: "esm", outfile: datei, logLevel: "error" });
@@ -22,7 +23,7 @@ check(P({ hinweis: "x".repeat(1000) }).hinweis.length === 300, "Hinweis höchste
 console.log("\nÜber HTTP (Spielserver, localhost:8917)");
 const steuer = join(tmpdir(), `app-steuerung-${process.pid}.json`); try { fs.unlinkSync(steuer); } catch { /* fehlt */ }
 const srv = spawn(process.execPath, ["server/dist/server.js"], { env: { ...process.env, PORT: "8917", APP_STEUERUNG: steuer, ERLAUBTE_HERKUNFT: "http://localhost:8765" }, stdio: ["ignore", "pipe", "pipe"] });
-const warte = (ms) => new Promise((r) => setTimeout(r, ms)); await warte(1500);
+const warte = (ms) => new Promise((r) => setTimeout(r, ms)); await serverBereit(srv, 8917);
 try {
   let r = await fetch("http://localhost:8917/app.json"), j = await r.json();
   check(r.status === 200 && r.headers.get("access-control-allow-origin") === "*" && j.version.min === 0 && !j.wartung, "ohne Datei: 200, offen für die App, keine Sperre");

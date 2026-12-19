@@ -3,6 +3,7 @@
  * (sichtbare Plätze: kopf, brust, beine, haende, fuesse, waffe, nebenhand). An- und Ausziehen melden die Mitspieler neu, nur bei Änderung.
  * Aufruf (im Ordner realtime, nach „node build.mjs“): node test/mitspieler-welt.test.mjs
  */
+import { serverBereit } from "./server-bereit.mjs";
 import { createServer } from "node:http"; import { spawn } from "node:child_process"; import { createRequire } from "node:module";
 import { build } from "esbuild"; import { tmpdir } from "node:os"; import { join } from "node:path"; import { unlinkSync } from "node:fs";
 const require = createRequire(import.meta.url), WebSocket = require("ws");
@@ -43,7 +44,7 @@ const sende = (s, m) => s.ws.send(JSON.stringify(m)), schlaf = (ms) => new Promi
 const annaIn = (liste) => (liste || []).find((h) => h.name === "Anna");
 try {
   srv = spawn(process.execPath, ["server/dist/server.js"], { env: { ...process.env, PORT: "8993", SUPABASE_URL: "http://localhost:8994", SUPABASE_SERVICE_KEY: "sb_secret_test", ERLAUBTE_HERKUNFT: "http://localhost:8765" }, stdio: ["ignore", "pipe", "pipe"] });
-  srv.stdout.on("data", (d) => (log += d)); srv.stderr.on("data", (d) => (log += d)); await schlaf(1200);
+  srv.stdout.on("data", (d) => (log += d)); srv.stderr.on("data", (d) => (log += d)); await serverBereit(srv, 8993);
   const annaW = await welt(TA); await warte(annaW, (m) => m.t === "inventar");
   const anna = await zone(TA, 70.5, 14.5); await schlaf(800);
   const ben = await zone(TB, 72.5, 14.5);

@@ -9,6 +9,7 @@ Für jedes Objekt (ohne Bewuchs), dessen Körper Wegfelder (Erdweg, Steinweg, Pf
   · Stadtmauern, Burgtürme und Tore: bewusste Ausnahme (Wege enden am Tor) – siehe AUSNAHME_OBJEKTE.
 Aufruf (im Ordner realtime): python3 werkzeug/welt/wegumleitung.py [--entfernen]
 """
+from gegnerwerte import gegnerwerte
 import json, os, sys, math, glob
 RT = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..')); W = os.path.join(RT, 'welt'); C = 32
 lies = lambda *p: json.load(open(os.path.join(*p), encoding='utf8'))
@@ -86,10 +87,7 @@ welt_koerper = lambda n, o: [(a + UR[n][0], b + UR[n][1], c + UR[n][0], d + UR[n
 GEFAHR = set()
 _zt = os.path.join(RT, 'shared', 'weltzonen.ts')
 if os.path.exists(_zt):
-    import re
-    _cfg = open(os.path.join(RT, 'shared', 'config.ts'), encoding='utf8').read(); _ka = float(re.search(r'AGGRO:\s*([\d.]+)', _cfg).group(1)); _art = {}
-    for m in re.finditer(r'^  ([a-z_0-9]+): \{ name:(.*?)(?=^  [a-z_0-9]+: \{ name:|\Z)', _cfg, re.M | re.S):
-        a = re.search(r'aggroReich:\s*([\d.]+)', m.group(2)); _art[m.group(1)] = (float(a.group(1)) if a else None, bool(re.search(r'aggressiv:\s*false', m.group(2))))
+    _ka, _art = gegnerwerte(RT)
     for l_ in open(_zt, encoding='utf8'):
         if not l_.strip().startswith('{"region"'): continue
         z_ = json.loads(l_.strip().rstrip(','))

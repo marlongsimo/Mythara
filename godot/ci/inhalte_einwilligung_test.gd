@@ -8,7 +8,7 @@ func _test() -> void:
 	i.mess_url = "https://example.invalid/inhalte/messung"
 	var z = load("res://hud/test/fenster_zeigen.tscn").instantiate()
 	root.add_child(z)
-	await create_timer(0.3).timeout
+	await create_timer(1.35).timeout  # Minikartenprüfung des HUD (1,2 s) abwarten
 	var hud = z._hud
 	hud.fenster_oeffnen("einstellungen","einstellungen")
 	var w = hud._fenster_rf
@@ -27,5 +27,8 @@ func _test() -> void:
 		await process_frame
 		await process_frame
 		assert(i.messung_an() == (aktion == "an"))
+	z.aufraeumen()
+	await process_frame
+	await process_frame
 	print("INHALTE_EINWILLIGUNG: ok")
 	quit()

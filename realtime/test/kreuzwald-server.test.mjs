@@ -3,6 +3,7 @@
  * Man betritt den Kreuzwald an der eigenen Stelle, sieht vier Banditen, der Server merkt sich beim Gehen die Stelle in der Welt
  * und schickt sie beim nächsten Anmelden zurück. Aufruf (nach „node build.mjs“): node test/lichtung-server.test.mjs
  */
+import { serverBereit } from "./server-bereit.mjs";
 import { createServer } from "node:http"; import { spawn } from "node:child_process"; import { createRequire } from "node:module";
 const require = createRequire(import.meta.url), WebSocket = require("ws");
 let fehler = 0; const check = (ok, t) => { console.log((ok ? "✓ " : "✗ ") + t); if (!ok) fehler++; };
@@ -21,7 +22,7 @@ const sb = createServer((req, res) => { let b = ""; req.on("data", (c) => (b += 
   if (req.url === "/rest/v1/rpc/rpg_echtzeit_gutschrift") return send(200, { ep: {}, seelen: 0 });
   send(404, {}); }); }).listen(8799);
 const srv = spawn(process.execPath, ["server/dist/server.js"], { env: { ...process.env, PORT: "8787", SUPABASE_URL: "http://localhost:8799", SUPABASE_SERVICE_KEY: "sb_secret_test", ERLAUBTE_HERKUNFT: "http://localhost:8765" }, stdio: ["ignore", "pipe", "pipe"] }); let log = ""; srv.stdout.on("data", (d) => (log += d)); srv.stderr.on("data", (d) => (log += d));
-await new Promise((r) => setTimeout(r, 1200));
+await serverBereit(srv, 8787);
 const verbinde = (pfad) => new Promise((ok, nein) => { const ws = new WebSocket("ws://localhost:8787/" + pfad, { origin: "http://localhost:8765" }), post = []; ws.on("message", (d) => post.push(JSON.parse(String(d)))); ws.on("open", () => ok({ ws, post })); ws.on("error", nein); });
 const warte = async (f, ms = 5000) => { const t = Date.now(); while (Date.now() - t < ms) { const v = f(); if (v) return v; await new Promise((r) => setTimeout(r, 50)); } return null; };
 try {

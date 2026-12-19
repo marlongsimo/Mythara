@@ -2,6 +2,7 @@
  * Riftmere – Konto löschen über den Spielserver (POST /konto/loeschen): nur mit gültiger Anmeldung, richtigem Passwort und von den eigenen Seiten.
  * Nachgebildete Supabase: /auth/v1/user, /auth/v1/token (Passwort), DELETE /auth/v1/admin/users/{id}. Aufruf: node test/konto-loeschen.test.mjs (nach node build.mjs)
  */
+import { serverBereit } from "./server-bereit.mjs";
 import { createServer } from "node:http"; import { spawn } from "node:child_process";
 let f = 0; const check = (ok, t) => { console.log((ok ? "✓ " : "✗ ") + t); if (!ok) f++; };
 const KONTEN = { tok_anna_xxxxxxxxxxxxxxxxxxxxxxxxxx: { id: "a001", email: "anna@x.de", pw: "geheim123" }, tok_cara_xxxxxxxxxxxxxxxxxxxxxxxxxx: { id: "c003", email: "cara@x.de", pw: "pw-cara-1" }, tok_gast_xxxxxxxxxxxxxxxxxxxxxxxxxx: { id: "g009", is_anonymous: true } }, GELOESCHT = [];
@@ -11,7 +12,7 @@ const sb = createServer((req, res) => { let b = ""; req.on("data", (c) => (b += 
   if (req.method === "DELETE" && req.url.startsWith("/auth/v1/admin/users/")) { if (req.headers.authorization !== "Bearer sb_secret_test") return send(401, {}); GELOESCHT.push(decodeURIComponent(req.url.split("/").pop())); return send(200, {}); }
   send(404, {}); }); }).listen(8796);
 const srv = spawn(process.execPath, ["server/dist/server.js"], { env: { ...process.env, PORT: "8786", SUPABASE_URL: "http://localhost:8796", SUPABASE_SERVICE_KEY: "sb_secret_test", ERLAUBTE_HERKUNFT: "http://localhost:8765" }, stdio: ["ignore", "pipe", "pipe"] });
-let log = ""; srv.stdout.on("data", (d) => (log += d)); srv.stderr.on("data", (d) => (log += d)); await new Promise((r) => setTimeout(r, 1200));
+let log = ""; srv.stdout.on("data", (d) => (log += d)); srv.stderr.on("data", (d) => (log += d)); await serverBereit(srv, 8786);
 const loesch = async (token, passwort, origin = "http://localhost:8765") => { const r = await fetch("http://localhost:8786/konto/loeschen", { method: "POST", headers: { origin, "content-type": "application/json", authorization: "Bearer " + token }, body: JSON.stringify({ passwort }) }); return { code: r.status, ...(await r.json().catch(() => ({}))) }; };
 try {
   const vor = await fetch("http://localhost:8786/konto/loeschen", { method: "OPTIONS", headers: { origin: "https://riftmere.de", "access-control-request-method": "POST" } });

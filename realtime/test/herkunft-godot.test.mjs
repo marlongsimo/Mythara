@@ -3,10 +3,10 @@
  * zusätzlich zu ERLAUBTE_HERKUNFT (die Variable bleibt unverändert). Fremde Herkunft bleibt abgewiesen.
  * Aufruf (im Ordner realtime, nach „node build.mjs“): node test/herkunft-godot.test.mjs
  */
+import { serverBereit } from "./server-bereit.mjs";
 import { spawn } from "node:child_process"; import { createRequire } from "node:module";
 const require = createRequire(import.meta.url), WebSocket = require("ws");
 let f = 0; const check = (ok, t) => { console.log((ok ? "✓ " : "✗ ") + t); if (!ok) f++; };
-const schlaf = (ms) => new Promise((r) => setTimeout(r, ms));
 /* wie auf Hetzner: eine Liste ohne die App-Herkunft */
 const srv = spawn(process.execPath, ["server/dist/server.js"], { env: { ...process.env, PORT: "8995", SUPABASE_URL: "http://localhost:8996", SUPABASE_SERVICE_KEY: "sb_secret_test", ERLAUBTE_HERKUNFT: "http://localhost:8765" }, stdio: ["ignore", "pipe", "pipe"] });
 let log = ""; srv.stdout.on("data", (d) => (log += d)); srv.stderr.on("data", (d) => (log += d));
@@ -14,7 +14,7 @@ const verbinden = (origin) => new Promise((r) => { const ws = new WebSocket("ws:
   ws.on("open", () => { clearTimeout(t); ws.close(); r("offen"); }); ws.on("unexpected-response", (_q, res) => { clearTimeout(t); r("abgelehnt " + res.statusCode); }); ws.on("error", () => { clearTimeout(t); r("fehler"); }); });
 const vorab = async (origin) => { const res = await fetch("http://localhost:8995/konto/welten", { method: "OPTIONS", headers: { origin, "access-control-request-method": "POST" } }); return { status: res.status, acao: res.headers.get("access-control-allow-origin") }; };
 try {
-  await schlaf(1200);
+  await serverBereit(srv, 8995);
   check(await verbinden("riftmere://app") === "offen", "WebSocket mit Herkunft riftmere://app: angenommen (ohne Eintrag in ERLAUBTE_HERKUNFT)");
   check(await verbinden("http://localhost:8765") === "offen", "die Herkunft aus ERLAUBTE_HERKUNFT gilt weiter");
   check(await verbinden("https://riftmere.de") === "offen", "riftmere.de gilt weiter");

@@ -5,6 +5,7 @@
  *  – wer sich danach anmeldet, wird mit „laeuft“ abgewiesen; ein neuer Server nach dem Zeitpunkt (der neue Stand) räumt den Plan ab
  * Aufruf: node test/update-welt.test.mjs   (nach node build.mjs)
  */
+import { serverBereit } from "./server-bereit.mjs";
 import { createServer } from "node:http"; import { spawn } from "node:child_process"; import { createRequire } from "node:module"; import { writeFileSync, unlinkSync } from "node:fs"; import { tmpdir } from "node:os"; import { join } from "node:path";
 const require = createRequire(import.meta.url), WebSocket = require("ws");
 let f = 0; const check = (ok, t) => { console.log((ok ? "✓ " : "✗ ") + t); if (!ok) f++; };
@@ -26,7 +27,7 @@ const sb = createServer((req, res) => { let b = ""; req.on("data", (c) => (b += 
   send(404, {}); }); }).listen(8914);
 const env = { ...process.env, PORT: "8913", SUPABASE_URL: "http://localhost:8914", SUPABASE_SERVICE_KEY: "sb_secret_test", ERLAUBTE_HERKUNFT: "http://localhost:8765", ANKERHOLM: "0", UPDATE_SCHLUESSEL: "geheim_nur_fuer_den_test",
   TOD_UHR: UHR, NODE_OPTIONS: `--require ${new URL("./tod-uhr.cjs", import.meta.url).pathname}` };
-let log = "", srv = null; const starten = async () => { srv = spawn(process.execPath, ["server/dist/server.js"], { env }); srv.stdout.on("data", (d) => (log += d)); srv.stderr.on("data", (d) => (log += d)); await new Promise((r) => setTimeout(r, 1300)); };
+let log = "", srv = null; const starten = async () => { srv = spawn(process.execPath, ["server/dist/server.js"], { env }); srv.stdout.on("data", (d) => (log += d)); srv.stderr.on("data", (d) => (log += d)); await serverBereit(srv, env.PORT); };
 const http = async (method, body, schluessel) => { const r = await fetch("http://localhost:8913/update", { method, headers: { "content-type": "application/json", ...(schluessel ? { authorization: "Bearer " + schluessel } : {}) }, ...(body ? { body: JSON.stringify(body) } : {}) });
   return { code: r.status, j: await r.json() }; };
 function spieler(token) { return new Promise((fertig) => { const ws = new WebSocket("ws://localhost:8913/?welt=1&ort=waldmark", { origin: "http://localhost:8765" }), s = { ws, inv: null, alle: [], warte: [], zu: null };

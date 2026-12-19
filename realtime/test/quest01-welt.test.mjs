@@ -4,6 +4,7 @@
  * Reihenfolge und Abstand werden geprüft, die Belohnung kommt genau einmal, hinter die Sperre kommt nur, wer frei ist.
  * Aufruf: node test/quest01-welt.test.mjs   (nach node build.mjs)
  */
+import { serverBereit } from "./server-bereit.mjs";
 import { createServer } from "node:http"; import { spawn } from "node:child_process"; import { createRequire } from "node:module";
 const require = createRequire(import.meta.url), WebSocket = require("ws");
 import { QB, QUEST1 } from "./sim.gebaut.mjs";
@@ -31,7 +32,7 @@ const sb = createServer((req, res) => { let b = ""; req.on("data", (c) => (b += 
   send(404, {}); }); }).listen(8798);
 const srv = spawn(process.execPath, ["server/dist/server.js"], { env: { ...process.env, ANKERHOLM: "0" /* neue Testfiguren ohne Einsteiger-Insel (#190) */, PORT: "8788", SUPABASE_URL: "http://localhost:8798", SUPABASE_SERVICE_KEY: "sb_secret_test", ERLAUBTE_HERKUNFT: "http://localhost:8765" }, stdio: ["ignore", "pipe", "pipe"] });
 let log = ""; srv.stdout.on("data", (d) => (log += d)); srv.stderr.on("data", (d) => (log += d));
-await new Promise((r) => setTimeout(r, 1200));
+await serverBereit(srv, 8788);
 function spieler(token, ort = "waldmark") { return new Promise((fertig) => { const ws = new WebSocket("ws://localhost:8788/?welt=1&ort=" + ort, { origin: "http://localhost:8765" }), s = { ws, q1: null, dialoge: [], chat: [], zurueck: null, inv: null, boden: [], warte: [] };
   ws.on("message", (roh) => { const m = JSON.parse(String(roh)); if (m.t === "quests") s.q1 = (m.b || {}).die_gesperrte_strasse; if (m.t === "dialog") s.dialoge.push(m); if (m.t === "inventar") s.inv = m.inv; if (m.t === "zurueck") s.zurueck = m; if (m.t === "boden") s.boden = m.liste; if (m.t === "chat" && m.kanal === "system") s.chat.push(m.text);
     for (const w of [...s.warte]) if (w.f(m)) { s.warte.splice(s.warte.indexOf(w), 1); w.r(m); } });
@@ -75,7 +76,7 @@ srv.kill(); await new Promise((r) => setTimeout(r, 500));
 /* zweiter Lauf (frischer Server, Inventar neu geladen): Anna hat ein Schriftstück im Rucksack, Stand „osthof“ */
 HELD[A].inventar = { angelegt: { waffe: "ritterschwert" }, rucksack: ["hinweispergament"], v: 2 };
 const srv2 = spawn(process.execPath, ["server/dist/server.js"], { env: { ...process.env, ANKERHOLM: "0" /* neue Testfiguren ohne Einsteiger-Insel (#190) */, PORT: "8788", SUPABASE_URL: "http://localhost:8798", SUPABASE_SERVICE_KEY: "sb_secret_test", ERLAUBTE_HERKUNFT: "http://localhost:8765" }, stdio: ["ignore", "pipe", "pipe"] });
-srv2.stdout.on("data", (d) => (log += d)); srv2.stderr.on("data", (d) => (log += d)); await new Promise((r) => setTimeout(r, 1200));
+srv2.stdout.on("data", (d) => (log += d)); srv2.stderr.on("data", (d) => (log += d)); await serverBereit(srv2, 8788);
 try {
   HELD[A].quests.die_gesperrte_strasse = { s: "osthof" }; /* alter Stand aus der Zeit vor dem Baukasten */
   const anna = await spieler("tok_anna_" + "x".repeat(30)); await warte(anna, (m) => m.t === "quests"); await warte(anna, (m) => m.t === "inventar", 1500);
