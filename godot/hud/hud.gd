@@ -519,10 +519,14 @@ func _meldung_zeigen(m: Dictionary) -> void:
 
 ## Fenster an einer Figur oder Station schließen sich, wenn der Held weggeht (Nutzer 17.12.): mehr als fenster.zu_weit Felder (nachladbar, 3)
 ## von der Stelle, an der das Fenster aufging. Eigene Fenster (Rucksack, Ausrüstung, Werte, Karte, Quests, Einstellungen …) bleiben offen.
+## Welche Fenster das sind, steht nachladbar in einstellungen fenster.zu_weit_fenster (Fenster-DATEI, nicht Schlüssel: der Leisten-Reiter
+## „Jagdauftrag“ hat den Schlüssel „jagd“ wie das Fenster der Jagdtafel, ist aber fenster_jagdstand und bleibt offen – Fehler 19.12.).
 const ZU_WEIT_FENSTER := ["dialog", "laden", "bank", "kontor", "jagd", "grotte", "herstellen", "salon"]
 var _offen_ort := Vector2.INF
+static func zu_weit_fenster(datei: String) -> bool:
+	return datei in Werte.liste("fenster.zu_weit_fenster", ZU_WEIT_FENSTER)
 func zu_weit_pruefen() -> bool:
-	if _offen_ort == Vector2.INF or not (_offen in ZU_WEIT_FENSTER):
+	if _offen_ort == Vector2.INF:
 		return false
 	var p = Spielzustand.held.get("pos")
 	if not (p is Vector2) or (p as Vector2).distance_to(_offen_ort) <= Werte.zahl("fenster.zu_weit", 3.0):
@@ -602,7 +606,7 @@ func fenster_oeffnen(datei: String, schluessel := "", daten = null) -> void:
 	if not ResourceLoader.exists(pfad):
 		return
 	_offen = sk
-	_offen_ort = Spielzustand.held.get("pos", Vector2.INF) if sk in ZU_WEIT_FENSTER and Spielzustand.held.get("pos") is Vector2 else Vector2.INF
+	_offen_ort = Spielzustand.held.get("pos", Vector2.INF) if zu_weit_fenster(datei) and Spielzustand.held.get("pos") is Vector2 else Vector2.INF
 	Ton.fenster(true)
 	var skript: GDScript = load(pfad)
 	var inh: Control = skript.new()

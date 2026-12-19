@@ -186,7 +186,8 @@
    "breite_max": 266.0,
    "kopf_hoehe": 27.3
   },
-  "zu_weit": 3.0
+  "zu_weit": 3.0,
+  "zu_weit_fenster": ["dialog", "laden", "bank", "kontor", "jagd", "grotte", "herstellen", "salon"]
  },
  "amulett": {
   "hoch": 0.1,
