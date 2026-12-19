@@ -33,17 +33,9 @@
    "datei": "moorleiche3d",
    "angriff": "faustschlag"
   },
-  "alte_unke": {
-   "datei": "alte_unke3d",
-   "angriff": "zunge"
-  },
   "kornsack": {
    "datei": "kornsack3d",
    "angriff": "treffer"
-  },
-  "alwine": {
-   "datei": "alwine3d",
-   "angriff": "zauber"
   },
   "pluenderer": {
    "datei": "bandit_v2_schwert",

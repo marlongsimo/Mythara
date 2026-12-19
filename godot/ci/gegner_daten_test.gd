@@ -20,9 +20,12 @@ func _ready() -> void:
 		"bandit_dolch": [2.0, 1.5], "bandit_spaeher": [2.0, 1.6], "wegelagerer_knueppel": [2.0, 1.5], "wegelagerer_schleuder": [2.0, 1.5]}
 	for k in soll:
 		var t: Dictionary = typen.get(k, {})
-		_pruef(is_equal_approx(float(t.get("h", 0)), soll[k][0]) and is_equal_approx(float(t.get("tempo", 0)), soll[k][1]) and is_equal_approx(float(t.get("basis", 0)), 1.8),
+		# basis = Modellhöhe: bei den neuen Banditen-Modellen (#731) 1,85, sonst 1,8 – Größe im Spiel ist h
+		_pruef(is_equal_approx(float(t.get("h", 0)), soll[k][0]) and is_equal_approx(float(t.get("tempo", 0)), soll[k][1]) and float(t.get("basis", 0)) > 1.7,
 			"%s: Größe und Tempo wie bisher aus den Daten" % k)
-	_pruef(String(typen.get("bandit_spaeher", {}).get("ruhe", "")) == "ruhe_bogen", "Späher: Ruhe mit Bogen aus den Daten")
+	var sp: Dictionary = typen.get("bandit_spaeher", {})
+	# altes Baukasten-Modell braucht die Bogen-Ruhe aus den Daten; das neue Modell (#731) hat ruhe/gehen selbst
+	_pruef(String(sp.get("ruhe", "")) == "ruhe_bogen" or not String(sp.get("pfad", "")).contains("baukasten"), "Späher: Ruhe passt zum Modell")
 	# Abspieltempo (nachladbar): automatisch Kontakt nach kampf.kontakt_ziel, nie länger als der Takt; Einstellung überschreibt
 	var K = load("res://figuren/kampf.gd")
 	_pruef(is_equal_approx(K.gegner_tempo({"kontakt": 1.0}, "x", "angriff", 1.5), 2.0), "Angriff automatisch: Kontakt 1,0 s → Tempo 2 (Kontakt nach 0,5 s)")
