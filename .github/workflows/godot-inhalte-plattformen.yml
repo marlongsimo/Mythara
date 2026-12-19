@@ -1,6 +1,9 @@
 name: Godot Inhaltsupdates auf Desktop-Systemen
 on:
   workflow_dispatch:
+  push:
+    branches: [codex/riftmere-stufen-1-6]
+    paths: ["godot/autoload/Inhalte.gd", "godot/ci/inhalte*", ".github/workflows/godot-inhalte-plattformen.yml"]
   pull_request:
     paths:
       - "godot/autoload/Inhalte.gd"
