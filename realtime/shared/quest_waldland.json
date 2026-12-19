@@ -1,0 +1,138 @@
+{
+  "waldmark_sehnen_fuer_den_wachturm": {
+    "buch": {
+      "titel": "Sehnen für den Wachturm",
+      "ort": "Waldmark · Osthof",
+      "start": "Sprich mit Wachführerin Gesa Brandt am Südtor der Waldmark.",
+      "logNeu": "Am Südtor der Waldmark steht Wachführerin Gesa Brandt. Sie sieht aus, als suche sie jemanden, der zupacken kann.",
+      "logAngeboten": "Gesa Brandt am Südtor wartet noch auf eine Antwort. Sie braucht Hilfe mit den Bögen der Wache.",
+      "logAbgabe": "Fünf Treffer – die Bögen taugen. Bring Gesa Brandt am Südtor einen der Wachbögen.",
+      "logFertig": "Die Wache hat wieder Bögen, und du hast deinen eigenen. Die Zielscheiben am Südtor darfst du weiter benutzen – bis Fernkampf 10 lernst du dort etwas.",
+      "belohnungText": "Belohnung: dein eigener Wachbogen, 300 Fernkampf-XP, 40 Splitter · danach: die Zielscheiben am Südtor (Training bis Fernkampf 10)",
+      "belohnung": {
+        "xp": {
+          "fernkampf": 300
+        },
+        "splitter": 40
+      }
+    },
+    "schritte": {
+      "flachs": {
+        "text": "Zwei Flachs pflücken",
+        "log": "Pflücke zwei Flachs auf dem Feld im Osthof ({n:flachs})."
+      },
+      "sehnen": {
+        "text": "Zwei Bogensehnen drehen",
+        "log": "Dreh an der Werkbank im Osthof zwei Bogensehnen ({n:sehnen})."
+      },
+      "eichen": {
+        "text": "Zwei Eichen fällen",
+        "log": "Fäll zwei Eichen – die nächsten stehen im Kreuzwald, südwestlich vom Tor ({n:eichen})."
+      },
+      "schnitzen": {
+        "text": "Zwei Wachbögen schnitzen",
+        "log": "Schnitz an der Werkbank zwei Wachbögen aus Eichenholz ({n:schnitzen})."
+      },
+      "bespannen": {
+        "text": "Die Wachbögen bespannen",
+        "log": "Benutze im Rucksack je eine Bogensehne auf einem Wachbogen ({n:bespannen})."
+      },
+      "schiessen": {
+        "text": "Fünf Treffer an der Zielscheibe",
+        "log": "Leg einen Wachbogen an und triff fünfmal die Zielscheiben vor dem Südtor ({n:schiessen})."
+      }
+    }
+  },
+  "nordwald_das_wappen_mit_dem_turm": {
+    "buch": {
+      "titel": "Das Wappen mit dem Turm",
+      "ort": "Waldmark · Nordwald",
+      "start": "Sprich mit Bruder Anselm vor der Kapelle der Waldmark.",
+      "logNeu": "Bruder Anselm hütet die Kapelle der Waldmark – und ein Buch, in dem jede Seite über die Feste im Nordwald fehlt.",
+      "logAngeboten": "Bruder Anselm wartet vor der Kapelle. Er sucht jemanden, der in den Nordwald geht.",
+      "logAbgabe": "Die Tafel liegt in der richtigen Reihenfolge. Bruder Anselm will dir noch etwas sagen.",
+      "logFertig": "Anselm hat die Seite neu geschrieben: Die Feste war ein Vorposten der Wacht, und ihr Zeichen ist der Turm über drei Wellen – das Zeichen von Grauwacht. Die Kapelle steht dir offen: Beten heilt dich alle zehn Minuten.",
+      "belohnungText": "Belohnung: 300 Stärke-, 300 Defense- und 200 Lebenspunkte-XP, 60 Splitter · danach: Beten in der Kapelle heilt (alle 10 Minuten)",
+      "belohnung": {
+        "xp": {
+          "staerke": 300,
+          "defense": 300,
+          "lp": 200
+        },
+        "splitter": 60
+      }
+    },
+    "schritte": {
+      "obelisk": {
+        "text": "Den Obelisken am Friedhof untersuchen",
+        "log": "Untersuche den Obelisken auf dem Friedhof im Nordwald."
+      },
+      "kohle": {
+        "text": "Von Köhler Ulf Kohle bekommen",
+        "log": "Bitte Köhler Ulf auf der Köhlerlichtung im Nordwald um Kohle. Umsonst gibt er sie nicht."
+      },
+      "abrieb": {
+        "text": "Das Wappen an der Gruft abreiben",
+        "log": "Reibe an der Gruft auf dem Friedhof mit Kohle und Pergament das Wappen ab."
+      },
+      "tafeln": {
+        "text": "Drei Steintafel-Bruchstücke sammeln",
+        "log": "In der verfallenen Feste tragen die Waldgolems Stücke einer Steintafel in sich. Besiege sie, bis du drei Bruchstücke hast ({n:tafeln})."
+      },
+      "ordnen": {
+        "text": "Die Bruchstücke ordnen",
+        "log": "Bring die drei Bruchstücke zu Bruder Anselm und leg sie in die richtige Reihenfolge."
+      }
+    }
+  },
+  "osthof_die_muehle_steht_still": {
+    "buch": {
+      "titel": "Die Mühle steht still",
+      "ort": "Osthof · Waldmark",
+      "start": "Sprich mit Till Mahler an der Windmühle im Osthof.",
+      "logNeu": "Die Windmühle im Osthof steht still. Der Müllerjunge Till sieht ratlos zu den Flügeln hinauf.",
+      "logAngeboten": "Till Mahler an der Windmühle im Osthof hofft noch auf deine Hilfe.",
+      "logAbgabe": "Bring den Mehlsack zu Grete Korn, der Bäckerin der Waldmark.",
+      "logFertig": "Die Mühle dreht sich wieder, und Grete Korn backt. In ihrer Bäckerei in der Waldmark gibt es Brot – für 8 Splitter.",
+      "belohnungText": "Belohnung: 5 Brot, 150 Defense-XP, 50 Splitter · danach: die Mühle dreht sich, und die Bäckerei der Waldmark verkauft Brot",
+      "belohnung": {
+        "xp": {
+          "defense": 150
+        },
+        "splitter": 50,
+        "gegenstaende": [
+          {
+            "g": "brot",
+            "n": 5
+          }
+        ]
+      }
+    },
+    "schritte": {
+      "kupfer": {
+        "text": "Vier Kupfererz abbauen",
+        "log": "Bau in der Senke vor der Waldmark vier Kupfererz ab – mit einer Spitzhacke ({n:kupfer})."
+      },
+      "eichen": {
+        "text": "Zwei Eichen fällen",
+        "log": "Fäll zwei Eichen als Brennholz für die Esse ({n:eichen})."
+      },
+      "barren": {
+        "text": "Zwei Kupferbarren schmelzen",
+        "log": "Schmilz an der Esse in der Schmiede der Waldmark zwei Kupferbarren ({n:barren})."
+      },
+      "lager": {
+        "text": "Das Mühlenachslager schmieden",
+        "log": "Schmiede am Amboss aus den zwei Kupferbarren ein Mühlenachslager. Ein Hammer muss im Rucksack sein."
+      },
+      "einbau": {
+        "text": "Das Lager in die Mühle einbauen",
+        "log": "Bau das Achslager an der Windmühle im Osthof ein."
+      },
+      "mehl": {
+        "text": "Den Mehlsack von Till holen",
+        "log": "Die Flügel drehen sich! Till hat Mehl für dich."
+      }
+    }
+  }
+}

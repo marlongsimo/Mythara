@@ -1,14 +1,20 @@
 # Riftmere · Übergabe
 
-Alle sechs Rollen haben ihre Profile erstellt. Die Leitung hat die Quellen am Entwicklungsstand
-`0820a251` geprüft. Es ist kein Spielauftrag offen. Der aktuelle Arbeitszweig `work` basiert
-auf dem Auslieferungsstand. Für die Entwicklung die Teamdateien auf den Quellzweig übernehmen.
+Basis ist `feature/realtime-engine` bei `0820a251`. Die sechs Rollen haben die erste Umstellung
+auf konfigurierbare Inhalte und kontrollierte Updates lokal umgesetzt.
 
-## Laufende Arbeit
+| Bereich | Verantwortlich | Stand |
+|---|---|---|
+| Kampfwerte | kampf | Fünf Parameter in kampfbalance.json |
+| Berufe | fortschritt | Handwerk-Basiswerte in handwerk_balance.json |
+| Waldland | welt | Questbuch, Schritttexte und Belohnungen A1–A3 in quest_waldland.json |
+| Handel | server | Schalter für neue Anfragen und Marktaufträge |
+| Inhaltsupdates | client und qa | App-Grenzen, Cache und Paketbau lokal geprüft |
+| Integration | Leitung | Updateplan für PRs und gemeinsamer CI-Build |
 
-| Ziel und Abnahme | Basis | Rolle und Dateien | Stand und Prüfungen | Nächster Schritt |
-|---|---|---|---|---|
+## Vor einer Freigabe
 
-## Offene Entscheidungen
-
-Keine. Bei neuen Abhängigkeiten betroffene Rollen, vereinbarte Schnittstelle und Begründung festhalten.
+Inhalte in der Vorschau mit den tatsächlich installierten Builds je Plattform prüfen.
+Kein Upload und kein Deployment erfolgt. Die Laufnummern der Plattformen sind unabhängig.
+Der zusätzliche Test handwerkteilung meldet auch am Ausgangsstand 16 Felder Abstand
+zwischen Werkbank und Schneidertisch im Osthof. Platzierung separat mit der Weltplanung abgleichen.

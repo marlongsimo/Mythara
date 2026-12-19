@@ -7,7 +7,7 @@ Neue Modelle, Welt, Gebäude, Texturen und Client-Daten kommen ohne App-Update i
 2. **`ci/pakete.json`** teilt die Dateien in Pakete (erste passende Zeile gewinnt). Kleine Änderungen = kleine Pakete: ein neues Paket vor das passende allgemeine setzen.
 3. **`ci/pakete_bauen.py --plattform <ios|android|windows|macos>`** schreibt je Paket ein Export-Preset, ruft `godot --export-pack` auf, **säubert** das Paket (`ci/pckwerk.py`: Godot packt Projekteinstellungen und die Autoload-Skripte zwangsläufig mit ein – sie werden entfernt), benennt es nach dem Inhalt (`<name>.<sha8>.pck`), schreibt `manifest.<plattform>.<version>.json` (Godot-Version, Datei, Größe, SHA-256) und den Zeiger `aktuell.json`.
 4. **`ci/pck_pruefen.py`** bricht ab, wenn ein Paket Skripte, Bibliotheken, Projekteinstellungen oder `.tscn/.tres` enthält (Apple-Bedingung).
-5. **Workflow `godot-inhalte.yml`** (von Hand): baut alle vier Plattformen, lädt auf Wunsch nach R2 (`godot/<plattform>/<version>/…`, nie überschreiben, nur der Zeiger `godot/<plattform>/aktuell.json` wird ersetzt – zuletzt).
+5. **Workflow `godot-inhalte.yml`** (von Hand): baut eine oder alle vier Plattformen, lädt auf Wunsch nach R2 (`godot/<plattform>/<version>/…`, nie überschreiben, nur der Zeiger `godot/<plattform>/aktuell.json` wird ersetzt – zuletzt).
 6. **App** (`autoload/Inhalte.gd`, aufgerufen in `start.gd`): beim Start zuletzt geprüfte Pakete aus `user://inhalte/` einhängen (kein Netz nötig), dann Zeiger → Manifest → nur geänderte Pakete laden (Ladebalken „Neue Inhalte werden geladen …“), Größe und SHA-256 prüfen, mit `ProjectSettings.load_resource_pack(pfad, true)` einhängen (überdeckt den Basisstand). Bei jedem Fehler bleibt der letzte gute Stand, sonst der mitgelieferte.
 
 ## Regeln
@@ -45,3 +45,59 @@ Alles in `ci/` darf nie in ein Paket (steht in `AUSSCHLUSS_ORDNER`).
 - **Lösung:** Jedes Paket bekommt im Manifest eine **Quell-Prüfsumme** `quelle`: Godot-Version, Plattform und je Datei Pfad, Inhalt und Import-Einstellungen. Die erzeugten Modelle sind bitgleich, das ist geprüft. Hat ein veröffentlichtes Paket dieselbe `quelle`, übernimmt `pakete_bauen.py` dessen Datei unverändert (gleicher Name, gleiche SHA-256), und die App lädt es nicht neu. Verglichen wird mit dem aktuellen Zeiger und den Build-Ständen aus `ci/pakete_vergleich.json`.
 - **Zweiter Import** vor dem Export: Texturen in Modellen werden sonst je nach Zeitablauf mit oder ohne Mipmaps eingelesen.
 - **Wirkung:** ab dem ersten Manifest mit `quelle`. Ältere Stände (bis Build 116) haben noch keine, dort wird einmal alles neu geladen. Das Protokoll zeigt am Ende „Gegenüber dem veröffentlichten Stand neu: … MB“ mit der Liste der neuen Pakete.
+
+## Welcher Updateweg ist nötig?
+
+Die PR-Zusammenfassung im Workflow Tests gibt eine Empfehlung aus. Lokal im Repo mit
+`git diff --name-only --no-renames <Basis>...HEAD | python3 godot/ci/updateplan.py` prüfen.
+Die Pfade allein sagen nichts über die Kompatibilität der Daten mit älteren Apps aus.
+
+| Änderung | Auslieferung |
+|---|---|
+| Neue Handelsanfragen oder Marktaufträge pausieren | Schalterdatei auf dem Server |
+| Kampfparameter in `realtime/shared/kampfbalance.json` | Server neu bauen und ausspielen |
+| `handwerk_balance.json` oder `quest_waldland.json` in `realtime/shared/` | Server bauen und passende Godot-Daten abgleichen |
+| HUD-Werte, Texte, Modelle und bestehende Ressourcen | Betroffene Inhaltspakete über Godot Inhalte |
+| Neue Aktionen oder Fenster aus vorhandenen Bausteinen | Server, dabei Fähigkeiten älterer Clients beachten |
+| Neue Godot-Logik, Szenen, Engine oder native Erweiterungen | App-Build der betroffenen Plattformen |
+
+Bei Queständerungen IDs und Reihenfolge der Schritte wegen gespeicherter Fortschritte erhalten.
+Belohnungsbeschreibung und Zahlen zusammen ändern. Die Tests prüfen unter anderem IDs, Platzhalter und Mengen.
+Neue Spielmechaniken brauchen weiterhin eine Implementierung. Die drei JSON-Dateien werden beim
+Serverbau eingebunden. Für App-Daten nach dem Bau `bash godot/ci/daten_frisch.sh` ausführen,
+erzeugte Änderungen prüfen, einchecken und mit dem Serverstand koordinieren.
+
+### Handel ohne Neustart steuern
+
+Nach Auslieferung des Servers `SPIELSCHALTER_DATEI` auf einen dauerhaften Pfad außerhalb
+des Release-Ordners setzen. Standard ist `spielschalter.json` im Arbeitsverzeichnis des Servers.
+Beispiel unter `realtime/server/spielschalter.beispiel.json`. Nur Betreiber dürfen die Datei
+schreiben. Vollständig schreiben und atomar ersetzen.
+
+```json
+{"handelsanfragen": false, "marktauftraege": true}
+```
+
+Der Server liest bei der nächsten Nutzung nach fünf Sekunden neu. Laufende Geschäfte bleiben
+zugänglich. Ungültige oder entfernte Dateien lassen den letzten gültigen Stand im Prozess aktiv.
+Mit `{}` beide Schalter zurücksetzen. Ohne gültige Datei beim Start gelten die regulären Spielregeln.
+
+### Inhaltsupdates gezielt freigeben
+
+1. Im Workflow **Godot Inhalte** die geprüfte Quellrevision, Plattform und zunächst
+   `hochladen = nein` wählen. Bei unterschiedlichen Laufnummern pro Plattform getrennt ausliefern.
+2. `min_build` und `max_build` gelten einschließlich, 0 bedeutet jeweils offen.
+   Bei zwei Nullen bleibt der herkömmliche Zeiger erhalten. Bei Grenzen verwendet der
+   Zeiger nur `manifest_v2`. Apps ohne diesen Loader behalten ihren bisherigen Stand.
+   Der neue Loader braucht einmalig einen App-Build. Unbekannte Buildnummern erhalten
+   keine eingeschränkten Inhalte. Format 1 und die Godot-Version müssen passen.
+3. Artefakt, Größen und Kompatibilität in der Vorschau prüfen. Nach Freigabe dieselbe
+   Revision mit Upload ausführen. Jede Plattform hat genau einen aktuellen Zeiger.
+   Auch reguläre App-Builds können diesen Zeiger ersetzen. Grenzen bei jeder Freigabe prüfen.
+4. Zum Rückbau die zuletzt geprüfte kompatible Revision als neue Inhaltsversion ausliefern.
+   Ein Neustart ist erforderlich, um bereits eingehängte Ressourcen sicher zu entfernen.
+   Bei fehlendem Manifest bleibt der letzte kompatible Cache erhalten.
+
+Lokaler Integrationstest unter Linux mit Godot 4.6.2 im PATH oder als Umgebungsvariable
+`GODOT` über `python3 godot/ci/inhalte_http_test.py`. Der Test nutzt einen lokalen HTTP-Server,
+ein temporäres Projekt und einen eigenen Cache.

@@ -1,0 +1,15 @@
+{
+  "level": [1, 10, 20, 35, 45, 65],
+  "holzXp": [25, 40, 70, 110, 175, 260],
+  "erzXp": [20, 35, 60, 100, 160, 250],
+  "erzJeBarren": [1, 2, 2, 2, 2, 3],
+  "haeuteJeLeder": [1, 1, 2, 2, 3, 4],
+  "lederXp": [15, 25, 45, 75, 120, 190],
+  "garnJeStoff": [2, 3, 4, 5, 6, 8],
+  "stoffXp": [12, 22, 40, 65, 105, 170],
+  "pflueckWert": 8,
+  "garnXp": 4,
+  "sehneXp": 4,
+  "schmelzAnteil": 0.3,
+  "verarbeitungsAnteil": 0.5
+}

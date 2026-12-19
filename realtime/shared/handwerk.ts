@@ -7,6 +7,7 @@
  *   · XP fürs Verarbeiten = 50 % der Sammel-XP, die in den Zutaten steckt; Schmelzen 30 % der Erz-XP. Nur Garn stapelt.
  * Die XP stehen im Inventar des Helden (Feld „berufe“, Schlüssel „handwerk“) – keine neue Tabelle.
  */
+import { HANDWERK_BALANCE } from "./handwerk_balance";
 import HOF_PFLANZEN from "./hof_pflanzen.json";
 import type { LadungArt } from "./gegenstaende";
 import { berufAn } from "./berufe";
@@ -89,12 +90,13 @@ export function werkstattErreichbar(hx: number, hy: number, W: { x: number; y: n
   return false; }
 export const GLUT_CHANCE = 0.12, GLUT_MS = 1500, TICK_MS = 500;
 
-const LV = [1, 10, 20, 35, 45, 65];
-const HOLZ = ["stamm_eiche", "stamm_tanne", "stamm_eibe", "stamm_moorweide", "stamm_kernbaum", "stamm_weltenbaum"], HXP = [25, 40, 70, 110, 175, 260];
-const ERZ = ["kupfer", "eisen", "schwarzeisen", "sterneisen", "splittereisen", "ureisen"], EXP = [20, 35, 60, 100, 160, 250], ERZ_JE_BARREN = [1, 2, 2, 2, 2, 3];
-const LEDER = ["leder_rau", "leder_weich", "leder_gehaertet", "leder_moor", "leder_splitter", "leder_ur"], HAEUTE = [1, 1, 2, 2, 3, 4], GXP = [15, 25, 45, 75, 120, 190];
-const STOFF = ["stoff_hanf", "stoff_grob", "stoff_fein", "stoff_mond", "stoff_splitter", "stoff_welten"], GARNE = [2, 3, 4, 5, 6, 8], WXP = [12, 22, 40, 65, 105, 170];
-/** Pflücken gibt keine XP (nur der Wert der Zutat für die XP der Endprodukte) */ const PFLUECK_XP = 8, GARN_XP = 4, SEHNE_XP = 4;
+const { level: LV, holzXp: HXP, erzXp: EXP, erzJeBarren: ERZ_JE_BARREN, haeuteJeLeder: HAEUTE, lederXp: GXP,
+  garnJeStoff: GARNE, stoffXp: WXP, pflueckWert: PFLUECK_XP, garnXp: GARN_XP, sehneXp: SEHNE_XP,
+  schmelzAnteil, verarbeitungsAnteil } = HANDWERK_BALANCE;
+const HOLZ = ["stamm_eiche", "stamm_tanne", "stamm_eibe", "stamm_moorweide", "stamm_kernbaum", "stamm_weltenbaum"];
+const ERZ = ["kupfer", "eisen", "schwarzeisen", "sterneisen", "splittereisen", "ureisen"];
+const LEDER = ["leder_rau", "leder_weich", "leder_gehaertet", "leder_moor", "leder_splitter", "leder_ur"];
+const STOFF = ["stoff_hanf", "stoff_grob", "stoff_fein", "stoff_mond", "stoff_splitter", "stoff_welten"];
 const r5 = (x: number) => (x >= 20 ? 5 * Math.round(x / 5) : Math.round(x));
 
 export interface Zutat { /** eine der Sorten (z. B. jedes Holz ab Eibe) */ g: string[]; n: number }
@@ -130,7 +132,7 @@ dazu({ id: "bogensehne_hand", station: "hand", ergebnis: "bogensehne", level: 1,
 dazu({ id: "garn", station: "werkbank", ergebnis: "garn", level: 1, zutaten: [{ g: ["hanf"], n: 1 }], xp: GARN_XP, ticks: 2, stufe: 0, gruppe: "Sehne und Garn" });
 for (let t = 0; t < 6; t++) {
   dazu({ id: "barren_" + ERZ[t], station: "esse", ergebnis: "barren_" + ERZ[t], level: LV[t], zutaten: [{ g: ["erz_" + ERZ[t]], n: ERZ_JE_BARREN[t] }, { g: HOLZ.slice(Math.max(0, t - 2)), n: 1 }],
-    xp: r5(0.3 * EXP[t] * ERZ_JE_BARREN[t]), ticks: 3, stufe: t, gruppe: "Barren" });
+    xp: r5(schmelzAnteil * EXP[t] * ERZ_JE_BARREN[t]), ticks: 3, stufe: t, gruppe: "Barren" });
   dazu({ id: LEDER[t], station: "werkbank", ergebnis: LEDER[t], level: LV[t], zutaten: [{ g: ["kuhhaut"], n: HAEUTE[t] }, { g: HOLZ, n: 1 }], xp: GXP[t], ticks: 3, stufe: t, gruppe: "Leder" });
   dazu({ id: STOFF[t], station: "werkbank", ergebnis: STOFF[t], level: LV[t], zutaten: [{ g: ["garn"], n: GARNE[t] }], xp: WXP[t], ticks: 3, stufe: t, gruppe: "Stoff" });
 }
@@ -167,7 +169,7 @@ const einheit = (e: E, t: number): string => ({ B: "barren_" + ERZ[t], S: HOLZ[t
 const wert = (e: E, t: number): number => ({ B: EXP[t] * ERZ_JE_BARREN[t], S: HXP[t], L: GXP[t] * 2, G: (PFLUECK_XP + GARN_XP) * 2, N: (PFLUECK_XP + SEHNE_XP) * 2, T: WXP[t] * 2 })[e];
 for (const [gruppe, station, ids, versatz, zut] of FAMILIEN) for (let t = 1; t < 6; t++) { const g = ids[t]; if (!g || g === "-") continue; /* Trainingsteile (Stufe 0) kann man nicht herstellen */
   const z = Object.entries(zut) as [E, number][], einheiten = z.reduce((s, [, n]) => s + n, 0);
-  const level = Math.min(99, LV[t] + versatz), xp = r5(0.5 * z.reduce((s, [e, n]) => s + wert(e, t) * n, 0)), teil = zwischenteil(g);
+  const level = Math.min(99, LV[t] + versatz), xp = r5(verarbeitungsAnteil * z.reduce((s, [e, n]) => s + wert(e, t) * n, 0)), teil = zwischenteil(g);
   if (teil) { /* #221 (Nutzer 1.12.): im Rucksack zweistufig – Messer + Stamm → ungespannter Bogen / Armbrustschaft, dann die Sehne darauf (je 2 Ticks, nur im Stehen);
        die XP verteilen sich, zusammen so viel wie an der Werkbank. An der Werkbank: Stamm + Sehne in einem Schritt (unten), ohne Messer und ohne Zwischenstufe */
     const ohneSehne = z.filter(([e]) => e !== "N"), xpA = Math.floor(xp / 2); /* #221 (Nutzer 1.12.): Schnitzen und Spannen je die Hälfte – zusammen genau die Werkbank */
@@ -175,8 +177,8 @@ for (const [gruppe, station, ids, versatz, zut] of FAMILIEN) for (let t = 1; t <
     dazu({ id: g + "_spannen", station: "hand", ergebnis: g, level, zutaten: [{ g: [teil], n: 1 }, { g: ["bogensehne"], n: 1 }], xp: xp - xpA, ticks: 2, stufe: t, gruppe, wie: g }); }
   dazu({ id: g, station, ergebnis: g, level, zutaten: z.map(([e, n]) => ({ g: [einheit(e, t)], n })), xp, ticks: 3 + 2 * einheiten, stufe: t, gruppe }); }
 /* #221 (Nutzer 1.12.): das Messer am Amboss aus 1 Kupferbarren (Schmieden 1), der Trainingsbogen an der Werkbank ab Handwerk 1 in einem Schritt */
-dazu({ id: "messer", station: "amboss", ergebnis: "messer", level: 1, zutaten: [{ g: ["barren_kupfer"], n: 1 }], xp: r5(0.5 * EXP[0] * ERZ_JE_BARREN[0]), ticks: 5, stufe: 0, gruppe: "Werkzeug" });
-dazu({ id: "jagdbogen", station: "werkbank", ergebnis: "jagdbogen", level: 1, zutaten: [{ g: [HOLZ[0]], n: 1 }, { g: ["bogensehne"], n: 1 }], xp: r5(0.5 * (HXP[0] + (PFLUECK_XP + SEHNE_XP) * 2)), ticks: 7, stufe: 0, gruppe: "Kurzbogen" });
+dazu({ id: "messer", station: "amboss", ergebnis: "messer", level: 1, zutaten: [{ g: ["barren_kupfer"], n: 1 }], xp: r5(verarbeitungsAnteil * EXP[0] * ERZ_JE_BARREN[0]), ticks: 5, stufe: 0, gruppe: "Werkzeug" });
+dazu({ id: "jagdbogen", station: "werkbank", ergebnis: "jagdbogen", level: 1, zutaten: [{ g: [HOLZ[0]], n: 1 }, { g: ["bogensehne"], n: 1 }], xp: r5(verarbeitungsAnteil * (HXP[0] + (PFLUECK_XP + SEHNE_XP) * 2)), ticks: 7, stufe: 0, gruppe: "Kurzbogen" });
 /* Quest 03 „Der Säbel des Waldgottes“: Waldstein schmelzen, Waldsäbel schmieden – nur mit dem Auftrag des Försters */
 dazu({ id: "barren_waldstein", station: "esse", ergebnis: "barren_waldstein", level: 1, zutaten: [{ g: ["erz_waldstein"], n: 1 }], xp: 25, ticks: 3, stufe: 0, gruppe: "Auftrag des Försters", quest: "nordwald_waldsaebel" });
 dazu({ id: "waldsaebel", station: "amboss", ergebnis: "waldsaebel", level: 1, zutaten: [{ g: ["barren_waldstein"], n: 1 }, { g: ["holz_waldgott"], n: 1 }], xp: 40, ticks: 5, stufe: 0, gruppe: "Auftrag des Försters", quest: "nordwald_waldsaebel" });

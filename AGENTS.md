@@ -40,3 +40,17 @@ aus der jeweiligen TOML-Datei als Auftrag an einen allgemeinen Unteragenten übe
    gemeinsamen Stand prüfen. Fehlende Prüfungen explizit vermerken.
 5. Nur die Leitung aktualisiert bei übergreifenden Aufgaben den Teamstand für die nächste Sitzung.
    Veröffentlichung und Deployment erfolgen nur auf ausdrücklichen Auftrag.
+
+## Möglichst wenige App-Builds
+
+Vor jeder Änderung prüfen, ob der installierte Client das gewünschte Verhalten schon darstellen kann.
+Bestehende Mechaniken über validierte Daten, Regeln auf dem Server, einfache Oberflächen über
+`realtime/server/src/fenster.ts` und HUD-Werte über `godot/netz/einstellungen.json` umsetzen.
+Der Web-Client ist eingefroren. Änderungen daran nur auf ausdrücklichen Auftrag.
+Bei Änderungen am Godot-Code nach Möglichkeit künftige Varianten als nachladbare Daten vorsehen.
+Keine Skripte oder Szenen in Inhaltspakete legen. Neue Protokollfelder optional einführen.
+
+Im Abschlussbericht für jede Änderung den Auslieferungsweg nennen. Bei App-Bedarf den Grund
+und die betroffenen Plattformen erklären. Gemeinsam auslieferbare Clientänderungen bündeln.
+Die Testpipeline prüft den Code unabhängig vom Auslieferungsweg.
+Siehe [Updateablauf](godot/ci/INHALTE.md).

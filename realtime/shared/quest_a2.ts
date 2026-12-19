@@ -6,35 +6,28 @@
  * Lohn: 300 Stärke-, 300 Defense-, 200 LP-XP, 60 Splitter, 1 Questpunkt; danach heilt das Beten in der Kapelle (Schalter kapelle_offen).
  */
 import type { QuestDef, Bed, Geben } from "./questbau";
+import waldland from "./quest_waldland.json";
 
 export const A2 = "nordwald_das_wappen_mit_dem_turm";
+const { buch, schritte: texte } = waldland[A2];
 const NEU: Bed = { phase: ["neu"] }, FERTIG: Bed = { phase: ["fertig"] }, LAEUFT: Bed = { phase: ["laeuft"] };
 const ICH = "Du";
 const PERGAMENT: Geben[] = [{ g: "pergament", name: "ein leeres Pergament", fehlt: true }];
 const FALSCH = (t: string) => ({ f: { weiter: true, zeilen: [t] } });
 
 export const QUEST_A2: QuestDef = {
-  id: A2, titel: "Das Wappen mit dem Turm", ort: "Waldmark · Nordwald", start: "Sprich mit Bruder Anselm vor der Kapelle der Waldmark.",
-  logNeu: "Bruder Anselm hütet die Kapelle der Waldmark – und ein Buch, in dem jede Seite über die Feste im Nordwald fehlt.",
-  logAngeboten: "Bruder Anselm wartet vor der Kapelle. Er sucht jemanden, der in den Nordwald geht.",
-  logAbgabe: "Die Tafel liegt in der richtigen Reihenfolge. Bruder Anselm will dir noch etwas sagen.",
-  logFertig: "Anselm hat die Seite neu geschrieben: Die Feste war ein Vorposten der Wacht, und ihr Zeichen ist der Turm über drei Wellen – das Zeichen von Grauwacht. Die Kapelle steht dir offen: Beten heilt dich alle zehn Minuten.",
+  id: A2, ...buch,
   geber: "anselm",
   figuren: [
     { id: "anselm", name: "Bruder Anselm", modell: "npcmann3d", x: 6456.5, y: 6421.6, blick: [0, 1] } /* vor der Kapelle auf freiem Boden (6424,8 lag im Mauerfeld, #10) */,
     { id: "ulf", name: "Köhler Ulf", modell: "npc.schmied", x: 6360.5, y: 6428.5, blick: [1, 0] },
   ],
   schritte: [
-    { id: "obelisk", text: "Den Obelisken am Friedhof untersuchen", ereignis: { art: "objekt", id: "a2_obelisk" },
-      log: "Untersuche den Obelisken auf dem Friedhof im Nordwald." },
-    { id: "kohle", text: "Von Köhler Ulf Kohle bekommen", ereignis: { art: "antwort" }, nach: ["obelisk"], bei: "ulf",
-      log: "Bitte Köhler Ulf auf der Köhlerlichtung im Nordwald um Kohle. Umsonst gibt er sie nicht." },
-    { id: "abrieb", text: "Das Wappen an der Gruft abreiben", ereignis: { art: "objekt", id: "a2_gruft" }, nach: ["kohle"],
-      log: "Reibe an der Gruft auf dem Friedhof mit Kohle und Pergament das Wappen ab." },
-    { id: "tafeln", text: "Drei Steintafel-Bruchstücke sammeln", ereignis: { art: "aufheben", g: "steintafel" }, anzahl: 3, nach: ["abrieb"], wo: [6328, 6366],
-      log: "In der verfallenen Feste tragen die Waldgolems Stücke einer Steintafel in sich. Besiege sie, bis du drei Bruchstücke hast ({n:tafeln})." },
-    { id: "ordnen", text: "Die Bruchstücke ordnen", ereignis: { art: "antwort" }, nach: ["tafeln"], bei: "anselm",
-      log: "Bring die drei Bruchstücke zu Bruder Anselm und leg sie in die richtige Reihenfolge." },
+    { id: "obelisk", ...texte.obelisk, ereignis: { art: "objekt", id: "a2_obelisk" } },
+    { id: "kohle", ...texte.kohle, ereignis: { art: "antwort" }, nach: ["obelisk"], bei: "ulf" },
+    { id: "abrieb", ...texte.abrieb, ereignis: { art: "objekt", id: "a2_gruft" }, nach: ["kohle"] },
+    { id: "tafeln", ...texte.tafeln, ereignis: { art: "aufheben", g: "steintafel" }, anzahl: 3, nach: ["abrieb"], wo: [6328, 6366] },
+    { id: "ordnen", ...texte.ordnen, ereignis: { art: "antwort" }, nach: ["tafeln"], bei: "anselm" },
   ],
   objekte: [
     { id: "a2_obelisk", name: "Obelisk", x: 6373.5, y: 6374.2, modell: "stelle", tat: "untersuchen", tatText: "Den Obelisken untersuchen", weit: 3.2,
@@ -106,7 +99,5 @@ export const QUEST_A2: QuestDef = {
   voraussetzungen: [{ text: "Heldenlevel 5 empfohlen (Waldgolems)", wenn: { heldenlevel: 5 } }],
   schalter: { kapelle_offen: FERTIG, /* Phase 5 (#80): der Bindestein am Obelisk ist nutzbar, wenn der Friedhof Ruhe hat */ bindestein_obelisk: FERTIG },
   glueckwunsch: "Die Seite ist geschrieben. Das Wappen hat wieder einen Namen.",
-  belohnungText: "Belohnung: 300 Stärke-, 300 Defense- und 200 Lebenspunkte-XP, 60 Splitter · danach: Beten in der Kapelle heilt (alle 10 Minuten)",
-  belohnung: { xp: { staerke: 300, defense: 300, lp: 200 }, splitter: 60 },
   punkte: 1,
 };

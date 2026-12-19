@@ -6,7 +6,10 @@ extends Node
 ## fehlt sie (Editor, Entwicklung), ist die Funktion aus. Pakete gelten nur für die eigene Godot-Version (manifest.godot).
 signal fortschritt(anteil: float, text: String)
 const LOKAL := "user://inhalte/"
-const STAND := "user://inhalte/stand.json"
+# Ältere Apps prüfen keine Build-Grenzen. Sie dürfen neue Stände auch nach Downgrade nicht einhängen.
+const STAND := LOKAL + "stand-v1.json"
+const ALTER_STAND := LOKAL + "stand.json"
+const DATENFORMAT := 1
 const WARTEN_MANIFEST := 6.0
 const WARTEN_PAKET := 60.0
 const STILL_MAX := 20.0            ## so lange darf ein Download ohne neue Bytes stehen
@@ -38,8 +41,8 @@ func _init() -> void:
 
 func _basis_manifest_lesen() -> void:
 	var j = _json_lesen(BASIS_MANIFEST)
-	if j is Dictionary:
-		basis_build = int(j.get("build", 0))
+	if j is Dictionary and _nummer(j.get("build")):
+		basis_build = int(j["build"])
 	if j is Dictionary and String(j.get("godot", "")) == _godot_version():
 		basis_version = String(j.get("version", ""))
 		for p in j.get("pakete", []):
@@ -71,17 +74,68 @@ func aktiv() -> bool:
 		return false
 	return not (OS.has_feature("editor") and not "inhalte" in OS.get_cmdline_user_args())   # im Editor sind die Quellen selbst da (Test: Startargument inhalte)
 
+# JSON.parse_string liefert auch ganze Zahlen als float. Keine stillen
+# Umwandlungen von null, Text, Bruchzahlen oder bool in gültige Build-Nummern.
+func _nummer(wert: Variant) -> bool:
+	return (wert is int or wert is float) and wert >= 0 and wert <= 9007199254740991 and wert == floorf(wert)
+
+func _kompatibilitaetsfehler(man: Dictionary) -> String:
+	for feld in ["schema", "format", "min_build", "max_build"]:
+		if man.has(feld) and (not _nummer(man[feld]) or man[feld] > 2147483647):
+			return "Ungültiger Wert für %s" % feld
+	if man.get("schema", 1) != 1 or man.get("format", 1) != DATENFORMAT:
+		return "Unbekanntes Manifest- oder Datenformat"
+	var unten := int(man.get("min_build", 0))
+	var oben := int(man.get("max_build", 0))
+	if oben > 0 and oben < unten:
+		return "Ungültige Build-Grenzen"
+	if (unten > 0 or oben > 0) and basis_build <= 0:
+		return "App-Build unbekannt"
+	if basis_build < unten:
+		return "Benötigt App-Build ab %d (installiert %d)" % [unten, basis_build]
+	if oben > 0 and basis_build > oben:
+		return "Nur bis App-Build %d (installiert %d)" % [oben, basis_build]
+	return ""
+
+func _manifest_fehler(man: Dictionary, lokal: bool) -> String:
+	if man.get("godot") != _godot_version() or man.get("plattform", plattform if lokal else "") != plattform:
+		return "Manifest passt nicht zu Godot %s oder Plattform %s" % [_godot_version(), plattform]
+	var fehler := _kompatibilitaetsfehler(man)
+	if fehler != "":
+		return fehler
+	if not man.get("version") is String or man["version"].is_empty() or not man.get("pakete") is Array or man["pakete"].is_empty():
+		return "Manifest unvollständig"
+	var namen := {}
+	for p in man["pakete"]:
+		if not p is Dictionary or not p.get("name") is String or not p.get("datei") is String or not p.get("sha256") is String:
+			return "Ungültiger Paketeintrag"
+		var datei: String = p["datei"]
+		if datei != datei.get_file() or ":" in datei or not datei.ends_with(".pck") or not _nummer(p.get("groesse")) or p["groesse"] <= 0:
+			return "Ungültige Paketdatei"
+		if p["name"].is_empty() or namen.has(p["name"]) or p["sha256"].is_empty():
+			return "Ungültiger Paketname oder Prüfsumme"
+		namen[p["name"]] = true
+	return ""
+
+func _manifest_pfad(zeiger: Dictionary) -> String:
+	var pfad = zeiger.get("manifest_v2", zeiger.get("manifest"))
+	return pfad if pfad is String else ""
+
 func _lokal_einhaengen() -> void:
 	if not aktiv():
 		return
-	var s = _json_lesen(STAND)
-	if not (s is Dictionary) or String(s.get("godot", "")) != _godot_version():
+	var s = _json_lesen(STAND if FileAccess.file_exists(STAND) else ALTER_STAND)
+	if not (s is Dictionary) or _manifest_fehler(s, true) != "":
 		return
-	_alte_wegraeumen(s)
 	# Zwischenspeicher älter als der Build-Stand (z. B. nach einem App-Update): nicht einhängen, sonst überdeckt alter Inhalt den neueren Build
 	if basis_version != "" and String(s.get("version", "")).substr(0, 14) < basis_version.substr(0, 14):
 		return
-	for p in s.get("pakete", []):
+	# Vor dem ersten Einhängen alle Dateien prüfen. Godot kann Pakete nicht wieder aushängen.
+	for p in s["pakete"]:
+		if basis_pakete.get(p["name"]) != p["sha256"] and _groesse(LOKAL + p["datei"]) != int(p["groesse"]):
+			return
+	_alte_wegraeumen(s)
+	for p in s["pakete"]:
 		if String(basis_pakete.get(String(p["name"]), "")) == String(p["sha256"]):
 			continue   # steckt bitgleich im Build
 		var pfad: String = LOKAL + String(p["datei"])
@@ -203,17 +257,20 @@ func _aktualisieren(frage: Callable) -> void:
 		letzter_fehler = "Zeiger nicht erreichbar (%s)" % z["code"]
 		return
 	var zeiger = JSON.parse_string(z["text"])
-	if not (zeiger is Dictionary) or not zeiger.has("manifest"):
+	if not (zeiger is Dictionary) or _manifest_pfad(zeiger).is_empty() or not zeiger.get("version") is String:
 		letzter_fehler = "Zeiger unlesbar"
 		return
 	var ist := version if not version.is_empty() else basis_version
 	if String(zeiger.get("version", "")) == ist and not ist.is_empty():
 		return   # schon aktuell (Zwischenspeicher oder Build-Stand)
 	phase("manifest holen")
-	var m := await _hole(wurzel + String(zeiger["manifest"]), WARTEN_MANIFEST)
+	var m := await _hole(wurzel + _manifest_pfad(zeiger), WARTEN_MANIFEST)
 	var man = JSON.parse_string(m["text"]) if m["ok"] else null
-	if not (man is Dictionary) or String(man.get("godot", "")) != _godot_version() or String(man.get("plattform", "")) != plattform:
-		letzter_fehler = "Manifest fehlt oder passt nicht (Godot %s, Plattform %s)" % [_godot_version(), plattform]
+	if not man is Dictionary or man.get("version") != zeiger["version"]:
+		letzter_fehler = "Manifest fehlt oder Version passt nicht zum Zeiger"
+		return
+	letzter_fehler = _manifest_fehler(man, false)
+	if letzter_fehler != "":
 		return
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(LOKAL))
 	var neue: Array = []
@@ -259,18 +316,27 @@ func _aktualisieren(frage: Callable) -> void:
 	var behalten: Array = []
 	for p in man["pakete"]:
 		var pfad: String = LOKAL + String(p["datei"])
-		if not FileAccess.file_exists(pfad):
+		if basis_pakete.get(p["name"]) == p["sha256"]:
 			continue   # steckt schon im Build-Stand
 		if not eingehaengt.has(String(p["datei"])):
 			phase("einhängen %s" % String(p["datei"]))
 			await get_tree().process_frame   # ein Paket je Bild: keine Lastspitze, der Marker steht sicher auf der Platte
-			ProjectSettings.load_resource_pack(pfad, true)
+			if not ProjectSettings.load_resource_pack(pfad, true):
+				letzter_fehler = "Paket %s kann nicht eingehängt werden" % p["name"]
+				return
 			eingehaengt.append(String(p["datei"]))
 		behalten.append(String(p["datei"]))
 	phase("stand schreiben")
-	var f := FileAccess.open(STAND, FileAccess.WRITE)
-	f.store_string(JSON.stringify({"godot": _godot_version(), "version": man["version"], "pakete": man["pakete"]}))
+	# Format und Build-Grenzen auch offline prüfen. Alten Stand erst nach vollständigem Schreiben ersetzen.
+	var tmp := STAND + ".laden"
+	var f := FileAccess.open(tmp, FileAccess.WRITE)
+	if not f or not f.store_string(JSON.stringify(man)):
+		letzter_fehler = "Stand konnte nicht geschrieben werden"
+		return
 	f.close()
+	if DirAccess.rename_absolute(ProjectSettings.globalize_path(tmp), ProjectSettings.globalize_path(STAND)) != OK:
+		letzter_fehler = "Stand konnte nicht ersetzt werden"
+		return
 	version = String(man["version"])
 	# Altes wegräumen erst beim nächsten Start (_alte_wegraeumen): ein hier eingehängtes Paket darf seine Datei nicht verlieren
 	var dir := DirAccess.open(LOKAL)
@@ -299,7 +365,9 @@ func _arbeiter(neue: Array, wurzel: String, ver: String, zustand: Dictionary, ge
 			if String(zustand["fehler"]) == "":
 				zustand["fehler"] = "Paket %s fehlgeschlagen" % name
 			break
-		DirAccess.rename_absolute(ProjectSettings.globalize_path(tmp), ProjectSettings.globalize_path(ziel))
+		if DirAccess.rename_absolute(ProjectSettings.globalize_path(tmp), ProjectSettings.globalize_path(ziel)) != OK:
+			zustand["fehler"] = "Paket %s konnte nicht gespeichert werden" % name
+			break
 		geladen[name] = int(p["groesse"])
 		melde.call()
 	zustand["aktiv"] -= 1

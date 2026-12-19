@@ -22,6 +22,17 @@ on:
       pflicht:
         description: "ja = Pflicht-Update (die App bietet nur „Jetzt laden“ an), nein = normal"
         default: "nein"
+      plattform:
+        description: "Zielplattform (Build-Nummern laufen getrennt)"
+        type: choice
+        options: [alle, ios, android, windows, macos]
+        default: alle
+      min_build:
+        description: "Ab App-Build (inklusive, 0 = offen, gilt pro Plattform)"
+        default: "0"
+      max_build:
+        description: "Bis App-Build (inklusive, 0 = offen, gilt pro Plattform)"
+        default: "0"
       godot:
         description: "Godot-Version (muss zur App passen)"
         default: "4.6.2"
@@ -35,9 +46,18 @@ jobs:
     runs-on: ubuntu-latest
     outputs:
       v: ${{ steps.v.outputs.v }}
+      ziele: ${{ steps.v.outputs.ziele }}
     steps:
       - id: v
-        run: echo "v=$(date -u +%Y%m%d%H%M%S)-${GITHUB_SHA::7}" >> "$GITHUB_OUTPUT"
+        env:
+          ZIEL: ${{ inputs.plattform }}
+        run: |
+          case "$ZIEL" in
+            alle) echo 'ziele=["ios","android","windows","macos"]' >> "$GITHUB_OUTPUT" ;;
+            ios|android|windows|macos) printf 'ziele=["%s"]\n' "$ZIEL" >> "$GITHUB_OUTPUT" ;;
+            *) exit 1 ;;
+          esac
+          echo "v=$(date -u +%Y%m%d%H%M%S)-${GITHUB_SHA::7}" >> "$GITHUB_OUTPUT"
   pakete:
     needs: version
     runs-on: ubuntu-latest
@@ -45,7 +65,7 @@ jobs:
     strategy:
       fail-fast: true
       matrix:
-        plattform: [ios, android, windows, macos]
+        plattform: ${{ fromJSON(needs.version.outputs.ziele) }}
     env:
       V: ${{ inputs.godot || '4.6.2' }}
     steps:
@@ -77,7 +97,10 @@ jobs:
         run: bash ci/basis_schreiben.sh
       - name: Pakete bauen, säubern, prüfen
         working-directory: godot
-        run: python3 ci/pakete_bauen.py --plattform "${{ matrix.plattform }}" --godot "$GODOT" --aus build/pakete --version "${{ needs.version.outputs.v }}"
+        env:
+          MIN_BUILD: ${{ inputs.min_build }}
+          MAX_BUILD: ${{ inputs.max_build }}
+        run: python3 ci/pakete_bauen.py --min-build "$MIN_BUILD" --max-build "$MAX_BUILD" --plattform "${{ matrix.plattform }}" --godot "$GODOT" --aus build/pakete --version "${{ needs.version.outputs.v }}"
       - name: Pflicht-Merker in Manifest und Zeiger setzen
         working-directory: godot/build/pakete/${{ matrix.plattform }}
         env:

@@ -38,6 +38,7 @@ jobs:
         with:
           sparse-checkout: |
             realtime/test
+            godot/ci
           filter: blob:none
       - id: wahl
         env:
@@ -50,13 +51,57 @@ jobs:
         run: |
           # Auf feature/realtime-engine, bei Push und von Hand: immer alles. Nur Pull-Requests wählen aus.
           VOLL=1
-          if [ "$EVENT" = pull_request ] && gh api "repos/$REPO/compare/$BASIS...$KOPF" --paginate --jq '.files[].filename' > /tmp/dateien.txt 2>/dev/null && [ -s /tmp/dateien.txt ]; then VOLL=0; fi
+          if [ "$EVENT" = pull_request ] && gh api "repos/$REPO/compare/$BASIS...$KOPF" --paginate --jq '.files[] | (.previous_filename // empty), .filename' > /tmp/dateien.txt 2>/dev/null && [ -s /tmp/dateien.txt ]; then VOLL=0; fi
           if [ "$VOLL" = 1 ]; then : > /tmp/dateien.txt; fi
           { VOLL=$VOLL node realtime/test/auswahl.mjs < /tmp/dateien.txt || printf 'modus=voll\nserver_nur=\nbrowser_nur=\n'; } | tee -a "$GITHUB_OUTPUT"
 
+      - name: Updateplan für den Pull Request
+        if: github.event_name == 'pull_request'
+        run: |
+          python3 godot/ci/updateplan_test.py
+          python3 godot/ci/updateplan.py < /tmp/dateien.txt >> "$GITHUB_STEP_SUMMARY"
+
+  bauen:
+    needs: plan
+    if: needs.plan.outputs.server_nur != '-' || (vars.BROWSER_TESTS == '1' && needs.plan.outputs.browser_nur != '-')
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          # nur was die Tests brauchen – fabrik/ (1,5 GB Modellquellen) wird nicht geholt
+          sparse-checkout: |
+            .github
+            realtime
+            echtzeit
+            img
+            UI
+            supabase
+          filter: blob:none
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: realtime/package-lock.json
+      - name: Raster und Bundles einmal für alle Testteile erzeugen
+        working-directory: realtime
+        run: |
+          npm ci --include=dev
+          python3 werkzeug/weltzonen.py > /dev/null
+          node build.mjs
+      - name: Nur die erzeugten Dateien weitergeben
+        run: |
+          find echtzeit -maxdepth 1 -type f -print0 | tar -cf tests.tar --null -T - realtime/shared/weltzonen.ts realtime/shared/gegenstand_namen.ts realtime/server/dist/server.js realtime/test/sim.gebaut.mjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: test-build
+          path: tests.tar
+          overwrite: true
+          retention-days: 2
+
   teil:
     name: server ${{ matrix.teil }}/4
-    needs: plan
+    needs: [plan, bauen]
     if: needs.plan.outputs.server_nur != '-'
     runs-on: ubuntu-latest
     timeout-minutes: 30
@@ -87,16 +132,14 @@ jobs:
       - name: Abhängigkeiten
         working-directory: realtime
         run: npm ci --include=dev
-      - name: Kampfraster aus den Weltdaten (weltzonen.ts, wie die Pipeline „Welt live“)
-        working-directory: realtime
-        run: python3 werkzeug/weltzonen.py > /dev/null
+      - uses: actions/download-artifact@v4
+        with:
+          name: test-build
+      - run: tar -xf tests.tar && rm tests.tar
       - name: Typprüfung
         if: matrix.teil == 1
         working-directory: realtime
         run: npx tsc --noEmit
-      - name: Bauen
-        working-directory: realtime
-        run: node build.mjs
       - name: Server-Tests (Teil ${{ matrix.teil }} von 4)
         working-directory: realtime
         env:
@@ -105,7 +148,7 @@ jobs:
 
   browser:
     name: browser ${{ matrix.teil }}/3
-    needs: plan
+    needs: [plan, bauen]
     # Web-Client abgeschaltet (Nutzerentscheidung 18.12.): die Browser-Tests laufen nur noch, wenn die Repository-Variable BROWSER_TESTS auf 1 steht (Rückfall).
     # Die Freigabe stützen Server-Tests und die Godot-Prüfungen (godot-pruefen.yml).
     if: vars.BROWSER_TESTS == '1' && needs.plan.outputs.browser_nur != '-'
@@ -141,10 +184,11 @@ jobs:
       - name: Playwright (nicht in package.json – nur für die Tests, ohne Speichern; gleiche Version wie in den Claude-Sitzungen)
         working-directory: realtime
         run: npm install --no-save playwright@1.63.0
-      - name: Kampfraster und Bauen
-        working-directory: realtime
-        run: python3 werkzeug/weltzonen.py > /dev/null && node build.mjs
-      - name: Browser-Tests (Teil ${{ matrix.teil }} von 2)
+      - uses: actions/download-artifact@v4
+        with:
+          name: test-build
+      - run: tar -xf tests.tar && rm tests.tar
+      - name: Browser-Tests (Teil ${{ matrix.teil }} von 3)
         working-directory: realtime
         env:
           NUR_TESTS: ${{ needs.plan.outputs.browser_nur }}
@@ -153,7 +197,7 @@ jobs:
   server:
     # Zusammenfassung unter dem alten Namen – die Pipeline „Welt live“ prüft genau diesen Job. Meldet immer (if: always()).
     # Server- und Browser-Teile zählen für die Freigabe (Browser seit 8.12.2026). „skipped“ heißt: laut Plan nichts zu testen.
-    needs: [plan, teil, browser]
+    needs: [plan, bauen, teil, browser]
     # Ein durch die gemeinsame Sperre verdrängter Lauf (plan abgebrochen) meldet nichts – sonst stünde dort ein falsches Rot (oder Grün) für denselben Commit.
     if: always() && needs.plan.result != 'cancelled'
     runs-on: ubuntu-latest
@@ -162,4 +206,4 @@ jobs:
         run: |
           echo "Plan: ${{ needs.plan.result }} (${{ needs.plan.outputs.modus }})  Server: ${{ needs.teil.result }}  Browser: ${{ needs.browser.result }}"
           test "${{ needs.plan.result }}" = success
-          for r in "${{ needs.teil.result }}" "${{ needs.browser.result }}"; do test "$r" = success || test "$r" = skipped || exit 1; done
+          for r in "${{ needs.bauen.result }}" "${{ needs.teil.result }}" "${{ needs.browser.result }}"; do test "$r" = success || test "$r" = skipped || exit 1; done

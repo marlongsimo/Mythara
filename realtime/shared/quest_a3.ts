@@ -5,35 +5,27 @@
  * Lohn: 5 Brot, 150 Defense-XP, 50 Splitter, 1 Questpunkt; danach dreht sich die Mühle (nur für diesen Spieler) und die Bäckerei verkauft Brot.
  */
 import type { QuestDef, Bed } from "./questbau";
+import waldland from "./quest_waldland.json";
 
 export const A3 = "osthof_die_muehle_steht_still";
+const { buch, schritte: texte } = waldland[A3];
 const NEU: Bed = { phase: ["neu"] }, FERTIG: Bed = { phase: ["fertig"] }, LAEUFT: Bed = { phase: ["laeuft"] };
 const MUEHLE: [number, number] = [6566.5, 6423.5];
 
 export const QUEST_A3: QuestDef = {
-  id: A3, titel: "Die Mühle steht still", ort: "Osthof · Waldmark", start: "Sprich mit Till Mahler an der Windmühle im Osthof.",
-  logNeu: "Die Windmühle im Osthof steht still. Der Müllerjunge Till sieht ratlos zu den Flügeln hinauf.",
-  logAngeboten: "Till Mahler an der Windmühle im Osthof hofft noch auf deine Hilfe.",
-  logAbgabe: "Bring den Mehlsack zu Grete Korn, der Bäckerin der Waldmark.",
-  logFertig: "Die Mühle dreht sich wieder, und Grete Korn backt. In ihrer Bäckerei in der Waldmark gibt es Brot – für 8 Splitter.",
+  id: A3, ...buch,
   geber: "till", abgabe: "grete",
   figuren: [
     { id: "till", name: "Till Mahler", modell: "npc.junge", x: 6564.5, y: 6425.5, blick: [1, -1] },
     { id: "grete", name: "Grete Korn", modell: "npcfrau3d", x: 6439.5, y: 6450.8, blick: [0, 1] },
   ],
   schritte: [
-    { id: "kupfer", text: "Vier Kupfererz abbauen", ereignis: { art: "sammeln", ziel: "kupfer" }, anzahl: 4, wo: [6438.5, 6475.5],
-      log: "Bau in der Senke vor der Waldmark vier Kupfererz ab – mit einer Spitzhacke ({n:kupfer})." },
-    { id: "eichen", text: "Zwei Eichen fällen", ereignis: { art: "sammeln", ziel: "eiche" }, anzahl: 2, wo: [6411.5, 6477.5],
-      log: "Fäll zwei Eichen als Brennholz für die Esse ({n:eichen})." },
-    { id: "barren", text: "Zwei Kupferbarren schmelzen", ereignis: { art: "herstellen", rezept: "barren_kupfer" }, anzahl: 2, nach: ["kupfer", "eichen"], wo: "esse",
-      log: "Schmilz an der Esse in der Schmiede der Waldmark zwei Kupferbarren ({n:barren})." },
-    { id: "lager", text: "Das Mühlenachslager schmieden", ereignis: { art: "herstellen", rezept: "muehlenachslager" }, nach: ["barren"], wo: "amboss",
-      log: "Schmiede am Amboss aus den zwei Kupferbarren ein Mühlenachslager. Ein Hammer muss im Rucksack sein." },
-    { id: "einbau", text: "Das Lager in die Mühle einbauen", ereignis: { art: "objekt", id: "a3_muehle" }, nach: ["lager"],
-      log: "Bau das Achslager an der Windmühle im Osthof ein." },
-    { id: "mehl", text: "Den Mehlsack von Till holen", ereignis: { art: "antwort" }, nach: ["einbau"], bei: "till",
-      log: "Die Flügel drehen sich! Till hat Mehl für dich." },
+    { id: "kupfer", ...texte.kupfer, ereignis: { art: "sammeln", ziel: "kupfer" }, anzahl: 4, wo: [6438.5, 6475.5] },
+    { id: "eichen", ...texte.eichen, ereignis: { art: "sammeln", ziel: "eiche" }, anzahl: 2, wo: [6411.5, 6477.5] },
+    { id: "barren", ...texte.barren, ereignis: { art: "herstellen", rezept: "barren_kupfer" }, anzahl: 2, nach: ["kupfer", "eichen"], wo: "esse" },
+    { id: "lager", ...texte.lager, ereignis: { art: "herstellen", rezept: "muehlenachslager" }, nach: ["barren"], wo: "amboss" },
+    { id: "einbau", ...texte.einbau, ereignis: { art: "objekt", id: "a3_muehle" }, nach: ["lager"] },
+    { id: "mehl", ...texte.mehl, ereignis: { art: "antwort" }, nach: ["einbau"], bei: "till" },
   ],
   objekte: [
     { id: "a3_muehle", name: "Windmühle", x: MUEHLE[0], y: MUEHLE[1], modell: "stelle", tat: "benutzen", tatText: "Das Achslager einbauen", weit: 3.2,
@@ -86,7 +78,5 @@ export const QUEST_A3: QuestDef = {
   schalter: { muehle_dreht: [FERTIG, { erledigt: ["einbau"] }], baeckerei_offen: FERTIG },
   drehen: [{ schalter: "muehle_dreht", x: 6568, y: 6421, r: 6 }],
   glueckwunsch: "Sie mahlt! Riechst du das? Das ist Brot. Das erste seit Wochen.",
-  belohnungText: "Belohnung: 5 Brot, 150 Defense-XP, 50 Splitter · danach: die Mühle dreht sich, und die Bäckerei der Waldmark verkauft Brot",
-  belohnung: { xp: { defense: 150 }, splitter: 50, gegenstaende: [{ g: "brot", n: 5 }] },
   punkte: 1,
 };

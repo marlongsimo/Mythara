@@ -13,6 +13,7 @@
 import { GEGENSTAENDE, handelbar } from "../../shared/gegenstaende";
 import { kontorBei, marktAn, MARKT_PLAETZE, MARKT_PREIS_MAX, MARKT_MENGE_MAX, MARKT_NIE, type Kontor } from "../../shared/kontor";
 import { weltVonKennung } from "../../shared/etappen";
+import { spielschalter } from "./spielschalter";
 import { echt } from "./adminstand";
 import { marktVorrat, marktEntnehmen, marktInRucksack, marktInBank, bezahlen, aufnehmen } from "./inventar";
 
@@ -63,6 +64,7 @@ export async function marktNachricht(sb: Sb, s: MarktSpieler, e: Record<string, 
     if (tat === "stand") { await standSchicken(sb, s, k); return null; }
     if (tat === "buch") { const g = String(e.g || ""); if (!GEGENSTAENDE[g]) return "Diesen Gegenstand gibt es nicht.";
       const b = (await rpc(sb, "rpg_markt_buch", { p_welt: w, p_g: g })) as Record<string, unknown> | null; H.senden(s, { t: "markt", tat: "buch", g, ...(b || {}) }); return null; }
+    if (tat === "einstellen" && !spielschalter().marktauftraege) return "Neue Marktaufträge sind vorübergehend pausiert.";
     if (tat === "einstellen") { const art = e.art === "kauf" || e.art === "verkauf" ? e.art : null, g = String(e.g || ""), menge = ganz(e.menge, MARKT_MENGE_MAX), preis = ganz(e.preis, MARKT_PREIS_MAX);
       if (!art || !menge || !preis) return "Menge und Preis müssen ganze Zahlen ab 1 sein."; if (!marktTauglich(g)) return `${name(g)} kann man nicht am Markt handeln.`;
       /* zurückhalten: Ware oder Splitter (zuerst nehmen, bei einem Fehler der Datenbank zurückgeben) */

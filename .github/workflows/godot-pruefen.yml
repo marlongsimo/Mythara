@@ -45,6 +45,13 @@ jobs:
       - name: Importieren
         working-directory: godot
         run: timeout 600 "$GODOT" --headless --path . --import > "$RUNNER_TEMP/import.log" 2>&1 || true
+      - name: Kompatibilität der Inhaltsupdates
+        working-directory: godot
+        run: |
+          python3 ci/pakete_bauen_test.py
+          python3 ci/inhalte_http_test.py
+          timeout 60 "$GODOT" --headless --path . res://ci/inhalte_aufraeumen_test.tscn -- inhalte
+          timeout 60 "$GODOT" --headless --path . -s ci/inhalte_kompat_test.gd
       - name: Alle Skripte laden (Parse-Prüfung)
         working-directory: godot
         run: |

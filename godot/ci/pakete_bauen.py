@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Baut die nachladbaren Ressourcenpakete (.pck, OHNE Code) für EINE Plattform und das Manifest dazu.
-Aufruf (aus godot/):  python3 ci/pakete_bauen.py --plattform ios|android|windows|macos|linux --godot <Pfad> --aus build/pakete [--version V] [--trocken]
+Aufruf (aus godot/):  python3 ci/pakete_bauen.py --plattform ios|android|windows|macos|linux --godot <Pfad> --aus build/pakete [--version V] [--format 1] [--min-build N] [--max-build N] [--trocken]
 - Teilt alle Dateien nach ci/pakete.json auf (erste passende Zeile gewinnt), schreibt für jedes Paket ein Export-Preset (Plattform-Texturformat!)
   in export_presets.cfg (nur in der CI erlaubt, die Datei wird überschrieben; lokal mit --lokal) und ruft Godot mit --export-pack auf.
 - Benennt jedes Paket nach dem Inhalt (<name>.<sha8>.pck, nie wieder überschrieben) und schreibt manifest.<plattform>.<version>.json mit Version, Datei,
@@ -194,6 +194,13 @@ def uebernehmen(n, q, aus, vergleich, refs):
     return None
 
 
+def zeiger(man):
+    # Alte Apps werten keine Build-Grenzen aus. Ohne "manifest" bleiben sie auf dem letzten guten Stand.
+    feld = "manifest_v2" if man["min_build"] or man["max_build"] or man["format"] != 1 else "manifest"
+    v = man["version"]
+    return {"version": v, feld: "%s/manifest.%s.%s.json" % (v, man["plattform"], v)}
+
+
 def main():
     a = argparse.ArgumentParser()
     a.add_argument("--plattform", required=True, choices=sorted(PLATTFORMEN))
@@ -205,7 +212,14 @@ def main():
     a.add_argument("--nur", default="", help="nur diese Paketnamen (Komma)")
     a.add_argument("--ohne-nachimport", action="store_true", help="den zweiten Import vor dem Export auslassen (nur für schnelle lokale Proben)")
     a.add_argument("--ohne-vergleich", action="store_true", help="nicht mit dem veröffentlichten Stand abgleichen")
+    a.add_argument("--format", type=int, choices=[1], default=1, help="Inhaltsformat der Pakete")
+    a.add_argument("--min-build", type=int, default=0, help="kleinster erlaubter App-Build (0 = offen)")
+    a.add_argument("--max-build", type=int, default=0, help="größter erlaubter App-Build (0 = offen)")
     o = a.parse_args()
+    if not (0 <= o.min_build <= 2147483647 and 0 <= o.max_build <= 2147483647):
+        a.error("Build-Grenzen müssen zwischen 0 und 2147483647 liegen")
+    if o.max_build and o.min_build > o.max_build:
+        a.error("--max-build darf nicht kleiner als --min-build sein")
     cfg = json.load(open(os.path.join(HIER, "pakete.json"), encoding="utf8"))
     fx = effekte_pruefen()
     if fx:
@@ -258,6 +272,7 @@ def main():
         pakete.append({"name": n, "datei": datei, "groesse": os.path.getsize(os.path.join(aus, datei)), "sha256": h, "text": text, "dateien": len(zu[n]), "quelle": q})
         print("  %-14s %7.1f MB  %s" % (n, pakete[-1]["groesse"] / 1048576, datei))
     man = {"schema": 1, "godot": cfg["godot"], "plattform": o.plattform, "version": o.version, "erzeugt": datetime.datetime.now(datetime.timezone.utc).replace(tzinfo=None).isoformat() + "Z", "pakete": pakete}
+    man.update(format=o.format, min_build=o.min_build, max_build=o.max_build)
     mp = os.path.join(aus, "manifest.%s.%s.json" % (o.plattform, o.version))
     json.dump(man, open(mp, "w", encoding="utf8"), ensure_ascii=False, indent=1)
     print("Manifest:", mp, "– gesamt %.1f MB" % (sum(p["groesse"] for p in pakete) / 1048576))
@@ -269,7 +284,7 @@ def main():
     if r.returncode != 0:
         sys.exit("Codeprüfung der Pakete fehlgeschlagen – Lauf abgebrochen")
     # Zeiger auf die neue Version (klein, wird als Einziges überschrieben): erst NACH bestandener Prüfung
-    json.dump({"version": o.version, "manifest": "%s/manifest.%s.%s.json" % (o.version, o.plattform, o.version)}, open(os.path.join(o.aus, o.plattform, "aktuell.json"), "w"))
+    json.dump(zeiger(man), open(os.path.join(o.aus, o.plattform, "aktuell.json"), "w"))
 
 
 if __name__ == "__main__":

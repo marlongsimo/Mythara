@@ -3,6 +3,7 @@
  * Grundlage (23.11.2026): „Kampf-XP & Kampfstile – Grundlagen“, „Nahkampf / Max-Hit – klassische Schadensformel“, „Fernkampf – klassische Regelübernahme“,
  *   „Magie: Überarbeitung der Kampfstile“.
  *
+ * Die Beispielwerte der Formeln entsprechen der ursprünglichen Balance. Aktuelle Parameter siehe kampfbalance.json.
  * Tick: 1 Tick = 0,5 Sekunden. Jeder Angriff dauert eine ganze Zahl von Ticks und fällt auf einen Tick.
  * Sechs Skills (Level 1–100), alle mit derselben Riftmere-Kurve (XP_KURVE, feste Tabelle: Level 2 = 71, Level 10 = 981, Level 99 = 11.079.266, Level 100 = 12.232.486).
  * Trefferwurf (Wurf-Rechnung, seit 23.11.2026): Zufall(0, Angriffswurf) gegen Zufall(0, Verteidigungswurf des Ziels für diese Angriffsart); Treffer nur, wenn der Angriffswurf strikt höher ist.
@@ -22,6 +23,8 @@
  * Heldenlevel (Kampfstufe aus den Kampf-Skills) = ⌊0,25 × (Defense + Lebenspunkte) + max(0,325 × (Geschick + Stärke), 0,325 × (Fernkampf + ⌊Fernkampf ÷ 2⌋), 0,325 × (Magie + ⌊Magie ÷ 2⌋))⌋. Erholung: 1 LP je 100 Game-Ticks (50 s), immer (LP_REGEN_TICKS).
  * Gegner wie Monster (config.ts MonsterDef.v2): Level der Kampfart, Defense, Magie, optional Angriffs- und Stärkebonus, Verteidigungsboni je Angriffsart, Ticks.
  */
+import { KAMPFBALANCE as balance } from "./kampfbalance";
+export { pruefeKampfbalance } from "./kampfbalance";
 import { hiebBewegung } from "./bewegung";
 import type { SpezialId } from "./spezial";
 import { sonderVon } from "./schmuck";
@@ -104,9 +107,9 @@ export const FAEUSTE: WaffenWerte = { art: "nah", ticks: 2, reich: NAH_REICH, ge
 export const stilIndex = (s: number | undefined, art: Art = "nah"): number => (typeof s === "number" && Number.isInteger(s) && s >= 0 && s < STILE[art].length ? s : 1);
 /** Max Hit nach der Grundformel: ⌊0,5 + (Level + Stilbonus + 8) × (Ausrüstungsbonus + 64) ÷ 640⌋, mindestens 1.
  *  Magie (vereinfacht, grund = 0): effektive Magie = Magie-Level + Stilbonus, ohne die +8. */
-export const maxHit = (level: number, stilbonus: number, ausruestung: number, grund = 8): number => Math.max(1, Math.floor(0.5 + (level + stilbonus + grund) * (ausruestung + 64) / 640));
+export const maxHit = (level: number, stilbonus: number, ausruestung: number, grund = balance.heldenBonus): number => Math.max(1, Math.floor(0.5 + (level + stilbonus + grund) * (ausruestung + balance.ausruestungsBasis) / balance.schadensTeiler));
 /** Wurfwert (Angriff oder Verteidigung): effektives Level × (Bonus + 64), nie unter 0 */
-export const wurfWert = (effLevel: number, bonus: number): number => Math.max(0, effLevel) * Math.max(0, bonus + 64);
+export const wurfWert = (effLevel: number, bonus: number): number => Math.max(0, effLevel) * Math.max(0, bonus + balance.ausruestungsBasis);
 export const maxHitMagie = (level: number, stilbonus: number, magieStaerke: number): number => maxHit(level, stilbonus, magieStaerke, 0);
 
 /** Die Kampfwerte eines Helden aus seinen Skill-XP, der angelegten Ausrüstung und dem Angriffsstil (Index in STILE der Kampfart, 1 = Standard) */
@@ -129,13 +132,13 @@ export function kampfwerte(x: SkillXp, angelegt: Partial<Record<Platz, string>>,
   for (const S0 of sets) if (S0.bonus) { for (const k of ["geschick", "staerke", "fernAngriff", "fernStaerke", "genau", "magieStaerke"] as const) aus[k] += S0.bonus[k] || 0; magieSchaden += S0.bonus.magieSchaden || 0; }
   magieSchaden += extra.magieSchaden || 0; /* #176: Splittersicht */
   /* Verteidigungswurf = effektives Defense-Level × (Bonus + 64); gegen Magie zählt 70 % Magie-Level und 30 % effektive Defense */
-  const effDef = lv.defense + p("defense") + 8;
-  const abwehr: Record<Art, number> = { nah: wurfWert(effDef, ab.nah), fern: wurfWert(effDef, ab.fern), magie: wurfWert(Math.floor(0.7 * lv.magie) + Math.floor(0.3 * effDef), ab.magie) };
+  const effDef = lv.defense + p("defense") + balance.heldenBonus;
+  const abwehr: Record<Art, number> = { nah: wurfWert(effDef, ab.nah), fern: wurfWert(effDef, ab.fern), magie: wurfWert(Math.floor((balance.magieAbwehrProzent / 100) * lv.magie) + Math.floor(((100 - balance.magieAbwehrProzent) / 100) * effDef), ab.magie) };
   const angriff: Record<Art, number> = { nah: 0, fern: 0, magie: 0 }; let schaden: [number, number]; const plus = 0, ticks = Math.max(1, W.ticks + (S.ticks || 0)), reich = W.reich + (S.reich || 0);
   /* Angriffswurf = (Level + Stilbonus + 8) × (Angriffsbonus + 64) */
-  if (W.art === "nah") { angriff.nah = wurfWert(lv.geschick + p("geschick") + 8, aus.geschick); schaden = [1, maxHit(lv.staerke, p("staerke"), aus.staerke)]; }
-  else if (W.art === "fern") { angriff.fern = wurfWert(lv.fernkampf + p("fernkampf") + 8, aus.fernAngriff); schaden = [1, maxHit(lv.fernkampf, p("fernkampf"), aus.fernStaerke)]; }
-  else { angriff.magie = wurfWert(lv.magie + p("magie") + 8, aus.genau); schaden = [1, Math.round(maxHitMagie(lv.magie, p("magie"), aus.magieStaerke) * (1 + magieSchaden / 100))]; /* #160: % Magieschaden auf den Max Hit (gerundet, damit +2 % schon ab Max Hit 25 zählen) */ }
+  if (W.art === "nah") { angriff.nah = wurfWert(lv.geschick + p("geschick") + balance.heldenBonus, aus.geschick); schaden = [1, maxHit(lv.staerke, p("staerke"), aus.staerke)]; }
+  else if (W.art === "fern") { angriff.fern = wurfWert(lv.fernkampf + p("fernkampf") + balance.heldenBonus, aus.fernAngriff); schaden = [1, maxHit(lv.fernkampf, p("fernkampf"), aus.fernStaerke)]; }
+  else { angriff.magie = wurfWert(lv.magie + p("magie") + balance.heldenBonus, aus.genau); schaden = [1, Math.round(maxHitMagie(lv.magie, p("magie"), aus.magieStaerke) * (1 + magieSchaden / 100))]; /* #160: % Magieschaden auf den Max Hit (gerundet, damit +2 % schon ab Max Hit 25 zählen) */ }
   return { angriff, abwehr, waffe: { bewegung: hiebBewegung(WG), art: W.art, schaden, plus, bonus: 0, ticks, takt: ticks * TICK, reich, ...(W.flug ? { flug: W.flug } : {}), ...(W.gegen ? { gegen: { ...W.gegen } } : {}), ...(W.art === "fern" ? { geschoss: angelegt.waffe && GEGENSTAENDE[angelegt.waffe] && GEGENSTAENDE[angelegt.waffe].art === "Armbrust" ? "bolzen" as const : "pfeil" as const } : {}), ...(WG && WG.spezial ? { spezial: WG.spezial } : {}) }, stil: s, max: maxLp(x.lp), heldenlevel: hl, skills: { ...NULL_XP, ...x },
     ...(() => { const sp = ALLE_PLAETZE.reduce((a, pl) => a + ((angelegt[pl] && GEGENSTAENDE[angelegt[pl]!] && GEGENSTAENDE[angelegt[pl]!].sprintSpar) || 0), 0); return sp ? { sprintSpar: sp } : {}; })(),
     ...(sonderVon(angelegt).wut ? { wut: sonderVon(angelegt).wut } : {}), /* Etappe 1: Schmuck mit Sonderwirkung */
@@ -165,7 +168,7 @@ export const gegnerStufe = (v: GegnerV3, lp: number): number => { const L = (n?:
 /** Angriffswurf, Max Hit und Verteidigungswürfe eines Gegners für seine Angriffsart */
 export function gegnerWerte(v: GegnerV3, art: Art): { treffer: number; maxHit: number; abwehr: Record<Art, number> } {
   const L = (n?: number) => Math.max(1, n || 1), aB = v.angriffBonus || 0, sB = v.staerkeBonus || 0;
-  const abwehr: Record<Art, number> = { nah: wurfWert(L(v.defense) + 9, v.abwehr.nah), fern: wurfWert(L(v.defense) + 9, v.abwehr.fern), magie: wurfWert(L(v.magie) + 9, v.abwehr.magie) };
-  if (art === "fern") return { treffer: wurfWert(L(v.fernkampf) + 9, aB), maxHit: maxHit(L(v.fernkampf), 0, sB, 9), abwehr };
-  if (art === "magie") return { treffer: wurfWert(L(v.magie) + 9, aB), maxHit: maxHitMagie(L(v.magie), 0, sB), abwehr };
-  return { treffer: wurfWert(L(v.geschick) + 9, aB), maxHit: maxHit(L(v.staerke), 0, sB, 9), abwehr }; }
+  const abwehr: Record<Art, number> = { nah: wurfWert(L(v.defense) + balance.gegnerBonus, v.abwehr.nah), fern: wurfWert(L(v.defense) + balance.gegnerBonus, v.abwehr.fern), magie: wurfWert(L(v.magie) + balance.gegnerBonus, v.abwehr.magie) };
+  if (art === "fern") return { treffer: wurfWert(L(v.fernkampf) + balance.gegnerBonus, aB), maxHit: maxHit(L(v.fernkampf), 0, sB, balance.gegnerBonus), abwehr };
+  if (art === "magie") return { treffer: wurfWert(L(v.magie) + balance.gegnerBonus, aB), maxHit: maxHitMagie(L(v.magie), 0, sB), abwehr };
+  return { treffer: wurfWert(L(v.geschick) + balance.gegnerBonus, aB), maxHit: maxHit(L(v.staerke), 0, sB, balance.gegnerBonus), abwehr }; }

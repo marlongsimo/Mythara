@@ -1,0 +1,7 @@
+{
+  "heldenBonus": 8,
+  "gegnerBonus": 9,
+  "ausruestungsBasis": 64,
+  "schadensTeiler": 640,
+  "magieAbwehrProzent": 70
+}

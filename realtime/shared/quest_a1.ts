@@ -5,8 +5,10 @@
  * Lohn: der Wachbogen (einer der zwei bleibt bei Gesa), 300 Fernkampf-XP, 40 Splitter, 1 Questpunkt; danach bleiben die Zielscheiben (bis Fernkampf 10).
  */
 import type { QuestDef, Bed, Geben } from "./questbau";
+import waldland from "./quest_waldland.json";
 
 export const A1 = "waldmark_sehnen_fuer_den_wachturm";
+const { buch, schritte: texte } = waldland[A1];
 const NEU: Bed = { phase: ["neu"] }, FERTIG: Bed = { phase: ["fertig"] }, LAEUFT: Bed = { phase: ["laeuft"] };
 const G = "Gesa Brandt", ICH = "Du";
 const BEIL: Geben[] = [{ g: "holzbeil_training", name: "ein Trainingsbeil", fehlt: true, gleich: "^holzbeil_" }];
@@ -16,26 +18,16 @@ const HILFE = ["Noch einmal, langsam:", "Zwei Flachs vom Feld im Osthof, an der 
   "Sehne auf Bogen, im Rucksack. Dann fünf Treffer an den Scheiben vor dem Südtor. Mit dem Bogen, nicht mit der Faust."];
 
 export const QUEST_A1: QuestDef = {
-  id: A1, titel: "Sehnen für den Wachturm", ort: "Waldmark · Osthof", start: "Sprich mit Wachführerin Gesa Brandt am Südtor der Waldmark.",
-  logNeu: "Am Südtor der Waldmark steht Wachführerin Gesa Brandt. Sie sieht aus, als suche sie jemanden, der zupacken kann.",
-  logAngeboten: "Gesa Brandt am Südtor wartet noch auf eine Antwort. Sie braucht Hilfe mit den Bögen der Wache.",
-  logAbgabe: "Fünf Treffer – die Bögen taugen. Bring Gesa Brandt am Südtor einen der Wachbögen.",
-  logFertig: "Die Wache hat wieder Bögen, und du hast deinen eigenen. Die Zielscheiben am Südtor darfst du weiter benutzen – bis Fernkampf 10 lernst du dort etwas.",
+  id: A1, ...buch,
   geber: "gesa",
   figuren: [{ id: "gesa", name: G, modell: "stadtwache3d", x: 6445.2, y: 6458.6, blick: [0, -1] }],
   schritte: [
-    { id: "flachs", text: "Zwei Flachs pflücken", ereignis: { art: "sammeln", ziel: "flachs" }, anzahl: 2, wo: [6511, 6414.5],
-      log: "Pflücke zwei Flachs auf dem Feld im Osthof ({n:flachs})." },
-    { id: "sehnen", text: "Zwei Bogensehnen drehen", ereignis: { art: "herstellen", rezept: "bogensehne" }, anzahl: 2, nach: ["flachs"], wo: WERKBANK,
-      log: "Dreh an der Werkbank im Osthof zwei Bogensehnen ({n:sehnen})." },
-    { id: "eichen", text: "Zwei Eichen fällen", ereignis: { art: "sammeln", ziel: "eiche" }, anzahl: 2, wo: [6411.5, 6477.5],
-      log: "Fäll zwei Eichen – die nächsten stehen im Kreuzwald, südwestlich vom Tor ({n:eichen})." },
-    { id: "schnitzen", text: "Zwei Wachbögen schnitzen", ereignis: { art: "herstellen", rezept: "wachbogen_ungespannt" }, anzahl: 2, nach: ["eichen"], wo: WERKBANK,
-      log: "Schnitz an der Werkbank zwei Wachbögen aus Eichenholz ({n:schnitzen})." },
-    { id: "bespannen", text: "Die Wachbögen bespannen", ereignis: { art: "herstellen", rezept: "wachbogen" }, anzahl: 2, nach: ["sehnen", "schnitzen"],
-      log: "Benutze im Rucksack je eine Bogensehne auf einem Wachbogen ({n:bespannen})." },
-    { id: "schiessen", text: "Fünf Treffer an der Zielscheibe", ereignis: { art: "treffen", ziel: "zielscheibe", waffe: "fern" }, anzahl: 5, nach: ["bespannen"], wo: SCHEIBEN,
-      log: "Leg einen Wachbogen an und triff fünfmal die Zielscheiben vor dem Südtor ({n:schiessen})." },
+    { id: "flachs", ...texte.flachs, ereignis: { art: "sammeln", ziel: "flachs" }, anzahl: 2, wo: [6511, 6414.5] },
+    { id: "sehnen", ...texte.sehnen, ereignis: { art: "herstellen", rezept: "bogensehne" }, anzahl: 2, nach: ["flachs"], wo: WERKBANK },
+    { id: "eichen", ...texte.eichen, ereignis: { art: "sammeln", ziel: "eiche" }, anzahl: 2, wo: [6411.5, 6477.5] },
+    { id: "schnitzen", ...texte.schnitzen, ereignis: { art: "herstellen", rezept: "wachbogen_ungespannt" }, anzahl: 2, nach: ["eichen"], wo: WERKBANK },
+    { id: "bespannen", ...texte.bespannen, ereignis: { art: "herstellen", rezept: "wachbogen" }, anzahl: 2, nach: ["sehnen", "schnitzen"] },
+    { id: "schiessen", ...texte.schiessen, ereignis: { art: "treffen", ziel: "zielscheibe", waffe: "fern" }, anzahl: 5, nach: ["bespannen"], wo: SCHEIBEN },
   ],
   dialoge: {
     gesa: {
@@ -71,7 +63,5 @@ export const QUEST_A1: QuestDef = {
   } },
   schalter: { zielscheibe_frei: FERTIG },
   glueckwunsch: "Der Bogen hält. Natürlich hält er. Du hast ihn ja selbst gebaut.",
-  belohnungText: "Belohnung: dein eigener Wachbogen, 300 Fernkampf-XP, 40 Splitter · danach: die Zielscheiben am Südtor (Training bis Fernkampf 10)",
-  belohnung: { xp: { fernkampf: 300 }, splitter: 40 },
   punkte: 1,
 };

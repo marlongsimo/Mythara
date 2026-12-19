@@ -7,6 +7,10 @@ set -u
 cd "$(dirname "$0")/.."
 
 TESTS=(
+  kampfbalance
+  handwerk-balance
+  spielschalter
+  quest-waldland-daten
   abmelden
   ausdauer-welt
   bank-welt
