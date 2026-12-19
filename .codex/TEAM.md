@@ -119,3 +119,26 @@ Teststellen in Weltfeldern sind Kreuzwald 6550/6586, Frostkrone 6609/5174 und Os
 Lokal mit Godot 4.6.2 wurden Download über Loopback, erneutes Laden ohne Netzwerk und
 Ruhe → Rise → Ruhe geprüft. Die importierten Texturen wurden trotz UID-Warnung über ihre
 Pfade geladen. Geräteprüfung mit iPhone und Admin-Konto offen. Riftmere 1 unverändert b0a6a0a5.
+
+## Alle Modelle aus beiden Archiven für TestFlight 126
+
+[Zuordnungen und Beispielorte](Modelle-126.csv) in Weltfeldern nach den Lagerdaten.
+Die Gegner können umherwandern. Zwei Wächter erscheinen erst in Bossphasen.
+Waldhueter_V2 ersetzt den Waldgolem. Die älteren Aliase in Build 126 bleiben bestehen.
+
+[Inhaltspaket 20261219234945-d4556ceb](https://github.com/marlongsimo/Mythara/actions/runs/50555771179)
+ersetzt ausschließlich das letzte Paket der vorherigen Probe. 36.203.424 Bytes, SHA-256
+`4a3a417a00372543a0c5b67a5f75d1905145844e6a6663340f6979d1eede8c09`.
+Die Test-App nutzt die Modelle in allen Welten. Die 50 Basispakete sind unverändert.
+Der öffentliche Download wurde geprüft und lokal über Loopback mit dem bisherigen
+Drei-Gegner-Stand und beim nächsten Start offline getestet. Godot 4.6.2 lud alle
+49 Figuren und spielte die fünf Standardclips je Figur ab. UID-Warnungen beim Import
+wurden über die Ressourcenpfade aufgelöst. Die Sichtprüfung auf dem iPhone steht aus.
+
+Der Wiedergänger nutzt wie die Moorleiche Rise. Wurfstein und Glutkugel erscheinen bei
+bestätigten Treffern als kurze Szenen am Ziel. Die Gegner treffen direkt, die im Client
+programmierten Flugbahnen bleiben unverändert. Nur der Adminprozess sendet die neuen Effekte.
+
+[Admin-Installation](https://github.com/marlongsimo/Mythara/actions/runs/50555951308)
+und [Paketprüfung](https://github.com/marlongsimo/Mythara/actions/runs/50555954519) erfolgreich.
+Admin isoliert auf d4556ceb, Riftmere 1 unverändert auf b0a6a0a5. Kein App-Build.
