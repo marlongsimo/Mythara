@@ -1,0 +1,49 @@
+name: Riftmere Installationsprüfung
+on:
+  push:
+    branches: [codex/riftmere-stufen-1-6]
+    paths:
+      - ".github/workflows/riftmere-vorabcheck.yml"
+      - "hetzner/inhalte/**"
+  workflow_dispatch:
+permissions: {}
+jobs:
+  belegung:
+    if: github.ref == 'refs/heads/codex/riftmere-stufen-1-6'
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      # Kein Checkout, keine Netzwerkverbindung zum Spiel und keine Werte an den Schritt übergeben.
+      - name: Belegung für Server und Inhalte
+        env:
+          CHECK_HETZNER_HOST: ${{ secrets.HETZNER_HOST != '' }}
+          CHECK_HETZNER_SSH_KEY: ${{ secrets.HETZNER_SSH_KEY != '' }}
+          CHECK_HETZNER_KNOWN_HOSTS: ${{ secrets.HETZNER_KNOWN_HOSTS != '' }}
+          CHECK_SUPABASE_URL: ${{ secrets.SUPABASE_URL != '' }}
+          CHECK_SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY != '' }}
+          CHECK_STAT_SALZ: ${{ secrets.STAT_SALZ != '' }}
+          CHECK_UPDATE_SCHLUESSEL: ${{ secrets.UPDATE_SCHLUESSEL != '' }}
+          CHECK_R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID != '' }}
+          CHECK_R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID != '' }}
+          CHECK_R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY != '' }}
+          CHECK_R2_BUCKET: ${{ vars.R2_BUCKET != '' }}
+          CHECK_ASSET_BASIS: ${{ vars.ASSET_BASIS != '' }}
+          OPTIONAL_INHALTE_MESS_URL: ${{ vars.INHALTE_MESS_URL != '' }}
+          OPTIONAL_WERKSTATT_SCHLUESSEL: ${{ secrets.WERKSTATT_SCHLUESSEL != '' }}
+          OPTIONAL_HETZNER_DOMAIN: ${{ vars.HETZNER_DOMAIN != '' }}
+          OPTIONAL_ERLAUBTE_HERKUNFT: ${{ vars.ERLAUBTE_HERKUNFT != '' }}
+        run: |
+          set -eu
+          status=0
+          for name in ${!CHECK_@}; do
+            if [[ "${!name}" != true ]]; then
+              echo "::error::Fehlend oder nicht verfügbar – ${name#CHECK_}"
+              status=1
+            fi
+          done
+          for name in ${!OPTIONAL_@}; do
+            if [[ "${!name}" != true ]]; then
+              echo "::notice::Optional nicht verfügbar – ${name#OPTIONAL_}"
+            fi
+          done
+          exit "$status"
