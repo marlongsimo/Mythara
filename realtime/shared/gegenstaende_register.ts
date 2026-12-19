@@ -2,7 +2,8 @@ import type { Gegenstand, Passiv, PassivId, Seltenheit } from "./gegenstaende";
 import { istSpezial } from "./spezial";
 import { HIEB_BEWEGUNG } from "./bewegung";
 
-// Jede ID erbt nur aus dem Grundbestand, nie aus einer anderen neuen Zeile.
+// Archetypen erben aus dem Grundbestand. Fertige Gegenstände wählen eine
+// Vorlage ODER einen Archetyp. Beide Stufen werden unabhängig von der Reihenfolge geprüft.
 // Aussehen, Waffenart und Steckplatz bleiben zusammen. Für neue Bewegungsfolgen
 // steht zusätzlich angriffsclips.json bereit. Beute und Verkauf sind separat.
 type Objekt = Record<string, unknown>;
@@ -20,19 +21,48 @@ function text(v: unknown, ort: string): string {
   return v;
 }
 const vorhanden = (o: object, k: string) => Object.prototype.hasOwnProperty.call(o, k);
-const felder = ["vorlage", "name", "text", "seltenheit", "wert", "todWert", "untauschbar", "stapel", "anforderung", "bonus", "abwehr", "waffe", "bewegung", "passiv", "spezial"];
+const felder = ["vorlage", "aussehen", "zweihand", "seltenheit", "wert", "todWert", "untauschbar", "stapel", "anforderung", "bonus", "abwehr", "waffe", "bewegung", "passiv", "spezial"];
 const angriffe = ["geschick", "staerke", "fernAngriff", "fernStaerke", "genau", "magieStaerke"];
 
 export function neueGegenstaende(daten: unknown, bestand: Record<string, Gegenstand>, passive: Record<PassivId, Passiv>,
-  seltenheiten: Record<Seltenheit, unknown>): Record<string, Gegenstand> {
+  seltenheiten: Record<Seltenheit, unknown>, archetypen: unknown = {}): Record<string, Gegenstand> {
+  const typen = lesen(archetypen, bestand, passive, seltenheiten);
+  return lesen(daten, bestand, passive, seltenheiten, typen);
+}
+
+function lesen(daten: unknown, bestand: Record<string, Gegenstand>, passive: Record<PassivId, Passiv>,
+  seltenheiten: Record<Seltenheit, unknown>, typen?: Record<string, Gegenstand>): Record<string, Gegenstand> {
+  const datei = typen ? "gegenstaende_neu.json" : "gegenstaende_archetypen.json";
   const neu: Record<string, Gegenstand> = {};
-  if (!daten || typeof daten !== "object" || Array.isArray(daten)) throw Error("gegenstaende_neu.json: Objekt erwartet");
+  if (!daten || typeof daten !== "object" || Array.isArray(daten)) throw Error(datei + ": Objekt erwartet");
   for (const [id, wert] of Object.entries(daten)) {
-    const ort = "gegenstaende_neu.json: " + id;
-    if (!/^[a-z][a-z0-9_]*$/.test(id) || id in bestand) throw Error(ort + ": unzulässige oder belegte ID");
-    const d = objekt(wert, ort, felder), vorlage = text(d.vorlage, ort + ".vorlage");
-    if (!vorhanden(bestand, vorlage)) throw Error(ort + ": unbekannte Vorlage " + vorlage);
-    const g: Gegenstand = { ...bestand[vorlage], id, name: text(d.name, ort + ".name"), text: text(d.text, ort + ".text") };
+    const ort = datei + ": " + id;
+    if (!/^[a-z][a-z0-9_]*$/.test(id) || id in Object.prototype || (typen && id in bestand)) throw Error(ort + ": unzulässige oder belegte ID");
+    const d = objekt(wert, ort, typen ? [...felder, "name", "text", "archetyp"] : felder);
+    if (("vorlage" in d) === ("archetyp" in d)) throw Error(ort + ": genau eine Vorlage oder einen Archetyp wählen");
+    const quelle = "archetyp" in d ? "archetyp" : "vorlage";
+    const auswahl = quelle === "archetyp" && typen ? typen : bestand;
+    const schluessel = text(d[quelle], ort + "." + quelle);
+    if (!vorhanden(auswahl, schluessel)) throw Error(ort + (quelle === "archetyp" ? ": unbekannter Archetyp " : ": unbekannte Vorlage ") + schluessel);
+    const g: Gegenstand = { ...auswahl[schluessel], id };
+    if (typen) {
+      g.name = text(d.name, ort + ".name");
+      g.text = text(d.text, ort + ".text");
+    } else if (!g.platz) throw Error(ort + ": Archetypen benötigen Ausrüstung");
+    if ("zweihand" in d) {
+      if (!g.waffe || g.platz !== "waffe" || typeof d.zweihand !== "boolean") throw Error(ort + ": zweihand verlangt eine Waffe und einen Wahrheitswert");
+      g.zweihand = d.zweihand;
+    }
+    if ("aussehen" in d) {
+      const quelle = text(d.aussehen, ort + ".aussehen");
+      const bild = vorhanden(bestand, quelle) ? bestand[quelle] : undefined;
+      if (!bild?.ebenen?.length || !g.platz || bild.platz !== g.platz || bild.waffe?.art !== g.waffe?.art ||
+          (g.waffe && (bild.art !== g.art || !!bild.zweihand !== !!g.zweihand))) throw Error(ort + ": unpassende Ausrüstung für aussehen");
+      g.ebenen = [...bild.ebenen];
+      g.bild = bild.bild;
+      g.modell3d = bild.modell3d;
+      g.symbol = bild.symbol;
+    }
     if (d.seltenheit !== undefined) {
       if (typeof d.seltenheit !== "string" || !vorhanden(seltenheiten, d.seltenheit)) throw Error(ort + ": unbekannte Seltenheit");
       g.seltenheit = d.seltenheit as Seltenheit;

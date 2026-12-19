@@ -2,6 +2,7 @@
  * Riftmere – alle Quests des Baukastens (shared/questbau.ts). Eine Liste für Server (questmotor.ts), Browser und Tests.
  * Weitere Quests als vollständige Einträge in quest_zusatz.json und mit Schrittfolge in quest_stand.json.
  */
+import { interaktionenSetzen } from "./welt_zusatz";
 import { zusatzQuests } from "./quest_ablauf";
 import { schalter as schalterVon, moeglich, gilt, lage, type QuestDef, type Phase } from "./questbau";
 import { WEGSTEIN_ZIELE, type WegZiel } from "./wegstein";
@@ -63,6 +64,7 @@ export const QUESTS: QuestDef[] = [QUEST1, QUEST2, QUEST3, QUEST_A1, QUEST_A2, Q
 /* Etappe 2: „Was die Lichter wissen“ (Lichtergrotte) – nur wo ETAPPE2_WELTEN nicht aus ist; im Browser trägt etappenbrowser.ts sie je Welt ein */
 if (etappe2Irgendwo(2)) QUESTS.push(QUEST_LICHTER_WISSEN);
 QUESTS.push(...zusatzQuests([...QUESTS, QUEST_FUER_DIE_WACHT, QUEST_LICHTER_WISSEN]));
+interaktionenSetzen([...QUESTS, QUEST_FUER_DIE_WACHT, QUEST_LICHTER_WISSEN]);
 /* Positionen der Quest-Figuren aus realtime/welt/npc_orte.json (Leitstelle 15.12., Werkstatt) – auch für Quests, die erst später je Welt dazukommen */
 for (const q of new Set([...QUESTS, QUEST_FUER_DIE_WACHT, QUEST_LICHTER_WISSEN])) for (const f of q.figuren || []) ortSetzen(f, NPC_ORTE.figuren[f.id]);
 export const questDef = (id: string): QuestDef | undefined => QUESTS.find((q) => q.id === id);

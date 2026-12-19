@@ -8,6 +8,7 @@
  * Stellen: Ankunft zwei Felder südlich des Steins (Welt 02.12.: die Steine stehen etwas außerhalb der Orte an der Hauptstraße, Vorgabe des Nutzers; die Steine setzt Welt ab Fr 4.12. als Weltobjekte). Ohne Stelle und „später“ (Sandwaage) gesperrt.
  * Schalter: SPLITTERNETZ_AN (Ausgabe) bzw. Server-Umgebung SPLITTERNETZ=an/aus – solange aus, gelten die alten Wegstein-Ziele.
  */
+import { weitereZiele } from "./welt_zusatz";
 import { teilAn } from "./etappen";
 import type { Bed } from "./questbau";
 import { B1_ID, STEINHAG_QUEST } from "./wegstein";
@@ -50,6 +51,7 @@ export const SPLITTERSTEINE: Splitterstein[] = [
   { id: "rotlehm", name: "Rotlehm", region: "fl_201_225", x: 6825.5, y: 7270.5, sperre: "Geh nach Rotlehm und binde dort den Splitterstein." },
   { id: "tafelrast", name: "Tafelrast", region: "fl_231_225", x: 7442.5, y: 7492.5, sperre: "Geh nach Tafelrast und binde dort den Splitterstein." },
 ];
+for (const z of weitereZiele(SPLITTERSTEINE)) SPLITTERSTEINE.push({ ...z, quest: { id: z.quest, wenn: FERTIG } });
 export const splitterstein = (id: string): Splitterstein | undefined => SPLITTERSTEINE.find((z) => z.id === id);
 /** Hat der Stein eine Stelle und ist er nicht „später“? */
 export const steinGesetzt = (z: Splitterstein): boolean => z.x !== undefined && z.y !== undefined && !z.spaeter;

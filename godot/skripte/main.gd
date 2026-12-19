@@ -938,9 +938,10 @@ func _anim(fg: Dictionary, name: String) -> void:
 			if name.begins_with(pre):
 				ap.get_animation(name).loop_mode = Animation.LOOP_LINEAR
 				break
-		ap.play(name, 0.15)
+		var kampfclip := name == String(fg.get("ueber", "")) and int(fg.get("ueber_bis", 0)) > Time.get_ticks_msec()
+		ap.play(name, float(fg.get("ueber_blende", 0.15)) if kampfclip else 0.15)
 		# Nachladbare Kampfclips steuern das Tempo aller Figuren, auch Mitspieler.
-		if name == String(fg.get("ueber", "")) and int(fg.get("ueber_bis", 0)) > Time.get_ticks_msec():
+		if kampfclip:
 			ap.speed_scale = float(fg.get("ueber_tempo", 1.0))
 		elif String(fg.get("art", "")).begins_with("held"):
 			ap.speed_scale = 1.12 if name.begins_with("gehen") else (0.86 if name.begins_with("laufen") else 1.0)

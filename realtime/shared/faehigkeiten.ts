@@ -1,3 +1,4 @@
+import { eigenwirkung } from "./kampfeffekte";
 import daten from "./faehigkeiten.json";
 import { felder, pruefe, text, zahl, type Regel } from "./kampfschema";
 
@@ -26,7 +27,7 @@ const werte = felder({
 const aktiv = new Set(["STOSS", "BOLLWERK", "SCHILD_GRAUWACHT", "FROST", "DONNER", "GLUT", "WORT", "SCHUTZKREIS", "GOETTLICH",
   "STICH", "GIFT", "HINRICHTUNG", "MAL", "BOLZEN", "ERLEGEN"]);
 const aktion: Regel = (v, p) => pruefe(typeof v === "string" && aktiv.has(v), p);
-const taste = felder({ name: text, text, zeit, aktion });
+const taste = felder({ name: text, text, zeit, aktion }, { beiEinsatz: eigenwirkung });
 const held = felder({ q: taste, e: taste, r: taste });
 const helden = felder({ schildwaechter: held, elementarist: held, lichtbringer: held, assassine: held, kopfgeldjaeger: held });
 export function pruefeFaehigkeiten(v: unknown) {

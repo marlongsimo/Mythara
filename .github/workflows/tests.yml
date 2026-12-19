@@ -11,7 +11,7 @@ name: Tests
 on:
   push:
     branches: ["claude/**", "feature/realtime-engine"]
-    paths: ["realtime/**", "supabase/**", ".github/workflows/tests.yml"]
+    paths: ["godot/werkstatt/inhalte.html", "realtime/**", "supabase/**", ".github/workflows/tests.yml"]
   pull_request:
     branches: ["feature/realtime-engine"]
   workflow_dispatch:
@@ -116,6 +116,7 @@ jobs:
           sparse-checkout: |
             .github
             realtime
+            godot/werkstatt
             echtzeit
             img
             UI

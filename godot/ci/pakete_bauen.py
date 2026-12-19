@@ -221,10 +221,12 @@ def uebernehmen(n, q, aus, vergleich, refs):
     return None
 
 
-def zeiger(man):
+def zeiger(man, rollout=100):
     # Alte Apps werten keine Build-Grenzen aus. Ohne "manifest" bleiben sie auf dem letzten guten Stand.
     feld = "manifest_v2" if man["min_build"] or man["max_build"] or man["format"] != 1 else "manifest"
     v = man["version"]
+    if rollout < 100:
+        return {"version": v, "manifest_v3": f"{v}/manifest.{man['plattform']}.{v}.json", "rollout": rollout}
     return {"version": v, feld: "%s/manifest.%s.%s.json" % (v, man["plattform"], v)}
 
 
@@ -239,6 +241,7 @@ def main():
     a.add_argument("--nur", default="", help="nur diese Paketnamen (Komma)")
     a.add_argument("--ohne-nachimport", action="store_true", help="den zweiten Import vor dem Export auslassen (nur für schnelle lokale Proben)")
     a.add_argument("--ohne-vergleich", action="store_true", help="nicht mit dem veröffentlichten Stand abgleichen")
+    a.add_argument("--rollout", type=int, choices=range(101), metavar="0..100", default=100)
     a.add_argument("--format", type=int, choices=[1], default=1, help="Inhaltsformat der Pakete")
     a.add_argument("--min-build", type=int, default=0, help="kleinster erlaubter App-Build (0 = offen)")
     a.add_argument("--max-build", type=int, default=0, help="größter erlaubter App-Build (0 = offen)")
@@ -316,7 +319,7 @@ def main():
             for p in neu:
                 print(f"- {p['name']} · {p['groesse'] / 1048576:.1f} MiB", file=bericht)
     # Zeiger auf die neue Version (klein, wird als Einziges überschrieben): erst NACH bestandener Prüfung
-    json.dump(zeiger(man), open(os.path.join(o.aus, o.plattform, "aktuell.json"), "w"))
+    json.dump(zeiger(man, o.rollout), open(os.path.join(o.aus, o.plattform, "aktuell.json"), "w"))
 
 
 if __name__ == "__main__":

@@ -29,6 +29,10 @@ static func _clips_gueltig(clips) -> bool:
 						if not _zahl(regel.tempo, 0.1, 5): return false
 					"kontakt":
 						if not _zahl(regel.kontakt, 0, 10): return false
+					"blende":
+						if not _zahl(regel.blende, 0, 1): return false
+					"effekt":
+						if not regel.effekt is String or regel.effekt.strip_edges().is_empty() or regel.effekt.length() > 64: return false
 					"alias":
 						if not regel.alias is Array or regel.alias.size() > 8: return false
 						for a in regel.alias:
@@ -172,8 +176,15 @@ func _bewegung(fg: Dictionary, name: String, dauer: float, tempo: float = 1.0, r
 		fg["anim"] = ""   # Bei Wiederholung auch geändertes Tempo anwenden.
 	fg["ueber"] = clip
 	fg["ueber_tempo"] = tempo
+	fg["ueber_blende"] = float(regel.get("blende", 0.15))
 	fg["ueber_bis"] = Time.get_ticks_msec() + int(dauer / maxf(tempo, 0.05) * 1000.0)
-	return kontakt / maxf(tempo, 0.05)
+	var zeit := kontakt / maxf(tempo, 0.05)
+	# Effekte können ihrerseits Bewegungen ohne Rolle abspielen. Diese dürfen keine Kette starten.
+	if rolle != "" and regel.has("effekt") and effekte != null and fg.get("wurzel") is Node3D:
+		var w: Node3D = fg.wurzel
+		if w.is_inside_tree():
+			effekte.ausloesen("clip", regel.effekt, {"quelle": w.global_position, "quelle_fg": fg, "t": zeit, "b": clip})
+	return zeit
 
 ## Abspieltempo einer Gegnerbewegung (was = angriff | treffer | tod), nachladbar (Wunsch des Nutzers 18.12., Banditen V2):
 ## 1. einstellungen.json kampf.gegner_tempo[art][was], 2. gegner.json typen[art].<was>_tempo, 3. automatisch:

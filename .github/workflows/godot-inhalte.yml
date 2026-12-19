@@ -27,6 +27,9 @@ on:
         type: choice
         options: [alle, ios, android, windows, macos]
         default: alle
+      rollout:
+        description: "Anteil der Installationen in Prozent (0 bis 100). Unter 100 nur Clients mit manifest_v3."
+        default: "100"
       min_build:
         description: "Ab App-Build (inklusive, 0 = offen, gilt pro Plattform)"
         default: "0"
@@ -105,9 +108,10 @@ jobs:
         working-directory: godot
         env:
           PAKET_CACHE: ${{ runner.temp }}/paket-cache
+          ROLLOUT: ${{ inputs.rollout }}
           MIN_BUILD: ${{ inputs.min_build }}
           MAX_BUILD: ${{ inputs.max_build }}
-        run: python3 ci/pakete_bauen.py --min-build "$MIN_BUILD" --max-build "$MAX_BUILD" --plattform "${{ matrix.plattform }}" --godot "$GODOT" --aus build/pakete --version "${{ needs.version.outputs.v }}"
+        run: python3 ci/pakete_bauen.py --rollout "$ROLLOUT" --min-build "$MIN_BUILD" --max-build "$MAX_BUILD" --plattform "${{ matrix.plattform }}" --godot "$GODOT" --aus build/pakete --version "${{ needs.version.outputs.v }}"
       - name: Pflicht-Merker in Manifest und Zeiger setzen
         working-directory: godot/build/pakete/${{ matrix.plattform }}
         env:

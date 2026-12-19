@@ -51,7 +51,7 @@ const bundle = await build({
 const spiel = { exports: {} };
 new Function("module", "exports", "require", bundle.outputFiles[0].text)(spiel, spiel.exports, createRequire(import.meta.url));
 const { Sim, kampfwerte, NULL_XP } = spiel.exports;
-const sim = Object.create(Sim.prototype);
+const sim = new Sim();
 sim.ev = [];
 const held = { id: 1, held: true, kw: kampfwerte(NULL_XP, {waffe: "ritterschwert"}, 0) };
 const gegner = { id: 2, typ: "rotmantel", boss: {phase: 1} };

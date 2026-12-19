@@ -64,6 +64,31 @@ class Probe(unittest.TestCase):
                          dict(version=ALT, manifest_v2=MANIFEST[len(BASIS):], rollback=True, pflicht=True))
         self.assertEqual({k for k in self.r2 if self.r2[k] != vorher[k]}, {ZEIGER})
 
+    def test_erhoehen(self):
+        rel = MANIFEST[len(BASIS):]
+        self.r2[ZEIGER] = json.dumps(dict(version=ALT, manifest_v3=rel, rollout=0)).encode()
+        vorher = self.r2.copy()
+        token = rollback(self.r2, "ios", ALT, erhoehen=15)
+        self.assertEqual(self.r2, vorher)
+        for wert in (0, 100, 101):
+            with self.assertRaises(ValueError):
+                rollback(self.r2, "ios", ALT, token, wert)
+        rollback(self.r2, "ios", ALT, token, 15)
+        self.assertEqual(json.loads(self.r2[ZEIGER]), dict(version=ALT, manifest_v3=rel, rollout=15, pflicht=True))
+        rollback(self.r2, "ios", ALT, rollback(self.r2, "ios", ALT, erhoehen=100), 100)
+        self.assertEqual(json.loads(self.r2[ZEIGER]), dict(version=ALT, manifest_v2=rel, rollout=100, pflicht=True))
+        self.assertEqual({k for k in self.r2 if self.r2[k] != vorher[k]}, {ZEIGER})
+
+    def test_monitor_teilfreigabe(self):
+        rel = MANIFEST[len(BASIS):]
+        z = dict(version=ALT, manifest_v3=rel, rollout=20)
+        self.r2[ZEIGER] = json.dumps(z).encode()
+        rollback(self.r2, "ios", "aktuell")
+        for a in [dict(rollout=False), dict(rollout=101), dict(rollout=1.5), dict(manifest=rel), dict(rollback=True)]:
+            self.r2[ZEIGER] = json.dumps({**z, **a}).encode()
+            with self.assertRaises(ValueError):
+                rollback(self.r2, "ios", "aktuell")
+
     def test_monitor(self):
         rollback(self.r2, "ios", ALT, rollback(self.r2, "ios", ALT))
         vorher = self.r2.copy()

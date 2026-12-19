@@ -50,6 +50,8 @@ jobs:
         run: |
           python3 ci/pakete_bauen_test.py
           python3 ci/inhalte_rollback_test.py
+          python3 ci/inhalte_rollout_test.py
+          XDG_DATA_HOME="$(mktemp -d)" timeout 60 "$GODOT" --headless --path . -s ci/lernwege_test.gd
           python3 ci/inhalte_http_test.py
           timeout 60 "$GODOT" --headless --path . res://ci/inhalte_aufraeumen_test.tscn -- inhalte
           timeout 60 "$GODOT" --headless --path . -s ci/inhalte_kompat_test.gd

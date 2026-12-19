@@ -4,6 +4,8 @@
  */
 import type { Lager, Probe, KartenRaster } from "./karte";
 import { WALDWEG_ZEILEN, WALDWEG_START, WALDWEG_LAGER, WALDWEG_DEKO, WALDWEG_BAEUME } from "./waldweg";
+import { weitereLager } from "./welt_zusatz";
+import { MONSTER } from "./config";
 import { WELTKAMPF } from "./weltzonen";
 /* Zonen Stufe 2 (25.11.2026): EINE Kampfwelt für die ganze offene Welt. Alle Regionen (werkzeug/weltzonen.py) werden zu einer Karte „welt“
    zusammengesetzt – in Weltfeldern, links oben bei (WELT_X0, WELT_Y0). Ein Held bleibt beim Gang über eine Regionsgrenze in derselben Simulation:
@@ -41,6 +43,7 @@ function weltZeilen(): string[] { if (weltZeilenFertig) return weltZeilenFertig;
 /** Lager aller Gebiete in der einen Kampfwelt (Positionen in halben Weltfeldern wie in weltzonen.ts, setzeKarte rechnet mit FEIN um) */
 const WELT_LAGER: Lager[] = (() => { let g = 0; return WELTKAMPF.flatMap((z) => { const dx = (z.x0 - WELT_X0) / 2, dy = (z.y0 - WELT_Y0) / 2, basis = g; g += z.lager.length + 1;
   return z.lager.map((l) => ({ ...l, x: l.x + dx, y: l.y + dy, ...(l.streif ? { streif: [l.streif[0] + dx, l.streif[1] + dy, l.streif[2] + dx, l.streif[3] + dy] } : {}) /* #143 */, gruppe: basis + l.gruppe, aggro: l.aggro ?? z.aggro, leine: l.leine ?? z.leine, wandern: l.wandern ?? z.wandern, stufe: z.stufe })); /* je Lager vor Region (LAGER_REICH, lager.json wandern/leine, 15.12.) */ }); })();
+WELT_LAGER.push(...weitereLager(WELT_LAGER, MONSTER, WELT_X0, WELT_Y0));
 const WELT_MEHRKAMPF = WELTKAMPF.flatMap((z) => z.mehrkampf.map(([a, b, c, d]) => [a + z.x0 - WELT_X0, b + z.y0 - WELT_Y0, c + z.x0 - WELT_X0, d + z.y0 - WELT_Y0]));
 /** Eine Schleuse: Solange sie offen ist, kriechen alle `takt` Sekunden Gegner aus dem Wasser (an den Quellen, höchstens `max` zugleich).
  *  Schließen: drei Sekunden ungestört am Hebel stehen. Erst wenn sie zu ist, kann der Kampf gewonnen werden. */

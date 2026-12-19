@@ -108,7 +108,22 @@ func _initialize():
             schreiben(ziel / "T1/manifest.json", man)
             pruefen(119, "", "")
             assert not list((root / "user").rglob("*.pck"))
+            # Feste Installationsgruppe über Prozessneustarts. Defekte Zeiger fail closed.
+            teil = dict(version="T1", manifest_v3="T1/manifest.json", rollout=0)
+            schreiben(ziel / "aktuell.json", teil)
+            pruefen(120, "", "")
+            gruppe, = (root / "user").rglob("gruppe.json")
+            nr = json.loads(gruppe.read_text())
+            assert 0 <= nr < 100
+            for ungueltig in (-1, 101, 2.5, True, "100", None):
+                schreiben(ziel / "aktuell.json", {**teil, "rollout": ungueltig})
+                pruefen(120, "", "")
+            schreiben(ziel / "aktuell.json", {**teil, "rollout": nr})
+            pruefen(120, "", "")
+            assert not list((root / "user").rglob("*.pck"))
+            schreiben(ziel / "aktuell.json", {**teil, "rollout": nr + 1})
             pruefen(120, "", "T1")
+            assert json.loads(gruppe.read_text()) == nr
             pruefen(125, "T1", "T1")
             pruefen(126, "", "")
             schreiben(ziel / "aktuell.json", dict(version="T2", manifest_v2="fehlt.json"))

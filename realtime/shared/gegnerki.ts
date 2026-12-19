@@ -1,6 +1,11 @@
+import { angriffsphasen, type Angriffsphase } from "./kampfeffekte";
 import daten from "./gegnerki.json";
 import type { MonsterDef } from "./config";
 import { bool, felder, id, liste, objekt, pruefe, text, zahl, type Regel } from "./kampfschema";
+
+declare module "./config" {
+  interface MonsterDef { phasen?: Angriffsphase[] }
+}
 
 const zeit = zahl(0.1, 3600), distanz = zahl(0.1, 100), anteil = zahl(0, 1), bonus = zahl(-1000, 1000, true);
 const art: Regel = (v, p) => pruefe(v === "nah" || v === "fern" || v === "magie", p);
@@ -22,7 +27,7 @@ const verhalten = felder({}, {
   flackern: felder({ alle: zeit, dauer: zeit }), aufstehen: anteil, fliehen: anteil,
   eingegraben: felder({ weit: distanz, schaden }, { vorlauf: zeit, name: text }),
   spezial: felder({ name: text, reich: distanz, laden: zeit, alle: zeit, radius: distanz, schaden, art }),
-  stile: liste(stil),
+  stile: liste(stil), phasen: angriffsphasen,
 });
 
 /** KI vor den optionalen Anpassungen der Werkstatt einsetzen. Erst das gesamte Paket prüfen. */

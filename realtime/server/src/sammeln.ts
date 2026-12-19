@@ -9,6 +9,7 @@
  * Weltzustand je Welt (Entscheidung des Nutzers 07.12., KANON): leere und wandernde Stellen gelten nur in der Welt, in der es passiert ist
  * (Riftmere 1 = "beta", Riftmere Admin = "admin", später weitere). Welt eines Spielers aus seiner Kennung (admin:<uuid>); Meldungen nur an dieselbe Welt.
  */
+import { zeitaufgaben } from "./inventar";
 import { eventErtrag, spielschalter } from "./spielschalter";
 import { nebenan } from "../../shared/nebenan";
 import { levelAus } from "../../shared/kampfwerte";
@@ -105,6 +106,7 @@ export function sammelBeruf(B: SammelBeruf) { SAMMEL_BERUFE.set(B.t, B);
     for (let i = 0; i < (moment ? 2 : 1); i++) { const K = koederFuer(A, (g) => anzahlVon(s.nutzer, g)); if (K === "fehlt") break; if (!aufnehmen(sb, s.nutzer, A.ertrag, 1)) break; stuecke++; if (K) abgeben(sb, s.nutzer, K.g);
       if (!B.ohneSplitter && wuerfel() < SPLITTER_CHANCE) { const n = SPLITTER_MIN + Math.floor(wuerfel() * (SPLITTER_MAX - SPLITTER_MIN + 1)); if (platzFuer(s.nutzer, "splitter")) splitter += aufnehmen(sb, s.nutzer, "splitter", eventErtrag(n, bonus.lohnMal)); } }
     if (!stuecke) { stop(s, koederFuer(A, (g) => anzahlVon(s.nutzer, g)) === "fehlt" ? "koeder" : "voll"); return false; }
+    if (!A.quest) zeitaufgaben(sb, s.nutzer, "sammeln", stuecke);
     z.gefangen = (z.gefangen || 0) + stuecke;
     const vorher = level(s.nutzer), xp = eventErtrag(A.xp * stuecke * (moment ? 1.5 : 1), bonus.xpMal); berufXpDazu(sb, s.nutzer, B.beruf, Math.round(xp * berufVorteil(s.nutzer, B.beruf).xpMal * 100) / 100); /* Etappe 2: Teile der Skilling-Bosse +0,5 % je Teil */ const nachher = level(s.nutzer);
     senden(s, { t: B.t, tat: B.tatErtrag, id: ziel.id, g: A.ertrag, name: G ? G.name : A.ertrag, n: stuecke, xp, splitter, [B.tatMoment]: moment, level: nachher, aufstieg: nachher > vorher ? nachher : 0 });

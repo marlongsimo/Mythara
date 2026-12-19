@@ -7,6 +7,7 @@
  *   · Glut (12 % je Stück): Fenster von 1,5 s; „handwerk“/„glut“ darin → beim nächsten Stück eine Einheit der häufigsten Zutat gespart, 50 % mehr XP.
  *   · Abbruch: Menge fertig, Zutaten aus, Rucksack voll, weggegangen, „stop“ oder Verbindung weg.
  */
+import { zeitaufgaben } from "./inventar";
 import { eventErtrag, spielschalter } from "./spielschalter";
 import { teilAn, weltVonKennung } from "../../shared/etappen";
 import { SPEZ_LADEN_AB } from "../../shared/spezial";
@@ -119,6 +120,7 @@ function wartenAbholen(s: HandwerkSpieler, r0: Rezept): string | null { const W 
   const je = r.menge || 1; let k = 0; while (k < W.n && aufnehmen(sb, s.nutzer, r.ergebnis, je, false) === je) k++;
   if (!k) return "Dein Rucksack ist voll.";
   berufXpDazu(sb, s.nutzer, rezeptBeruf(r), eventErtrag(r.xp, spielschalter().xpMal) * k); for (let i = 0; i < k; i++) HANDWERK_QUEST.fertig(s.nutzer, r); /* jedes Stück zählt für Quests (G4: drei Räucherheringe) – wie beim sofortigen Herstellen, auch ohne Quest-Rezept */
+  if (!r.quest) zeitaufgaben(sb, s.nutzer, "herstellen", k);
   wartenSetzen(sb, s.nutzer, k < W.n ? { ...W, n: W.n - k } : null);
   senden(s, { t: "handwerk", tat: "abgeholt", rezept: r.id, menge: k * je, rest: W.n - k });
   senden(s, { t: "chat", kanal: "system", text: `Du nimmst ${k * je} × ${(GEGENSTAENDE[r.ergebnis] || { name: r.ergebnis }).name} aus dem Rauch.${k < W.n ? " Der Rest hängt noch – dein Rucksack ist voll." : ""}`, zeit: Date.now() }); return null; }
@@ -155,6 +157,7 @@ function fertigStueck(a: Arbeit): boolean {
   else if (reiseLeerZiel(r.ergebnis)) { if (!reiseEntladen(sb, s.nutzer, reiseLeerZiel(r.ergebnis)!)) { handwerkStop(s, "fertig"); return false; } stueck = 1; } /* Nutzer 16.12.: Reise-Schmuck entladen */
   else if (!aufnehmen(sb, s.nutzer, r.ergebnis, r.menge || 1, true, altD)) { handwerkStop(s, "voll"); return false; } else stueck = r.menge || 1;
   const vorher = rezeptLevel(s.nutzer, r), xp = eventErtrag(Math.round(r.xp * (glut ? 1.5 : 1)), spielschalter().xpMal), b = rezeptBeruf(r); berufXpDazu(sb, s.nutzer, b, xp); const nachher = rezeptLevel(s.nutzer, r);
+  if (!r.quest) zeitaufgaben(sb, s.nutzer, "herstellen");
   a.rest--; const G = GEGENSTAENDE[laden === AN_WAFFE ? (waffeLadung(s.nutzer) || { g: "" }).g : laden || reiseZiel(r.ergebnis) || reiseLeerZiel(r.ergebnis) || r.ergebnis]; HANDWERK_QUEST.fertig(s.nutzer, r); /* jedes Stück zählt für Quests (2 Bogensehnen, 2 Kupferbarren …) */ if (r.quest && ![r.quest, ...(r.auchQuest || [])].some((id) => HANDWERK_QUEST.weiter(s.nutzer, { ...r, quest: id }))) a.rest = 0; /* Questrezept: nur so viele, wie die Quest noch braucht (B2: drei Tafeln) */
   senden(s, { t: "handwerk", tat: "fertig", rezept: r.id, g: r.ergebnis, name: G ? G.name : merkerZiel(r) ? "Splitterkern im Wegstein" : r.ergebnis, xp, beruf: b, glut, gespart: spar >= 0, rest: a.rest, level: nachher, aufstieg: nachher > vorher ? nachher : 0,
     ...(laden ? { ladungen: laden === AN_WAFFE ? (waffeLadung(s.nutzer) || { n: 0 }).n : ladungen(s.nutzer, laden), stueck } : r.menge ? { stueck } : {}) });

@@ -1,3 +1,4 @@
+import { trefferwirkung, type Trefferwirkung } from "./kampfeffekte";
 /*
  * Riftmere – Spezialangriff (Etappe 1, KANON „Skilling-Bosse – Beute im Detail“).
  * Energie 0–100 %, +10 % alle 30 s (50 Ticks à 0,6 s). Der Knopf markiert den nächsten regulären Angriff der Waffe;
@@ -8,7 +9,7 @@
 import daten from "./spezialangriffe.json";
 import { bool, felder, id, objekt, pruefe, text, zahl } from "./kampfschema";
 export type SpezialId = keyof typeof daten.rezepte;
-export interface SpezialDef { name: string; /** Animation am Helden (held4mann/held4frau, #236) */ anim: string; /** Effekt-Rezept der App (netz/effekte.json, 17.12.) – fehlt es, gilt die Spezial-Id */ fx?: string;
+export interface SpezialDef { effekte?: Trefferwirkung; name: string; /** Animation am Helden (held4mann/held4frau, #236) */ anim: string; /** Effekt-Rezept der App (netz/effekte.json, 17.12.) – fehlt es, gilt die Spezial-Id */ fx?: string;
   /** Schaden × (Waldgottstab: 0,75) */ schadenMal?: number; /** festhalten (s): kann nicht laufen, greift weiter an – auch Bosse */ fest?: number;
   /** alle Verteidigungen × (1 − senkung) für dauer s, ohne Stapeln (ein neuer Treffer frischt nur auf) */ senkung?: number; dauer?: number;
   /** Wirbelwind: ein zweiter Stoß gleich danach (selber Schaden, trifft mit dem ersten; nur Optik von Kreuzen, getroffen wird ein Ziel) */ zweiter?: boolean;
@@ -18,7 +19,7 @@ export interface SpezialDef { name: string; /** Animation am Helden (held4mann/h
 const zeit = zahl(0.1, 600), anteil = zahl(0.001, 1);
 const energie = felder({ kosten: zahl(1, 100, true), plus: zahl(1, 100, true), alleSekunden: zeit,
   genauigkeit: zahl(0.01, 10), ladenAb: zahl(1, 100, true) });
-const rezept = felder({ name: text, anim: id }, { fx: id, schadenMal: zahl(0.01, 10), fest: zeit, senkung: anteil,
+const rezept = felder({ name: text, anim: id }, { effekte: trefferwirkung, fx: id, schadenMal: zahl(0.01, 10), fest: zeit, senkung: anteil,
   dauer: zeit, zweiter: bool, magieSenkung: anteil, magieDauer: zeit, abwehrDauer: zeit });
 export function pruefeSpezialangriffe(v: unknown) {
   felder({ energie, rezepte: objekt })(v, "spezialangriffe.json");

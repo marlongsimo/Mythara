@@ -12,6 +12,8 @@
  *   Beute eines Gegners: 30 s nur für den, der den meisten Schaden gemacht hat (bei Gleichstand den letzten Schlag), dann 5 min für alle.
  *   Selbst fallen gelassen: 1 min nur für einen selbst, dann 10 min für alle. Danach verschwindet es.
  */
+import { spielschalter } from "./spielschalter";
+import { fortschrittLesen, periode, type Tat, type Fortschritt } from "./zeitaufgaben";
 import { weltVonNutzer } from "./weltzuordnung";
 import { teilAn, weltVonKennung, etappeFuer } from "../../shared/etappen";
 import { statXp } from "./statistik";
@@ -35,7 +37,7 @@ import { jagdStandPruefen, jagdAngebotePruefen, type JagdStand, type JagdAngebot
 const platzOffen = (p: Platz, nutzer: string): boolean => (p === "hals" || p === "ring" ? teilAn(1, process.env.SCHMUCK, weltVonKennung(nutzer)) : p === "haende" || p === "fuesse" ? etappeFuer(2, nutzer) : PLAETZE.some((x) => x.id === p)); /* Etappen je Welt */ /* Etappe 1: Hals und Ring nach dem Schalter (Server-Umgebung SCHMUCK=an/aus schlägt ETAPPE1_AN) */
 
 type Sb = (pfad: string, init?: RequestInit) => Promise<unknown>;
-export interface Inv { angelegt: Partial<Record<Platz, string>>; /** Daten der angelegten Exemplare (Phase 5a: Ladungen der Waffe, gebunden) */ angelegtD?: Partial<Record<Platz, Daten>>; /** #220: immer RUCKSACK_PLAETZE Fächer, leer = null */ rucksack: (Fach | null)[]; v?: number; /** Bank (shared/bank.ts): [Gegenstand, Menge, Daten?] – stapelt bei gleichen Daten */ bank?: BankFach[]; /** Reiter der Bank: Gegenstand → 1 … BANK_REITER (fehlt = ohne Reiter) */ bankTabs?: Record<string, number>; /** #117: Platzhalter an – wer alles abhebt, behält das Feld (Menge 0) */ bankPlatzhalter?: boolean; /** XP der Berufe (Holzfällerei …), nur der Server schreibt */ berufe?: Record<string, number>; /** Ladungen (shared/splitterbinden.ts): Gegenstand → Zahl, z. B. { wegstein: 10 } – nicht am Gegenstand, damit Stapel und Bank einfach bleiben */ ladungen?: Record<string, number>; /** laufende Wirkungen (shared/wirkungen.ts, Phase 3b) */ wirkungen?: Wirkung[]; /** einmalige Umstellungen, die schon geschehen sind (shared/berufe.ts) */ merker?: string[];
+export interface Inv { zeitaufgaben?: Fortschritt; angelegt: Partial<Record<Platz, string>>; /** Daten der angelegten Exemplare (Phase 5a: Ladungen der Waffe, gebunden) */ angelegtD?: Partial<Record<Platz, Daten>>; /** #220: immer RUCKSACK_PLAETZE Fächer, leer = null */ rucksack: (Fach | null)[]; v?: number; /** Bank (shared/bank.ts): [Gegenstand, Menge, Daten?] – stapelt bei gleichen Daten */ bank?: BankFach[]; /** Reiter der Bank: Gegenstand → 1 … BANK_REITER (fehlt = ohne Reiter) */ bankTabs?: Record<string, number>; /** #117: Platzhalter an – wer alles abhebt, behält das Feld (Menge 0) */ bankPlatzhalter?: boolean; /** XP der Berufe (Holzfällerei …), nur der Server schreibt */ berufe?: Record<string, number>; /** Ladungen (shared/splitterbinden.ts): Gegenstand → Zahl, z. B. { wegstein: 10 } – nicht am Gegenstand, damit Stapel und Bank einfach bleiben */ ladungen?: Record<string, number>; /** laufende Wirkungen (shared/wirkungen.ts, Phase 3b) */ wirkungen?: Wirkung[]; /** einmalige Umstellungen, die schon geschehen sind (shared/berufe.ts) */ merker?: string[];
   /** Räucherhütte (#102): ein laufender Auftrag – Rezept, Stück, fertig ab (ms) */ warten?: Warten;
   /** #170: gefundene Pets (shared/pets.ts, gebunden) und welches gerade folgt */ pets?: string[]; petAktiv?: string;
   /** Etappe 1 Jagdaufträge (shared/jagd.ts): der laufende Auftrag und die Jagdmarken (Konto-Zähler, kein Rucksackplatz) */ jagd?: JagdStand; jagdmarken?: number;
@@ -66,7 +68,7 @@ const ohneSchein = (d?: Daten): Daten | undefined => { if (!d || !d.schein) retu
 const datenFuer = (g: string, d?: Daten): Daten | undefined => { if (!d) return undefined; const G = GEGENSTAENDE[g], x: Daten = { ...d }; if (x.ladungen && !(G && G.waffe && WAFFE_LADEN[G.seltenheit])) delete x.ladungen; if (!x.ladungen) delete x.ladungArt; /* #180: die Art geht mit der Ladung */ return Object.keys(x).length ? x : undefined; };
 interface Eintrag { /** Sicherheit 16.12.: Fehlversuche beim Speichern in Folge (0 = zuletzt gespeichert) */ fehler?: number; inv: Inv; waffe: Startwaffe; /** Gründer-Pet: wann der Held angelegt wurde, ob er vor diesem Besuch schon in der Welt war (Inventar oder Quests gespeichert) */ heldAm?: string; warInWelt?: boolean; uhr?: ReturnType<typeof setTimeout>; /** laufendes Speichern (inventarFrisch wartet darauf) */ schreibt?: Promise<void>; hoerer: Set<(inv: Inv) => void> }
 const je = new Map<string, Eintrag>(), laedt = new Map<string, Promise<Eintrag | null>>();
-const kopie = (i: Inv): Inv => ({ angelegt: { ...i.angelegt }, ...(i.angelegtD ? { angelegtD: Object.fromEntries(Object.entries(i.angelegtD).map(([k, d]) => [k, { ...d }])) } : {}), rucksack: i.rucksack.map((f) => (f === null ? null : typeof f === "string" ? f : f.d ? { ...f, d: { ...f.d } } : { ...f })), v: i.v, ...(i.bank ? { bank: i.bank.map((b) => (b[2] ? [b[0], b[1], { ...b[2] }] : [b[0], b[1]]) as BankFach) } : {}), ...(i.bankTabs ? { bankTabs: { ...i.bankTabs } } : {}), ...(i.bankPlatzhalter ? { bankPlatzhalter: true } : {}), ...(i.berufe ? { berufe: { ...i.berufe } } : {}), ...(i.ladungen ? { ladungen: { ...i.ladungen } } : {}), ...(i.wirkungen ? { wirkungen: i.wirkungen.map((w) => ({ ...w, werte: { ...w.werte } })) } : {}), ...(i.merker ? { merker: [...i.merker] } : {}), ...(i.warten ? { warten: { ...i.warten } } : {}), ...(i.pets ? { pets: [...i.pets] } : {}), ...(i.petAktiv ? { petAktiv: i.petAktiv } : {}), ...(i.jagd ? { jagd: { ...i.jagd } } : {}), ...(i.jagdmarken ? { jagdmarken: i.jagdmarken } : {}), ...(i.jagdAngebote ? { jagdAngebote: Object.fromEntries(Object.entries(i.jagdAngebote).map(([t, L]) => [t, L.map((a) => ({ ...a, lohn: { ...a.lohn }, regionen: [...a.regionen] }))])) } : {}) });
+const kopie = (i: Inv): Inv => ({ ...(i.zeitaufgaben ? { zeitaufgaben: fortschrittLesen(i.zeitaufgaben) } : {}), angelegt: { ...i.angelegt }, ...(i.angelegtD ? { angelegtD: Object.fromEntries(Object.entries(i.angelegtD).map(([k, d]) => [k, { ...d }])) } : {}), rucksack: i.rucksack.map((f) => (f === null ? null : typeof f === "string" ? f : f.d ? { ...f, d: { ...f.d } } : { ...f })), v: i.v, ...(i.bank ? { bank: i.bank.map((b) => (b[2] ? [b[0], b[1], { ...b[2] }] : [b[0], b[1]]) as BankFach) } : {}), ...(i.bankTabs ? { bankTabs: { ...i.bankTabs } } : {}), ...(i.bankPlatzhalter ? { bankPlatzhalter: true } : {}), ...(i.berufe ? { berufe: { ...i.berufe } } : {}), ...(i.ladungen ? { ladungen: { ...i.ladungen } } : {}), ...(i.wirkungen ? { wirkungen: i.wirkungen.map((w) => ({ ...w, werte: { ...w.werte } })) } : {}), ...(i.merker ? { merker: [...i.merker] } : {}), ...(i.warten ? { warten: { ...i.warten } } : {}), ...(i.pets ? { pets: [...i.pets] } : {}), ...(i.petAktiv ? { petAktiv: i.petAktiv } : {}), ...(i.jagd ? { jagd: { ...i.jagd } } : {}), ...(i.jagdmarken ? { jagdmarken: i.jagdmarken } : {}), ...(i.jagdAngebote ? { jagdAngebote: Object.fromEntries(Object.entries(i.jagdAngebote).map(([t, L]) => [t, L.map((a) => ({ ...a, lohn: { ...a.lohn }, regionen: [...a.regionen] }))])) } : {}) });
 /** Bank aus unbekannter Quelle prüfen: nur bekannte Gegenstände, ganze Mengen 1 … BANK_MAX, jeder Gegenstand einmal, höchstens BANK_PLAETZE */
 function bankPruefen(roh: unknown): BankFach[] { const b: BankFach[] = []; if (!Array.isArray(roh)) return b;
   for (const f of roh) { if (!Array.isArray(f)) continue; const g = String(f[0]), n = Math.floor(Number(f[1])), d = ohneSchein(datenFuer(g, datenPruefen(f[2]))) /* in der Bank gibt es keine Lagerscheine */; if (!GEGENSTAENDE[g] || !(n >= 0)) continue;
@@ -104,6 +106,8 @@ export function invPruefen(roh: unknown, waffe: Startwaffe): Inv {
   { const w = (o as { warten?: Record<string, unknown> }).warten; if (w && typeof w === "object" && typeof w.r === "string" && /^[a-z0-9_]{1,40}$/.test(w.r) && Number(w.n) >= 1 && Number.isFinite(Number(w.fertig))) inv.warten = { r: w.r, n: Math.min(1000, Math.floor(Number(w.n))), fertig: Number(w.fertig) }; } /* Räucherhütte */
   { const p = (o as { pets?: unknown }).pets, a = (o as { petAktiv?: unknown }).petAktiv; /* #170: nur bekannte Pets, jedes einmal */
     if (Array.isArray(p)) { const l = [...new Set(p.filter((x): x is string => typeof x === "string" && x in PETS))]; if (l.length) { inv.pets = l; if (typeof a === "string" && l.includes(a)) inv.petAktiv = a; } } }
+  const fortschritt = fortschrittLesen((o as { zeitaufgaben?: unknown }).zeitaufgaben);
+  if (Object.keys(fortschritt).length) inv.zeitaufgaben = fortschritt;
   { const j = jagdStandPruefen((o as { jagd?: unknown }).jagd), m = Math.floor(Number((o as { jagdmarken?: unknown }).jagdmarken)); if (j) inv.jagd = j; if (m > 0) inv.jagdmarken = Math.min(1e7, m); const A = jagdAngebotePruefen((o as { jagdAngebote?: unknown }).jagdAngebote); if (A) inv.jagdAngebote = A; } /* Etappe 1: Jagdaufträge */
   /* Einmalige Umstellung der Berufe (shared/berufe.ts): Schmieden startet mit dem Stand des Handwerks – mit Merker, damit es nur einmal geschieht */
   { const m = (o as { merker?: unknown }).merker, merker = Array.isArray(m) ? m.filter((x): x is string => typeof x === "string" && /^[a-z0-9_]{1,30}$/.test(x)).slice(0, 50) : [];
@@ -582,3 +586,44 @@ export function jagdAngeboteSetzen(sb: Sb, nutzer: string, tafel: string | null,
 /** Jagdmarken ändern (n < 0: abziehen; nicht unter 0). Zurück: neuer Stand oder -1 (zu wenige / kein Inventar) */
 export function jagdmarkenDazu(sb: Sb, nutzer: string, n: number): number { const e = je.get(nutzer); if (!e) return -1; const neu = (e.inv.jagdmarken || 0) + Math.round(n); if (neu < 0) return -1;
   if (neu) e.inv.jagdmarken = neu; else delete e.inv.jagdmarken; geaendert(sb, nutzer, e); return neu; }
+
+let meldenAufgabe: (nutzer: string, text: string) => void = () => {};
+export function aufgabenMeldung(f: typeof meldenAufgabe): void { meldenAufgabe = f; }
+
+/** Nur abgeschlossene Serveraktionen zählen. Ohne Tat: Stand anzeigen und fälligen Lohn erneut versuchen.
+ * Fortschritt, Zahlung und Rucksack bilden einen Inventarstand ohne asynchrone Unterbrechung. */
+export function zeitaufgaben(sb: Sb, nutzer: string, tat?: Tat, menge = 1): void {
+  const e = je.get(nutzer);
+  if (!e || !Number.isSafeInteger(menge) || menge < 1) return;
+  const jetzt = Date.now(), liste = spielschalter(undefined, jetzt).aufgaben || [];
+  const texte: string[] = [];
+  let geaendertStand = false;
+  for (const a of liste) {
+    if (tat && tat !== a.tat) continue;
+    const start = periode(a, jetzt);
+    if (start === undefined) continue;
+    const alt = e.inv.zeitaufgaben?.[a.id];
+    if (alt && alt[0] > start) continue; // Kein Zurückdrehen der Uhr
+    const stand: [number, number, boolean] = alt?.[0] === start ? alt : [start, 0, false];
+    if (stand[2] && tat) continue;
+    if (tat && stand[1] < a.ziel) {
+      stand[1] = Math.min(a.ziel, stand[1] + menge);
+      (e.inv.zeitaufgaben ??= {})[a.id] = stand;
+      geaendertStand = true;
+    }
+    const titel = (a.tage === 1 ? "Tag" : "Saison") + " · " + a.titel;
+    if (!stand[2] && stand[1] >= a.ziel) {
+      // Erst auf einer Kopie einlegen. Passt nur ein Teil, bleibt die gesamte Belohnung offen.
+      const probe = { ...e, inv: kopie(e.inv) };
+      if (einlegen(probe, "splitter", a.splitter) === a.splitter) {
+        e.inv.rucksack = probe.inv.rucksack;
+        stand[2] = true;
+        geaendertStand = true;
+        texte.push(titel + ": +" + a.splitter + " Splitter.");
+      } else texte.push(titel + ": Rucksack voll. Mach Platz und tippe /aufgaben.");
+    } else if (!tat) texte.push(titel + (stand[2] ? " · erledigt" : " · " + a.tat + " " + stand[1] + "/" + a.ziel + " · " + a.splitter + " Splitter"));
+  }
+  if (geaendertStand) geaendert(sb, nutzer, e);
+  if (!tat && !texte.length) texte.push("Aktuell sind keine Tages- oder Saisonaufgaben aktiv.");
+  for (const text of texte) meldenAufgabe(nutzer, text);
+}

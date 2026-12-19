@@ -3,6 +3,7 @@
  * der Browser zeigt beim „Reiben“ die freigeschalteten Ziele, der Server prüft das Ziel, zieht eine Ladung ab und setzt die Position.
  * Neue Ziele kommen nur als Eintrag dazu (Rabenmoor nach C1, Graufurt …).
  */
+import { weitereZiele } from "./welt_zusatz";
 import { teilAn } from "./etappen";
 import type { Bed } from "./questbau";
 import { H_QUESTS } from "./hochlande";
@@ -24,6 +25,7 @@ export const WEGSTEIN_ZIELE: WegZiel[] = [
   { id: "steinhag", name: "Steinhag – der Markt", x: 6984.5, y: 5891.5, region: "fl_216_183", quest: STEINHAG_QUEST, wenn: { phase: ["fertig"] }, sperre: "Steinhag liegt hinter der Brücke zur Furt, hoch in den Bergen. Wer einmal dort war, findet den Weg zurück." },
   { id: "ostufer_turm", name: "Ostufer – der Turm", x: 6834.5, y: 6524.5, region: "ostufer", quest: "ostufer_das_gruene_licht", wenn: { phase: ["fertig"] }, sperre: "Drüben am Ostufer steht ein Turm mit grünem Licht. Wer dort war, findet den Weg zurück." },
 ];
+for (const z of weitereZiele(WEGSTEIN_ZIELE)) WEGSTEIN_ZIELE.push({ ...z, wenn: { phase: ["fertig"] } });
 export const wegZiel = (id: string): WegZiel | undefined => WEGSTEIN_ZIELE.find((z) => z.id === id);
 /** Reisekarte (Phase 9, #102): gebundener Gegenstand – einmal am Tag ein Wegstein-Sprung ohne Ladung (auch ohne Wegstein). Der Tag zählt nach deutscher Zeit. */
 export const REISEKARTE = "reisekarte";

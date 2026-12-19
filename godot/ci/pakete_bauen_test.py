@@ -67,6 +67,14 @@ class Paketbau(unittest.TestCase):
                 man = json.loads((ziel / zeiger[feld]).read_text())
                 self.assertEqual((man["format"], man["min_build"], man["max_build"]), (1, unten, oben))
 
+    def test_teilfreigabe(self):
+        for anteil in (0, 10, 99):
+            self.assertEqual(self.bauen("--rollout", str(anteil)).returncode, 0)
+            zeiger = json.loads((self.root / "build/linux/aktuell.json").read_text())
+            self.assertEqual(zeiger, dict(version="T1", manifest_v3="T1/manifest.linux.T1.json", rollout=anteil))
+        for falsch in ("-1", "101", "3.5"):
+            self.assertEqual(self.bauen("--rollout", falsch).returncode, 2)
+
     def test_fehler_vor_export(self):
         for args in [("--format", "2"), ("--min-build", "-1"), ("--max-build", "3.5"),
                      ("--min-build", "2", "--max-build", "1"), ("--max-build", "2147483648")]:

@@ -1,4 +1,4 @@
-name: Godot Inhalte zurücksetzen
+name: Godot Inhalte prüfen, erweitern oder zurücksetzen
 on:
   workflow_dispatch:
     inputs:
@@ -12,6 +12,10 @@ on:
         default: "aktuell"
         required: true
         type: string
+      erhoehen:
+        description: "Optional für Teilfreigaben. Aktuelle Versionsnummer als Ziel und höheren Anteil (1–100) eintragen."
+        type: string
+        default: ""
       freigabe:
         description: "Leer = Trockenlauf. Zum Umschalten den Prüfwert des Trockenlaufs eintragen."
         type: string
@@ -44,9 +48,11 @@ jobs:
           AWS_DEFAULT_REGION: auto
           PL: ${{ inputs.plattform }}
           ZIEL: ${{ inputs.ziel }}
+          ERHOEHEN: ${{ inputs.erhoehen }}
           FREIGABE: ${{ inputs.freigabe }}
         run: |
           set -euo pipefail
           args=(--plattform="$PL" --ziel="$ZIEL")
+          if [[ -n "$ERHOEHEN" ]]; then args+=(--erhoehen="$ERHOEHEN"); fi
           if [[ -n "$FREIGABE" ]]; then args+=(--freigabe="$FREIGABE"); fi
           python3 godot/ci/inhalte_rollback.py "${args[@]}"

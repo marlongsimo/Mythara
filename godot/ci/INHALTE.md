@@ -239,3 +239,7 @@ Plattform, Engine und Exportkonfiguration. Ein Cachetreffer belegt keine Veröff
 Die Übersicht im Lauf zeigt die übernommenen Größen. Sämtliche Pakete durchlaufen
 erneut die Codeprüfung. Live-Prüfung und Rückkehr zu einem freigegebenen Stand
 sind in [ROLLBACK.md](ROLLBACK.md) beschrieben.
+
+## Weitere Beispiele
+
+[Stufe 5 · Werkstatt, Spielsysteme, gestaffelte Freigabe und Messung](STUFE5.md)

@@ -3,7 +3,9 @@
  * Drei Händler stehen hinter ihren Marktständen (Weltdaten waldmark.mjs: stand_1 rot, stand_2 blau, stand_3 grün; Fuß des Stands = Mitte seiner Südkante,
  * die Theke liegt 0–0,7 Felder nördlich davon). Der Händler steht südlich hinter der Theke und schaut nach Norden auf den Marktplatz, der Kunde davor. Bezahlt wird mit Splittern. Preise und Werte sind vorläufig (Balancing folgt).
  */
-import { GEGENSTAENDE, Seltenheit, handelbar, type Daten } from "./gegenstaende";
+import ANGEBOTE from "./gegenstaende_angebote.json";
+import { angeboteErgaenzen } from "./gegenstaende_angebote";
+import { GEGENSTAENDE, NEUE_GEGENSTAENDE, Seltenheit, handelbar, type Daten } from "./gegenstaende";
 import { H_QUESTS } from "./hochlande";
 import TROEDLER_STANDORTE from "../welt/troedler_standorte.json";
 import { NPC_ORTE, ortSetzen } from "./npc_orte";
@@ -26,18 +28,20 @@ const ware = (g: string): Ware => ({ g, preis: PREIS[GEGENSTAENDE[g].seltenheit]
 /** Waffen: Schwert, Dolch, Zweihandschwert, Kurzbogen, Armbrust, Zauberstab – jede Seltenheit bis einschließlich „Selten“ */
 const WAFFEN_ARTEN = ["Einhandschwert", "Dolch", "Zweihandschwert", "Kurzbogen", "Armbrust", "Stab"];
 const istKurzbogen = (id: string) => GEGENSTAENDE[id].art === "Kurzbogen" || /kurzbogen/.test(id);
-const waffen = Object.keys(GEGENSTAENDE).filter((id) => { const G = GEGENSTAENDE[id]; return !G.untauschbar /* Questbelohnungen (Waldsäbel) gibt es nicht zu kaufen */ && G.platz === "waffe" && BIS_SELTEN.includes(G.seltenheit) && (WAFFEN_ARTEN.includes(G.art) || istKurzbogen(id)) && !(G.art === "Bogen" && !istKurzbogen(id)); })
+// Neue Waffen und Rüstungen nur dort anbieten, wo sie ausdrücklich eingetragen sind.
+const grundbestand = Object.keys(GEGENSTAENDE).filter(id => !Object.prototype.hasOwnProperty.call(NEUE_GEGENSTAENDE, id));
+const waffen = grundbestand.filter((id) => { const G = GEGENSTAENDE[id]; return !G.untauschbar /* Questbelohnungen (Waldsäbel) gibt es nicht zu kaufen */ && G.platz === "waffe" && BIS_SELTEN.includes(G.seltenheit) && (WAFFEN_ARTEN.includes(G.art) || istKurzbogen(id)) && !(G.art === "Bogen" && !istKurzbogen(id)); })
   .sort((a, b) => WAFFEN_ARTEN.indexOf(istKurzbogen(a) ? "Kurzbogen" : GEGENSTAENDE[a].art) - WAFFEN_ARTEN.indexOf(istKurzbogen(b) ? "Kurzbogen" : GEGENSTAENDE[b].art) || nachSeltenheit(a, b));
 /** Rüstung: alles für Kopf, Brust, Beine und Nebenhand (Schilde) bis einschließlich „Selten“ */
 const PLATZ_REIHE = ["kopf", "brust", "beine", "nebenhand"];
-const ruestung = Object.keys(GEGENSTAENDE).filter((id) => { const G = GEGENSTAENDE[id]; return !G.untauschbar && G.platz && G.platz !== "waffe" && BIS_SELTEN.includes(G.seltenheit); })
+const ruestung = grundbestand.filter((id) => { const G = GEGENSTAENDE[id]; return !G.untauschbar && G.platz && G.platz !== "waffe" && BIS_SELTEN.includes(G.seltenheit); })
   .sort((a, b) => PLATZ_REIHE.indexOf(GEGENSTAENDE[a].platz!) - PLATZ_REIHE.indexOf(GEGENSTAENDE[b].platz!) || nachSeltenheit(a, b));
 /** Händler-Staffel (Entscheidung des Nutzers, 27.11., Ausgabe 1): je weiter man kommt, desto höher die Stufe – nichts wird weggenommen.
  *  „Episch“ (Stufe 35) nur in Rotlehm (Ockerlande); Legendär und Mythisch nie im Laden (Handwerk und Drops). */
 const EPISCH_PREIS = 3000;
 const istLadenWaffe = (id: string) => { const G = GEGENSTAENDE[id]; return !G.untauschbar && G.platz === "waffe" && (WAFFEN_ARTEN.includes(G.art) || istKurzbogen(id)) && !(G.art === "Bogen" && !istKurzbogen(id)); };
-const waffenEpisch = Object.keys(GEGENSTAENDE).filter((id) => GEGENSTAENDE[id].seltenheit === "episch" && istLadenWaffe(id));
-const ruestungEpisch = Object.keys(GEGENSTAENDE).filter((id) => { const G = GEGENSTAENDE[id]; return !G.untauschbar && G.seltenheit === "episch" && G.platz && G.platz !== "waffe"; });
+const waffenEpisch = grundbestand.filter((id) => GEGENSTAENDE[id].seltenheit === "episch" && istLadenWaffe(id));
+const ruestungEpisch = grundbestand.filter((id) => { const G = GEGENSTAENDE[id]; return !G.untauschbar && G.seltenheit === "episch" && G.platz && G.platz !== "waffe"; });
 /** Diese Preise zählen nicht als Grundwert für den Trödler – sonst zahlte er für jedes geschmiedete epische Teil 1.500 statt 240 (Rotlehm kauft seine eigene Ware wie jeder Händler zu 80 % an) */
 const OHNE_GRUNDWERT = new Set<Ware>();
 const wareEpisch = (g: string): Ware => { const w = { g, preis: EPISCH_PREIS }; OHNE_GRUNDWERT.add(w); return w; };
@@ -409,6 +413,7 @@ ort("hochland_furtwache", { questFigur: "furtwache", name: "Wache an der Furt", 
   gruss: "Die Brücke trägt. Drüben beginnen die Hochlande – und die Trolle.", tschuess: "Pass auf dich auf.", zeilen: ["Früher kamen hier jeden Tag Erzwagen aus Steinhag. Seit Wochen keiner mehr."] });
 /* Quests 99ce952fe: die Wache am Holzfällerhof ist Questfigur (sonst stünde sie doppelt) */
 Object.assign(LAEDEN.zunft_wache_holzfaellerhof, { questFigur: "hofwaechter_jost" });
+angeboteErgaenzen(ANGEBOTE, LAEDEN, NEUE_GEGENSTAENDE);
 export const LADEN_LISTE = Object.values(LAEDEN);
 /** Ist der Laden für diesen Spieler offen? stand: Stand einer Quest */
 /** schalter: prüft einen Quest-Schalter (Server: quests.schalter, Browser: schalterAn) – ohne ihn bleibt ein Laden mit schalter zu */

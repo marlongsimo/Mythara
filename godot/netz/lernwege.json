@@ -1,0 +1,50 @@
+{
+  "version": 1,
+  "start": "einstieg",
+  "seiten": {
+    "einstieg": {
+      "titel": "Spiel lernen | Learn to play",
+      "teile": [
+        {"art":"text","text":"Wähle eine Übung. Die Aufgabe bleibt im Spiel sichtbar, bis du sie erledigst. Tippe auf die Aufgabe, um zu pausieren. | Choose a lesson. Your task stays on screen until you complete it. Tap it to pause."},
+        {"art":"knopf","text":"Erste Schritte | First steps","aktion":"lernen","ziel":"orientierung"},
+        {"art":"knopf","text":"Sammeln und Handwerk | Gathering and crafting","aktion":"lernen","ziel":"handwerk"},
+        {"art":"trenner"},
+        {"art":"knopf","text":"Schnellzugriff | Shortcuts","aktion":"seite","ziel":"werkzeuge"},
+        {"art":"knopf","text":"Spielhilfe | Game guide","aktion":"fenster","ziel":"hilfe"}
+      ]
+    },
+    "werkzeuge": {
+      "titel":"Schnellzugriff | Shortcuts",
+      "teile":[
+        {"art":"text","stil":"hinweis","text":"Wohin möchtest du? | Where would you like to go?"},
+        {"art":"knopf","text":"Karte | Map","aktion":"fenster","ziel":"karte"},
+        {"art":"knopf","text":"Questbuch | Quest log","aktion":"fenster","ziel":"quests"},
+        {"art":"knopf","text":"Ausrüstung | Equipment","aktion":"fenster","ziel":"ausruestung"},
+        {"art":"knopf","text":"Fertigkeiten | Skills","aktion":"fenster","ziel":"skills"},
+        {"art":"knopf","text":"Zurück | Back","aktion":"seite","ziel":"einstieg"}
+      ]
+    }
+  },
+  "kurse": {
+    "orientierung": {
+      "revision":1,
+      "titel":"Erste Schritte | First steps",
+      "schritte":[
+        {"bei":"fenster","ziel":"rucksack","text":"Öffne den Rucksack über das Taschensymbol. | Open your backpack using the bag icon."},
+        {"bei":"fenster","ziel":"karte","text":"Öffne die Weltkarte über das Kartensymbol. | Open the world map using the map icon."},
+        {"bei":"gespraech","text":"Schließe die Karte und sprich mit einer Figur im Dorf. | Close the map and talk to a villager."},
+        {"bei":"fenster","ziel":"quests","text":"Öffne das Questbuch, um deine Aufträge zu sehen. | Open your quest log to see your quests."}
+      ]
+    },
+    "handwerk": {
+      "revision":1,
+      "titel":"Sammeln und Handwerk | Gathering and crafting",
+      "schritte":[
+        {"bei":"fenster","ziel":"skills","text":"Öffne die Fertigkeiten und prüfe deine Stufen. | Open Skills and check your levels."},
+        {"bei":"sammeln","text":"Beginne, Rohstoffe zu sammeln, etwa an einem Baum. | Start gathering resources, for example at a tree."},
+        {"bei":"herstellen","text":"Stelle einen Gegenstand her oder gare Essen am Feuer. | Craft an item or cook food at a fire."},
+        {"bei":"fenster","ziel":"rucksack","text":"Sieh im Rucksack nach deinem Ergebnis. | Check your backpack for the result."}
+      ]
+    }
+  }
+}

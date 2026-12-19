@@ -13,7 +13,7 @@ def plan(dateien):
     for pfad in dateien:
         if pfad.startswith(("realtime/test/", "godot/hud/test/", "godot/netz/test/", ".codex/")) or pfad.endswith(".md"):
             continue
-        if pfad.startswith(("godot/ci/", ".github/")):
+        if pfad.startswith(("godot/ci/", "godot/werkstatt/", ".github/")):
             schritte.add("Build- oder Prüfwerkzeuge prüfen")
         elif pfad.startswith(("godot/export/", "godot/welt/", "godot/netz/werkzeug/", "godot/hud/werkzeug/")) or pfad.startswith("godot/bauen_"):
             schritte.add("Godot-Daten erzeugen und bei Änderungen als Pakete liefern")

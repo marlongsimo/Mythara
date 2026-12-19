@@ -13,5 +13,26 @@
       "xpMal": 1.5,
       "lohnMal": 2
     }
+  ],
+  "aufgaben": [
+    {
+      "id": "tag1",
+      "titel": "Vorrat anlegen",
+      "tat": "sammeln",
+      "ziel": 15,
+      "splitter": 10,
+      "von": "2025-01-01",
+      "bis": "2025-02-01"
+    },
+    {
+      "id": "saison1",
+      "titel": "Wächter der Wege",
+      "tat": "besiegen",
+      "ziel": 100,
+      "splitter": 80,
+      "von": "2025-01-01",
+      "bis": "2025-02-01",
+      "tage": 14
+    }
   ]
 }

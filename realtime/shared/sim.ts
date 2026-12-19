@@ -1,3 +1,4 @@
+import type { Angriffsphase, Kombischritt, Trefferwirkung, Eigenwirkung } from "./kampfeffekte";
 /*
  * Mythara Echtzeit – die Spielsimulation (Kampfsystem 0.1). Sie allein entscheidet über Bewegung, Treffer, Schaden und Tod.
  * Der Server lässt sie laufen und schickt Zustände an den Client; ohne Server kann der Browser sie ersatzweise selbst rechnen.
@@ -49,7 +50,7 @@ interface Dauer { t: number; jeSek: number; von: number; art: "blut" | "gift" | 
 /** Etappe 2: Reichweite (Felder) und Takt (s) der Schläge in der Berufsphase */
 export const ARBEIT_WEIT = 4, ARBEIT_TAKT = 1.5;
 interface BossLauf { /** Etappe 2: Berufsphase – offene Aufgaben und Schläge auf die laufende (BossPhase.aufgaben) */ aufgaben?: number; aufSchlag?: number; /** die Berufsphase, die diese Aufgaben gestellt hat (ein Treffer über die Grenze hinaus springt schon in die nächste Kampfphase) */ aufDef?: NonNullable<BossPhase["aufgaben"]>; phase: number; angriffe: number; t: number; heil: Record<string, number>; seit?: number; /** Schweben bis zu dieser Simulationszeit */ schwebBis?: number; /** eingegraben bis (BossPhase.eingraben) */ grabBis?: number; /** #160: nach dem Sturzflug am Boden bis */ bodenBis?: number; /** #175: Schwächefenster bis */ schwachBis?: number; /** #178: Sekunden je Ansage nach sek (Index in der Phase) – jede hat ihren eigenen Zähler */ tJe?: Record<number, number> }
-interface Spec { /** #151: der Nachhall selbst (löst keine Passive aus) */ nachhall?: boolean; grund: number; min?: number; /* Höchst- und Mindestschaden; ohne min: FAEHIG_MIN × grund */ art: Schadensart; flaeche?: boolean; wucht?: boolean; sicher?: boolean; mal?: number; untot?: number; nach?: string; /** Etappe 2: Spezialangriff dieses Treffers */ spezial?: SpezialId } // sicher: kein Trefferwurf (räumlich getroffen)
+interface Spec { kombi?: Kombischritt; /** #151: der Nachhall selbst (löst keine Passive aus) */ nachhall?: boolean; grund: number; min?: number; /* Höchst- und Mindestschaden; ohne min: FAEHIG_MIN × grund */ art: Schadensart; flaeche?: boolean; wucht?: boolean; sicher?: boolean; mal?: number; untot?: number; nach?: string; /** Etappe 2: Spezialangriff dieses Treffers */ spezial?: SpezialId } // sicher: kein Trefferwurf (räumlich getroffen)
 /** #122/#130: Gegner weiter als so viele Felder von jedem Helden ruhen (werden nicht gerechnet); jeder Spieler sieht Wesen bis SICHT_WEIT Felder */
 /** #143 Streifgebiet: so weit (Felder) liegt das nächste Ziel höchstens, Pause dazwischen (s) */
 /** Folge.angriff: so lange (s) ohne Ziel, dann geht der Gegner */
@@ -446,6 +447,7 @@ export class Sim {
     const fam = !z.held && MONSTER[z.typ] ? (MONSTER[z.typ] as { familie?: string }).familie : undefined, gegen = von.kw && von.kw.waffe.gegen && fam ? von.kw.waffe.gegen[fam] || 0 : 0; /* Waldsäbel: mehr Max Hit gegen Wesen des Waldes */
     let m = von.kw ? schadenWurf(gegen ? { ...von.kw.waffe, schaden: [von.kw.waffe.schaden[0], mehrMax(von.kw.waffe.schaden[1], gegen, this.zf())] } : von.kw.waffe, this.zf()) /* Wurf 1 … Max Hit */ : V3 ? 1 + Math.floor(this.zf() * V3.maxHit) /* Gegner v3: 1 … Max Hit aus Stärke und Waffe */ : z.kw ? min + Math.floor(this.zf() * (s.grund - min + 1)) : (min + this.zf() * (s.grund - min)) * (1 + SB(von).schaden);
     // 4 Boni
+    if (s.kombi?.schadenMal) m *= s.kombi.schadenMal;
     if (s.spezial && SPEZIAL[s.spezial].schadenMal) m *= SPEZIAL[s.spezial].schadenMal!; /* Waldgottstab: 75 % */
     if (s.mal && z.malT > 0) m *= 1 + s.mal;
     if (von.held && von.kw && von.kw.wut && von.lp < von.max * von.kw.wut.unter) m *= 1 + von.kw.wut.mal; /* Etappe 1: Berserker-Amulett – wenig Leben, mehr Schaden */
@@ -457,6 +459,10 @@ export class Sim {
     if (!wurf && minder > 0) { m *= 1 - (s.flaeche ? Math.min(minder, K.BLOCK.flaeche + (z.bollwerk > 0 ? K.BOLLWERK.plus : 0)) : minder); }
     // 6 Leben
     const vor = z.lp + z.schutz; this.abziehen(z, m, von); const n = Math.max(0, vor - (z.lp + z.schutz));
+    if (n > 0) {
+      const effekte = s.kombi?.effekte ?? (s.spezial ? SPEZIAL[s.spezial].effekte : undefined);
+      if (effekte) this.trefferwirkung(von, z, n, effekte);
+    }
     if (s.spezial) this.spezialWirkung(von, z, s.spezial, n, m);
     if (n > 0 && !von.held && !z.tot) { const G = MONSTER[von.typ] && MONSTER[von.typ].gift; if (G && this.zf() < G.chance) this.dauerSchaden(z, "gift", G.jeSek, G.dauer, von); } /* Gift (#102) */
     if (n > 0 && von.kw && von.kw.passiv && !s.nachhall && this.zf() < von.kw.passiv.chance) this.passiv(von, z, n, von.kw.passiv.id); /* #151: geladene Stufe-70-Waffe */
@@ -495,7 +501,8 @@ export class Sim {
   private faehigkeit(w: Wesen, taste: Taste, ziel: Punkt): boolean {
     if (w.tot || w.betaeubt > 0 || !w.held || w.aushol > 0) return false; const D = HELDEN[w.typ], cd = taste === "q" ? "cdQ" : taste === "e" ? "cdE" : "cdR"; if (w[cd] > 0) return false;
     const richtung = Math.atan2(ziel.y - w.y, ziel.x - w.x), nahBei = (reich: number): Punkt => { const d = Math.min(reich, abstand(w, ziel)); return { x: w.x + Math.cos(richtung) * d, y: w.y + Math.sin(richtung) * d }; };
-    const aktion = FAEHIGKEITEN.helden[w.typ as keyof typeof FAEHIGKEITEN.helden][taste].aktion;
+    const rezept: { aktion: string; beiEinsatz?: Eigenwirkung } = FAEHIGKEITEN.helden[w.typ as keyof typeof FAEHIGKEITEN.helden][taste];
+    const aktion = rezept.aktion;
     let ok = true;
     if (aktion === "STOSS") { w.blick = richtung; this.ev.push({ a: "stoss", id: w.id }); this.sprung(w, richtung, K.STOSS.weite, (o) => { this.treffen(w, o, { grund: K.STOSS.schaden, art: "nah", wucht: true, sicher: true }); if (!o.tot) this.stossen(o, Math.cos(richtung), Math.sin(richtung), K.STOSS.zurueck); w.zielId = o.id; }); }
     else if (aktion === "BOLLWERK") w.bollwerk = K.BOLLWERK.dauer;
@@ -516,32 +523,75 @@ export class Sim {
       else if (aktion === "BOLZEN") { w.blick = Math.atan2(z.y - w.y, z.x - w.x); this.schuss(w, z, z, 20, { grund: K.BOLZEN.schaden, art: "fern", mal: K.MAL.plus, nach: "laehmen" }, "bolzen"); }
       else { const E = K.ERLEGEN; w.blick = Math.atan2(z.y - w.y, z.x - w.x); this.schuss(w, z, z, 24, { grund: E.schaden * (z.lp / z.max < E.unter ? 1 + E.plus : 1), art: "fern", mal: E.mal, sicher: true }, "erlegen"); }
     }
-    if (ok) w[cd] = D[taste].zeit * (1 - SB(w).abklingen); return ok;
+    if (ok) {
+      w[cd] = D[taste].zeit * (1 - SB(w).abklingen);
+      if (rezept.beiEinsatz) this.eigenwirkung(w, rezept.beiEinsatz);
+    }
+    return ok;
+  }
+
+  private eigenwirkung(w: Wesen, e: Eigenwirkung): void {
+    if (w.tot) return;
+    if (e.heilung) this.heilen(w, e.heilung, w);
+    if (e.schutz) this.schutzGeben(w, e.schutz.punkte, e.schutz.dauer);
+  }
+  private trefferwirkung(von: Wesen, z: Wesen, n: number, e: Trefferwirkung): void {
+    this.eigenwirkung(von, e);
+    if (e.raub && !von.tot) this.heilen(von, n * e.raub, von);
+    if (z.tot) return;
+    if (e.langsam) this.langsam(z, e.langsam.anteil, e.langsam.dauer);
+    if (e.stoss) this.stossen(z, z.x - von.x, z.y - von.y, e.stoss);
+    for (const art of ["gift", "brand", "blut"] as const) {
+      const schaden = e[art];
+      if (schaden) this.dauerSchaden(z, art, schaden.jeSek, schaden.dauer, von);
+    }
   }
 
   /* ---------- Grundangriff ---------- */
+  /** Eine Folge je Gegner. Der Schritt bleibt während des Ausholens und für alle Teiltreffer gleich. */
+  private kombis = new WeakMap<Wesen, { phase: Angriffsphase; index: number }>();
+  private kombiBeginnen(w: Wesen): Kombischritt | undefined {
+    const phasen = MONSTER[w.typ].phasen;
+    if (!phasen) return;
+    let phase = phasen[0];
+    for (const p of phasen) {
+      if (w.lp > p.ab * w.max) break;
+      phase = p;
+    }
+    const alt = this.kombis.get(w);
+    const index = alt?.phase === phase ? (alt.index + 1) % phase.folge.length : 0;
+    this.kombis.set(w, { phase, index });
+    return phase.folge[index];
+  }
+  private kombiVon(w: Wesen): Kombischritt | undefined {
+    const k = this.kombis.get(w);
+    return k?.phase.folge[k.index];
+  }
   /** Angriff beginnen: Nahkämpfer treffen sofort, Fernkämpfer und Monster holen erst aus */
   private angriff(w: Wesen, z: Wesen): void {
     const A = this.waffe(w); if (w.held && (A as Modus).schild) return; /* mit erhobenem Schild wird nicht angegriffen */
     const V2 = this.v2Von(w), tick = Boolean(w.kw || V2);
     if (tick && !this.aufTick) return; /* v2: Angriffe fallen auf einen Kampf-Tick (0,5 s) – sonst beim nächsten Tick */
     w.cdA = tick ? (V2 ? V2.ticks * KAMPF_TICK : A.takt) - this.dt / 2 : this.tickTakt() ? aufTicks(A.takt) - this.dt / 2 : A.takt; /* Spieltakt: auch ältere Gegner im ganzen Tick */ w.blick = Math.atan2(z.y - w.y, z.x - w.x); /* knapp unter dem vollen Takt: der nächste Angriff fällt genau auf seinen Tick */
+    const schritt = w.held ? undefined : this.kombiBeginnen(w);
+    if (schritt?.ticks) w.cdA = schritt.ticks * KAMPF_TICK - this.dt / 2;
     if (w.boss) w.boss.angriffe++; /* Boss-Baukasten: Ansagen nach so vielen Grundangriffen */
     const aus0 = tick ? 0 /* v2: kein Ausholen */ : w.held ? (A.art === "nah" ? 0 : K.AUSHOLEN_FERN) : (A as { aushol: number }).aushol, aus = aus0 > 0 && this.tickTakt() ? aufTicks(aus0) : aus0; /* Spieltakt: Ausholen ganze Ticks (mindestens 1) */
     if (aus > 0) { w.aushol = aus; w.ausholZiel = z.id; w.pfad = []; this.ev.push({ a: w.held ? "anlegen" : "aushol", id: w.id, t: aus }); } /* Monster: sichtbare Warnung; Helden: die Schuss- oder Heilbewegung beginnt */
     else { const n = this.hiebeVon(w); for (let i = 0; i < n; i++) this.ausloesen(w, z); } /* Doppelhieb (BossPhase.hiebe): mehrere Treffer in einem Tick */
   }
   /** Treffer je Grundangriff: 1, beim Boss nach seiner Phase (BossPhase.hiebe) */
-  private hiebeVon(w: Wesen): number { if (!w.boss) return 1; const B = BOSSE[w.typ], P = B && B.phasen[w.boss.phase]; return Math.max(1, Math.min(5, Math.floor((P && P.hiebe) || 1))); }
+  private hiebeVon(w: Wesen): number { const n = this.kombiVon(w)?.hiebe; if (n) return n; if (!w.boss) return 1; const B = BOSSE[w.typ], P = B && B.phasen[w.boss.phase]; return Math.max(1, Math.min(5, Math.floor((P && P.hiebe) || 1))); }
   private ausloesen(w: Wesen, z: Wesen): void {
     const A = this.waffe(w);
-    const b = ANGRIFFSCLIPS.waehle(w, w.kw?.waffe.clipWaffe, w.held ? undefined : w.typ, w.boss?.phase)
+    const kombi = this.kombiVon(w);
+    const b = kombi?.clip ?? ANGRIFFSCLIPS.waehle(w, w.kw?.waffe.clipWaffe, w.held ? undefined : w.typ, w.boss?.phase)
       ?? (w.kw ? w.kw.waffe.bewegung : MONSTER[w.typ] && MONSTER[w.typ].bewegung);
     this.ev.push(b ? { a: "hieb", id: w.id, b } : { a: "hieb", id: w.id });
     if (A.art === "heil") { if (z.team === w.team && abstand(w, z) <= A.reich + 1) this.heilen(z, A.schaden[0] + this.zf() * (A.schaden[1] - A.schaden[0]), w); return; }
     if (z.tot || !this.inReich(w, z, A, true)) return; // wer inzwischen weg ist, wird nicht getroffen
     const sp = w.held && w.kw && w.spezMark ? this.spezialNehmen(w, z) : undefined;
-    const M = w.held && !w.kw ? (A as Modus) : null, spec: Spec = { ...(sp ? { spezial: sp } : {}), grund: A.schaden[1] * (w.held || this.eigeneWerte ? 1 : STAERKE.schaden), min: A.schaden[0] * (w.held || this.eigeneWerte ? 1 : STAERKE.schaden), art: A.art as Schadensart, wucht: Boolean(M && M.wucht), untot: M ? M.untot : 0, mal: w.typ === "kopfgeldjaeger" && !w.kw ? K.MAL.plus : 0 }; /* v1: keine Zusatzwirkungen der alten Helden */
+    const M = w.held && !w.kw ? (A as Modus) : null, spec: Spec = { ...(kombi ? { kombi } : {}), ...(sp ? { spezial: sp } : {}), grund: A.schaden[1] * (w.held || this.eigeneWerte ? 1 : STAERKE.schaden), min: A.schaden[0] * (w.held || this.eigeneWerte ? 1 : STAERKE.schaden), art: kombi?.art ?? A.art as Schadensart, wucht: Boolean(M && M.wucht), untot: M ? M.untot : 0, mal: w.typ === "kopfgeldjaeger" && !w.kw ? K.MAL.plus : 0 }; /* v1: keine Zusatzwirkungen der alten Helden */
     if (w.held && A.art !== "nah") { spec.nach = w.typ === "kopfgeldjaeger" && w.modus === 0 && !w.kw ? "durchbrechen" : ""; this.schuss(w, z, z, (A as Modus).flug || 14, spec, A.art === "magie" ? "blitz" : (w.kw && w.kw.waffe.geschoss) || "bolzen"); return; } /* die Art des Geschosses geht an alle Zuschauer (Pfeil oder Bolzen nach der Waffe) */
     const n = this.treffen(w, z, spec); if (n > 0 && !z.tot && !w.kw) this.nachTreffer(w, z, w.typ === "schildwaechter" ? (w.modus === 0 ? "festnageln" : "schildhieb") : w.typ === "assassine" && w.modus === 0 ? "dolch" : w.typ === "elementarist" ? "rueckstoss" : "");
   }
@@ -647,6 +697,7 @@ export class Sim {
       if (!w.held && MONSTER[w.typ].brut && w.wach) this.brueten(w, MONSTER[w.typ].brut!); /* Bosse, die Hilfe rufen */
       if (!w.held) {
         if (ziel && this.weltZeit && !this.darf(w, ziel)) { ziel = undefined; w.zielId = 0; w.pfad = []; } /* Einzelkampf: der Held kämpft schon mit einem anderen */
+        if (!ziel && w.lp >= w.max && MONSTER[w.typ].phasen) this.kombis.delete(w);
         const D = MONSTER[w.typ]; if (w.spottT > 0) { const s = this.nach(w.spottId); if (s && !s.tot) { ziel = s; w.zielId = s.id; } }
         if (w.vergraben || w.auftauchen) { this.grabSchritt(w, D); continue; } /* Sand-Auftauchen (#102) */
         if (D.friedlichBei) { if (ziel && ziel.held && (ziel.schalterAn || []).includes(D.friedlichBei)) { ziel = undefined; w.zielId = 0; w.wach = false; w.pfad = []; } } /* Glocke (#102) */

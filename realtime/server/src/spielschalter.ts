@@ -1,3 +1,4 @@
+import { aufgabenPruefen, type Zeitaufgabe } from "./zeitaufgaben";
 import { readFileSync, statSync } from "node:fs";
 
 // Nur zusätzliche Sperren. Kein Schalter hebt Konto-, Welt- oder Etappenregeln auf.
@@ -9,7 +10,7 @@ type Funktion = keyof typeof standard;
 type Schalter = Readonly<Record<Funktion, boolean>>;
 type Boni = { xpMal?: number; lohnMal?: number };
 type Ereignis = Boni & { von: number; bis: number; text: string; pause: Funktion[] };
-type Plan = Schalter & { marktwertMax?: number; events?: Ereignis[] };
+type Plan = Schalter & { aufgaben?: Zeitaufgabe[]; marktwertMax?: number; events?: Ereignis[] };
 const bekannt = (k: unknown): k is Funktion => typeof k === "string" && Object.prototype.hasOwnProperty.call(standard, k);
 function objekt(v: unknown): v is Record<string, unknown> {
   return !!v && typeof v === "object" && !Array.isArray(v);
@@ -41,9 +42,10 @@ function ereignis(v: unknown): Ereignis {
 
 export function spielschalterPruefen(roh: unknown): Plan {
   if (!objekt(roh)) throw new Error("Objekt erwartet");
-  const wert: Record<Funktion, boolean> & { marktwertMax?: number; events?: Ereignis[] } = { ...standard };
+  const wert: Record<Funktion, boolean> & { aufgaben?: Zeitaufgabe[]; marktwertMax?: number; events?: Ereignis[] } = { ...standard };
   for (const [k, v] of Object.entries(roh)) {
-    if (k === "marktwertMax") {
+    if (k === "aufgaben") wert.aufgaben = aufgabenPruefen(v);
+    else if (k === "marktwertMax") {
       if (typeof v !== "number" || !Number.isSafeInteger(v) || v < 1 || v > 100_000_000_000)
         throw new Error("Ungültiger Auftragswert");
       wert.marktwertMax = v;
@@ -80,7 +82,7 @@ function laden(datei: string, jetzt: number): Plan {
 
 // Zeitgrenzen auch innerhalb der fünf Sekunden beachten. Ein Event kann nur zusätzlich sperren.
 export function spielschalter(datei = process.env.SPIELSCHALTER_DATEI || "spielschalter.json", jetzt = Date.now()):
-    Schalter & Boni & { marktwertMax?: number; eventText?: string } {
+    Schalter & Boni & { aufgaben?: Zeitaufgabe[]; marktwertMax?: number; eventText?: string } {
   const plan = laden(datei, jetzt);
   if (!plan.events) return plan;
   const { events, ...aktiv } = plan;

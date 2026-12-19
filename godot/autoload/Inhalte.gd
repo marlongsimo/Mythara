@@ -117,7 +117,31 @@ func _manifest_fehler(man: Dictionary, lokal: bool) -> String:
 		namen[p["name"]] = true
 	return ""
 
+# Eine zufällige Gruppe je Installation. Keine Geräte-ID und keine Übertragung.
+const GRUPPE := "user://inhalte/gruppe.json"
+func _gruppe() -> int:
+	var wert = _json_lesen(GRUPPE)
+	if _nummer(wert) and wert < 100:
+		return int(wert)
+	var zufall := RandomNumberGenerator.new()
+	zufall.randomize()
+	var gruppe := zufall.randi_range(0, 99)
+	var f := FileAccess.open(GRUPPE, FileAccess.WRITE)
+	if not f or not f.store_string(str(gruppe)):
+		return 100
+	f.close()
+	return gruppe
+
 func _manifest_pfad(zeiger: Dictionary) -> String:
+	# Frühere Apps kennen nur manifest und manifest_v2. Teilfreigaben müssen exklusiv sein.
+	if zeiger.has("manifest_v3") or zeiger.has("rollout"):
+		var anteil = zeiger.get("rollout")
+		if not _nummer(anteil) or anteil > 100:
+			return ""
+		if anteil < 100 or zeiger.has("manifest_v3"):
+			if zeiger.has("manifest") or zeiger.has("manifest_v2") or zeiger.has("rollback"):
+				return ""
+			return zeiger.manifest_v3 if zeiger.get("manifest_v3") is String else ""
 	var pfad = zeiger.get("manifest_v2", zeiger.get("manifest"))
 	return pfad if pfad is String else ""
 
@@ -265,6 +289,9 @@ func _aktualisieren(frage: Callable) -> void:
 	var zeiger = JSON.parse_string(z["text"])
 	if not (zeiger is Dictionary) or _manifest_pfad(zeiger).is_empty() or not zeiger.get("version") is String:
 		letzter_fehler = "Zeiger unlesbar"
+		return
+	if zeiger.get("rollout", 100) < 100 and _gruppe() >= int(zeiger.rollout):
+		phase("gestaffelt")
 		return
 	var ist := version if not version.is_empty() else basis_version
 	if String(zeiger.get("version", "")) == ist and not ist.is_empty():

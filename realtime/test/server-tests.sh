@@ -11,6 +11,11 @@ TESTS=(
   bossangriffe
   angriffsclips
   kampfrezepte
+  kampfphasen
+  welt-zusatz
+  zeitaufgaben
+  gegenstaende-angebote
+  inhaltswerkstatt
   quest-ablauf-daten
   gegenstaende-register
   fenster_seiten

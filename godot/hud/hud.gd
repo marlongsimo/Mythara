@@ -4,6 +4,7 @@ extends Skala
 ## Liest nur Spielzustand-Signale; Aktionen nur über Netz.* und Einstellungen.*. Besitzer: HUD.
 
 
+var lernen = preload("res://hud/lernwege.gd").new()
 var _lp := 0.0
 var _lp_max := 1.0
 var _ap := 1.0
@@ -31,6 +32,8 @@ func _ready() -> void:
 	entwurf_hoehe = 923.0
 	super._ready()
 	theme = Riftmere.theme()
+	lernen.add_to_group("dauer")
+	add_child(lernen)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var ueber := Control.new()
 	ueber.set_script(load("res://hud/ueberkopf.gd"))
@@ -609,6 +612,7 @@ func fenster_oeffnen(datei: String, schluessel := "", daten = null) -> void:
 	Ton.fenster(true)
 	var skript: GDScript = load(pfad)
 	var inh: Control = skript.new()
+	lernen.ereignis("fenster", sk)
 	if daten != null and "daten" in inh:
 		inh.daten = daten
 	if inh is RFenster:

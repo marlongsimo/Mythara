@@ -1,0 +1,7 @@
+{
+  "klinge": { "vorlage": "ritterschwert", "waffe": { "ticks": 4, "reich": 1.5 }, "bewegung": "hieb1h" },
+  "kurzbogen": { "vorlage": "jagdbogen", "bewegung": "bogen", "zweihand": true },
+  "zauberstab": { "vorlage": "hirtenstab", "bewegung": "zauber_stab" },
+  "schild": { "vorlage": "rundschild", "abwehr": { "nah": 6, "fern": 6, "magie": -1 } },
+  "lederruestung": { "vorlage": "lederpanzer" }
+}

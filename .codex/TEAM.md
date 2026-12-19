@@ -1,6 +1,6 @@
 # Riftmere · Übergabe
 
-Basis ist `feature/realtime-engine` bei `0820a251`. Die sechs Rollen haben vier Ausbaustufen für die Umstellung
+Basis ist `feature/realtime-engine` bei `0820a251`. Die sechs Rollen haben fünf Ausbaustufen für die Umstellung
 auf konfigurierbare Inhalte und kontrollierte Updates lokal umgesetzt.
 
 | Bereich | Verantwortlich | Stand |
@@ -37,3 +37,12 @@ in `godot/ci/INHALTE.md` und `godot/ci/ROLLBACK.md`.
 Vor Freigabe vollständige Modelle und Ton erzeugen, die echte Paketablage samt
 bedingtem Schreiben in einer Testumgebung und alle vier Plattformen prüfen.
 Kein automatischer Upload. Keine Migration von Spielständen vorgenommen.
+
+## Fünfte Ausbaustufe
+
+Kampfphasen und Effekte, Waffenarchetypen und Angebote, Weltzusätze, Zeitaufgaben,
+Lernmenüs und gestaffelte Freigaben sind lokal integriert. Beispiele, Grenzen und
+Auslieferungswege stehen in `godot/ci/STUFE5.md`. Keine Produktivfreigabe und
+keine gemessene 98-Prozent-Quote. Die nächste App-Version bündelt die neuen
+Freigabe-, Clip- und Menüfunktionen. Vor dem Ausrollen alle vier Geräteklassen,
+echte R2-Zugriffe und alte Clients mit den endgültigen Build-Grenzen prüfen.

@@ -7,14 +7,33 @@
 <style>
 *{box-sizing:border-box}body{background:#101f23;color:#f8eedb;font:16px/1.5 system-ui;margin:4vh auto;width:min(95%,960px)}
 h1{font:36px Georgia}small,h1{color:#ebc588}section{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin:20px auto}
-input,textarea,button{background:#193338;color:inherit;padding:10px;border:1px solid #467074;border-radius:6px;font:inherit;max-width:100%}
+input,textarea,select,button{background:#193338;color:inherit;padding:10px;border:1px solid #467074;border-radius:6px;font:inherit;max-width:100%}
 button{color:#132827;background:#ebc588;cursor:pointer}button:disabled{opacity:.5;cursor:default}
 label{display:grid;grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr);gap:12px;padding:12px 0;border-bottom:1px solid #30484d;overflow-wrap:anywhere;align-items:center}
 input[type=checkbox]{justify-self:start;accent-color:#ebc588;width:24px;height:24px}textarea{resize:vertical;width:100%}
 #suche{flex:1;min-width:180px}output{color:#96d8c3}
+summary{cursor:pointer;color:#ebc588;font-weight:bold}details{padding:18px;border:1px solid #467074;border-radius:8px;margin-bottom:32px}
+@media(max-width:600px){label{grid-template-columns:1fr}}
 </style>
 <small>RIFTMERE &nbsp; / &nbsp; WERKSTATT</small>
 <h1>Inhalte bearbeiten</h1>
+<details>
+<summary>Neue Waffe mit Angriffsfolge und Verkaufsstelle anlegen</summary>
+<p>Wähle die drei aktuellen Dateien aus <code>realtime/shared</code> gemeinsam aus. Der Entwurf ergänzt die vorhandenen Einträge. Vor der Übernahme die IDs, den Preis und die Clips an den Zielmodellen prüfen.</p>
+<form id="waffe">
+<label>gegenstaende_neu.json, gegenstaende_angebote.json und angriffsclips.json<input id="register" type="file" accept=".json" multiple required></label>
+<label>Neue ID<input id="wid" placeholder="mondstahl" pattern="[a-z][a-z0-9_]*" maxlength="64" required></label>
+<label>Anzeigename<input id="wname" maxlength="60" required></label>
+<label>Beschreibung<input id="wtext" maxlength="300" required></label>
+<label>Archetyp<select id="wart"><option value="klinge">Klinge</option><option value="kurzbogen">Kurzbogen</option><option value="zauberstab">Zauberstab</option></select></label>
+<label>Angriffsstärke<input id="wzahl" type="number" min="0" max="10000" required></label>
+<label>Clips in Reihenfolge, mit Komma getrennt<input id="wclips" placeholder="hieb1h, stich" required></label>
+<label>Laden-ID<input id="wladen" value="waffen" pattern="[a-z][a-z0-9_]*" required></label>
+<label>Preis in Splittern<input id="wpreis" type="number" min="1" max="2147483647" required></label>
+<section><button>Entwurf prüfen</button><button type="button" id="patch" disabled>Git-Patch speichern</button></section>
+<output id="vorschau" aria-live="polite"></output>
+</form>
+</details>
 <p>Öffne eine JSON-Datei für Quests, Kampf, Hilfe oder Events. Die Datei bleibt auf deinem Gerät. Suche nach einer ID, einem Feld oder einem Text.</p>
 <section><input type="file" id="datei" accept=".json" aria-label="JSON öffnen"><button id="speichern" disabled>Kopie speichern</button><button id="reset" disabled>Zurücksetzen</button></section>
 <section><input type="search" id="suche" placeholder="Feld oder Inhalt suchen" aria-label="Suchen"><button id="vorher" disabled>Zurück</button><button id="weiter" disabled>Weiter</button></section>
@@ -95,9 +114,61 @@ el("reset").onclick=()=>{if(confirm("Alle Änderungen verwerfen?"))laden(quelle)
 el("speichern").onclick=()=>{
   if(!el("werte").reportValidity())return;
   const indent=quelle.match(/\n([ \t]+)"/)?.[1]||0;
-  const a=document.createElement("a");
-  a.href=URL.createObjectURL(new Blob([JSON.stringify(daten,null,indent)+(quelle.endsWith("\n")?"\n":"")],{type:"application/json"}));
-  a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000);
+  herunterladen(name,JSON.stringify(daten,null,indent)+(quelle.endsWith("\n")?"\n":""));
 };
+function herunterladen(dateiname,inhalt,typ="application/json"){
+  const a=document.createElement("a");
+  a.href=URL.createObjectURL(new Blob([inhalt],{type:typ}));
+  a.download=dateiname;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000);
+}
+function ergaenzen(tabellen,w){
+  const [artikel,angebot,angriff]=tabellen;
+  const objekt=x=>x!==null&&typeof x==="object"&&!Array.isArray(x);
+  if(![artikel,angebot,angriff,angriff?.waffen,angriff?.gegner,angriff?.bossphasen].every(objekt))
+    throw Error("Falsche Tabellenstruktur");
+  const {id,laden,clips,archetyp}=w;
+  if(![id,laden].every(k=>/^[a-z][a-z0-9_]*$/.test(k)&&!(k in Object.prototype)))throw Error("Ungültige ID");
+  if(id in artikel||id in angriff.waffen)throw Error("ID im Zusatzregister bereits belegt");
+  if(!w.name||!w.text||clips.length>32||!clips.length||!clips.every(c=>/^[a-zA-Z0-9][a-zA-Z0-9_-]{0,79}$/.test(c)))
+    throw Error("Name, Beschreibung oder Clipfolge ungültig");
+  const feld={klinge:"staerke",kurzbogen:"fernStaerke",zauberstab:"magieStaerke"}[archetyp];
+  if(!feld||!Number.isInteger(w.staerke)||w.staerke<0||w.staerke>10000||!Number.isSafeInteger(w.preis)||w.preis<1)
+    throw Error("Wertebereich prüfen");
+  const waren=angebot[laden]??[];
+  if(!Array.isArray(waren)||waren.some(x=>x.g===id))throw Error("Angebot unzulässig oder doppelt");
+  artikel[id]={archetyp,name:w.name,text:w.text,waffe:{[feld]:w.staerke}};
+  angebot[laden]=[...waren,{g:id,preis:w.preis}];
+  angriff.waffen[id]={modus:"folge",clips};
+}
+function differenz(datei,alt,neu){
+  const pfad="realtime/shared/"+datei;
+  const zeilen=alt.replace(/\n$/,"").split("\n"),aus=JSON.stringify(neu,null,2).split("\n");
+  return ["--- a/"+pfad,"+++ b/"+pfad,"@@ -1,"+zeilen.length+" +1,"+aus.length+" @@",
+    ...zeilen.map(x=>"-"+x),...(alt.endsWith("\n")?[]:["\\ No newline at end of file"]),...aus.map(x=>"+"+x)].join("\n")+"\n";
+}
+let entwurf="",revision=0;
+function verwerfen(){
+  revision++;entwurf="";el("patch").disabled=true;el("vorschau").textContent="";
+}
+el("waffe").oninput=verwerfen;
+el("waffe").onsubmit=async e=>{
+  e.preventDefault();verwerfen();
+  const nr=revision;
+  const dateien=["gegenstaende_neu.json","gegenstaende_angebote.json","angriffsclips.json"];
+  const files=Array.from(el("register").files);
+  try{
+    if(files.length!==3||!dateien.every(n=>files.some(f=>f.name===n)))throw Error("Bitte alle drei genannten Dateien auswählen");
+    const alt=await Promise.all(dateien.map(n=>files.find(f=>f.name===n).text()));
+    if(revision!==nr)return;
+    const tabellen=alt.map(s=>JSON.parse(s));
+    const w={id:el("wid").value,name:el("wname").value.trim(),text:el("wtext").value.trim(),archetyp:el("wart").value,
+      staerke:el("wzahl").valueAsNumber,preis:el("wpreis").valueAsNumber,laden:el("wladen").value,clips:el("wclips").value.split(",").map(x=>x.trim())};
+    ergaenzen(tabellen,w);
+    entwurf=dateien.map((n,i)=>differenz(n,alt[i],tabellen[i])).join("");
+    el("vorschau").textContent=w.name+" · "+w.id+" · Stärke "+w.staerke+" · "+w.clips.join(" → ")+" · "+w.preis+" Splitter bei "+w.laden+". Entwurf mit drei Dateien. Grundbestand und Modellclips im Projekt prüfen.";
+    el("patch").disabled=false;
+  }catch(err){if(nr===revision)el("vorschau").textContent=err.message}
+};
+el("patch").onclick=()=>{if(entwurf)herunterladen(el("wid").value+".patch",entwurf,"text/plain")};
 </script>
 </html>

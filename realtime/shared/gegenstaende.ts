@@ -5,6 +5,7 @@
  * Magie: Magische Genauigkeit und Schadensbereich. Schild und Rüstung: Verteidigungsboni je Angriffsart.
  * Startausrüstung bewusst schwach, aber klar verschieden: Upgrades sollen sich deutlich bemerkbar machen, die Heldenwerte zählen von Anfang an.
  */
+import archetypen from "./gegenstaende_archetypen.json";
 import neueDaten from "./gegenstaende_neu.json";
 import { neueGegenstaende } from "./gegenstaende_register";
 import { etappeIrgendwo } from "./etappen";
@@ -1075,4 +1076,5 @@ GEGENSTAENDE.schiffsbeschlaege = { id: "schiffsbeschlaege", name: "Schiffsbeschl
 }
 
 // Nach allen Vorlagen, ihren Balancing- und Bildkorrekturen registrieren.
-Object.assign(GEGENSTAENDE, neueGegenstaende(neueDaten, GEGENSTAENDE, PASSIVE, SELTENHEITEN));
+export const NEUE_GEGENSTAENDE = neueGegenstaende(neueDaten, GEGENSTAENDE, PASSIVE, SELTENHEITEN, archetypen);
+Object.assign(GEGENSTAENDE, NEUE_GEGENSTAENDE);

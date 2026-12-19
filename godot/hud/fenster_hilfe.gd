@@ -39,6 +39,10 @@ func _ready() -> void:
 func _inhalt() -> Array:
 	var teile := []
 	if _index < 0:
+		var hud := GhHilfe.hud_von(self)
+		if hud != null and hud.get("lernen") != null and not hud.lernen.buch.is_empty():
+			teile.append({"art":"knopf","id":"lernen","stil":"haupt","text":"Spiel lernen | Learn to play"})
+			teile.append({"art":"trenner"})
 		for i in _seiten.size():
 			teile.append({"art": "knopf", "id": str(i), "text": _seiten[i].titel})
 		return teile
@@ -60,6 +64,12 @@ func _inhalt() -> Array:
 
 func knopf(kid: String, _zu_nachher: bool) -> void:
 	match kid:
+		"lernen":
+			var hud := GhHilfe.hud_von(self)
+			if hud != null:
+				schliessen.emit()
+				hud.fenster_oeffnen.call_deferred("lernmenue", "lernmenue")
+			return
 		"inhalt": _index = -1
 		"weiter": _index = mini(_index + 1, _seiten.size() - 1)
 		"vor": _index = maxi(0, _index - 1)

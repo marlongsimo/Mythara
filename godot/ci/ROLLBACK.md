@@ -1,6 +1,6 @@
 # Einen früheren Inhaltsstand wiederherstellen
 
-Der manuelle Workflow **Godot Inhalte zurücksetzen** stellt jeweils eine Plattform um. Er ändert ausschließlich `godot/<plattform>/aktuell.json`. App-Code, Spielstände und Server bleiben unverändert. Prüfe deshalb zuerst, ob der Zielstand zum laufenden Server und den installierten App-Builds passt.
+Der manuelle Workflow **Godot Inhalte prüfen, erweitern oder zurücksetzen** stellt jeweils eine Plattform um. Er ändert ausschließlich `godot/<plattform>/aktuell.json`. App-Code, Spielstände und Server bleiben unverändert. Prüfe deshalb zuerst, ob der Zielstand zum laufenden Server und den installierten App-Builds passt.
 
 1. Ermittle die vollständige Zielversion aus einem früheren erfolgreichen und freigegebenen Veröffentlichungslauf für diese Plattform. Verwende nur unveränderte Versionsordner. R2 speichert kein gesondertes Freigaberegister. Die Prüfung der ursprünglichen Freigabe erfolgt anhand des Laufprotokolls.
 2. Wähle in GitHub Actions den Workflow und den Branch `feature/realtime-engine`. Wähle die Plattform und trage die frühere Version in `ziel` ein. Lass `freigabe` leer. Der Trockenlauf liest die Pakete aus R2 und schreibt nichts. Der Workflow muss auch im Standardbranch vorhanden sein, damit GitHub ihn manuell anbietet.
