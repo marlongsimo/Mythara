@@ -71,3 +71,32 @@ Vor der Freigabe [Anleitung](../hetzner/inhalte/README.md) verwenden. Zuerst nur
 danach Testdatenbank mit dauerhaften Spielständen und echte Android- und iOS-Geräte prüfen.
 Messziel vor dem Basis-Build entscheiden. Kein Live-Deployment, kein R2-Schreibtest
 und keine gemessene Quote für Updates ohne App-Build.
+
+## Dedizierte Admin-Welt und TestFlight
+
+Alle sechs Rollen beteiligt. [Serverinstallation](https://github.com/marlongsimo/Mythara/actions/runs/50547790252)
+auf rift@admin mit Stand 92e0ab66 bestätigt. Riftmere 1 blieb auf b0a6a0a5.
+Die vorherige Einschätzung zur Vorschau ist überholt. Die Testwelt ist /admin.
+Der Prozess behält sein Supabase-Projekt und den Dienstschlüssel. Nur rpg_admin_stand
+ist über den gefilterten Datenbankzugriff beschreibbar. Bei fehlender Rolle, Wahl
+oder fehlerhaftem Lesen bricht der Login ab. Beim Speichern wird die Rolle neu geprüft.
+Keine sofortige Sitzungstrennung bei Rollenentzug voraussetzen. Ein separater
+Datenbankbenutzer wäre eine weitere Schutzebene. Alte Clients auf /r1 bleiben unverändert.
+
+Der vollständige Lauf bestand 274 Einträge (267 verschiedene Tests), ohne Nachläufe.
+Der neue Test protokolliert die Datenbankzugriffe einschließlich negativer Fälle.
+320 Godot-Skripte fehlerfrei geladen. Der Test für Laden und Bank benötigt POSITION_APP=1
+ausschließlich am simulierten Testserver. Im ausgelieferten Prozess ist der Schalter aus.
+
+Apple lehnte die veraltete Version 2.0 in Build 125 ab.
+[Version 2.2, Build 126](https://github.com/marlongsimo/Mythara/actions/runs/50550418927)
+aus Commit 0f464bf3b wurde erfolgreich hochgeladen. [Alle 50 Pakete](https://github.com/marlongsimo/Mythara/actions/runs/50552614538)
+aus godot/admin-test/ios/20261219230742 wurden erneut direkt von R2 geprüft.
+Keine Veröffentlichung im App Store, keine Änderung des regulären Paketzeigers.
+Der Testkanal gilt für diese gesamte App. Nur die Admin-Welt für Testaktionen auswählen.
+Echte Geräte und ein angemeldetes Administratorkonto sind noch nicht abgenommen.
+Optionale Werkstatt auf Port 8975, Messdienst und automatische Rückkehr bleiben aus.
+Den Ablauf für Folgeupdates beschreibt [die Betriebsanleitung](../hetzner/inhalte/README.md).
+
+[App Store Connect](https://github.com/marlongsimo/Mythara/actions/runs/50552617792)
+bestätigte Build 126 als VALID. Testgruppen und App-Store-Freigabe wurden nicht geändert.

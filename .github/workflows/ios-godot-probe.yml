@@ -1,6 +1,6 @@
 # Godot-Probe (Waldmark) für das iPhone: baut godot auf einem Mac von GitHub, exportiert das Xcode-Projekt mit Godot,
 # signiert über den App-Store-Connect-API-Schlüssel und lädt zu TestFlight hoch. Standard: EIGENE App „Riftmere Probe“ (eigene Bundle-ID).
-# Für die echte App: bundle_id=de.riftmere.app, app_name=Riftmere, version höher als die App-Store-Version (2.0); dann bekommt sie das
+# Für die echte App: bundle_id=de.riftmere.app, app_name=Riftmere, version aus dem letzten erfolgreichen TestFlight-Lauf (aktuell 2.2) oder höher als die freigegebene App-Store-Version; dann bekommt sie das
 # bisherige App-Symbol (app/ios/…/AppIcon). Nur TestFlight, keine Einreichung zur Prüfung. Von Hand starten: Actions → „iOS Godot-Probe“ → Run workflow.
 # Secrets wie bei ios-app.yml: APPLE_TEAM_ID, ASC_KEY_ID, ASC_ISSUER_ID, ASC_KEY_P8. In App Store Connect muss ein App-Eintrag
 # „Riftmere Probe“ mit der unten genannten Bundle-ID existieren.
@@ -22,7 +22,7 @@ on:
         description: "Anzeigename unter dem Symbol (echte App: Riftmere)"
         default: "Riftmere Probe"
       version:
-        description: "Versionsnummer (echte App: höher als die im App Store, z. B. 2.0)"
+        description: "Versionsnummer (echte App: offene TestFlight-Version verwenden, zuletzt 2.2)"
         default: "0.1"
       pruefbuild:
         description: "Debug-HUD aus (Export-Merkmal pruefbuild): ja / nein / auto (auto = ja bei de.riftmere.app, sonst nein)"
