@@ -19,7 +19,8 @@ import { appSteuerung } from "./appsteuerung";
 import { werkstattAnfrage } from "./werkstatt";
 import { ANPASSUNG_MELDUNGEN } from "../../shared/config";
 import { ANPASSUNG_MELDUNGEN_LAEDEN } from "../../shared/laeden";
-for (const m of [...ANPASSUNG_MELDUNGEN, ...ANPASSUNG_MELDUNGEN_LAEDEN]) console.warn("Anpassung:", m.pfad, "–", m.text.split(" | ")[0]); /* Werkstatt-Anpassungen: Fehler und Warnungen ins Log */
+import { ANPASSUNG_MELDUNGEN_REGELN } from "../../shared/regeln";
+for (const m of [...ANPASSUNG_MELDUNGEN, ...ANPASSUNG_MELDUNGEN_LAEDEN, ...ANPASSUNG_MELDUNGEN_REGELN]) console.warn("Anpassung:", m.pfad, "–", m.text.split(" | ")[0]); /* Werkstatt-Anpassungen: Fehler und Warnungen ins Log */
 import { SERVER_KANN } from "./auftrag";
 import { SPEZ_ALLE_S, SPEZ_PLUS, istSpezial } from "../../shared/spezial";
 import { wirkungenAktiv } from "../../shared/wirkungen";

@@ -13,9 +13,9 @@
 process.env.JAGD = "an"; process.env.ANKERHOLM = "0"; process.env.ETAPPE2_WELTEN = "alle"; /* Laden der Jagdmeisterin: Handschuhe brauchen Etappe 2 */
 import { build } from "esbuild"; import { tmpdir } from "node:os"; import { join } from "node:path"; import { unlinkSync } from "node:fs";
 const datei = join(tmpdir(), `riftmere-jagd-${process.pid}.mjs`);
-await build({ stdin: { contents: 'export * as J from "./shared/jagd"; export * as S from "./server/src/jagd"; export * as I from "./server/src/inventar"; export * as QB from "./shared/questbau"; export { MONSTER } from "./shared/config"; export { heldenlevel } from "./shared/kampfwerte"; export { Sim } from "./shared/sim"; export { KARTEN } from "./shared/karten"; export { kampfwerte, NULL_XP } from "./shared/kampfwerte"; export { startAusruestung } from "./shared/gegenstaende";',
+await build({ stdin: { contents: 'export * as J from "./shared/jagd"; export * as RG from "./shared/regeln"; export * as AK from "./server/src/aktionen"; export * as AN from "./shared/anpassung"; export * as S from "./server/src/jagd"; export * as I from "./server/src/inventar"; export * as QB from "./shared/questbau"; export { MONSTER } from "./shared/config"; export { heldenlevel } from "./shared/kampfwerte"; export { Sim } from "./shared/sim"; export { KARTEN } from "./shared/karten"; export { kampfwerte, NULL_XP } from "./shared/kampfwerte"; export { startAusruestung } from "./shared/gegenstaende";',
   resolveDir: new URL("..", import.meta.url).pathname, loader: "ts" }, bundle: true, platform: "node", format: "esm", outfile: datei, logLevel: "error" });
-const { J, S, I, QB, MONSTER, heldenlevel, Sim, KARTEN, kampfwerte, NULL_XP, startAusruestung } = await import(datei); unlinkSync(datei);
+const { J, RG, AK, AN, S, I, QB, MONSTER, heldenlevel, Sim, KARTEN, kampfwerte, NULL_XP, startAusruestung } = await import(datei); unlinkSync(datei);
 let f = 0; const check = (ok, t) => { console.log((ok ? "✓ " : "✗ ") + t); if (!ok) f++; return ok; };
 const DB = {}, sb = async (pfad) => { if (pfad.startsWith("/rest/v1/rpg_held?")) { const u = /user_id=eq\.([^&]+)/.exec(pfad)[1]; return DB[u] ? [DB[u]] : []; } return null; };
 const laden = async (u, inv = {}) => { DB[u] = { waffe: "schwert", quests: {}, inventar: { angelegt: {}, rucksack: [], v: 3, ...inv } }; return I.inventarLaden(sb, u); };
@@ -101,5 +101,27 @@ console.log("\nLaden der Jagdmeisterin (Nutzer 16.12.)");
     check(I.anzahlVon("ladi", "haende_magie") === 1 && I.jagdVon("ladi").marken === 5 && letzte("ladi", "gekauft"), "Kauf: Magie-Handschuhe im Rucksack, 20 Marken weg (5 bleiben)");
     S.jagdKaufen("ladi", "test_tafel", "haende_staerke", { x: 104, y: 100 }); check(/brauchst du 20 Jagdmarken – du hast 5/.test((letzte("ladi", "fehler") || {}).fehler || "") && I.anzahlVon("ladi", "haende_staerke") === 0 && I.jagdVon("ladi").marken === 5, "zu wenig Marken: kein Kauf, Marken bleiben");
     S.jagdKaufen("ladi", "test_tafel", "splitter", { x: 104, y: 100 }); check(/nicht/.test((letzte("ladi", "fehler") || {}).fehler || ""), "was nicht im Laden steht: abgelehnt"); } }
+
+console.log("\nFeste Angebote, neu würfeln (Wunsch des Nutzers 19.12.)");
+{ const W = { x: 100, y: 100 }, K = RG.REGELN.jagd.neuKosten; await laden("fest", { jagdmarken: 5 });
+  S.jagdTafel("fest", "test_tafel", W); const a1 = letzte("fest", "angebote"); S.jagdTafel("fest", "test_tafel", W); const a2 = letzte("fest", "angebote");
+  check(a1 && JSON.stringify(a1.angebote) === JSON.stringify(a2.angebote) && a1.neuKosten === K && a1.marken === 5, `zweimal an die Tafel: dieselben Angebote (Neuwürfeln kostet ${K}, Marken 5 dabei)`);
+  uhr += 3 * 60 * 60 * 1000; S.jagdVergessen(); S.jagdTafel("fest", "test_tafel", W); check(JSON.stringify(letzte("fest", "angebote").angebote) === JSON.stringify(a1.angebote), "auch Stunden später und nach dem Vergessen des Speichers im Server: dieselben");
+  const gespeichert = JSON.parse(JSON.stringify(I.inventarVon("fest"))); check(gespeichert.jagdAngebote && JSON.stringify(gespeichert.jagdAngebote.test_tafel) === JSON.stringify(a1.angebote), "die Angebote liegen im Inventar (überstehen einen Neustart ohne Migration)");
+  await laden("fest2", gespeichert); S.jagdTafel("fest2", "test_tafel", W); check(JSON.stringify(letzte("fest2", "angebote").angebote) === JSON.stringify(a1.angebote), "aus dem gespeicherten Stand geladen: dieselben Angebote");
+  await laden("kaputt", { jagdAngebote: { test_tafel: [{ nr: 1, typ: "gibtsnicht", n: 3 }], x: "quatsch" } }); check(!I.inventarVon("kaputt").jagdAngebote, "kaputte gespeicherte Angebote fallen beim Laden weg");
+  check(/näher/.test(S.jagdNeu("fest", "test_tafel", { x: 120, y: 100 }) || "") && I.jagdVon("fest").marken === 5, "neu würfeln nur an der Tafel");
+  const rn = S.jagdNeu("fest", "test_tafel", W); check(rn === null && I.jagdVon("fest").marken === 5 - K && letzte("fest", "angebote").angebote.every((x) => !a1.angebote.some((y) => y.typ === x.typ)), `neu gewürfelt: ${K} Marken weg, andere Arten (${letzte("fest", "angebote").angebote.map((x) => x.name).join(", ")})`);
+  const a3 = letzte("fest", "angebote").angebote; S.jagdTafel("fest", "test_tafel", W); check(JSON.stringify(letzte("fest", "angebote").angebote) === JSON.stringify(a3), "danach bleiben die neuen fest");
+  await laden("arm", { jagdmarken: K - 1 }); S.jagdTafel("arm", "test_tafel", W); const b1 = letzte("arm", "angebote").angebote;
+  check(new RegExp(`kostet ${K} Jagdmarken`).test(S.jagdNeu("arm", "test_tafel", W) || "") && I.jagdVon("arm").marken === K - 1, "zu wenige Marken: kein Neuwürfeln");
+  S.jagdWaehlen("fest", a3[0].nr); check(I.jagdVon("fest").stand && !I.inventarVon("fest").jagdAngebote, "angenommen: die gespeicherten Angebote sind weg");
+  check(/schon einen Jagdauftrag/.test(S.jagdNeu("fest", "test_tafel", W) || ""), "mit laufendem Auftrag: kein Neuwürfeln");
+  uhr += 60 * 60 * 1000 + 1; S.jagdAbbrechen("fest"); const vorher = msg.length; S.jagdTafel("fest", "test_tafel", W); check(msg.slice(vorher).some((m) => m.n === "fest" && m.angebote) && I.inventarVon("fest").jagdAngebote && I.inventarVon("fest").jagdAngebote.test_tafel.length === 3, "nach Annahme und Abbruch: frisch gewürfelt und wieder gespeichert");
+  const z = { art: "objekt", typ: "jagdtafel", id: "test_tafel" }, e = AK.aktionenFuer(z, I.inventarVon("arm")).liste;
+  check(e.length === 1 && e[0].tun.nachricht.t === "jagd" && e[0].tun.nachricht.tat === "neu" && e[0].tun.nachricht.id === "test_tafel" && e[0].text.includes(`${K} Jagdmarken`), `Aktionsmenü der Tafel: „${e[0] && e[0].text.split(" | ")[0]}“ (ohne App-Build)`);
+  S.jagdWaehlen("arm", b1[0].nr); check(AK.aktionenFuer(z, I.inventarVon("arm")).liste.length === 0, "mit laufendem Auftrag: kein Eintrag im Aktionsmenü");
+  const P = AN.anpassungPruefen("regeln", { jagd: { neuKosten: { wert: 7, ts: K } } }, RG.REGELN), F = AN.anpassungPruefen("regeln", { jagd: { gibts: { wert: 1, ts: 1 } }, wald: { x: { wert: 1, ts: 1 } } }, RG.REGELN);
+  check(P.ok && !F.ok && F.fehler.length === 2, "Kosten in der Werkstatt anpassbar (regeln.json jagd.neuKosten); unbekannte Felder und Bereiche fallen auf"); }
 
 console.log(f ? `\nJagdaufträge: ${f} FEHLER` : "\nJagdaufträge: alles in Ordnung"); process.exit(f ? 1 : 0);

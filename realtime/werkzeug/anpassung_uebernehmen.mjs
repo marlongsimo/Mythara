@@ -18,7 +18,7 @@ function abschnitt(src, id) { const m = new RegExp(`^(\\s+)${esc(id)}: \\{`, "m"
 function ersetzen(src, A, muster, neu) { const teil = src.slice(A.von, A.bis), treffer = [...teil.matchAll(muster)]; if (treffer.length !== 1) return null;
   const t = treffer[0]; return src.slice(0, A.von) + teil.slice(0, t.index) + neu(t) + teil.slice(t.index + t[0].length) + src.slice(A.bis); }
 let geaendert = 0; const vonHand = [];
-for (const [datei, quelle] of [["gegner", "shared/config.ts"], ["beute", "shared/config.ts"], ["laeden", "shared/laeden.ts"]]) {
+for (const [datei, quelle] of [["gegner", "shared/config.ts"], ["beute", "shared/config.ts"], ["laeden", "shared/laeden.ts"], ["regeln", "shared/regeln.ts"]]) {
   const jPfad = `${R}shared/anpassung/${datei}.json`, J = JSON.parse(readFileSync(jPfad, "utf8")); let src = readFileSync(R + quelle, "utf8"), uebrig = false;
   for (const [id, inhalt] of Object.entries(J)) { const A0 = abschnitt(src, id);
     const blaetter = []; const geh = (o, p) => { for (const [k, v] of Object.entries(o)) if (v && typeof v === "object" && "wert" in v && "ts" in v) blaetter.push([[...p, k], v]); else if (v && typeof v === "object") geh(v, [...p, k]); }; geh(inhalt, []);
@@ -26,6 +26,7 @@ for (const [datei, quelle] of [["gegner", "shared/config.ts"], ["beute", "shared
       if (A && datei === "gegner") { const feld = p[p.length - 1], vor = p.length > 1 ? `${esc(p[p.length - 2])}: \\{[^}]*?` : "";
         neu = ersetzen(src, A, new RegExp(`(${vor}\\b${esc(feld)}: )${esc(zahl(E.ts))}(?![0-9.])`, "g"), (t) => t[1] + zahl(E.wert)); }
       else if (A && datei === "beute") neu = ersetzen(src, A, new RegExp(`(g: "${esc(p[0])}"[^}]*?\\b${esc(p[1])}: )${esc(zahl(E.ts))}(?![0-9.])`, "g"), (t) => t[1] + zahl(E.wert));
+      else if (A && datei === "regeln") neu = ersetzen(src, A, new RegExp(`(\\b${esc(p[0])}: )${esc(zahl(E.ts))}(?![0-9.])`, "g"), (t) => t[1] + zahl(E.wert));
       else if (A && datei === "laeden") neu = ersetzen(src, A, new RegExp(`(g: "${esc(p[0])}", preis: )${esc(zahl(E.ts))}(?![0-9.])`, "g"), (t) => t[1] + zahl(E.wert));
       if (neu === null) { vonHand.push(`${datei}: ${pfad} (${zahl(E.ts)} → ${zahl(E.wert)})`); uebrig = true; continue; }
       src = neu; geaendert++; console.log(`übernommen ${datei}: ${pfad} ${zahl(E.ts)} → ${zahl(E.wert)}`);

@@ -36,8 +36,9 @@ await p.waitForTimeout(2500); const zwischen = buchungen.length; check(zwischen 
 check(/bleibt offen/.test(log) && fehlschlagen === 0, "Eine gescheiterte Buchung bleibt offen (Fehler im Server-Log) und wird später mitgebucht");
 await p.waitForTimeout(500); check(SIEGE.length === 1 && SIEGE[0].kampf === "speicher", "Sobald alle Gegner besiegt sind, trägt der Server den Sieg ein");
 await Promise.all([p.waitForURL((u) => !/kampf=/.test(u), { timeout: 20000 }), p.click("#ez-dorf-knopf")]); await p.waitForTimeout(500);
+const EP_SPEICHER = 8; /* 18.12.: die Kröten haben Kampfwerte (v2) und weniger LP – die alten EP richten sich nach den LP (vorher 52) */
 const summe = (liste, f) => liste.reduce((n, b) => n + f(b), 0), sp = buchungen.filter((b) => b.p_kampf === "weidenhain/speicher"), epT = summe(sp, (b) => b.p_ep.schildwaechter), epE = summe(sp, (b) => b.p_ep.lichtbringer || 0), sS = summe(sp, (b) => b.p_seelen);
-check(sp.length === buchungen.length && epT === 52 && epE === 0 && sS === gesammelt, `Alle Buchungen zusammen: Torvald ${epT} EP (kein Begleiter, ein Held je Spieler), ${sS} Seelensplitter (im Kampf gesammelt: ${gesammelt}) – nichts fehlt, nichts doppelt (${sp.length} Buchungen)`);
+check(sp.length === buchungen.length && epT === EP_SPEICHER && epE === 0 && sS === gesammelt, `Alle Buchungen zusammen: Torvald ${epT} EP (kein Begleiter, ein Held je Spieler), ${sS} Seelensplitter (im Kampf gesammelt: ${gesammelt}) – nichts fehlt, nichts doppelt (${sp.length} Buchungen)`);
 check(await p.evaluate(() => localStorage.getItem("ez_ep")) === JSON.stringify(WERTE.ep) && await p.evaluate(() => localStorage.getItem("ez_seelen")) === String(WERTE.seelen), "Zurück im Dorf zeigt das Spiel die Werte aus der Datenbank (" + JSON.stringify(WERTE) + ")");
 check(await p.evaluate(() => localStorage.getItem("ez_kampagnen")) === "0", "Weltkarte: Freischaltung kommt aus dem Konto (Weidenhain noch nicht geschafft)");
 await p.goto(KAMPF.replace("speicher", "muehle")); await p.waitForFunction(() => window.EZ && window.EZ.netz, null, { timeout: 30000 }); check(await p.evaluate(() => window.EZ.netz.art) === "server", "Nach dem Sieg im Speicher ist der Mühlgraben freigeschaltet");
@@ -59,5 +60,5 @@ check(f.length === 0, "Keine Fehler im Browser" + (f.length ? ": " + f.join(" | 
 await p.evaluate((t) => sessionStorage.setItem("fake_token", t), TOKEN); await p.goto(KAMPF.replace("speicher", "muehle")); await p.waitForFunction(() => window.EZ && window.EZ.zustand(), null, { timeout: 30000 }); await p.evaluate(BOT);
 const mu = () => buchungen.filter((b) => b.p_kampf === "weidenhain/muehle"); for (let i = 0; i < 240 && !mu().length; i++) await p.waitForTimeout(500);
 srv.kill("SIGKILL"); const gesichert = summe(mu(), (b) => b.p_ep.schildwaechter); await p.waitForTimeout(500);
-check(mu().length >= 1 && gesichert > 0 && WERTE.ep.schildwaechter >= 300 + 52 + gesichert, `Absturz mitten im Mühlgraben: ${gesichert} EP waren schon gebucht und sind sicher in der Datenbank`);
+check(mu().length >= 1 && gesichert > 0 && WERTE.ep.schildwaechter >= 300 + EP_SPEICHER + gesichert, `Absturz mitten im Mühlgraben: ${gesichert} EP waren schon gebucht und sind sicher in der Datenbank`);
 await br.close(); srv.kill(); sb.close(); if (fehler) console.log(log.slice(-1500)); console.log(fehler ? `\n${fehler} Prüfungen fehlgeschlagen` : "\nServerkampf und Gutschrift: alles in Ordnung"); process.exit(fehler ? 1 : 0);

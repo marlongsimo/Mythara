@@ -36,6 +36,17 @@ func _ready() -> void:
 	_pruef(N.bild_url("img/neu.webp") == "https://riftmere.de/img/neu.webp", "relativer Pfad")
 	_pruef(N.bild_url("https://riftmere.de/img/a.png") == "https://riftmere.de/img/a.png", "volle Adresse riftmere.de")
 	_pruef(N.bild_url("https://fremd.example/a.png") == "", "fremde Adresse: nicht laden")
+	# eigene Bilder aus dem Werkstatt-Reiter (#711): Name ohne eingebautes Bild → riftmere.de/img/echtzeit/start/<name>.webp
+	_pruef(N.bild_url("winterfest") == "https://riftmere.de/img/echtzeit/start/winterfest.webp", "unbekannter Name: Bild von riftmere.de/img/echtzeit/start")
+	_pruef(N.bild_url("a?b") == "" and N.bild_url("a:b") == "", "ungültiger Name: nicht laden")
+	var Dn: Dictionary = (Werte._daten() as Dictionary).duplicate(true)
+	Dn["neuigkeiten"]["bild_basis"] = "https://fremd.example/x"
+	Werte.setzen(Dn)
+	_pruef(N.bild_url("winterfest") == "", "Basis außerhalb von riftmere.de: nicht laden (Kristall)")
+	Dn["neuigkeiten"]["bild_basis"] = "https://riftmere.de/neu/"
+	Werte.setzen(Dn)
+	_pruef(N.bild_url("winterfest") == "https://riftmere.de/neu/winterfest.webp", "Basis nachladbar")
+	Werte.setzen(null)
 	var tr := TextureRect.new()
 	N.bild_setzen(tr, "rabe")
 	_pruef(tr.texture != null, "eingebautes Bild gesetzt")
