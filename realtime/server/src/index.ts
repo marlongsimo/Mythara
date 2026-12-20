@@ -9,6 +9,7 @@
  *
  * Geheime Schlüssel gehören ausschließlich in die Umgebung dieses Servers (SUPABASE_SERVICE_KEY), nie in den Browser.
  */
+import { morvathProbe } from "./morvath";
 import { zeitaufgaben } from "./inventar";
 import { eventErtrag, spielschalter } from "./spielschalter";
 import { createHash } from "node:crypto";
@@ -666,6 +667,7 @@ setInterval(() => {
       blick?.schritt(z.ev);
       if (q.ws.readyState === WebSocket.OPEN) { if (q.ws.bufferedAmount < 65536) { let sz = Z.sim.sichtFuer(z, q.heldId || 0);
         if (blick) sz = blick.ausgabe(sz, jetzt);
+        if (blick && q.kampf?.nutzer && weltVon(q.kampf.nutzer) === "admin") sz = morvathProbe.ausgabe(sz, q.kampf.nutzer, jetzt);
         if (q.evOffen) { sz = { ...sz, ev: [...q.evOffen, ...sz.ev] as typeof sz.ev }; q.evOffen = undefined; } if (q.zd) { const r = deltaVon(sz, q.dStand || null); if (!q.dStand || !q.dTy) q.dTy = new Map(); q.dStand = r.stand; q.ws.send(JSON.stringify({ t: "zd", z: q.zd2 ? zdPacken(r.d, q.dTy) : r.d })); } else q.ws.send(JSON.stringify({ t: "z", z: sz })); ZUSTAENDE.gesendet++; } else { ZUSTAENDE.uebersprungen++; q.dStand = null; { const ev = Z.sim.sichtFuer(z, q.heldId || 0).ev; if (ev.length) q.evOffen = [...(q.evOffen || []), ...ev].slice(-EV_OFFEN_MAX); } /* Kampf-Prüfung 17.12.: Ereignisse aufheben */ /* ausgelassen: als Nächstes wieder der Grundstand */ } } zwischenbuchen(q, Z.sim, jetzt); /* Zähler: Zustände wegen vollem Puffer weggelassen (Bugs 02.12.) */
       if (q.v1 && q.heldId && q.kampf && q.kampf.nutzer && jetzt - (q.v1T || 0) >= 1000) { q.v1T = jetzt; v1Takt(sb, q.kampf.nutzer, q.v1, Z.sim, q.heldId); } /* Skill-XP: Level prüfen, alle 10 s buchen */
       if (q.heldId && q.lvGemeldet !== undefined) { const w = Z.sim.nach(q.heldId) as { stufe?: number } | undefined; if (w && (w.stufe || 1) !== q.lvGemeldet) stufe = true; } /* Heldenlevel gestiegen (Skills): Namensschilder sofort neu */

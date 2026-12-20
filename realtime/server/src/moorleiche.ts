@@ -36,7 +36,17 @@ export class MoorleichenBlick {
       impulse.push({ a: "flackern" as const, id, fx: "aufstehen", b: "Rise", t: 2.67 });
     }
     this.seit = offen;
-    return impulse.length ? { ...sicht, ev: [...sicht.ev, ...impulse] } : sicht;
+    // Nur sichtbare Wechsel dekorieren. Den gemeinsamen Simulationszustand nie verändern.
+    let ev = sicht.ev;
+    if (ev.some(e => e.a === "stil")) ev = ev.map(e => {
+      if (e.a !== "stil") return e;
+      const typ = sicht.w.find(w => w[0] === e.id && !w[1] && !w[10])?.[2];
+      const fx = typ === "turmmeister" ? ["schutzmagie", "schutzfernkampf", "schutznahkampf"][e.nr]
+        : typ === "federmutter" ? ["wechsel_stab", "wechsel_bogen", "wechsel_speer"][e.nr] : undefined;
+      return fx ? { ...e, fx } : e;
+    });
+    if (impulse.length) ev = [...ev, ...impulse];
+    return ev === sicht.ev ? sicht : { ...sicht, ev };
   }
 }
 

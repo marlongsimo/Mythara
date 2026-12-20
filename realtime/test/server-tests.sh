@@ -248,6 +248,7 @@ TESTS=(
   admin-isolation
   moorleiche-aufstehen
   admin-einschlag
+  morvath-probe
   admin-aktionen
   etappen
   etappen-welt

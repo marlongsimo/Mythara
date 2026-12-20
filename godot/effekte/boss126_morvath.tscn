@@ -1,0 +1,15 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="PackedScene" path="res://modelle/figuren/boss126_morvath.glb" id="1_morvath"]
+[ext_resource type="PackedScene" path="res://modelle/figuren/boss126_knochenschleuderer.glb" id="2_schleuderer"]
+
+[node name="MorvathProbe" type="Node3D"]
+
+[node name="Morvath" parent="." instance=ExtResource("1_morvath")]
+position = Vector3(-2.2, 0.075, -0.5)
+rotation = Vector3(0, 0.22, 0)
+scale = Vector3(0.9, 0.9, 0.9)
+
+[node name="Knochenschleuderer" parent="." instance=ExtResource("2_schleuderer")]
+position = Vector3(2, 0, -0.5)
+rotation = Vector3(0, -0.22, 0)

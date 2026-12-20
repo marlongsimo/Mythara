@@ -62,8 +62,13 @@
    }
   },
   "schwarzer_ole": {
-   "datei": "bandit3d_schwarzer_ole",
-   "angriff": "hieb2h"
+   "datei": "boss126_schwarzer_ole",
+   "angriff": "hieb2h",
+   "modellHoehe": 2.067,
+   "kampf": {
+    "dauer": 2,
+    "kontakt": 1.375
+   }
   },
   "waldgolem": {
    "datei": "probe126_waldgolem",
@@ -105,14 +110,25 @@
    }
   },
   "rotmantel": {
-   "datei": "banditenboss3d",
+   "datei": "boss126_rotmantel",
    "angriff": "hieb2h",
-   "modellHoehe": 2.28
+   "modellHoehe": 2.083,
+   "kampf": {
+    "dauer": 1.667,
+    "kontakt": 0.875
+   }
   },
   "kuh": {
-   "datei": "kuh3d",
+   "datei": "boss126_kuh",
    "angriff": "angriff",
-   "mass": 2.0
+   "mass": 2.0,
+   "modellHoehe": 1.66,
+   "kampf": {
+    "dauer": 1.208,
+    "kontakt": 0.75
+   },
+   "ruhe": "grasen",
+   "lauf": "laufen"
   },
   "zielscheibe": {
    "datei": "zielscheibe3d",
@@ -175,15 +191,23 @@
    }
   },
   "federmutter": {
-   "datei": "rabenpriester_federmutter3d",
+   "datei": "boss126_federmutter",
    "angriff": "zauber_stab",
-   "modellHoehe": 3.73
+   "modellHoehe": 2.218,
+   "kampf": {
+    "dauer": 1.5,
+    "kontakt": 0.875
+   }
   },
   "oberster_rabenpriester": {
-   "datei": "oberster_rabenpriester3d",
+   "datei": "boss126_oberster_rabenpriester",
    "angriff": "doppelhieb",
    "mass": 2.2,
-   "modellHoehe": 2.17
+   "modellHoehe": 2.108,
+   "kampf": {
+    "dauer": 1.417,
+    "kontakt": 0.792
+   }
   },
   "schlickkrebs": {
    "datei": "probe126_schlickkrebs",
@@ -262,9 +286,13 @@
    }
   },
   "tjark": {
-   "datei": "tjark3d",
+   "datei": "boss126_tjark",
    "angriff": "hieb2h",
-   "modellHoehe": 3.18
+   "modellHoehe": 2.104,
+   "kampf": {
+    "dauer": 2,
+    "kontakt": 1.375
+   }
   },
   "grabwaechter": {
    "datei": "probe126_grabwaechter",
@@ -276,9 +304,13 @@
    }
   },
   "grauer_hauptmann": {
-   "datei": "grauer_hauptmann3d",
+   "datei": "boss126_grauer_hauptmann",
    "angriff": "stich2h",
-   "modellHoehe": 3.28
+   "modellHoehe": 2.218,
+   "kampf": {
+    "dauer": 1.5,
+    "kontakt": 0.667
+   }
   },
   "sandkriecher": {
    "datei": "probe126_sandkriecher",
@@ -326,18 +358,32 @@
    }
   },
   "sandfuerst": {
-   "datei": "sandfuerst3d",
-   "angriff": "angriff"
+   "datei": "boss126_sandfuerst",
+   "angriff": "angriff",
+   "modellHoehe": 2.111,
+   "kampf": {
+    "dauer": 1.417,
+    "kontakt": 0.875
+   }
   },
   "turmmeister": {
-   "datei": "turmmeister3d",
-   "angriff": "angriff"
+   "datei": "boss126_turmmeister",
+   "angriff": "angriff",
+   "modellHoehe": 2.354,
+   "kampf": {
+    "dauer": 1.5,
+    "kontakt": 0.708
+   }
   },
   "sandmutter": {
-   "datei": "sandmutter3d",
+   "datei": "boss126_sandmutter",
    "angriff": "angriff",
    "mass": 2.4,
-   "modellHoehe": 1.71
+   "modellHoehe": 6.109,
+   "kampf": {
+    "dauer": 1.417,
+    "kontakt": 0.667
+   }
   },
   "strandkrabbe": {
    "datei": "probe126_strandkrabbe",
@@ -389,9 +435,13 @@
    }
   },
   "wrackkapitaen": {
-   "datei": "wrackkapitaen3d",
+   "datei": "boss126_wrackkapitaen",
    "angriff": "angriff",
-   "modellHoehe": 3.09
+   "modellHoehe": 2.292,
+   "kampf": {
+    "dauer": 1.333,
+    "kontakt": 0.708
+   }
   },
   "feldhase": {
    "datei": "feldhase3d",
@@ -526,10 +576,14 @@
    "mass": 2.0
   },
   "grumhold": {
-   "datei": "grumhold3d",
+   "datei": "boss126_grumhold",
    "angriff": "angriff",
    "mass": 2.0,
-   "modellHoehe": 1.76
+   "modellHoehe": 3.543,
+   "kampf": {
+    "dauer": 1.75,
+    "kontakt": 1.042
+   }
   },
   "felsbrocken_waechter": {
    "datei": "probe126_felsbrocken_waechter",
@@ -542,15 +596,26 @@
    }
   },
   "sturmschwinge": {
-   "datei": "sturmschwinge3d",
+   "datei": "boss126_sturmschwinge",
    "angriff": "angriff",
-   "mass": 2.0
+   "mass": 2.0,
+   "modellHoehe": 3.877,
+   "kampf": {
+    "dauer": 1.333,
+    "kontakt": 0.75
+   },
+   "ruhe": "kreisen",
+   "lauf": "fliegen"
   },
   "frostwitwe": {
-   "datei": "frostwitwe3d",
+   "datei": "boss126_frostwitwe",
    "angriff": "zauber",
    "mass": 2.0,
-   "modellHoehe": 3.16
+   "modellHoehe": 2.855,
+   "kampf": {
+    "dauer": 1.667,
+    "kontakt": 0.708
+   }
   },
   "eissplitter_waechter": {
    "datei": "probe126_eissplitter_waechter",
@@ -617,12 +682,23 @@
    "mass": 2.0
   },
   "kernbaum": {
-   "datei": "kranker_kernbaum3d",
-   "modellHoehe": 8.0
+   "datei": "boss126_kernbaum",
+   "modellHoehe": 6.214,
+   "angriff": "angriff",
+   "kampf": {
+    "dauer": 1.917,
+    "kontakt": 1.208
+   },
+   "lauf": "ruhe"
   },
   "bohrwurm": {
-   "datei": "steinbohrer3d",
-   "modellHoehe": 4.7
+   "datei": "boss126_bohrwurm",
+   "modellHoehe": 3.296,
+   "angriff": "angriff",
+   "kampf": {
+    "dauer": 2.083,
+    "kontakt": 1.25
+   }
   }
  }
 }

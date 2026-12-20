@@ -25,11 +25,11 @@ def bauen(ziel):
         dateien = []
         (projekt / "effekte").mkdir()
         for art in OBJEKTE:
-            szene = f"effekte/probe126_{art}.tscn"
+            szene = f"effekte/boss126_{art}.tscn"
             shutil.copyfile(ROOT / "godot" / szene, projekt / szene)
             dateien.append(szene)
-        for art in (*ARTEN, *OBJEKTE):
-            name = f"probe126_{art}.glb"
+        for art in (*ARTEN, *OBJEKTE, "knochenschleuderer"):
+            name = f"boss126_{art}.glb"
             shutil.copyfile(ROOT / "img/figuren-echt3d" / name, ordner / name)
             dateien.append("modelle/figuren/" + name)
         (projekt / "export_presets.cfg").write_text(preset_text(0, "Test", "ios", dateien, set()))

@@ -52,3 +52,18 @@ blick.schritt([{ a: "tot", id: 2 }]);
 blick.ausgabe(beide, 1000);
 assert.deepEqual(blick.ausgabe(beide, 1500).ev.map(e => e.id), [2]);
 console.log("Moorleiche und Wiedergänger: Rise je Spawn, Wiederbelebung und Empfänger geprüft, auch als Delta.");
+
+for (const [art, namen] of Object.entries({
+  federmutter: ["wechsel_stab", "wechsel_bogen", "wechsel_speer"],
+  turmmeister: ["schutzmagie", "schutzfernkampf", "schutznahkampf"],
+  wolf: [undefined, undefined, undefined],
+})) {
+  const blick = new MoorleichenBlick();
+  for (const [nr, fx] of namen.entries()) {
+    const wechsel = Object.freeze({a:"stil", id:42, nr, text:"Test"});
+    const sicht = {ich:{id:99}, w:[held,w(42,art)], ev:[wechsel]};
+    const aus = blick.ausgabe(sicht, 1000);
+    assert.deepEqual(aus.ev, [fx ? {...wechsel,fx} : wechsel]);
+    assert.equal(sicht.ev[0].fx, undefined);
+  }
+}

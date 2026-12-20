@@ -711,7 +711,9 @@
     {
      "art": "bewegung",
      "wer": "quelle",
-     "name": ["Rise"],
+     "name": [
+      "Rise"
+     ],
      "dauer": 2.67
     }
    ]
@@ -943,6 +945,157 @@
      "farbe": "#e0a040",
      "bis": 3.0,
      "dauer": 1.0
+    }
+   ]
+  },
+  "morvath_probe": {
+   "teile": [
+    {
+     "art": "szene",
+     "szene": "res://effekte/boss126_morvath.tscn",
+     "ort": "quelle",
+     "hoehe": 0,
+     "groesse": 1,
+     "dauer": 8,
+     "anim": "ruhe"
+    }
+   ]
+  },
+  "schutzmagie": {
+   "teile": [
+    {
+     "art": "text",
+     "text": "{text}",
+     "farbe": "#ffb27a"
+    },
+    {
+     "art": "ring",
+     "ort": "boden_quelle",
+     "farbe": "#ffb27a",
+     "bis": 2.0
+    },
+    {
+     "art": "szene",
+     "szene": "res://effekte/boss126_schutzmagie.tscn",
+     "ort": "quelle",
+     "hoehe": 0,
+     "groesse": 1,
+     "dauer": 1.5
+    }
+   ]
+  },
+  "schutzfernkampf": {
+   "teile": [
+    {
+     "art": "text",
+     "text": "{text}",
+     "farbe": "#ffb27a"
+    },
+    {
+     "art": "ring",
+     "ort": "boden_quelle",
+     "farbe": "#ffb27a",
+     "bis": 2.0
+    },
+    {
+     "art": "szene",
+     "szene": "res://effekte/boss126_schutzfernkampf.tscn",
+     "ort": "quelle",
+     "hoehe": 0,
+     "groesse": 1,
+     "dauer": 1.5
+    }
+   ]
+  },
+  "schutznahkampf": {
+   "teile": [
+    {
+     "art": "text",
+     "text": "{text}",
+     "farbe": "#ffb27a"
+    },
+    {
+     "art": "ring",
+     "ort": "boden_quelle",
+     "farbe": "#ffb27a",
+     "bis": 2.0
+    },
+    {
+     "art": "szene",
+     "szene": "res://effekte/boss126_schutznahkampf.tscn",
+     "ort": "quelle",
+     "hoehe": 0,
+     "groesse": 1,
+     "dauer": 1.5
+    }
+   ]
+  },
+  "wechsel_stab": {
+   "teile": [
+    {
+     "art": "text",
+     "text": "{text}",
+     "farbe": "#ffb27a"
+    },
+    {
+     "art": "ring",
+     "ort": "boden_quelle",
+     "farbe": "#ffb27a",
+     "bis": 2.0
+    },
+    {
+     "art": "bewegung",
+     "wer": "quelle",
+     "name": [
+      "wechsel_stab"
+     ],
+     "dauer": 1.167
+    }
+   ]
+  },
+  "wechsel_bogen": {
+   "teile": [
+    {
+     "art": "text",
+     "text": "{text}",
+     "farbe": "#ffb27a"
+    },
+    {
+     "art": "ring",
+     "ort": "boden_quelle",
+     "farbe": "#ffb27a",
+     "bis": 2.0
+    },
+    {
+     "art": "bewegung",
+     "wer": "quelle",
+     "name": [
+      "wechsel_bogen"
+     ],
+     "dauer": 1.167
+    }
+   ]
+  },
+  "wechsel_speer": {
+   "teile": [
+    {
+     "art": "text",
+     "text": "{text}",
+     "farbe": "#ffb27a"
+    },
+    {
+     "art": "ring",
+     "ort": "boden_quelle",
+     "farbe": "#ffb27a",
+     "bis": 2.0
+    },
+    {
+     "art": "bewegung",
+     "wer": "quelle",
+     "name": [
+      "wechsel_speer"
+     ],
+     "dauer": 1.167
     }
    ]
   }
