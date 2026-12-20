@@ -142,3 +142,32 @@ programmierten Flugbahnen bleiben unverändert. Nur der Adminprozess sendet die 
 [Admin-Installation](https://github.com/marlongsimo/Mythara/actions/runs/50555951308)
 und [Paketprüfung](https://github.com/marlongsimo/Mythara/actions/runs/50555954519) erfolgreich.
 Admin isoliert auf d4556ceb, Riftmere 1 unverändert auf b0a6a0a5. Kein App-Build.
+
+## Bossmodelle und Kuh in TestFlight 126
+
+[Inhaltsupdate 20261220071251-e989b93e](https://github.com/marlongsimo/Mythara/actions/runs/50595097401)
+hängt bossprobe.9e07a60f.pck nach den unveränderten 51 Paketen ein. Größe 46.066.564 Bytes,
+SHA-256 `9e07a60ffe87825ae0ef7eb3944b4e6530812017d1dc325812b550b57b3d35f1`.
+Die Reihenfolge ist wichtig, weil die zweite Ergänzung die gemeinsamen Gegnerdaten und
+Effektrezepte der ersten fortschreibt. [Fundorte der 15 Bosse und der Kuh](Bossorte-126.csv).
+Die Modelle sind in der Test-App weltübergreifend sichtbar. Der Kernbaum ruht statt zu gehen.
+Sturmschwinge kreist und fliegt. Die Kuh grast im Stand.
+
+Nur in der Admin-Welt ergänzen Stilwechsel des Turmmeisters kurz das passende Schutzzeichen
+und Ravenas Wechsel den entsprechenden Clip. Danach gelten die normalen Grundclips von
+Build 126. Keine dauerhafte Umschaltung aller Waffenvarianten. Der Chatbefehl `/morvath`
+zeigt Morvath und den Knochenschleuderer am Standort des lebenden Admins für acht Sekunden.
+Kampfeffekte müssen aktiv sein. Die private Vorschau hat zehn Sekunden Abklingzeit.
+Die Katakombe liegt als morvath_katakombe.glb im Repository. Eine begehbare Arena und
+ein neuer Bosskampf mit Phasen sind nicht enthalten. Die mitgelieferten Skripte und
+Testszenen wurden nicht verteilt.
+
+Lokale Prüfungen mit Godot 4.6.2 umfassten den veröffentlichten Download über Loopback,
+Offline-Neustart, 65 Figuren und die Morvath-Vorschau. Die UID-Warnungen wurden durch
+die Ressourcenpfade aufgelöst. Die Stilproben liefen gegen das lokal exportierte Paket.
+Der lokale Adminserver mit simulierten Konten lieferte auf eine Chat-Anforderung genau
+einen privaten Effekt und keine Chatnachricht. Sichtprüfung auf einem iPhone offen.
+
+[Admin-Installation](https://github.com/marlongsimo/Mythara/actions/runs/50595263025)
+und [Prüfung der 52 Pakete](https://github.com/marlongsimo/Mythara/actions/runs/50595259975) erfolgreich.
+Admin isoliert auf e989b93e, Riftmere 1 unverändert auf b0a6a0a5. Kein App-Build.
