@@ -1,3 +1,4 @@
+import { Geschossbild, type BildSim } from "./geschossbild";
 import type { Ereignis, Sim, Zustand } from "../../shared/sim";
 
 import { MONSTER } from "../../shared/config";
@@ -5,12 +6,16 @@ import { BOSSE } from "../../shared/bosse";
 import wechsel from "../../shared/wechselgegner.json";
 
 const gegner = new Map<string, { id: string; art: string; geschoss?: string }>(Object.entries(wechsel));
+// Build 127 zeichnet diese Arten selbst aus hieb.ziel (netz/flugbahnen.json).
+const lokal = (typ: string) => !!gegner.get(typ)?.geschoss || typ === "glutgeist"
+  || typ === "felsbrocken_waechter" || typ === "wegelagerer_schleuder";
 const einschlagRezepte = new Set(["wurfstein_einschlag", "glutkugel_einschlag"]);
 for (const eintrag of gegner.values()) if (eintrag.geschoss) einschlagRezepte.add("neu_" + eintrag.geschoss);
 
 /** Je Kampfverbindung und Spawn genau ein visueller Impuls. Ein erneuter Sichtkontakt
  * mit demselben lebenden Gegner zählt nicht als neuer Spawn. Kein Simulationsevent. */
 export class MoorleichenBlick {
+  private readonly flug = new Geschossbild();
   private readonly gezeigt = new Set<number>();
   private ravena = new Map<number, { modell: string; ziel: string; bis: number }>();
   private seit = new Map<number, number>();
@@ -25,7 +30,7 @@ export class MoorleichenBlick {
   }
 
   // Erst nach dem ersten gesendeten Zustand hat die App Zeit, den Gegnerknoten anzulegen.
-  ausgabe(sicht: Zustand, jetzt: number, sim?: Pick<Sim, "nach">, bild2 = false): Zustand {
+  ausgabe(sicht: Zustand, jetzt: number, sim?: BildSim, bild2 = false): Zustand {
     const offen = new Map<number, number>();
     const impulse = [];
     // Die Simulation überträgt bis zu 56 Felder. Erst in Kameranähe aufstehen,
@@ -138,7 +143,7 @@ export class MoorleichenBlick {
       }
       this.ravena = neu;
     }
-    if (bild2) return { ...sicht, w: zeilen, ev, formen };
+    if (bild2) return { ...sicht, w: zeilen, ev, formen, g: sim ? this.flug.zeigen(sicht, sim, lokal) : sicht.g };
     return ev === sicht.ev && zeilen === sicht.w ? sicht : { ...sicht, w: zeilen, ev };
   }
 }
