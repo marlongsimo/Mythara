@@ -1,0 +1,91 @@
+{
+  "drakling": {
+    "id": "kristallbrueter",
+    "name": "Kristallbrüter",
+    "art": "magie",
+    "geschoss": "kristallfunke",
+    "info": "Ein Körper aus Kristall und Fels. Mit jedem Angriff löst sich ein Funke aus seinem Panzer."
+  },
+  "ente": {
+    "id": "geroellspucker",
+    "name": "Geröllspucker",
+    "art": "fern",
+    "geschoss": "wurfbrocken",
+    "info": "Dieser kleine Steinfresser spuckt seine Mahlzeit als Wurfgeschoss wieder aus."
+  },
+  "feldhase": {
+    "id": "schieferlaeufer",
+    "name": "Schieferläufer",
+    "art": "fern",
+    "geschoss": "schieferklinge",
+    "info": "Flach über dem Boden flitzt er durchs Gras und schleudert scharfe Schieferplatten."
+  },
+  "klippenadler": {
+    "id": "aschenschuetze",
+    "name": "Aschenschütze",
+    "art": "fern",
+    "geschoss": "aschepfeil",
+    "info": "Bei jedem Schuss rieselt Asche von der Sehne seines Bogens."
+  },
+  "kraehenschwarm": {
+    "id": "knochenschleuderer",
+    "name": "Knochenschleuderer",
+    "art": "fern",
+    "geschoss": "knochensplitter",
+    "info": "Er bricht Splitter aus seinem Brustkorb und schleudert sie auf seine Gegner."
+  },
+  "kroetchen": {
+    "id": "junges_sichelmaul",
+    "name": "Junges Sichelmaul",
+    "art": "nah",
+    "modell": "sichelmaul",
+    "info": "Schon die Jungen schnappen zweimal hintereinander zu."
+  },
+  "moorrabe": {
+    "id": "seelenhueterin",
+    "name": "Seelenhüterin",
+    "art": "magie",
+    "geschoss": "seele",
+    "info": "Das Licht ihrer Laterne heilt Ravena. Im Kampf lässt sie eine Seele auf ihr Ziel los."
+  },
+  "schaf": {
+    "id": "basaltbrecher",
+    "name": "Basaltbrecher",
+    "art": "nah",
+    "info": "Seine Fäuste sind aus Basalt. Im Nahkampf schlägt er mit voller Wucht zu."
+  },
+  "schilfkroete": {
+    "id": "nebelschreiter",
+    "name": "Nebelschreiter",
+    "art": "magie",
+    "geschoss": "nebelgeschoss",
+    "info": "Er schwebt knapp über dem Moor und verdichtet den Nebel zu einem Geschoss."
+  },
+  "schlammkroete": {
+    "id": "sichelmaul",
+    "name": "Sichelmaul",
+    "art": "nah",
+    "info": "Erst schnappt der Kiefer zu, dann folgt der zweite Hieb."
+  },
+  "seevogel": {
+    "id": "grabfluesterer",
+    "name": "Grabflüsterer",
+    "art": "magie",
+    "geschoss": "grabfluch",
+    "info": "Aus der offenen Hand des Untoten löst sich ein Grabfluch."
+  },
+  "splitterreiher": {
+    "id": "runenschakal",
+    "name": "Runenschakal",
+    "art": "fern",
+    "geschoss": "runenklinge",
+    "info": "Der Schakal wirft eine Klinge, auf der Runen aufleuchten."
+  },
+  "wildbienen_schwarm": {
+    "id": "splittergnom",
+    "name": "Splittergnom",
+    "art": "magie",
+    "geschoss": "kristallspeer",
+    "info": "Der Gnom bündelt seine Magie in einem spitzen Kristallspeer."
+  }
+}

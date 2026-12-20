@@ -717,6 +717,149 @@
     "dauer": 1.25,
     "kontakt": 0.625
    }
+  },
+  "kristallbrueter": {
+   "datei": "neu126_kristallbrueter",
+   "angriff": "angriff",
+   "modellHoehe": 1.783,
+   "mass": 1.783,
+   "tempo": 1.0,
+   "kampf": {
+    "dauer": 1.792,
+    "kontakt": 1.048
+   }
+  },
+  "geroellspucker": {
+   "datei": "neu126_geroellspucker",
+   "angriff": "angriff",
+   "modellHoehe": 0.823,
+   "mass": 0.823,
+   "tempo": 1.0,
+   "kampf": {
+    "dauer": 1.375,
+    "kontakt": 0.743
+   }
+  },
+  "schieferlaeufer": {
+   "datei": "neu126_schieferlaeufer",
+   "angriff": "angriff",
+   "modellHoehe": 0.793,
+   "mass": 0.793,
+   "tempo": 1.0,
+   "kampf": {
+    "dauer": 1.083,
+    "kontakt": 0.596
+   }
+  },
+  "aschenschuetze": {
+   "datei": "neu126_aschenschuetze",
+   "angriff": "angriff",
+   "modellHoehe": 1.821,
+   "mass": 1.821,
+   "tempo": 1.0,
+   "kampf": {
+    "dauer": 1.5,
+    "kontakt": 0.885
+   }
+  },
+  "knochenschleuderer": {
+   "datei": "boss126_knochenschleuderer",
+   "angriff": "angriff",
+   "modellHoehe": 1.786,
+   "mass": 1.786,
+   "tempo": 1.0,
+   "kampf": {
+    "dauer": 1.333,
+    "kontakt": 0.8
+   }
+  },
+  "junges_sichelmaul": {
+   "datei": "neu126_sichelmaul",
+   "angriff": "angriff",
+   "modellHoehe": 1.192,
+   "mass": 0.86,
+   "tempo": 1.0,
+   "kampf": {
+    "dauer": 1.292,
+    "kontakt": 0.478
+   }
+  },
+  "seelenhueterin": {
+   "datei": "neu126_seelenhueterin",
+   "angriff": "angriff",
+   "modellHoehe": 1.894,
+   "mass": 1.894,
+   "tempo": 1.0,
+   "kampf": {
+    "dauer": 1.917,
+    "kontakt": 1.179
+   }
+  },
+  "basaltbrecher": {
+   "datei": "neu126_basaltbrecher",
+   "angriff": "angriff",
+   "modellHoehe": 1.718,
+   "mass": 1.718,
+   "tempo": 1.0,
+   "kampf": {
+    "dauer": 1.583,
+    "kontakt": 0.95
+   }
+  },
+  "nebelschreiter": {
+   "datei": "neu126_nebelschreiter",
+   "angriff": "angriff",
+   "modellHoehe": 2.225,
+   "mass": 2.225,
+   "tempo": 1.0,
+   "kampf": {
+    "dauer": 1.792,
+    "kontakt": 1.057
+   }
+  },
+  "sichelmaul": {
+   "datei": "neu126_sichelmaul",
+   "angriff": "angriff",
+   "modellHoehe": 1.192,
+   "mass": 1.192,
+   "tempo": 1.0,
+   "kampf": {
+    "dauer": 1.292,
+    "kontakt": 0.478
+   }
+  },
+  "grabfluesterer": {
+   "datei": "neu126_grabfluesterer",
+   "angriff": "angriff",
+   "modellHoehe": 1.994,
+   "mass": 1.994,
+   "tempo": 1.0,
+   "kampf": {
+    "dauer": 1.625,
+    "kontakt": 0.959
+   }
+  },
+  "runenschakal": {
+   "datei": "neu126_runenschakal",
+   "angriff": "angriff",
+   "modellHoehe": 1.338,
+   "mass": 1.338,
+   "tempo": 1.0,
+   "kampf": {
+    "dauer": 1.333,
+    "kontakt": 0.747
+   }
+  },
+  "splittergnom": {
+   "datei": "neu126_splittergnom",
+   "angriff": "angriff",
+   "modellHoehe": 1.412,
+   "mass": 1.412,
+   "tempo": 1.0,
+   "kampf": {
+    "dauer": 1.417,
+    "kontakt": 0.836
+   }
   }
  }
 }

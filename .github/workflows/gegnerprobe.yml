@@ -1,4 +1,4 @@
-name: Ravenas Waffenhaltungen für TestFlight 126
+name: Neue Kreaturen für TestFlight 126
 on:
   push:
     branches: [codex/riftmere-stufen-1-6]
@@ -25,8 +25,11 @@ jobs:
           sparse-checkout: |
             /godot/ci/
             /godot/daten/welt/gegner.json
-            /img/figuren-echt3d/ravena126_*.glb
-      - name: 2 GLBs ohne App-Export importieren
+            /img/figuren-echt3d/neu126_*.glb
+            /realtime/shared/wechselgegner.json
+            /godot/effekte/neu126_*.tscn
+            /godot/netz/effekte.json
+      - name: 21 GLBs ohne App-Export importieren
         run: |
           set -euo pipefail
           curl --retry 3 -fsSL https://github.com/godotengine/godot-builds/releases/download/4.6.2-stable/Godot_v4.6.2-stable_linux.x86_64.zip -o "$RUNNER_TEMP/g.zip"
@@ -48,7 +51,7 @@ jobs:
           set -euo pipefail
           mkdir projekt
           echo 'config_version=5' > projekt/project.godot
-          timeout 45 "$GODOT" --headless --path projekt -s "$PWD/godot/ci/gegnerprobe_test.gd" -- "$PWD/gegnerprobe.pck" "$PWD/bossprobe.pck" "$PWD/probe.pck" | tee pruefung.log
+          timeout 45 "$GODOT" --headless --path projekt -s "$PWD/godot/ci/gegnerprobe_test.gd" -- "$PWD/gegnerprobe.pck" "$PWD/bossprobe.pck" "$PWD/ravena.pck" "$PWD/probe.pck" | tee pruefung.log
           grep -q 'GEGNERPROBE OK' pruefung.log
       - name: Bedingt aktivieren
         if: github.event_name == 'workflow_dispatch' && inputs.aktivieren

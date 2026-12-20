@@ -1,3 +1,4 @@
+import wechselgegner from "./wechselgegner.json";
 import type { Angriffsphase, Kombischritt, Trefferwirkung, Eigenwirkung } from "./kampfeffekte";
 /*
  * Mythara Echtzeit – die Spielsimulation (Kampfsystem 0.1). Sie allein entscheidet über Bewegung, Treffer, Schaden und Tod.
@@ -50,7 +51,7 @@ interface Dauer { t: number; jeSek: number; von: number; art: "blut" | "gift" | 
 /** Etappe 2: Reichweite (Felder) und Takt (s) der Schläge in der Berufsphase */
 export const ARBEIT_WEIT = 4, ARBEIT_TAKT = 1.5;
 interface BossLauf { /** Etappe 2: Berufsphase – offene Aufgaben und Schläge auf die laufende (BossPhase.aufgaben) */ aufgaben?: number; aufSchlag?: number; /** die Berufsphase, die diese Aufgaben gestellt hat (ein Treffer über die Grenze hinaus springt schon in die nächste Kampfphase) */ aufDef?: NonNullable<BossPhase["aufgaben"]>; phase: number; angriffe: number; t: number; heil: Record<string, number>; seit?: number; /** Schweben bis zu dieser Simulationszeit */ schwebBis?: number; /** eingegraben bis (BossPhase.eingraben) */ grabBis?: number; /** #160: nach dem Sturzflug am Boden bis */ bodenBis?: number; /** #175: Schwächefenster bis */ schwachBis?: number; /** #178: Sekunden je Ansage nach sek (Index in der Phase) – jede hat ihren eigenen Zähler */ tJe?: Record<number, number> }
-interface Spec { kombi?: Kombischritt; /** #151: der Nachhall selbst (löst keine Passive aus) */ nachhall?: boolean; grund: number; min?: number; /* Höchst- und Mindestschaden; ohne min: FAEHIG_MIN × grund */ art: Schadensart; flaeche?: boolean; wucht?: boolean; sicher?: boolean; mal?: number; untot?: number; nach?: string; /** Etappe 2: Spezialangriff dieses Treffers */ spezial?: SpezialId } // sicher: kein Trefferwurf (räumlich getroffen)
+interface Spec { wurfArt?: Schadensart; kombi?: Kombischritt; /** #151: der Nachhall selbst (löst keine Passive aus) */ nachhall?: boolean; grund: number; min?: number; /* Höchst- und Mindestschaden; ohne min: FAEHIG_MIN × grund */ art: Schadensart; flaeche?: boolean; wucht?: boolean; sicher?: boolean; mal?: number; untot?: number; nach?: string; /** Etappe 2: Spezialangriff dieses Treffers */ spezial?: SpezialId } // sicher: kein Trefferwurf (räumlich getroffen)
 /** #122/#130: Gegner weiter als so viele Felder von jedem Helden ruhen (werden nicht gerechnet); jeder Spieler sieht Wesen bis SICHT_WEIT Felder */
 /** #143 Streifgebiet: so weit (Felder) liegt das nächste Ziel höchstens, Pause dazwischen (s) */
 /** Folge.angriff: so lange (s) ohne Ziel, dann geht der Gegner */
@@ -112,7 +113,16 @@ export interface Zustand { tick: number; phase: "lauf" | "sieg"; zeit: number; s
 
 /** Sicherheit 16.12.: so weit (Felder) darf ein Laufziel höchstens vom Helden entfernt sein */
 export const LAUF_WEIT_MAX = 200;
+// Neue Modelle behalten ID, Attribute und Angriffstakt der bestehenden Begegnung.
+const wechselArten = new Map<string, Schadensart>();
+for (const [typ, { art }] of Object.entries(wechselgegner)) {
+  if (art !== "nah" && art !== "fern" && art !== "magie") throw Error("wechselgegner.json: unbekannte Angriffsart für " + typ);
+  wechselArten.set(typ, art);
+}
 export class Sim {
+  /** Nur die serverseitige Einrichtung des dedizierten Adminprozesses aktiviert die Umstellung. */
+  wechselgegnerAn = false;
+  private wechselAngriffe = new WeakMap<MonsterDef["angriff"], MonsterDef["angriff"]>();
   /** Optionaler Beobachter für tatsächlich wirksame Grundangriffe eines Gegners. */
   gegnerTrefferBild?: (typ: string, art: Schadensart, zielId: number) => void;
   eventXpMal = 1; /** Serverereignisse skalieren nur neu erworbene Kampf-XP. */
@@ -294,7 +304,22 @@ export class Sim {
   /** Der Angriff, der gerade gilt: beim Helden der gewählte Waffenmodus */
   waffe(w: Wesen): Modus | { art: Schadensart; schaden: [number, number]; takt: number; reich: number; aushol: number } { if (w.kw) return { name: "Waffe", text: "", ...w.kw.waffe } as Modus; return w.held ? HELDEN[w.typ].modi[w.modus] : this.angVon(w); }
   /** Stilwechsel (#49): Angriff und v3-Werte eines Gegners im laufenden Stil */
-  private angVon(w: Wesen): MonsterDef["angriff"] { const D = MONSTER[w.typ], S = D.stile && w.stil !== undefined ? D.stile[w.stil] : undefined; return S && S.angriff ? S.angriff : D.angriff; }
+  private grundAngriff(w: Wesen): MonsterDef["angriff"] {
+    const D = MONSTER[w.typ];
+    return (w.stil !== undefined && D.stile?.[w.stil]?.angriff) || D.angriff;
+  }
+  private angVon(w: Wesen): MonsterDef["angriff"] {
+    const basis = this.grundAngriff(w);
+    if (!this.wechselgegnerAn || MONSTER[w.typ].zielscheibe) return basis;
+    const art = wechselArten.get(w.typ);
+    if (!art || art === basis.art) return basis;
+    let neu = this.wechselAngriffe.get(basis);
+    if (!neu || neu.art !== art) {
+      neu = { ...basis, art, reich: art === "nah" ? 1.5 : 5 };
+      this.wechselAngriffe.set(basis, neu);
+    }
+    return neu;
+  }
   private v2Cache = new Map<string, GegnerV3>();
   v2Von(w: Wesen): GegnerV3 | undefined { if (w.held) return undefined; const D = MONSTER[w.typ]; if (!D) return undefined; const S = D.stile && w.stil !== undefined ? D.stile[w.stil] : undefined;
     if (!S || !S.v2) return D.v2; const k = w.typ + ":" + w.stil; let v = this.v2Cache.get(k); if (!v) { v = { ...(D.v2 || { ticks: 4, abwehr: { nah: 0, fern: 0, magie: 0 } }), ...S.v2 } as GegnerV3; this.v2Cache.set(k, v); } return v; }
@@ -434,8 +459,8 @@ export class Sim {
     // 2 Trefferwurf: Angriffswert des Angreifers gegen den Verteidigungswert des Ziels für diese Angriffsart
     const wurf = (!s.sicher || Boolean(von.kw || z.kw)) && K.TREFFERWURF; /* v1: jeder Angriff würfelt */
     if (wurf) {
-      const v2a = this.v2Von(von), v2z = this.v2Von(z), V2a = v2a ? gegnerWerte(v2a, s.art as Art) : undefined, V2z = v2z ? gegnerWerte(v2z, "nah") : undefined; /* v3: Gegner nach denselben Regeln wie die Helden (Skills + Ausrüstung) */
-      let a = von.kw ? von.kw.angriff[s.art as Art] : V2a ? V2a.treffer / (z.kw ? 1 : 64) /* gegen alte Heldentypen ohne Skills: Trefferwurf auf die alte Skala */ : (von.held ? HELDEN[von.typ].angriff : MONSTER[von.typ].angriffswert)[s.art] + (z.kw ? 0 : SB(von).angriff);
+      const v2a = this.v2Von(von), v2z = this.v2Von(z), V2a = v2a ? gegnerWerte(v2a, s.wurfArt ?? s.art) : undefined, V2z = v2z ? gegnerWerte(v2z, "nah") : undefined; /* v3: Gegner nach denselben Regeln wie die Helden (Skills + Ausrüstung) */
+      let a = von.kw ? von.kw.angriff[s.art as Art] : V2a ? V2a.treffer / (z.kw ? 1 : 64) /* gegen alte Heldentypen ohne Skills: Trefferwurf auf die alte Skala */ : (von.held ? HELDEN[von.typ].angriff : MONSTER[von.typ].angriffswert)[s.wurfArt ?? s.art] + (z.kw ? 0 : SB(von).angriff);
       let d = z.kw ? z.kw.abwehr[s.art as Art] : V2z ? (V2z.abwehr[s.art as Art] ?? 0) / (von.kw ? 1 : 64) : this.wert(z).abwehr[s.art] + (von.kw ? 0 : SB(z).abwehr); if (s.art === "magie") d += (z.mrPlusT > 0 ? K.SCHUTZKREIS.magie : 0) + (z.held && this.freunde(z).some((o) => o.typ === "lichtbringer" && abstand(o, z) <= K.BEISTAND.radius) ? K.BEISTAND.magie : 0); else if (z.bruchT > 0) d -= K.DURCHBRECHEN.abwehr;
       if (s.spezial) a *= SPEZ_GENAU; /* Etappe 2: Spezialangriff +15 % Trefferwert (relativ) */ if (z.senkT && z.senkT > 0) d *= 1 - (z.senkung ?? SPEZIAL.bruch.senkung ?? 0); /* Steingolembogen: alle Verteidigungen −15 % */
       if (s.art === "magie" && z.mrSenkT && z.mrSenkT > 0) d *= 1 - (z.magieSenkung ?? SPEZIAL.arkansiegel.magieSenkung ?? 0); /* Arkanum: Magie-Abwehr −10 % */ if (z.abwehrPlusT && z.abwehrPlusT > 0 && z.abwehrPlus) d += z.abwehrPlus; /* Eisenwacht: Abwehr + verursachter Schaden */
@@ -445,7 +470,7 @@ export class Sim {
       if (!(v1 ? this.zf() * a > this.zf() * d : this.zf() * (a + 1) > this.zf() * (d + 1))) { /* v3: ein Block gibt keine Defense-XP mehr (Defense steigt über die Stile) */ this.ev.push(v1 || minder >= 0.4 ? { a: "block", id: z.id } : { a: "null", id: z.id }); if (!z.held) { z.wach = true; if (!z.zielId && von.held) z.zielId = von.id; this.wecken(z); } return 0; }
     }
     // 3 Schadenswurf zwischen Mindest- und Höchstschaden
-    const min = s.min != null ? s.min : s.grund * K.FAEHIG_MIN; const v3 = this.v2Von(von), V3 = v3 ? gegnerWerte(v3, s.art as Art) : undefined;
+    const min = s.min != null ? s.min : s.grund * K.FAEHIG_MIN; const v3 = this.v2Von(von), V3 = v3 ? gegnerWerte(v3, s.wurfArt ?? s.art) : undefined;
     const fam = !z.held && MONSTER[z.typ] ? (MONSTER[z.typ] as { familie?: string }).familie : undefined, gegen = von.kw && von.kw.waffe.gegen && fam ? von.kw.waffe.gegen[fam] || 0 : 0; /* Waldsäbel: mehr Max Hit gegen Wesen des Waldes */
     let m = von.kw ? schadenWurf(gegen ? { ...von.kw.waffe, schaden: [von.kw.waffe.schaden[0], mehrMax(von.kw.waffe.schaden[1], gegen, this.zf())] } : von.kw.waffe, this.zf()) /* Wurf 1 … Max Hit */ : V3 ? 1 + Math.floor(this.zf() * V3.maxHit) /* Gegner v3: 1 … Max Hit aus Stärke und Waffe */ : z.kw ? min + Math.floor(this.zf() * (s.grund - min + 1)) : (min + this.zf() * (s.grund - min)) * (1 + SB(von).schaden);
     // 4 Boni
@@ -595,6 +620,12 @@ export class Sim {
     const sp = w.held && w.kw && w.spezMark ? this.spezialNehmen(w, z) : undefined;
     const M = w.held && !w.kw ? (A as Modus) : null, spec: Spec = { ...(kombi ? { kombi } : {}), ...(sp ? { spezial: sp } : {}), grund: A.schaden[1] * (w.held || this.eigeneWerte ? 1 : STAERKE.schaden), min: A.schaden[0] * (w.held || this.eigeneWerte ? 1 : STAERKE.schaden), art: kombi?.art ?? A.art as Schadensart, wucht: Boolean(M && M.wucht), untot: M ? M.untot : 0, mal: w.typ === "kopfgeldjaeger" && !w.kw ? K.MAL.plus : 0 }; /* v1: keine Zusatzwirkungen der alten Helden */
     if (w.held && A.art !== "nah") { spec.nach = w.typ === "kopfgeldjaeger" && w.modus === 0 && !w.kw ? "durchbrechen" : ""; this.schuss(w, z, z, (A as Modus).flug || 14, spec, A.art === "magie" ? "blitz" : (w.kw && w.kw.waffe.geschoss) || "bolzen"); return; } /* die Art des Geschosses geht an alle Zuschauer (Pfeil oder Bolzen nach der Waffe) */
+    // Nur die Angriffsart gegen die Zielabwehr und die Darstellung wechseln.
+    // Für Genauigkeit und Max Hit die bisherigen v2-Werte nutzen. Magie ist auch ein
+    // Verteidigungswert und darf beim Umstellen einer Kreatur nicht erhöht werden.
+    if (this.wechselgegnerAn && !w.held && !kombi?.art && wechselArten.has(w.typ)) {
+      spec.wurfArt = this.grundAngriff(w).art;
+    }
     const n = this.treffen(w, z, spec);
     if (n > 0 && !w.held) this.gegnerTrefferBild?.(w.typ, spec.art, z.id);
     if (n > 0 && !z.tot && !w.kw) this.nachTreffer(w, z, w.typ === "schildwaechter" ? (w.modus === 0 ? "festnageln" : "schildhieb") : w.typ === "assassine" && w.modus === 0 ? "dolch" : w.typ === "elementarist" ? "rueckstoss" : "");

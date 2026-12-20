@@ -682,6 +682,126 @@
   }
  },
  "ereignis": {
+  "neu_kristallfunke": {
+   "teile": [
+    {
+     "art": "szene",
+     "szene": "res://effekte/neu126_kristallfunke.tscn",
+     "ort": "quelle",
+     "hoehe": 1.05,
+     "groesse": 1.7,
+     "dauer": 0.22
+    }
+   ]
+  },
+  "neu_wurfbrocken": {
+   "teile": [
+    {
+     "art": "szene",
+     "szene": "res://effekte/neu126_wurfbrocken.tscn",
+     "ort": "quelle",
+     "hoehe": 1.05,
+     "groesse": 1.7,
+     "dauer": 0.22
+    }
+   ]
+  },
+  "neu_schieferklinge": {
+   "teile": [
+    {
+     "art": "szene",
+     "szene": "res://effekte/neu126_schieferklinge.tscn",
+     "ort": "quelle",
+     "hoehe": 1.05,
+     "groesse": 1.7,
+     "dauer": 0.22
+    }
+   ]
+  },
+  "neu_aschepfeil": {
+   "teile": [
+    {
+     "art": "szene",
+     "szene": "res://effekte/neu126_aschepfeil.tscn",
+     "ort": "quelle",
+     "hoehe": 1.05,
+     "groesse": 1.7,
+     "dauer": 0.22
+    }
+   ]
+  },
+  "neu_knochensplitter": {
+   "teile": [
+    {
+     "art": "szene",
+     "szene": "res://effekte/neu126_knochensplitter.tscn",
+     "ort": "quelle",
+     "hoehe": 1.05,
+     "groesse": 1.7,
+     "dauer": 0.22
+    }
+   ]
+  },
+  "neu_seele": {
+   "teile": [
+    {
+     "art": "szene",
+     "szene": "res://effekte/neu126_seele.tscn",
+     "ort": "quelle",
+     "hoehe": 1.05,
+     "groesse": 1.7,
+     "dauer": 0.22
+    }
+   ]
+  },
+  "neu_nebelgeschoss": {
+   "teile": [
+    {
+     "art": "szene",
+     "szene": "res://effekte/neu126_nebelgeschoss.tscn",
+     "ort": "quelle",
+     "hoehe": 1.05,
+     "groesse": 1.7,
+     "dauer": 0.22
+    }
+   ]
+  },
+  "neu_grabfluch": {
+   "teile": [
+    {
+     "art": "szene",
+     "szene": "res://effekte/neu126_grabfluch.tscn",
+     "ort": "quelle",
+     "hoehe": 1.05,
+     "groesse": 1.7,
+     "dauer": 0.22
+    }
+   ]
+  },
+  "neu_runenklinge": {
+   "teile": [
+    {
+     "art": "szene",
+     "szene": "res://effekte/neu126_runenklinge.tscn",
+     "ort": "quelle",
+     "hoehe": 1.05,
+     "groesse": 1.7,
+     "dauer": 0.22
+    }
+   ]
+  },
+  "neu_kristallspeer": {
+   "teile": [
+    {
+     "art": "szene",
+     "szene": "res://effekte/neu126_kristallspeer.tscn",
+     "ort": "quelle",
+     "hoehe": 1.05,
+     "groesse": 1.7,
+     "dauer": 0.22
+    }
+   ]
+  },
   "wurfstein_einschlag": {
    "teile": [
     {

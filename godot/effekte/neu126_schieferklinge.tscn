@@ -1,0 +1,8 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="PackedScene" path="res://modelle/figuren/neu126_schieferklinge.glb" id="1_modell"]
+
+[node name="Einschlag" type="Node3D"]
+
+[node name="Modell" parent="." instance=ExtResource("1_modell")]
+position = Vector3(-0.0072, 0.0016, -0.0219)

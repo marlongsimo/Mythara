@@ -1,7 +1,7 @@
 extends SceneTree
 
 func _initialize() -> void:
-	assert(OS.get_cmdline_user_args().size() == 3)
+	assert(OS.get_cmdline_user_args().size() == 4)
 	for paket in OS.get_cmdline_user_args():
 		assert(ProjectSettings.load_resource_pack(paket, true))
 	var daten = JSON.parse_string(FileAccess.get_file_as_string("res://daten/welt/gegner.json"))
@@ -36,18 +36,36 @@ func _initialize() -> void:
 			assert(ap.has_animation(clip))
 		assert(abs(ap.get_animation(daten.typen[art].angriff).length - daten.typen[art].angriff_dauer) < 0.01)
 		figur.free()
+	var kreaturen := 0
+	var modelle := {}
+	var einschlaege := 0
+	for key in fx.ereignis:
+		if not key.begins_with("neu_"): continue
+		var szene = load(fx.ereignis[key].teile[0].szene).instantiate()
+		assert(szene.find_children("*", "MeshInstance3D", true, false).size() > 0)
+		einschlaege += 1
+		szene.free()
+	assert(einschlaege == 10)
+	for ziel in ["kornsack", "zielscheibe", "puppe_nah", "puppe_magie", "puppe_fern"]:
+		assert(not daten.typen[ziel].pfad.contains("126_"))
+	assert(daten.typen.junges_sichelmaul.h < daten.typen.sichelmaul.h)
 	var anzahl := 0
 	var neu := 0
 	for art in daten.typen:
 		if art.ends_with("_wechsel"): continue
 		var typ = daten.typen[art]
 		var boss = typ.get("pfad", "").begins_with("res://modelle/figuren/boss126_")
-		if boss:
+		var ersatz = typ.pfad.begins_with("res://modelle/figuren/neu126_") or art == "knochenschleuderer"
+		if ersatz:
+			kreaturen += 1
+			modelle[typ.pfad] = true
+			assert(stufen.has(art) and info[art].name != "")
+		elif boss:
 			neu += 1
 		elif not typ.get("pfad", "").begins_with("res://modelle/figuren/probe126_"):
 			continue
 		anzahl += 1
-		assert(typ.pfad == "res://modelle/figuren/" + ("boss126_" if boss else "probe126_") + art + ".glb")
+		assert(ersatz or typ.pfad == "res://modelle/figuren/" + ("boss126_" if boss else "probe126_") + art + ".glb")
 		assert(typ.basis > 0 and typ.angriff != "")
 		var figur = load(typ.pfad).instantiate()
 		var ap = figur.find_children("*", "AnimationPlayer", true, false)[0]
@@ -73,6 +91,6 @@ func _initialize() -> void:
 		assert(texturiert)
 		print(art, " ", ap.get_animation_list())
 		figur.free()
-	assert(anzahl == 65 and neu == 16)
+	assert(anzahl == 78 and neu == 16 and kreaturen == 13 and modelle.size() == 12)
 	print("GEGNERPROBE OK")
 	quit()

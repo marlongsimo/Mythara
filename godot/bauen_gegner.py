@@ -19,10 +19,12 @@ monster = set(re.findall(r'\n  ([a-z_0-9]+): \{ name:', cfg))
 monster |= set(re.findall(r"\n\s*MONSTER\.([a-z_0-9]+) = \{ name:", cfg))
 # Rein visuelle Varianten übernehmen die Serverwerte derselben Gegnerart.
 stilarten = {"federmutter_bogen": "federmutter", "federmutter_speer": "federmutter"}
-typen = sorted(set(stilarten) | {a for p in g["plaetze"] for a in p["gegner"]} | (monster & set(modelle)))
+wechsel = json.load(open(os.path.join(W, "realtime/shared/wechselgegner.json"), encoding="utf8"))
+varianten = {e["id"]: alt for alt, e in wechsel.items()}
+typen = sorted(set(varianten) | set(stilarten) | {a for p in g["plaetze"] for a in p["gegner"]} | (monster & set(modelle)))
 aus = {}; fehlt = []
 for t in typen:
-    m = re.search(r'\n\s*(?:MONSTER\.)?' + re.escape(stilarten.get(t, t)) + r'(?::|\s*=)\s*\{[^\n]*?hoehe:\s*(\d+(?:\.\d+)?)[^\n]*?tempo:\s*(\d+(?:\.\d+)?)', cfg)
+    m = re.search(r'\n\s*(?:MONSTER\.)?' + re.escape(stilarten.get(t, varianten.get(t, t))) + r'(?::|\s*=)\s*\{[^\n]*?hoehe:\s*(\d+(?:\.\d+)?)[^\n]*?tempo:\s*(\d+(?:\.\d+)?)', cfg)
     hoehe, tempo = (float(m.group(1)), float(m.group(2))) if m else (96.0, 3.0)
     datei = modelle.get(t)
     quelle = os.path.join(W, "img/figuren-echt3d", (datei or "") + ".mobil.glb")

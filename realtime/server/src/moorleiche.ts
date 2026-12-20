@@ -1,5 +1,9 @@
 import type { Ereignis, Sim, Zustand } from "../../shared/sim";
 
+import wechsel from "../../shared/wechselgegner.json";
+
+const gegner = new Map<string, { id: string; art: string; geschoss?: string }>(Object.entries(wechsel));
+
 /** Je Kampfverbindung und Spawn genau ein visueller Impuls. Ein erneuter Sichtkontakt
  * mit demselben lebenden Gegner zählt nicht als neuer Spawn. Kein Simulationsevent. */
 export class MoorleichenBlick {
@@ -54,7 +58,16 @@ export class MoorleichenBlick {
     if (sim) {
       const neu = new Map<number, { modell: string; ziel: string; bis: number }>();
       for (const [i, w] of sicht.w.entries()) {
-        if (w[1] || w[2] !== "federmutter") continue;
+        if (w[1]) continue;
+        // Nur den persönlichen Netzstand umbenennen. Quests und Beute nutzen weiter w.typ.
+        const ersatz = gegner.get(w[2]);
+        if (ersatz) {
+          if (zeilen === sicht.w) zeilen = sicht.w.slice();
+          zeilen[i] = [...w];
+          zeilen[i][2] = ersatz.id;
+          continue;
+        }
+        if (w[2] !== "federmutter") continue;
         const id = w[0], nr = sim.nach(id)?.stil ?? 0;
         const ziel = ["federmutter", "federmutter_bogen", "federmutter_speer"][nr] ?? w[2];
         const alt = this.ravena.get(id);
@@ -110,9 +123,12 @@ export class MoorleichenBlick {
 // Treffer selbst. Keine Vermutung anhand von Reihenfolge, Angriffs- oder Geschoss-ID.
 export function einschlaegeEinrichten(sim: Sim, adminProzess: boolean, welt: string): void {
   if (!adminProzess || welt !== "admin") return;
+  sim.wechselgegnerAn = true;
   sim.gegnerTrefferBild = (typ, art, zielId) => {
     let fx: string;
-    if (typ === "glutgeist" && art === "magie") fx = "glutkugel_einschlag";
+    const ersatz = gegner.get(typ);
+    if (ersatz?.geschoss && ersatz.art === art) fx = "neu_" + ersatz.geschoss;
+    else if (typ === "glutgeist" && art === "magie") fx = "glutkugel_einschlag";
     else if ((typ === "felsbrocken_waechter" || typ === "wegelagerer_schleuder") && art === "fern") fx = "wurfstein_einschlag";
     else return;
     // Nur Ausgabe. Die normale Sichtfilterung der Zone gilt auch für dieses Ziel.

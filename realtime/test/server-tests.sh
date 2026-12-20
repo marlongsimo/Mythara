@@ -250,6 +250,8 @@ TESTS=(
   admin-einschlag
   morvath-probe
   ravena-stil
+  wechselgegner-bild
+  wechselgegner-kampf
   admin-aktionen
   etappen
   etappen-welt
