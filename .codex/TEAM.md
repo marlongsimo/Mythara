@@ -259,3 +259,12 @@ Formen, Flugbahnen und Admin-Welt bestanden die Prüfungen im macOS-Lauf.
 bestätigte VALID. Keine Änderung an Testgruppen, R2-Zeiger oder Servern.
 Für den Gerätetest der neuen Funktionen steht das isolierte Admin-Serverupdate
 mit Unterstützung für `bild=2` noch aus.
+
+## Admin-Welt für Build 127
+
+[Installation](https://github.com/marlongsimo/Mythara/actions/runs/50604264834)
+auf abb2cd96 erfolgreich. Servercode identisch mit f81e25f9e. Sechs lokale
+Kampftests sowie Isolation, Spielstand und Tabellenprüfung im Workflow bestanden.
+Nach Neustart meldet /admin/ die neue Revision und aktive Isolation. /r1/
+unverändert b0a6a0a5. Kein Paketwechsel. Sichtprüfung auf dem iPhone mit
+angemeldetem Admin in Build 127 noch offen.
