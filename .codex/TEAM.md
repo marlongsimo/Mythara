@@ -249,3 +249,13 @@ Die tatsächliche Größe, Apple-Verarbeitung und iPhone-Sichtprüfung stehen au
 [Konfiguration und Ablauf](../godot/ci/INHALTE.md#kampfdarstellung-in-der-admin-welt-ab-dem-nächsten-testflight-build)
 
 TypeScript, 13 Servertests einschließlich Isolation und Spielstand sowie alle 325 Godot-Skripte bestanden.
+
+## TestFlight 2.2 (127)
+
+[Build und Upload](https://github.com/marlongsimo/Mythara/actions/runs/50601740745)
+aus f81e25f9e erfolgreich. Der vollständige iOS-Export umfasst 195,3 MB.
+Formen, Flugbahnen und Admin-Welt bestanden die Prüfungen im macOS-Lauf.
+[Apple-Verarbeitung](https://github.com/marlongsimo/Mythara/actions/runs/50603499145)
+bestätigte VALID. Keine Änderung an Testgruppen, R2-Zeiger oder Servern.
+Für den Gerätetest der neuen Funktionen steht das isolierte Admin-Serverupdate
+mit Unterstützung für `bild=2` noch aus.
