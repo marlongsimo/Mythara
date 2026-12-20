@@ -200,3 +200,31 @@ Texturen wurden trotz UID-Warnungen per Pfad geladen. Sichtprüfung auf iPhone o
 [Admin-Installation](https://github.com/marlongsimo/Mythara/actions/runs/50598385026)
 und [Prüfung der 53 Pakete](https://github.com/marlongsimo/Mythara/actions/runs/50598382280) erfolgreich.
 Admin isoliert auf 3bc84929, Riftmere 1 unverändert auf b0a6a0a5. Kein App-Build.
+
+## Zwölf Kreaturen an den bisherigen Tierplätzen
+
+[Inhalt 20261220080355-ae8817f4](https://github.com/marlongsimo/Mythara/actions/runs/50599613248)
+ergänzt die unveränderten 53 Pakete für TestFlight 126 um kreaturen.4a6fb506.pck
+mit 29.795.104 Bytes. SHA-256 `4a6fb5063abbceead7b7c4b9b23454ec7c23000e89b00ad03aa88858b9ebe95c`.
+Der Knochenschleuderer verwendet das bereits ausgelieferte identische Modell.
+[296 Spawnpunkte](Kreaturen-126.csv) und [Zuordnung](../realtime/shared/wechselgegner.json).
+Die beiden Größen des Sichelmauls übernehmen die bisherigen beiden Krötenplätze.
+Kornsack, Zielscheibe und alle drei Puppen bleiben auf Nutzerwunsch unverändert.
+
+Nur die Admin-Simulation wählt die neuen Angriffsarten und überträgt die neuen Gegnernamen.
+Bei Umstellung auf Fernkampf oder Magie beträgt die neue Reichweite fünf Felder.
+Die alten internen IDs erhalten Questfortschritt, Beute, Takt, Maximalschaden und
+Aggressionsverhalten. Die bisherigen Modelle bleiben für andere Welten verfügbar.
+Der Heckenhof-Eintrag nennt Knochenschleuderer und Schieferläufer für die Admin-Welt.
+Ältere Dialoge und Gegenstände behalten ihre Tierbezeichnungen. Die zehn Geschosse
+sind in Build 126 als kurze Effekte bei erfolgreichen Treffern eingebunden.
+
+Geprüft mit lokaler Weltsimulation an einem Spawn pro Quell-ID, gepackten Deltas,
+Admin-Isolation, Trainingszielen, Kampftests und Godot 4.6.2. Das veröffentlichte Paket
+wurde über Loopback von der bisherigen Version geladen und nach Offline-Neustart getestet.
+Alle 13 Zuordnungen, 12 Modelle und 10 Einschläge wurden geladen. Godot meldete
+UID-Warnungen mit erfolgreichem Rückgriff auf Pfade. Sichtprüfung auf iPhone offen.
+
+[Admin-Installation](https://github.com/marlongsimo/Mythara/actions/runs/50599765812)
+und [Paketprüfung](https://github.com/marlongsimo/Mythara/actions/runs/50599750415) erfolgreich.
+Admin isoliert auf ae8817f4, Riftmere 1 unverändert auf b0a6a0a5. Kein App-Build.
