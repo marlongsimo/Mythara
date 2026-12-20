@@ -268,3 +268,14 @@ Kampftests sowie Isolation, Spielstand und Tabellenprüfung im Workflow bestande
 Nach Neustart meldet /admin/ die neue Revision und aktive Isolation. /r1/
 unverändert b0a6a0a5. Kein Paketwechsel. Sichtprüfung auf dem iPhone mit
 angemeldetem Admin in Build 127 noch offen.
+
+## Geschosse bis zum Ziel auf der Admin-Welt
+
+[Installation 6153b99e](https://github.com/marlongsimo/Mythara/actions/runs/50604964669)
+bestätigt, Admin isoliert und Riftmere 1 unverändert b0a6a0a5. Nur Server für
+bild=2. Die letzte Position eines angekommenen Heldengeschosses wird noch einmal
+gesendet. Gegner ohne lokale Flugbahn bekommen Pfeil oder Zauber mit Zielpunkt
+im nächsten Zustand. Die 13 lokalen Gegnertypen zielen weiter auf die Position
+beim Angriff. Neue lokale Flugregeln müssen in moorleiche.ts berücksichtigt werden.
+13 Servertests bestanden, echte Simulationsdaten mit Build-127-Skripten in Godot
+4.6.2 in beiden Richtungen geprüft. Sichtprüfung auf dem iPhone offen.
