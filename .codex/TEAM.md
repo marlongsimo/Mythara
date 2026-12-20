@@ -228,3 +228,24 @@ UID-Warnungen mit erfolgreichem Rückgriff auf Pfade. Sichtprüfung auf iPhone o
 [Admin-Installation](https://github.com/marlongsimo/Mythara/actions/runs/50599765812)
 und [Paketprüfung](https://github.com/marlongsimo/Mythara/actions/runs/50599750415) erfolgreich.
 Admin isoliert auf ae8817f4, Riftmere 1 unverändert auf b0a6a0a5. Kein App-Build.
+
+## Vorbereitung des nächsten TestFlight-Builds nach 126
+
+Ziel ist iOS 2.2, voraussichtlich Lauf 127. Kein Upload, kein R2-Wechsel und
+kein Deployment. Build 126 und die gemeinsame Admin-Paketadresse bleiben bestehen.
+Vor dem Gerätetest den kompatiblen Server nur auf der Admin-Welt installieren.
+Der neue Admin-Client fordert `bild=2` an. Die alte Darstellung bleibt für
+bisherige Clients verfügbar. Keine Änderung an Spielständen oder Schadensberechnung.
+
+Geprüft mit Godot 4.6.2 in einer lokalen Kopie mit importierten Figuren. Ravena
+behält beim Stilwechsel den HUD-Anker, Sturmschwinge reagiert auf die Phase.
+Zwölf Geschossmodelle und der Ersatzpfad sind getestet. Ein zusätzliches GLB
+aus einem lokalen Paket funktionierte mit Pfadrückfall bei Textur-UID-Warnungen.
+Der separate Effekttest meldet beim Beenden verbleibende ObjectDB-Instanzen.
+Die lokale Teilmenge mit 16 Paketen prüfte die Build-Grenzen 127 bis 127.
+Sie enthält keine vollständig erzeugte Welt. Der iOS-Workflow prüft vor dem
+Upload Modelle, Admin-Welt und die 250-MB-Grenze des vollständigen Exports.
+Die tatsächliche Größe, Apple-Verarbeitung und iPhone-Sichtprüfung stehen aus.
+[Konfiguration und Ablauf](../godot/ci/INHALTE.md#kampfdarstellung-in-der-admin-welt-ab-dem-nächsten-testflight-build)
+
+TypeScript, 13 Servertests einschließlich Isolation und Spielstand sowie alle 325 Godot-Skripte bestanden.

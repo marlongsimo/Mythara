@@ -6,6 +6,8 @@ const Aussehen := preload("res://figuren/aussehen.gd")
 
 var haupt            # main.gd (Figuren bauen, Höhe, Animation)
 var knoten := {}     # "Spieler_<id>" usw. -> {"fg": Figur-Dictionary, "alt": Vector2}
+const Formen := preload("res://figuren/formen.gd")
+var formen := Formen.laden()
 var held_alt := Vector2.ZERO
 
 func starten(h) -> void:
@@ -94,7 +96,9 @@ func _blase_an(wurzel: Node3D, text: String, art := "npc") -> void:
 
 func _weg(n: String) -> void:
 	if knoten.has(n):
-		((knoten[n]["fg"] as Dictionary)["wurzel"] as Node3D).queue_free()
+		var alt: Node3D = knoten[n].fg.wurzel
+		alt.name = "Alt_%d" % alt.get_instance_id()
+		alt.queue_free()
 		knoten.erase(n)
 
 ## Im Web-Spiel nur 2D: die Probe nimmt ein ähnliches 3D-Modell (wie bauen_gegner.py)
@@ -202,14 +206,18 @@ func _setzen(k: Dictionary, e: Dictionary) -> void:
 		w.rotation.y = lerp_angle(w.rotation.y, float(fg.get("blick_ziel", w.rotation.y)), 0.25)   # im Kampf zum Gegner/Angreifer (kampf.gd)
 	elif e.has("blick_rot"):
 		w.rotation.y = lerp_angle(w.rotation.y, float(e["blick_rot"]), 0.2)   # Server-Blick, umgerechnet (vorher: der Rohwinkel als rotation.y – falsche Richtung)
-	if bool(e.get("tot", false)) and (fg["ap"] as AnimationPlayer).has_animation("tod") if fg.get("ap") != null else false:
-		haupt._anim(fg, "tod")
+	Formen.setzen(formen, fg, e)
+	var clips: Dictionary = fg.get("form_clips", {})
+	var tod: String = clips.get("tod", "tod")
+	if bool(e.get("tot", false)) and fg.get("ap") is AnimationPlayer and fg.ap.has_animation(tod):
+		haupt._anim(fg, tod)
 	elif bool(e.get("tot", false)):
 		# Modell ohne Todesbewegung: zur Seite kippen (kampf.tot_kippen Grad), damit man den Tod sieht
 		haupt._anim(fg, fg["ruhe"])
 		w.rotation.z = lerpf(w.rotation.z, deg_to_rad(Werte.zahl("kampf.tot_kippen", 80.0)), 0.12)
 	else:
-		haupt._anim(fg, _ueber(fg, _bewegungsclip(fg, float(k["v"]), fg["lauf"]) if _geht(fg, geht) else fg["ruhe"]))
+		var normal: String = _bewegungsclip(fg, float(k["v"]), fg["lauf"]) if _geht(fg, geht) else fg["ruhe"]
+		haupt._anim(fg, _ueber(fg, clips.get(normal, normal)))
 	k["alt"] = p
 
 ## Eigener Held: ändert sich die angelegte Ausrüstung (Inventar), wird die Figur neu aufgebaut

@@ -75,7 +75,7 @@ jobs:
         run: |
           timeout 60 "$GODOT" --headless --path . -s ci/hud_einstellungen_test.gd
           timeout 60 "$GODOT" --headless --path . -s ci/kampf_clips_test.gd
-          for test in werte effekte ton; do
+          for test in werte effekte ton flugbahnen; do
             timeout 60 "$GODOT" --headless --path . "res://ci/${test}_test.tscn"
           done
       - name: Alle Skripte laden (Parse-Prüfung)

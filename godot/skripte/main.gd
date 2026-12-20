@@ -945,7 +945,7 @@ func _anim(fg: Dictionary, name: String) -> void:
 			ap.speed_scale = float(fg.get("ueber_tempo", 1.0))
 		elif String(fg.get("art", "")).begins_with("held"):
 			ap.speed_scale = 1.12 if name.begins_with("gehen") else (0.86 if name.begins_with("laufen") else 1.0)
-		elif name == "tod":
+		elif name == fg.get("form_clips", {}).get("tod", "tod"):
 			ap.speed_scale = load("res://figuren/kampf.gd").gegner_tempo(FIG.get(String(fg.get("art", "")), {}), String(fg.get("art", "")), "tod", ap.get_animation(name).length)
 		else:
 			ap.speed_scale = 1.0

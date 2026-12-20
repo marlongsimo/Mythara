@@ -4,13 +4,13 @@ import { fileURLToPath } from "node:url";
 
 const { outputFiles } = await build({
   stdin: { contents: `
-    export { einschlaegeEinrichten } from "../server/src/moorleiche";
+    export { MoorleichenBlick, einschlaegeEinrichten } from "../server/src/moorleiche";
     export { Sim } from "../shared/sim";
     export { deltaVon, zdPacken } from "../shared/zdelta";
   `, resolveDir: fileURLToPath(new URL(".", import.meta.url)), loader: "ts" },
   bundle: true, write: false, platform: "node", format: "esm",
 });
-const { einschlaegeEinrichten, Sim, deltaVon, zdPacken } =
+const { MoorleichenBlick, einschlaegeEinrichten, Sim, deltaVon, zdPacken } =
   await import("data:text/javascript;base64," + Buffer.from(outputFiles[0].contents).toString("base64"));
 
 const feuer = "glutkugel_einschlag", stein = "wurfstein_einschlag";
@@ -46,10 +46,18 @@ function probe(admin, welt) {
   return sim.ev;
 }
 const aktiv = probe(true, "admin");
-const ohne = aktiv.filter(e => e.a !== "flackern");
+// Vergleich der tatsächlich versendeten Ereignisse. Nur Bild 2 erhält die Ziel-ID.
+const blick = new MoorleichenBlick();
+const sicht = {ev: aktiv, w: [], g: []};
+const alt = blick.ausgabe(sicht, 1).ev;
+const neu = blick.ausgabe(sicht, 1, undefined, true).ev;
+assert.deepEqual(neu, aktiv.filter(e => e.a !== "flackern"));
+assert.deepEqual(neu.filter(e => e.a === "hieb").map(e => e.ziel), [700, 701, 701, undefined, 701, 701]);
+assert.ok(alt.every(e => !("ziel" in e)));
+const ohne = alt.filter(e => e.a !== "flackern");
 for (const [prozess, welt] of [[false, ""], [true, ""], [false, "admin"], [false, "riftmere1"]])
   assert.deepEqual(probe(prozess, welt), ohne);
-const bilder = aktiv.filter(e => e.a === "flackern");
+const bilder = alt.filter(e => e.a === "flackern");
 assert.deepEqual(bilder.map(({ id, fx }) => [id, fx]), [[700, feuer], [701, stein], [701, stein]]);
 const gepackt = zdPacken(deltaVon({ ev: bilder, w: [], g: [] }, null).d, new Map());
 assert.deepEqual(gepackt.e, bilder);

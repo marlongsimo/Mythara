@@ -141,6 +141,8 @@ func _boss_effekt(art: String, e: Dictionary) -> void:
 		return
 	# Rezept: der Server sagt es (#673 „fx“), sonst Name bzw. Ereignisart (Rückfall)
 	var fx := String(e.get("fx", ""))
+	if fx == "" and ctx.has("quelle_fg"):
+		fx = ctx.quelle_fg.get("form_fx", {}).get(art, "")
 	if art == "ansage":
 		effekte.ausloesen("ansage", fx if fx != "" else ctx["name"], ctx)
 	else:
@@ -148,6 +150,8 @@ func _boss_effekt(art: String, e: Dictionary) -> void:
 
 ## Ein Durchlauf in Listenreihenfolge, ohne rekursive Alias-Ketten.
 func _clip_name(fg: Dictionary, rolle: String, name: String) -> String:
+	if fg.get("form_clips", {}).has(name):
+		return fg.form_clips[name]
 	if _hat_clip(fg, name):
 		return name
 	for a in bild.get("clips", {}).get(rolle, {}).get(name, {}).get("alias", []):
@@ -218,11 +222,14 @@ static func gegner_tempo(f: Dictionary, art: String, was: String, clip_s: float)
 func _clip_s(fg: Dictionary, name: String) -> float:
 	var ap = fg.get("ap")
 	return (ap as AnimationPlayer).get_animation(name).length if ap is AnimationPlayer and (ap as AnimationPlayer).has_animation(name) else 0.0
-	fg["anim"] = ""     # erzwingt das Neustarten derselben Bewegung
 
 func _gegner_fg(id) -> Dictionary:
 	var k: Dictionary = fig.knoten.get("Gegner_%s" % str(id), {})
-	return k.get("fg", {})
+	var fg: Dictionary = k.get("fg", {})
+	# Ereignisse desselben Pakets kommen vor dem nächsten Bild.
+	if not fg.is_empty() and fig.get("formen") is Dictionary:
+		preload("res://figuren/formen.gd").setzen(fig.formen, fg, Spielzustand.gegner.get(id, {}))
+	return fg
 
 ## Dreht die Figur im Kampf zu einem Ziel (Weltpunkt in Godot-Feldern); figuren.gd wendet blick_ziel an, solange blick_bis nicht abgelaufen ist
 func _zuwenden(fg: Dictionary, von: Vector2, nach: Vector2) -> void:
@@ -418,11 +425,13 @@ func _hieb(e: Dictionary) -> void:
 		var g: Dictionary = Spielzustand.gegner[wer]
 		var gfg := _gegner_fg(wer)
 		if not _gesperrt(gfg):
+			var gf: Dictionary = haupt.FIG.get(String(g.get("art", "")), {})
 			var gclip := String(e.get("b", ""))
 			if _clip_name(gfg, "gegner", gclip) == "":
-				gclip = String(haupt.FIG.get(String(g.get("art", "")), {}).get("angriff", "angriff"))
+				if gfg.has("form_angriff"):
+					gf = gf.merged(gfg.form_angriff, true)
+				gclip = String(gf.get("angriff", "angriff"))
 			# Länge je Art aus den Gegnerdaten (typen[t].angriff_dauer, z. B. Knüppel/Bogen 1,5 s), sonst der allgemeine Wert; Tempo nach gegner_tempo
-			var gf: Dictionary = haupt.FIG.get(String(g.get("art", "")), {})
 			var gd := float(gf.get("angriff_dauer", Werte.zahl("kampf.gegner_angriff_dauer", 0.7)))
 			_bewegung(gfg, gclip, gd, gegner_tempo(gf, String(g.get("art", "")), "angriff", gd), "gegner")
 		if g.has("pos") and Spielzustand.held.has("pos") and (g["pos"] as Vector2).distance_to(Spielzustand.held["pos"]) < float(bild.get("blick_reichweite", 4.5)):

@@ -78,6 +78,11 @@ jobs:
           T="$HOME/Library/Application Support/Godot/export_templates/${V}.stable"; mkdir -p "$T"
           unzip -q "$RUNNER_TEMP/tpz.zip" -d "$RUNNER_TEMP/t"; cp -R "$RUNNER_TEMP"/t/templates/* "$T/"
           echo "GODOT=$RUNNER_TEMP/g/Godot.app/Contents/MacOS/Godot" >> "$GITHUB_ENV"
+      - name: Admin-Quellzweig vor einem Upload im Standardkanal schützen
+        if: env.RIFTMERE_KANAL == 'standard' && (inputs.quelle == 'codex/riftmere-stufen-1-6' || inputs.quelle == 'refs/heads/codex/riftmere-stufen-1-6')
+        run: |
+          echo "::error::Den Admin-Test mit demselben Zweig als Workflow-Ref und Quelle starten."
+          exit 1
       - name: Getrennten lokalen Paketcache für die Admin-Abnahme einrichten
         if: env.RIFTMERE_KANAL == 'admin-test'
         working-directory: godot
@@ -102,6 +107,10 @@ jobs:
         working-directory: godot
         run: |
           set -euo pipefail
+          "$GODOT" --headless --path . res://ci/formen_test.tscn --quit-after 1500 | tee "$RUNNER_TEMP/formen.log"
+          grep -q 'FORMEN: 0 Fehler' "$RUNNER_TEMP/formen.log"
+          "$GODOT" --headless --path . res://ci/flugbahnen_test.tscn --quit-after 600 -- --mit-modellen | tee "$RUNNER_TEMP/flugbahnen.log"
+          grep -q 'Flugbahnen Fehler: 0' "$RUNNER_TEMP/flugbahnen.log"
           "$GODOT" --headless --path . res://ci/admin_welt_test.tscn --quit-after 600 | tee "$RUNNER_TEMP/admin-test.log"
           grep -q 'ADMIN-WELT Fehler: 0' "$RUNNER_TEMP/admin-test.log"
           curl -fsS --max-time 15 --retry 2 https://welt.riftmere.de/admin/ | python3 -c 'import json,sys; d=json.load(sys.stdin); assert d.get("ok") is True and d.get("admin_isoliert") is True'
@@ -124,7 +133,26 @@ jobs:
           bash ci/basis_manifest.sh ios "$RUNNER_TEMP/pakete"
           echo "INHALTE_AUS=$RUNNER_TEMP/pakete" >> "$GITHUB_ENV"
           echo "INHALTE_VER=$(python3 -c "import json;print(json.load(open('daten/inhalte_manifest_basis.json'))['version'])")" >> "$GITHUB_ENV"
-      - name: Pakete dieses Builds nach R2 (nur godot/…, nichts überschreiben)
+      # Der Admin-Build darf den Paketstand bereits installierter TestFlight-Versionen nicht umschalten.
+      # Nur den Versionsordner archivieren. aktuell.json liegt eine Ebene höher und bleibt lokal.
+      - name: Admin-Paketstand für eine spätere Freigabe prüfen
+        if: env.RIFTMERE_KANAL == 'admin-test'
+        working-directory: godot
+        run: |
+          set -euo pipefail
+          grep -q '/godot/admin-test"' daten/inhalte_basis.json
+          test -s "$INHALTE_AUS/ios/$INHALTE_VER/manifest.ios.$INHALTE_VER.json"
+          echo "Admin-Test · Build $GITHUB_RUN_NUMBER · $GITHUB_SHA · Paketstand $INHALTE_VER bleibt unveröffentlicht." >> "$GITHUB_STEP_SUMMARY"
+      - name: Admin-Pakete und Manifest als Artefakt sichern
+        if: env.RIFTMERE_KANAL == 'admin-test'
+        uses: actions/upload-artifact@v4
+        with:
+          name: admin-test-ios-${{ github.run_number }}-${{ github.run_attempt }}-${{ env.INHALTE_VER }}
+          path: ${{ env.INHALTE_AUS }}/ios/${{ env.INHALTE_VER }}/
+          if-no-files-found: error
+          compression-level: 0
+      - name: Pakete des Standardkanals nach R2 hochladen
+        if: env.RIFTMERE_KANAL == 'standard' && github.ref != 'refs/heads/codex/riftmere-stufen-1-6'
         working-directory: godot
         env:
           R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
@@ -134,10 +162,6 @@ jobs:
           AWS_DEFAULT_REGION: auto
         run: |
           set -euo pipefail
-          if [[ "$RIFTMERE_KANAL" == admin-test ]]; then
-            test -n "$R2_ACCOUNT_ID" && test -n "$AWS_ACCESS_KEY_ID" && test -n "$AWS_SECRET_ACCESS_KEY" && test -n "$R2_BUCKET" || exit 1
-            grep -q '/godot/admin-test"' daten/inhalte_basis.json
-          fi
           if [ -z "${R2_ACCOUNT_ID:-}" ] || [ -z "${AWS_ACCESS_KEY_ID:-}" ]; then echo "::warning::R2-Zugang fehlt – kein Upload, die App lädt dann Abweichendes nicht nach"; exit 0; fi
           command -v aws >/dev/null || brew install awscli >/dev/null
           bash ci/hochladen.sh "$INHALTE_AUS" ios "$INHALTE_VER"

@@ -8,7 +8,12 @@ PL="$1"; AUS="${2:-build/basis}"
 cp export_presets.cfg export_presets.cfg.sicher
 trap 'mv -f export_presets.cfg.sicher export_presets.cfg' EXIT
 rm -f daten/inhalte_manifest_basis.json
-python3 ci/pakete_bauen.py --plattform "$PL" --godot "${GODOT:-godot}" --aus "$AUS" --lokal
+grenzen=()
+if [[ "${RIFTMERE_KANAL:-}" == admin-test ]]; then
+  [[ "${GITHUB_RUN_NUMBER:-}" =~ ^[1-9][0-9]*$ ]] || exit 1
+  grenzen=(--min-build "$GITHUB_RUN_NUMBER" --max-build "$GITHUB_RUN_NUMBER" --ohne-vergleich)
+fi
+python3 ci/pakete_bauen.py --plattform "$PL" --godot "${GODOT:-godot}" --aus "$AUS" --lokal ${grenzen[@]+"${grenzen[@]}"}
 M=$(ls "$AUS/$PL"/*/manifest.$PL.*.json | head -1)
 cp "$M" daten/inhalte_manifest_basis.json
 # Build-Nummer der App (Lauf-Nummer, „Build 120“) für die App-Steuerung (/app.json min/empfohlen); GITHUB_RUN_NUMBER setzt GitHub in jedem Schritt

@@ -245,3 +245,36 @@ sind in [ROLLBACK.md](ROLLBACK.md) beschrieben.
 [Stufe 5 · Werkstatt, Spielsysteme, gestaffelte Freigabe und Messung](STUFE5.md)
 
 [Stufe 6 · Verwaltung, Überwachung und Geräteabnahme](STUFE6.md)
+
+### Kampfdarstellung in der Admin-Welt ab dem nächsten TestFlight-Build
+
+Die App fordert beim Kampf auf der Admin-Welt `bild=2` an. Der Server liefert je
+sichtbarem Boss den aktuellen Stil und die Phase sowie für Fernangriffe die Ziel-ID.
+Build 126 verwendet weiterhin die bisherige Darstellung. Für den ersten Einsatz
+sind der neue Godot-Client und der zugehörige Admin-Server erforderlich.
+
+- In `netz/formen.json` unter der Modell-ID `phase` und/oder `stil` ab Nummer 0
+  eintragen. Schlüssel unter `clips` bezeichnen die bisherige Bewegung, Werte den
+  Clip im selben Modell. Der Stil hat Vorrang. `angriff` ersetzt den Grundangriff,
+  `kontakt` bezeichnet Sekunden ab Clipbeginn. `effekt` wählt bei einem Wechsel
+  ohne explizites Serverrezept einen Eintrag aus `effekte.json`. Ein späterer
+  Beitritt stellt die Haltung ohne erneuten Wechseleffekt dar.
+- In `netz/flugbahnen.json` unter `gegner` die sichtbare Modell-ID verwenden.
+  `bei` verzögert den Start in Sekunden, `tempo` gilt in Feldern pro Sekunde.
+  `bogen` und `drift` verschieben den Scheitel nach oben und zur Seite.
+  Das Ziel bleibt der Ort beim Angriff. Der Server bestimmt Treffer und Schaden.
+  Bei `server` bleibt auch die Flugbahn servergesteuert.
+- Für neue Geschosse ein zentriertes, skriptfreies GLB unter `godot/effekte/`
+  importieren und den Pfad `res://effekte/NAME.glb` als `szene` angeben.
+  `ausrichtung` ist die Vorwärtsachse (+x, -x, +z, -z). Bei fehlendem Modell
+  greift `ersatz`. Vorhandene TSCN-Dateien gehören zur App. Nur Daten und
+  importierte Modellressourcen nachladen. Beide JSON-Dateien gehören zu
+  `client_daten`. Geänderte Modelle oder Effekte gemeinsam damit prüfen.
+
+Für den iOS-Test den Workflow „iOS Godot-Probe“ und die Quelle auf
+`codex/riftmere-stufen-1-6` bei identischem Commit setzen. Die App verwendet
+`de.riftmere.app`, Riftmere, Version 2.2, Godot 4.6.2. Die Laufnummer bestimmt
+beide Build-Grenzen. Der Admin-Bau archiviert die Pakete ohne Zeiger und lässt
+den R2-Stand unverändert. Der Workflow lädt die App bei Erfolg zu TestFlight hoch.
+Daher nur nach ausdrücklichem Auftrag starten. Vor einer späteren Paketfreigabe
+beachten, dass der Admin-Kanal einen gemeinsamen Zeiger für alle Builds besitzt.

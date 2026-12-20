@@ -479,7 +479,7 @@ func _bewegung(t: Dictionary, ctx: Dictionary) -> void:
 	var dauer := float(t.get("dauer", maxf(0.8, float(ctx.get("t", 0.8)))))
 	var ap = fg.get("ap")
 	for n in namen:
-		if ap is AnimationPlayer and (ap as AnimationPlayer).has_animation(String(n)):
+		if ap is AnimationPlayer and (ap as AnimationPlayer).has_animation(fg.get("form_clips", {}).get(String(n), String(n))):
 			kampf._bewegung(fg, String(n), dauer)
 			return
 	_ersatz(fg, String(t.get("ersatz", "ducken")), dauer)
@@ -550,7 +550,7 @@ func szene_erlaubt(pfad: String) -> bool:
 		return _szene_ok[pfad]
 	var ok := false
 	var ordner: Array = Werte.liste("effekte.szene_ordner", ["res://effekte/"])
-	if (pfad.ends_with(".tscn") or pfad.ends_with(".scn")) and not ".." in pfad and ordner.any(func(o): return pfad.begins_with(String(o))) and ResourceLoader.exists(pfad):
+	if pfad.get_extension() in ["tscn", "scn", "glb"] and not ".." in pfad and ordner.any(func(o): return pfad.begins_with(String(o))) and ResourceLoader.exists(pfad):
 		ok = _ohne_skript(pfad, 0)
 		if ok:
 			var ps = ResourceLoader.load(pfad, "PackedScene")
@@ -575,7 +575,7 @@ static func _ohne_skript(pfad: String, tiefe: int) -> bool:
 		var typ := String(d).get_slice("::", 1) if "::" in String(d) else ""
 		if dp.ends_with(".gd") or dp.ends_with(".gdc") or dp.ends_with(".cs") or "Script" in typ:
 			return false
-		if (dp.ends_with(".tscn") or dp.ends_with(".scn") or dp.ends_with(".tres") or dp.ends_with(".res")) and not _ohne_skript(dp, tiefe + 1):
+		if (dp.ends_with(".glb") or dp.ends_with(".tscn") or dp.ends_with(".scn") or dp.ends_with(".tres") or dp.ends_with(".res")) and not _ohne_skript(dp, tiefe + 1):
 			return false
 	return true
 

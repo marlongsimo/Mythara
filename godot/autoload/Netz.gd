@@ -2399,6 +2399,8 @@ func _kanal_auf() -> void:
 	if socket == null or socket != _ws or not _offen:
 		return
 	var q := "kampf=%s&ort=%s&held=%s&mit=&zd=1" % [_zone.karte, _zone.karte, String(_ich.get("held", _wunsch_held))]
+	if _verbindungswelt == "admin":
+		q += "&bild=2"
 	# Wo der Held die Kampfwelt betritt (wie welt/kampf.ts verbinden mit lx/ly = s.ort):
 	#  1. eine vorgegebene Stelle (Versetzen durch Wegstein/Fähre/Schiff, Test --bei)
 	#  2. beim Neuverbinden: wo der Held gerade steht
@@ -2489,6 +2491,7 @@ func _zustand(z: Dictionary) -> void:
 	var dy := float(_zone.y0) - URSPRUNG
 	var da_spieler := {}
 	var da_gegner := {}
+	var formen = z.get("formen")
 	# Tödlicher Treffer (Mitschnitt 17.12.): der Server nimmt den Gegner im SELBEN Zustand aus „w“, in dem „schaden“ und „tot“ kommen.
 	# Bisher wurde er sofort entfernt – keine Trefferzahl, keine Todesbewegung. Jetzt bleibt er kampf.tot_nachlauf s als tot stehen.
 	var tote := {}
@@ -2545,6 +2548,9 @@ func _zustand(z: Dictionary) -> void:
 			var alt: Dictionary = Spielzustand.gegner.get(id, {})
 			var neu := _eintrag(alt, pos, e, jetzt, alt.is_empty())
 			neu["art"] = String(e[2])
+			var form = formen.get(str(id)) if formen is Dictionary else null
+			neu["stil"] = preload("res://figuren/formen.gd").nummer(form, "stil")
+			neu["phase"] = preload("res://figuren/formen.gd").nummer(form, "phase")
 			neu["ziel_id"] = 0
 			if _geaendert(alt, neu):
 				Spielzustand.gegner_setzen(id, neu)
@@ -2704,7 +2710,7 @@ func _wesen(id: int):
 	return Spielzustand.gegner.get(id)
 
 func _geaendert(alt: Dictionary, neu: Dictionary) -> bool:
-	for k in ["pos", "blick", "lp", "lp_max", "tot", "bits", "name", "anim", "aussehen", "level", "waffe", "ausruestung"]:
+	for k in ["art", "stil", "phase", "pos", "blick", "lp", "lp_max", "tot", "bits", "name", "anim", "aussehen", "level", "waffe", "ausruestung"]:
 		if alt.get(k) != neu.get(k):
 			return true
 	return false

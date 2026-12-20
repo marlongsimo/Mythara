@@ -1,0 +1,46 @@
+{
+  "federmutter": {
+    "stil": {
+      "0": {
+        "effekt": "wechsel_stab"
+      },
+      "1": {
+        "clips": {
+          "ruhe": "ruhe_bogen",
+          "gehen": "gehen_bogen",
+          "laufen": "laufen_bogen",
+          "treffer": "treffer_bogen",
+          "tod": "tod_bogen",
+          "zauber": "zauber_bogen",
+          "ruf": "ruf_bogen",
+          "angriff": "bogen"
+        },
+        "kontakt": 0.958,
+        "effekt": "wechsel_bogen"
+      },
+      "2": {
+        "clips": {
+          "ruhe": "ruhe_speer",
+          "gehen": "gehen_speer",
+          "laufen": "laufen_speer",
+          "treffer": "treffer_speer",
+          "tod": "tod_speer",
+          "zauber": "zauber_speer",
+          "ruf": "ruf_speer",
+          "angriff": "stich2h"
+        },
+        "kontakt": 0.625,
+        "effekt": "wechsel_speer"
+      }
+    }
+  },
+  "sturmschwinge": {
+    "phase": {
+      "1": {
+        "clips": {
+          "kreisen": "fliegen"
+        }
+      }
+    }
+  }
+}

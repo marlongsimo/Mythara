@@ -7,6 +7,8 @@ set -u
 cd "$(dirname "$0")/.."
 
 TESTS=(
+  admin-bild2
+  gegner-flugbahn
   kampfbalance
   bossangriffe
   angriffsclips

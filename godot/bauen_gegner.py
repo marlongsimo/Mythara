@@ -3,6 +3,7 @@
 (shared/config.ts MONSTER). Schreibt daten/welt/gegner.json und kopiert die glb-Modelle nach modelle/figuren/ (entpackt).
 Aufruf: python3 bauen_gegner.py"""
 import json, os, re, shutil, subprocess
+from pathlib import Path
 HIER = os.path.dirname(os.path.abspath(__file__)); os.chdir(HIER)
 import sys as _sys; _sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); from pfade import WURZEL as W
 GT = os.environ.get("GLTF_TRANSFORM", "npx --yes @gltf-transform/cli@4").split()
@@ -22,6 +23,16 @@ stilarten = {"federmutter_bogen": "federmutter", "federmutter_speer": "federmutt
 wechsel = json.load(open(os.path.join(W, "realtime/shared/wechselgegner.json"), encoding="utf8"))
 varianten = {e["id"]: alt for alt, e in wechsel.items()}
 typen = sorted(set(varianten) | set(stilarten) | {a for p in g["plaetze"] for a in p["gegner"]} | (monster & set(modelle)))
+# Die animierten Modelle aus Build 126 sind bereits Godot-fertig. Auch die Szenen
+# für Projektile, Schilde und Morvath brauchen ihre GLBs im vollständigen Export.
+figuren = Path("modelle/figuren")
+figuren.mkdir(parents=True, exist_ok=True)
+fertig = {name + ".glb" for name in modelle.values() if "126_" in name}
+for szene in Path("effekte").glob("*126_*.tscn"):
+    fertig.update(re.findall(r'path="res://modelle/figuren/([a-z0-9_]+[.]glb)"', szene.read_text(encoding="utf8")))
+for dateiname in sorted(fertig):
+    shutil.copyfile(Path(W) / "img/figuren-echt3d" / dateiname, figuren / dateiname)
+
 aus = {}; fehlt = []
 for t in typen:
     m = re.search(r'\n\s*(?:MONSTER\.)?' + re.escape(stilarten.get(t, varianten.get(t, t))) + r'(?::|\s*=)\s*\{[^\n]*?hoehe:\s*(\d+(?:\.\d+)?)[^\n]*?tempo:\s*(\d+(?:\.\d+)?)', cfg)

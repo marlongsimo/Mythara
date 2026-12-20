@@ -1,8 +1,12 @@
 import type { Ereignis, Sim, Zustand } from "../../shared/sim";
 
+import { MONSTER } from "../../shared/config";
+import { BOSSE } from "../../shared/bosse";
 import wechsel from "../../shared/wechselgegner.json";
 
 const gegner = new Map<string, { id: string; art: string; geschoss?: string }>(Object.entries(wechsel));
+const einschlagRezepte = new Set(["wurfstein_einschlag", "glutkugel_einschlag"]);
+for (const eintrag of gegner.values()) if (eintrag.geschoss) einschlagRezepte.add("neu_" + eintrag.geschoss);
 
 /** Je Kampfverbindung und Spawn genau ein visueller Impuls. Ein erneuter Sichtkontakt
  * mit demselben lebenden Gegner zählt nicht als neuer Spawn. Kein Simulationsevent. */
@@ -21,7 +25,7 @@ export class MoorleichenBlick {
   }
 
   // Erst nach dem ersten gesendeten Zustand hat die App Zeit, den Gegnerknoten anzulegen.
-  ausgabe(sicht: Zustand, jetzt: number, sim?: Pick<Sim, "nach">): Zustand {
+  ausgabe(sicht: Zustand, jetzt: number, sim?: Pick<Sim, "nach">, bild2 = false): Zustand {
     const offen = new Map<number, number>();
     const impulse = [];
     // Die Simulation überträgt bis zu 56 Felder. Erst in Kameranähe aufstehen,
@@ -44,6 +48,19 @@ export class MoorleichenBlick {
     this.seit = offen;
     // Nur sichtbare Wechsel dekorieren. Den gemeinsamen Simulationszustand nie verändern.
     let ev = sicht.ev;
+    if (bild2) {
+      // Der neue Client zeigt den Flug statt des statischen Geschosses. Andere flackern-Rezepte bleiben.
+      ev = ev.filter(e => {
+        if (e.a !== "flackern" || !("fx" in e) || typeof e.fx !== "string") return true;
+        return !einschlagRezepte.has(e.fx);
+      });
+    } else if (ev.some(e => e.a === "hieb" && "ziel" in e)) {
+      ev = ev.map(e => {
+        if (e.a !== "hieb" || !("ziel" in e)) return e;
+        const { ziel, ...alt } = e;
+        return alt;
+      });
+    }
     if (ev.some(e => e.a === "stil")) ev = ev.map(e => {
       if (e.a !== "stil") return e;
       const typ = sicht.w.find(w => w[0] === e.id && !w[1] && !w[10])?.[2];
@@ -54,11 +71,17 @@ export class MoorleichenBlick {
     if (impulse.length) ev = [...ev, ...impulse];
     // Der Wechselclip läuft noch auf der bisherigen Waffe, ab dem gesendeten Ereignis.
     // Wer später in Sicht kommt, sieht gleich die aktuelle Waffe.
+    // Vollständiger sichtbarer Stand, auch {} beim Verlassen. deltaVon überträgt Änderungen.
+    const formen: Record<string, { stil: number; phase: number }> = {};
     let zeilen = sicht.w;
     if (sim) {
       const neu = new Map<number, { modell: string; ziel: string; bis: number }>();
       for (const [i, w] of sicht.w.entries()) {
         if (w[1]) continue;
+        if (bild2 && (BOSSE[w[2]] || MONSTER[w[2]]?.boss || MONSTER[w[2]]?.stile?.length)) {
+          const figur = sim.nach(w[0]);
+          formen[String(w[0])] = { stil: figur?.stil ?? 0, phase: figur?.boss?.phase ?? 0 };
+        }
         // Nur den persönlichen Netzstand umbenennen. Quests und Beute nutzen weiter w.typ.
         const ersatz = gegner.get(w[2]);
         if (ersatz) {
@@ -67,7 +90,7 @@ export class MoorleichenBlick {
           zeilen[i][2] = ersatz.id;
           continue;
         }
-        if (w[2] !== "federmutter") continue;
+        if (bild2 || w[2] !== "federmutter") continue;
         const id = w[0], nr = sim.nach(id)?.stil ?? 0;
         const ziel = ["federmutter", "federmutter_bogen", "federmutter_speer"][nr] ?? w[2];
         const alt = this.ravena.get(id);
@@ -115,6 +138,7 @@ export class MoorleichenBlick {
       }
       this.ravena = neu;
     }
+    if (bild2) return { ...sicht, w: zeilen, ev, formen };
     return ev === sicht.ev && zeilen === sicht.w ? sicht : { ...sicht, w: zeilen, ev };
   }
 }
