@@ -39,3 +39,14 @@ assert.equal(bild(6020,2).w[0][2],"federmutter_speer");
 blick.ausgabe({ich:{id:42},w:[],ev:[]},6030,{});
 assert.equal(bild(6040,1,true).w[0][2],"federmutter_bogen");
 console.log("Ravena: Wechsel, Delta, Tod und erneuter Sichtkontakt geprüft.");
+for (const [von,stil,clip,spezial] of [[0,1,"bogen","zauber_bogen"],[1,2,"stich2h","zauber_speer"],[2,0,"zauber_stab","zauber_stab"]]) {
+  const verbindung = new MoorleichenBlick();
+  const basis = {ich:{id:42},w:[zeile],ev:[]};
+  const sim = {nach:()=>({stil})};
+  verbindung.ausgabe(basis,0,{nach:()=>({stil:von})});
+  verbindung.ausgabe({...basis,ev:[{a:"stil",id:7,nr:stil}]},100,sim);
+  const ev = [{a:"hieb",id:7},{a:"hieb",id:8},{a:"ansage",id:7,b:"zauber"}];
+  const aktuell = verbindung.ausgabe({...basis,ev},600,sim);
+  assert.deepEqual(aktuell.ev.map(e=>e.b),[clip,undefined,spezial]);
+  assert.equal(ev[0].b,undefined);
+}

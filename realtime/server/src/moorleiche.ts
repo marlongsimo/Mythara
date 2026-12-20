@@ -68,6 +68,16 @@ export class MoorleichenBlick {
             bis = alt.bis;
           }
         }
+        // Bereits 0,5 s nach dem Stilwechsel kann der nächste Angriff beginnen.
+        // Der bisherige Knoten kennt auch die Angriffe der neuen Waffe.
+        if (modell !== ziel && ev.length) {
+          ev = ev.map(e => {
+            if (e.a === "hieb" && e.id === id) return { ...e, b: ["zauber_stab", "bogen", "stich2h"][nr] };
+            if (e.a === "ansage" && e.id === id && e.b === "zauber")
+              return { ...e, b: ["zauber_stab", "zauber_bogen", "zauber_speer"][nr] };
+            return e;
+          });
+        }
         // Godot 126 löscht den alten Knoten erst am Frame-Ende. Ein direkt
         // eingesetzter Nachfolger bekommt dadurch einen anonymen Namen und
         // verliert den HUD-Anker. Kurz dieselbe neue Pose unter einem Alias
