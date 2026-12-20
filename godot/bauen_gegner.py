@@ -17,10 +17,12 @@ for _art, _e in json.load(open(os.path.join(HIER, "figuren", "gegner3d.json"), e
 # alle Gegnerarten des Servers (MONSTER in config.ts) plus die der Plätze: auch Tiere (Kuh, Schaf …), die der Server überall aufstellen kann
 monster = set(re.findall(r'\n  ([a-z_0-9]+): \{ name:', cfg))
 monster |= set(re.findall(r"\n\s*MONSTER\.([a-z_0-9]+) = \{ name:", cfg))
-typen = sorted({a for p in g["plaetze"] for a in p["gegner"]} | (monster & set(modelle)))
+# Rein visuelle Varianten übernehmen die Serverwerte derselben Gegnerart.
+stilarten = {"federmutter_bogen": "federmutter", "federmutter_speer": "federmutter"}
+typen = sorted(set(stilarten) | {a for p in g["plaetze"] for a in p["gegner"]} | (monster & set(modelle)))
 aus = {}; fehlt = []
 for t in typen:
-    m = re.search(r'\n\s*(?:MONSTER\.)?' + re.escape(t) + r'(?::|\s*=)\s*\{[^\n]*?hoehe:\s*(\d+(?:\.\d+)?)[^\n]*?tempo:\s*(\d+(?:\.\d+)?)', cfg)
+    m = re.search(r'\n\s*(?:MONSTER\.)?' + re.escape(stilarten.get(t, t)) + r'(?::|\s*=)\s*\{[^\n]*?hoehe:\s*(\d+(?:\.\d+)?)[^\n]*?tempo:\s*(\d+(?:\.\d+)?)', cfg)
     hoehe, tempo = (float(m.group(1)), float(m.group(2))) if m else (96.0, 3.0)
     datei = modelle.get(t)
     quelle = os.path.join(W, "img/figuren-echt3d", (datei or "") + ".mobil.glb")
@@ -54,6 +56,9 @@ for t in typen:
             aus[t][k] = ev[k]
     if ev.get("kampf"):   # Banditen V2 u. a.: Länge des Angriffs und Zeitpunkt von Treffer/Schussauslösung (Sekunden ab Clipbeginn), die App liest sie je Art
         aus[t]["angriff_dauer"] = ev["kampf"]["dauer"]; aus[t]["kontakt"] = ev["kampf"]["kontakt"]
+for art in ("federmutter", *stilarten):
+    if art in aus:
+        aus[art + "_wechsel"] = aus[art].copy()
 ALIAS = {"karawanenraeuber": "bandit_dolch", "strandraeuber": "bandit_dolch", "wegelagerer": "wegelagerer_knueppel", "wolf": "steppenwolf"}   # im Spiel nur 2D-Ersatz: Probe nimmt ein ähnliches 3D-Modell
 plaetze = [[round(p["x"] - 6400, 1), round(p["y"] - 6400, 1), [ALIAS.get(a, a) for a in p["gegner"] if a in aus or a in ALIAS], str(p.get("stufe", ""))] for p in g["plaetze"]]
 plaetze = [p for p in plaetze if p[2]]

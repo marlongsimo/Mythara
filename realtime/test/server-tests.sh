@@ -249,6 +249,7 @@ TESTS=(
   moorleiche-aufstehen
   admin-einschlag
   morvath-probe
+  ravena-stil
   admin-aktionen
   etappen
   etappen-welt

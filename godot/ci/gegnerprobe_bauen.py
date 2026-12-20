@@ -10,7 +10,7 @@ from pakete_bauen import preset_text
 from inhalte_rollback import REGELN
 import pckwerk
 
-from gegnerprobe import ARTEN, OBJEKTE
+from gegnerprobe import ARTEN
 ROOT = Path(__file__).resolve().parents[2]
 
 
@@ -23,13 +23,8 @@ def bauen(ziel):
         ordner = projekt / "modelle/figuren"
         ordner.mkdir(parents=True)
         dateien = []
-        (projekt / "effekte").mkdir()
-        for art in OBJEKTE:
-            szene = f"effekte/boss126_{art}.tscn"
-            shutil.copyfile(ROOT / "godot" / szene, projekt / szene)
-            dateien.append(szene)
-        for art in (*ARTEN, *OBJEKTE, "knochenschleuderer"):
-            name = f"boss126_{art}.glb"
+        for art in ARTEN:
+            name = f"ravena126_{art}.glb"
             shutil.copyfile(ROOT / "img/figuren-echt3d" / name, ordner / name)
             dateien.append("modelle/figuren/" + name)
         (projekt / "export_presets.cfg").write_text(preset_text(0, "Test", "ios", dateien, set()))

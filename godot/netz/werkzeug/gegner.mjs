@@ -11,4 +11,7 @@ for (const [typ, d] of Object.entries(m.exports.MONSTER)) {
   const takt = d.v2 && d.v2.ticks > 0 ? d.v2.ticks / ST : (d.angriff && typeof d.angriff.takt === "number" ? d.angriff.takt : 0);
   if (takt > 0) aus[typ].takt = Math.round(takt * 1000) / 1000;
 }
+aus.federmutter_bogen = { ...aus.federmutter, takt: 2 };
+aus.federmutter_speer = { ...aus.federmutter, takt: 2.5 };
+for (const art of ["federmutter", "federmutter_bogen", "federmutter_speer"]) aus[art + "_wechsel"] = aus[art];
 fs.writeFileSync(path.join(hier, "../gegner_info.json"), JSON.stringify(aus)); console.log("gegner_info.json:", Object.keys(aus).length, "Arten,", Object.values(aus).filter((x) => x.info).length, "mit Text");

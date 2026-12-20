@@ -4,23 +4,19 @@ from datetime import datetime, timezone
 import hashlib
 import json
 import os
-import re
 from pathlib import Path
 import sys
 
 import pckwerk
 from inhalte_rollback import R2, fordere, manifest_pruefen, paket_pruefen, paketbasis, version
 
-ALT = "20261219234945-d4556ceb"
+ALT = "20261220071251-e989b93e"
 BASIS = "godot/admin-test/ios/"
 ORDNER = Path(__file__).resolve().parents[1]
-OBJEKTE = ("morvath", "schutzmagie", "schutzfernkampf", "schutznahkampf")
-ARTEN = sorted({p.stem.removeprefix("boss126_") for p in
-                (ORDNER.parent / "img/figuren-echt3d").glob("boss126_*.glb")}
-               - set(OBJEKTE) - {"knochenschleuderer"})
-fordere(len(ARTEN) == 16, "15 Bosse und Kuh erwartet")
+ARTEN = ("federmutter_bogen", "federmutter_speer")
 META = "daten/welt/gegner.json"
-FX = "netz/effekte.json"
+INFO = "netz/gegner_info.json"
+STUFEN = "daten/welt/gegnerstufen.json"
 
 
 def lesen(r2, ziel):
@@ -32,7 +28,7 @@ def lesen(r2, ziel):
     r2.lesen(BASIS + rel, ziel)
     m = json.loads(ziel.read_bytes())
     manifest_pruefen(m, "ios", ALT)
-    fordere(len(m["pakete"]) == 51 and m["pakete"][-1]["name"] == "gegnerprobe"
+    fordere(len(m["pakete"]) == 52 and [p["name"] for p in m["pakete"][-2:]] == ["gegnerprobe", "bossprobe"]
             and m["min_build"] == m["max_build"] == 126, "Unerwartete Basis")
     return etag, m
 
@@ -40,40 +36,38 @@ def lesen(r2, ziel):
 def vorbereiten():
     r2 = R2()
     etag, m = lesen(r2, Path("basis.json"))
-    p = m["pakete"][-1]
-    fordere(p["sha256"] == "4a3a417a00372543a0c5b67a5f75d1905145844e6a6663340f6979d1eede8c09", "Basis-Paket")
-    ziel = Path("client.pck")
-    r2.lesen(BASIS + ALT + "/" + p["datei"], ziel)
-    paket_pruefen(p, ziel)
-    daten = {e["pfad"].removeprefix("res://"): e["daten"] for e in pckwerk.lesen(ziel)["eintraege"]}
     paket = pckwerk.lesen("modelle.pck")
     for e in paket["eintraege"]:
         name = e["pfad"].removeprefix("res://")
-        if name in {f"effekte/boss126_{art}.tscn.remap" for art in OBJEKTE} or re.fullmatch(
-                r"\.godot/exported/-?\d+/export-[a-f0-9]+-boss126_(morvath|schutzmagie|schutznahkampf|schutzfernkampf)\.scn", name):
-            continue
-        fordere(name.startswith((".godot/imported/boss126_", "modelle/figuren/boss126_"))
+        fordere(name.startswith((".godot/imported/ravena126_", "modelle/figuren/ravena126_"))
                 and name.endswith((".ctex", ".scn", ".import")), "Unerwartete Ressource " + name)
-    # Nur die Darstellungen und ihre Rezepte in den echten Basisdaten ersetzen.
-    for pfad in (META, FX):
-        alt = json.loads(daten[pfad])
-        neu = json.loads((ORDNER / pfad).read_bytes())
-        if pfad == META:
-            for art in ARTEN:
-                typ = alt["typen"][art]
-                for k in ("sicht", "variante", "teile", "lauf", "ruhe", "v2", "aus"):
-                    typ.pop(k, None)
-                for k in ("pfad", "basis", "angriff", "angriff_dauer", "kontakt"):
-                    typ[k] = neu["typen"][art][k]
-                for k in ("ruhe", "lauf"):
-                    if k in neu["typen"][art]:
-                        typ[k] = neu["typen"][art][k]
-                fordere(typ["pfad"] == f"res://modelle/figuren/boss126_{art}.glb", "Modellpfad")
-        else:
-            for name in ("morvath_probe", "schutzmagie", "schutzfernkampf", "schutznahkampf",
-                         "wechsel_stab", "wechsel_bogen", "wechsel_speer"):
-                fordere(name not in alt["ereignis"], "Effekt bereits vorhanden")
-                alt["ereignis"][name] = neu["ereignis"][name]
+    daten = {}
+    for name in ("client_daten", "gegnerprobe", "bossprobe"):
+        p = next(p for p in m["pakete"] if p["name"] == name)
+        ziel = Path(name + ".pck")
+        r2.lesen(BASIS + ALT + "/" + p["datei"], ziel)
+        paket_pruefen(p, ziel)
+        for e in pckwerk.lesen(ziel)["eintraege"]:
+            pfad = e["pfad"].removeprefix("res://")
+            if pfad in (META, INFO, STUFEN):
+                daten[pfad] = json.loads(e["daten"])
+    neu = json.loads((ORDNER / META).read_bytes())["typen"]
+    for pfad in (META, INFO, STUFEN):
+        alt = daten[pfad]
+        typen = alt["typen"] if pfad == META else alt
+        for art in ARTEN:
+            fordere(art not in typen, "Variante bereits vorhanden")
+            if pfad == META:
+                typ = typen[art] = typen["federmutter"].copy()
+                for k in ("pfad", "angriff", "angriff_dauer", "kontakt"):
+                    typ[k] = neu[art][k]
+                fordere(typ["pfad"] == f"res://modelle/figuren/ravena126_{art}.glb", "Modellpfad")
+            elif pfad == INFO:
+                typen[art] = dict(typen["federmutter"], takt=2 if art.endswith("_bogen") else 2.5)
+            else:
+                typen[art] = typen["federmutter"]
+        for art in ("federmutter", *ARTEN):
+            typen[art + "_wechsel"] = typen[art]
         paket["eintraege"].append({"pfad": pfad, "daten": json.dumps(alt, ensure_ascii=False,
             separators=(",", ":")).encode(), "md5": b"", "flags": 0})
     pckwerk.schreiben("probe.pck", paket, paket["eintraege"])
@@ -85,8 +79,8 @@ def vorbereiten():
 def eintrag():
     datei = Path("probe.pck")
     sha = hashlib.sha256(datei.read_bytes()).hexdigest()
-    return dict(name="bossprobe", text="15 Bosse, Kuh und Morvath-Vorschau",
-                datei=f"bossprobe.{sha[:8]}.pck", sha256=sha, groesse=datei.stat().st_size)
+    return dict(name="ravena", text="Ravenas Waffenhaltungen",
+                datei=f"ravena.{sha[:8]}.pck", sha256=sha, groesse=datei.stat().st_size)
 
 
 def aktivieren():
@@ -103,7 +97,7 @@ def aktivieren():
                   "--cache-control", "public, max-age=31536000, immutable", "--content-type", typ)
     def paket(p):
         key = neu + "/" + p["datei"]
-        if p["name"] == "bossprobe":
+        if p["name"] == "ravena":
             put(key, "probe.pck", "application/octet-stream")
         else:
             src = os.environ["R2_BUCKET"] + "/" + BASIS + ALT + "/" + p["datei"]
@@ -122,7 +116,7 @@ def aktivieren():
     r2.lesen(BASIS + rel, f)
     fordere(json.loads(f.read_bytes()) == m, "Manifest nicht bestätigt")
     z = dict(version=neu, manifest_v2=rel)
-    print("52 Pakete geprüft, nur ein neues Zusatzpaket für 126", neu, flush=True)
+    print("53 Pakete geprüft, nur ein neues Zusatzpaket für 126", neu, flush=True)
     f.write_text(json.dumps(z))
     r2.ersetzen(BASIS + "aktuell.json", f, etag)
     r2.lesen(BASIS + "aktuell.json", f)

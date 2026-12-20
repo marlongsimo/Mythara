@@ -1,7 +1,7 @@
 extends SceneTree
 
 func _initialize() -> void:
-	assert(OS.get_cmdline_user_args().size() == 2)
+	assert(OS.get_cmdline_user_args().size() == 3)
 	for paket in OS.get_cmdline_user_args():
 		assert(ProjectSettings.load_resource_pack(paket, true))
 	var daten = JSON.parse_string(FileAccess.get_file_as_string("res://daten/welt/gegner.json"))
@@ -25,9 +25,21 @@ func _initialize() -> void:
 			for mesh in meshes:
 				assert(String(mesh.name).to_lower().begins_with(effekt.trim_prefix("schutz")))
 		szene.free()
+	var info = JSON.parse_string(FileAccess.get_file_as_string("res://netz/gegner_info.json"))
+	var stufen = JSON.parse_string(FileAccess.get_file_as_string("res://daten/welt/gegnerstufen.json"))
+	for art in ["federmutter", "federmutter_bogen", "federmutter_speer"]:
+		assert(daten.typen[art + "_wechsel"] == daten.typen[art])
+		assert(info[art].name == info.federmutter.name and stufen[art] == stufen.federmutter)
+		var figur = load(daten.typen[art].pfad).instantiate()
+		var ap = figur.find_children("*", "AnimationPlayer", true, false)[0]
+		for clip in ["ruhe", "gehen", "laufen", "treffer", "tod", "zauber", "ruf", "wechsel_bogen", "wechsel_speer", "wechsel_stab"]:
+			assert(ap.has_animation(clip))
+		assert(abs(ap.get_animation(daten.typen[art].angriff).length - daten.typen[art].angriff_dauer) < 0.01)
+		figur.free()
 	var anzahl := 0
 	var neu := 0
 	for art in daten.typen:
+		if art.ends_with("_wechsel"): continue
 		var typ = daten.typen[art]
 		var boss = typ.get("pfad", "").begins_with("res://modelle/figuren/boss126_")
 		if boss:

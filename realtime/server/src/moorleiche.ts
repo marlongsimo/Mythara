@@ -4,6 +4,7 @@ import type { Ereignis, Sim, Zustand } from "../../shared/sim";
  * mit demselben lebenden Gegner zählt nicht als neuer Spawn. Kein Simulationsevent. */
 export class MoorleichenBlick {
   private readonly gezeigt = new Set<number>();
+  private ravena = new Map<number, { modell: string; ziel: string; bis: number }>();
   private seit = new Map<number, number>();
 
   // Der Tod muss auch außerhalb der Sicht und bei voller Leitung den alten Spawn beenden.
@@ -11,11 +12,12 @@ export class MoorleichenBlick {
     for (const e of ereignisse) if (e.a === "tot") {
       this.gezeigt.delete(e.id);
       this.seit.delete(e.id);
+      this.ravena.delete(e.id);
     }
   }
 
   // Erst nach dem ersten gesendeten Zustand hat die App Zeit, den Gegnerknoten anzulegen.
-  ausgabe(sicht: Zustand, jetzt: number): Zustand {
+  ausgabe(sicht: Zustand, jetzt: number, sim?: Pick<Sim, "nach">): Zustand {
     const offen = new Map<number, number>();
     const impulse = [];
     // Die Simulation überträgt bis zu 56 Felder. Erst in Kameranähe aufstehen,
@@ -46,7 +48,51 @@ export class MoorleichenBlick {
       return fx ? { ...e, fx } : e;
     });
     if (impulse.length) ev = [...ev, ...impulse];
-    return ev === sicht.ev ? sicht : { ...sicht, ev };
+    // Der Wechselclip läuft noch auf der bisherigen Waffe, ab dem gesendeten Ereignis.
+    // Wer später in Sicht kommt, sieht gleich die aktuelle Waffe.
+    let zeilen = sicht.w;
+    if (sim) {
+      const neu = new Map<number, { modell: string; ziel: string; bis: number }>();
+      for (const [i, w] of sicht.w.entries()) {
+        if (w[1] || w[2] !== "federmutter") continue;
+        const id = w[0], nr = sim.nach(id)?.stil ?? 0;
+        const ziel = ["federmutter", "federmutter_bogen", "federmutter_speer"][nr] ?? w[2];
+        const alt = this.ravena.get(id);
+        let modell = ziel, bis = 0;
+        if (!w[10] && alt) {
+          if (alt.ziel !== ziel && ev.some(e => e.a === "stil" && e.id === id && e.nr === nr)) {
+            modell = alt.modell;
+            bis = jetzt + 1167;
+          } else if (alt.ziel === ziel && jetzt < alt.bis) {
+            modell = alt.modell;
+            bis = alt.bis;
+          }
+        }
+        // Godot 126 löscht den alten Knoten erst am Frame-Ende. Ein direkt
+        // eingesetzter Nachfolger bekommt dadurch einen anonymen Namen und
+        // verliert den HUD-Anker. Kurz dieselbe neue Pose unter einem Alias
+        // zeigen, bis der Name Gegner_<id> wieder frei ist.
+        if (!w[10] && alt && modell === ziel && alt.modell !== ziel && alt.modell !== ziel + "_wechsel") {
+          modell = ziel + "_wechsel";
+          bis = jetzt + 180;
+        }
+        if (!w[10]) neu.set(id, { modell, ziel, bis });
+        // Build 126 vergleicht den Winkel, aber nicht die Art. Eine volle Drehung
+        // in der Netzauflösung macht den Wechsel auch im Stillstand sichtbar.
+        const wechsel = alt && alt.modell !== modell;
+        if (modell !== w[2] || wechsel) {
+          if (zeilen === sicht.w) zeilen = sicht.w.slice();
+          const kopie = zeilen[i] = [...w] as Zustand["w"][number];
+          kopie[2] = modell;
+          if (wechsel) {
+            const umlauf = modell.endsWith("_wechsel") ? 628 : 1257;
+            kopie[6] = (Math.round(w[6] * 100) + (w[6] < 0 ? -umlauf : umlauf)) / 100;
+          }
+        }
+      }
+      this.ravena = neu;
+    }
+    return ev === sicht.ev && zeilen === sicht.w ? sicht : { ...sicht, w: zeilen, ev };
   }
 }
 

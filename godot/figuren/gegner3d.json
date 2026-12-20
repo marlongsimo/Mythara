@@ -699,6 +699,24 @@
     "dauer": 2.083,
     "kontakt": 1.25
    }
+  },
+  "federmutter_bogen": {
+   "datei": "ravena126_federmutter_bogen",
+   "angriff": "bogen",
+   "modellHoehe": 2.218,
+   "kampf": {
+    "dauer": 1.5,
+    "kontakt": 0.958
+   }
+  },
+  "federmutter_speer": {
+   "datei": "ravena126_federmutter_speer",
+   "angriff": "stich2h",
+   "modellHoehe": 2.218,
+   "kampf": {
+    "dauer": 1.25,
+    "kontakt": 0.625
+   }
   }
  }
 }

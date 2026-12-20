@@ -7,6 +7,7 @@ fs.writeFileSync(tmp + ".ts", `
 import { MONSTER, stufeVon } from "/home/user/Mythara/realtime/shared/config";
 const aus: Record<string, number> = {};
 for (const k of Object.keys(MONSTER)) { try { aus[k] = stufeVon(k); } catch { /* ohne Werte */ } }
+for (const art of ["federmutter", "federmutter_bogen", "federmutter_speer"]) aus[art + "_wechsel"] = aus[art] = aus.federmutter;
 process.stdout.write(JSON.stringify(aus));
 `);
 await build({ entryPoints: [tmp + ".ts"], bundle: true, platform: "node", format: "esm", outfile: tmp, loader: { ".json": "json" }, logLevel: "error" });
