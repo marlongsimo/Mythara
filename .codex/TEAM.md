@@ -171,3 +171,32 @@ einen privaten Effekt und keine Chatnachricht. Sichtprüfung auf einem iPhone of
 [Admin-Installation](https://github.com/marlongsimo/Mythara/actions/runs/50595263025)
 und [Prüfung der 52 Pakete](https://github.com/marlongsimo/Mythara/actions/runs/50595259975) erfolgreich.
 Admin isoliert auf e989b93e, Riftmere 1 unverändert auf b0a6a0a5. Kein App-Build.
+
+## Federmutter Ravena – Waffe bis zum nächsten Stilwechsel
+
+[Inhaltsupdate 20261220074812-c59daf59](https://github.com/marlongsimo/Mythara/actions/runs/50598234547)
+für iOS-TestFlight 126. Das Paket ravena.3c23ddee.pck ergänzt die 52 unveränderten
+Pakete um 4.829.024 Bytes. SHA-256 `3c23ddee9761e53fe9a10e69980855ef5651262b8c0c14b7c58aee0cbf378305`.
+Die Bogen- und Speermodelle verwenden die stilbezogenen Clips der eingesendeten GLB
+für Ruhe, Bewegung, Treffer, Tod, Ruf und Federsturm. Der Stab behält das bisherige Modell.
+Bei der Übertragung bleibt die numerische ID gleich. Nur die Admin-Welt wählt nach
+dem tatsächlichen Stil die passende Darstellung. Kampfwerte, Beute und Spielstände
+bleiben unberührt. Build 126 meldet dem Spielserver keine Paketversion. Vor Betreten
+die Test-App online neu starten, sonst fehlen älteren Installationen die Darstellungs-IDs.
+
+Der Server lässt 1.167 ms für den Wechsel und nennt bei vorzeitigem Angriff den neuen Clip.
+Ein zusätzlicher Darstellungsname für 180 ms gibt nach Godots verzögertem Löschen den
+Knotennamen für die Lebensleiste frei. Währenddessen kann die Leiste kurz ausblenden.
+Bei stark verzögerten, gemeinsam verarbeiteten Paketen kann die Zuordnung länger fehlen.
+Die Drehung um einen vollen Umlauf in Netzwerkauflösung stellt auch bei unveränderter
+Position die Übernahme des Modellwechsels durch Build 126 sicher.
+
+Geprüft mit lokaler Simulation, Delta-Übertragung, Tod und spätem Sichtkontakt, Tests
+der Admin-Isolation und Godot 4.6.2. Das veröffentlichte Paket wurde nach Download
+über Loopback und bei erneutem Start offline getestet. Stab → Bogen → Speer → Stab
+ergab die erwarteten Angriffe und nach jedem Übergang wieder einen HUD-Anker.
+Texturen wurden trotz UID-Warnungen per Pfad geladen. Sichtprüfung auf iPhone offen.
+
+[Admin-Installation](https://github.com/marlongsimo/Mythara/actions/runs/50598385026)
+und [Prüfung der 53 Pakete](https://github.com/marlongsimo/Mythara/actions/runs/50598382280) erfolgreich.
+Admin isoliert auf 3bc84929, Riftmere 1 unverändert auf b0a6a0a5. Kein App-Build.
